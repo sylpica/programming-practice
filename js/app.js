@@ -4,31 +4,35 @@ import {
   advancedOnlyDefinitions,
   getDefinition,
 } from "./types/registry.js";
-import { getMode, setMode } from "./core/mode.js";
+import {
+  LAYOUT_PRESETS,
+  getLayoutSettings,
+  setLayoutSettings,
+} from "./core/layout.js";
 import {
   itemStatus,
   statusInfo,
   countByStatus,
   mergeCatalog,
 } from "./core/catalog.js";
+import { referenceLevel, countByLevel } from "./core/ref-levels.js";
 import { loadAdvanced } from "./core/advanced-loader.js";
 let active = getDefinition("vba"),
   templates = active.templates,
   reference = active.reference,
   glossary = active.glossary || [];
-// 高度モード基盤: 現在のモード（保存が無い・壊れている場合は "simple"）。
-let mode = getMode(),
-  // カタログ再構築の世代カウンタ。種類切替・モード切替が連続した場合に
-  // 古い非同期結果で新しいカタログを上書きしないためのガード。
-  catalogGeneration = 0,
-  // 直近の高度データ読み込みで failed があったか（modeNote の末尾注記用）。
+// バッチ52: 簡易／高度モードは廃止し単一モード化した（ユーザー決定
+// 2026-11-22）。中身は従来の高度モードの全範囲で、カタログは常に
+// loadAdvanced＋mergeCatalog で再構築する。旧モードの保存キー
+// （programming-practice-mode-v1）はもう読まないため、利用者の
+// ブラウザに値が残っていても影響しない（どの値でも壊れない）。
+let catalogGeneration = 0,
+  // 直近の高度データ読み込みで failed があったか（coverageNote の末尾注記用）。
   catalogFailed = false;
-const MODE_NOTES = {
-  simple:
-    "簡易モード：よく使う関数を中心に収録しています。全ての関数が実装されているわけではありません。網羅的な収録は高度モードにあります。",
-  advanced:
-    "高度モード：各言語・ツールの関数を網羅的に収録しています。項目ごとに「対応／未対応／未検証」を表示します。",
-};
+// 収録範囲の開示文。常時表示し、高度データの一部が読み込めなかった
+// 場合だけ末尾に注記を付ける。
+const COVERAGE_NOTE =
+  "広い範囲を収録しています。種類によって収録範囲を限定しているものがあります（Power Automate（デスクトップ）は基礎の15件のまま、C# は代表的な項目のみ）。項目ごとに「対応／未対応／未検証」を表示します。リファレンスは重要度レベル（レベル1＝基礎、レベル2＝主要、レベル3＝その他）で絞り込めます。";
 let drafts = {},
   editorPlugin = null,
   storageBlocked = false,
@@ -69,6 +73,12 @@ try {
       }
       active = getDefinition(saved.active);
     } catch {
+      // CONV-R2-STORAGE (F11): 保存データ全体が読めない場合も、部分破損と
+      // 同じく原文を退避したうえで通知する。従来はこの経路だけ通知フラグが
+      // 立たず、下書きが無言で空になっていた（CLAUDE-R1 F11 の是正）。
+      // 退避の成否にかかわらずフラグを立てるのは部分破損経路と同じ作法で、
+      // 退避に失敗した場合は pendingRecoveries が原文を保全し続ける。
+      recoveredDraftNotice = true;
       try {
         localStorage.setItem("programming-practice-recovery-v3", raw);
       } catch {
@@ -102,12 +112,19 @@ if (!Object.keys(drafts).length) {
           storageBlocked = true;
           pendingRecoveries = [
             ...pendingRecoveries,
-            { key: "programming-practice-recovery-v2", raw: migrated.raw },
+            // バッチ53（ST-03）: parseLegacyV2 の kind:"drafts" 戻り値には
+            // raw が含まれない。存在しない migrated.raw（undefined）を
+            // 積むと再試行時に文字列 "undefined" が退避先へ書かれてしまう
+            // ため、原文はローカル変数 raw を使う。
+            { key: "programming-practice-recovery-v2", raw },
           ];
         }
       }
       active = getDefinition(migrated.active);
     } else if (migrated.kind === "recovery") {
+      // CONV-R2-STORAGE (F11): v2 全体が読めない場合も、原文退避だけで
+      // 終わらせず通知する（v3 全体破損の経路と同じ是正）。
+      recoveredDraftNotice = true;
       try {
         localStorage.setItem("programming-practice-recovery-v2", migrated.raw);
       } catch {
@@ -159,8 +176,23 @@ let result = null,
   // loadTemplate が立て、changed() が消費する。その後の追加編集では
   // フラグがないため従来どおり「なし」へ切り離される。
   preserveTemplateSelection = false,
+  // バッチ53（ST-04）: 記録されたテンプレート選択が基礎カタログに無い
+  // （高度カタログ由来）場合の復元待ち ID。switchType が基礎一覧だけで
+  // 早計に "" へ潰さず保持し、applyCatalog で合成済み一覧と照合して
+  // 復元する。save() はこの ID を記録として書き続け、消去しない。
+  pendingTemplateId = "",
+  // バッチ53（ST-07）: loadTemplate が切り替え先スロット自身の pathId を
+  // 一度だけ save() へ渡すための受け渡し。前スロットの pathId を新しい
+  // スロットへ引き継がない（未訪問スロットは undefined＝復元なし）。
+  pathIdOverrideArmed = false,
+  pathIdOverride = undefined,
   timer,
   worker,
+  // FIX-PYTHON-FLOW: Worker の再利用キー（種類）と実行中フラグ。
+  // キーが同じ間は Worker を作り直さず、高度エンジンの有効化（読み込み）
+  // を Worker 内に残す。実行中の再実行だけは従来どおり作り直して打ち切る。
+  workerKey = null,
+  workerBusy = false,
   request = 0,
   watchdog;
 function getModel() {
@@ -181,8 +213,14 @@ function getModel() {
       };
     else if (t === "") model[input.dataset.cell] = { kind: "empty" };
     else if (t.startsWith("'")) model[input.dataset.cell] = t.slice(1);
-    else if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t))
-      model[input.dataset.cell] = Number(t);
+    else if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)) {
+      // バッチ53（BROWSER#2）: 1e309 等は Number() で Infinity になるが、
+      // Excel セル／VBA Double に非有限値は存在しない（上限超過の手入力は
+      // 数値にならず文字列として扱われる）。有限でない場合は文字列のまま
+      // 保持し、Infinity を Double 値として流入させない。
+      const n = Number(t);
+      model[input.dataset.cell] = Number.isFinite(n) ? n : t;
+    }
     else model[input.dataset.cell] = t;
   }
   return model;
@@ -227,24 +265,46 @@ function save() {
     );
   else {
     try {
-      model = JSON.parse(modelText);
+      const parsed = JSON.parse(modelText);
+      // バッチ53（ST-02）: 数値・配列・真偽値・文字列などプレーンな
+      // オブジェクトでない JSON 値はモデルとして永続化しない（sanitize
+      // 側は非レコードの model を破損扱いするため、そのまま書くとアプリ
+      // 自身が書いたデータを次回保存・リロードで自己破損扱いする）。
+      // 原文は modelText に残し、model は直前の正当な値を維持する。
+      if (isPlainRecord(parsed) || parsed === null) model = parsed;
     } catch {}
   }
   // RG-86: 保存直前に保存済み下書きを読み直し、他タブの変更とマージする。
   // 読み直しに失敗した場合は従来どおりメモリ内だけで保存する。
   let storedDrafts = null;
   try {
-    let saved = JSON.parse(localStorage.getItem("programming-practice-v3"));
-    if (
-      saved &&
-      saved.drafts &&
-      typeof saved.drafts === "object" &&
-      !Array.isArray(saved.drafts)
-    )
-      // R7-50（兄弟表面）：他タブが書いた保存済み下書きにも型破損が
-      // あり得るため、マージへ渡す前に同じ項目単位検証で整復する。
-      // 整復しないと文字列エントリが数字キーへ分解されて再永続化する。
-      storedDrafts = sanitizeDrafts(saved.drafts).drafts;
+    let read = storedDraftsForSave(
+      localStorage.getItem("programming-practice-v3"),
+    );
+    storedDrafts = read.drafts;
+    if (read.corruptRaw !== null) {
+      // CONV-R8-STORAGE: 読み直した保存済み下書きに破損があった場合は、
+      // 起動時と同じ契約（原文退避＋通知＋保全完了まで上書きしない）で
+      // 扱う。従来は整復済みの下書きだけを使ってそのまま上書きしており、
+      // 破損した原文が退避も通知もなく消えていた（起動経路では退避＋
+      // 通知の対象になる破損と同根の、保存経路の兄弟表面）。保全は
+      // S-N2 の pendingRecoveries へ積み、下の storageBlocked ブロックが
+      // 再試行して、全て保全できるまで通常保存へ進まない。
+      recoveredDraftNotice = true;
+      $("recoveryNotice").hidden = false;
+      if (
+        !pendingRecoveries.some(
+          (p) =>
+            p.key === "programming-practice-recovery-v3" &&
+            p.raw === read.corruptRaw,
+        )
+      )
+        pendingRecoveries = [
+          ...pendingRecoveries,
+          { key: "programming-practice-recovery-v3", raw: read.corruptRaw },
+        ];
+      storageBlocked = true;
+    }
   } catch {}
   // RG-57: 下書きは由来テンプレートごとに保持する（自由編集は freeDraft）。
   // 単一枠だった freeDraft へ最新編集を上書きする旧規則は廃止した。
@@ -253,17 +313,81 @@ function save() {
     mergeActivePrevious(baseDrafts[active.id], previous, storedDrafts?.[active.id]),
     {
       code: $("editor").value,
-      templateId,
+      // バッチ53（ST-04）: 高度テンプレートの復元待ち中は、記録された
+      // 選択を "" で上書きせず保持する（復元は applyCatalog が行う）。
+      // typeof ガードは単体テストのソース抽出環境（状態変数が無い）で
+      // 従来どおり動かすため（refLevelMatches と同じ作法）。
+      templateId:
+        templateId ||
+        (typeof pendingTemplateId !== "undefined" ? pendingTemplateId : ""),
       auto: $("auto").checked,
       sort: $("sort").value,
-      pathId: paths[current]?.id ?? previous.pathId,
+      // バッチ53（ST-07）: loadTemplate 直後は切り替え先スロット自身の
+      // pathId（未訪問なら undefined）を使い、前スロットの値を引き継がない。
+      pathId: paths[current]?.id ??
+        (typeof pathIdOverrideArmed !== "undefined" && pathIdOverrideArmed
+          ? pathIdOverride
+          : previous.pathId),
       model,
       modelText,
       draftOrigin: draftKey,
     },
     draftKey,
   );
+  // バッチ53（ST-07）: pathId の受け渡しはこの保存で消費する
+  // （ソース抽出環境では状態変数が無いため typeof で囲う）。
+  if (typeof pathIdOverrideArmed !== "undefined") {
+    pathIdOverrideArmed = false;
+    pathIdOverride = undefined;
+  }
   drafts = mergeDraftsForSave(baseDrafts, drafts, storedDrafts, active.id);
+  // 統合バッチ44: 未編集タブの保存が他タブの下書きを巻き戻す経路では、
+  // 格納せず stored のスロットを採用する（消失そのものの防止）。
+  const beforeAdopt = drafts;
+  drafts = adoptStoredCurrentSlot(
+    baseDrafts,
+    drafts,
+    storedDrafts,
+    active.id,
+    draftKey,
+  );
+  // バッチ53（ST-01）: adoptStoredCurrentSlot が stored（他タブ）の
+  // スロット／モデルを採用した場合、その単位はこのタブでは未編集の
+  // ままである。採用を baseDrafts へも反映してしまうと、次回の save()
+  // では「base＝stored」となり競合検出も採用判定も効かず、このタブの
+  // 古い DOM 値が他タブの保存を無言で巻き戻す。成功時の基準更新では
+  // 採用単位だけ base を採用前の DOM 版に留める（下の成功ブロック）。
+  const eqJ = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+  const slotDataOf = (e) => {
+    const s = draftKey
+      ? e?.byTemplate &&
+        Object.prototype.hasOwnProperty.call(e.byTemplate, draftKey)
+        ? e.byTemplate[draftKey]
+        : undefined
+      : e?.freeDraft;
+    return s
+      ? { code: s.code ?? null, model: s.model ?? null, modelText: s.modelText ?? null }
+      : null;
+  };
+  const topModelOf = (e) => ({ model: e?.model ?? null, modelText: e?.modelText ?? null });
+  const storedSlotData = slotDataOf(storedDrafts?.[active.id]);
+  const slotAdopted =
+    storedSlotData !== null &&
+    !eqJ(slotDataOf(beforeAdopt[active.id]), storedSlotData) &&
+    eqJ(slotDataOf(drafts[active.id]), storedSlotData);
+  const topAdopted =
+    !!storedDrafts?.[active.id] &&
+    !eqJ(topModelOf(beforeAdopt[active.id]), topModelOf(storedDrafts[active.id])) &&
+    eqJ(topModelOf(drafts[active.id]), topModelOf(storedDrafts[active.id]));
+  // CONV-R2-STORAGE (F11): 他タブの保存内容が今回の保存で失われる単位を
+  // 検出する。通知は書き込みが成功した場合だけ出す（失敗した場合は
+  // 上書き自体が起きておらず、storageNotice が優先する）。
+  const draftConflicts = detectDraftConflicts(
+    baseDrafts,
+    drafts,
+    storedDrafts,
+    active.id,
+  );
   try {
     if (storageBlocked) {
       // S-N2: 一過性の保全失敗でセッション中ラッチさせず、保存のたびに
@@ -282,8 +406,33 @@ function save() {
       JSON.stringify({ active: active.id, drafts }),
     );
     baseDrafts = structuredClone(drafts);
+    // バッチ53（ST-01）: 採用した単位は base へ反映しない。このタブの
+    // DOM はまだ古い版のままなので、base も DOM 版（採用前の自タブ版）
+    // に留め、次回 save() で競合検出・採用判定が働くようにする。
+    if ((slotAdopted || topAdopted) && baseDrafts[active.id]) {
+      const pre = beforeAdopt[active.id];
+      const bEntry = baseDrafts[active.id];
+      if (slotAdopted && pre) {
+        const { byTemplate, freeDraft, ...preTop } = structuredClone(pre);
+        Object.assign(bEntry, preTop);
+        if (draftKey) {
+          if (pre.byTemplate?.[draftKey])
+            bEntry.byTemplate = {
+              ...(bEntry.byTemplate || {}),
+              [draftKey]: structuredClone(pre.byTemplate[draftKey]),
+            };
+        } else if (pre.freeDraft) bEntry.freeDraft = structuredClone(pre.freeDraft);
+      } else if (topAdopted && pre) {
+        bEntry.model = structuredClone(pre.model ?? null);
+        bEntry.modelText = pre.modelText ?? null;
+      }
+    }
     // S-N1: 保存が成功したら保存失敗の通知を消す。
     $("storageNotice").hidden = true;
+    // CONV-R2-STORAGE (F11): 競合通知は「他タブの変更を上書きした」という
+    // 過去の事実を伝えるものなので、成功時に消す storageNotice と違い、
+    // 一度出したらこのセッションでは消さない。
+    if (draftConflicts.length) $("conflictNotice").hidden = false;
   } catch {
     $("storageNotice").hidden = false;
   }
@@ -304,6 +453,10 @@ function changed() {
   // R22-N25: 明示的なテンプレート選択直後は保持フラグを消費して切り離さない。
   const preserve = preserveTemplateSelection;
   preserveTemplateSelection = false;
+  // バッチ53（ST-04）: 高度テンプレートの復元待ち中に利用者が自分で
+  // 編集を始めたら、復元待ちは利用者の操作に譲る（loadTemplate 経由の
+  // changed は preserve が立つため、ここでは落ちない）。
+  if (pendingTemplateId && !preserve) pendingTemplateId = "";
   const nextTemplateId = templateSelectionAfterChange(
     templateId,
     templates,
@@ -333,7 +486,11 @@ function changed() {
   updateUsed();
   save();
   request++;
-  worker?.terminate();
+  // FIX-PYTHON-FLOW: Worker は再利用するため、編集では終了させない。
+  // request の前進で実行中の古い結果は破棄され（onmessage の照合）、
+  // 暴走した実行が残っても次の実行が実行中扱いで Worker を作り直す。
+  // ウォッチドッグだけは従来どおり解除する（古い実行の上限で、いまの
+  // 表示を「上限で停止」に書き換えないため）。
   $("run").disabled = false;
   clearTimeout(watchdog);
   clearTimeout(timer);
@@ -355,11 +512,20 @@ function loadTemplate(id) {
   save();
   const freeDraft = drafts[active.id]?.freeDraft;
   templateId = id;
+  // バッチ53（ST-04）: 明示的な選択が復元待ちより優先する。
+  pendingTemplateId = "";
   draftKey = id || "";
   $("template").value = id;
+  // バッチ53（ST-06）: テンプレート切替はアクション欄以外からのコード
+  // 置換なので、前のテンプレートに残った未反映エラーを破棄する。
+  editorPlugin?.clearPendingErrors?.();
   if (t) {
     // RG-57: そのテンプレートの下書きがあれば元のコードではなく下書きを復元する。
     const draft = pickTemplateDraft(drafts[active.id], id);
+    // バッチ53（ST-07）: 切り替え先スロット自身の pathId を復元する
+    // （未訪問テンプレートは undefined＝前スロットの位置を引き継がない）。
+    pathIdOverride = draft?.pathId;
+    pathIdOverrideArmed = true;
     if (draft) {
       $("editor").value = draft.code;
       fillSheet(draft.model || active.model.defaults);
@@ -367,26 +533,50 @@ function loadTemplate(id) {
         $("modelJson").value = draft.modelText;
     } else {
       $("editor").value = t.code;
-      if (t.model) fillSheet(t.model);
+      // バッチ53（ST-05）: t.model を持たないテンプレートでもモデルを
+      // 種類の既定へ初期化する。前テンプレートのモデル（壊れた JSON
+      // 原文を含む）を漏洩・永続化させない。
+      fillSheet(t.model || active.model.defaults);
     }
   } else if (freeDraft && typeof freeDraft.code === "string") {
+    pathIdOverride = freeDraft.pathId;
+    pathIdOverrideArmed = true;
     $("editor").value = freeDraft.code;
     fillSheet(freeDraft.model || active.model.defaults);
     if (active.model.kind !== "sheet" && typeof freeDraft.modelText === "string")
       $("modelJson").value = freeDraft.modelText;
+  } else {
+    pathIdOverride = undefined;
+    pathIdOverrideArmed = true;
   }
   renderExplanation(t);
   // R22-N25: 復元したコードが下書き（テンプレート原本と異なる）でも、
   // 利用者が明示的に選んだ直後は選択表示と解説を維持する。
   preserveTemplateSelection = true;
   changed();
-  if (t) run();
+  // バッチ65：code が空の読解専用テンプレート（擬似言語のミニマックス法
+  // など、プログラムを伴わない問題）は自動実行しない。エディタは空の
+  // まま、問題文・選択肢・解説の読解に使う。
+  if (t && typeof t.code === "string" && t.code.trim()) run();
 }
 // Pure helpers for reference-name matching and input normalization.
 // They are unit-tested in tests/muse-fix-ui.test.js by evaluating this block.
 // RG-57: 下書きを由来テンプレートごとに振り分ける純関数。draftKey が
 // テンプレートIDなら byTemplate へ、"" なら freeDraft へ保存する。
 function fileDraft(previous, snapshot, draftKey) {
+  // CONV-R6-STORAGE: "__proto__" はテンプレートIDになり得ない。
+  // sanitize を経ないメモリ内の draftKey に対しても、byTemplate へ
+  // "__proto__" のスロットを書き込む経路自体を断つ（多層防御）。
+  // 自由編集（freeDraft）として格納し、スナップショット側の
+  // templateId／draftOrigin の値も "" に戻して、次回起動時に破損扱い
+  // される値を残さない。
+  if (draftKey === "__proto__") draftKey = "";
+  if (snapshot?.templateId === "__proto__" || snapshot?.draftOrigin === "__proto__")
+    snapshot = {
+      ...snapshot,
+      ...(snapshot.templateId === "__proto__" ? { templateId: "" } : {}),
+      ...(snapshot.draftOrigin === "__proto__" ? { draftOrigin: "" } : {}),
+    };
   let entry = { ...(previous || {}), ...snapshot };
   let { freeDraft, byTemplate, ...clean } = snapshot;
   if (draftKey) {
@@ -476,11 +666,39 @@ function isPlainRecord(v) {
 }
 function sanitizeDraftSnapshotFields(entry) {
   let invalid = false;
+  // CONV-R5-STORAGE: スナップショットのフィールドに "__proto__" は
+  // なり得ない。残すと adoptStoredCurrentSlot の Object.assign で
+  // エントリのプロトタイプが差し替わるため、破損として取り除く
+  // （コンテナのキーとしての "__proto__" 対策と同根）。
+  if (Object.prototype.hasOwnProperty.call(entry, "__proto__")) {
+    delete entry["__proto__"];
+    invalid = true;
+  }
+  // CONV-R6-STORAGE: templateId／draftOrigin はテンプレートIDを記録する
+  // 項目であり、"__proto__" はテンプレートIDになり得ない。値として残すと
+  // 復元時に draftKey へ採用され、fileDraft が byTemplate["__proto__"] を
+  // 書き込んでしまう（アプリ自身が書き込んだデータを次回起動時に破損
+  // 扱いし、通知＋原文退避が誤発火する自己矛盾になる）。キーとしての
+  // "__proto__" 対策と同根のため、値としても破損として取り除く。
+  for (const f of ["templateId", "draftOrigin"])
+    if (entry[f] === "__proto__") {
+      delete entry[f];
+      invalid = true;
+    }
   for (const f of ["code", "templateId", "draftOrigin", "sort"])
     if (entry[f] !== undefined && typeof entry[f] !== "string") {
       delete entry[f];
       invalid = true;
     }
+  // バッチ53（ST-08）: sort は表示順の選択値であり、許容集合
+  // （original／long／short）以外の文字列は <select id="sort"> に一致する
+  // 選択肢が無く空欄化してしまう。表示だけの項目なので破損扱いにはせず、
+  // 既定の "original" へ寄せて整復する。
+  if (
+    entry.sort !== undefined &&
+    !["original", "long", "short"].includes(entry.sort)
+  )
+    entry.sort = "original";
   if (
     entry.modelText !== undefined &&
     entry.modelText !== null &&
@@ -516,6 +734,15 @@ function sanitizeDrafts(input) {
   let out = {},
     invalid = false;
   for (const [id, entry] of Object.entries(input)) {
+    // CONV-R5-STORAGE: "__proto__" は種類IDになり得ない（種類IDはアプリ
+    // 定義の識別子のみ）。通常の代入では out へ項目として入らず、out の
+    // プロトタイプが項目内容に差し替わってしまい、実在しない種類の
+    // 下書きがプロトタイプ経由で現れる（幽霊下書き）。破損として落とし、
+    // invalid で通知＋原文退避の対象にする。
+    if (id === "__proto__") {
+      invalid = true;
+      continue;
+    }
     if (!isPlainRecord(entry)) {
       invalid = true;
       continue;
@@ -529,6 +756,12 @@ function sanitizeDrafts(input) {
       } else {
         let bt = {};
         for (const [tid, slot] of Object.entries(clean.byTemplate)) {
+          // CONV-R5-STORAGE: テンプレートIDも "__proto__" になり得ない。
+          // 種類IDと同じ理由で、代入によるプロトタイプ差し替えを防ぐ。
+          if (tid === "__proto__") {
+            invalid = true;
+            continue;
+          }
           if (!isPlainRecord(slot)) {
             invalid = true;
             continue;
@@ -566,6 +799,36 @@ function sanitizeDrafts(input) {
     out[id] = clean;
   }
   return { drafts: out, invalid };
+}
+// CONV-R8-STORAGE: 保存直前の保存済み下書きの読み直し判定（純関数）。
+// 戻り値は { drafts, corruptRaw }。drafts は整復済みの保存済み下書きで、
+// 読めない・形式が違う場合は null（従来どおりメモリ内だけで保存する）。
+// corruptRaw は、起動時なら原文退避＋通知の対象になる破損が読み直しで
+// 見つかった場合に、その原文を返す（破損が無ければ null）。呼び出し側
+// （save）は corruptRaw があれば起動時と同じ契約で保全する。
+// R7-50（兄弟表面）：他タブが書いた保存済み下書きにも型破損があり得る
+// ため、マージへ渡す前に同じ項目単位検証で整復する。整復しないと
+// 文字列エントリが数字キーへ分解されて再永続化する。
+function storedDraftsForSave(raw) {
+  if (!raw) return { drafts: null, corruptRaw: null };
+  let saved;
+  try {
+    saved = JSON.parse(raw);
+  } catch {
+    return { drafts: null, corruptRaw: raw };
+  }
+  if (
+    !saved ||
+    !saved.drafts ||
+    typeof saved.drafts !== "object" ||
+    Array.isArray(saved.drafts)
+  )
+    return { drafts: null, corruptRaw: raw };
+  let sanitized = sanitizeDrafts(saved.drafts);
+  return {
+    drafts: sanitized.drafts,
+    corruptRaw: sanitized.invalid ? raw : null,
+  };
 }
 // R7-134: 最終状態欄のエラー分類（純関数）。モデル検証エラーは構文エラー
 // と表示せず、モデルの修正を促す文言にする。
@@ -611,13 +874,34 @@ function mergeDraftsForSave(base, mine, stored, activeId) {
     ...Object.keys(stored || {}),
   ]);
   for (const id of ids) {
+    // CONV-R5-STORAGE: "__proto__" は種類IDになり得ない。代入すると
+    // out のプロトタイプが差し替わるため、多層防御として読み飛ばす
+    // （通常は sanitizeDrafts 済みの入力しか来ない）。
+    if (id === "__proto__") continue;
     if (id === activeId) {
       if (mine?.[id] !== undefined) out[id] = mine[id];
       continue;
     }
+    // CONV-R7-STORAGE: 種類エントリの読みも自有キーに限る
+    // （mergeActivePrevious のスロット読みと同根）。stored に自有キー
+    // が無い種類では stored?.[id] が Object.prototype の関数を返し、
+    // 「未変更なら stored を採用」の分岐で実エントリの代わりにその
+    // 関数が選ばれてしまう（書き込みで黙って落ち、structuredClone
+    // も例外になる）。
+    const ownEntry = (obj) =>
+      obj && Object.prototype.hasOwnProperty.call(obj, id)
+        ? obj[id]
+        : undefined;
+    const mineEntry = ownEntry(mine),
+      storedEntry = ownEntry(stored);
     let changed =
-      JSON.stringify(mine?.[id] ?? null) !== JSON.stringify(base?.[id] ?? null);
-    let v = changed ? mine?.[id] : stored?.[id] !== undefined ? stored[id] : mine?.[id];
+      JSON.stringify(mineEntry ?? null) !==
+      JSON.stringify(ownEntry(base) ?? null);
+    let v = changed
+      ? mineEntry
+      : storedEntry !== undefined
+        ? storedEntry
+        : mineEntry;
     if (v !== undefined) out[id] = v;
   }
   return out;
@@ -659,11 +943,29 @@ function mergeActivePrevious(baseEntry, mineEntry, storedEntry) {
     ...Object.keys(storedEntry.byTemplate || {}),
   ]);
   for (const id of slotIds) {
-    const mineSlot = mineEntry.byTemplate?.[id];
-    const storedSlot = storedEntry.byTemplate?.[id];
+    // CONV-R5-STORAGE: "__proto__" はテンプレートIDになり得ない。
+    // mergeDraftsForSave と同じ多層防御（代入によるプロトタイプ
+    // 差し替えの防止）。draftKey は復元データ由来になり得るため、
+    // sanitize を経ないメモリ内 byTemplate に対しても効かせる。
+    if (id === "__proto__") continue;
+    // CONV-R7-STORAGE: スロットの読みは自有キーに限る。素通しの
+    // byTemplate?.[id] 読みでは、id が "toString"・"constructor" 等の
+    // Object.prototype メンバ名のとき、実在しないスロットに対して
+    // 継承された関数が「値」として混入する。その関数は書き込み時の
+    // JSON.stringify で黙って落ちて stored のスロットが失われるうえ、
+    // structuredClone が例外を投げるため save() の基底スナップショット
+    // 更新まで失敗し、保存失敗の通知が立ったままになる（第5・6試行の
+    // "__proto__" 対策と同根の、読み側の自有キー意味論への統一）。
+    const ownSlot = (entry) =>
+      entry?.byTemplate &&
+      Object.prototype.hasOwnProperty.call(entry.byTemplate, id)
+        ? entry.byTemplate[id]
+        : undefined;
+    const mineSlot = ownSlot(mineEntry);
+    const storedSlot = ownSlot(storedEntry);
     const changed =
       JSON.stringify(mineSlot ?? null) !==
-      JSON.stringify(baseEntry?.byTemplate?.[id] ?? null);
+      JSON.stringify(ownSlot(baseEntry) ?? null);
     const v = changed ? mineSlot : storedSlot !== undefined ? storedSlot : mineSlot;
     if (v !== undefined) byTemplate[id] = v;
   }
@@ -681,19 +983,200 @@ function mergeActivePrevious(baseEntry, mineEntry, storedEntry) {
   if (freeDraft !== undefined) merged.freeDraft = freeDraft;
   return merged;
 }
-function resolveReferenceName(name, referenceNames) {
+// 統合バッチ44（F11(b) サブ経路の消失防止）：未編集タブの種類切替保存が
+// 他タブの下書きを巻き戻す経路への対策（純関数）。アクティブな種類の
+// 現在スロット（freeDraft／byTemplate[draftKey]）について、今回格納する
+// 実データ（code／model／modelText）がこのタブの base と一致する
+// （＝このタブでは未編集で、復元した古い写しをそのまま格納しようとして
+// いる）一方、stored（保存直前に読み直した他タブの保存）では base から
+// 変わっている場合、そのスロットは格納せず stored のスロットを採用
+// する。トップレベルのモデル単位（model／modelText）も同じ規則で、
+// このタブで未編集なら stored を採用する。両タブが実際に編集した単位は
+// 従来どおり後勝ちで、detectDraftConflicts の通知が保険として残る。
+// stored が読めなかった場合（null）は従来どおり何もしない。
+function adoptStoredCurrentSlot(base, final, stored, activeId, draftKey) {
+  if (!stored || typeof stored !== "object") return final;
+  const f = final?.[activeId],
+    s = stored?.[activeId],
+    b = base?.[activeId];
+  if (!f || !s) return final;
+  const eq = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+  const dataOf = (slot) =>
+    slot
+      ? {
+          code: slot.code ?? null,
+          model: slot.model ?? null,
+          modelText: slot.modelText ?? null,
+        }
+      : null;
+  // CONV-R7-STORAGE: draftKey は復元データ由来になり得るため、スロットの
+  // 読みは自有キーに限る（mergeActivePrevious と同根。継承された関数を
+  // スロットとして扱わない）。
+  const slotOf = (e) =>
+    draftKey
+      ? e?.byTemplate &&
+        Object.prototype.hasOwnProperty.call(e.byTemplate, draftKey)
+        ? e.byTemplate[draftKey]
+        : undefined
+      : e?.freeDraft;
+  let entry = null;
+  const mutableEntry = () => {
+    if (!entry) {
+      entry = { ...f };
+      final = { ...final, [activeId]: entry };
+    }
+    return entry;
+  };
+  const fSlot = slotOf(f),
+    bSlot = slotOf(b),
+    sSlot = slotOf(s);
+  if (
+    sSlot !== undefined &&
+    eq(dataOf(fSlot), dataOf(bSlot)) &&
+    !eq(dataOf(sSlot), dataOf(bSlot))
+  ) {
+    const e = mutableEntry();
+    if (draftKey) e.byTemplate = { ...(e.byTemplate || {}), [draftKey]: sSlot };
+    else e.freeDraft = sSlot;
+    // トップレベルは現在スロットのスナップショットと一致する形
+    // （fileDraft の形）に合わせ、採用したスロットの内容へ揃える。
+    const { byTemplate, freeDraft, ...slotTop } = sSlot;
+    Object.assign(e, slotTop);
+  }
+  // トップレベルのモデル単位：このタブで未編集（base と一致）なら、
+  // 他タブが変更した stored のモデルを採用する。
+  const topOf = (e) => ({
+    model: e?.model ?? null,
+    modelText: e?.modelText ?? null,
+  });
+  const cur = entry || f;
+  if (eq(topOf(cur), topOf(b)) && !eq(topOf(s), topOf(b))) {
+    const e = mutableEntry();
+    e.model = s.model;
+    e.modelText = s.modelText;
+  }
+  return final;
+}
+// CONV-R2-STORAGE (F11): 複数タブ競合の検出（純関数）。base はこのタブが
+// 起動時に読み込んだ下書き、stored は保存直前に読み直した保存済み下書き、
+// final は今回書き込む下書き。stored が base から変わっている単位を
+// final が引き継いでいない場合、その単位では他タブが保存した内容が
+// 今回の保存で失われる。失われる単位のラベル（種類ID、アクティブな種類は
+// ":top"／":freeDraft"／":<テンプレートID>" の単位まで分解）の配列を返し、
+// 空なら競合なし。マージ規則（mergeDraftsForSave／mergeActivePrevious）
+// 自体は変えず、検出だけを担う。stored が読めなかった場合（null）は
+// 従来どおりメモリ内だけで保存する経路なので競合なしとする。
+function detectDraftConflicts(base, final, stored, activeId) {
+  if (!stored || typeof stored !== "object") return [];
+  const eq = (a, b) =>
+    JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const conflicts = [];
+  const ids = new Set([
+    ...Object.keys(base || {}),
+    ...Object.keys(final || {}),
+    ...Object.keys(stored || {}),
+  ]);
+  // CONV-R7-STORAGE: エントリ・スロットの読みは自有キーに限る
+  // （mergeActivePrevious と同根）。素通し読みでは、自有キーが無い
+  // Object.prototype メンバ名について継承された関数が比較に混入し、
+  // 何も失われていない単位を競合と誤検出する。
+  const own = (obj, key) =>
+    obj && Object.prototype.hasOwnProperty.call(obj, key)
+      ? obj[key]
+      : undefined;
+  for (const id of ids) {
+    const b = own(base, id),
+      f = own(final, id),
+      s = own(stored, id);
+    if (id !== activeId) {
+      // 非アクティブな種類はエントリ単位（mergeDraftsForSave の粒度）。
+      if (!eq(s, b) && !eq(f, s)) conflicts.push(id);
+      continue;
+    }
+    // アクティブな種類は mergeActivePrevious と同じ単位に分解する。
+    // トップレベルについては、コードと由来（templateId／draftOrigin）は
+    // スロット単位（byTemplate／freeDraft）で別途見るため二重に数えず、
+    // pathId／auto／sort は表示状態なので対象外とし、実データである
+    // モデル（model／modelText）だけを ":top" の単位とする。これにより、
+    // 別スロット同士の編集では通知せず、モデル変更の巻き戻しだけを拾う。
+    const topOf = (e) => ({
+      model: e?.model ?? null,
+      modelText: e?.modelText ?? null,
+    });
+    if (!eq(topOf(s), topOf(b)) && !eq(topOf(f), topOf(s)))
+      conflicts.push(id + ":top");
+    if (!eq(s?.freeDraft, b?.freeDraft) && !eq(f?.freeDraft, s?.freeDraft))
+      conflicts.push(id + ":freeDraft");
+    const slots = new Set([
+      ...Object.keys(b?.byTemplate || {}),
+      ...Object.keys(f?.byTemplate || {}),
+      ...Object.keys(s?.byTemplate || {}),
+    ]);
+    for (const slot of slots) {
+      if (
+        !eq(own(s?.byTemplate, slot), own(b?.byTemplate, slot)) &&
+        !eq(own(f?.byTemplate, slot), own(s?.byTemplate, slot))
+      )
+        conflicts.push(id + ":" + slot);
+    }
+  }
+  return conflicts;
+}
+function resolveReferenceName(name, referenceNames, inventoryMap) {
   if (referenceNames.indexOf(name) >= 0) return name;
   let parts = name.split(".");
   for (let i = 1; i < parts.length; i++) {
     let candidate = parts.slice(i).join(".");
     if (referenceNames.indexOf(candidate) >= 0) return candidate;
   }
+  // バッチ105（DUI-R33-02）：「::」区切りの接頭辞剥離（std::vector::push_back
+  // のような trace 名が、接頭辞の一部を欠いた項目名で登録されている場合）。
+  if (name.includes("::")) {
+    let segs = name.split("::");
+    for (let i = 1; i < segs.length; i++) {
+      let candidate = segs.slice(i).join("::");
+      if (referenceNames.indexOf(candidate) >= 0) return candidate;
+    }
+  }
+  // バッチ105（DUI-R33-02）：修飾名への補完。trace 名が無修飾
+  // （sort、partial_sum 等）またはレシーバ修飾（values.slice、
+  // text.Substring、scores.Push 等）のとき、末尾セグメントが一致する
+  // 項目名／棚卸し名（inventoryNames）へ写像する。候補が複数項目に
+  // またがる場合は、セグメント数が厳密に最小で一意な候補だけを採用し、
+  // 曖昧なものは推測で誤写像せず未解決のままにする（呼び出し側が
+  // 未解決として正直に表示する）。
+  const lastSegment = (n) => {
+    let segs = n.split(/::|\./);
+    return segs[segs.length - 1];
+  };
+  const segCount = (n) => n.split(/::|\./).length;
+  const tail = lastSegment(name);
+  if (!tail) return null;
+  let candidates = new Map(); // 項目名 -> セグメント数
+  const consider = (itemName) => {
+    if (!itemName) return;
+    let c = segCount(itemName);
+    if (!candidates.has(itemName) || candidates.get(itemName) > c)
+      candidates.set(itemName, c);
+  };
+  for (let rn of referenceNames)
+    if (lastSegment(rn) === tail) consider(rn);
+  if (inventoryMap)
+    for (let inv of Object.keys(inventoryMap))
+      if (lastSegment(inv) === tail) consider(inventoryMap[inv]);
+  if (candidates.size) {
+    let min = Math.min(...candidates.values());
+    let best = [...candidates.keys()].filter(
+      (k) => candidates.get(k) === min,
+    );
+    if (best.length === 1) return best[0];
+  }
   return null;
 }
-function usedTraceNames(refs, referenceNames) {
+function usedTraceNames(refs, referenceNames, inventoryMap) {
   let out = [];
   for (let name of refs) {
-    let resolved = resolveReferenceName(name, referenceNames);
+    let resolved = resolveReferenceName(name, referenceNames, inventoryMap);
     if (resolved && out.indexOf(resolved) < 0) out.push(resolved);
   }
   return out;
@@ -818,20 +1301,50 @@ function renderExplanation(t) {
   let intro = el("p");
   intro.append(linkedText(t.intro));
   box.append(el("h2", t.title), intro);
-  let links = el("div", undefined, "chips");
-  for (let name of t.refs) {
-    let b = el("button", name, "chip");
-    applyReferenceOnlyMark(
-      b,
-      reference.find((x) => x.name === name),
-    );
-    b.onclick = () => showRef(name);
-    links.append(b);
+  // バッチ65（fix65-pseudo）：試験形式テンプレート（擬似言語の実問題等）が
+  // 問題文・選択肢を持つ場合は、本題として上部に表示する。フィールドは
+  // 任意で、持たないテンプレート（他種別を含む）では従来どおり表示しない。
+  if (t.question) {
+    box.append(el("h3", "問題"), el("pre", t.question, "exam-question"));
   }
-  box.append(links);
-  for (let name of t.refs) {
-    let r = reference.find((x) => x.name === name);
-    if (r) box.append(refArticle(r, true));
+  if (Array.isArray(t.choices) && t.choices.length) {
+    let list = el("ul", undefined, "exam-choices");
+    for (let choice of t.choices) list.append(el("li", choice));
+    box.append(el("h3", "選択肢"), list);
+  }
+  let refs = Array.isArray(t.refs) ? t.refs : [];
+  if (refs.length) {
+    let links = el("div", undefined, "chips");
+    for (let name of refs) {
+      let b = el("button", name, "chip");
+      applyReferenceOnlyMark(
+        b,
+        reference.find((x) => x.name === name),
+      );
+      b.onclick = () => showRef(name);
+      links.append(b);
+    }
+    box.append(links);
+    for (let name of refs) {
+      let r = reference.find((x) => x.name === name);
+      if (r) box.append(refArticle(r, true));
+    }
+  }
+  // 解答・詳しい解説・出典は画面の下の方に置く（共通UIルール：上部は
+  // 本題＝問題と操作を優先する）。解説中の表（トレース表など）は pre の
+  // プレーンテキストとしてそのまま読める形で出す。出典表示は IPA の
+  // 再利用条件（出典明記）に応える必須表示で、source をそのまま出す。
+  if (t.answer || t.answerText) {
+    box.append(
+      el("h3", "解答"),
+      el("p", [t.answer, t.answerText].filter(Boolean).join("　"), "exam-answer"),
+    );
+  }
+  if (t.explanation) {
+    box.append(el("h3", "詳しい解説"), el("pre", t.explanation, "exam-explanation"));
+  }
+  if (t.source) {
+    box.append(el("h3", "出典"), el("p", t.source, "exam-source"));
   }
 }
 function renderTemplates() {
@@ -853,6 +1366,9 @@ function renderTemplates() {
       ),
       el("h2", t.title),
       el("p", t.intro),
+      // バッチ65：出典を持つテンプレート（試験の実問題等）はカードにも
+      // 出典を明記する（IPA の再利用条件）。
+      ...(t.source ? [el("p", t.source, "template-source")] : []),
     );
     let b = el("button", "このテンプレートで練習する", "primary");
     b.onclick = () => {
@@ -912,7 +1428,9 @@ function refArticle(r, expanded = false, heading = "h3") {
     el("pre", r.syntax),
     el("p", r.description),
     ...(r.returns ? [el("p", "戻り値：" + r.returns)] : []),
-    el("pre", r.example),
+    // バッチ105（DUI-R33-01）: example を持たない項目では空のコード枠を
+    // 描画しない（caution と同じ条件付き描画に揃える）。
+    ...(r.example ? [el("pre", r.example)] : []),
     // R22-N26: caution が空なら空の要素自体を描画しない。
     ...(r.caution ? [el("p", r.caution, "caution")] : []),
   );
@@ -947,16 +1465,25 @@ function refSearchText(r) {
   if (typeof r.scan === "string") parts.push(r.scan);
   return parts.filter((x) => typeof x === "string").join(" ").toLowerCase();
 }
+// バッチ52: 重要度レベル（L1／L2／L3）による絞り込み。判定は
+// ref-levels.js の referenceLevel を正とする。単体テストのソース抽出
+// 環境（referenceLevel が無い・active が無い）では絞り込まない側に倒す
+// （statusWithFallback と同じ作法）。
+function refLevelMatches(r, lv) {
+  if (lv === "all") return true;
+  if (typeof referenceLevel !== "function" || !active) return true;
+  return referenceLevel(active.id, r) === Number(lv);
+}
 function renderRefs() {
   let q = $("referenceSearch").value.toLowerCase();
-  let f = $("refStatusFilter")?.value || "all";
   $("refList").replaceChildren();
-  for (let r of reference.filter(
-    (r) =>
-      refSearchText(r).includes(q) &&
-      // 状態判定は statusWithFallback（itemStatus が正。監査 D-4）。
-      (f === "all" || statusWithFallback(r) === f),
-  )) {
+  // バッチ53（BROWSER#1）: コード練習ビューの一覧・検索は、リファレンス
+  // ビュー専用の状態／レベルフィルタを適用しない。練習ビューには
+  // フィルタ UI が無く、非表示ビューの選択（特にレベル既定の「1」）が
+  // 無言で漏れると、全項目の 95% 超が検索不能になり、レベル1が 0 件の
+  // 種類（Power Automate クラウド）では一覧が常に空になるため。
+  // レベル／状態の絞り込みはリファレンスビュー（fullRefs）だけの機能。
+  for (let r of reference.filter((r) => refSearchText(r).includes(q))) {
     let b = el("button", r.name);
     applyReferenceOnlyMark(b, r);
     b.onclick = () => showRef(r.name);
@@ -968,15 +1495,65 @@ function renderRefs() {
 function fullRefs() {
   let q = $("fullSearch").value.toLowerCase();
   let f = $("refStatusFilter")?.value || "all";
+  let lv = $("refLevelFilter")?.value || "all";
   $("fullReferences").replaceChildren();
   for (let r of reference.filter(
     (r) =>
       refSearchText(r).includes(q) &&
-      (f === "all" || statusWithFallback(r) === f),
+      (f === "all" || statusWithFallback(r) === f) &&
+      refLevelMatches(r, lv),
   ))
     $("fullReferences").append(refArticle(r, false, "h2"));
-  if (!$("fullReferences").childElementCount)
-    $("fullReferences").append(el("p", "該当する項目はありません。"));
+  if (!$("fullReferences").childElementCount) {
+    // バッチ53（BROWSER#1）: 絞り込みの結果 0 件のときは、項目自体が
+    // 無いのか、選択中のレベル／状態で 0 件なのかを利用者に分かる
+    // 文言で出す（レベル1が 0 件の種類では既定表示が無言で空に見えた）。
+    let message = "該当する項目はありません。";
+    const bySearch = reference.filter((r) => refSearchText(r).includes(q));
+    const byStatus = bySearch.filter(
+      (r) => f === "all" || statusWithFallback(r) === f,
+    );
+    const byLevel = bySearch.filter((r) => refLevelMatches(r, lv));
+    // バッチ54（BROWSER-R11-01）：状態とレベルの両方が同時に検索
+    // ヒットを除外する複合時は、片方の理由だけでは案内どおりに操作
+    // しても 0 件が解消しないため、両方の理由と対処を併記する。
+    // 単独フィルタ時の既存の案内（件数つき）はそのまま維持する。
+    const statusBlocks =
+      f !== "all" && bySearch.length > 0 && byStatus.length === 0;
+    const levelBlocks =
+      lv !== "all" && bySearch.length > 0 && byLevel.length === 0;
+    if (statusBlocks && levelBlocks)
+      message =
+        `検索条件に一致する ${bySearch.length} 件の項目が、` +
+        "選択中の状態とレベルの両方で除外されています。" +
+        "状態の絞り込みを変更し、" +
+        `レベルを「全レベル」にすると ${bySearch.length} 件表示されます。`;
+    else if (byStatus.length && byLevel.length && lv !== "all" && f !== "all")
+      // バッチ105（DUI-R33-03）: 状態単独・レベル単独ではヒットがあるのに
+      // 交差だけが空のケース。従来の第2分岐は「選択中のレベルには該当
+      // する項目がありません」と出し、レベル単独でヒットがある事実と
+      // 食い違っていた。組合せが原因であることを正直に示す。
+      message =
+        "選択中の状態とレベルの組合せに該当する項目がありません。" +
+        `レベルを「全レベル」にすると ${byStatus.length} 件表示されます。`;
+    else if (byStatus.length && lv !== "all")
+      message =
+        `選択中のレベルには該当する項目がありません。` +
+        `レベルを「全レベル」にすると ${byStatus.length} 件表示されます。`;
+    else if (bySearch.length && f !== "all")
+      message =
+        "選択中の状態には該当する項目がありません。" +
+        "状態の絞り込みを変更してください。";
+    else if (!bySearch.length && reference.length && lv !== "all" && countByLevel(active.id, reference)[Number(lv)] === 0)
+      // バッチ54（BROWSER-R11-01・派生ケース）：検索語が残っている
+      // 限り全レベルでも 0 件になりうるため、「全項目が表示されます」
+      // とは言わず、検索条件の変更も必要であることを併記する。
+      message =
+        `この種類にはレベル${lv}の項目がありません。` +
+        "また、現在の検索条件に一致する項目もありません。" +
+        "レベルを「全レベル」にしても、検索条件を変更しない限り項目は表示されません。";
+    $("fullReferences").append(el("p", message));
+  }
 }
 $("referenceSearch").oninput = renderRefs;
 $("fullSearch").oninput = fullRefs;
@@ -986,9 +1563,16 @@ $("refStatusFilter").onchange = () => {
   renderRefs();
   fullRefs();
 };
-// 現在の種類・現在のモードのカタログでの状態別件数表示。
+// バッチ52: レベルフィルタ（リファレンスビューの選択）も保存しない
+// （開くたび既定のレベル1）。fullRefs() と renderRefs() の両方へ適用する。
+$("refLevelFilter").onchange = () => {
+  renderRefs();
+  fullRefs();
+};
+// 現在の種類のカタログでの状態別・レベル別件数表示。
 function updateRefStatusSummary() {
   let counts = countByStatus(reference);
+  let levels = countByLevel(active.id, reference);
   $("refStatusSummary").textContent =
     "対応 " +
     counts.supported +
@@ -998,7 +1582,13 @@ function updateRefStatusSummary() {
     counts.unverified +
     " 件（全 " +
     counts.total +
-    " 件）";
+    " 件）・レベル1 " +
+    levels[1] +
+    " 件／レベル2 " +
+    levels[2] +
+    " 件／レベル3 " +
+    levels[3] +
+    " 件";
 }
 function renderGlossary() {
   $("glossaryList").replaceChildren();
@@ -1014,16 +1604,24 @@ function renderGlossary() {
 }
 function updateUsed() {
   let names = [];
+  let droppedNames = [];
   if (result) {
     let referenceNames = reference.map((r) => r.name),
       rawNames = refsInTrace(paths[current]);
-    names = usedTraceNames(rawNames, referenceNames);
-    let dropped = rawNames.filter(
-      (n) => !resolveReferenceName(n, referenceNames),
+    // バッチ105（DUI-R33-02）: 束ね項目の棚卸し名（inventoryNames）から
+    // 項目名への写像も解決に使う（例: String.prototype.slice は
+    // Array.prototype.slice の項目に束ねられている）。
+    let inventoryMap = {};
+    for (let r of reference)
+      if (Array.isArray(r.inventoryNames))
+        for (let inv of r.inventoryNames) inventoryMap[inv] = r.name;
+    names = usedTraceNames(rawNames, referenceNames, inventoryMap);
+    droppedNames = rawNames.filter(
+      (n) => !resolveReferenceName(n, referenceNames, inventoryMap),
     );
-    if (dropped.length)
+    if (droppedNames.length)
       console.info(
-        "使用中チップに表示できない参照：" + dropped.join(", "),
+        "使用中チップに表示できない参照：" + droppedNames.join(", "),
       );
     $("usedScope").textContent = "表示中のパス";
   } else {
@@ -1046,6 +1644,16 @@ function updateUsed() {
   }
   if (!names.length)
     $("used").append(el("span", "該当する項目はありません。", "muted"));
+  // バッチ105（DUI-R33-02）: 解決できなかった参照名は無言で落とさず、
+  // 対応付けできないことを画面にも正直に表示する（従来は console のみ）。
+  if (droppedNames.length)
+    $("used").append(
+      el(
+        "span",
+        "項目に対応付けできない参照：" + droppedNames.join(", "),
+        "muted unresolved-refs",
+      ),
+    );
 }
 function jumpLine(line, nodeId) {
   if (nodeId && editorPlugin?.highlight) {
@@ -1073,15 +1681,15 @@ function errorDescription(error) {
 }
 // 統合第1弾: 高度エンジンフック（CloudFormation の台帳外タイプ注記等）
 // が結果や scan に付けた注記（notes）の描画。注記は成否・パス・エラー
-// に影響しない告知であり、高度モードでのみ表示する（簡易モードでは
-// 基礎の見た目を完全に保つ）。notes が無い・空なら枠ごと隠す。
+// に影響しない告知であり、常時表示する（バッチ52の単一モード化で、
+// 旧・簡易モードだけ基礎の見た目を保つ分岐は廃止した）。
+// notes が無い・空なら枠ごと隠す。
 function renderResultNotes(notes) {
   const box = $("resultNotes");
   if (!box) return;
-  const list =
-    mode === "advanced" && Array.isArray(notes)
-      ? notes.filter((n) => typeof n === "string" && n)
-      : [];
+  const list = Array.isArray(notes)
+    ? notes.filter((n) => typeof n === "string" && n)
+    : [];
   box.replaceChildren();
   box.hidden = !list.length;
   for (let note of list) box.append(el("p", note));
@@ -1133,6 +1741,38 @@ function applyResult(r) {
   if (r.truncated) $("limit").textContent = limitText;
   renderPath();
 }
+// FIX-PYTHON-FLOW: ウォッチドッグは2段階に分ける。高度モードの有効化
+// （高度データの読み込み）は有限の読み込み作業であり、part 数の多い
+// 種別（Python は186ファイル）では読み込みだけで実行本体の上限を
+// 超えてしまうため、読み込み専用の上限を別に持つ。Worker が
+// 「activated」を返した時点で実行本体用の上限へ切り替える。
+// バッチ72（UC-G01-R29-01 裁定）：実行本体の上限は 2,500ms から
+// 120,000ms へ引き上げた。エンジン側の打ち切りはバッチ71で処理量
+// ベース（決定的）に移行済みで、正規プログラムの完走・打ち切り結果は
+// 機械速度に依存しない一方、実測では正規の完走に本VM（1.5共有CPU・
+// 無負荷）でも Python 10分岐列挙 2,052ms、負荷下では VBA の
+// 2,000パス打ち切り到達まで約47秒を要し、2,500ms の壁時計では
+// エンジンの決定的な結果が利用者に届く前にブラウザ側で打ち切られて
+// いた。処理量ベースのウォッチドッグは、Worker の simulate が同期的で
+// 進捗通知の経路が無いため UI 層では実装できない（エンジン側に進捗
+// コールバックを通す別途の基盤変更が必要）。したがって本上限は
+// 「エンジン欠陥による無限実行への最後の砦」に役割を限定し、実測の
+// 正規所要を大きく上回る値にした。超過時の文言（解析時間の上限）は
+// 従来どおり正直なため変更しない。
+const RUN_WATCHDOG_MS = 120000,
+  ACTIVATION_WATCHDOG_MS = 30000;
+function armWatchdog(ms) {
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    worker?.terminate();
+    worker = null;
+    workerKey = null;
+    workerBusy = false;
+    $("run").disabled = false;
+    $("resultStatus").textContent =
+      "解析時間の上限で停止しました。コードを小さくして再実行してください。";
+  }, ms);
+}
 function run() {
   // R7-128: アクション欄に未反映の不正入力がある間は、古い値で正常実行
   // せず、エラーを状態欄に残したまま実行を抑止する。
@@ -1145,7 +1785,6 @@ function run() {
   }
   clearTimeout(timer);
   clearTimeout(watchdog);
-  worker?.terminate();
   let id = ++request;
   $("run").disabled = true;
   $("resultStatus").textContent = "コードを解析しています…";
@@ -1158,44 +1797,66 @@ function run() {
     $("resultStatus").textContent = e.message;
     return;
   }
+  // 統合第1弾: Worker 内でも高度エンジンを有効化できるよう、カタログ
+  // 適用の成否を渡す（メインスレッドの有効化状態は Worker に引き継が
+  // れないため）。バッチ52: モード分岐は廃止し、有効化は常時試みる。
+  const advancedRun = !catalogFailed,
+    key = active.id + "|advanced";
   try {
-    worker = new Worker(new URL("./worker.js", import.meta.url), {
-      type: "module",
-    });
-    worker.onmessage = ({ data }) => {
-      if (data.id !== request) return;
-      clearTimeout(watchdog);
-      worker.terminate();
-      applyResult(data.result);
-    };
-    worker.onerror = () => {
-      clearTimeout(watchdog);
-      worker.terminate();
-      $("run").disabled = false;
-      // P-N1 副次表面: onerror は開始失敗だけでなく実行中の異常終了
-      // （メモリ不足で Worker が死ぬ場合など）でも発火する。「開始でき
-      // ません」「開き直してください」という原因と合わない文言にせず、
-      // どちらの場合でも成り立つ案内にする。
-      $("resultStatus").textContent =
-        "解析用Workerでエラーが発生しました。コードを小さくして再実行してください。";
-    };
-    // 統合第1弾: Worker 内でも高度エンジンを有効化できるよう、現在の
-    // モードとカタログ適用の成否を渡す（Worker は実行ごとに作り直され、
-    // メインスレッドの有効化状態を引き継がないため）。
+    // FIX-PYTHON-FLOW: Worker は種類が同じで、かつ実行中でなければ
+    // 再利用する（高度エンジンの有効化を Worker 内に残し、実行のたびに
+    // 読み込み直さない）。キーが違う場合と、実行中の再実行（従来どおり
+    // 打ち切る）の場合だけ作り直す。
+    if (!worker || workerKey !== key || workerBusy) {
+      worker?.terminate();
+      worker = new Worker(new URL("./worker.js", import.meta.url), {
+        type: "module",
+      });
+      workerKey = key;
+      workerBusy = false;
+      worker.onmessage = ({ data }) => {
+        if (data.phase === "activated") {
+          // 読み込みが終わった合図。ここからは実行本体だけが残る
+          // ので、ウォッチドッグを実行本体用の上限へ切り替える。
+          if (data.id === request) armWatchdog(RUN_WATCHDOG_MS);
+          return;
+        }
+        // 結果が返れば Worker は空き状態に戻る（古い実行の結果でも
+        // 同じ）。表示への反映は現在の request のものだけに行う。
+        workerBusy = false;
+        if (data.id !== request) return;
+        clearTimeout(watchdog);
+        applyResult(data.result);
+      };
+      worker.onerror = () => {
+        clearTimeout(watchdog);
+        worker?.terminate();
+        worker = null;
+        workerKey = null;
+        workerBusy = false;
+        $("run").disabled = false;
+        // P-N1 副次表面: onerror は開始失敗だけでなく実行中の異常終了
+        // （メモリ不足で Worker が死ぬ場合など）でも発火する。「開始でき
+        // ません」「開き直してください」という原因と合わない文言にせず、
+        // どちらの場合でも成り立つ案内にする。
+        $("resultStatus").textContent =
+          "解析用Workerでエラーが発生しました。コードを小さくして再実行してください。";
+      };
+    }
+    workerBusy = true;
     worker.postMessage({
       id,
       code,
       model,
       typeId: active.id,
-      advanced: mode === "advanced" && !catalogFailed,
     });
-    watchdog = setTimeout(() => {
-      worker.terminate();
-      $("run").disabled = false;
-      $("resultStatus").textContent =
-        "解析時間の上限で停止しました。コードを小さくして再実行してください。";
-    }, 2500);
+    // 有効化（読み込み）がある間はまず読み込み用の上限で見張り、
+    // 「activated」の合図で実行本体用の上限（従来値）へ切り替える。
+    // カタログ適用に失敗している場合は Worker 側も有効化できないため、
+    // 最初から実行本体用の上限にする。
+    armWatchdog(advancedRun ? ACTIVATION_WATCHDOG_MS : RUN_WATCHDOG_MS);
   } catch (e) {
+    workerBusy = false;
     $("run").disabled = false;
     $("resultStatus").textContent =
       "この環境ではWorkerが使えません。HTTP(S)で開いてください。";
@@ -1307,7 +1968,13 @@ $("auto").onchange = () => {
   if ($("auto").checked) run();
   else clearTimeout(timer);
 };
-$("editor").oninput = changed;
+// バッチ53（ST-06）: エディタへの直接入力はアクション欄以外からの
+// コード置換なので、古い未反映エラーは破棄してから changed() する
+// （アクション欄自身の commit は setCode 経由で oninput を発火しない）。
+$("editor").oninput = () => {
+  editorPlugin?.clearPendingErrors?.();
+  changed();
+};
 $("editor").onscroll = syncScroll;
 $("editor").onkeydown = (e) => {
   if (e.key === "Escape") {
@@ -1355,10 +2022,13 @@ async function importFile(file) {
     )
       return;
     templateId = "";
+    pendingTemplateId = "";
     draftKey = "";
     $("template").value = "";
     renderExplanation(null);
     $("editor").value = text;
+    // バッチ53（ST-06）: ファイル取込もコード置換なので未反映エラーを破棄する。
+    editorPlugin?.clearPendingErrors?.();
     changed();
     $("resultStatus").textContent =
       `${file.name}（${encoding}）を取り込みました`;
@@ -1398,104 +2068,93 @@ $("download").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-// 高度モード基盤: モード開示文。モード文面は常時表示し、高度データの
-// 一部が読み込めなかった場合だけ末尾に注記を付ける。
-function renderModeNote() {
-  let note = MODE_NOTES[mode] || MODE_NOTES.simple;
-  if (mode === "advanced" && catalogFailed)
+// 収録範囲の開示文。文面は常時表示し、高度データの一部が読み込め
+// なかった場合だけ末尾に注記を付ける。
+function renderCoverageNote() {
+  let note = COVERAGE_NOTE;
+  if (catalogFailed)
     note += "（高度データの一部を読み込めませんでした）";
-  $("modeNote").textContent = note;
+  $("coverageNote").textContent = note;
 }
-function updateModeToggle() {
-  $("modeSimple").setAttribute(
-    "aria-pressed",
-    mode === "simple" ? "true" : "false",
-  );
-  $("modeAdvanced").setAttribute(
-    "aria-pressed",
-    mode === "advanced" ? "true" : "false",
-  );
-  renderModeNote();
-}
-// 高度モード基盤: 現在種類のカタログを現在のモードで再構築する。
-// simple は基礎カタログをそのまま使う。advanced は loadAdvanced を
-// await し、mergeCatalog の結果を使う。読み込み中は基礎カタログの
-// 表示のまま待ち（偽の件数や項目を出さない）、完了後に差し替える。
-// 世代カウンタで、種類切替・モード切替が連続した場合の古い非同期
-// 結果による上書きを防ぐ。エディタのコード文字列は変更しない。
+// バッチ52: 現在種類のカタログを再構築する。単一モード化に伴い、
+// 常に loadAdvanced を await し、mergeCatalog の結果を使う。
+// 読み込み中は基礎カタログの表示のまま待ち（偽の件数や項目を出さない）、
+// 完了後に差し替える。世代カウンタで、種類切替が連続した場合の古い
+// 非同期結果による上書きを防ぐ。エディタのコード文字列は変更しない。
 async function applyCatalog() {
   let generation = ++catalogGeneration;
   let target = active;
-  if (mode !== "advanced") {
-    catalogFailed = false;
+  let loaded = null,
+    loadError = false;
+  try {
+    loaded = await loadAdvanced(target);
+  } catch {
+    loadError = true;
+  }
+  // 読み込み中に種類が変わっていたら、この結果は破棄する。
+  if (generation !== catalogGeneration || active !== target) return;
+  if (loadError || (loaded?.failed && loaded.failed.length)) {
+    // 契約 §7.1（advanced-interface.md）: 読み込み失敗（failed）がある場合は
+    // 部分合成せず、基礎カタログのみで動作する（監査 D-1 の是正）。
+    // 失敗の事実は catalogFailed 経由で coverageNote の注記に表示する。
+    catalogFailed = true;
     reference = target.reference;
     templates = target.templates;
     glossary = target.glossary || [];
   } else {
-    let loaded = null,
-      loadError = false;
-    try {
-      loaded = await loadAdvanced(target);
-    } catch {
-      loadError = true;
+    let merged = mergeCatalog(
+      {
+        reference: target.reference,
+        templates: target.templates,
+        glossary: target.glossary || [],
+      },
+      loaded,
+    );
+    // 統合第1弾: エンジン拡張フック（契約 第5章(e)）の接続。合成が
+    // 成功した場合に限り、ローダーが返した engineModule の
+    // applyAdvancedEngine(definition, merged) を1回呼ぶ。フックは
+    // 冪等であることが各ブロックの前提（有効化フラグ／登録／包みの
+    // 二重適用ガード）。フックが例外を投げた場合は、高度側が半端に
+    // 有効化された状態を避けるため、読み込み失敗と同じ扱い（基礎
+    // カタログのみ＋失敗注記）に倒す。
+    let hookFailed = false;
+    const engineModule = loaded?.engineModule;
+    if (engineModule && typeof engineModule.applyAdvancedEngine === "function") {
+      try {
+        const hooked = engineModule.applyAdvancedEngine(target, merged);
+        // 戻り値で包んだ定義を返すフック（現行ブロックでは不在だが
+        // 契約上ありうる）にも追従する：scan／simulate だけを引き継ぐ。
+        if (hooked && hooked !== target) {
+          if (typeof hooked.scan === "function") target.scan = hooked.scan;
+          if (typeof hooked.simulate === "function")
+            target.simulate = hooked.simulate;
+        }
+      } catch {
+        hookFailed = true;
+      }
     }
-    // 読み込み中に種類・モードが変わっていたら、この結果は破棄する。
-    if (generation !== catalogGeneration || active !== target) return;
-    if (loadError || (loaded?.failed && loaded.failed.length)) {
-      // 契約 §7.1（advanced-interface.md）: 読み込み失敗（failed）がある場合は
-      // 部分合成せず、基礎カタログのみで動作する（監査 D-1 の是正）。
-      // 失敗の事実は catalogFailed 経由で modeNote の注記に表示する。
+    if (merged.problems?.length)
+      console.info(
+        "高度カタログの合成で契約違反を検出しました：" +
+          merged.problems.map((p) => `${p.kind}:${p.name}`).join(", "),
+      );
+    if (hookFailed) {
       catalogFailed = true;
       reference = target.reference;
       templates = target.templates;
       glossary = target.glossary || [];
     } else {
-      let merged = mergeCatalog(
-        {
-          reference: target.reference,
-          templates: target.templates,
-          glossary: target.glossary || [],
-        },
-        loaded,
-      );
-      // 統合第1弾: エンジン拡張フック（契約 第5章(e)）の接続。合成が
-      // 成功した場合に限り、ローダーが返した engineModule の
-      // applyAdvancedEngine(definition, merged) を1回呼ぶ。フックは
-      // 冪等であることが各ブロックの前提（有効化フラグ／登録／包みの
-      // 二重適用ガード）。フックが例外を投げた場合は、高度側が半端に
-      // 有効化された状態を避けるため、読み込み失敗と同じ扱い（基礎
-      // カタログのみ＋失敗注記）に倒す。
-      let hookFailed = false;
-      const engineModule = loaded?.engineModule;
-      if (engineModule && typeof engineModule.applyAdvancedEngine === "function") {
-        try {
-          const hooked = engineModule.applyAdvancedEngine(target, merged);
-          // 戻り値で包んだ定義を返すフック（現行ブロックでは不在だが
-          // 契約上ありうる）にも追従する：scan／simulate だけを引き継ぐ。
-          if (hooked && hooked !== target) {
-            if (typeof hooked.scan === "function") target.scan = hooked.scan;
-            if (typeof hooked.simulate === "function")
-              target.simulate = hooked.simulate;
-          }
-        } catch {
-          hookFailed = true;
-        }
-      }
-      if (merged.problems?.length)
-        console.info(
-          "高度カタログの合成で契約違反を検出しました：" +
-            merged.problems.map((p) => `${p.kind}:${p.name}`).join(", "),
-        );
-      if (hookFailed) {
-        catalogFailed = true;
-        reference = target.reference;
-        templates = target.templates;
-        glossary = target.glossary || [];
-      } else {
-        catalogFailed = false;
-        reference = merged.reference;
-        templates = merged.templates;
-        glossary = merged.glossary || [];
+      catalogFailed = false;
+      reference = merged.reference;
+      templates = merged.templates;
+      glossary = merged.glossary || [];
+      // バッチ53（ST-04）: 合成済みカタログが確定した時点で、基礎一覧
+      // だけでは照合できなかった記録済みテンプレート選択を復元する。
+      // 合成済み一覧にも無ければ、ここで初めて復元待ちを落とす。
+      if (pendingTemplateId) {
+        if (templates.some((t) => t.id === pendingTemplateId))
+          templateId = pendingTemplateId;
+        pendingTemplateId = "";
       }
     }
   }
@@ -1503,7 +2162,7 @@ async function applyCatalog() {
   // するための機構側の差し込み（cmd／UI.Vision／Python が利用する。
   // 未設定のまま使う単体テスト環境では各種類の従来動作になる）。
   target.__catalogReference = reference;
-  renderModeNote();
+  renderCoverageNote();
   // 再構築後のカタログに現在のテンプレートが無ければ選択を外す
   // （解説は消すが、エディタのコード文字列は変更しない）。
   if (templateId && !templates.some((t) => t.id === templateId))
@@ -1520,37 +2179,164 @@ async function applyCatalog() {
   // チップの状態タグを新しいカタログで付け直すため再解析する。
   run();
 }
-// 高度モード基盤: トグル操作。保存し、トグル表示と開示文を更新して
-// 現在種類のカタログを再構築する。エディタ・下書きには触れない
-// （applyCatalog／run はコード文字列を変更しない）。
-function changeMode(next) {
-  if (next !== "simple" && next !== "advanced") return;
-  mode = next;
-  setMode(mode);
-  catalogFailed = false;
-  updateModeToggle();
-  // 統合第1弾: 高度モードでのみ現れる種別（U-47）の表示を切り替える。
-  renderTypeOptions();
-  if (active.advancedOnly && mode !== "advanced") {
-    // 表示できなくなった種別に留まらない。下書きは switchType の
-    // save() で退避され、高度モードへ戻れば復元できる。
-    switchType("vba");
+// 設定ビュー（レイアウト）: パネルの配置（横／下スロット＋スロット内の
+// 順序）とスロットの大きさを、専用キー programming-practice-layout-v1 に
+// 保存し、練習ビューへ即時反映する。下書きの保存には干渉しない。
+let layoutSettings = getLayoutSettings();
+const LAYOUT_PANEL_ELEMENTS = {
+  trace: () => $("panelTrace"),
+  used: () => $("panelUsed"),
+  final: () => $("panelFinal"),
+};
+const LAYOUT_PANEL_LABELS = {
+  trace: "コードの動き",
+  // バッチ53（ST-09）: 練習ビューの実見出し（index.html の「使用中の項目」。
+  // 関数以外の項目も含むため一般化済み）に合わせる。
+  used: "使用中の項目",
+  final: "終わったときの状態",
+};
+// スライダーが「標準（大きさ未設定）」のときに表示位置へ置く名目値。
+const LAYOUT_SIZE_NOMINAL = { sideWidthPct: 25, bottomHeightPx: 420 };
+function applyLayout(settings) {
+  const side = $("sideSlot"),
+    bottom = $("bottomSlot");
+  for (const id of settings.slots.side)
+    side.appendChild(LAYOUT_PANEL_ELEMENTS[id]());
+  for (const id of settings.slots.bottom)
+    bottom.appendChild(LAYOUT_PANEL_ELEMENTS[id]());
+  side.hidden = settings.slots.side.length === 0;
+  bottom.hidden = settings.slots.bottom.length === 0;
+  const workspace = document.querySelector(".workspace");
+  if (settings.sideWidthPct == null) workspace.style.removeProperty("--side-w");
+  else workspace.style.setProperty("--side-w", settings.sideWidthPct + "%");
+  if (settings.bottomHeightPx == null)
+    workspace.style.removeProperty("--bottom-h");
+  else
+    workspace.style.setProperty("--bottom-h", settings.bottomHeightPx + "px");
+  workspace.classList.toggle(
+    "has-bottom-size",
+    settings.bottomHeightPx != null,
+  );
+  document
+    .querySelector(".left-column")
+    .classList.toggle("no-bottom", settings.slots.bottom.length === 0);
+  const rightColumn = document.querySelector(".right-column");
+  rightColumn.classList.toggle("no-side", settings.slots.side.length === 0);
+  rightColumn.classList.toggle(
+    "side-tall",
+    settings.slots.side.some((id) => id !== "used"),
+  );
+  // 狭幅（単列）では下スロット→横スロットの順に、設定どおりの順序で並べる
+  // （761px 以上ではスロット内の DOM 順がそのまま効くため影響しない）。
+  [...settings.slots.bottom, ...settings.slots.side].forEach((id, i) => {
+    LAYOUT_PANEL_ELEMENTS[id]().style.order = String(3 + i);
+  });
+}
+function renderSlotList(list, slot, ids) {
+  list.replaceChildren();
+  if (!ids.length) {
+    list.append(el("li", "（なし）", "slot-empty"));
     return;
   }
-  applyCatalog();
+  const other = slot === "side" ? "bottom" : "side";
+  ids.forEach((id, i) => {
+    const row = el("li", undefined, "slot-row");
+    row.append(el("span", LAYOUT_PANEL_LABELS[id], "slot-row-name"));
+    const up = el("button", "上へ");
+    up.type = "button";
+    up.disabled = i === 0;
+    up.onclick = () => swapLayoutPanels(slot, i, i - 1);
+    const down = el("button", "下へ");
+    down.type = "button";
+    down.disabled = i === ids.length - 1;
+    down.onclick = () => swapLayoutPanels(slot, i, i + 1);
+    const move = el("button", other === "side" ? "横スロットへ" : "下スロットへ");
+    move.type = "button";
+    move.onclick = () => moveLayoutPanel(id, slot, other);
+    row.append(up, down, move);
+    list.append(row);
+  });
 }
-$("modeSimple").onclick = () => changeMode("simple");
-$("modeAdvanced").onclick = () => changeMode("advanced");
+function syncLayoutSizeControls() {
+  $("layoutSideWidth").value =
+    layoutSettings.sideWidthPct ?? LAYOUT_SIZE_NOMINAL.sideWidthPct;
+  $("layoutSideWidthValue").textContent =
+    layoutSettings.sideWidthPct == null
+      ? "標準"
+      : layoutSettings.sideWidthPct + "%";
+  $("layoutBottomHeight").value =
+    layoutSettings.bottomHeightPx ?? LAYOUT_SIZE_NOMINAL.bottomHeightPx;
+  $("layoutBottomHeightValue").textContent =
+    layoutSettings.bottomHeightPx == null
+      ? "標準"
+      : layoutSettings.bottomHeightPx + "px";
+}
+function renderLayoutControls() {
+  renderSlotList($("sideSlotList"), "side", layoutSettings.slots.side);
+  renderSlotList($("bottomSlotList"), "bottom", layoutSettings.slots.bottom);
+  syncLayoutSizeControls();
+}
+function commitLayout(next) {
+  layoutSettings = setLayoutSettings(next);
+  applyLayout(layoutSettings);
+  renderLayoutControls();
+}
+function swapLayoutPanels(slot, i, j) {
+  const ids = [...layoutSettings.slots[slot]];
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  commitLayout({
+    ...layoutSettings,
+    slots: { ...layoutSettings.slots, [slot]: ids },
+  });
+}
+function moveLayoutPanel(id, from, to) {
+  commitLayout({
+    ...layoutSettings,
+    slots: {
+      ...layoutSettings.slots,
+      [from]: layoutSettings.slots[from].filter((x) => x !== id),
+      [to]: [...layoutSettings.slots[to], id],
+    },
+  });
+}
+document.querySelectorAll("[data-layout-preset]").forEach((b) => {
+  b.addEventListener("click", () =>
+    commitLayout(LAYOUT_PRESETS[b.dataset.layoutPreset]),
+  );
+});
+$("layoutSideWidth").addEventListener("input", (e) => {
+  layoutSettings = setLayoutSettings({
+    ...layoutSettings,
+    sideWidthPct: Number(e.target.value),
+  });
+  applyLayout(layoutSettings);
+  syncLayoutSizeControls();
+});
+$("layoutBottomHeight").addEventListener("input", (e) => {
+  layoutSettings = setLayoutSettings({
+    ...layoutSettings,
+    bottomHeightPx: Number(e.target.value),
+  });
+  applyLayout(layoutSettings);
+  syncLayoutSizeControls();
+});
+$("layoutSideWidthAuto").onclick = () =>
+  commitLayout({ ...layoutSettings, sideWidthPct: null });
+$("layoutBottomHeightAuto").onclick = () =>
+  commitLayout({ ...layoutSettings, bottomHeightPx: null });
+$("layoutReset").onclick = () => commitLayout(LAYOUT_PRESETS.standard);
+applyLayout(layoutSettings);
+renderLayoutControls();
 function switchType(id, savePrevious = true) {
   if (savePrevious) save();
   worker?.terminate();
+  worker = null;
+  workerKey = null;
+  workerBusy = false;
   clearTimeout(timer);
   clearTimeout(watchdog);
   request++;
   active = getDefinition(id);
-  // 統合第1弾: 高度モード専用種別は簡易モードでは開かない（防御的
-  // フォールバック。通常はセレクタに現れないため到達しない）。
-  if (active.advancedOnly && mode !== "advanced") active = getDefinition("vba");
   templates = active.templates;
   reference = active.reference;
   glossary = active.glossary || [];
@@ -1561,7 +2347,7 @@ function switchType(id, savePrevious = true) {
   // 世代カウンタで無効化し、失敗注記も基礎カタログ用にリセットする。
   catalogGeneration++;
   catalogFailed = false;
-  renderModeNote();
+  renderCoverageNote();
   result = null;
   paths = [];
   current = 0;
@@ -1601,6 +2387,12 @@ function switchType(id, savePrevious = true) {
   // R22-N25: 種類切替時の復元でも、記録されたテンプレート選択は
   // 復元コードが下書き（原本と異なる）という理由で切り離さない。
   templateId = restoredTemplateSelection(saved, templates);
+  // バッチ53（ST-04）: 記録された選択が基礎カタログに無い場合は高度
+  // カタログ由来の可能性があるため、"" で確定させず復元待ちに保持する
+  // （applyCatalog が合成済み一覧で照合して復元／確定する）。この後の
+  // save() は pendingTemplateId を記録として書き続けるため消えない。
+  pendingTemplateId =
+    !templateId && saved?.templateId ? saved.templateId : "";
   $("template").value = templateId;
   $("editor").value = saved?.code ?? first?.code ?? "";
   draftKey = saved?.draftOrigin ?? saved?.templateId ?? "";
@@ -1632,18 +2424,15 @@ function switchType(id, savePrevious = true) {
   updateUsed();
   save();
   run();
-  // 高度モード基盤: 基礎カタログで即時描画してから、高度モードなら
-  // 高度データの読み込みとマージで再構築する。
-  if (mode === "advanced") applyCatalog();
+  // バッチ52: 基礎カタログで即時描画してから、常に高度データの
+  // 読み込みとマージで再構築する（単一モード）。
+  applyCatalog();
 }
-// 統合第1弾: 種別セレクタの選択肢はモードで変わる（高度モードでのみ
-// 現れる種別 U-47 を含めるかどうか）。現在の種別が選択肢に残る場合は
-// その選択を保つ。
+// 統合第1弾: 種別セレクタの選択肢は全種別（旧・高度モード専用種別
+// U-47 を含む）。バッチ52の単一モード化で常時全種別を表示する。
+// 現在の種別が選択肢に残る場合はその選択を保つ。
 function renderTypeOptions() {
-  const visible =
-    mode === "advanced"
-      ? [...definitions, ...advancedOnlyDefinitions]
-      : definitions;
+  const visible = [...definitions, ...advancedOnlyDefinitions];
   $("macroType").replaceChildren();
   for (let type of visible) {
     let option = el("option", type.name);
@@ -1655,19 +2444,14 @@ function renderTypeOptions() {
 renderTypeOptions();
 $("macroType").onchange = (e) => switchType(e.target.value);
 $("modelJson").oninput = changed;
-// 高度モード基盤: 起動時の保存モードをトグル表示と開示文へ反映する。
-updateModeToggle();
+// バッチ52: 起動時は開示文を表示し、単一モードのカタログで開始する。
+renderCoverageNote();
 switchType(active.id, false);
 // R7-50: 起動時に壊れた下書きを退避・整復した場合は、その旨を通知する。
 // switchType 内の save() が成功しても消えないよう、初期化の最後で出す。
 if (recoveredDraftNotice) $("recoveryNotice").hidden = false;
+// UI修正（ユーザー指示 2026-11-19）: ヘッダーバー自体を撤去したため、
+// 状態表示（オフライン対応／オンライン）への書き込みは廃止した。
+// Service Worker の登録自体は従来どおり行う（オフライン機能は不変）。
 if ("serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register("./sw.js")
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => {
-      $("offline").textContent = "オフライン対応";
-    })
-    .catch(() => {
-      $("offline").textContent = "オンライン";
-    });
+  navigator.serviceWorker.register("./sw.js").catch(() => {});

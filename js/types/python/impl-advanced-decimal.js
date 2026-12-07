@@ -9,9 +9,9 @@
  * 基盤の制約（単項演算子・int()/float()/abs() のネイティブ dispatch が無い等）は
  * docs/audit/b7-g2-report.md の基盤要請に記録した。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, registerStdlibClass, makeNative, NOT_HANDLED } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, makeNative, NOT_HANDLED, registerRunStateReset } from './stdlib-registry.js';
 
-const { NUM, BOOL, NONE, TUPLE, DICT, UNK, dictSet } = PyAPI;
+const { NUM, EXACT, BOOL, NONE, TUPLE, DICT, UNK, dictSet } = PyAPI;
 const I = (v) => NUM(v, false);
 const BIGDESC = 'とても大きな整数・この説明では正確に計算しません';
 const SIG_ORDER = ['InvalidOperation', 'FloatOperation', 'DivisionByZero', 'Overflow', 'Underflow', 'Subnormal', 'Inexact', 'Rounded', 'Clamped'];
@@ -124,6 +124,14 @@ const DefaultContextNative = makeNative('decimal.Context', templateData());
 const BasicContextNative = makeNative('decimal.Context', basicData());
 const ExtendedContextNative = makeNative('decimal.Context', extendedData());
 let CUR = null; // 現在のコンテキスト（ネイティブ値）。初回 getcontext で DefaultContext の複製を作る
+/* F2 是正：現在コンテキストと各テンプレートの可変 data は実行ごとに初期値へ戻す
+ * （getcontext().prec 等の変更が他のパス・次の実行へ漏れないように） */
+registerRunStateReset(() => {
+  CUR = null;
+  DefaultContextNative.data = templateData();
+  BasicContextNative.data = basicData();
+  ExtendedContextNative.data = extendedData();
+});
 function curNative() { if (!CUR) CUR = makeNative('decimal.Context', copyCxData(DefaultContextNative.data)); return CUR; }
 function curData() { return curNative().data; }
 
@@ -301,6 +309,15 @@ function toIntExact(ctx, v) {
   const C = BigInt(d.d);
   if (C % div !== 0n) return null;
   return (C / div) * (d.s ? -1n : 1n);
+}
+// バッチ51裁定（CONV-R9-PYREF-A 申し送り）：引数を取らない Decimal
+// メソッドは、実 CPython 3.12.3 では位置引数もキーワード引数も
+// TypeError（実測：canonical／conjugate／copy_abs／copy_negate／
+// copy_sign／as_tuple／is_* 群はいずれも context= を拒否する。
+// number_class／to_eng_string／normalize は context= を受理するため対象外）。
+function noArgsKw(ctx, args, kwargs, fname) {
+  if (args && args.length) ctx.err('TypeError', fname + '() takes no arguments (' + args.length + ' given)', '');
+  if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', fname + '() takes no keyword arguments', '');
 }
 function resolveCx(ctx, kwargs) {
   const c = kwargs ? kwargs.context : undefined;
@@ -1194,8 +1211,8 @@ function integralOperand(ctx, cx, v) { // scaleb／shift／rotate の第2引数
 }
 
 const DEC_METHODS = {
-  adjusted: (ctx, self) => { const d = self.data; return I(d.k === 'f' && !isZeroD(d) ? adjOf(d) : 0); },
-  as_integer_ratio: (ctx, self) => {
+  adjusted: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.adjusted'); const d = self.data; return I(d.k === 'f' && !isZeroD(d) ? adjOf(d) : 0); },
+  as_integer_ratio: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.as_integer_ratio');
     const d = self.data;
     if (d.k === 'i') ctx.err('OverflowError', 'cannot convert Infinity to integer ratio', '');
     if (d.k !== 'f') ctx.err('ValueError', 'cannot convert NaN to integer ratio', '');
@@ -1204,37 +1221,38 @@ const DEC_METHODS = {
     else { num = BigInt(d.d); den = pow10(-d.e); }
     const g = bigGcd(num, den); num /= g; den /= g;
     if (d.s) num = -num;
-    const SAFE = 9007199254740991n;
-    if (num > SAFE || num < -SAFE || den > SAFE) return ctx.unk(BIGDESC);
-    return TUPLE([I(Number(num)), I(Number(den))]);
+    /* バッチ107 A2（横展開）：分子・分母は正確な BigInt で確定しているため、
+     * 安全範囲外でも UNK へ倒さず EXACT 構築子へ載せる */
+    return TUPLE([EXACT(num), EXACT(den)]);
   },
-  as_tuple: (ctx, self) => {
+  as_tuple: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.as_tuple');
     const d = self.data;
     const digits = d.k === 'f' ? (d.d === '0' ? [0] : d.d.split('').map(Number)) : (d.k === 'i' ? [0] : (d.d === '' ? [] : d.d.split('').map(Number)));
     const exp = d.k === 'f' ? I(d.e) : (d.k === 'i' ? 'F' : d.k === 'n' ? 'n' : 'N');
-    return TUPLE([I(d.s), TUPLE(digits.map((x) => I(x))), exp]);
+    // D-R10-17：素のタプルではなく DecimalTuple（名前付きタプル）を返す。
+    return makeNative('decimal.DecimalTuple', { vals: [I(d.s), TUPLE(digits.map((x) => I(x))), exp] });
   },
-  canonical: (ctx, self) => wrapDec(ctx, cloneDec(self.data)),
+  canonical: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.canonical'); return wrapDec(ctx, cloneDec(self.data)); },
   compare: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('比較の結果'); return wrapDec(ctx, opCompare(ctx, resolveCx(ctx, kwargs), self.data, o, false)); },
   compare_signal: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('比較の結果'); return wrapDec(ctx, opCompare(ctx, resolveCx(ctx, kwargs), self.data, o, true)); },
   compare_total: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('比較の結果'); const c = cmpTotal(self.data, o); return wrapDec(ctx, mkFin(c < 0 ? 1 : 0, String(Math.abs(c)), 0)); },
   compare_total_mag: (ctx, self, args) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('比較の結果'); const c = cmpTotal(magOf(self.data), magOf(o)); return wrapDec(ctx, mkFin(c < 0 ? 1 : 0, String(Math.abs(c)), 0)); },
-  conjugate: (ctx, self) => wrapDec(ctx, cloneDec(self.data)),
-  copy_abs: (ctx, self) => { const d = cloneDec(self.data); d.s = 0; return wrapDec(ctx, d); },
-  copy_negate: (ctx, self) => { const d = cloneDec(self.data); d.s = d.s ? 0 : 1; return wrapDec(ctx, d); },
-  copy_sign: (ctx, self, args) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('コピーの結果'); const d = cloneDec(self.data); d.s = o.s; return wrapDec(ctx, d); },
+  conjugate: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.conjugate'); return wrapDec(ctx, cloneDec(self.data)); },
+  copy_abs: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.copy_abs'); const d = cloneDec(self.data); d.s = 0; return wrapDec(ctx, d); },
+  copy_negate: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.copy_negate'); const d = cloneDec(self.data); d.s = d.s ? 0 : 1; return wrapDec(ctx, d); },
+  copy_sign: (ctx, self, args, kwargs) => { /* D-R10-12：実署名は (self, /, other, context=None)。バッチ51の全面拒否は過是正だった */ let ov = args[0]; if (kwargs && kwargs.other !== undefined) { if (args.length) ctx.err('TypeError', "Decimal.copy_sign() got multiple values for argument 'other'", ''); ov = kwargs.other; } const o = operand(ctx, ov); if (!o) return ctx.unk('コピーの結果'); const d = cloneDec(self.data); d.s = o.s; return wrapDec(ctx, d); },
   exp: (ctx, self, args, kwargs) => wrapDec(ctx, opExp(ctx, resolveCx(ctx, kwargs), self.data)),
   fma: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]), t = operand(ctx, args[1]); if (!o || !t) return ctx.unk('fma の結果'); return wrapDec(ctx, opFma(ctx, resolveCx(ctx, kwargs), self.data, o, t)); },
-  is_canonical: (ctx) => BOOL(true),
-  is_finite: (ctx, self) => BOOL(self.data.k === 'f'),
-  is_infinite: (ctx, self) => BOOL(self.data.k === 'i'),
-  is_nan: (ctx, self) => BOOL(self.data.k === 'n' || self.data.k === 's'),
+  is_canonical: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_canonical'); return BOOL(true); },
+  is_finite: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_finite'); return BOOL(self.data.k === 'f'); },
+  is_infinite: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_infinite'); return BOOL(self.data.k === 'i'); },
+  is_nan: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_nan'); return BOOL(self.data.k === 'n' || self.data.k === 's'); },
   is_normal: (ctx, self, args, kwargs) => { const cx = resolveCx(ctx, kwargs); const d = self.data; return BOOL(d.k === 'f' && !isZeroD(d) && adjOf(d) >= cx.Emin); },
-  is_qnan: (ctx, self) => BOOL(self.data.k === 'n'),
-  is_signed: (ctx, self) => BOOL(self.data.s === 1),
-  is_snan: (ctx, self) => BOOL(self.data.k === 's'),
+  is_qnan: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_qnan'); return BOOL(self.data.k === 'n'); },
+  is_signed: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_signed'); return BOOL(self.data.s === 1); },
+  is_snan: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_snan'); return BOOL(self.data.k === 's'); },
   is_subnormal: (ctx, self, args, kwargs) => { const cx = resolveCx(ctx, kwargs); const d = self.data; return BOOL(d.k === 'f' && !isZeroD(d) && adjOf(d) < cx.Emin); },
-  is_zero: (ctx, self) => BOOL(isZeroD(self.data)),
+  is_zero: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.is_zero'); return BOOL(isZeroD(self.data)); },
   ln: (ctx, self, args, kwargs) => wrapDec(ctx, opLn(ctx, resolveCx(ctx, kwargs), self.data)),
   log10: (ctx, self, args, kwargs) => wrapDec(ctx, opLog10(ctx, resolveCx(ctx, kwargs), self.data)),
   logb: (ctx, self, args, kwargs) => wrapDec(ctx, opLogb(ctx, resolveCx(ctx, kwargs), self.data)),
@@ -1251,8 +1269,8 @@ const DEC_METHODS = {
   next_toward: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('結果'); return wrapDec(ctx, opNextToward(ctx, resolveCx(ctx, kwargs), self.data, o)); },
   normalize: (ctx, self, args, kwargs) => wrapDec(ctx, opNormalize(ctx, resolveCx(ctx, kwargs), self.data)),
   number_class: (ctx, self, args, kwargs) => numberClassOf(resolveCx(ctx, kwargs), self.data),
-  quantize: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('quantize の結果'); return wrapDec(ctx, opQuantize(ctx, resolveCx(ctx, kwargs), self.data, o, roundingArg(ctx, kwargs))); },
-  radix: (ctx) => wrapDec(ctx, mkFin(0, '10', 0)),
+  quantize: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0] !== undefined ? args[0] : (kwargs && kwargs.exp)); if (!o) return ctx.unk('quantize の結果'); return wrapDec(ctx, opQuantize(ctx, resolveCx(ctx, kwargs), self.data, o, roundingArg(ctx, kwargs))); },
+  radix: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.radix'); return wrapDec(ctx, mkFin(0, '10', 0)); },
   remainder_near: (ctx, self, args, kwargs) => { const o = operand(ctx, args[0]); if (!o) return ctx.unk('剰余'); return wrapDec(ctx, opRemainder(ctx, resolveCx(ctx, kwargs), self.data, o, true)); },
   rotate: (ctx, self, args, kwargs) => { const cx = resolveCx(ctx, kwargs); const o = integralOperand(ctx, cx, args[0]); if (!o) return ctx.unk('rotate の結果'); return wrapDec(ctx, opShiftRotate(ctx, cx, self.data, o, true)); },
   same_quantum: (ctx, self, args) => {
@@ -1272,7 +1290,170 @@ const DEC_METHODS = {
   to_integral_value: (ctx, self, args, kwargs) => wrapDec(ctx, opToIntegral(ctx, resolveCx(ctx, kwargs), self.data, roundingArg(ctx, kwargs), false)),
 };
 
+/* D-R10-12：Decimal メソッドのキーワード検証。実 CPython 3.12.3 の署名では
+ * ほとんどのメソッドが context= のみ（quantize は exp／rounding、
+ * to_integral 系は rounding、copy_sign は other）を受理し、それ以外の
+ * キーワードは TypeError。noArgsKw で全面拒否済みのメソッドは対象外。 */
+const DEC_KW_ALLOWED = {
+  compare_total: ['context'], compare_total_mag: ['context'], same_quantum: ['context'], fma: ['context'],
+  quantize: ['exp', 'rounding', 'context'],
+  to_integral: ['rounding', 'context'], to_integral_exact: ['rounding', 'context'], to_integral_value: ['rounding', 'context'],
+  copy_sign: ['other', 'context'],
+};
+const DEC_KW_NONE = new Set(['adjusted', 'as_integer_ratio', 'as_tuple', 'canonical', 'conjugate', 'copy_abs', 'copy_negate', 'is_canonical', 'is_finite', 'is_infinite', 'is_nan', 'is_qnan', 'is_snan', 'is_signed', 'is_zero', 'radix']);
+for (const k of Object.keys(DEC_METHODS)) {
+  if (DEC_KW_NONE.has(k)) continue;
+  const orig = DEC_METHODS[k];
+  const allowed = DEC_KW_ALLOWED[k] || ['context'];
+  DEC_METHODS[k] = (ctx, self, args, kwargs) => {
+    if (kwargs) for (const key of Object.keys(kwargs)) {
+      if (!allowed.includes(key)) ctx.err('TypeError', "Decimal." + k + "() got an unexpected keyword argument '" + key + "'", '');
+    }
+    return orig(ctx, self, args, kwargs);
+  };
+}
+
+/* D-R10-17：DecimalTuple（as_tuple の戻り値の名前付きタプル型） */
+const DT_CLASS = {
+  typeName: 'DecimalTuple',
+  construct: (ctx, args, kwargs) => {
+    let vals = args.slice();
+    if (kwargs) {
+      const names = ['sign', 'digits', 'exponent'];
+      for (const key of Object.keys(kwargs)) {
+        const ix = names.indexOf(key);
+        if (ix < 0) ctx.err('TypeError', "DecimalTuple() got an unexpected keyword argument '" + key + "'", '');
+        if (vals[ix] !== undefined) ctx.err('TypeError', "DecimalTuple() got multiple values for argument '" + key + "'", '');
+        vals[ix] = kwargs[key];
+      }
+    }
+    if (vals.length !== 3 || vals.some((v) => v === undefined)) ctx.err('TypeError', 'DecimalTuple(sign, digits, exponent) の3要素が必要です', '');
+    return makeNative('decimal.DecimalTuple', { vals });
+  },
+  attrs: {
+    sign: (ctx, self) => self.data.vals[0],
+    digits: (ctx, self) => self.data.vals[1],
+    exponent: (ctx, self) => self.data.vals[2],
+    _fields: (ctx, self) => TUPLE(['sign', 'digits', 'exponent']),
+    // PYREF-B-R15-10 是正：_field_defaults（実物は {}）が欠落していた
+    _field_defaults: (ctx, self) => DICT(),
+  },
+  classAttrs: {
+    _fields: () => TUPLE(['sign', 'digits', 'exponent']),
+    _field_defaults: () => DICT(),
+    __match_args__: () => TUPLE(['sign', 'digits', 'exponent']),
+  },
+  /* PYENGINE-R11-06 是正：名前付きタプルは tuple のサブクラスであり
+   * count／index を継承する（実 CPython 3.12.3 実測）。従来は欠落し
+   * AttributeError になっていた。 */
+  methods: {
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      let n = 0;
+      for (const v of self.data.vals) if (ctx.eq(v, args[0]) === true) n++;
+      return I(n);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const vals = self.data.vals, len = vals.length;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(vals[i], args[0]) === true) return I(i);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+    },
+    /* PYENGINE-R12-04 是正：名前付きタプルの _replace／_asdict が欠落し
+     * 虚偽の AttributeError になっていた（実 CPython 3.12.3 実測）。
+     * _make は classMethods 側に置く。 */
+    _replace: (ctx, self, args, kwargs) => {
+      if (args.length) ctx.err('TypeError', '_replace() は位置引数を受け取りません', '');
+      const names = ['sign', 'digits', 'exponent'];
+      const bad = Object.keys(kwargs || {}).filter((k) => !names.includes(k));
+      if (bad.length) ctx.err('ValueError', 'Got unexpected field names: ' + ctx.repr(TUPLE(bad)), '');
+      const vals = self.data.vals.slice();
+      for (const k of Object.keys(kwargs || {})) vals[names.indexOf(k)] = kwargs[k];
+      return makeNative('decimal.DecimalTuple', { vals });
+    },
+    _asdict: (ctx, self) => {
+      const d = DICT();
+      dictSet(d, 'sign', self.data.vals[0]);
+      dictSet(d, 'digits', self.data.vals[1]);
+      dictSet(d, 'exponent', self.data.vals[2]);
+      return d;
+    },
+  },
+  classMethods: {
+    _make: (ctx, args) => {
+      if (args.length !== 1) ctx.err('TypeError', '_make() は引数が1つ必要です', '');
+      const vals = ctx.listOf(args[0]);
+      if (!vals) ctx.err('TypeError', 'DecimalTuple._make() にはシーケンスを使ってください', '');
+      if (vals.length !== 3) ctx.err('TypeError', 'Expected 3 arguments, got ' + vals.length, '');
+      return makeNative('decimal.DecimalTuple', { vals: vals.slice() });
+    },
+  },
+  /* PYREF-B-R12-03 是正：DecimalTuple も tuple のサブクラスであり、tuple との
+   * 連結（+）と反復（*）は素の tuple を返す（実 CPython 3.12.3 実測）。 */
+  binop: (ctx, self, op, other, reflected) => {
+    const tupOf = (v) => {
+      if (PyAPI.isTuple(v)) return v.__tuple;
+      if (v && v.__native && v.data && Array.isArray(v.data.vals)) return v.data.vals;
+      if (v && v.__native && v.data && Array.isArray(v.data.values)) return v.data.values;
+      return null;
+    };
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(self.data.vals) : self.data.vals.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...self.data.vals);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
+  },
+  // PYREF-B-R13-03／04／05 是正：包含・順序比較・reversed() の tuple 表面
+  contains: (ctx, self, item) => self.data.vals.some((v) => ctx.eq(v, item) === true),
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, self.data.vals, op, other),
+  tupleLike: true,
+  builtinParents: ['tuple'], // PYREF-B-R14-05 是正：namedtuple は tuple のサブクラス（isinstance／issubclass）
+  repr: (ctx, self) => 'DecimalTuple(sign=' + ctx.repr(self.data.vals[0]) + ', digits=' + ctx.repr(self.data.vals[1]) + ', exponent=' + ctx.repr(self.data.vals[2]) + ')',
+  len: () => 3,
+  iter: (ctx, self) => self.data.vals,
+  getitem: (ctx, self, key) => {
+    if (key && key.__slice) return ctx.NOT_HANDLED;
+    const n = ctx.int(key);
+    if (n === null) { ctx.err('TypeError', 'tuple indices must be integers or slices', ''); return UNK(''); }
+    let i = n; if (i < 0) i += 3;
+    if (i < 0 || i >= 3) { ctx.err('IndexError', 'tuple index out of range', ''); return UNK(''); }
+    return self.data.vals[i];
+  },
+  eq: (ctx, self, other) => {
+    const ov = other && other.__native === 'decimal.DecimalTuple' ? other.data.vals : PyAPI.tupleValsOf(other);
+    if (!ov || ov.length !== 3) return false;
+    for (let i = 0; i < 3; i++) { const e = ctx.eq(self.data.vals[i], ov[i]); if (e !== true) return e; }
+    return true;
+  },
+  hash: (ctx, self) => 'decimal.DecimalTuple:' + self.data.vals.map((v) => ctx.repr(v)).join(','),
+};
+registerStdlibClass('decimal.DecimalTuple', DT_CLASS);
+
 function constructDecimal(ctx, args, kwargs) {
+  // CONV-R8-PYENGINE 是正：Decimal(value=..., context=...) の名前つきを
+  // 実 CPython 3.12.3 どおり束縛する。従来は value= を無言で落として
+  // Decimal(value='1.5') が無言で 0 になっていた（実測：二重指定・
+  // 未知のキーワードは TypeError。context= は構築結果に影響しない）。
+  if (kwargs) for (const k of Object.keys(kwargs)) {
+    if (k !== 'value' && k !== 'context') ctx.err('TypeError', 'Decimal() にキーワード引数「' + k + '」はありません', '');
+  }
+  if (kwargs && 'value' in kwargs && args.length >= 1) ctx.err('TypeError', 'Decimal() の引数「value」が位置とキーワードの両方で渡されています', '');
+  if (kwargs && 'context' in kwargs && args.length >= 2) ctx.err('TypeError', 'Decimal() の引数「context」が位置とキーワードの両方で渡されています', '');
+  if (kwargs && 'value' in kwargs) args = [kwargs.value, ...args.slice(1)];
   let cx = curData();
   const cArg = args.length > 1 ? args[1] : (kwargs ? kwargs.context : undefined);
   if (cArg !== undefined && !(cArg && ctx.isNone(cArg))) {
@@ -1360,8 +1541,10 @@ const DEC_CLASS = {
       else if (e > 0) digits = digits + '0'.repeat(e);
       if (digits === '0') return I(0);
       const v = BigInt(digits);
-      if (v > 9007199254740991n) return ctx.unk(BIGDESC);
-      return I(d.s ? -Number(v) : Number(v));
+      /* バッチ106 A2（§6-8 ピン是正）：正確な BigInt が手元にあるため、安全
+       * 整数超でも未確定へ倒さず EXACT で正確な int を返す（負側も同一。
+       * 例：round(Decimal('1E+30')) = 1000000000000000000000000000000） */
+      return EXACT(d.s ? -v : v);
     }
     if (ctx.isUnk(nd)) return ctx.unk('round の結果');
     let n;
@@ -1380,15 +1563,8 @@ const DEC_CLASS = {
       ctx.err('TypeError', 'argument must be int or float', '');
       return ctx.unk('Decimal の値');
     },
-    from_number: (ctx, args) => {
-      const v = args[0];
-      if (isDecNative(v)) return wrapDec(ctx, cloneDec(v.data));
-      if (ctx.isBool(v)) return wrapDec(ctx, mkFin(0, v.v ? '1' : '0', 0));
-      if (ctx.isNum(v) && v.f) return wrapDec(ctx, decFromDouble(v.v));
-      if (ctx.isNum(v) && !v.f) { if (!Number.isSafeInteger(v.v)) return ctx.unk(BIGDESC); return wrapDec(ctx, decFromIntNum(v.v)); }
-      if (ctx.isUnk(v)) return ctx.unk('Decimal の値');
-      ctx.err('TypeError', 'argument must be a number', '');
-      return ctx.unk('Decimal の値');
+    from_number: (ctx) => {
+      ctx.err('未対応', 'decimal.Decimal.from_number は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）', '');
     },
   },
   repr: (ctx, self) => decRepr(self.data),
@@ -1396,6 +1572,13 @@ const DEC_CLASS = {
   truthy: (ctx, self) => !isZeroD(self.data),
   eq: (ctx, self, other) => {
     const a = self.data;
+    // D-R10-18：Fraction との等値も厳密比較（compare と対）。
+    if (other && other.__native === 'fractions.Fraction') {
+      if (a.k !== 'f') return false;
+      let an = BigInt(a.d || '0'); if (a.s) an = -an; let ad = 1n;
+      if (a.e >= 0) an *= 10n ** BigInt(a.e); else ad = 10n ** BigInt(-a.e);
+      return an * other.data.d === other.data.n * ad;
+    }
     const conv = other && other.__native === 'decimal.Decimal' ? { d: other.data } : toDecCompare(ctx, other);
     if (!conv) return ctx.isUnk(other) ? null : false;
     // float との等価比較は例外にはならないが FloatOperation フラグは立つ（CPython 実走）
@@ -1415,6 +1598,20 @@ const DEC_CLASS = {
   },
   compare: (ctx, self, op, other) => {
     const a = self.data;
+    // D-R10-18：Fraction との順序比較は厳密な有理数として行う（従来は
+    // toDecCompare が Fraction を変換できず虚偽 TypeError だった）。
+    if (other && other.__native === 'fractions.Fraction') {
+      if (a.k === 'n' || a.k === 's') { sig(ctx, curData(), 'InvalidOperation'); return false; }
+      let cmp;
+      if (a.k === 'i') cmp = a.s ? -1 : 1;
+      else {
+        let an = BigInt(a.d || '0'); if (a.s) an = -an; let ad = 1n;
+        if (a.e >= 0) an *= 10n ** BigInt(a.e); else ad = 10n ** BigInt(-a.e);
+        const lhs = an * other.data.d, rhs = other.data.n * ad;
+        cmp = lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
+      }
+      return op === '<' ? cmp < 0 : op === '<=' ? cmp <= 0 : op === '>' ? cmp > 0 : cmp >= 0;
+    }
     const conv = toDecCompare(ctx, other);
     if (!conv) {
       if (ctx.isUnk(other)) return null;
@@ -1642,7 +1839,7 @@ const CX_METHODS = {
     return wrapDec(ctx, opPower(ctx, self.data, a, b, mod));
   },
   quantize: (ctx, self, args) => { const a = cxOperand(ctx, self.data, args[0]), b = cxOperand(ctx, self.data, args[1]); if (!a || !b) return ctx.unk('結果'); return wrapDec(ctx, opQuantize(ctx, self.data, a, b, null)); },
-  radix: (ctx) => wrapDec(ctx, mkFin(0, '10', 0)),
+  radix: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Context.radix'); return wrapDec(ctx, mkFin(0, '10', 0)); },
   remainder: (ctx, self, args) => { const a = cxOperand(ctx, self.data, args[0]), b = cxOperand(ctx, self.data, args[1]); if (!a || !b) return ctx.unk('結果'); return wrapDec(ctx, opRemainder(ctx, self.data, a, b, false)); },
   remainder_near: (ctx, self, args) => { const a = cxOperand(ctx, self.data, args[0]), b = cxOperand(ctx, self.data, args[1]); if (!a || !b) return ctx.unk('結果'); return wrapDec(ctx, opRemainder(ctx, self.data, a, b, true)); },
   rotate: (ctx, self, args) => { const o = cxOperand(ctx, self.data, args[0]); const y = o && integralOperand(ctx, self.data, args[1]); if (!o || !y) return ctx.unk('結果'); return wrapDec(ctx, opShiftRotate(ctx, self.data, o, y, true)); },
@@ -1657,6 +1854,15 @@ const CX_METHODS = {
   to_integral_value: (ctx, self, args) => { const o = cxOperand(ctx, self.data, args[0]); if (!o) return ctx.unk('結果'); return wrapDec(ctx, opToIntegral(ctx, self.data, o, null, false)); },
   to_sci_string: (ctx, self, args) => { const o = cxOperand(ctx, self.data, args[0]); if (!o) return ctx.unk('結果'); return sciString(o, self.data.capitals); },
 };
+/* D-R10-12：Context のメソッドは実 CPython ではキーワード引数を一切
+ * 受理しない（全て位置専用）。foo=1 等の無言受理を止める。 */
+for (const k of Object.keys(CX_METHODS)) {
+  const orig = CX_METHODS[k];
+  CX_METHODS[k] = (ctx, self, args, kwargs) => {
+    if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', "Context." + k + "() got an unexpected keyword argument '" + Object.keys(kwargs)[0] + "'", '');
+    return orig(ctx, self, args, kwargs);
+  };
+}
 const CX_CLASS = {
   typeName: 'Context',
   construct: constructContext,
@@ -1693,16 +1899,20 @@ const CX_CLASS = {
 };
 
 /* ============ ContextManager（localcontext の戻り値） ============ */
+/* E1 修正：__enter__ で保存した旧コンテキストが __exit__ に渡る self.data に
+ * 残らない（メソッドディスパッチごとに data が複製される）ため、戻し先は
+ * インスタンス値をキーにした WeakMap で保持する。 */
+const CM_SAVED = new WeakMap();
 registerStdlibClass('decimal.ContextManager', {
   typeName: 'ContextManager',
   methods: {
     __enter__: (ctx, self) => {
-      self.data.saved = CUR;
+      CM_SAVED.set(self, curNative());
       const nm = ctx.native('decimal.Context', copyCxData(self.data.newData));
       CUR = nm;
       return nm;
     },
-    __exit__: (ctx, self) => { if (self.data.saved) CUR = self.data.saved; return BOOL(false); },
+    __exit__: (ctx, self) => { const s = CM_SAVED.get(self); if (s) { CUR = s; CM_SAVED.delete(self); } return BOOL(false); },
   },
 });
 
@@ -1749,8 +1959,9 @@ registerStdlibModule('decimal', {
     ROUND_HALF_DOWN: 'ROUND_HALF_DOWN', ROUND_HALF_EVEN: 'ROUND_HALF_EVEN', ROUND_HALF_UP: 'ROUND_HALF_UP',
     ROUND_UP: 'ROUND_UP', ROUND_05UP: 'ROUND_05UP',
     HAVE_THREADS: BOOL(true), HAVE_CONTEXTVAR: BOOL(true),
-    IEEE_CONTEXT_MAX_BITS: I(512),
-    SPEC_VERSION: UNK('汎用十進演算仕様のバージョン（この実行環境では確定しません）'),
+    /* CONV-R9-PYREF-B 是正：IEEE_CONTEXT_MAX_BITS と SPEC_VERSION は CPython
+       3.12.3 の decimal に存在しない（実走 hasattr False）。特に前者は具体値
+       512 を登録しており値の捏造だったため、両方とも登録を削除する。 */
     MAX_PREC: UNK(BIGDESC), MAX_EMAX: UNK(BIGDESC), MIN_EMIN: UNK(BIGDESC), MIN_ETINY: UNK(BIGDESC),
     BasicContext: BasicContextNative, DefaultContext: DefaultContextNative, ExtendedContext: ExtendedContextNative,
   },
@@ -1778,13 +1989,12 @@ registerStdlibModule('decimal', {
       }
       return ctx.native('decimal.ContextManager', { saved: null, newData: base });
     },
-    IEEEContext: (ctx, args, kwargs) => {
-      if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'IEEEContext() takes no keyword arguments', '');
-      const bits = needInt(ctx, args[0]);
-      if (bits === null) return ctx.unk('Context');
-      if (bits <= 0 || bits % 32 !== 0 || bits >= 512) ctx.err('ValueError', 'bits must be a multiple of 32 up to IEEE_CONTEXT_MAX_BITS', '');
-      return ctx.native('decimal.Context', ieeeContextData(bits));
+    /* CAT-R10-03 是正（バッチ53）：項目は unsupported（実 CPython 3.12.3 に
+       存在せず 3.14 で追加）だが休眠実装が具体値 Context(...) を返していた。
+       兄弟 Decimal.from_number と同じく名指し未対応停止へ統一する。 */
+    IEEEContext: (ctx) => {
+      ctx.err('未対応', 'decimal.IEEEContext は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）', '');
     },
   },
-  classes: { Decimal: DEC_CLASS, Context: CX_CLASS, ...EXC_DEFS },
+  classes: { Decimal: DEC_CLASS, Context: CX_CLASS, DecimalTuple: DT_CLASS, ...EXC_DEFS },
 });

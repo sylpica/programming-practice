@@ -1450,8 +1450,8 @@ export const referenceAdvanced = [
     "category": "関数",
     "syntax": "modfl(x, iptr)",
     "description": "x を小数部（戻り値）と整数部（*iptr）へ分解します。両方とも x と同じ符号です。（l 版: 引数・戻り値とも long double です。モデルでは long double を double として計算します。）",
-    "example": "double ip; double f = modfl(3.7, &ip); printf(\"%f %f\", f, ip);",
-    "caution": "対応範囲はモデル化された意味論です。浮動小数点例外（<fenv.h>）は再現しません。example ではモデルに合わせて double で代用していますが、実際の C では ip と f は long double で宣言してください（double* を渡すと未定義動作になります）。",
+    "example": "long double ip; double f = modfl(3.7, &ip); printf(\"%f %f\", f, (double)ip);",
+    "caution": "対応範囲はモデル化された意味論です。浮動小数点例外（<fenv.h>）は再現しません。第2引数は long double* でなければならず、double* を渡すと未定義動作になります。戻り値（long double）は double へ変換して保持しています。",
     "status": "supported",
     "returns": "小数部（引数と同じ浮動小数点型）。*iptr へ整数部を格納",
     "source": "https://en.cppreference.com/w/c/numeric/math/modfl"

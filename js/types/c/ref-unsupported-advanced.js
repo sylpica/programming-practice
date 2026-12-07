@@ -1,130 +1,28 @@
 // 高度モード（ブロックB6）: C の未対応として収載する項目。担当班
-// C4。Annex K 全 68 件、<fenv.h>、<signal.h>、<setjmp.h>、
-// <stdatomic.h>、<threads.h>、<stdio.h> のストリーム系と v* 系、
-// <stdlib.h> の環境・プロセス系と構造体・関数ポインタ依存、
-// <locale.h>、<complex.h> 全 69 件、<stdarg.h>、<time.h> の残り、
-// <wchar.h> の入出力系を含む（全 298 件、すべて unsupported）。
+// C4。Annex K の残置 32 件、<fenv.h>、<signal.h>、<setjmp.h>、
+// <stdatomic.h>、<threads.h>、<stdio.h> の位置型依存と v* 系、
+// <stdlib.h> の環境・プロセス系と関数ポインタ依存、
+// <locale.h> の localeconv、<stdarg.h>、<time.h> の残り、
+// <wchar.h> のワイドストリーム依存の入出力を含む
+// （全 150 件、すべて unsupported）。
+// <stdio.h> のストリーム系の大半・div 系・setlocale・ワイド文字
+// 入出力の値完結分は E5 で対応化し、各 ref-*-advanced へ移動した。
+// X2（拡張フェーズ2）: <complex.h> 全 69 件を ref-complex へ、
+// Annex K の値完結分 36 件を ref-stdio／ref-string／ref-wide へ
+// 移動して対応化した。残る Annex K 32 件は、va_list・関数
+// ポインタ・実時刻・ワイド書式化エンジンなど、モデルに無い
+// 仕組みへ依存するものだけである（理由は各項目に具体化）。
 export const referenceAdvanced = [
-  {
-    "name": "fopen_s",
-    "category": "関数",
-    "syntax": "errno_t fopen_s( FILE** streamptr, const char* filename, const char* mode )",
-    "description": "ファイルを開く fopen の Annex K 版です。ストリームへのポインタを streamptr 経由で返し、排他モードなどの追加検査を行います。",
-    "example": "fopen_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/fopen"
-  },
-  {
-    "name": "freopen_s",
-    "category": "関数",
-    "syntax": "errno_t freopen_s( FILE** newstreamptr, const char* filename, const char* mode, FILE* stream )",
-    "description": "開いているストリームを別のファイルへ付け替える freopen の Annex K 版です。",
-    "example": "freopen_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/fopen"
-  },
-  {
-    "name": "tmpfile_s",
-    "category": "関数",
-    "syntax": "errno_t tmpfile_s( FILE** streamptr )",
-    "description": "一時ファイルを作成して開く tmpfile の Annex K 版です。",
-    "example": "tmpfile_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/tmpfile"
-  },
   {
     "name": "tmpnam_s",
     "category": "関数",
     "syntax": "errno_t tmpnam_s( char* s, rsize_t maxsize )",
     "description": "一時ファイル名を生成する tmpnam の Annex K 版です。バッファのサイズも受け取ります。",
     "example": "tmpnam_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 生成されるファイル名が処理系定義であり、モデル内ファイルシステムの命名規則と結び付けて再現できないため収載のみです。",
     "status": "unsupported",
     "returns": "errno_t（成功は 0、失敗は 0 以外）",
     "source": "https://en.cppreference.com/w/c/io/tmpnam"
-  },
-  {
-    "name": "fprintf_s",
-    "category": "関数",
-    "syntax": "int fprintf_s( FILE* stream, const char* format, ... )",
-    "description": "ストリームへの書式付き出力 fprintf の Annex K 版です。%s へ NULL を渡すことなどが実行時制約違反になります。",
-    "example": "fprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（出力した文字数。失敗は負の値）",
-    "source": "https://en.cppreference.com/w/c/io/fprintf"
-  },
-  {
-    "name": "fscanf_s",
-    "category": "関数",
-    "syntax": "int fscanf_s( FILE* stream, const char* format, ... )",
-    "description": "ストリームからの書式付き入力 fscanf の Annex K 版です。%c／%s／%[ にはバッファサイズも必要です。",
-    "example": "fscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（変換できた項目数。入力失敗で先頭項目より前なら EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fscanf"
-  },
-  {
-    "name": "printf_s",
-    "category": "関数",
-    "syntax": "int printf_s( const char* format, ... )",
-    "description": "標準出力への書式付き出力 printf の Annex K 版です。",
-    "example": "printf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（出力した文字数。失敗は負の値）",
-    "source": "https://en.cppreference.com/w/c/io/fprintf"
-  },
-  {
-    "name": "scanf_s",
-    "category": "関数",
-    "syntax": "int scanf_s( const char* format, ... )",
-    "description": "標準入力からの書式付き入力 scanf の Annex K 版です。",
-    "example": "scanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（変換できた項目数）",
-    "source": "https://en.cppreference.com/w/c/io/fscanf"
-  },
-  {
-    "name": "snprintf_s",
-    "category": "関数",
-    "syntax": "int snprintf_s( char* buffer, rsize_t bufsz, const char* format, ... )",
-    "description": "バッファへの書式付き出力 snprintf の Annex K 版です。切り捨てが起きると実行時制約違反になります。",
-    "example": "snprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功時は書いた文字数。失敗は負の値）",
-    "source": "https://en.cppreference.com/w/c/io/fprintf"
-  },
-  {
-    "name": "sprintf_s",
-    "category": "関数",
-    "syntax": "int sprintf_s( char* buffer, rsize_t bufsz, const char* format, ... )",
-    "description": "バッファへの書式付き出力 sprintf の Annex K 版です。バッファのサイズも受け取ります。",
-    "example": "sprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（書いた文字数。失敗は負の値）",
-    "source": "https://en.cppreference.com/w/c/io/fprintf"
-  },
-  {
-    "name": "sscanf_s",
-    "category": "関数",
-    "syntax": "int sscanf_s( const char* buffer, const char* format, ... )",
-    "description": "文字列からの書式付き入力 sscanf の Annex K 版です。",
-    "example": "sscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（変換できた項目数）",
-    "source": "https://en.cppreference.com/w/c/io/fscanf"
   },
   {
     "name": "vfprintf_s",
@@ -132,7 +30,7 @@ export const referenceAdvanced = [
     "syntax": "int vfprintf_s( FILE* stream, const char* format, va_list vlist )",
     "description": "vfprintf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vfprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（出力した文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/vfprintf"
@@ -143,7 +41,7 @@ export const referenceAdvanced = [
     "syntax": "int vfscanf_s( FILE* stream, const char* format, va_list vlist )",
     "description": "vfscanf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vfscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/vfscanf"
@@ -154,7 +52,7 @@ export const referenceAdvanced = [
     "syntax": "int vprintf_s( const char* format, va_list vlist )",
     "description": "vprintf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（出力した文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/vfprintf"
@@ -165,7 +63,7 @@ export const referenceAdvanced = [
     "syntax": "int vscanf_s( const char* format, va_list vlist )",
     "description": "vscanf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/vfscanf"
@@ -176,7 +74,7 @@ export const referenceAdvanced = [
     "syntax": "int vsnprintf_s( char* buffer, rsize_t bufsz, rsize_t count, const char* format, va_list vlist )",
     "description": "vsnprintf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vsnprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（成功時は書いた文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/vfprintf"
@@ -187,7 +85,7 @@ export const referenceAdvanced = [
     "syntax": "int vsprintf_s( char* buffer, rsize_t bufsz, const char* format, va_list vlist )",
     "description": "vsprintf の Annex K 版です。バッファのサイズも受け取ります。",
     "example": "vsprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（書いた文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/vfprintf"
@@ -198,142 +96,10 @@ export const referenceAdvanced = [
     "syntax": "int vsscanf_s( const char* buffer, const char* format, va_list vlist )",
     "description": "vsscanf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vsscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できないため実行できません。対応する非 v 版（printf_s 等）は対応しています。Annex K 自体も glibc に実装が無く実走照合ができません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/vfscanf"
-  },
-  {
-    "name": "gets_s",
-    "category": "関数",
-    "syntax": "char* gets_s( char* str, rsize_t n )",
-    "description": "標準入力から最大 n-1 文字を読み取る Annex K の関数です（削除された gets の安全な代替）。",
-    "example": "gets_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "str へのポインタ。終端やエラーでは NULL",
-    "source": "https://en.cppreference.com/w/c/header/stdio"
-  },
-  {
-    "name": "memcpy_s",
-    "category": "関数",
-    "syntax": "errno_t memcpy_s( void* dest, rsize_t destsz, const void* src, rsize_t count )",
-    "description": "memcpy の Annex K 版です。宛先のサイズも受け取り、重なりや範囲超過を実行時制約違反として検出します。",
-    "example": "memcpy_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/memcpy"
-  },
-  {
-    "name": "memmove_s",
-    "category": "関数",
-    "syntax": "errno_t memmove_s( void* dest, rsize_t destsz, const void* src, rsize_t count )",
-    "description": "memmove の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "memmove_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/memcpy"
-  },
-  {
-    "name": "strcpy_s",
-    "category": "関数",
-    "syntax": "errno_t strcpy_s( char* dest, rsize_t destsz, const char* src )",
-    "description": "strcpy の Annex K 版です。宛先のサイズも受け取り、収まらない場合は実行時制約違反になります。",
-    "example": "strcpy_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strcpy"
-  },
-  {
-    "name": "strncpy_s",
-    "category": "関数",
-    "syntax": "errno_t strncpy_s( char* dest, rsize_t destsz, const char* src, rsize_t count )",
-    "description": "strncpy の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "strncpy_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strcpy"
-  },
-  {
-    "name": "strcat_s",
-    "category": "関数",
-    "syntax": "errno_t strcat_s( char* dest, rsize_t destsz, const char* src )",
-    "description": "strcat の Annex K 版です。宛先のサイズも受け取り、収まらない場合は実行時制約違反になります。",
-    "example": "strcat_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strcat"
-  },
-  {
-    "name": "strncat_s",
-    "category": "関数",
-    "syntax": "errno_t strncat_s( char* dest, rsize_t destsz, const char* src, rsize_t count )",
-    "description": "strncat の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "strncat_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strcat"
-  },
-  {
-    "name": "strtok_s",
-    "category": "関数",
-    "syntax": "char* strtok_s( char* str, rsize_t* strmax, const char* delim, char** context )",
-    "description": "strtok の Annex K 版です。残りの長さ strmax と文脈 context を明示的に保持します。",
-    "example": "strtok_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "次のトークンへのポインタ。残りがなければ NULL",
-    "source": "https://en.cppreference.com/w/c/string/byte/strtok"
-  },
-  {
-    "name": "memset_s",
-    "category": "関数",
-    "syntax": "errno_t memset_s( void* dest, rsize_t destsz, int ch, rsize_t count )",
-    "description": "memset の Annex K 版です。コンパイラ最適化で消去が省略されないことが保証されます。",
-    "example": "memset_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/memset"
-  },
-  {
-    "name": "strerror_s",
-    "category": "関数",
-    "syntax": "errno_t strerror_s( char* buf, rsize_t bufsz, errno_t errnum )",
-    "description": "エラー番号に対応するメッセージをバッファへ書く strerror の Annex K 版です。",
-    "example": "strerror_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strerror"
-  },
-  {
-    "name": "strerrorlen_s",
-    "category": "関数",
-    "syntax": "size_t strerrorlen_s( errno_t errnum )",
-    "description": "エラー番号に対応するメッセージの長さを返す Annex K の関数です。",
-    "example": "strerrorlen_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "size_t（メッセージの長さ）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strerror"
-  },
-  {
-    "name": "strnlen_s",
-    "category": "関数",
-    "syntax": "size_t strnlen_s( const char* str, size_t strsz )",
-    "description": "最大 strsz までの範囲で文字列の長さを返す Annex K の関数です。str が NULL なら 0 を返します。",
-    "example": "strnlen_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "size_t（文字列の長さ）",
-    "source": "https://en.cppreference.com/w/c/string/byte/strlen"
   },
   {
     "name": "set_constraint_handler_s",
@@ -341,7 +107,7 @@ export const referenceAdvanced = [
     "syntax": "constraint_handler_t set_constraint_handler_s( constraint_handler_t handler )",
     "description": "Annex K の実行時制約違反ハンドラを設定し、以前のハンドラを返す関数です。",
     "example": "set_constraint_handler_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 関数ポインタ値がモデルに存在しないため、制約ハンドラの登録・呼び出しは再現できません。*_s 関数の制約違反時は、ハンドラを呼ばずに条文が定める宛先への効果と戻り値だけを再現しています。",
     "status": "unsupported",
     "returns": "以前に設定されていたハンドラ",
     "source": "https://en.cppreference.com/w/c/header/stdlib"
@@ -352,7 +118,7 @@ export const referenceAdvanced = [
     "syntax": "void abort_handler_s( const char* msg, void* ptr, errno_t error )",
     "description": "Annex K の既定の制約違反ハンドラの一つで、メッセージを表示して abort を呼びます。",
     "example": "abort_handler_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 関数ポインタ値がモデルに存在しないため、制約ハンドラの登録・呼び出しは再現できません。*_s 関数の制約違反時は、ハンドラを呼ばずに条文が定める宛先への効果と戻り値だけを再現しています。",
     "status": "unsupported",
     "returns": "戻り値なし",
     "source": "https://en.cppreference.com/w/c/header/stdlib"
@@ -363,7 +129,7 @@ export const referenceAdvanced = [
     "syntax": "void ignore_handler_s( const char* msg, void* ptr, errno_t error )",
     "description": "Annex K の既定の制約違反ハンドラの一つで、何もせずに戻ります。",
     "example": "ignore_handler_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 関数ポインタ値がモデルに存在しないため、制約ハンドラの登録・呼び出しは再現できません。*_s 関数の制約違反時は、ハンドラを呼ばずに条文が定める宛先への効果と戻り値だけを再現しています。",
     "status": "unsupported",
     "returns": "戻り値なし",
     "source": "https://en.cppreference.com/w/c/header/stdlib"
@@ -374,7 +140,7 @@ export const referenceAdvanced = [
     "syntax": "errno_t getenv_s( size_t* len, char* value, rsize_t valuesz, const char* name )",
     "description": "環境変数の値を取得する getenv の Annex K 版です。バッファへコピーします。",
     "example": "getenv_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 環境変数そのものがモデルに無いため実行できません（getenv も未対応です）。",
     "status": "unsupported",
     "returns": "errno_t（成功は 0）",
     "source": "https://en.cppreference.com/w/c/program/getenv"
@@ -385,7 +151,7 @@ export const referenceAdvanced = [
     "syntax": "void* bsearch_s( const void* key, const void* base, rsize_t nmemb, rsize_t size, int (*compar)( const void*, const void*, void* ), void* context )",
     "description": "bsearch の Annex K 版です。比較関数へ文脈ポインタも渡します。",
     "example": "bsearch_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 比較関数の関数ポインタがモデルに存在しないため実行できません（bsearch も未対応です）。",
     "status": "unsupported",
     "returns": "見つけた要素へのポインタ。見つからなければ NULL",
     "source": "https://en.cppreference.com/w/c/algorithm/bsearch"
@@ -396,43 +162,10 @@ export const referenceAdvanced = [
     "syntax": "void qsort_s( void* base, rsize_t nmemb, rsize_t size, int (*compar)( const void*, const void*, void* ), void* context )",
     "description": "qsort の Annex K 版です。比較関数へ文脈ポインタも渡します。",
     "example": "qsort_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 比較関数の関数ポインタがモデルに存在しないため実行できません（qsort も未対応です）。",
     "status": "unsupported",
     "returns": "戻り値なし",
     "source": "https://en.cppreference.com/w/c/algorithm/qsort"
-  },
-  {
-    "name": "wctomb_s",
-    "category": "関数",
-    "syntax": "errno_t wctomb_s( int* status, char* mbchar, rsize_t sizeinbytes, wchar_t wchar )",
-    "description": "wctomb の Annex K 版です。バッファのサイズも受け取ります。",
-    "example": "wctomb_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/multibyte/wctomb"
-  },
-  {
-    "name": "mbstowcs_s",
-    "category": "関数",
-    "syntax": "errno_t mbstowcs_s( size_t* status, wchar_t* dst, rsize_t sizeinwords, const char* src, rsize_t max )",
-    "description": "mbstowcs の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "mbstowcs_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/multibyte/mbstowcs"
-  },
-  {
-    "name": "wcstombs_s",
-    "category": "関数",
-    "syntax": "errno_t wcstombs_s( size_t* status, char* dst, rsize_t sizeinbytes, const wchar_t* src, rsize_t max )",
-    "description": "wcstombs の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wcstombs_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/multibyte/wcstombs"
   },
   {
     "name": "asctime_s",
@@ -440,7 +173,7 @@ export const referenceAdvanced = [
     "syntax": "errno_t asctime_s( char* buf, rsize_t bufsz, const struct tm* time_ptr )",
     "description": "asctime の Annex K 版です。結果をユーザのバッファへ書きます。",
     "example": "asctime_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 構造体 tm と実時刻がモデルに無いため実行できません（asctime／ctime 等の本体も未対応です）。",
     "status": "unsupported",
     "returns": "errno_t（成功は 0）",
     "source": "https://en.cppreference.com/w/c/chrono/asctime"
@@ -451,7 +184,7 @@ export const referenceAdvanced = [
     "syntax": "errno_t ctime_s( char* buf, rsize_t bufsz, const time_t* timer )",
     "description": "ctime の Annex K 版です。結果をユーザのバッファへ書きます。",
     "example": "ctime_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 構造体 tm と実時刻がモデルに無いため実行できません（asctime／ctime 等の本体も未対応です）。",
     "status": "unsupported",
     "returns": "errno_t（成功は 0）",
     "source": "https://en.cppreference.com/w/c/chrono/ctime"
@@ -462,7 +195,7 @@ export const referenceAdvanced = [
     "syntax": "struct tm* gmtime_s( const time_t* timer, struct tm* result )",
     "description": "gmtime の Annex K 版です。結果をユーザが用意した struct tm へ書きます（引数の順序は localtime_s と同じ規約）。",
     "example": "gmtime_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 構造体 tm と実時刻がモデルに無いため実行できません（asctime／ctime 等の本体も未対応です）。",
     "status": "unsupported",
     "returns": "result へのポインタ。失敗は NULL",
     "source": "https://en.cppreference.com/w/c/chrono/gmtime"
@@ -473,7 +206,7 @@ export const referenceAdvanced = [
     "syntax": "struct tm* localtime_s( const time_t* timer, struct tm* result )",
     "description": "localtime の Annex K 版です。結果をユーザが用意した struct tm へ書きます。",
     "example": "localtime_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: 構造体 tm と実時刻がモデルに無いため実行できません（asctime／ctime 等の本体も未対応です）。",
     "status": "unsupported",
     "returns": "result へのポインタ。失敗は NULL",
     "source": "https://en.cppreference.com/w/c/chrono/localtime"
@@ -484,7 +217,7 @@ export const referenceAdvanced = [
     "syntax": "int fwprintf_s( FILE* stream, const wchar_t* format, ... )",
     "description": "fwprintf の Annex K 版です。",
     "example": "fwprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: ワイド文字のストリーム入出力（fwprintf／fwscanf 等）自体がモデル未対応のため、その Annex K 版も実行できません。",
     "status": "unsupported",
     "returns": "int（出力したワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -495,7 +228,7 @@ export const referenceAdvanced = [
     "syntax": "int fwscanf_s( FILE* stream, const wchar_t* format, ... )",
     "description": "fwscanf の Annex K 版です。",
     "example": "fwscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: ワイド文字のストリーム入出力（fwprintf／fwscanf 等）自体がモデル未対応のため、その Annex K 版も実行できません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/fwscanf"
@@ -506,7 +239,7 @@ export const referenceAdvanced = [
     "syntax": "int snwprintf_s( wchar_t* buffer, rsize_t bufsz, rsize_t count, const wchar_t* format, ... )",
     "description": "ワイド文字列バッファへの書式付き出力の Annex K 版です（snwprintf 相当）。",
     "example": "snwprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: ワイド文字列への書式化エンジン（fwprintf 系の書式処理）がモデルに無いため実行できません。狭文字列側の snprintf_s／sprintf_s は対応しています。",
     "status": "unsupported",
     "returns": "int（成功時は書いたワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -517,7 +250,7 @@ export const referenceAdvanced = [
     "syntax": "int swprintf_s( wchar_t* buffer, rsize_t bufsz, const wchar_t* format, ... )",
     "description": "swprintf の Annex K 版です。バッファのサイズも受け取ります。",
     "example": "swprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: ワイド文字列への書式化エンジン（fwprintf 系の書式処理）がモデルに無いため実行できません。狭文字列側の snprintf_s／sprintf_s は対応しています。",
     "status": "unsupported",
     "returns": "int（書いたワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -539,7 +272,7 @@ export const referenceAdvanced = [
     "syntax": "int vfwprintf_s( FILE* stream, const wchar_t* format, va_list vlist )",
     "description": "vfwprintf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vfwprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（出力したワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -550,7 +283,7 @@ export const referenceAdvanced = [
     "syntax": "int vfwscanf_s( FILE* stream, const wchar_t* format, va_list vlist )",
     "description": "vfwscanf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vfwscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/fwscanf"
@@ -561,7 +294,7 @@ export const referenceAdvanced = [
     "syntax": "int vsnwprintf_s( wchar_t* buffer, rsize_t bufsz, rsize_t count, const wchar_t* format, va_list vlist )",
     "description": "vsnwprintf 相当の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vsnwprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（成功時は書いたワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -572,7 +305,7 @@ export const referenceAdvanced = [
     "syntax": "int vswprintf_s( wchar_t* buffer, rsize_t bufsz, const wchar_t* format, va_list vlist )",
     "description": "vswprintf の Annex K 版です。バッファのサイズも受け取ります。",
     "example": "vswprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（書いたワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -583,7 +316,7 @@ export const referenceAdvanced = [
     "syntax": "int vswscanf_s( const wchar_t* buffer, const wchar_t* format, va_list vlist )",
     "description": "vswscanf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vswscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/fwscanf"
@@ -594,7 +327,7 @@ export const referenceAdvanced = [
     "syntax": "int vwprintf_s( const wchar_t* format, va_list vlist )",
     "description": "vwprintf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vwprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（出力したワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -605,7 +338,7 @@ export const referenceAdvanced = [
     "syntax": "int vwscanf_s( const wchar_t* format, va_list vlist )",
     "description": "vwscanf の Annex K 版です。可変引数を va_list で受け取ります。",
     "example": "vwscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: va_list はモデルの可変長引数の仕組みでは再現できず、あわせてワイド文字のストリーム入出力・書式化（fwprintf 系）自体がモデル未対応のため実行できません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/fwscanf"
@@ -616,7 +349,7 @@ export const referenceAdvanced = [
     "syntax": "int wprintf_s( const wchar_t* format, ... )",
     "description": "wprintf の Annex K 版です。",
     "example": "wprintf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: ワイド文字のストリーム入出力（fwprintf／fwscanf 等）自体がモデル未対応のため、その Annex K 版も実行できません。",
     "status": "unsupported",
     "returns": "int（出力したワイド文字数。失敗は負の値）",
     "source": "https://en.cppreference.com/w/c/io/fwprintf"
@@ -627,131 +360,10 @@ export const referenceAdvanced = [
     "syntax": "int wscanf_s( const wchar_t* format, ... )",
     "description": "wscanf の Annex K 版です。",
     "example": "wscanf_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
+    "caution": "未対応: ワイド文字のストリーム入出力（fwprintf／fwscanf 等）自体がモデル未対応のため、その Annex K 版も実行できません。",
     "status": "unsupported",
     "returns": "int（変換できた項目数）",
     "source": "https://en.cppreference.com/w/c/io/fwscanf"
-  },
-  {
-    "name": "wcscpy_s",
-    "category": "関数",
-    "syntax": "errno_t wcscpy_s( wchar_t* dest, rsize_t destsz, const wchar_t* src )",
-    "description": "wcscpy の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wcscpy_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcscpy"
-  },
-  {
-    "name": "wcsncpy_s",
-    "category": "関数",
-    "syntax": "errno_t wcsncpy_s( wchar_t* dest, rsize_t destsz, const wchar_t* src, rsize_t count )",
-    "description": "wcsncpy の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wcsncpy_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcscpy"
-  },
-  {
-    "name": "wmemcpy_s",
-    "category": "関数",
-    "syntax": "errno_t wmemcpy_s( wchar_t* dest, rsize_t destsz, const wchar_t* src, rsize_t count )",
-    "description": "wmemcpy の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wmemcpy_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wmemcpy"
-  },
-  {
-    "name": "wmemmove_s",
-    "category": "関数",
-    "syntax": "errno_t wmemmove_s( wchar_t* dest, rsize_t destsz, const wchar_t* src, rsize_t count )",
-    "description": "wmemmove の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wmemmove_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wmemmove"
-  },
-  {
-    "name": "wcscat_s",
-    "category": "関数",
-    "syntax": "errno_t wcscat_s( wchar_t* dest, rsize_t destsz, const wchar_t* src )",
-    "description": "wcscat の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wcscat_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcscat"
-  },
-  {
-    "name": "wcsncat_s",
-    "category": "関数",
-    "syntax": "errno_t wcsncat_s( wchar_t* dest, rsize_t destsz, const wchar_t* src, rsize_t count )",
-    "description": "wcsncat の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wcsncat_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcscat"
-  },
-  {
-    "name": "wcstok_s",
-    "category": "関数",
-    "syntax": "wchar_t* wcstok_s( wchar_t* str, rsize_t* strmax, const wchar_t* delim, wchar_t** context )",
-    "description": "wcstok の Annex K 版です。残りの長さ strmax も保持します。",
-    "example": "wcstok_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "次のトークンへのポインタ。残りがなければ NULL",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcstok"
-  },
-  {
-    "name": "wcsnlen_s",
-    "category": "関数",
-    "syntax": "size_t wcsnlen_s( const wchar_t* str, size_t strsz )",
-    "description": "最大 strsz までの範囲でワイド文字列の長さを返す Annex K の関数です。str が NULL なら 0 を返します。",
-    "example": "wcsnlen_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "size_t（ワイド文字列の長さ）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcslen"
-  },
-  {
-    "name": "wcrtomb_s",
-    "category": "関数",
-    "syntax": "errno_t wcrtomb_s( size_t* status, char* mbchar, rsize_t sizeinbytes, wchar_t wchar, mbstate_t* state )",
-    "description": "wcrtomb の Annex K 版です。バッファのサイズも受け取ります。",
-    "example": "wcrtomb_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcrtomb"
-  },
-  {
-    "name": "mbsrtowcs_s",
-    "category": "関数",
-    "syntax": "errno_t mbsrtowcs_s( size_t* status, wchar_t* dst, rsize_t sizeinwords, const char** src, rsize_t max, mbstate_t* state )",
-    "description": "mbsrtowcs の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "mbsrtowcs_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/mbsrtowcs"
-  },
-  {
-    "name": "wcsrtombs_s",
-    "category": "関数",
-    "syntax": "errno_t wcsrtombs_s( size_t* status, char* dst, rsize_t sizeinbytes, const wchar_t** src, rsize_t max, mbstate_t* state )",
-    "description": "wcsrtombs の Annex K 版です。宛先のサイズも受け取ります。",
-    "example": "wcsrtombs_s は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: Annex K（境界チェック関数）は C11 の任意規格であり、広く使われる実装（glibc 等）が提供していないため実走照合もできず、収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "errno_t（成功は 0）",
-    "source": "https://en.cppreference.com/w/c/string/wide/wcsrtombs"
   },
   {
     "name": "feclearexcept",
@@ -1524,270 +1136,6 @@ export const referenceAdvanced = [
     "source": "https://en.cppreference.com/w/c/thread/tss_delete"
   },
   {
-    "name": "remove",
-    "category": "関数",
-    "syntax": "int remove( const char* pathname )",
-    "description": "指定したパスのファイルを削除します。",
-    "example": "remove は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/remove"
-  },
-  {
-    "name": "rename",
-    "category": "関数",
-    "syntax": "int rename( const char* old_filename, const char* new_filename )",
-    "description": "ファイルの名前を変更（移動）します。",
-    "example": "rename は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/rename"
-  },
-  {
-    "name": "tmpfile",
-    "category": "関数",
-    "syntax": "FILE* tmpfile( void )",
-    "description": "一時ファイルを二進数の読み書きモードで作成して開きます。閉じるか終了すると削除されます。",
-    "example": "tmpfile は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "FILE*（ストリーム。失敗は NULL）",
-    "source": "https://en.cppreference.com/w/c/io/tmpfile"
-  },
-  {
-    "name": "fclose",
-    "category": "関数",
-    "syntax": "int fclose( FILE* stream )",
-    "description": "ファイルを閉じ、バッファをフラッシュします。",
-    "example": "fclose は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は 0、失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fclose"
-  },
-  {
-    "name": "fflush",
-    "category": "関数",
-    "syntax": "int fflush( FILE* stream )",
-    "description": "出力ストリームのバッファを書き出します。stream が NULL のときは全ての出力ストリームが対象です。",
-    "example": "fflush は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は 0、失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fflush"
-  },
-  {
-    "name": "fopen",
-    "category": "関数",
-    "syntax": "FILE* fopen( const char* filename, const char* mode )",
-    "description": "ファイルを開き、ストリームを返します。mode は \"r\"、\"w\"、\"a\" などです。",
-    "example": "fopen は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "FILE*（ストリーム。失敗は NULL）",
-    "source": "https://en.cppreference.com/w/c/io/fopen"
-  },
-  {
-    "name": "freopen",
-    "category": "関数",
-    "syntax": "FILE* freopen( const char* filename, const char* mode, FILE* stream )",
-    "description": "開いているストリームを別のファイルやモードへ付け替えます。",
-    "example": "freopen は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "FILE*（stream。失敗は NULL）",
-    "source": "https://en.cppreference.com/w/c/io/fopen"
-  },
-  {
-    "name": "setbuf",
-    "category": "関数",
-    "syntax": "void setbuf( FILE* stream, char* buffer )",
-    "description": "ストリームのバッファを設定します。buffer が NULL ならバッファリングを無効にします。",
-    "example": "setbuf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "戻り値なし",
-    "source": "https://en.cppreference.com/w/c/io/setbuf"
-  },
-  {
-    "name": "setvbuf",
-    "category": "関数",
-    "syntax": "int setvbuf( FILE* stream, char* buffer, int mode, size_t size )",
-    "description": "ストリームのバッファとバッファリング方式（_IOFBF／_IOLBF／_IONBF）を設定します。",
-    "example": "setvbuf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/setvbuf"
-  },
-  {
-    "name": "fprintf",
-    "category": "関数",
-    "syntax": "int fprintf( FILE* stream, const char* format, ... )",
-    "description": "書式に従ってストリームへ出力します（printf のストリーム版）。",
-    "example": "fprintf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（出力した文字数。失敗は負の値）",
-    "source": "https://en.cppreference.com/w/c/io/fprintf"
-  },
-  {
-    "name": "fscanf",
-    "category": "関数",
-    "syntax": "int fscanf( FILE* stream, const char* format, ... )",
-    "description": "書式に従ってストリームから入力を変換します（scanf のストリーム版）。",
-    "example": "fscanf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（変換できた項目数。入力失敗で先頭項目より前なら EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fscanf"
-  },
-  {
-    "name": "scanf",
-    "category": "関数",
-    "syntax": "int scanf( const char* format, ... )",
-    "description": "書式に従って標準入力から値を読み取り、引数のポインタ先へ格納します。",
-    "example": "scanf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（変換できた項目数。入力失敗で先頭項目より前なら EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fscanf"
-  },
-  {
-    "name": "fgetc",
-    "category": "関数",
-    "syntax": "int fgetc( FILE* stream )",
-    "description": "ストリームから 1 文字（unsigned char を int 化した値）を読み取ります。getc と同じで、マクロとして実装されることがあります。",
-    "example": "fgetc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（読み取った文字。終端・失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fgetc"
-  },
-  {
-    "name": "fgets",
-    "category": "関数",
-    "syntax": "char* fgets( char* str, int count, FILE* stream )",
-    "description": "ストリームから最大 count-1 文字を読み取り、文字列として str へ格納します。改行も保持されます。",
-    "example": "fgets は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "str へのポインタ。読めなければ NULL",
-    "source": "https://en.cppreference.com/w/c/io/fgets"
-  },
-  {
-    "name": "fputc",
-    "category": "関数",
-    "syntax": "int fputc( int ch, FILE* stream )",
-    "description": "ストリームへ 1 文字を書き込みます。putc と同じです。",
-    "example": "fputc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（書いた文字。失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fputc"
-  },
-  {
-    "name": "fputs",
-    "category": "関数",
-    "syntax": "int fputs( const char* str, FILE* stream )",
-    "description": "文字列をストリームへ書き込みます（終端のヌル文字は除く）。",
-    "example": "fputs は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は負でない値、失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fputs"
-  },
-  {
-    "name": "getc",
-    "category": "関数",
-    "syntax": "int getc( FILE* stream )",
-    "description": "ストリームから 1 文字を読み取ります（fgetc と同じ。マクロとして実装されることがあります）。",
-    "example": "getc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（読み取った文字。終端・失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fgetc"
-  },
-  {
-    "name": "getchar",
-    "category": "関数",
-    "syntax": "int getchar( void )",
-    "description": "標準入力から 1 文字を読み取ります。",
-    "example": "getchar は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（読み取った文字。終端・失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/getchar"
-  },
-  {
-    "name": "putc",
-    "category": "関数",
-    "syntax": "int putc( int ch, FILE* stream )",
-    "description": "ストリームへ 1 文字を書き込みます（fputc と同じ。マクロとして実装されることがあります）。",
-    "example": "putc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（書いた文字。失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fputc"
-  },
-  {
-    "name": "putchar",
-    "category": "関数",
-    "syntax": "int putchar( int ch )",
-    "description": "標準出力へ 1 文字を書き込みます。",
-    "example": "putchar は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（書いた文字。失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/putchar"
-  },
-  {
-    "name": "puts",
-    "category": "関数",
-    "syntax": "int puts( const char* str )",
-    "description": "文字列と改行を標準出力へ書き込みます。",
-    "example": "puts は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は負でない値、失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/fputs"
-  },
-  {
-    "name": "ungetc",
-    "category": "関数",
-    "syntax": "int ungetc( int ch, FILE* stream )",
-    "description": "読み取った 1 文字をストリームへ押し戻し、次回の読み取りで再び得られるようにします。",
-    "example": "ungetc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（押し戻した文字。失敗は EOF）",
-    "source": "https://en.cppreference.com/w/c/io/ungetc"
-  },
-  {
-    "name": "fread",
-    "category": "関数",
-    "syntax": "size_t fread( void* buffer, size_t size, size_t count, FILE* stream )",
-    "description": "ストリームから size バイトの要素を count 個まで読み取り、buffer へ格納します。",
-    "example": "fread は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "size_t（読み取った要素数）",
-    "source": "https://en.cppreference.com/w/c/io/fread"
-  },
-  {
-    "name": "fwrite",
-    "category": "関数",
-    "syntax": "size_t fwrite( const void* buffer, size_t size, size_t count, FILE* stream )",
-    "description": "buffer の内容を size バイトの要素 count 個分、ストリームへ書き込みます。",
-    "example": "fwrite は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "size_t（書いた要素数）",
-    "source": "https://en.cppreference.com/w/c/io/fwrite"
-  },
-  {
     "name": "fgetpos",
     "category": "関数",
     "syntax": "int fgetpos( FILE* stream, fpos_t* pos )",
@@ -1799,17 +1147,6 @@ export const referenceAdvanced = [
     "source": "https://en.cppreference.com/w/c/io/fgetpos"
   },
   {
-    "name": "fseek",
-    "category": "関数",
-    "syntax": "int fseek( FILE* stream, long offset, int origin )",
-    "description": "ストリームのファイル位置を、origin（SEEK_SET／SEEK_CUR／SEEK_END）からの offset へ移動します。",
-    "example": "fseek は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（成功は 0、失敗は 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/fseek"
-  },
-  {
     "name": "fsetpos",
     "category": "関数",
     "syntax": "int fsetpos( FILE* stream, const fpos_t* pos )",
@@ -1819,72 +1156,6 @@ export const referenceAdvanced = [
     "status": "unsupported",
     "returns": "int（成功は 0、失敗は 0 以外）",
     "source": "https://en.cppreference.com/w/c/io/fgetpos"
-  },
-  {
-    "name": "ftell",
-    "category": "関数",
-    "syntax": "long ftell( FILE* stream )",
-    "description": "ストリームの現在のファイル位置（先頭からのバイト数）を返します。",
-    "example": "ftell は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long（現在位置。失敗は -1）",
-    "source": "https://en.cppreference.com/w/c/io/ftell"
-  },
-  {
-    "name": "rewind",
-    "category": "関数",
-    "syntax": "void rewind( FILE* stream )",
-    "description": "ストリームのファイル位置を先頭へ戻し、エラー状態もクリアします。",
-    "example": "rewind は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "戻り値なし",
-    "source": "https://en.cppreference.com/w/c/io/rewind"
-  },
-  {
-    "name": "clearerr",
-    "category": "関数",
-    "syntax": "void clearerr( FILE* stream )",
-    "description": "ストリームの終端（EOF）フラグとエラーフラグをクリアします。",
-    "example": "clearerr は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "戻り値なし",
-    "source": "https://en.cppreference.com/w/c/io/clearerr"
-  },
-  {
-    "name": "feof",
-    "category": "関数",
-    "syntax": "int feof( FILE* stream )",
-    "description": "ストリームの終端（EOF）フラグが立っているかどうかを返します。",
-    "example": "feof は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（終端なら 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/feof"
-  },
-  {
-    "name": "ferror",
-    "category": "関数",
-    "syntax": "int ferror( FILE* stream )",
-    "description": "ストリームのエラーフラグが立っているかどうかを返します。",
-    "example": "ferror は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "int（エラーなら 0 以外）",
-    "source": "https://en.cppreference.com/w/c/io/ferror"
-  },
-  {
-    "name": "perror",
-    "category": "関数",
-    "syntax": "void perror( const char* s )",
-    "description": "現在の errno に対応するエラーメッセージを、接頭辞 s とともに標準エラー出力へ表示します。",
-    "example": "perror は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 実ファイル／標準入出力ストリームはシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "戻り値なし",
-    "source": "https://en.cppreference.com/w/c/io/perror"
   },
   {
     "name": "vsnprintf",
@@ -2052,39 +1323,6 @@ export const referenceAdvanced = [
     "source": "https://en.cppreference.com/w/c/program/system"
   },
   {
-    "name": "div",
-    "category": "関数",
-    "syntax": "div_t div( int x, int y )",
-    "description": "整数の割り算を行い、商と剰余を div_t 構造体で返します。",
-    "example": "div は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 構造体 div_t の宣言がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "div_t（メンバ quot が商、rem が剰余）",
-    "source": "https://en.cppreference.com/w/c/numeric/math/div"
-  },
-  {
-    "name": "ldiv",
-    "category": "関数",
-    "syntax": "ldiv_t ldiv( long x, long y )",
-    "description": "long の割り算を行い、商と剰余を ldiv_t 構造体で返します。",
-    "example": "ldiv は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 構造体 ldiv_t の宣言がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "ldiv_t（メンバ quot が商、rem が剰余）",
-    "source": "https://en.cppreference.com/w/c/numeric/math/div"
-  },
-  {
-    "name": "lldiv",
-    "category": "関数",
-    "syntax": "lldiv_t lldiv( long long x, long long y )",
-    "description": "long long の割り算を行い、商と剰余を lldiv_t 構造体で返します。",
-    "example": "lldiv は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 構造体 lldiv_t の宣言がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "lldiv_t（メンバ quot が商、rem が剰余）",
-    "source": "https://en.cppreference.com/w/c/numeric/math/div"
-  },
-  {
     "name": "bsearch",
     "category": "関数",
     "syntax": "void* bsearch( const void* key, const void* base, size_t nmemb, size_t size, int (*compar)( const void*, const void* ) )",
@@ -2107,28 +1345,6 @@ export const referenceAdvanced = [
     "source": "https://en.cppreference.com/w/c/algorithm/qsort"
   },
   {
-    "name": "imaxdiv",
-    "category": "関数",
-    "syntax": "imaxdiv_t imaxdiv( intmax_t x, intmax_t y )",
-    "description": "intmax_t の割り算を行い、商と剰余を imaxdiv_t 構造体で返します。",
-    "example": "imaxdiv は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 構造体 imaxdiv_t の宣言がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "imaxdiv_t（メンバ quot が商、rem が剰余）",
-    "source": "https://en.cppreference.com/w/c/numeric/math/div"
-  },
-  {
-    "name": "setlocale",
-    "category": "関数",
-    "syntax": "char* setlocale( int category, const char* locale )",
-    "description": "プログラムのロケールを設定または照会します。カテゴリは LC_ALL、LC_CTYPE などです。",
-    "example": "setlocale は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: ホストのロケール環境に依存するため収載のみです。このモデルではロケールは \"C\" 固定として扱います。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "char*（設定されたロケール文字列。失敗は NULL）",
-    "source": "https://en.cppreference.com/w/c/locale/setlocale"
-  },
-  {
     "name": "localeconv",
     "category": "関数",
     "syntax": "struct lconv* localeconv( void )",
@@ -2138,765 +1354,6 @@ export const referenceAdvanced = [
     "status": "unsupported",
     "returns": "struct lconv*（書式情報へのポインタ）",
     "source": "https://en.cppreference.com/w/c/locale/localeconv"
-  },
-  {
-    "name": "cacos",
-    "category": "関数",
-    "syntax": "double complex cacos( double complex z )",
-    "description": "複素数の逆余弦（アークコサイン）を返します。分枝切断は実軸の [-1, 1] の外側です。",
-    "example": "cacos は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cacos"
-  },
-  {
-    "name": "cacosf",
-    "category": "関数",
-    "syntax": "float complex cacosf( float complex z )",
-    "description": "複素数の逆余弦（アークコサイン）を返します。分枝切断は実軸の [-1, 1] の外側です。",
-    "example": "cacosf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cacos"
-  },
-  {
-    "name": "cacosl",
-    "category": "関数",
-    "syntax": "long double complex cacosl( long double complex z )",
-    "description": "複素数の逆余弦（アークコサイン）を返します。分枝切断は実軸の [-1, 1] の外側です。",
-    "example": "cacosl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cacos"
-  },
-  {
-    "name": "casin",
-    "category": "関数",
-    "syntax": "double complex casin( double complex z )",
-    "description": "複素数の逆正弦（アークサイン）を返します。分枝切断は実軸の [-1, 1] の外側です。",
-    "example": "casin は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/casin"
-  },
-  {
-    "name": "casinf",
-    "category": "関数",
-    "syntax": "float complex casinf( float complex z )",
-    "description": "複素数の逆正弦（アークサイン）を返します。分枝切断は実軸の [-1, 1] の外側です。",
-    "example": "casinf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/casin"
-  },
-  {
-    "name": "casinl",
-    "category": "関数",
-    "syntax": "long double complex casinl( long double complex z )",
-    "description": "複素数の逆正弦（アークサイン）を返します。分枝切断は実軸の [-1, 1] の外側です。",
-    "example": "casinl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/casin"
-  },
-  {
-    "name": "catan",
-    "category": "関数",
-    "syntax": "double complex catan( double complex z )",
-    "description": "複素数の逆正接（アークタンジェント）を返します。分枝切断は虚軸の [-i, i] の外側です。",
-    "example": "catan は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/catan"
-  },
-  {
-    "name": "catanf",
-    "category": "関数",
-    "syntax": "float complex catanf( float complex z )",
-    "description": "複素数の逆正接（アークタンジェント）を返します。分枝切断は虚軸の [-i, i] の外側です。",
-    "example": "catanf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/catan"
-  },
-  {
-    "name": "catanl",
-    "category": "関数",
-    "syntax": "long double complex catanl( long double complex z )",
-    "description": "複素数の逆正接（アークタンジェント）を返します。分枝切断は虚軸の [-i, i] の外側です。",
-    "example": "catanl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/catan"
-  },
-  {
-    "name": "ccos",
-    "category": "関数",
-    "syntax": "double complex ccos( double complex z )",
-    "description": "複素数の余弦（コサイン）を返します。",
-    "example": "ccos は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ccos"
-  },
-  {
-    "name": "ccosf",
-    "category": "関数",
-    "syntax": "float complex ccosf( float complex z )",
-    "description": "複素数の余弦（コサイン）を返します。",
-    "example": "ccosf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ccos"
-  },
-  {
-    "name": "ccosl",
-    "category": "関数",
-    "syntax": "long double complex ccosl( long double complex z )",
-    "description": "複素数の余弦（コサイン）を返します。",
-    "example": "ccosl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ccos"
-  },
-  {
-    "name": "csin",
-    "category": "関数",
-    "syntax": "double complex csin( double complex z )",
-    "description": "複素数の正弦（サイン）を返します。",
-    "example": "csin は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csin"
-  },
-  {
-    "name": "csinf",
-    "category": "関数",
-    "syntax": "float complex csinf( float complex z )",
-    "description": "複素数の正弦（サイン）を返します。",
-    "example": "csinf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csin"
-  },
-  {
-    "name": "csinl",
-    "category": "関数",
-    "syntax": "long double complex csinl( long double complex z )",
-    "description": "複素数の正弦（サイン）を返します。",
-    "example": "csinl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csin"
-  },
-  {
-    "name": "ctan",
-    "category": "関数",
-    "syntax": "double complex ctan( double complex z )",
-    "description": "複素数の正接（タンジェント）を返します。",
-    "example": "ctan は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ctan"
-  },
-  {
-    "name": "ctanf",
-    "category": "関数",
-    "syntax": "float complex ctanf( float complex z )",
-    "description": "複素数の正接（タンジェント）を返します。",
-    "example": "ctanf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ctan"
-  },
-  {
-    "name": "ctanl",
-    "category": "関数",
-    "syntax": "long double complex ctanl( long double complex z )",
-    "description": "複素数の正接（タンジェント）を返します。",
-    "example": "ctanl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ctan"
-  },
-  {
-    "name": "cacosh",
-    "category": "関数",
-    "syntax": "double complex cacosh( double complex z )",
-    "description": "複素数の逆双曲余弦を返します。主値は実部が非負です。",
-    "example": "cacosh は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cacosh"
-  },
-  {
-    "name": "cacoshf",
-    "category": "関数",
-    "syntax": "float complex cacoshf( float complex z )",
-    "description": "複素数の逆双曲余弦を返します。主値は実部が非負です。",
-    "example": "cacoshf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cacosh"
-  },
-  {
-    "name": "cacoshl",
-    "category": "関数",
-    "syntax": "long double complex cacoshl( long double complex z )",
-    "description": "複素数の逆双曲余弦を返します。主値は実部が非負です。",
-    "example": "cacoshl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cacosh"
-  },
-  {
-    "name": "casinh",
-    "category": "関数",
-    "syntax": "double complex casinh( double complex z )",
-    "description": "複素数の逆双曲正弦を返します。",
-    "example": "casinh は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/casinh"
-  },
-  {
-    "name": "casinhf",
-    "category": "関数",
-    "syntax": "float complex casinhf( float complex z )",
-    "description": "複素数の逆双曲正弦を返します。",
-    "example": "casinhf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/casinh"
-  },
-  {
-    "name": "casinhl",
-    "category": "関数",
-    "syntax": "long double complex casinhl( long double complex z )",
-    "description": "複素数の逆双曲正弦を返します。",
-    "example": "casinhl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/casinh"
-  },
-  {
-    "name": "catanh",
-    "category": "関数",
-    "syntax": "double complex catanh( double complex z )",
-    "description": "複素数の逆双曲正接を返します。",
-    "example": "catanh は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/catanh"
-  },
-  {
-    "name": "catanhf",
-    "category": "関数",
-    "syntax": "float complex catanhf( float complex z )",
-    "description": "複素数の逆双曲正接を返します。",
-    "example": "catanhf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/catanh"
-  },
-  {
-    "name": "catanhl",
-    "category": "関数",
-    "syntax": "long double complex catanhl( long double complex z )",
-    "description": "複素数の逆双曲正接を返します。",
-    "example": "catanhl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/catanh"
-  },
-  {
-    "name": "ccosh",
-    "category": "関数",
-    "syntax": "double complex ccosh( double complex z )",
-    "description": "複素数の双曲余弦を返します。",
-    "example": "ccosh は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ccosh"
-  },
-  {
-    "name": "ccoshf",
-    "category": "関数",
-    "syntax": "float complex ccoshf( float complex z )",
-    "description": "複素数の双曲余弦を返します。",
-    "example": "ccoshf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ccosh"
-  },
-  {
-    "name": "ccoshl",
-    "category": "関数",
-    "syntax": "long double complex ccoshl( long double complex z )",
-    "description": "複素数の双曲余弦を返します。",
-    "example": "ccoshl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ccosh"
-  },
-  {
-    "name": "csinh",
-    "category": "関数",
-    "syntax": "double complex csinh( double complex z )",
-    "description": "複素数の双曲正弦を返します。",
-    "example": "csinh は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csinh"
-  },
-  {
-    "name": "csinhf",
-    "category": "関数",
-    "syntax": "float complex csinhf( float complex z )",
-    "description": "複素数の双曲正弦を返します。",
-    "example": "csinhf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csinh"
-  },
-  {
-    "name": "csinhl",
-    "category": "関数",
-    "syntax": "long double complex csinhl( long double complex z )",
-    "description": "複素数の双曲正弦を返します。",
-    "example": "csinhl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csinh"
-  },
-  {
-    "name": "ctanh",
-    "category": "関数",
-    "syntax": "double complex ctanh( double complex z )",
-    "description": "複素数の双曲正接を返します。",
-    "example": "ctanh は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ctanh"
-  },
-  {
-    "name": "ctanhf",
-    "category": "関数",
-    "syntax": "float complex ctanhf( float complex z )",
-    "description": "複素数の双曲正接を返します。",
-    "example": "ctanhf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ctanh"
-  },
-  {
-    "name": "ctanhl",
-    "category": "関数",
-    "syntax": "long double complex ctanhl( long double complex z )",
-    "description": "複素数の双曲正接を返します。",
-    "example": "ctanhl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/ctanh"
-  },
-  {
-    "name": "cexp",
-    "category": "関数",
-    "syntax": "double complex cexp( double complex z )",
-    "description": "複素数の指数関数 e^z を返します。",
-    "example": "cexp は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cexp"
-  },
-  {
-    "name": "cexpf",
-    "category": "関数",
-    "syntax": "float complex cexpf( float complex z )",
-    "description": "複素数の指数関数 e^z を返します。",
-    "example": "cexpf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cexp"
-  },
-  {
-    "name": "cexpl",
-    "category": "関数",
-    "syntax": "long double complex cexpl( long double complex z )",
-    "description": "複素数の指数関数 e^z を返します。",
-    "example": "cexpl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cexp"
-  },
-  {
-    "name": "clog",
-    "category": "関数",
-    "syntax": "double complex clog( double complex z )",
-    "description": "複素数の自然対数（主値）を返します。分枝切断は負の実軸です。",
-    "example": "clog は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/clog"
-  },
-  {
-    "name": "clogf",
-    "category": "関数",
-    "syntax": "float complex clogf( float complex z )",
-    "description": "複素数の自然対数（主値）を返します。分枝切断は負の実軸です。",
-    "example": "clogf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/clog"
-  },
-  {
-    "name": "clogl",
-    "category": "関数",
-    "syntax": "long double complex clogl( long double complex z )",
-    "description": "複素数の自然対数（主値）を返します。分枝切断は負の実軸です。",
-    "example": "clogl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/clog"
-  },
-  {
-    "name": "cabs",
-    "category": "関数",
-    "syntax": "double cabs( double complex z )",
-    "description": "複素数の絶対値（ノルム）を返します。",
-    "example": "cabs は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double（絶対値）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cabs"
-  },
-  {
-    "name": "cabsf",
-    "category": "関数",
-    "syntax": "float cabsf( float complex z )",
-    "description": "複素数の絶対値（ノルム）を返します。",
-    "example": "cabsf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float（絶対値）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cabs"
-  },
-  {
-    "name": "cabsl",
-    "category": "関数",
-    "syntax": "long double cabsl( long double complex z )",
-    "description": "複素数の絶対値（ノルム）を返します。",
-    "example": "cabsl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double（絶対値）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cabs"
-  },
-  {
-    "name": "cpow",
-    "category": "関数",
-    "syntax": "double complex cpow( double complex x, double complex y )",
-    "description": "複素数の冪 x^y を返します。分枝切断は第1引数の負の実軸です。",
-    "example": "cpow は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cpow"
-  },
-  {
-    "name": "cpowf",
-    "category": "関数",
-    "syntax": "float complex cpowf( float complex x, float complex y )",
-    "description": "複素数の冪 x^y を返します。分枝切断は第1引数の負の実軸です。",
-    "example": "cpowf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cpow"
-  },
-  {
-    "name": "cpowl",
-    "category": "関数",
-    "syntax": "long double complex cpowl( long double complex x, long double complex y )",
-    "description": "複素数の冪 x^y を返します。分枝切断は第1引数の負の実軸です。",
-    "example": "cpowl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cpow"
-  },
-  {
-    "name": "csqrt",
-    "category": "関数",
-    "syntax": "double complex csqrt( double complex z )",
-    "description": "複素数の平方根の主値を返します。分枝切断は負の実軸です。",
-    "example": "csqrt は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csqrt"
-  },
-  {
-    "name": "csqrtf",
-    "category": "関数",
-    "syntax": "float complex csqrtf( float complex z )",
-    "description": "複素数の平方根の主値を返します。分枝切断は負の実軸です。",
-    "example": "csqrtf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csqrt"
-  },
-  {
-    "name": "csqrtl",
-    "category": "関数",
-    "syntax": "long double complex csqrtl( long double complex z )",
-    "description": "複素数の平方根の主値を返します。分枝切断は負の実軸です。",
-    "example": "csqrtl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/csqrt"
-  },
-  {
-    "name": "carg",
-    "category": "関数",
-    "syntax": "double carg( double complex z )",
-    "description": "複素数の偏角（位相角）を [-π, π] の範囲で返します。",
-    "example": "carg は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double（偏角）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/carg"
-  },
-  {
-    "name": "cargf",
-    "category": "関数",
-    "syntax": "float cargf( float complex z )",
-    "description": "複素数の偏角（位相角）を [-π, π] の範囲で返します。",
-    "example": "cargf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float（偏角）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/carg"
-  },
-  {
-    "name": "cargl",
-    "category": "関数",
-    "syntax": "long double cargl( long double complex z )",
-    "description": "複素数の偏角（位相角）を [-π, π] の範囲で返します。",
-    "example": "cargl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double（偏角）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/carg"
-  },
-  {
-    "name": "cimag",
-    "category": "関数",
-    "syntax": "double cimag( double complex z )",
-    "description": "複素数の虚部を返します。",
-    "example": "cimag は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double（虚部）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cimag"
-  },
-  {
-    "name": "cimagf",
-    "category": "関数",
-    "syntax": "float cimagf( float complex z )",
-    "description": "複素数の虚部を返します。",
-    "example": "cimagf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float（虚部）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cimag"
-  },
-  {
-    "name": "cimagl",
-    "category": "関数",
-    "syntax": "long double cimagl( long double complex z )",
-    "description": "複素数の虚部を返します。",
-    "example": "cimagl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double（虚部）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cimag"
-  },
-  {
-    "name": "conj",
-    "category": "関数",
-    "syntax": "double complex conj( double complex z )",
-    "description": "複素共役（虚部の符号を反転した値）を返します。",
-    "example": "conj は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/conj"
-  },
-  {
-    "name": "conjf",
-    "category": "関数",
-    "syntax": "float complex conjf( float complex z )",
-    "description": "複素共役（虚部の符号を反転した値）を返します。",
-    "example": "conjf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/conj"
-  },
-  {
-    "name": "conjl",
-    "category": "関数",
-    "syntax": "long double complex conjl( long double complex z )",
-    "description": "複素共役（虚部の符号を反転した値）を返します。",
-    "example": "conjl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/conj"
-  },
-  {
-    "name": "cproj",
-    "category": "関数",
-    "syntax": "double complex cproj( double complex z )",
-    "description": "複素数をリーマン球面へ射影した値を返します。無限大を含む入力は 1+0i 方向へ写されます。",
-    "example": "cproj は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cproj"
-  },
-  {
-    "name": "cprojf",
-    "category": "関数",
-    "syntax": "float complex cprojf( float complex z )",
-    "description": "複素数をリーマン球面へ射影した値を返します。無限大を含む入力は 1+0i 方向へ写されます。",
-    "example": "cprojf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cproj"
-  },
-  {
-    "name": "cprojl",
-    "category": "関数",
-    "syntax": "long double complex cprojl( long double complex z )",
-    "description": "複素数をリーマン球面へ射影した値を返します。無限大を含む入力は 1+0i 方向へ写されます。",
-    "example": "cprojl は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（計算結果）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/cproj"
-  },
-  {
-    "name": "creal",
-    "category": "関数",
-    "syntax": "double creal( double complex z )",
-    "description": "複素数の実部を返します。",
-    "example": "creal は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double（実部）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/creal"
-  },
-  {
-    "name": "crealf",
-    "category": "関数",
-    "syntax": "float crealf( float complex z )",
-    "description": "複素数の実部を返します。",
-    "example": "crealf は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float（実部）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/creal"
-  },
-  {
-    "name": "creall",
-    "category": "関数",
-    "syntax": "long double creall( long double complex z )",
-    "description": "複素数の実部を返します。",
-    "example": "creall は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double（実部）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/creal"
-  },
-  {
-    "name": "CMPLX",
-    "category": "関数",
-    "syntax": "double complex CMPLX( double x, double y )",
-    "description": "実部 x と虚部 y から複素数を構成する関数形式マクロです。",
-    "example": "CMPLX は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "double complex（構成した複素数）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/CMPLX"
-  },
-  {
-    "name": "CMPLXF",
-    "category": "関数",
-    "syntax": "float complex CMPLXF( float x, float y )",
-    "description": "実部 x と虚部 y から複素数を構成する関数形式マクロです。",
-    "example": "CMPLXF は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "float complex（構成した複素数）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/CMPLX"
-  },
-  {
-    "name": "CMPLXL",
-    "category": "関数",
-    "syntax": "long double complex CMPLXL( long double x, long double y )",
-    "description": "実部 x と虚部 y から複素数を構成する関数形式マクロです。",
-    "example": "CMPLXL は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: 複素数型（double complex 等）の宣言・演算がモデル未対応のため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "long double complex（構成した複素数）",
-    "source": "https://en.cppreference.com/w/c/numeric/complex/CMPLX"
   },
   {
     "name": "va_start",
@@ -3108,17 +1565,6 @@ export const referenceAdvanced = [
     "source": "https://en.cppreference.com/w/c/io/fwscanf"
   },
   {
-    "name": "fgetwc",
-    "category": "関数",
-    "syntax": "wint_t fgetwc( FILE* stream )",
-    "description": "ストリームからワイド文字を 1 つ読み取ります（fgetc のワイド版）。",
-    "example": "fgetwc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（読み取ったワイド文字。終端・失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/fgetwc"
-  },
-  {
     "name": "fgetws",
     "category": "関数",
     "syntax": "wchar_t* fgetws( wchar_t* str, int count, FILE* stream )",
@@ -3128,17 +1574,6 @@ export const referenceAdvanced = [
     "status": "unsupported",
     "returns": "str へのポインタ。読めなければ NULL",
     "source": "https://en.cppreference.com/w/c/io/fgetws"
-  },
-  {
-    "name": "fputwc",
-    "category": "関数",
-    "syntax": "wint_t fputwc( wchar_t ch, FILE* stream )",
-    "description": "ストリームへワイド文字を 1 つ書き込みます（fputc のワイド版）。",
-    "example": "fputwc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（書いたワイド文字。失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/fputwc"
   },
   {
     "name": "fputws",
@@ -3161,61 +1596,6 @@ export const referenceAdvanced = [
     "status": "unsupported",
     "returns": "int（ワイド指向は正、バイト指向は負、未設定は 0）",
     "source": "https://en.cppreference.com/w/c/io/fwide"
-  },
-  {
-    "name": "getwc",
-    "category": "関数",
-    "syntax": "wint_t getwc( FILE* stream )",
-    "description": "ストリームからワイド文字を 1 つ読み取ります（fgetwc と同じ。マクロとして実装されることがあります）。",
-    "example": "getwc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（読み取ったワイド文字。終端・失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/fgetwc"
-  },
-  {
-    "name": "getwchar",
-    "category": "関数",
-    "syntax": "wint_t getwchar( void )",
-    "description": "標準入力からワイド文字を 1 つ読み取ります。",
-    "example": "getwchar は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（読み取ったワイド文字。終端・失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/getwchar"
-  },
-  {
-    "name": "putwc",
-    "category": "関数",
-    "syntax": "wint_t putwc( wchar_t ch, FILE* stream )",
-    "description": "ストリームへワイド文字を 1 つ書き込みます（fputwc と同じ。マクロとして実装されることがあります）。",
-    "example": "putwc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（書いたワイド文字。失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/fputwc"
-  },
-  {
-    "name": "putwchar",
-    "category": "関数",
-    "syntax": "wint_t putwchar( wchar_t ch )",
-    "description": "標準出力へワイド文字を 1 つ書き込みます。",
-    "example": "putwchar は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（書いたワイド文字。失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/putwchar"
-  },
-  {
-    "name": "ungetwc",
-    "category": "関数",
-    "syntax": "wint_t ungetwc( wint_t ch, FILE* stream )",
-    "description": "読み取ったワイド文字をストリームへ押し戻します（ungetc のワイド版）。",
-    "example": "ungetwc は未対応のため、この例は実行できません（概念例）。",
-    "caution": "未対応: wchar_t 型の宣言がモデル未対応であり、あわせて実ファイル／標準入出力ストリームもシミュレーションで再現できないため収載のみです。呼び出すと停止します。",
-    "status": "unsupported",
-    "returns": "wint_t（押し戻したワイド文字。失敗は WEOF）",
-    "source": "https://en.cppreference.com/w/c/io/ungetwc"
   },
   {
     "name": "wprintf",

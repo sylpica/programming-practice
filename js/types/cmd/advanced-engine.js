@@ -36,7 +36,9 @@ function requireFile(ctx, tok, label) {
   const e = ctx.fsEntry(v);
   if (isUnknown(e)) unconfirmed(ctx, label + "のファイルが確定していません");
   if (!e || e.type !== "file")
-    execFail(ctx, "モデルにファイルがありません：" + ctx.unquote(tok));
+    // FIX53-CMD-01: エラー文にも展開後の実文字列を使う（未展開の
+    // スロット __CMD_VALUE_n__ を表示していた）。
+    execFail(ctx, "モデルにファイルがありません：" + v);
   if (e.content === undefined)
     unconfirmed(ctx, label + "のファイル内容がモデルにありません");
   if (isUnknown(e.content))
@@ -458,7 +460,12 @@ function comp(ctx) {
   }
   const dec = new TextDecoder();
   for (const i of mismatches.slice(0, 10)) {
-    ctx.output("Compare error at OFFSET " + i.toString(16).toUpperCase());
+    // FIX53-CMD-04: /l は不一致の位置を行番号で表示する（Learn の comp）。
+    if (flags.has("/l")) {
+      const lineNo = aText.slice(0, i).split("\n").length;
+      ctx.output("Compare error at LINE " + lineNo);
+    } else
+      ctx.output("Compare error at OFFSET " + i.toString(16).toUpperCase());
     const show = (byte) =>
       flags.has("/a")
         ? dec.decode(new Uint8Array([byte]))
@@ -541,12 +548,37 @@ function fc(ctx) {
     note(ctx, "ファイルの内容が異なります（終了コード1）");
     return;
   }
+  // FIX53-CMD-03: fc は既定でタブを空白へ展開して比較し、/t 指定時は
+  // タブを展開しない（Learn の fc：/t は "Prevents fc from converting
+  // tabs to spaces. The default behavior is to treat tabs as spaces,
+  // with stops at each eighth character position"）。従来は条件が
+  // 逆で、/t 指定時のみ展開していた。
+  // FIX54-CMD-03（SMALL-PS-R11-03）: 展開量は「タブ＝空白8個固定」では
+  // なくタブストップ方式である。タブは次の8文字ごとのストップ位置
+  // まで空白で埋めるため、展開量は行内の現在位置に依存する（行頭では
+  // 8個、位置1では7個、位置2では6個…）。flat-8 では行頭以外のタブで
+  // 虚偽の差分になっていた。
+  const expandTabs = (l) => {
+    let out = "",
+      col = 0;
+    for (const ch of l) {
+      if (ch === "\t") {
+        const n = 8 - (col % 8);
+        out += " ".repeat(n);
+        col += n;
+      } else {
+        out += ch;
+        col++;
+      }
+    }
+    return out;
+  };
   const norm = (text) => {
     let ls = splitLines(text);
     if (flags.has("/c")) ls = ls.map((l) => l.toLowerCase());
     if (flags.has("/w"))
       ls = ls.map((l) => l.replace(/[ \t]+/g, " ").trim());
-    if (flags.has("/t")) ls = ls.map((l) => l.replace(/\t/g, "        "));
+    if (!flags.has("/t")) ls = ls.map(expandTabs);
     return ls;
   };
   const la = norm(e1.content),
@@ -563,7 +595,19 @@ function fc(ctx) {
     rawB = splitLines(e2.content);
   ctx.output("Comparing files " + e1.path + " and " + e2.path);
   const max = Math.max(rawA.length, rawB.length);
-  for (let i = 0; i < max; i++) {
+  // FIX53-CMD-04: /a は連続する差分の集合について先頭行と末尾行だけを
+  // 表示する（Learn の fc /a）。/u は Unicode テキストとして比較する
+  // 指定で、モデルのファイル内容はもとからテキスト（Unicode 文字列）
+  // のため、比較は通常のテキスト比較と同義になる（バイト列としての
+  // 捏造はしない）。
+  const diffIdx = [];
+  for (let i = 0; i < max; i++) if (la[i] !== lb[i]) diffIdx.push(i);
+  const shownIdx = flags.has("/a")
+    ? diffIdx.filter((v, k) =>
+        k === 0 || k === diffIdx.length - 1 ||
+        diffIdx[k - 1] !== v - 1 || diffIdx[k + 1] !== v + 1)
+    : diffIdx;
+  for (const i of shownIdx) {
     if (la[i] === lb[i]) continue;
     const num = (v) => (flags.has("/n") ? i + 1 + ": " : "") + (v ?? "");
     ctx.output("***** " + e1.path);
@@ -1103,6 +1147,11 @@ function replaceCmd(ctx) {
     const dest = ctx.fsEntry(destPath);
     if (flags.has("/a") && dest) continue;
     if (!flags.has("/a") && !dest) continue;
+    // FIX53-CMD-04: 読み取り専用の置換先は /r なしでは置換できず
+    // エラーになる（Learn の replace /r）。
+    if (dest && Array.isArray(dest.attributes) && dest.attributes.includes("R") &&
+        !flags.has("/r"))
+      execFail(ctx, "置換先ファイルが読み取り専用です（/r が必要です）：" + destPath);
     if (src.content === undefined || isUnknown(src.content))
       unconfirmed(ctx, "replaceの元ファイル内容がモデルにありません");
     ctx.writeFile(destPath, src.content);
@@ -1205,7 +1254,8 @@ function robocopy(ctx) {
     const written = ctx.fsEntry(destPath);
     if (written && Array.isArray(src.attributes))
       written.attributes = [...src.attributes];
-    ctx.output(destPath);
+    // FIX53-CMD-04: /nfl はコピーしたファイル名の一覧を表示しない。
+    if (!flags.has("/nfl")) ctx.output(destPath);
     copied++;
   }
   const dstPrefix = dstDir.replace(/\\$/, "") + "\\";
@@ -1577,6 +1627,14 @@ function xcopy(ctx) {
     }
   }
   if (!sources.length) {
+    // FIX53-CMD-05: コピー元フォルダが実在し /e の場合は、空の
+    // フォルダ木（作成済み）に対して 0 件コピーで正常終了する。
+    if (srcEntry?.type === "directory" && flags.has("/e")) {
+      ctx.output("0 File(s) copied");
+      ctx.s.cmd.errorlevel = 0;
+      note(ctx, "コピー対象のファイルが0件のため、0件コピーで正常終了します");
+      return;
+    }
     // Learn の xcopy 終了コード: 1 = コピーするファイルが見つからない。
     ctx.output("File not found - " + srcV);
     ctx.s.cmd.errorlevel = 1;

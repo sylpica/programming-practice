@@ -10,6 +10,7 @@
 // 実行時に決まる値は unknown のまま扱い、値を捏造しない。
 // 未対応項目はここでは扱わず、基礎側の未対応停止（名前を挙げる）に任せる。
 import { isUnknown, unknown, LIMITS } from "../../core/contract.js";
+import { derivedUnknown } from "../../core/script.js";
 
 // 高度意味論の有効化状態（共有オブジェクト）。既定は無効（false）。
 // 有効化は advanced-engine.js の applyAdvancedEngine から enableAdvanced()
@@ -49,25 +50,38 @@ export const isMatchInfo = (v) =>
 // Integer 1 と Float 1.0 は別のキー。CaseSense が Off／Locale／0 のときは
 // 文字列キーを大小区別なしで比べる。公式 Map ページ：
 // https://www.autohotkey.com/docs/v2/lib/Map.htm ）
-function mapCaseInsensitive(m) {
+// バッチ70（SMALL-REST-R27-02 の一般形）：CaseSense の折り畳み範囲は
+// モードで決まる。Off は公式定義どおり ASCII の A-Z のみを同一視し、
+// Locale はロケール規則（非 ASCII の Ä／ä 等も同一視）の近似として
+// Unicode 小文字化を使う。全 CaseSense 位置でこの2関数を共有する
+// （従来は各位置が JS の toLowerCase＝Unicode 折り畳みを Off でも
+// 使っており、Ä／ä を Off で一致させていた）。
+const foldAsciiCs = (x) => x.replace(/[A-Z]/g, (c) => c.toLowerCase());
+const foldLocaleCs = (x) => x.toLowerCase();
+function mapCaseMode(m) {
   const cs = m?.CaseSense;
-  if (cs === undefined || cs === null) return false;
-  if (typeof cs === "number") return cs === 0;
-  if (typeof cs === "boolean") return !cs;
+  if (cs === undefined || cs === null) return "on";
+  if (typeof cs === "number") return cs === 0 ? "off" : "on";
+  if (typeof cs === "boolean") return cs ? "on" : "off";
   const t = String(cs).trim().toLowerCase();
-  return t === "off" || t === "locale" || t === "0" || t === "false";
+  if (t === "locale") return "locale";
+  if (t === "off" || t === "0" || t === "false") return "off";
+  return "on";
 }
-function mapKeyEq(H, a, b, ci = false) {
+function mapKeyEq(H, a, b, mode = "on") {
   const fa = H.isFloat(a), fb = H.isFloat(b);
   a = H.unf(a); b = H.unf(b);
   if (typeof a === "number" && typeof b === "number") return fa === fb && a === b;
-  if (typeof a === "string" && typeof b === "string")
-    return ci ? a.toLowerCase() === b.toLowerCase() : a === b;
+  if (typeof a === "string" && typeof b === "string") {
+    if (mode === "off") return foldAsciiCs(a) === foldAsciiCs(b);
+    if (mode === "locale") return foldLocaleCs(a) === foldLocaleCs(b);
+    return a === b;
+  }
   return a === b;
 }
 function mapFind(H, m, key) {
-  const ci = mapCaseInsensitive(m);
-  return m.entries.findIndex(([k]) => mapKeyEq(H, k, key, ci));
+  const mode = mapCaseMode(m);
+  return m.entries.findIndex(([k]) => mapKeyEq(H, k, key, mode));
 }
 
 // ---------------------------------------------------------------------------
@@ -120,7 +134,7 @@ function arity(ctx, min, max, label) {
       ctx.node, "TypeError");
 }
 function needKnown(ctx, v, label) {
-  if (isUnknown(v)) return unknown(`${label}の結果`);
+  if (isUnknown(v)) return derivedUnknown(`${label}の結果`, v);
   return null;
 }
 function byRefTarget(ctx, i) {
@@ -131,20 +145,90 @@ function writeByRef(ctx, i, value) {
   const t = byRefTarget(ctx, i);
   if (t) ctx.api.write(t, value, ctx.s, ctx.node);
 }
-const boolWord = (v, H) => {
-  if (typeof v === "string") {
-    const t = v.trim().toLowerCase();
-    if (t === "on" || t === "true") return true;
-    if (t === "off" || t === "false") return false;
+// バッチ70（SMALL-REST-R27-02／03／04＋UC-SMALL-REST-R27-01 裁定）：
+// CaseSense のモード値解釈を全位置（InStr／StrReplace／StrCompare／
+// Switch／Map.CaseSense／Sort）で共有するパーサ。公式の型は String
+// または Integer (boolean) で、列挙値は On／Off／Locale（StrCompare
+// と Sort のみ Logical も）。数値の真偽は公式 Concepts.htm の
+// Boolean 定義（「0・空は偽、それ以外は真」）で確定できるため、
+// Integer 2・Float 1.0／2.5 は On、0／0.0 は Off として全位置で
+// 統一する（UC-R27-01 は保持でなく欠陥として是正に含める。従来は
+// boolWord 位置＝真、StrCompare／Switch＝Off、Map＝ValueError と
+// 割れていた）。数値文字列は純数として同じ規則で解釈する。
+// 列挙外の文字列は null を返し、扱いは呼び出し側が決める：InStr は
+// 公式 InStr.htm の Error Handling 明記により ValueError（R27-04）。
+// StrReplace／StrCompare／Switch は各公式ページに無効値の明記を
+// 確認できないため UC-R27-03 として保持し、従来の黙った解釈を
+// 呼び出し側で維持する。オブジェクトは従来どおり（バッチ69
+// R26-02）H.str の一元化ガードで MethodError になる。Float は
+// プリミティブな数値として対象外。未確定値は従来の truth 解釈に
+// 委ねる（呼び出し側の伝播と併せて現行挙動を維持）。
+function parseCaseSense(v, H, { allowLogical = false } = {}) {
+  if (v !== null && typeof v === "object" && !H.isFloat(v) && !isUnknown(v))
+    H.str(v);
+  if (isUnknown(v)) return H.truth(v) ? "on" : "off";
+  const raw = H.isFloat(v) ? H.unf(v) : v;
+  if (typeof raw === "number") return raw !== 0 ? "on" : "off";
+  if (typeof raw === "boolean") return raw ? "on" : "off";
+  if (typeof raw === "string") {
+    const t = raw.trim().toLowerCase();
+    if (t === "on" || t === "true") return "on";
+    if (t === "off" || t === "false") return "off";
+    if (t === "locale") return "locale";
+    if (t === "logical" && allowLogical) return "logical";
+    const n = H.numVal(raw.trim());
+    if (n !== null) return n !== 0 ? "on" : "off";
+    return null;
   }
-  return H.truth(v) === true || v === 1;
-};
+  return H.truth(v) ? "on" : "off";
+}
+// モードごとの折り畳み（検索・置換用）。On は無変換、Off は ASCII
+// のみ、Locale は Unicode 小文字化（ロケール規則の近似）。
+const foldByCsMode = (x, mode) =>
+  mode === "on" ? x : mode === "locale" ? foldLocaleCs(x) : foldAsciiCs(x);
+// モードごとの順序比較（StrCompare／Switch 用）。Locale は大小差を
+// 第3級差として残す JS の localeCompare を使わず、折り畳み後の
+// 一致を 0 とする（公式：Locale は大小を区別しない）。
+function cmpCaseSense(a, b, mode) {
+  if (mode === "logical") return cmpLogicalCs(a, b);
+  const x = foldByCsMode(a, mode), y = foldByCsMode(b, mode);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+// Logical（公式 StrCompare.htm）：Locale と同様に大小を区別せず、
+// 数字の並びは数値内容として比較する。先行ゼロだけが違う数では、
+// 公式の留保（先行ゼロのある方が小さいことがある）に従い、先行
+// ゼロの多い（＝桁表記の長い）方を小さいとする。
+function cmpLogicalCs(a, b) {
+  const chunks = (s) => s.match(/\d+|\D+/g) || [];
+  const ca = chunks(a), cb = chunks(b);
+  for (let i = 0; i < Math.max(ca.length, cb.length); i++) {
+    if (i >= ca.length) return -1;
+    if (i >= cb.length) return 1;
+    const x = ca[i], y = cb[i];
+    if (/^\d+$/.test(x) && /^\d+$/.test(y)) {
+      const xn = x.replace(/^0+/, ""), yn = y.replace(/^0+/, "");
+      if (xn.length !== yn.length) return xn.length < yn.length ? -1 : 1;
+      if (xn !== yn) return xn < yn ? -1 : 1;
+      if (x.length !== y.length) return x.length > y.length ? -1 : 1;
+      continue;
+    }
+    const fx = foldLocaleCs(x), fy = foldLocaleCs(y);
+    if (fx !== fy) return fx < fy ? -1 : 1;
+  }
+  return 0;
+}
 
 // ---------------------------------------------------------------------------
 // 日時（YYYYMMDDHH24MISS。省略要素は MM=01 DD=01 HH24=00 MI=00 SS=00）
 // ---------------------------------------------------------------------------
 function parseTimestamp(ctx, v, label) {
   const H = ctx.H;
+  // バッチ68（SMALL-REST-R25-01・対照の維持）：タイムスタンプ引数は
+  // 形式で検証する位置であり、オブジェクト値は文字列化（MethodError）
+  // ではなく従来どおり形式不一致の ValueError で止める（H.str の
+  // 一元化ガードに先んじて、形式エラーとしてここで裁定する）。
+  if (v !== null && typeof v === "object" && !H.isFloat(v) && !isUnknown(v))
+    ctx.api.fail(`${label} は YYYYMMDDHH24MISS 形式のタイムスタンプで指定してください`, ctx.node, "ValueError");
   const text = H.str(v).trim();
   if (!/^\d{4}(\d{2}(\d{2}(\d{2}(\d{2}(\d{2})?)?)?)?)?$/.test(text))
     ctx.api.fail(`${label} は YYYYMMDDHH24MISS 形式のタイムスタンプで指定してください`, ctx.node, "ValueError");
@@ -351,7 +435,13 @@ function buildMatchInfo(match) {
 // 関数ハンドラ
 // ---------------------------------------------------------------------------
 function mathHandlers() {
-  const one = (fn, domain) => (ctx) => {
+  // バッチ53（R9-SR-06）：戻り値の型は公式 Math.htm の Type で決まる。
+  // kind="float"（Sin/Cos/Tan/ASin/ACos/ATan/Exp/Ln/Log/Sqrt）は入力や
+  // 結果の整数性によらず常に Float、kind="int"（Ceil/Floor）は小数部
+  // なしの整数（Integer）を返す。従来は入力の Float 性と結果の整数性
+  // で決めていたため、Sin(0) が Integer、Ceil(1.2) が "2.0" の Float
+  // になり、自リファレンスの returns とも矛盾していた。
+  const one = (fn, domain, kind) => (ctx) => {
     arity(ctx, 1, 1, ctx.name);
     const v = ctx.vals[0];
     const u = needKnown(ctx, v, ctx.name); if (u) return u;
@@ -359,6 +449,8 @@ function mathHandlers() {
     if (domain && !domain(n)) ctx.api.fail("値が定義域の外です", ctx.node, "ValueError");
     const r = fn(n);
     if (typeof r !== "number" || Number.isNaN(r)) ctx.api.fail("値が定義域の外です", ctx.node, "ValueError");
+    if (kind === "float") return ctx.H.float(r);
+    if (kind === "int") return Math.trunc(r);
     return ctx.H.isFloat(v) || !Number.isInteger(r) ? ctx.H.float(r) : r;
   };
   return {
@@ -369,25 +461,29 @@ function mathHandlers() {
       const n = ctx.H.num(v, ctx.node);
       return ctx.H.isFloat(v) ? ctx.H.float(Math.abs(n)) : Math.abs(n);
     },
-    ceil: one((n) => Math.ceil(n)),
-    floor: one((n) => Math.floor(n)),
-    exp: one((n) => Math.exp(n)),
-    ln: one((n) => Math.log(n), (n) => n > 0),
-    log: one((n) => Math.log10(n), (n) => n > 0),
-    sqrt: one((n) => Math.sqrt(n), (n) => n >= 0),
-    sin: one((n) => Math.sin(n)),
-    cos: one((n) => Math.cos(n)),
-    tan: one((n) => Math.tan(n)),
-    asin: one((n) => Math.asin(n), (n) => n >= -1 && n <= 1),
-    acos: one((n) => Math.acos(n), (n) => n >= -1 && n <= 1),
-    atan: one((n) => Math.atan(n)),
+    ceil: one((n) => Math.ceil(n), null, "int"),
+    floor: one((n) => Math.floor(n), null, "int"),
+    exp: one((n) => Math.exp(n), null, "float"),
+    ln: one((n) => Math.log(n), (n) => n > 0, "float"),
+    log: one((n) => Math.log10(n), (n) => n > 0, "float"),
+    sqrt: one((n) => Math.sqrt(n), (n) => n >= 0, "float"),
+    sin: one((n) => Math.sin(n), null, "float"),
+    cos: one((n) => Math.cos(n), null, "float"),
+    tan: one((n) => Math.tan(n), null, "float"),
+    asin: one((n) => Math.asin(n), (n) => n >= -1 && n <= 1, "float"),
+    acos: one((n) => Math.acos(n), (n) => n >= -1 && n <= 1, "float"),
+    atan: one((n) => Math.atan(n), null, "float"),
     mod: (ctx) => {
       arity(ctx, 2, 2, "Mod");
       const [a, b] = ctx.vals;
-      if (isUnknown(a) || isUnknown(b)) return unknown("Modの結果");
+      if (isUnknown(a) || isUnknown(b)) return derivedUnknown("Modの結果", a, b);
       const x = ctx.H.num(a, ctx.node), y = ctx.H.num(b, ctx.node);
       if (y === 0) ctx.api.fail("0による除算です", ctx.node, "ZeroDivisionError");
-      const r = x - y * Math.floor(x / y);
+      // CONV-R7-SMALL 是正：公式ドキュメント（Math の Mod）は「結果の
+      // 符号は常に第1引数（被除数）と同じ」と明記する。従来は床除算
+      // （除数符号）で Mod(-7, 2) = 1 と誤っていたため、切り捨て
+      // 剰余（被除数符号）へ是正した。
+      const r = x - y * Math.trunc(x / y);
       return ctx.H.isFloat(a) || ctx.H.isFloat(b) || !Number.isInteger(r) ? ctx.H.float(r) : r;
     },
     round: (ctx) => {
@@ -407,7 +503,7 @@ function mathHandlers() {
     min: (ctx) => variadicMinMax(ctx, false),
     random: (ctx) => {
       arity(ctx, 0, 2, "Random");
-      return unknown("Randomの結果");
+      return ctx.api.freshUnknown("Randomの結果", ctx.s);
     },
   };
 }
@@ -418,7 +514,7 @@ function variadicMinMax(ctx, isMax) {
   let items = ctx.vals;
   if (items.length === 1 && Array.isArray(items[0])) items = items[0];
   if (items.length === 0) return "";
-  for (const v of items) if (isUnknown(v)) return unknown(`${label}の結果`);
+  for (const v of items) if (isUnknown(v)) return derivedUnknown(`${label}の結果`, v);
   const nums = items.map((v) => ctx.H.num(v, ctx.node));
   const r = isMax ? Math.max(...nums) : Math.min(...nums);
   const src = items[nums.indexOf(r)];
@@ -443,27 +539,27 @@ function stringHandlers() {
     },
     ord: (ctx) => {
       arity(ctx, 1, 1, "Ord");
-      const s = strArg(ctx, 0, "Ord"); if (s === null) return unknown("Ordの結果");
+      const s = strArg(ctx, 0, "Ord"); if (s === null) return derivedUnknown("Ordの結果", ctx.vals[0]);
       return s.length ? s.codePointAt(0) : 0;
     },
     strlen: (ctx) => {
       arity(ctx, 1, 1, "StrLen");
-      const s = strArg(ctx, 0, "StrLen"); if (s === null) return unknown("StrLenの結果");
+      const s = strArg(ctx, 0, "StrLen"); if (s === null) return derivedUnknown("StrLenの結果", ctx.vals[0]);
       return s.length;
     },
     strlower: (ctx) => {
       arity(ctx, 1, 1, "StrLower");
-      const s = strArg(ctx, 0, "StrLower"); if (s === null) return unknown("StrLowerの結果");
+      const s = strArg(ctx, 0, "StrLower"); if (s === null) return derivedUnknown("StrLowerの結果", ctx.vals[0]);
       return s.toLowerCase();
     },
     strupper: (ctx) => {
       arity(ctx, 1, 1, "StrUpper");
-      const s = strArg(ctx, 0, "StrUpper"); if (s === null) return unknown("StrUpperの結果");
+      const s = strArg(ctx, 0, "StrUpper"); if (s === null) return derivedUnknown("StrUpperの結果", ctx.vals[0]);
       return s.toUpperCase();
     },
     strtitle: (ctx) => {
       arity(ctx, 1, 1, "StrTitle");
-      const s = strArg(ctx, 0, "StrTitle"); if (s === null) return unknown("StrTitleの結果");
+      const s = strArg(ctx, 0, "StrTitle"); if (s === null) return derivedUnknown("StrTitleの結果", ctx.vals[0]);
       return s.toLowerCase().replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_, p, c) => p + c.toUpperCase());
     },
     trim: (ctx) => trimImpl(ctx, true, true),
@@ -471,7 +567,7 @@ function stringHandlers() {
     rtrim: (ctx) => trimImpl(ctx, false, true),
     substr: (ctx) => {
       arity(ctx, 2, 3, "SubStr");
-      const s = strArg(ctx, 0, "SubStr"); if (s === null) return unknown("SubStrの結果");
+      const s = strArg(ctx, 0, "SubStr"); if (s === null) return derivedUnknown("SubStrの結果", ...ctx.vals);
       const len = s.length;
       const startRaw = Math.trunc(ctx.H.num(ctx.vals[1], ctx.node));
       let start = startRaw > 0 ? startRaw : startRaw === 0 ? len + 1 : len + startRaw + 1;
@@ -485,40 +581,81 @@ function stringHandlers() {
     },
     instr: (ctx) => {
       arity(ctx, 2, 5, "InStr");
-      const hay = strArg(ctx, 0, "InStr"); if (hay === null) return unknown("InStrの結果");
-      const needle = strArg(ctx, 1, "InStr"); if (needle === null) return unknown("InStrの結果");
-      const caseSense = ctx.vals.length > 2 && ctx.vals[2] !== undefined && ctx.vals[2] !== "" ? boolWord(ctx.vals[2], ctx.H) : false;
-      const startRaw = ctx.vals.length > 3 && ctx.vals[3] !== undefined && ctx.vals[3] !== "" ? Math.trunc(ctx.H.num(ctx.vals[3], ctx.node)) : 1;
-      const occurrence = ctx.vals.length > 4 && ctx.vals[4] !== undefined && ctx.vals[4] !== "" ? Math.trunc(ctx.H.num(ctx.vals[4], ctx.node)) : 1;
-      if (occurrence < 1) ctx.api.fail("Occurrence は1以上で指定してください", ctx.node, "ValueError");
-      const fold = (x) => (caseSense ? x : x.toLowerCase());
+      const hay = strArg(ctx, 0, "InStr"); if (hay === null) return derivedUnknown("InStrの結果", ...ctx.vals);
+      const needle = strArg(ctx, 1, "InStr"); if (needle === null) return derivedUnknown("InStrの結果", ...ctx.vals);
+      // バッチ70（R27-02／04）：CaseSense は On／Off／Locale の3値
+      // モードとして解釈する（parseCaseSense）。列挙外の値は公式
+      // InStr.htm の Error Handling 明記により ValueError で止める。
+      let csMode = "off";
+      if (ctx.vals.length > 2 && ctx.vals[2] !== undefined && ctx.vals[2] !== "") {
+        csMode = parseCaseSense(ctx.vals[2], ctx.H);
+        if (csMode === null)
+          ctx.api.fail("CaseSense に無効な値が指定されています", ctx.node, "ValueError");
+      }
+      const caseSense = csMode;
+      const startSpecified = ctx.vals.length > 3 && ctx.vals[3] !== undefined && ctx.vals[3] !== "";
+      const startRaw = startSpecified ? Math.trunc(ctx.H.num(ctx.vals[3], ctx.node)) : 1;
+      const occSpecified = ctx.vals.length > 4 && ctx.vals[4] !== undefined && ctx.vals[4] !== "";
+      const occurrence = occSpecified ? Math.trunc(ctx.H.num(ctx.vals[4], ctx.node)) : 1;
+      // UC-SR-05（一次情報で裁定）：公式 InStr.htm の Error Handling は
+      // 空の Needle、Occurrence または StartingPos が 0 の場合に
+      // ValueError を明記する。従来は空 Needle で 0、StartingPos=0 で
+      // 先頭一致を返していた。
+      if (needle === "") ctx.api.fail("探す文字列（Needle）が空文字です", ctx.node, "ValueError");
+      if (startRaw === 0) ctx.api.fail("開始位置（StartingPos）に 0 は指定できません", ctx.node, "ValueError");
+      if (occurrence === 0) ctx.api.fail("出現回数（Occurrence）に 0 は指定できません", ctx.node, "ValueError");
+      const fold = (x) => foldByCsMode(x, caseSense);
       const H2 = fold(hay), N2 = fold(needle);
       const positions = [];
-      if (N2.length === 0) return 0;
       for (let i = 0; i + N2.length <= H2.length; i++)
         if (H2.startsWith(N2, i)) positions.push(i + 1);
-      if (startRaw >= 0) {
-        const from = Math.max(1, startRaw);
-        const cand = positions.filter((p) => p >= from);
-        return cand[occurrence - 1] ?? 0;
+      if (Math.abs(startRaw) > hay.length) return 0;
+      const nth = Math.abs(occurrence);
+      // 公式：検索方向は Occurrence の符号で決まる（正なら常に左から、
+      // 負なら常に右から）。Occurrence 省略時のみ、負の StartingPos が
+      // 右から左への検索にする。
+      const rtl = occurrence < 0 || (!occSpecified && startRaw < 0);
+      if (!rtl) {
+        const from = startRaw > 0 ? startRaw : hay.length + startRaw + 1;
+        const cand = positions.filter((p) => p >= Math.max(1, from));
+        return cand[nth - 1] ?? 0;
       }
-      const limit = hay.length + startRaw + 1;
-      const cand = positions.filter((p) => p <= limit).reverse();
-      return cand[occurrence - 1] ?? 0;
+      // 右から左への検索では、StartingPos は「最初の候補の最後の文字」
+      // の位置を指す（公式の例：InStr("abc", "bc",, 2, -1) は一致しない）。
+      // バッチ72（SMALL-REST-R29-01）：StartingPos = 1 は既定値であり、
+      // 負の Occurrence のときは明示しても省略時と同じく全体を右から
+      // 検索する（公式 InStr.htm：負の Occurrence は常に右から左へ
+      // 検索する）。従来は明示した 1 でも bound = 1 になり、負
+      // Occurrence が常に 0 を返していた（証跡の期待値：
+      // InStr("abcabc", "bc", "On", 1, -1) = 5、(…, 1, -2) = 2）。
+      const bound = !startSpecified || startRaw === 1 ? hay.length : startRaw > 0 ? startRaw : hay.length + startRaw + 1;
+      const cand = positions.filter((p) => p + N2.length - 1 <= bound).reverse();
+      return cand[nth - 1] ?? 0;
     },
     strreplace: (ctx) => {
       arity(ctx, 2, 6, "StrReplace");
-      const hay = strArg(ctx, 0, "StrReplace"); if (hay === null) return unknown("StrReplaceの結果");
-      const needle = strArg(ctx, 1, "StrReplace"); if (needle === null) return unknown("StrReplaceの結果");
+      const hay = strArg(ctx, 0, "StrReplace"); if (hay === null) return derivedUnknown("StrReplaceの結果", ...ctx.vals);
+      const needle = strArg(ctx, 1, "StrReplace"); if (needle === null) return derivedUnknown("StrReplaceの結果", ...ctx.vals);
       const repl = ctx.vals.length > 2 && ctx.vals[2] !== undefined ? ctx.H.str(ctx.vals[2]) : "";
-      const caseSense = ctx.vals.length > 3 && ctx.vals[3] !== undefined && ctx.vals[3] !== "" ? boolWord(ctx.vals[3], ctx.H) : false;
-      const limit = ctx.vals.length > 5 && ctx.vals[5] !== undefined && ctx.vals[5] !== "" ? Math.trunc(ctx.H.num(ctx.vals[5], ctx.node)) : 0;
+      // バッチ70（R27-02）：Locale を On と同一扱いせず、Off の
+      // 折り畳みも ASCII 限定にする（parseCaseSense／foldByCsMode）。
+      // 列挙外の文字列は公式 StrReplace.htm に無効値の明記が無いため
+      // UC-R27-03 として保持し、従来の truthiness 解釈（真＝On）を
+      // そのまま維持する。
+      let csMode = "off";
+      if (ctx.vals.length > 3 && ctx.vals[3] !== undefined && ctx.vals[3] !== "")
+        csMode = parseCaseSense(ctx.vals[3], ctx.H) ?? (ctx.H.truth(ctx.vals[3]) ? "on" : "off");
+      const caseSense = csMode;
+      // バッチ53（R9-SR-04）：公式 StrReplace.htm の Limit は既定 -1 で
+      // 全件置換、非負整数は許容する最大置換回数（0 なら置換しない）。
+      // 従来は 0 を無制限として扱い、-1 で1件も置換しなかった。
+      const limit = ctx.vals.length > 5 && ctx.vals[5] !== undefined && ctx.vals[5] !== "" ? Math.trunc(ctx.H.num(ctx.vals[5], ctx.node)) : -1;
       if (needle === "") { writeByRef(ctx, 4, 0); return hay; }
-      const fold = (x) => (caseSense ? x : x.toLowerCase());
+      const fold = (x) => foldByCsMode(x, caseSense);
       const H2 = fold(hay), N2 = fold(needle);
       let out = "", count = 0, i = 0;
       while (i <= hay.length - needle.length) {
-        if ((limit === 0 || count < limit) && H2.startsWith(N2, i)) {
+        if ((limit < 0 || count < limit) && H2.startsWith(N2, i)) {
           out += repl; count++; i += needle.length;
         } else { out += hay[i]; i++; }
       }
@@ -528,7 +665,7 @@ function stringHandlers() {
     },
     strsplit: (ctx) => {
       arity(ctx, 1, 4, "StrSplit");
-      const s = strArg(ctx, 0, "StrSplit"); if (s === null) return unknown("StrSplitの結果");
+      const s = strArg(ctx, 0, "StrSplit"); if (s === null) return derivedUnknown("StrSplitの結果", ...ctx.vals);
       let delims = null;
       if (ctx.vals.length > 1 && ctx.vals[1] !== undefined && ctx.vals[1] !== "") {
         const d = ctx.vals[1];
@@ -538,7 +675,17 @@ function stringHandlers() {
       const omit = ctx.vals.length > 2 && ctx.vals[2] !== undefined ? ctx.H.str(ctx.vals[2]) : "";
       const maxParts = ctx.vals.length > 3 && ctx.vals[3] !== undefined && ctx.vals[3] !== "" ? Math.trunc(ctx.H.num(ctx.vals[3], ctx.node)) : 0;
       let parts;
-      if (!delims || delims.length === 0) parts = [s];
+      // バッチ53（R9-SR-03）：公式 StrSplit.htm は「区切りが空または
+      // 省略なら、入力文字列の各文字を別々の部分文字列として扱う」と
+      // 明記する。従来は全体を1要素として返し、注意書きも逆だった。
+      if (!delims || delims.length === 0) {
+        parts = s === "" ? [] : s.split("");
+        if (maxParts > 0 && parts.length > maxParts)
+          parts = [
+            ...parts.slice(0, maxParts - 1),
+            parts.slice(maxParts - 1).join(""),
+          ];
+      }
       else {
         parts = [];
         let cur = "", i = 0;
@@ -564,17 +711,20 @@ function stringHandlers() {
     },
     strcompare: (ctx) => {
       arity(ctx, 2, 3, "StrCompare");
-      const a = strArg(ctx, 0, "StrCompare"); if (a === null) return unknown("StrCompareの結果");
-      const b = strArg(ctx, 1, "StrCompare"); if (b === null) return unknown("StrCompareの結果");
-      const mode = ctx.vals.length > 2 && ctx.vals[2] !== undefined && ctx.vals[2] !== "" ? ctx.H.str(ctx.vals[2]).trim().toLowerCase() : "off";
-      let cmp;
-      if (mode === "on" || mode === "1" || mode === "true") cmp = a < b ? -1 : a > b ? 1 : 0;
-      else if (mode === "locale") cmp = Math.sign(a.localeCompare(b));
-      else {
-        const x = a.toLowerCase(), y = b.toLowerCase();
-        cmp = x < y ? -1 : x > y ? 1 : 0;
-      }
-      return cmp;
+      const a = strArg(ctx, 0, "StrCompare"); if (a === null) return derivedUnknown("StrCompareの結果", ...ctx.vals);
+      const b = strArg(ctx, 1, "StrCompare"); if (b === null) return derivedUnknown("StrCompareの結果", ...ctx.vals);
+      // バッチ70（R27-03）：モード分岐を公式の4値（On／Off／Locale／
+      // Logical）で完結させる。Logical は数値内容で比較し、Locale は
+      // 大小差を 0 とし、Off の折り畳みは ASCII 限定（従来は Logical
+      // が黙って Off 扱い、Locale が JS localeCompare の第3級差で
+      // 非ゼロ、Off が Unicode 折り畳みだった）。列挙外の文字列は
+      // 公式 StrCompare.htm に無効値の明記が無いため UC-R27-03 と
+      // して保持し、従来の else 分岐（Unicode 折り畳み比較＝Locale
+      // 折り畳みと等価）へそのまま落とす。
+      let mode = "off";
+      if (ctx.vals.length > 2 && ctx.vals[2] !== undefined && ctx.vals[2] !== "")
+        mode = parseCaseSense(ctx.vals[2], ctx.H, { allowLogical: true }) ?? "locale";
+      return cmpCaseSense(a, b, mode);
     },
     sort: (ctx) => sortImpl(ctx),
     format: (ctx) => formatImpl(ctx),
@@ -582,8 +732,8 @@ function stringHandlers() {
     splitpath: (ctx) => splitPathImpl(ctx),
     vercompare: (ctx) => {
       arity(ctx, 2, 2, "VerCompare");
-      const a = strArg(ctx, 0, "VerCompare"); if (a === null) return unknown("VerCompareの結果");
-      const b = strArg(ctx, 1, "VerCompare"); if (b === null) return unknown("VerCompareの結果");
+      const a = strArg(ctx, 0, "VerCompare"); if (a === null) return derivedUnknown("VerCompareの結果", ...ctx.vals);
+      const b = strArg(ctx, 1, "VerCompare"); if (b === null) return derivedUnknown("VerCompareの結果", ...ctx.vals);
       const pa = a.split("."), pb = b.split(".");
       for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
         const x = pa[i] ?? "0", y = pb[i] ?? "0";
@@ -601,7 +751,7 @@ function stringHandlers() {
     const v = ctx.vals[0];
     if (typeof v === "number" || ctx.H.isFloat(v))
       ctx.api.fail(`${label} の対象に数値は使えません`, ctx.node, "TypeError");
-    const s = strArg(ctx, 0, label); if (s === null) return unknown(`${label}の結果`);
+    const s = strArg(ctx, 0, label); if (s === null) return derivedUnknown(`${label}の結果`, ctx.vals[0]);
     const omit = ctx.vals.length > 1 && ctx.vals[1] !== undefined ? ctx.H.str(ctx.vals[1]) : " \t";
     const set = new Set([...omit]);
     let a = 0, b = s.length;
@@ -616,7 +766,7 @@ function sortImpl(ctx) {
   if (ctx.args.length >= 3)
     ctx.api.fail("未対応：Sortのコールバック（関数オブジェクトが必要です）", ctx.node, "未対応");
   const s = ctx.vals[0];
-  if (isUnknown(s)) return unknown("Sortの結果");
+  if (isUnknown(s)) return derivedUnknown("Sortの結果", s);
   const text = ctx.H.str(s);
   const optText = ctx.vals.length > 1 && ctx.vals[1] !== undefined ? ctx.H.str(ctx.vals[1]) : "";
   let delim = "\n", numeric = false, caseSense = false, locale = false,
@@ -644,7 +794,7 @@ function sortImpl(ctx) {
       }
     }
   }
-  if (random) return unknown("Sort（Random）の結果");
+  if (random) return ctx.api.freshUnknown("Sort（Random）の結果", ctx.s);
   let items = text.split(delim);
   if (!zed && items.length && items[items.length - 1] === "" && text.endsWith(delim))
     items = items.slice(0, -1);
@@ -660,9 +810,13 @@ function sortImpl(ctx) {
       const vb = /^[+-]?(?:0x[0-9a-f]+|\d)/i.test(b.trim()) ? (b.trim().toLowerCase().includes("0x") ? parseInt(b.trim(), 16) || 0 : nb) : 0;
       return va - vb;
     }
-    if (locale) return a.localeCompare(b);
+    // バッチ70（R27-02 の一般形）：公式 Sort.htm の既定（COff）は
+    // A-Z のみ同一視、CL（CLocale）はロケール規則で同一視する。
+    // 従来は既定が Unicode 折り畳み、CL が localeCompare（大小差を
+    // 順序差として残す）だったため、共有の折り畳みへ寄せる。
+    if (locale) { const x = foldLocaleCs(a), y = foldLocaleCs(b); return x < y ? -1 : x > y ? 1 : 0; }
     if (caseSense) return a < b ? -1 : a > b ? 1 : 0;
-    const x = a.toLowerCase(), y = b.toLowerCase();
+    const x = foldAsciiCs(a), y = foldAsciiCs(b);
     return x < y ? -1 : x > y ? 1 : 0;
   };
   const decorated = items.map((item, i) => [item, i]);
@@ -676,7 +830,11 @@ function sortImpl(ctx) {
     result = result.filter((item) => {
       const k = numeric
         ? String(parseFloat(item) || 0)
-        : caseSense ? item : item.toLowerCase();
+        // バッチ71（SMALL-REST-R28-02）：CL は caseSense と locale の両
+        // フラグが立つため、caseSense を先に判定すると locale 折り畳み
+        // 分岐が遮蔽され、U（Unique）が大小同一視で重複除去しなかった。
+        // 比較側（cmpStr）と同じく locale を優先する。
+        : locale ? foldLocaleCs(item) : caseSense ? item : foldAsciiCs(item);
       if (seen.has(k)) return false;
       seen.add(k); return true;
     });
@@ -688,7 +846,7 @@ function sortImpl(ctx) {
 function splitPathImpl(ctx) {
   arity(ctx, 1, 6, "SplitPath");
   const v = ctx.vals[0];
-  if (isUnknown(v)) return unknown("SplitPathの結果");
+  if (isUnknown(v)) return derivedUnknown("SplitPathの結果", v);
   const path = ctx.H.str(v);
   let drive = "", rest = path;
   const unc = path.match(/^\\\\[^\\]+\\[^\\]+/);
@@ -711,8 +869,8 @@ function splitPathImpl(ctx) {
 function formatImpl(ctx) {
   if (ctx.args.length < 1) ctx.api.fail("引数が不足しています：Format には書式文字列が必要です", ctx.node, "TypeError");
   const tpl = ctx.vals[0];
-  if (isUnknown(tpl)) return unknown("Formatの結果");
-  const text = ctx.H.str(tpl);
+  if (isUnknown(tpl)) return derivedUnknown("Formatの結果", ...ctx.vals);
+  const text = formatStringValue(ctx, tpl);
   const values = ctx.vals.slice(1);
   let auto = 0, out = "";
   for (let i = 0; i < text.length; i++) {
@@ -737,9 +895,19 @@ function formatImpl(ctx) {
   }
   return out;
 }
+// バッチ67（SMALL-REST-R24-01）：Format の文字列化（書式文字列そのもの、
+// 書式なし引数、{:s} 引数）は String() ハンドラと同じ規律に揃える。
+// オブジェクトは ToString メソッドが無ければ MethodError で停止し、
+// JS の String() による "[object Object]" 等の誤値を返さない。
+// 数値系の書式指定は従来どおり H.num 側の TypeError で停止する。
+function formatStringValue(ctx, v) {
+  if (v !== null && typeof v === "object" && !ctx.H.isFloat(v))
+    ctx.api.fail("この値には ToString メソッドがないため文字列に変換できません", ctx.node, "MethodError");
+  return ctx.H.str(v);
+}
 function applyFormatSpec(ctx, v, spec) {
-  if (isUnknown(v)) return ctx.H.str(unknown("Formatの値"));
-  if (!spec) return ctx.H.str(v);
+  if (isUnknown(v)) return ctx.H.str(derivedUnknown("Formatの値", v));
+  if (!spec) return formatStringValue(ctx, v);
   const m = spec.match(/^([ 0#+\-]*)(\d*)(?:\.(\d+))?([diuxXeEfgGscp])$/);
   if (!m)
     ctx.api.fail(`未対応：Formatの書式指定 ${spec}`, ctx.node, "未対応");
@@ -750,7 +918,7 @@ function applyFormatSpec(ctx, v, spec) {
     plus = flags.includes("+"), space = flags.includes(" "), alt = flags.includes("#");
   let body;
   if (type === "s") {
-    body = ctx.H.str(v);
+    body = formatStringValue(ctx, v);
     if (prec !== undefined) body = body.slice(0, prec);
   } else if (type === "c") {
     const n = Math.trunc(ctx.H.num(v, ctx.node));
@@ -810,14 +978,17 @@ const DAYS_ABBR = DAYS_FULL.map((x) => x.slice(0, 3));
 function formatTimeImpl(ctx) {
   arity(ctx, 0, 2, "FormatTime");
   const tsVal = ctx.vals[0];
-  if (tsVal === undefined || tsVal === "" || isUnknown(tsVal)) return unknown("FormatTimeの結果（現在時刻）");
+  if (tsVal !== undefined && tsVal !== "" && isUnknown(tsVal)) return derivedUnknown("FormatTimeの結果（現在時刻）", tsVal);
+  if (tsVal === undefined || tsVal === "") return ctx.api.freshUnknown("FormatTimeの結果（現在時刻）", ctx.s);
   const dt = parseTimestamp(ctx, tsVal, "FormatTime のタイムスタンプ");
   const fmtVal = ctx.vals[1];
-  if (fmtVal === undefined || fmtVal === "") return unknown("FormatTimeの結果（ロケール形式）");
+  if (fmtVal === undefined || fmtVal === "") return derivedUnknown("FormatTimeの結果（ロケール形式）", tsVal);
   const fmt = ctx.H.str(fmtVal);
   const standalone = fmt.trim().toLowerCase();
+  // XPATH-R10-12 是正（バッチ53）：ロケール書式指定子も同一性に含める
+  // （"Time" と "ShortDate" 等、異なる書式の結果が同一視されていた）。
   if (["time", "shortdate", "longdate", "yearmonth"].includes(standalone))
-    return unknown("FormatTimeの結果（ロケール形式）");
+    return derivedUnknown("FormatTimeの結果（ロケール形式）", tsVal, fmtVal);
   const y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1, d = dt.getUTCDate();
   const wday = dt.getUTCDay();
   const H24 = dt.getUTCHours(), mi = dt.getUTCMinutes(), sec = dt.getUTCSeconds();
@@ -871,6 +1042,63 @@ function formatTimeImpl(ctx) {
   return out;
 }
 
+// バッチ65（SMALL-REST-R22-01／R22-02）：Type() が honor してよい
+// 「エンジンが付与したタグ」の判定を、バッチ64の形状判定（タグ＋
+// 正準クラス名＋文字列の Message／What＋数値の Line）から出自
+// （provenance）判定へ置き換える。形状判定は2方向に誤った：
+// (1) Error の実形をそのまま再現した完全形リテラルが形状を通過して
+// 偽装が成立した（R22-01）。(2) 本物の Error でも公開プロパティの
+// 通常操作（DeleteProp、Message／Line への型の異なる代入）で形が
+// 崩れると Type() が "Object" に化けた（R22-02、バッチ64の新規
+// 回帰。バッチ63ビルド b9f22e4 では同一操作でも型は保持された）。
+// 公式 Type.htm の型はクラスの同一性であり、プロパティの形でも
+// 現在値でもない。よってエンジンが Error 値を生成する地点
+// （Error 系コンストラクタ、runTry の Catch 受け合成）でのみ
+// markEngineError で出自を記録し、Type() はその記録だけを見る。
+// 記録は (a) WeakMap（同一性そのもの。浅い複写を経ない通常の
+// 参照共有では常に有効）と (b) 値モデル上の照合マーカー
+// __ahkErrMark（エンジンだけが保持する一意なオブジェクトへの
+// 参照そのものを値に持つ。AHK のリテラル・代入ではこの参照を
+// 作れないため、キーを模倣しても参照が一致せず偽装にならない。
+// Clone の浅い複写では参照がそのまま引き継がれ、本物の複写は
+// 本物のまま扱える）の二重化とする。マーカーキーは汎用内部キー
+// （isGenericInternalKey）に含め、内省・表示からは不可視にする。
+// なお Map の構造形（{"__ahkType": "Map", "entries": []} 等）の
+// 構造判定は土台からの従来表面であり、本件の対象外として維持する。
+const ERROR_CANON_NAMES = new Set([
+  "Error", "TypeError", "ValueError", "IndexError", "KeyError", "MemberError",
+  "OSError", "ZeroDivisionError", "TargetError", "UnsetError", "MethodError",
+  "PropertyError", "TimeoutError", "UnsetItemError",
+]);
+const ENGINE_ERROR_MARK = Object.freeze({ __engineErrorMark: true });
+const engineErrorClassByValue = new WeakMap();
+export function markEngineError(obj, canon) {
+  if (obj && typeof obj === "object" && ERROR_CANON_NAMES.has(canon)) {
+    engineErrorClassByValue.set(obj, canon);
+    obj.__ahkErrMark = ENGINE_ERROR_MARK;
+  }
+  return obj;
+}
+// バッチ66（SMALL-REST-R23-01）：表示側がマーカー値そのものを
+// 内部構造として出さないために、参照同一性による判定を公開する。
+// 形（{__engineErrorMark: ...}）ではなく参照で判定するため、
+// 利用者が同名キーを持つ通常オブジェクトを誤って隠すことはない。
+export function isEngineErrorMark(v) {
+  return v === ENGINE_ERROR_MARK;
+}
+export function engineErrorClass(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const byIdentity = engineErrorClassByValue.get(v);
+  if (byIdentity !== undefined) return byIdentity;
+  if (v.__ahkErrMark === ENGINE_ERROR_MARK &&
+      typeof v.__ahkType === "string" && ERROR_CANON_NAMES.has(v.__ahkType))
+    return v.__ahkType;
+  return undefined;
+}
+export function isEngineErrorValue(v) {
+  return engineErrorClass(v) !== undefined;
+}
+
 // ---------------------------------------------------------------------------
 // 日時・変換・内省・オブジェクト関数
 // ---------------------------------------------------------------------------
@@ -898,6 +1126,10 @@ function miscHandlers() {
         const t = v.trim();
         if (/^[+-]?0x[0-9a-f]+$/i.test(t)) return parseInt(t, 16);
         if (/^[+-]?\d+$/.test(t)) return Number(t);
+        // UC-SR-02（一次情報で裁定）：公式 Integer.htm は「数値文字列を
+        // 整数へ変換し、小数部は落とす」と明記するため、"3.14" の
+        // ような小数文字列も 3 へ変換する（従来は TypeError）。
+        if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(t)) return Math.trunc(Number(t));
         ctx.api.fail("整数に変換できません", ctx.node, "TypeError");
       }
       return Math.trunc(ctx.H.num(v, ctx.node));
@@ -926,14 +1158,17 @@ function miscHandlers() {
       arity(ctx, 1, 1, "String");
       const v = ctx.vals[0];
       const u = needKnown(ctx, v, "String"); if (u) return u;
-      if (v !== null && typeof v === "object")
+      // バッチ53（R9-SR-01）：Float はプリミティブであり、公式
+      // String.htm どおり文字列へ変換できる。タグ付き内部表現を
+      // オブジェクトとみなして例外にしてはならない。
+      if (v !== null && typeof v === "object" && !ctx.H.isFloat(v))
         ctx.api.fail("この値には ToString メソッドがないため文字列に変換できません", ctx.node, "MethodError");
       return ctx.H.str(v);
     },
     type: (ctx) => {
       arity(ctx, 1, 1, "Type");
       const v = ctx.vals[0];
-      if (isUnknown(v)) return unknown("Typeの結果");
+      if (isUnknown(v)) return derivedUnknown("Typeの結果", v);
       if (ctx.H.isFloat(v)) return "Float";
       if (typeof v === "number") return "Integer";
       if (typeof v === "string") return "String";
@@ -941,13 +1176,25 @@ function miscHandlers() {
       if (isAhkMap(v)) return "Map";
       if (isAhkBuffer(v)) return "Buffer";
       if (isMatchInfo(v)) return "RegExMatchInfo";
+      // バッチ63（SMALL-REST-R20-01）：型タグを持つ値（Error 系）は
+      // 公式 Type.htm どおりクラス名を返す。
+      // バッチ64（SMALL-REST-R21-01）／バッチ65（R22-01／02）：
+      // honor するのは出自が記録されたエンジン製の Error 値だけに
+      // 限る。リテラルで利用者が書いた生の "__ahkType" キーや Error
+      // の実形の模倣は出自ではないため平文オブジェクトは従来どおり
+      // "Object" に落ち、本物の Error は公開プロパティを変更・削除
+      // してもクラス名を保持する。
+      if (isEngineErrorValue(v)) return engineErrorClass(v);
       if (v && typeof v === "object") return "Object";
       return "String";
     },
     isobject: (ctx) => {
       arity(ctx, 1, 1, "IsObject");
       const v = ctx.vals[0];
-      if (isUnknown(v)) return unknown("IsObjectの結果");
+      if (isUnknown(v)) return derivedUnknown("IsObjectの結果", v);
+      // バッチ53（R9-SR-01）：Float はプリミティブ（公式 Concepts.htm）。
+      // 内部のタグ付き表現がオブジェクトに見えても 0 を返す。
+      if (ctx.H.isFloat(v)) return 0;
       return v !== null && typeof v === "object" ? 1 : 0;
     },
     islabel: (ctx) => {
@@ -956,41 +1203,76 @@ function miscHandlers() {
       return 0;
     },
     hasbase: (ctx) => {
-      arity(ctx, 1, 1, "HasBase");
+      // バッチ53（R9-SR-05）：公式 HasBase.htm は HasBase(Value, BaseObj)
+      // の2引数必須。従来は架空の1引数仕様だった。値モデルでは基底
+      // オブジェクト自体を取得・付け替えできない（ObjGetBase／
+      // ObjSetBase が未対応）ため、学習者が渡せるどの値も対象の基底
+      // そのものにはならず、結果は常に 0 になる（モデル境界として
+      // リファレンスに開示する）。
+      arity(ctx, 2, 2, "HasBase");
       const v = ctx.vals[0];
-      if (isUnknown(v)) return unknown("HasBaseの結果");
-      if (v === null || v === undefined) return 0;
-      return 1;
+      if (isUnknown(v) || isUnknown(ctx.vals[1])) return derivedUnknown("HasBaseの結果", ...ctx.vals);
+      return 0;
     },
     hasprop: (ctx) => {
       arity(ctx, 2, 2, "HasProp");
       const [v, nameV] = ctx.vals;
-      if (isUnknown(v) || isUnknown(nameV)) return unknown("HasPropの結果");
+      if (isUnknown(v) || isUnknown(nameV)) return derivedUnknown("HasPropの結果", v, nameV);
       return hasPropImpl(ctx, v, ctx.H.str(nameV)) ? 1 : 0;
     },
     hasmethod: (ctx) => {
-      arity(ctx, 2, 3, "HasMethod");
-      const [v, nameV] = ctx.vals;
-      if (isUnknown(v) || isUnknown(nameV)) return unknown("HasMethodの結果");
-      return methodNamesFor(v).includes(ctx.H.str(nameV).toLowerCase()) ? 1 : 0;
+      // バッチ53（R9-SR-07）：公式 HasMethod.htm は
+      // HasMethod(Value [, Name, ParamCount])。Name 省略時は呼び出し
+      // 可能性（Call メソッドの有無）を調べ、ParamCount 指定時は
+      // 引数個数の適合も検証する。従来は1引数形を拒否し、第3引数を
+      // 無言無視していた。
+      arity(ctx, 1, 3, "HasMethod");
+      const v = ctx.vals[0];
+      if (isUnknown(v)) return derivedUnknown("HasMethodの結果", v);
+      // バッチ55（R12-02）：Float もプリミティブとして Any メソッドを
+      // 持つため、早期に 0 を返してはならない（methodNamesFor が判定）。
+      if (ctx.vals.length < 2 || ctx.vals[1] === undefined || ctx.vals[1] === "") {
+        return hasMethodValue(ctx, v, undefined, undefined) ? 1 : 0;
+      }
+      const nameV = ctx.vals[1];
+      if (isUnknown(nameV)) return derivedUnknown("HasMethodの結果", v, nameV);
+      const hasPc = ctx.vals.length >= 3 && ctx.vals[2] !== undefined && ctx.vals[2] !== "";
+      return hasMethodValue(ctx, v, ctx.H.str(nameV), hasPc ? ctx.vals[2] : undefined) ? 1 : 0;
     },
     objhasownprop: (ctx) => {
       arity(ctx, 2, 2, "ObjHasOwnProp");
       const [v, nameV] = ctx.vals;
-      if (isUnknown(v) || isUnknown(nameV)) return unknown("ObjHasOwnPropの結果");
+      if (isUnknown(v) || isUnknown(nameV)) return derivedUnknown("ObjHasOwnPropの結果", v, nameV);
       return hasOwnPropImpl(ctx, v, ctx.H.str(nameV)) ? 1 : 0;
     },
     objownpropcount: (ctx) => {
       arity(ctx, 1, 1, "ObjOwnPropCount");
       const v = ctx.vals[0];
-      if (isUnknown(v)) return unknown("ObjOwnPropCountの結果");
-      if (Array.isArray(v)) return v.filter((x) => x !== undefined).length;
-      if (v && typeof v === "object")
-        return Object.keys(v).filter((k) => !k.startsWith("__ahk") && !k.startsWith("__groups")).length;
+      if (isUnknown(v)) return derivedUnknown("ObjOwnPropCountの結果", v);
+      // バッチ55（R12-03）：SR-09 の原則を Array／Buffer／
+      // RegExMatchInfo へ拡張する。Array の要素（数値キー）・Buffer の
+      // 内部表現（bytes）とクラス定義プロパティ（Size／Ptr）・Match の
+      // 内部キーとクラス定義メンバー（Count／Mark／Pos／Len／Name、
+      // __Item の要素と名前付きグループ）は固有プロパティではない。
+      // 利用者が追加した固有プロパティだけを数える（通常は 0）。
+      if (Array.isArray(v))
+        return Object.keys(v).filter((k) => !/^\d+$/.test(k)).length;
+      if (isAhkBuffer(v))
+        return Object.keys(v).filter((k) => !isBufferInternalKey(k)).length;
+      if (isMatchInfo(v)) return matchOwnKeys(v).length;
+      // バッチ53（R9-SR-09）：Map のキーや内部表現（entries／Count／
+      // CaseSense）は固有プロパティではない。公式どおり、利用者が
+      // 設定した固有プロパティだけを数える（通常の Map では 0）。
+      if (isAhkMap(v))
+        return Object.keys(v).filter((k) => !isMapInternalKey(k)).length;
+      if (v && typeof v === "object" && !ctx.H.isFloat(v))
+        return Object.keys(v).filter((k) => !isGenericInternalKey(k)).length;
       ctx.api.fail("ObjOwnPropCount の対象はオブジェクトです", ctx.node, "TypeError");
     },
     outputdebug: (ctx) => {
-      arity(ctx, 0, 1, "OutputDebug");
+      // UC-SR-07（一次情報で裁定）：公式 OutputDebug.htm の構文は
+      // OutputDebug Text で Text は必須。0引数は受理しない。
+      arity(ctx, 1, 1, "OutputDebug");
       const v = ctx.vals[0];
       ctx.s.outputs.push({
         channel: "OutputDebug",
@@ -1010,58 +1292,303 @@ function miscHandlers() {
 }
 
 const OBJECT_METHODS = ["clone", "defineprop", "deleteprop", "getownpropdesc", "hasownprop", "ownprops"];
-const ARRAY_METHODS = ["call", "clone", "delete", "get", "has", "insertat", "pop", "push", "removeat", "__new", "__enum"];
-const MAP_METHODS = ["call", "clear", "clone", "delete", "get", "has", "set", "__new", "__enum"];
-const BUFFER_METHODS = ["call", "__new"];
+// バッチ54（SMALL-REST-R11-01）：Array／Map のインスタンスメソッドに
+// "call" は無い（公式 Array.htm／Map.htm のメソッド一覧に Call は無く、
+// Call はクラス側の構築用メソッド）。従来 "call" を含めていたため
+// HasMethod([1])／HasMethod([1], "Call")／HasMethod(Map()) が、
+// アプリ自身の呼び出し可否（配列・Map は呼び出し不可）および
+// プレーン Object の判定（HasMethod({}) = 0）と矛盾して 1 を返した。
+// クラス構築の呼び出し形（Array(...)／Map(...)／Buffer(...)）は
+// 関数ハンドラ側（constructorHandlers／memoryHandlers）が担うため、
+// 本一覧から外しても構築は壊れない。インスタンス経由の .Call は
+// バッチ55（R12-01）で methodDispatch 側からも除去した。
+const ARRAY_METHODS = ["clone", "delete", "get", "has", "insertat", "pop", "push", "removeat", "__new", "__enum"];
+const MAP_METHODS = ["clear", "clone", "delete", "get", "has", "set", "__new", "__enum"];
+// バッチ55（R12-01）：Buffer の Call はクラス静的メソッド（公式
+// Buffer.htm の Static Methods 節）であり、インスタンスメソッドでは
+// ない。R11-01 で Array／Map から除去した "call" が Buffer 表にだけ
+// 残っていたため、HasMethod(Buffer(4)) 等が誤って 1 を返した。
+const BUFFER_METHODS = ["__new"];
 const MATCH_METHODS = ["pos", "len", "name"];
+// バッチ55（R12-02）：公式 v2-changes.htm「Additional methods are
+// defined for all values (except ComObjects): GetMethod, HasProp,
+// HasMethod」。全ての値（プリミティブ含む）が Any 由来の3メソッドを
+// 持つ。プリミティブの継承鎖（Integer／Float→Number→Primitive→Any、
+// String→Primitive→Any）は Object を経由しないため、プリミティブは
+// Object メソッド（Clone 等）を持たない点は従来どおり維持する。
+const ANY_METHODS = ["getmethod", "hasprop", "hasmethod"];
+// Buffer の内部表現キーとクラス定義プロパティ（固有ではない）。
+// バッチ60（SMALL-REST-R17-01）：判定は実キーの綴りそのもの（完全
+// 一致）に対して行う。従来は大小無視で照合していたため、内部名への
+// 書き込みで作られた利用者の分離キー（Bytes／__AhkType 等、内部
+// キーと大小だけが違うキー）まで内部キー扱いになり、直接読み・
+// Clone では存在するプロパティが内省表面（HasProp／ObjHasOwnProp／
+// ObjOwnPropCount／GetOwnPropDesc）から不可視で、DeleteProp でも
+// 削除できなかった。Map 側の除外（__ahkType／entries の完全一致）
+// および基礎側の設計（分離キーは内省の除外規則にも内部キーとして
+// 扱われない）と同じ規則に揃える。
+const BUFFER_INTERNAL_KEYS = ["__ahkType", "bytes", "Size", "Ptr"];
+const isBufferInternalKey = (k) => BUFFER_INTERNAL_KEYS.includes(k);
+// バッチ61（SMALL-REST-R18-01）：バッチ60の Buffer 是正（内部キー判定の
+// 完全一致化）を Map／汎用分岐にも及ぼす。Map の内部キーは実在する4キー
+// （__ahkType／entries／Count／CaseSense）のみ、汎用オブジェクト
+// （Object／Error 等）の内部キーは __ahkType のみであり、正準でない
+// __ahk* 名（__ahkFoo／__ahkFloat 等）や、Match でのみ内部キーになる
+// __groups（および __groupsX 等）は、学習者が直接書いた通常の利用者
+// 固有プロパティである。従来は接頭辞（startsWith("__ahk")／
+// startsWith("__groups")）で除外していたため、直接読み・Clone では
+// 存在するプロパティが固有内省（ObjHasOwnProp／HasOwnProp メソッド／
+// ObjOwnPropCount／GetOwnPropDesc）から不可視で、DeleteProp でも
+// 削除できなかった（ObjOwnPropCount だけ __groups の完全一致でなく
+// 接頭辞だったため __groupsX の数え落としもあった）。
+const MAP_INTERNAL_KEYS = ["__ahkType", "entries", "Count", "CaseSense"];
+const isMapInternalKey = (k) => MAP_INTERNAL_KEYS.includes(k);
+const isGenericInternalKey = (k) => k === "__ahkType" || k === "__ahkErrMark";
+// バッチ53（R9-SR-07）：代表的な組み込みメソッドの引数個数範囲
+// （公式の署名に基づく。HasMethod の ParamCount 検証用）。
+// バッチ55（R12-04）：Match の Pos／Len／Name（公式 RegExMatch.htm：
+// 引数 N は省略可で最大1）と Any メソッドの範囲を追加。Buffer の
+// __New は種別依存のため paramRangeFor で別扱いにする。
+const METHOD_PARAM_COUNTS = {
+  pop: [0, 0], push: [1, Infinity], get: [1, 2], set: [2, Infinity],
+  has: [1, 1], delete: [1, 1], clear: [0, 0], clone: [0, 0],
+  insertat: [2, Infinity], removeat: [1, 2], __enum: [1, 1],
+  hasownprop: [1, 1], ownprops: [0, 1], defineprop: [2, 2],
+  deleteprop: [1, 1], getownpropdesc: [1, 1],
+  pos: [0, 1], len: [0, 1], name: [0, 1],
+  hasmethod: [0, 2], hasprop: [1, 1], getmethod: [1, 2],
+};
+function paramRangeFor(v, lname) {
+  // __New は種別依存：Buffer は公式 Buffer.htm で (ByteCount, FillByte)
+  // の最大2引数。Array／Map の __New は可変長のため検証しない。
+  if (lname === "__new") return isAhkBuffer(v) ? [0, 2] : null;
+  return METHOD_PARAM_COUNTS[lname] ?? null;
+}
 function methodNamesFor(v) {
-  if (Array.isArray(v)) return [...ARRAY_METHODS, ...OBJECT_METHODS];
-  if (isAhkMap(v)) return [...MAP_METHODS, ...OBJECT_METHODS];
-  if (isAhkBuffer(v)) return [...BUFFER_METHODS, ...OBJECT_METHODS];
-  if (isMatchInfo(v)) return [...MATCH_METHODS];
-  if (v && typeof v === "object") return [...OBJECT_METHODS];
+  // バッチ53（R9-SR-01）：Float の内部タグ付き表現をオブジェクトと
+  // みなしてはならない。ただし Float もプリミティブとして Any
+  // メソッドは持つ（バッチ55 R12-02）。
+  if (v && typeof v === "object" && v.__ahkFloat === true) return [...ANY_METHODS];
+  if (Array.isArray(v)) return [...ARRAY_METHODS, ...OBJECT_METHODS, ...ANY_METHODS];
+  if (isAhkMap(v)) return [...MAP_METHODS, ...OBJECT_METHODS, ...ANY_METHODS];
+  if (isAhkBuffer(v)) return [...BUFFER_METHODS, ...OBJECT_METHODS, ...ANY_METHODS];
+  // RegExMatchInfo が Object メソッドを継承するかは一次情報で確定
+  // できなかったため（UC-SR-R12-01・保持）、Object メソッドは加え
+  // ない。Any メソッドは「all values」の明記により Match にも適用。
+  if (isMatchInfo(v)) return [...MATCH_METHODS, ...ANY_METHODS];
+  if (v && typeof v === "object") return [...OBJECT_METHODS, ...ANY_METHODS];
+  // プリミティブ（Integer／String／真偽等）は Any メソッドのみ。
+  if (v !== null && v !== undefined) return [...ANY_METHODS];
   return [];
+}
+// バッチ55（R12-05）：HasMethod の1引数形は「値自体が呼び出し可能
+// か」を見る。固有の Call プロパティがあっても、その値が関数で
+// なければ呼び出し可能ではない（公式 HasMethod.htm）。本モデルでは
+// 関数値を表現できないため、数値等を入れた Call は常に不可。
+function valueIsCallable(v) {
+  if (typeof v === "function") return true;
+  if (v !== null && typeof v === "object") return methodNamesFor(v).includes("call");
+  return false;
+}
+function ownCallValue(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return { found: false };
+  const key = Object.keys(v).find((k) => k.toLowerCase() === "call");
+  return key === undefined ? { found: false } : { found: true, value: v[key] };
+}
+// HasMethod の本体（関数形・メソッド形で共用）。
+// name が undefined のときは1引数形（呼び出し可能性）。
+function hasMethodValue(ctx, v, name, pcRaw) {
+  if (name === undefined) {
+    if (methodNamesFor(v).includes("call")) return true;
+    const own = ownCallValue(v);
+    return own.found ? valueIsCallable(own.value) : false;
+  }
+  const lname = name.toLowerCase();
+  // 名前指定形：利用者が固有の Call プロパティへ関数を入れた場合の
+  // 照会にも答える（本モデルでは関数値を表現できないため、関数で
+  // ない値では 0 になる。メソッド表にある名前が優先）。
+  if (!methodNamesFor(v).includes(lname)) {
+    if (lname === "call") {
+      const own = ownCallValue(v);
+      if (own.found && valueIsCallable(own.value)) return true;
+    }
+    return false;
+  }
+  if (pcRaw !== undefined && pcRaw !== "") {
+    const pc = Math.trunc(ctx.H.num(pcRaw, ctx.node));
+    const range = paramRangeFor(v, lname);
+    if (range && (pc < range[0] || pc > range[1])) return false;
+  }
+  return true;
+}
+// RegExMatchInfo の利用者固有キー（内部キー・クラス定義メンバー・
+// __Item の要素キー・名前付きグループのキーを除いたもの）。
+// バッチ62（SMALL-REST-R19-01）：Match の内部キーは実在する2キー
+// （__ahkType／__groups）のみであり、判定はバッチ61で完全一致化した
+// 他種別（汎用＝__ahkType のみ／Map／Buffer）と同じく実キーの綴り
+// そのもの（完全一致）に対して行う。従来は接頭辞（startsWith("__ahk")、
+// 大小区別あり）で除外していたため、正準でない __ahk* 名
+// （__ahkFoo／__ahkFloat／__ahk／__ahkTypeX 等）の利用者プロパティが
+// 直接読みでは存在するのに、関数形の固有内省（ObjHasOwnProp／
+// ObjOwnPropCount／HasProp、本関数を引く全表面）から不可視だった
+// （__AHKFOO のような全大文字綴りだけが接頭辞をすり抜けて可視になる
+// 大小の非対称も同根）。内部名への書き込みで作られる分離キー
+// （__AhkType 等）は完全一致しないため従来どおり可視のまま。
+const MATCH_INTERNAL_KEYS = ["__ahkType", "__groups"];
+const isMatchInternalKey = (k) => MATCH_INTERNAL_KEYS.includes(k);
+function matchOwnKeys(v) {
+  const groupNames = new Set((v.__groups || []).map((g) => g.name).filter(Boolean).map((s) => s.toLowerCase()));
+  return Object.keys(v).filter((k) => {
+    const lk = k.toLowerCase();
+    if (isMatchInternalKey(k)) return false;
+    if (/^\d+$/.test(k)) return false;
+    if (["count", "mark", "pos", "len", "name"].includes(lk)) return false;
+    if (groupNames.has(lk)) return false;
+    return true;
+  });
 }
 function hasPropImpl(ctx, v, name) {
   const lower = name.toLowerCase();
+  // バッチ55（R12-02）：全ての値は基底オブジェクトを持つため Base
+  // プロパティを持つ（公式 HasProp.htm の例 HasProp(0, "Base") = 1）。
+  // Base はメソッドではないので HasMethod 側には現れない。
+  if (lower === "base") return v !== null && v !== undefined;
+  // バッチ53（R9-SR-01）：Float の内部タグ付き表現をオブジェクトと
+  // みなしてはならない。ただし Float も Any メソッドは持つ
+  // （バッチ55 R12-02）。それ以外のプロパティは持たない。
+  if (ctx.H.isFloat(v)) return ANY_METHODS.includes(lower);
   if (Array.isArray(v)) {
     if (lower === "length" || lower === "capacity" || lower === "default") return true;
     if (methodNamesFor(v).includes(lower)) return true;
-    const n = Number(name);
-    return Number.isInteger(n) && n >= 1 && n <= v.length && v[n - 1] !== undefined;
+    // バッチ53（R9-SR-09）：公式 HasProp.htm どおり、配列の要素は
+    // プロパティとはみなさない（自リファレンスの注意書きとも一致）。
+    // バッチ56（UC-SR-R13-01）：ただし利用者が追加した固有プロパティ
+    // （要素ではない非数値キー）はプロパティとして認識する
+    // （hasOwnPropImpl の Array 分岐と同じ走査）。
+    return Object.keys(v).some((k) => k.toLowerCase() === lower && !/^\d+$/.test(k));
   }
   if (isAhkMap(v)) {
     if (["count", "casesense", "capacity", "default"].includes(lower)) return true;
-    return methodNamesFor(v).includes(lower);
+    if (methodNamesFor(v).includes(lower)) return true;
+    // バッチ56（SMALL-REST-R13-01）：利用者が追加した固有プロパティも
+    // プロパティとして認識する（hasOwnPropImpl の Map 分岐と同じ除外
+    // 規則で内部キーを除く。従来は実キー走査が無く、m.Foo が読めて
+    // ObjHasOwnProp が 1 でも HasProp だけ 0 になっていた）。
+    return Object.keys(v).some(
+      (k) => k.toLowerCase() === lower && !isMapInternalKey(k),
+    );
   }
   if (isAhkBuffer(v)) {
     if (lower === "ptr" || lower === "size") return true;
-    return methodNamesFor(v).includes(lower);
+    if (methodNamesFor(v).includes(lower)) return true;
+    // バッチ56（SMALL-REST-R13-01）：Buffer でも利用者が追加した固有
+    // プロパティを認識する（内部キーは hasOwnPropImpl と同じ除外）。
+    return Object.keys(v).some((k) => k.toLowerCase() === lower && !isBufferInternalKey(k));
   }
   if (isMatchInfo(v)) {
     if (["count", "mark", "pos", "len", "name"].includes(lower)) return true;
-    return Object.keys(v).some((k) => k.toLowerCase() === lower);
+    if (methodNamesFor(v).includes(lower)) return true;
+    // バッチ57（SMALL-REST-R14-02）：従来は除外なしの生キー走査だった
+    // ため、値モデルの内部キー（__ahkType／__groups）まで「持っている
+    // プロパティ」と答えていた（ObjHasOwnProp の 0 とも矛盾）。実キー
+    // として認めるのは、利用者固有キー（matchOwnKeys）・__Item の要素
+    // キー（数値）・名前付きグループ名だけにする（他の内省関数・他種別
+    // の分岐には既に同じ除外があり、Match 分岐だけが欠けていた）。
+    return (
+      matchOwnKeys(v).some((k) => k.toLowerCase() === lower) ||
+      Object.keys(v).some((k) => /^\d+$/.test(k) && k.toLowerCase() === lower) ||
+      (v.__groups || []).some((g) => g.name && g.name.toLowerCase() === lower)
+    );
   }
   if (v && typeof v === "object") {
-    if (Object.keys(v).some((k) => k.toLowerCase() === lower)) return true;
-    return OBJECT_METHODS.includes(lower);
+    // バッチ64（SMALL-REST-R21-02）：汎用分岐でも内部キー（__ahkType、
+    // 完全一致）を除外する。従来は生キー走査だったため、バッチ63で
+    // Error 値モデルに付与されたタグが HasProp(e, "__ahkType") = 1 と
+    // 漏出していた（Map／Buffer／Match の分岐と hasOwnPropImpl の汎用
+    // 分岐は除外済みで、本分岐だけが取り残されていた）。分離キーへの
+    // 書き込みで作られた利用者プロパティ（__AhkType 等、完全一致しな
+    // いキー）は従来どおり可視のまま。
+    if (Object.keys(v).some((k) => k.toLowerCase() === lower && !isGenericInternalKey(k))) return true;
+    return methodNamesFor(v).includes(lower);
   }
-  return false;
+  // プリミティブは Any メソッド（＝プロパティ）だけを持つ。
+  return ANY_METHODS.includes(lower);
 }
 function hasOwnPropImpl(ctx, v, name) {
   const lower = name.toLowerCase();
+  // バッチ53（R9-SR-01）：Float はプリミティブでプロパティを持たない。
+  if (ctx.H.isFloat(v)) return false;
+  // バッチ53（R9-SR-09）：Map のキーや内部表現は固有プロパティでは
+  // ない。利用者が設定した固有プロパティだけを対象にする。
+  if (isAhkMap(v))
+    return Object.keys(v).some(
+      (k) => k.toLowerCase() === lower && !isMapInternalKey(k),
+    );
+  // バッチ55（R12-03）：SR-09 の原則の兄弟表面。Buffer の内部キー
+  // （bytes）とクラス定義プロパティ（Size／Ptr）、Match の内部キー・
+  // クラス定義メンバー・__Item 要素、Array の要素と Length（クラス
+  // 定義プロパティ）は固有プロパティではない。利用者が追加した
+  // 固有プロパティだけが対象になる。
+  if (isAhkBuffer(v))
+    return Object.keys(v).some((k) => k.toLowerCase() === lower && !isBufferInternalKey(k));
+  if (isMatchInfo(v)) return matchOwnKeys(v).some((k) => k.toLowerCase() === lower);
   if (Array.isArray(v)) {
-    if (lower === "length") return true;
-    const n = Number(name);
-    return Number.isInteger(n) && n >= 1 && n <= v.length && v[n - 1] !== undefined;
+    if (/^\d+$/.test(name) || lower === "length") return false;
+    return Object.keys(v).some((k) => k.toLowerCase() === lower && !/^\d+$/.test(k));
   }
   if (v && typeof v === "object")
-    return Object.keys(v).some((k) => k.toLowerCase() === lower && !k.startsWith("__ahk") && k !== "__groups");
+    return Object.keys(v).some((k) => k.toLowerCase() === lower && !isGenericInternalKey(k));
   return false;
 }
 function ownKeyOf(obj, name) {
   const lower = name.toLowerCase();
   return Object.keys(obj).find((k) => k.toLowerCase() === lower);
+}
+// バッチ59（SMALL-REST-R16-01）：Object メソッド系（DefineProp／
+// DeleteProp／GetOwnPropDesc）が引く実キーは利用者の固有キーに
+// 限らなければならない。ownKeyOf の生走査は挿入順で先にある内部
+// キー実物（__ahkType／entries 等）を拾い、DefineProp では型同一性
+// と実体を壊し、DeleteProp では内部キー実物を消し、
+// GetOwnPropDesc では内部値を漏らしていた。内部キーの判定は
+// 基礎側（index.js の ahkInternalKey）と同じ規則に揃え、固有判定
+// は hasOwnPropImpl の除外規則と対にする。
+function methodInternalKey(receiver, lname) {
+  if (!receiver || typeof receiver !== "object" || Array.isArray(receiver)) return null;
+  // バッチ66（SMALL-REST-R23-01）：出自マーカーは __ahkType とは別の
+  // 実キーである。汎用の "__ahkType" センチネルを返すと、書き込み先の
+  // 解決でマーカー実物が利用者の分離キーと誤認され、上書き・読み出し
+  // が可能になっていた。実キーをそのまま返して対称に遮断する。
+  if (lname === "__ahkerrmark") return "__ahkErrMark";
+  if (lname.startsWith("__ahk")) return "__ahkType";
+  if (isAhkMap(receiver) && lname === "entries") return "entries";
+  if (isAhkBuffer(receiver) && lname === "bytes") return "bytes";
+  if (isMatchInfo(receiver) && lname === "__groups") return "__groups";
+  return null;
+}
+function isUserOwnKey(ctx, receiver, k) {
+  if (ctx.H.isFloat(receiver)) return false;
+  if (isAhkMap(receiver)) return !isMapInternalKey(k);
+  if (isAhkBuffer(receiver)) return !isBufferInternalKey(k);
+  if (isMatchInfo(receiver)) return matchOwnKeys(receiver).includes(k);
+  if (Array.isArray(receiver)) return !/^\d+$/.test(k) && k.toLowerCase() !== "length";
+  return !isGenericInternalKey(k);
+}
+function userOwnKeyOf(ctx, receiver, name) {
+  const lower = name.toLowerCase();
+  return Object.keys(receiver).find(
+    (k) => k.toLowerCase() === lower && isUserOwnKey(ctx, receiver, k),
+  );
+}
+// DefineProp の書き込み先キー（基礎側の ahkSeparatedKey と同じ
+// 規則：内部名は内部キーを上書きせず、分離キーへ通常の固有
+// プロパティとして書く）。
+function methodWriteKeyOf(ctx, receiver, name) {
+  const existing = userOwnKeyOf(ctx, receiver, name);
+  if (existing !== undefined) return existing;
+  const internal = methodInternalKey(receiver, name.toLowerCase());
+  if (!internal || name !== internal) return name;
+  const i = name.search(/[a-zA-Z]/);
+  return name.slice(0, i) + (name[i] === name[i].toLowerCase() ? name[i].toUpperCase() : name[i].toLowerCase()) + name.slice(i + 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -1072,7 +1599,7 @@ function regexHandlers() {
     regexmatch: (ctx) => {
       arity(ctx, 2, 4, "RegExMatch");
       const hay = ctx.vals[0], pat = ctx.vals[1];
-      if (isUnknown(hay) || isUnknown(pat)) return unknown("RegExMatchの結果");
+      if (isUnknown(hay) || isUnknown(pat)) return derivedUnknown("RegExMatchの結果", hay, pat);
       const haystack = ctx.H.str(hay), pattern = ctx.H.str(pat);
       const start = regexStartIndex(ctx, haystack, ctx.vals[3]);
       const re = compileAhkRegex(ctx, pattern, "gd");
@@ -1091,16 +1618,18 @@ function regexHandlers() {
     regexreplace: (ctx) => {
       arity(ctx, 2, 6, "RegExReplace");
       const hay = ctx.vals[0], pat = ctx.vals[1];
-      if (isUnknown(hay) || isUnknown(pat)) return unknown("RegExReplaceの結果");
+      if (isUnknown(hay) || isUnknown(pat)) return derivedUnknown("RegExReplaceの結果", hay, pat);
       const haystack = ctx.H.str(hay), pattern = ctx.H.str(pat);
       const replacement = ctx.vals.length > 2 && ctx.vals[2] !== undefined ? ctx.H.str(ctx.vals[2]) : "";
-      const limit = ctx.vals.length > 4 && ctx.vals[4] !== undefined && ctx.vals[4] !== "" ? Math.trunc(ctx.H.num(ctx.vals[4], ctx.node)) : 0;
+      // バッチ53（R9-SR-04）：RegExReplace の Limit も公式どおり
+      // 既定 -1（全件）、非負整数は最大置換回数（0 なら置換しない）。
+      const limit = ctx.vals.length > 4 && ctx.vals[4] !== undefined && ctx.vals[4] !== "" ? Math.trunc(ctx.H.num(ctx.vals[4], ctx.node)) : -1;
       const start = regexStartIndex(ctx, haystack, ctx.vals[5]);
       const re = compileAhkRegex(ctx, pattern, "gd");
       re.lastIndex = start;
       let out = haystack.slice(0, start), count = 0, last = start, match;
       while ((match = re.exec(haystack)) !== null) {
-        if (limit > 0 && count >= limit) break;
+        if (limit >= 0 && count >= limit) break;
         out += haystack.slice(last, match.index) + expandReplacement(ctx, replacement, match);
         last = match.index + match[0].length;
         count++;
@@ -1154,7 +1683,7 @@ function makeBuffer(ctx, sizeVal, fillVal) {
   if (size < 0 || size > 1000000)
     ctx.api.fail("Bufferのサイズが範囲外です（0〜1000000）", ctx.node, "ValueError");
   const fill = fillVal === undefined ? 0 : Math.trunc(ctx.H.num(fillVal, ctx.node)) & 0xff;
-  const buf = { __ahkType: "Buffer", bytes: new Array(size).fill(fill), Size: size, Ptr: unknown("Buffer.Ptr（実アドレス）") };
+  const buf = { __ahkType: "Buffer", bytes: new Array(size).fill(fill), Size: size, Ptr: ctx.api.freshUnknown("Buffer.Ptr（実アドレス）", ctx.s) };
   return buf;
 }
 function bufferView(buf) {
@@ -1224,7 +1753,7 @@ function memoryHandlers() {
     },
     strptr: (ctx) => {
       arity(ctx, 1, 1, "StrPtr");
-      return unknown("StrPtrが返す実アドレス");
+      return derivedUnknown("StrPtrが返す実アドレス", ctx.vals[0]);
     },
     strput: (ctx) => strPutImpl(ctx),
     strget: (ctx) => strGetImpl(ctx),
@@ -1334,6 +1863,26 @@ const ERROR_CLASS_CANON = {
   methoderror: "MethodError", propertyerror: "PropertyError",
   timeouterror: "TimeoutError", unsetitemerror: "UnsetItemError",
 };
+// バッチ71（SMALL-REST-R28-01）：Catch のクラス指定として受理する名前の
+// 正本集合（全24件）。パーサ側（index.js の parseCatchParams が単独識別子
+// をクラス名とみなすかの判定）と、本ファイル runTry の一致判定が扱う
+// 名前はこの集合に一致しなければならない。従来は2位置で別々に管理され
+// （パーサ側 AHK_ERROR_CLASS_NAMES 15件＋型名の正規表現7件、runTry 側は
+// 分岐列挙）、number と regexmatchinfo がパーサ側にだけ欠けていたため、
+// 裸の Catch Number／Catch RegExMatchInfo が変数名に化けて既定の Error
+// として誤分岐していた。内訳：全捕捉指定 any（1件）＋Error 系クラス
+// （ERROR_CLASSES 14件）＋組み込み型名（string／integer／float／number／
+// array／map／buffer／object／regexmatchinfo 9件）。any は Error 系クラス
+// ではなく全捕捉の指定子であるため ERROR_CLASSES には含めない（この
+// 非対称は G-03 の UC-G03-R28-01 で候補化されていたもので、本集合を
+// 正本とすることで「Catch 指定子としては受理するが Error クラスでは
+// ない」という設計として確定する）。
+export const AHK_CATCH_CLASS_NAMES = new Set([
+  "any",
+  ...ERROR_CLASSES,
+  "string", "integer", "float", "number", "array", "map", "buffer",
+  "object", "regexmatchinfo",
+]);
 // Error 系クラスは「呼び出すとエラーオブジェクトができる」クラスとして
 // 値モデルに載せる（Throw の引数として使うのが主用途）。
 for (const lower of ERROR_CLASSES) ADVANCED_FUNCTIONS.add(lower);
@@ -1369,8 +1918,18 @@ function throwImpl(ctx) {
   // 評価済み（vals[0] がそのオブジェクトになる）。
   const v = ctx.vals[0];
   s.ahkThrownValue = v;
-  if (v && typeof v === "object" && !Array.isArray(v) && typeof v.Message === "string")
-    ctx.api.fail(v.Message, ctx.node, typeof v.What === "string" && v.What ? v.What : "Error");
+  // バッチ70（SMALL-REST-R27-01）：Error 値かどうかは Message の形
+  // （ヒューリスティクス）ではなく出自で判定する。公式 Catch.htm は
+  // 「値が列挙されたクラスのインスタンスでなければ受けない」と定め
+  // ており、Message 文字列を持つだけの平文オブジェクトは Error の
+  // インスタンスではない（アプリ自身の Type() も "Object" を返す）。
+  // 出自の正本は Type() と同じ engineErrorClass（バッチ65の出自
+  // マーカー）であり、本物の Error 値は Message を消去・改変されて
+  // いてもクラスで停止し、偽装形は下の汎用オブジェクト分岐へ落ちる。
+  if (isEngineErrorValue(v)) {
+    const msg = typeof v.Message === "string" ? v.Message : ctx.H.fmt(v);
+    ctx.api.fail(msg, ctx.node, engineErrorClass(v));
+  }
   // オブジェクト値は学習者向けの整形（H.fmt＝ahkDisplay）で示す。素の
   // 文字列化では "[object Object]" や "7,8" のような JS 側の表現が
   // そのまま学習者向けのエラー文に出てしまう（A2監査 F5）。
@@ -1402,6 +1961,9 @@ function methodDispatch(ctx, receiver, method) {
   const { api, node, H } = ctx;
   const vals = ctx.vals;
   const failType = (msg) => api.fail(msg, node, "TypeError");
+  // ※ Any メソッドのメソッド形（値.HasMethod(...) 等）は、基礎側の
+  // メンバー呼び出しゲートが名前を挙げて停止するため本ディスパッチ
+  // には到達しない（バッチ55 R12-02 の表面は関数形）。
   // --- RegExMatchInfo ---
   if (isMatchInfo(receiver)) {
     const table = { pos: "Pos", len: "Len", name: "Name" }[method];
@@ -1417,13 +1979,14 @@ function methodDispatch(ctx, receiver, method) {
   }
   // --- Buffer ---
   if (isAhkBuffer(receiver)) {
-    if (method === "call" || method === "__new") return makeBuffer(ctx, vals[0], vals[1]);
+    // バッチ55（R12-01）：インスタンスの Call は静的メソッドであり
+    // 存在しない。objectMethodDispatch の MethodError に落とす。
+    if (method === "__new") return makeBuffer(ctx, vals[0], vals[1]);
     return objectMethodDispatch(ctx, receiver, method);
   }
   // --- Map ---
   if (isAhkMap(receiver)) {
     switch (method) {
-      case "call":
       case "__new": {
         if (vals.length % 2 !== 0) failType("Map の引数はキーと値の組で指定してください");
         const m = makeAhkMap();
@@ -1450,6 +2013,10 @@ function methodDispatch(ctx, receiver, method) {
         const idx = mapFind(H, receiver, vals[0]);
         if (idx >= 0) return receiver.entries[idx][1];
         if (ctx.args.length >= 2) return vals[1];
+        // バッチ53（R9-SR-08）：公式 Map.htm#Get：第2引数省略時にキーが
+        // 無ければ MapObj.Default を返す（添字読み取りと同じ規則）。
+        const defKey = Object.keys(receiver).find((k) => k.toLowerCase() === "default");
+        if (defKey !== undefined) return receiver[defKey];
         api.fail("キーが Map にありません", node, "UnsetItemError");
         break;
       }
@@ -1469,12 +2036,8 @@ function methodDispatch(ctx, receiver, method) {
         receiver.entries = [];
         syncMapCount(receiver);
         return null;
-      case "clone": {
-        const cloned = makeAhkMap(receiver.entries.map(([k, v]) => [k, v]));
-        cloned.CaseSense = receiver.CaseSense ?? "On";
-        if (Object.hasOwn(receiver, "Default")) cloned.Default = receiver.Default;
-        return cloned;
-      }
+      case "clone":
+        return cloneMapOwn(receiver);
       default:
         return objectMethodDispatch(ctx, receiver, method);
     }
@@ -1482,7 +2045,6 @@ function methodDispatch(ctx, receiver, method) {
   // --- Array ---
   if (Array.isArray(receiver)) {
     switch (method) {
-      case "call":
       case "__new":
         return [...vals];
       case "push":
@@ -1538,7 +2100,7 @@ function methodDispatch(ctx, receiver, method) {
         return pos >= 1 && pos <= receiver.length && receiver[pos - 1] !== undefined ? 1 : 0;
       }
       case "clone":
-        return [...receiver];
+        return cloneArrayOwn(receiver);
       default:
         return objectMethodDispatch(ctx, receiver, method);
     }
@@ -1548,21 +2110,46 @@ function methodDispatch(ctx, receiver, method) {
     return objectMethodDispatch(ctx, receiver, method);
   failType(`この値にはメソッド ${method} はありません`);
 }
+// バッチ56（UC-SR-R13-01）：公式 ArrayObj.htm の Clone 節どおり、
+// Clone は固有プロパティもコピーする（要素の spread だけでは利用者が
+// 追加した固有プロパティが消える）。
+function cloneArrayOwn(receiver) {
+  const out = [...receiver];
+  for (const k of Object.keys(receiver))
+    if (!/^\d+$/.test(k) && k !== "length") out[k] = receiver[k];
+  return out;
+}
+// バッチ57（SMALL-REST-R14-01）：公式 Map.htm の Clone 節は「Own
+// properties, own methods and base are copied as per Obj.Clone」と
+// 明記する。従来は entries＋CaseSense＋Default しか複写せず、利用者
+// 固有プロパティ（m.Foo := 9 等）が複写先で消えていた。cloneArrayOwn
+// と同じ物差しで、内部キー・クラス定義キー（entries／Count／
+// CaseSense）を除く実キーを引き継ぐ（Default は固有プロパティとして
+// この走査で複写される。CaseSense は makeAhkMap の既定値へ明示的に
+// 引き継ぐ）。
+function cloneMapOwn(receiver) {
+  const cloned = makeAhkMap(receiver.entries.map(([k, v]) => [k, v]));
+  cloned.CaseSense = receiver.CaseSense ?? "On";
+  for (const k of Object.keys(receiver)) {
+    if (isMapInternalKey(k)) continue;
+    cloned[k] = receiver[k];
+  }
+  return cloned;
+}
 function objectMethodDispatch(ctx, receiver, method) {
   const { api, node, H } = ctx;
   const vals = ctx.vals;
   switch (method) {
     case "clone": {
-      if (Array.isArray(receiver)) return [...receiver];
-      if (isAhkMap(receiver)) {
-        const cloned = makeAhkMap(receiver.entries.map(([k, v]) => [k, v]));
-        // Clone は CaseSense と Default（定義済みなら）も引き継ぐ。
-        cloned.CaseSense = receiver.CaseSense ?? "On";
-        if (Object.hasOwn(receiver, "Default")) cloned.Default = receiver.Default;
-        return cloned;
-      }
+      if (Array.isArray(receiver)) return cloneArrayOwn(receiver);
+      if (isAhkMap(receiver)) return cloneMapOwn(receiver);
       const out = {};
       for (const [k, v] of Object.entries(receiver)) out[k] = v;
+      // バッチ65（R22-01／02）：本物の Error の Clone は本物のまま
+      // （複写先にも出自を記録する）。平文オブジェクトの複写には
+      // 出自は生まれない。
+      const cls = engineErrorClass(receiver);
+      if (cls !== undefined) markEngineError(out, cls);
       return out;
     }
     case "hasownprop":
@@ -1570,8 +2157,14 @@ function objectMethodDispatch(ctx, receiver, method) {
       return hasOwnPropImpl(ctx, receiver, H.str(vals[0])) ? 1 : 0;
     case "defineprop": {
       arity(ctx, 2, 2, "DefineProp");
-      if (Array.isArray(receiver) || isAhkMap(receiver) || isAhkBuffer(receiver))
-        api.fail("DefineProp の対象は通常の Object のみ対応です", node, "TypeError");
+      // バッチ57（SMALL-REST-R14-03）：DefineProp は公式仕様では Object
+      // のメソッドとして全派生型（Array／Map／Buffer）に継承される
+      // （v2-changes.htm／Objects.htm）。従来は「対象は通常の Object
+      // のみ」で停止し、自リファレンスの宣言（対象制限の開示なし）とも
+      // 一致しなかったため、対象ガードを外して全派生型で {Value} 形の
+      // 定義を受理する。定義は通常の固有プロパティ代入と同じ実キーへ
+      // 書くため、HasProp／ObjHasOwnProp／Clone 等の既存の内省・複写と
+      // そのまま一貫する。
       const name = H.str(vals[0]);
       const desc = vals[1];
       if (!desc || typeof desc !== "object" || Array.isArray(desc))
@@ -1580,23 +2173,47 @@ function objectMethodDispatch(ctx, receiver, method) {
         api.fail("未対応：DefinePropのゲッター／セッター／コール（関数オブジェクトが必要です）", node, "未対応");
       if (!Object.keys(desc).some((k) => k.toLowerCase() === "value"))
         api.fail("DefineProp の記述子に Value がありません", node, "TypeError");
-      const key = ownKeyOf(receiver, name) ?? name;
+      // バッチ59（SMALL-REST-R16-01／02）：Float はプリミティブで
+      // プロパティを持たない（基礎側のメンバー読みと同じ停止）。
+      // 対象がオブジェクトでも、書き込み先は内部キーを上書きしない
+      // 分離キー等の利用者固有キーに限る（従来はゲート自体が無く、
+      // ownKeyOf の生走査が内部キー実物を上書きしていた）。
+      if (H.isFloat(receiver))
+        api.fail("プロパティがありません：" + name, node);
+      const key = methodWriteKeyOf(ctx, receiver, name);
       receiver[key] = desc[Object.keys(desc).find((k) => k.toLowerCase() === "value")];
       return receiver;
     }
     case "deleteprop": {
       arity(ctx, 1, 1, "DeleteProp");
-      const key = ownKeyOf(receiver, H.str(vals[0]));
-      if (key === undefined || key.startsWith("__ahk")) return "";
+      const name = H.str(vals[0]);
+      // バッチ56（SMALL-REST-R13-02）：固有でないものは削除対象にしない。
+      // 従来は ownKeyOf（生の JS キー走査）で判定していたため、Buffer の
+      // Size／Ptr や Map の Count／entries 等の内部・クラス定義キーを
+      // 「削除」して実状態を壊していた（b.Size が読めなくなる等）。
+      // 固有プロパティの判定は hasOwnPropImpl（R12-03 の除外規則）に統一。
+      if (!hasOwnPropImpl(ctx, receiver, name)) return "";
+      // バッチ59（SMALL-REST-R16-01）：ゲート通過後に引く実キーも
+      // 利用者固有キーに限る。ownKeyOf の生走査は、分離キーへの
+      // 書き込みがある場合に挿入順で先にある内部キー実物を拾い、
+      // 利用者のキーでなく内部キーを消していた。
+      const key = userOwnKeyOf(ctx, receiver, name);
       const v = receiver[key];
       delete receiver[key];
       return v === undefined ? "" : v;
     }
     case "getownpropdesc": {
       arity(ctx, 1, 1, "GetOwnPropDesc");
-      const key = ownKeyOf(receiver, H.str(vals[0]));
-      if (key === undefined || key.startsWith("__ahk"))
+      const name = H.str(vals[0]);
+      // バッチ56（SMALL-REST-R13-02）：deleteprop と同じく、固有プロパティ
+      // の判定を hasOwnPropImpl に統一する（従来は内部キーや Array の要素
+      // まで固有として記述子を捏造していた）。
+      if (!hasOwnPropImpl(ctx, receiver, name))
         api.fail("その名前の固有プロパティはありません", node, "PropertyError");
+      // バッチ59（SMALL-REST-R16-01）：deleteprop と同じく、引く
+      // 実キーを利用者固有キーに限る（生走査では内部値実物が
+      // 利用者の値の代わりに漏れていた）。
+      const key = userOwnKeyOf(ctx, receiver, name);
       return { Value: receiver[key] };
     }
     default:
@@ -1637,12 +2254,22 @@ const FUNCTION_HANDLERS = {
 };
 for (const lower of ERROR_CLASSES) {
   const canon = ERROR_CLASS_CANON[lower];
-  FUNCTION_HANDLERS[lower] = (ctx) => ({
+  FUNCTION_HANDLERS[lower] = (ctx) => markEngineError({
+    // バッチ63（SMALL-REST-R20-01）：Error 値モデルに型タグを持たせる。
+    // 従来は {Message, What, Extra, Line} の通常オブジェクトでタグが
+    // 無く、Type() がタグ無しを "Object" に落としていた（公式
+    // Type.htm は「Returns the class name of a value」で、Error
+    // インスタンスでは基底チェーンの __Class＝クラス名を返す）。
+    // クラス名は What ではなくこのタグが正本であり、カスタム What
+    // （第2引数）を指定しても Type はクラス名を返すのが公式の意味論。
+    // 汎用オブジェクトの内部キーは __ahkType のみという既存の内省
+    // 設計（isGenericInternalKey）とも一致し、タグは内省から不可視。
+    __ahkType: canon,
     Message: ctx.vals[0] !== undefined ? ctx.H.str(ctx.vals[0]) : "",
     What: ctx.vals[1] !== undefined && ctx.vals[1] !== "" ? ctx.H.str(ctx.vals[1]) : canon,
     Extra: ctx.vals[2] !== undefined ? ctx.vals[2] : "",
     Line: ctx.node.line,
-  });
+  }, canon);
 }
 export function dispatchAdvancedCall(ctx) {
   const name = ctx.name;
@@ -1729,7 +2356,7 @@ function runLoopParse(ctx, n) {
   for (let i = 0; i < fields.length; i++) {
     if (i >= LIMITS.iterations) {
       for (const st of active) {
-        api.note(st, n, "ループ上限で説明を停止しました", "limit");
+        api.limit(st, n, "ループ上限で説明を停止しました");
         st.halt = true;
         done.push(st);
       }
@@ -1754,8 +2381,10 @@ function runLoopParse(ctx, n) {
     }
     active = next;
     if (done.length + active.length > LIMITS.paths) {
+      // XPATH-R10-1 是正（バッチ53）：切り捨てを無言にしない。
       done = done.slice(0, LIMITS.paths);
       active = active.slice(0, Math.max(0, LIMITS.paths - done.length));
+      api.markTruncated("パス数の上限");
     }
   }
   const all = done.concat(active);
@@ -1803,10 +2432,23 @@ function runTry(ctx, n) {
     }
     if (UNCATCHABLE.has(st.error.category)) { afterCatch.push(st); continue; }
     const thrown = st.ahkThrownValue;
-    const errObj = thrown && typeof thrown === "object" && !Array.isArray(thrown) && typeof thrown.Message === "string"
+    // バッチ70（R27-01）：受け合成と Error 値判定も出自ベースに統一
+    // する。本物の Error 値（Throw された構築値）はそのまま使い、
+    // それ以外はエンジン発生エラーの合成形を作る（合成形は
+    // isErrorValue が偽の送出値では Catch 変数に使われない）。
+    // Message を持つ平文オブジェクトは Error 値ではなくなり、
+    // Catch Error／クラスなし Catch（既定＝Error）では受けず、
+    // Catch Object／Any でのみ受ける（公式 Catch.htm の instance 規則）。
+    const errObj = isEngineErrorValue(thrown)
       ? thrown
-      : { Message: st.error.message, What: st.error.category || "Error", Line: st.error.line };
-    const isErrorValue = thrown === undefined || (thrown && typeof thrown === "object" && typeof thrown.Message === "string");
+      : markEngineError({ // バッチ63（SMALL-REST-R20-01）：エンジンが発生させ Catch で
+          // 受けたエラーも構築形と同じく型タグを持たせる。カテゴリが
+          // Error 系クラス名でない場合は基底の "Error" とする。
+          // バッチ65（R22-01／02）：出自もあわせて記録する。
+          __ahkType: Object.values(ERROR_CLASS_CANON).includes(st.error.category) ? st.error.category : "Error",
+          Message: st.error.message, What: st.error.category || "Error", Line: st.error.line },
+          Object.values(ERROR_CLASS_CANON).includes(st.error.category) ? st.error.category : "Error");
+    const isErrorValue = thrown === undefined || isEngineErrorValue(thrown);
     // Catch も Finally もない Try は、公式では Catch を省略した Try と
     // 同じく Error のみを受ける（暗黙の Catch）。Error でない値は
     // 受けずに伝播させる（A2監査 F3）。
@@ -1836,14 +2478,30 @@ function runTry(ctx, n) {
           if (cl === "string") return typeof thrown === "string";
           if (cl === "integer") return typeof thrown === "number" && !H.isFloat(thrown);
           if (cl === "float") return H.isFloat(thrown);
+          // バッチ69（SMALL-REST-R26-03）：Number は Integer／Float の
+          // 上位クラス（公式 Try.htm の逐語例が throw した数値を
+          // catch Number で受けている）。従来はこの分岐だけが欠落し、
+          // 数値の送出値（整数・小数とも）が Catch Number を素通りし
+          // ていた。型名判定は Type() が返しうる全型名＋Any／Error 系
+          // について揃える（下の RegExMatchInfo も同じ非対称の解消）。
+          if (cl === "number") return typeof thrown === "number" || H.isFloat(thrown);
           if (cl === "array") return Array.isArray(thrown);
           if (cl === "map") return isAhkMap(thrown);
           if (cl === "buffer") return isAhkBuffer(thrown);
-          if (cl === "object") return thrown !== null && typeof thrown === "object";
+          if (cl === "regexmatchinfo") return isMatchInfo(thrown);
+          // バッチ53（R9-SR-01）：Float はプリミティブであり Object
+          // としては捕捉されない（公式 Concepts.htm／Is.htm）。
+          if (cl === "object") return thrown !== null && typeof thrown === "object" && !H.isFloat(thrown);
           return false;
         }
-        // Object は全クラスの基底なので Error 値も受ける。
-        return cl === "error" || cl === "object" || cl === (errObj.What || "").toLowerCase() || cl === (st.error.category || "").toLowerCase();
+        // Object は全クラスの基底なので Error 値も受ける。一致は
+        // 値のクラス（出自＝engineErrorClass）と停止カテゴリでのみ
+        // 判定し、What プロパティの文字列では判定しない（バッチ70
+        // R27-01：What はクラスではなく、偽装形 {What: "TypeError"}
+        // や本物の Error のカスタム What で別クラスに化ける経路を断つ。
+        // エンジン発生エラーは合成形の What＝カテゴリと一致するため、
+        // 従来 What 経由で働いていたクラス絞り込みはカテゴリ一致で維持される）。
+        return cl === "error" || cl === "object" || cl === (engineErrorClass(errObj) || "").toLowerCase() || cl === (st.error.category || "").toLowerCase();
       }));
     if (!caught) { afterCatch.push(st); continue; }
     // 捕捉したエラーのトレースは、最終エラーではなく経過として示す。
@@ -1882,11 +2540,30 @@ function runSwitch(ctx, n) {
   }
   const eq = (a, b) => {
     const ua = H.unf(a), ub = H.unf(b);
+    // バッチ68（SMALL-REST-R25-02 補足）：CaseSense 未指定時のオブ
+    // ジェクトの Case 一致は参照同一性で判定する（公式 Concepts.htm
+    // の等値規則と同じ）。従来は末尾の H.str 同士の比較へ落ち、別
+    // オブジェクト同士まで "[object Object]" の一致で Case に一致
+    // してしまっていた。CaseSense 指定時は文字列比較の明示要求
+    // として従来どおり下の文字列経路（H.str のガードで MethodError）
+    // に委ねる。
+    if (
+      (ua !== null && typeof ua === "object" && !isUnknown(ua)) ||
+      (ub !== null && typeof ub === "object" && !isUnknown(ub))
+    ) {
+      if (caseSense === undefined || caseSense === "") return ua === ub;
+    }
     if (caseSense !== undefined && caseSense !== "") {
-      const cs = H.str(caseSense).trim().toLowerCase();
+      // バッチ70（R27-02 の一般形）：Switch の CaseSense も公式の
+      // 3値（On／Off／Locale）で解釈する。従来は On 以外が全て
+      // Unicode 折り畳みで、Off でも Ä／ä が一致していた。列挙外の
+      // 文字列は公式 Switch.htm に無効値の明記が無いため UC-R27-03
+      // として保持し、従来の Unicode 折り畳み比較（Locale 折り畳み
+      // と等価）へ落とす。オブジェクトの CaseSense 値は
+      // parseCaseSense 入口の H.str ガードで MethodError になる。
+      const mode = parseCaseSense(caseSense, H) ?? "locale";
       const sa = H.str(ua), sb = H.str(ub);
-      if (cs === "on" || cs === "1" || cs === "true") return sa === sb;
-      return sa.toLowerCase() === sb.toLowerCase();
+      return cmpCaseSense(sa, sb, mode) === 0;
     }
     const aNum = typeof ua === "number" ? ua : null;
     const bNum = typeof ub === "number" ? ub : null;

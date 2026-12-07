@@ -26,6 +26,7 @@ import {
   copyEntry,
   parentDirectory,
 } from "../shell/model.js";
+import { charLabel } from "../../core/script.js";
 import { commands, block, commandRefs } from "./parser.js";
 import { arithmetic } from "./arithmetic.js";
 import {
@@ -34,28 +35,175 @@ import {
   advancedAliasStops,
 } from "./advanced-engine.js";
 import { toLearnerError } from "../../core/script.js";
-function slot(value, s) {
+// バッチ60（SMALL-PS-R17-01）：スロットキーの実行識別子。キー形式
+// そのものはデータ側でも文字列として書けるため、形式だけでは衝突を
+// 防げない（バッチ59の番兵文字化でも U+E001 を含む完全形の貼り付け
+// で再解決が残った）。
+// FIX61-CMD（XPLAT-R18-01）：バッチ60の基底は Math.random 由来で、
+// 実行結果オブジェクト（paths[].cmd.slotRun）に非決定値が載り、
+// 同一テンプレートの決定的再実行が結果オブジェクト水準で成立
+// しなかった。是正として、基底を実行対象ソース全体の指紋
+// （stringFingerprint）から決定的に導く。同一ソースの再実行では
+// 常に同じ値になり、異なるソースでは（指紋が衝突しない限り）
+// 異なる値になる。分離の役割も保たれる：現在の実行のキーを
+// データ側から構築するには指紋の固定点が必要で、キー文字列を
+// ソースへ埋め込む行為自体がソース＝指紋を変えてしまうため、
+// 静的な学習者コードからは一致するキーを作れない。
+function cmdSlotRunFor(source) {
+  return "r" + stringFingerprint(String(source ?? "")).replace(/[^0-9a-z]+/g, "-");
+}
+function slot(value, s, force = false) {
   // Unknown values are always held behind a placeholder so structural
   // parsing (command splitting on &, pipes, redirects, blocks) cannot
   // mistake their eventual text for syntax. Known values that contain
   // cmd structural characters (& | < > ^ ( ) " or newlines) need the same
   // protection: in real cmd the text produced by expanding a variable is
   // data, not a new command separator (R22-N5).
+  // バッチ62（SMALL-PS-R19-01）：force は遅延展開の置換専用。! を含む
+  // 具体値を素のままコマンドテキストへ戻すと、同じ delayed() 処理の
+  // 後段（単独の ! の除去）が値中の ! を記号として取り除いてしまう
+  // ため、! を含む値は必ずスロット越しに差し込む。
   if (
+    !force &&
     !isUnknown(value) &&
     !/[&|<>^()"\r\n]/.test(String(value ?? ""))
   )
     return String(value ?? "");
-  const key = "__CMD_VALUE_" + Object.keys(s.cmd.slots).length + "__";
+  // バッチ59（SMALL-PS-R16-01）：キー形式に私用領域の番兵文字
+  // （U+E001）を挟む。従来の __CMD_VALUE_<採番>__ という素の形式は
+  // 学習者データの文字列そのものにも現れ得て、value() が使用時に
+  // データ内の同形リテラルをスロット参照として再解決し、具体値を
+  // 無関係な未確定値へ化けさせていた（指紋分解の欠陥とは別機構）。
+  // バッチ60（SMALL-PS-R17-01）：番兵文字を含む完全形でも、貼り付け
+  // 由来の入力で U+E001 を含むリテラルが入ればデータ側から構築でき
+  // てしまうことが実測されたため、キーに実行識別子（slotRun）を
+  // 混ぜる。内部表現は学習者データと衝突しない形にするのが表現
+  // 契約であり、現在の実行の識別子はデータ側からは知り得ない
+  // （FIX61-CMD：slotRun はソース指紋由来の決定的値で、埋め込み
+  // 自体が指紋を変えるため静的には構築できない）。
+  const key =
+    "__CMD_VALUE_\uE001" +
+    (s.cmd.slotRun ?? "x") +
+    "." +
+    Object.keys(s.cmd.slots).length +
+    "\uE001__";
   s.cmd.slots[key] = value;
   return key;
+}
+// 文字列の同一性指紋（script.js の stringIdentity と同方式：長さ＋
+// 全文の二重ハッシュ。FNV-1a 系と djb2 系の独立した32ビットハッシュ
+// を全文字へ逐次流し込む）。実体を保持できない長大な値の同一性を、
+// 由来の文字列から決定的に導くために使う。
+// FIX56-CMD（XPATH-R13-01 追随是正）：従来の「長さ＋先頭32＋末尾32」
+// 抜粋は、中間だけが異なる長文字列を決定的に同一視していたため、
+// script.js 側の是正（バッチ56）に合わせて全文二重ハッシュへ揃える。
+function stringFingerprint(v) {
+  let h1 = 0x811c9dc5;
+  let h2 = 5381;
+  // バッチ57 統合追随：二重ハッシュだけでは長大な周期ブロックの
+  // 連結順序入れ替えで決定的に衝突するため（resolvedStringFingerprint
+  // および script.js の feedIdentityHash と同じ実測）、絶対位置を
+  // 混ぜ込む第3ハッシュを併せる（方式・定数は両者と同一）。
+  let h3 = 0x9e3779b9;
+  for (let i = 0; i < v.length; i++) {
+    const c = v.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+    h3 = Math.imul(h3 ^ (c + Math.imul(i + 1, 0x9e3779b1)), 0x85ebca6b) >>> 0;
+  }
+  return (
+    v.length + ":" + h1.toString(36) + "." + h2.toString(36) + "." + h3.toString(36)
+  );
+}
+// バッチ57（XPATH-R14-02）：解決後の文字列全体の指紋を、実体を構築
+// せず区間分解で算出する。value() の置換はキー順の逐次 replaceAll
+// なので、テキストを各キーで分割しスロット値を挟んだ区間列が解決後
+// の文字列と一致する。その区間列へ stringFingerprint と同じ二重
+// ハッシュを逐次流し込むと、指紋は解決後の内容だけで決まる。
+// FIX58（SMALL-PS-R15-01）：区間ごとの単純な分割では、スロット値の
+// 末尾と後続リテラルが境界を跨いで後続キーを完成させる場合（逐次
+// replaceAll では実際に置換される）に実内容とずれるため、分割は
+// replaceAllSegments（境界跨ぎを再現する走査）で行う。
+// 従来の合成（未解決テキストの指紋＋各スロット値の指紋）は、未解決
+// テキストに含まれるスロットキー名（__CMD_VALUE_<採番>__）が構築
+// 地点ごとの採番に依存するため、同一内容を別々に構築した2変数では
+// 同一性が一致せず、到達不可能なパスまで列挙していた。
+// FIX58-CMD（SMALL-PS-R15-01）：区間列に対する replaceAll の再現。
+// value() の解決はキー順の逐次 replaceAll であり、先行キーのスロット
+// 値の末尾と後続リテラル（または次の区間）が組み合わさって後続キー
+// が境界を跨いで新たに完成する（junction）ことがある。区間ごとに
+// split する従来方式はこの跨ぎを捉えられず、解決後の実内容と異なる
+// 文字列の指紋を返していた。ここでは区間列を連結した文字列に対する
+// replaceAll と等価な走査を、実体を構築せずに区間列のまま行う：
+// バッファへ区間を流し込み、キーが見つかるたびに「マッチ前のリテ
+// ラル＋スロット値の区間」を確定し、マッチに届かない末尾（キー長
+// −1 文字）だけをバッファに残す。置換で挿入された値はその回の走査
+// 対象に含めない（replaceAll の仕様どおり）ため、次のキーの回で
+// 初めて境界跨ぎの完成が起こる。
+function replaceAllSegments(segments, key, val) {
+  const out = [];
+  let buf = "";
+  const scan = (flushAll) => {
+    for (;;) {
+      const idx = buf.indexOf(key);
+      if (idx === -1) break;
+      if (idx > 0) out.push(buf.slice(0, idx));
+      out.push(val);
+      buf = buf.slice(idx + key.length);
+    }
+    if (flushAll) {
+      if (buf) out.push(buf);
+      buf = "";
+    } else if (buf.length > key.length - 1) {
+      out.push(buf.slice(0, buf.length - (key.length - 1)));
+      buf = buf.slice(buf.length - (key.length - 1));
+    }
+  };
+  for (const seg of segments) {
+    buf += seg;
+    scan(false);
+  }
+  scan(true);
+  return out.filter((seg) => seg !== "");
+}
+function resolvedStringFingerprint(text, keys, slots) {
+  let segments = [text];
+  for (const k of keys) {
+    segments = replaceAllSegments(segments, k, String(slots[k]));
+  }
+  let h1 = 0x811c9dc5;
+  let h2 = 5381;
+  // バッチ57フィニッシャー（R9-6 是正）：区間列の順序自体は解決後の
+  // 文字列どおりに保たれるが、上記2つのハッシュ（どちらも32ビット
+  // 状態への xor／定数倍の漸化式）だけでは、長大な周期ブロックの
+  // 連結順序が潰れる。実測では "x(y)"×32768 と "p(q)"×32768 の連結で
+  // s+t と t+s の指紋が完全一致した（ブロック変換が可換に潰れるため、
+  // 区間分解を介さず全文を直接ハッシュしても同じ衝突が起きる）。
+  // そのため絶対位置を混ぜ込む第3ハッシュを併記する。位置項により
+  // 同じブロックでも置かれたオフセットで寄与が変わり、連結順序が
+  // 指紋へ反映される。同一内容であれば3成分とも一致するため、
+  // XPATH-R14-02 の相関（同一内容＝同一指紋）はそのまま保たれる。
+  let h3 = 0x9e3779b9;
+  let pos = 0;
+  let len = 0;
+  for (const seg of segments) {
+    len += seg.length;
+    for (let i = 0; i < seg.length; i++) {
+      const c = seg.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+      h3 = Math.imul(h3 ^ (c + Math.imul(pos + 1, 0x9e3779b1)), 0x85ebca6b) >>> 0;
+      pos++;
+    }
+  }
+  return len + ":" + h1.toString(36) + "." + h2.toString(36) + "." + h3.toString(36);
 }
 function value(text, s) {
   if (typeof text !== "string") return text;
   if (Object.hasOwn(s.cmd.slots, text)) return s.cmd.slots[text];
   const keys = [
     ...new Set(
-      [...text.matchAll(/__CMD_VALUE_\d+__/g)]
+      [...text.matchAll(/__CMD_VALUE_\uE001[0-9a-z-]+\.\d+\uE001__/g)]
         .map((m) => m[0])
         .filter((k) => Object.hasOwn(s.cmd.slots, k)),
     ),
@@ -74,7 +222,7 @@ function value(text, s) {
         )
         .join(":") +
         ":" +
-        described.replace(/__CMD_VALUE_\d+__/g, "?"),
+        described.replace(/__CMD_VALUE_\uE001[0-9a-z-]+\.\d+\uE001__/g, "?"),
     );
   }
   let out = text;
@@ -82,7 +230,19 @@ function value(text, s) {
     out = out.replaceAll(k, String(s.cmd.slots[k]));
     // P-N1: スロット解決後の文字列も値サイズ上限の対象にする（上限を
     // 超えたら実体を保持せず未確定値へ倒す）。
-    if (out.length > CMD_VALUE_LIMIT) return unknown("とても長い文字列");
+    // XPATH 是正（収束判定ラウンド第8試行）：同一性は解決対象の文字列と
+    // スロット値から導く（script.js の valueIdentity の文字列形と同じ
+    // 長さ＋指紋）。素の unknown は source を id に流用するため、異なる
+    // 2つの長大な連結結果が条件精緻化で同一視され、実現可能なパスが
+    // 消えていた（第7試行 XPATH-R8-1 と同根）。
+    if (out.length > CMD_VALUE_LIMIT)
+      // バッチ57（XPATH-R14-02）：同一性は解決後の内容の指紋だけで
+      // 合成する（resolvedStringFingerprint）。未解決テキストや
+      // スロットキー名は構築地点依存のため同一性に入れない。
+      return unknown(
+        "とても長い文字列",
+        "とても長い文字列:" + resolvedStringFingerprint(text, keys, s.cmd.slots),
+      );
   }
   return out;
 }
@@ -179,7 +339,17 @@ function percent(text, s, api, node) {
   // 未確定値だけは、構造として扱えないため従来どおりスロットに保持する。
   // （遅延展開 !X! は実行時展開で再解析されないため、従来どおり保護される。
   // 旧 R22-N5 の % 形の前提は Codex 実機測定により誤りと裁定された。）
-  const insert = (v) => (isUnknown(v) ? slot(v, s) : String(v ?? ""));
+  // バッチ62（SMALL-PS-R19-01）：遅延展開が有効なとき、% 形で差し込む
+  // 具体値中の ! はデータであって遅延展開の記号ではない。素のまま
+  // 差し込むと後段の delayed() が値中の ! を単独の ! として取り除いたり
+  // 対として展開したりして値を壊すため、^! へエスケープしてから
+  // 差し込む（delayed() 側でリテラルの ! へ解決される）。値中の & 等が
+  // 再解析される R7-01 の前提は変えない（エスケープは ! のみ）。
+  const insert = (v) => {
+    if (isUnknown(v)) return slot(v, s);
+    const str = String(v ?? "");
+    return s.cmd.delayed ? str.replace(/!/g, "^!") : str;
+  };
   let out = "";
   for (let i = 0; i < text.length; i++) {
     if (out.length > CMD_VALUE_LIMIT)
@@ -312,14 +482,43 @@ function delayed(text, s, node, api) {
   text = text.replace(/%%([a-z])/gi, (_, name) => {
     if (!Object.hasOwn(s.cmd.loops, name))
       fail("未対応：未束縛のfor変数／callによる二重展開", node.line);
-    return track(slot(s.cmd.loops[name], s));
+    const lv = s.cmd.loops[name];
+    return track(slot(lv, s, typeof lv === "string" && lv.includes("!")));
   });
   if (s.cmd.delayed) {
     // R7-02: 遅延展開が有効なとき、対にならない単独の ! は実 cmd では
-    // 取り除かれる（echo hello!world → helloworld）。^! のエスケープは
-    // プレースホルダへ退避してから処理し、最後に ^! へ戻す（後段の
-    // キャレット解除でリテラルの ! になる）。
-    text = text.replace(/\^!/g, "\uE000");
+    // 取り除かれる（echo hello!world → helloworld。バッチ62で除去は
+    // 引用符の外側に限定）。^! のエスケープはプレースホルダへ退避
+    // してから処理し、最後にリテラルの ! へ戻す（バッチ62：
+    // SMALL-PS-R19-01。従来の ^! への復元＋後段キャレット解除では
+    // 引用符内のエスケープが解除されなかった）。
+    // FIX61-CMD（SMALL-PS-R18-01）：退避文字は固定の U+E000 では
+    // 学習者データ中の U+E000 と衝突し、具体データが無言で !／^! へ
+    // 書き換わっていた。退避文字は「このテキストと、遅延展開で
+    // 挿入されうる全ての値（環境変数・for変数・現在フォルダ）の中に
+    // 現れない私用領域文字」を実行ごとに走査して選ぶ（スロットキー
+    // の番兵 U+E001 は除外）。挿入される値は変数値の部分文字列・
+    // 置換結果かスロットキーに限られるため、選ばれた文字が処理の
+    // 途中でデータ側から現れることは構造的にない。
+    const sentinelSources = [text];
+    for (const v of Object.values(s.vars ?? {}))
+      if (typeof v === "string") sentinelSources.push(v);
+    for (const v of Object.values(s.cmd.loops ?? {}))
+      if (typeof v === "string") sentinelSources.push(v);
+    if (typeof s.model?.cwd === "string") sentinelSources.push(s.model.cwd);
+    let sentinel = null;
+    for (let cp = 0xe000; cp <= 0xf8ff && !sentinel; cp++) {
+      if (cp === 0xe001) continue; // スロットキーの番兵は流用しない
+      const ch = String.fromCharCode(cp);
+      if (sentinelSources.every((src) => !src.includes(ch))) sentinel = ch;
+    }
+    for (let cp = 0xf0000; cp <= 0xffffd && !sentinel; cp++) {
+      const ch = String.fromCodePoint(cp);
+      if (sentinelSources.every((src) => !src.includes(ch))) sentinel = ch;
+    }
+    if (!sentinel)
+      fail("未確認：遅延展開のエスケープ退避文字を確保できません", node.line, "未確認");
+    text = text.replace(/\^!/g, sentinel);
     text = text.replace(/!([^!]*)!/g, (_, name) => {
       // LANE-A1: 遅延展開の修飾形（!名前:~n,m!／!名前:検索=置換!）も
       // % 形と同じ意味論で処理する。従来は名前全体を変数名として引いて
@@ -334,12 +533,36 @@ function delayed(text, s, node, api) {
         );
         if (!applied.ok)
           fail("未対応：環境変数の部分文字列・置換展開", node.line);
-        return track(slot(applied.value, s));
+        return track(
+          slot(applied.value, s, String(applied.value ?? "").includes("!")),
+        );
       }
-      return track(slot(dynamicValue(name, s, api), s));
+      const dv = dynamicValue(name, s, api);
+      return track(slot(dv, s, typeof dv === "string" && dv.includes("!")));
     });
-    text = text.replace(/!/g, "");
-    text = text.replace(/\uE000/g, "^!");
+    // バッチ62（SMALL-PS-R19-01）：対にならない単独の ! の除去は
+    // 引用符の外側だけに限る。引用符内は代入値・比較文字列などの
+    // データ区間であり、実 cmd でも set "u=x!y" の値や引用符内の
+    // 比較文字列の ! は保持される。従来は引用符内でも除去していた
+    // ため、引用符内のリテラル（比較相手の "x!y" 等）が壊れていた。
+    {
+      let kept = "",
+        inQuote = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '"') inQuote = !inQuote;
+        if (c === "!" && !inQuote) continue;
+        kept += c;
+      }
+      text = kept;
+    }
+    // バッチ62（SMALL-PS-R19-01）：^! エスケープは遅延展開の段階で
+    // リテラルの ! そのものへ解決する。従来は ^! の形へ戻して後段の
+    // キャレット解除（引用符内では働かない）に委ねていたため、
+    // set "u=x^!y" のように引用符の中で書かれたエスケープが解除
+    // されず、値がエスケープ形 x^!y のまま保持され、% 形表示と
+    // ! 形・比較で具体内容が食い違っていた（分岐逆転を含む）。
+    text = text.split(sentinel).join("!");
   }
   let out = "",
     quote = false;
@@ -490,6 +713,17 @@ function compare(c, s, node) {
     if (isUnknown(a) || isUnknown(b)) {
       if (c.insensitive)
         fail("未確認：未確定文字列の /I 比較", node.line, "未確認");
+      // XPATH-R10-10 是正（バッチ53）：EQU／NEQ／LSS 等（== 以外）では、
+      // 両辺が数字だけの文字列なら数値比較になる（Microsoft Learn の
+      // if の規則）。未確定側との記号比較でも、確定側の数値文字列を
+      // 文字列のまま渡すと条件精緻化が辞書順で解釈し、正当な範囲
+      // （GTR 5 かつ LSS 10 等）を矛盾として誤剪定していた。
+      if (op !== "==") {
+        if (!isUnknown(a) && typeof a === "string" && cmdNumber(a) !== null)
+          a = cmdNumber(a);
+        if (!isUnknown(b) && typeof b === "string" && cmdNumber(b) !== null)
+          b = cmdNumber(b);
+      }
       v = { ...unknown("展開した環境変数の比較"), op: mapped, a, b };
     } else if (op === "==") {
       // == は常に文字列比較（/I のときだけ大文字小文字を区別しない）。
@@ -618,7 +852,7 @@ export function simulateCmd(source, model, limits) {
             cwd: n.cwd,
             line: n.line,
           });
-          pushNodes(s, commands(n.next, n.line, true));
+          pushNodes(s, commands(n.next, n.line, true, n.depth ?? 0));
           return;
         }
         if (n.k === "pipe-restore") {
@@ -702,7 +936,7 @@ export function simulateCmd(source, model, limits) {
         }
         if (!n.expanded) {
           const expanded = percent(n.raw, s, api, n);
-          pushNodes(s, commands(expanded, n.line, true));
+          pushNodes(s, commands(expanded, n.line, true, n.depth ?? 0));
           return;
         }
         let raw = n.raw.trimStart().replace(/^@/, "");
@@ -732,7 +966,7 @@ export function simulateCmd(source, model, limits) {
                   cwd: s.model.cwd,
                   line: n.line,
                 });
-                pushNodes(s, commands(raw.slice(0, i), n.line, true));
+                pushNodes(s, commands(raw.slice(0, i), n.line, true, n.depth ?? 0));
                 api.note(
                   s,
                   { ...n, refs: ["パイプ"] },
@@ -746,11 +980,60 @@ export function simulateCmd(source, model, limits) {
                   fail("未対応：番号つき出力リダイレクト", n.line);
                 const append = raw[i + 1] === ">",
                   offset = append ? 2 : 1;
+                // バッチ56（SMALL-PS-R13-01）：リダイレクトはコマンド行の
+                // 任意位置に置ける。対象は直後の単一トークン（引用符付き
+                // なら閉じ引用符まで）だけを切り出し、対象より後ろの
+                // テキストはコマンド側へ戻す。従来は「> 以降の残り全体」を
+                // ファイル名として扱っていたため、先行位置では
+                // 「out2.txt echo hi」というファイルが捏造されて echo が
+                // 実行されず、途中位置・後続トークンでは複合リダイレクト
+                // と誤判定して停止していた。
+                let j = i + offset;
+                while (j < raw.length && /\s/.test(raw[j])) j++;
+                let targetRaw = "",
+                  restAfter = "";
+                if (raw[j] === '"') {
+                  const close = raw.indexOf('"', j + 1);
+                  if (close < 0) targetRaw = raw.slice(j);
+                  else {
+                    targetRaw = raw.slice(j, close + 1);
+                    restAfter = raw.slice(close + 1);
+                  }
+                } else {
+                  let k = j;
+                  while (k < raw.length && !/\s/.test(raw[k])) k++;
+                  targetRaw = raw.slice(j, k);
+                  restAfter = raw.slice(k);
+                }
+                // 後続テキストに引用符外の < > | があれば、従来どおり
+                // 複合リダイレクトとして名指して止める。
+                {
+                  let q2 = false;
+                  for (let t = 0; t < restAfter.length; t++) {
+                    const c2 = restAfter[t];
+                    if (c2 === "^" && !q2) {
+                      t++;
+                      continue;
+                    }
+                    if (c2 === '"') q2 = !q2;
+                    if (!q2 && (c2 === "<" || c2 === ">" || c2 === "|"))
+                      fail("未対応：複合リダイレクト", n.line);
+                  }
+                }
                 const target = unquote(
-                  delayed(raw.slice(i + offset).trim(), s, n, api),
+                  delayed(targetRaw.trim(), s, n, api),
                 );
                 if (!target || /[<>|]/.test(target))
                   fail("未対応：複合リダイレクト", n.line);
+                // 後続テキストが無い（末尾位置）場合は前側をそのまま使う
+                // （echo の末尾空白など、従来どおり保持される文字を壊さ
+                // ない）。後続がある場合だけ前側の末尾空白を詰めて空白
+                // 1つで連結する。
+                const commandText = restAfter.trim()
+                  ? raw.slice(0, i).replace(/\s+$/, "") +
+                    " " +
+                    restAfter.trim()
+                  : raw.slice(0, i);
                 const path = windowsPath(value(target, s), s.model.cwd, n.line);
                 // SH-C1: 予約デバイス名は通常ファイルとして作らない。
                 // NUL は破棄、CON／CONOUT$ は画面（標準出力）そのもの、
@@ -774,7 +1057,7 @@ export function simulateCmd(source, model, limits) {
                   );
                   pushNodes(
                     s,
-                    commands(raw.slice(0, i), n.line, true).map((c) => ({
+                    commands(commandText, n.line, true, n.depth ?? 0).map((c) => ({
                       ...c,
                       redirected: true,
                     })),
@@ -792,7 +1075,7 @@ export function simulateCmd(source, model, limits) {
                 });
                 pushNodes(
                   s,
-                  commands(raw.slice(0, i), n.line, true).map((c) => ({
+                  commands(commandText, n.line, true, n.depth ?? 0).map((c) => ({
                     ...c,
                     redirected: true,
                   })),
@@ -814,12 +1097,12 @@ export function simulateCmd(source, model, limits) {
           const c = partsIf(raw.slice(3), n);
           c.a = delayed(c.a, s, n, api);
           if (c.b) c.b = delayed(c.b, s, n, api);
-          const yes = block(c.body, n.line);
+          const yes = block(c.body, n.line, (n.depth ?? 0) + 1);
           let no = [];
           if (yes.rest) {
             if (!/^else\s+/i.test(yes.rest))
               fail("ifブロックの後はelseだけに対応します", n.line);
-            const other = block(yes.rest.replace(/^else\s+/i, ""), yes.endLine);
+            const other = block(yes.rest.replace(/^else\s+/i, ""), yes.endLine, (n.depth ?? 0) + 1);
             if (other.rest) fail("elseの後に未対応の文字があります", n.line);
             no = other.nodes;
           }
@@ -842,7 +1125,7 @@ export function simulateCmd(source, model, limits) {
             /^for\s+(\/L\s+)?%%([a-z])\s+in\s*\(([^)]*)\)\s+do\s+([\s\S]+)$/i,
           );
           if (!m) fail("未対応または不正なfor形式（基本形と /L のみ）", n.line);
-          const body = block(m[4], n.line);
+          const body = block(m[4], n.line, (n.depth ?? 0) + 1);
           if (body.rest) fail("forの後に未対応の文字があります", n.line);
           const frame = {
             k: "for-iteration",
@@ -874,7 +1157,15 @@ export function simulateCmd(source, model, limits) {
                     .filter((e) => e.type === "file")
                     .map((e) => e.path.slice(e.path.lastIndexOf("\\") + 1)),
                 );
-              } else frame.items.push(item);
+              } else
+                // バッチ62（SMALL-PS-R19-01）：for の項目リストは
+                // delayed() を通らないため、遅延展開有効時の ^!
+                // エスケープはここでリテラルの ! へ解決する（項目は
+                // コマンドテキスト由来のリテラル。ワイルドカードで
+                // 列挙した実ファイル名はデータなので対象外）。
+                frame.items.push(
+                  s.cmd.delayed ? item.replace(/\^!/g, "!") : item,
+                );
             }
           }
           api.note(s, n, "forの列挙を開始します");
@@ -886,7 +1177,7 @@ export function simulateCmd(source, model, limits) {
           // do not delayed-expand its whole text now. Each command
           // inside must delayed-expand at its own execution time,
           // exactly like if/for bodies (R22-N6).
-          const b = block(raw, n.line);
+          const b = block(raw, n.line, (n.depth ?? 0) + 1);
           if (b.rest) fail("未対応：ブロック後の連結", n.line);
           pushNodes(s, b.nodes);
           return;
@@ -924,7 +1215,8 @@ export function simulateCmd(source, model, limits) {
         // 名前として切り出せるようにする（従来は構文エラーに落ちて
         // 名指し停止へ届かなかった）。
         const m = raw.match(/^(echo\.|[\w][\w-]*)(?:\s+([\s\S]*))?$/i);
-        if (!m) fail("未対応：cmdの構文 " + raw, n.line);
+        // XP-R10-17：不可視文字は生で出すと空に見えるためコードポイントで名指す。
+        if (!m) { const inv = [...raw].find((ch) => /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2060\u3000\u00AD\uFEFF\u200B-\u200D]/.test(ch)); fail("未対応：cmdの構文 " + (inv ? raw.replace(inv, charLabel(inv)) : raw), n.line); }
         const name = m[1].toLowerCase(),
           arg = m[2] ?? "";
         if (hasBareSpecial(arg) && name !== "set")
@@ -1011,8 +1303,17 @@ export function simulateCmd(source, model, limits) {
               // 空白が引用符の外側に残り、unquote が効かず変数名に
               // 引用符が混入していた。/p の引数全体は末尾空白を
               // 取り除いてから解釈する。
+              // FIX53-CMD-02: 引用形 set "VAR=VAL" では閉じ引用符の
+              // 後ろの空白（& 前の空白を含む）は変数名にも値にも
+              // 含まれない（Learn の set 構文）。引用形のときだけ
+              // 前後の空白を取り除く（無引用形の値末尾空白は実物
+              // どおり値の一部として保持する）。
               text = unquote(
-                input ? arg.replace(/^\/p\s+/i, "").trim() : arg,
+                input
+                  ? arg.replace(/^\/p\s+/i, "").trim()
+                  : /^\s*"/.test(arg)
+                    ? arg.trim()
+                    : arg,
               ),
               at = text.indexOf("=");
             if (!arg) {
@@ -1394,7 +1695,9 @@ export function simulateCmd(source, model, limits) {
             const e = fsEntry(s, value(paths[0], s), n.line);
             if (!e || e.type !== "directory")
               fail("モデルにフォルダがありません", n.line, "実行エラー");
-            removeEntry(s, paths[0], n.line, recursive);
+            // FIX53-CMD-01: 削除にも展開後の実文字列を渡す（未展開の
+            // スロット __CMD_VALUE_n__ を渡していた）。
+            removeEntry(s, value(paths[0], s), n.line, recursive);
             // R7-198: rd は成功しても ERRORLEVEL を変更しない（実 cmd。
             // Codex 実機測定：初期値 7 のまま残る）。
             api.note(s, n, "モデルからフォルダを削除します");
@@ -1404,7 +1707,10 @@ export function simulateCmd(source, model, limits) {
           case "erase": {
             const args = words(arg, n.line),
               quiet = args.some((x) => /^\/q$/i.test(x)),
-              patterns = args.filter((x) => !/^\/q$/i.test(x));
+              // FIX53-CMD-04: /f（読み取り専用ファイルの強制削除）を
+              // 受理する。従来は /f がパターンとして扱われていた。
+              force = args.some((x) => /^\/f$/i.test(x)),
+              patterns = args.filter((x) => !/^\/[qf]$/i.test(x));
             if (!patterns.length) fail("delにファイル名が必要です", n.line);
             for (const pattern of patterns) {
               if (/^(?:\*|\*\.\*)$/.test(unquote(pattern)) && !quiet)
@@ -1440,6 +1746,19 @@ export function simulateCmd(source, model, limits) {
                   n.line,
                   "実行エラー",
                 );
+              // FIX53-CMD-04: 読み取り専用ファイルは /f なしでは
+              // 削除できない（Learn の del /f、attrib +r と一貫）。
+              for (const e of files)
+                if (
+                  Array.isArray(e.attributes) &&
+                  e.attributes.includes("R") &&
+                  !force
+                )
+                  fail(
+                    "読み取り専用ファイルは /f なしでは削除できません：" + e.path,
+                    n.line,
+                    "実行エラー",
+                  );
               for (const e of files) removeEntry(s, e.path, n.line);
             }
             s.cmd.errorlevel = 0;
@@ -1456,10 +1775,16 @@ export function simulateCmd(source, model, limits) {
                 n.line,
                 "SyntaxError",
               );
-            if (args.length !== 2 || /[\\/:*?]/.test(unquote(args[1])))
+            // FIX53-CMD-01: 新しい名前にもスロット解決（value）を
+            // 通す（未展開の __CMD_VALUE_n__ が実ファイル名になって
+            // いた）。
+            const newName = value(unquote(args[1]), s);
+            if (isUnknown(newName))
+              fail("未確認：renの新しい名前が確定していません", n.line, "未確認");
+            if (args.length !== 2 || /[\\/:*?]/.test(String(newName)))
               fail("未対応：renは単一パスと新しい名前のみ", n.line);
             const from = windowsPath(value(args[0], s), s.model.cwd, n.line),
-              to = from.slice(0, from.lastIndexOf("\\") + 1) + unquote(args[1]);
+              to = from.slice(0, from.lastIndexOf("\\") + 1) + newName;
             // SH-C1 追随：ren の新名は「内容の書き込み先」ではなく
             // 「付ける名前」なので、デバイス名は NUL／CON を含め全て
             // 名前を挙げて停止する（デバイス名のファイルを作らない）。
@@ -1730,7 +2055,8 @@ export function simulateCmd(source, model, limits) {
                       " からの読み取り（デバイス入力はモデル化できません）",
                     n.line,
                   );
-                else text = fsEntry(s, pos[0], n.line)?.content;
+                // FIX53-CMD-01: 参照にも展開後の実文字列を使う。
+                else text = fsEntry(s, findValue, n.line)?.content;
               } else text = fsEntry(s, pos[0], n.line)?.content;
             }
             if (typeof text !== "string")
@@ -1935,6 +2261,9 @@ export function simulateCmd(source, model, limits) {
           locals: [],
           loops: {},
           slots: {},
+          // バッチ60（SMALL-PS-R17-01）／FIX61-CMD（XPLAT-R18-01）：
+          // この実行のスロットキー識別子（ソース指紋由来の決定的値）
+          slotRun: cmdSlotRunFor(source),
         };
       },
       dispatch,

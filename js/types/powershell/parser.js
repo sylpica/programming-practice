@@ -2,6 +2,8 @@ import { fail } from "../shell/model.js";
 import {
   advancedActive,
   ADVANCED_SWITCHES,
+  ADVANCED_CMDLET_SWITCHES,
+  ADVANCED_CMDLET_VALUE_PARAMS,
 } from "./engine-advanced.js";
 export function tokenizePS(source) {
   const ts = [];
@@ -12,12 +14,28 @@ export function tokenizePS(source) {
   while (i < source.length) {
     const c = source[i],
       start = i;
+    // CONV-R10-XPLAT-06：単独 CR も改行（文の区切り）として扱う
+    // （PowerShell 言語仕様 §2.2.2：new-line-character は LF／CR／CRLF）。
+    // CRLF は1つの改行として数える。従来は読み飛ばしていたため、
+    // CR 区切りの文が「文の区切りが必要です」で誤って止まっていた。
     if (c === "\r") {
+      // FIX53-PS-17: 言語仕様 §2.2.2 の new-line-character は単独の
+      // Carriage Return (U+000D) も改行として規定する。CRLF では
+      // 直後の \n が区切りを作るため \r は読み飛ばし、単独 \r は
+      // \n と同じく文の区切りにする。
+      if (source[i + 1] === "\n") {
+        i++;
+        continue;
+      }
       i++;
+      push("sep", ";", start);
+      ts.at(-1).nl = true;
+      line++;
       continue;
     }
     if (c === "\n") {
       i++;
+      if (c === "\r" && source[i] === "\n") i++;
       push("sep", ";", start);
       // R30-N10: 改行由来の区切りは明示的な ";" と区別する（nl フラグ）。
       // 実 PowerShell では改行は文の区切りだが、演算子の後・括弧内など
@@ -32,10 +50,27 @@ export function tokenizePS(source) {
     // NBSP（U+00A0）は区切りとして扱う。貼り付け由来の不可視文字が
     // 「見えない原因」で利用者を止めないようにするため。
     if (c === "\uFEFF") {
-      i++;
-      continue;
+      // XP-R10-12＋B53調停：U+FEFF は言語仕様 §2.2.4 の空白集合に含まれ
+      // ないため、識別子の途中や二重 BOM の2つ目は名指しで止める。
+      // 一方、ソース先頭と行頭（改行直後）の1つは、実 .ps1 の BOM と
+      // 従来のピン留め（muse-fix-batch2-fc-shell）に揃えて読み飛ばす。
+      if (i === 0 || source[i - 1] === "\n" || source[i - 1] === "\r") {
+        i++;
+        continue;
+      }
+      fail(
+        "文中に使えない文字があります：ゼロ幅ノーブレークスペース（BOM）（U+FEFF）",
+        line,
+        "SyntaxError",
+      );
     }
-    if (/[ \t\u00A0]/.test(c)) {
+    // UC-XPARSE-4 裁定（B53）：言語仕様 §2.2.4 は空白を「Unicode
+    // クラス Zs／Zl／Zp の文字＋タブ等」と規定する（Microsoft Learn
+    // PowerShell Language Specification chapter-02 で直接確認）。
+    // 全角スペース U+3000 は Zs のため空白として受理する。それ以外の
+    // Zs（U+2000 等）は従来どおり名指しで止める（実測未確認のため
+    // 対象を監査所見の U+3000 に限定する）。
+    if (/[ \t\u00A0\u3000]/.test(c)) {
       i++;
       continue;
     }
@@ -47,16 +82,20 @@ export function tokenizePS(source) {
       const end = source.indexOf("#>", i + 2);
       if (end < 0)
         fail("ブロックコメントが閉じられていません", line, "SyntaxError");
-      line += source.slice(i, end + 2).split("\n").length - 1;
+      line += source.slice(i, end + 2).split(/\r\n|\r|\n/).length - 1;
       i = end + 2;
       continue;
     }
     if (c === "#") {
-      while (i < source.length && source[i] !== "\n") i++;
+      // CONV-R10-XPLAT-06：行コメントは CR でも終わる。
+      while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
       continue;
     }
-    if (c === "`" && source[i + 1] === "\n") {
-      i += 2;
+    // CONV-R10-XPLAT-05：バッククォート行継続は LF／CR／CRLF のいずれでも
+    // 成立する（言語仕様 §2.3.5.1）。従来は LF のみで、CRLF の標準的な
+    // Windows 改行では構文エラーになっていた。
+    if (c === "`" && (source[i + 1] === "\n" || source[i + 1] === "\r")) {
+      i += source[i + 1] === "\r" && source[i + 2] === "\n" ? 3 : 2;
       line++;
       continue;
     }
@@ -81,7 +120,7 @@ export function tokenizePS(source) {
           text += "`" + (source[i + 1] ?? "");
           i += 2;
         } else {
-          if (source[i] === "\n") line++;
+          if (source[i] === "\n" || (source[i] === "\r" && source[i + 1] !== "\n")) line++;
           text += source[i++];
         }
       }
@@ -106,6 +145,16 @@ export function tokenizePS(source) {
         const end = source.indexOf("}", i + 1);
         if (end < 0) fail("変数名の } がありません", line, "SyntaxError");
         const v = source.slice(i + 1, end);
+        // CONV-R5-SMALL: 波括弧形の修飾子つき変数（${env:PATH} 等）は
+        // 従来、未知の変数名として黙って $null に化けていた。スコープ／
+        // ドライブ修飾子はモデルに無いため、名指しで未対応停止にする。
+        if (v.includes(":"))
+          fail(
+            "未対応：スコープ／ドライブ修飾子つき変数（${" +
+              v +
+              "}）はモデルで未対応です",
+            line,
+          );
         i = end + 1;
         push("var", v, start);
         continue;
@@ -130,6 +179,24 @@ export function tokenizePS(source) {
       const m = source.slice(i).match(/^(?:[\p{L}_][\p{L}\p{N}_]*|\?)/u);
       if (!m) fail("未対応：このPowerShell変数の形式", line);
       i += m[0].length;
+      // CONV-R5-SMALL: スコープ／ドライブ修飾子つき変数（$env:PATH、
+      // $script:x 等）。従来は名前だけを変数として切り取り、残りの
+      // 「:PATH」が文の区切りエラー（虚偽原因）になるか、文字列補間
+      // では「:PATH」という壊れた文字列に化けていた。修飾子の意味論
+      // （env ドライブ・スコープ）はモデルに無いため名指しで止める。
+      if (source[i] === ":" && /[\p{L}_]/u.test(source[i + 1] ?? "")) {
+        const rest = source
+          .slice(i + 1)
+          .match(/^[\p{L}\p{N}_]*/u)[0];
+        fail(
+          "未対応：スコープ／ドライブ修飾子つき変数（$" +
+            m[0] +
+            ":" +
+            rest +
+            "）はモデルで未対応です",
+          line,
+        );
+      }
       push("var", m[0], start);
       continue;
     }
@@ -240,7 +307,7 @@ export function tokenizePS(source) {
     // R23-N8: 不可視文字は文字そのものではなくコードポイントで名指す。
     fail(
       "未対応のPowerShell構文：" +
-        (/[\x00-\x1F\x7F-\x9F\u00AD\u200B-\u200F\u202A-\u202E\u2060]/.test(c)
+        (/[\x00-\x1F\x7F-\x9F\u00AD\u200B-\u200F\u202A-\u202E\u2060\u3000\u2028\u2029\uFEFF]/.test(c)
           ? "U+" +
             c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") +
             "（不可視文字）"
@@ -340,6 +407,8 @@ const ADV_PREC = {
   "-ireplace": 30,
   "-creplace": 30,
   "-split": 30,
+  "-isplit": 30,
+  "-csplit": 30,
   "-join": 30,
   "-is": 30,
   "-isnot": 30,
@@ -358,6 +427,8 @@ const ADV_OP_WORDS = new Set([
   "ireplace",
   "creplace",
   "split",
+  "isplit",
+  "csplit",
   "join",
   "is",
   "isnot",
@@ -417,15 +488,28 @@ export function compoundOperatorAt(ts, idx) {
   return null;
 }
 function compoundOperatorReason(name) {
+  // EXP3-Y5 再判定: &&／|| は基盤の有無ではなくモデルのエラー模型が
+  // 理由である。コマンドエラーはパスを停止させる模型のため、非終了性
+  // エラー（Write-Error 等）の後も $? は真のままになり、連鎖の条件を
+  // 実物どおりに判定できない（報告書 EXP3-Y5 に実測を記録）。
+  // CONV-R2-SMALL 是正: $? の模型は収束ラウンドで是正された
+  // （Write-Error の後に $? は偽になる。CONV-R2-SMALL 報告書に実測）。
+  // 残る理由は、連鎖実行（左の成否で右パイプラインの実行を切り替える
+  // 仕組み）自体が未実装であることのみ。
   if (name === "&&" || name === "||")
-    return "文レベルのパイプライン連結の実行基盤がモデルに無いため";
+    return "パイプライン連鎖演算子（&&／||）は、左パイプラインの成功・失敗（$?）に応じて右パイプラインを実行する連鎖実行がモデルに未実装のため";
+  // EXP3-Y5: ??= は代入文・代入式の位置で受理するようにしたため、
+  // ここに残る停止は位置が不正な場合だけである。
   if (name === "??=")
-    return "null合体の複合代入は代入演算子の受理範囲に含まれないため";
+    return "null合体の複合代入は代入文・代入式の位置でのみ受理されるため";
   if (/>&\d+$/.test(name))
     return "リダイレクト基盤がモデルに無く、ストリームのマージはモデル化されていないため";
   if (/^[2-6]/.test(name))
     return "リダイレクト基盤がモデルに無く、エラーストリームは値としてモデル化されていないため";
-  return "成功ストリームのリダイレクト基盤がモデルに無いため";
+  // EXP3-Y5: 成功ストリームの > ／ >> は高度モードのパイプライン
+  // 末尾で受理するようにしたため、残る停止は簡易モードと位置が
+  // 不正な場合だけである。
+  return "成功ストリームのリダイレクトはパイプライン末尾でのみ受理されるため";
 }
 // 現在位置が複合演算子なら全体を名指して止め、その名前を返す。
 // 複合演算子でなければ null を返して何もしない。
@@ -570,6 +654,17 @@ export function multipleAssignTarget(node) {
 // 「変数・プロパティ・添字へ代入してください」（代入先が変数その
 // ものである多重代入への虚偽原因）や「) が必要です」（括弧は閉じ
 // られている括弧内リテラル代入への虚偽原因）にはしない。
+/* EXP3-Y5: 代入先の連鎖に null条件アクセス（?.／?[]）が含まれるか。
+ * 実 PowerShell でも ?. は代入先にできない（代入式として不正）。
+ * member／index の target を辿って cond フラグを見る。 */
+export function targetHasCond(node) {
+  let n = node;
+  while (n && (n.k === "member" || n.k === "index")) {
+    if (n.cond) return true;
+    n = n.target;
+  }
+  return false;
+}
 export function failAssignTarget(node, op, line) {
   const multi = multipleAssignTarget(node);
   if (multi) {
@@ -669,6 +764,27 @@ export class PSParser {
     this.skip();
     while (!this.peek(end) && !this.peek("<eof>")) {
       out.push(this.statement());
+      if (this.peek(end) || this.peek("<eof>")) break;
+      // バッチ45 統合裁定(iii)（SMALL §6 の並置受理）: 文と文の間には
+      // 区切り（; または改行）が必要で、区切りなしに次の文が始まる形は
+      // 実 PowerShell では構文エラーになる（式位置に2つの値が黙って
+      // 並ぶことはない）。従来は `1 (2)` のような並置を2つの文として
+      // 無言で受理し、二重出力になっていた。コマンド引数の隣接
+      // （Write-Output (1) (2)）は stage 側の引数モードが消費するため
+      // ここには来ない。スクリプトブロックは本モデルでは一級の
+      // 呼び出し可能値ではない（$f = {...} 自体が名指し停止）ため、
+      // 「式 (引数)」が正当な呼び出しになることもない。
+      // 例外: param 文は引数リストの閉じ括弧で自己完結する宣言であり、
+      // 実 PowerShell でも直後に区切りなしで次の文を続けられる
+      // （function Add {param($a,$b) $a+$b} の形）。
+      if (out.at(-1)?.k !== "param" && this.ts[this.i]?.k !== "sep") {
+        const t = this.ts[this.i];
+        fail(
+          "文の区切り（; または改行）が必要です",
+          t?.line || 1,
+          "SyntaxError",
+        );
+      }
       this.skip();
     }
     if (end !== "<eof>") this.take(end);
@@ -697,6 +813,10 @@ export class PSParser {
       this.take();
       const test = this.condition(),
         body = this.block();
+      // バッチ45 統合裁定(iii): elseif／else の探索で読み飛ばした区切りは、
+      // どちらも続かない場合は program 側の並置検査（文の区切り必須）が
+      // 観測できるよう、消費位置を戻す。
+      const beforeSkip = this.i;
       this.skip();
       let other = [];
       if (
@@ -711,7 +831,7 @@ export class PSParser {
       ) {
         this.take();
         other = this.block();
-      }
+      } else this.i = beforeSkip;
       return { k: "if", test, body, other, line };
     }
     if (name === "while") {
@@ -881,10 +1001,16 @@ export class PSParser {
     const pipe = this.pipeline();
     // R7-207: 代入演算子として読むのは演算子トークンだけ（"=" を
     // 内容とする引用文字列は代入演算子ではない）。
-    const opToken = this.ts[this.i],
-      op = opToken?.k === "op" ? opToken.v : undefined;
-    if (["=", "+=", "-=", "*=", "/=", "%="].includes(op)) {
-      this.take();
+    // EXP3-Y5: ??= は「?」「?」「=」の3トークンの接着形のため、
+    // 高度モード時のみ複合演算子として検出し、1つの代入演算子として
+    // 扱う（pipeline 側は ??= を止めずに残してある）。
+    const qqAssign =
+        advancedActive() && compoundOperatorAt(this.ts, this.i) === "??=",
+      opToken = this.ts[this.i],
+      op = qqAssign ? "??=" : opToken?.k === "op" ? opToken.v : undefined;
+    if (["=", "+=", "-=", "*=", "/=", "%=", "??="].includes(op)) {
+      if (qqAssign) this.i += 3;
+      else this.take();
       if (pipe.stages.length !== 1 || pipe.stages[0].k !== "expression")
         fail("代入先が不正です", line, "SyntaxError");
       let target = pipe.stages[0].value,
@@ -929,6 +1055,14 @@ export class PSParser {
         if (multipleAssignTarget(target)) failAssignTarget(target, op, line);
         fail("変数・プロパティ・添字へ代入してください", line, "SyntaxError");
       }
+      // EXP3-Y5: null条件アクセス（?.／?[]）は代入先にできない
+      // （実 PowerShell でも代入先としては不正）。
+      if (targetHasCond(target))
+        fail(
+          "代入先が不正です：null条件アクセス（?.／?[]）は代入先にできません",
+          line,
+          "SyntaxError",
+        );
       // R29-N13: 代入の右辺では連鎖代入（$y = $x = 5）が式として
       // 読めるよう、右辺のパイプライン解析の間だけ assignDepth を立てる。
       const savedAssign = this.assignDepth;
@@ -1218,10 +1352,34 @@ export class PSParser {
       this.skip();
       stages.push(this.stage());
     }
+    // EXP3-Y5: 成功ストリームのリダイレクト（> ／ >>）は、高度モード
+    // 時のみパイプライン末尾で受理し、Out-File（パラメータなし）相当
+    // として pipeline ノードへ付ける。対象は引数モードで読む（裸の
+    // パス文字列・変数・引用文字列）。ストリーム番号付き（2> 等）と
+    // マージ形（>&1 等）は従来どおり下の failCompoundOperator で
+    // 名指し停止する。一次情報: Microsoft Learn about_Redirection
+    // （> は Out-File と等価、>> は Out-File -Append と等価）。
+    let redirect = null;
+    if (advancedActive()) {
+      const opName = compoundOperatorAt(this.ts, this.i);
+      if (opName === ">" || opName === ">>") {
+        const opTok = this.ts[this.i];
+        this.i += opName === ">>" ? 2 : 1;
+        redirect = {
+          append: opName === ">>",
+          target: this.oneArgument(),
+          line: opTok.line,
+        };
+      }
+    }
     // FIX-PS-A（D5／D10）: ステージの後ろに複合演算子が残っていたら、
     // 呼び出し側の汎用文言ではなく演算子全体を名指して止める。
-    failCompoundOperator(this.ts, this.i);
-    return { stages, line: stages[0].line };
+    // EXP3-Y5: ??= は代入文（statement）／代入式（expr）が消費する
+    // ため、ここでは止めずに残す（受理位置でない場合は呼び出し側の
+    // 汎用エラーになる。式の途中の ??= は expr 側で名指し停止する）。
+    if (!redirect && compoundOperatorAt(this.ts, this.i) !== "??=")
+      failCompoundOperator(this.ts, this.i);
+    return { stages, line: stages[0].line, ...(redirect ? { redirect } : {}) };
   }
   stage() {
     // R30-N10: ステージ先頭の改行由来区切りは、継続位置（代入の右辺・
@@ -1235,9 +1393,15 @@ export class PSParser {
         params = {};
       // R7-207: 引数列の終端判定も文字列トークンを構文記号として
       // 扱わない（Write-Output "|" の "|" はパイプではない）。
+      // EXP3-Y5: 高度モードでは ">" も引数列の終端とする（成功
+      // ストリームのリダイレクトを pipeline 側で消費するため。
+      // 実 PowerShell でも裸の > は引数にはならず常にリダイレクト
+      // である。2> の数字部分は引数として消費されても、後段の
+      // compoundOperatorAt が接着を判定して名指し停止する）。
       while (
         this.ts[this.i]?.k === "string" ||
-        ![";", "|", ")", "}", "<eof>"].includes(this.ts[this.i]?.v)
+        (![";", "|", ")", "}", "<eof>"].includes(this.ts[this.i]?.v) &&
+          !(advancedActive() && this.ts[this.i]?.v === ">"))
       ) {
         const token = this.ts[this.i];
         if (
@@ -1246,7 +1410,8 @@ export class PSParser {
           this.ts[this.i + 1]?.k === "word"
         ) {
           this.take();
-          const p = this.take().v.toLowerCase();
+          const nameTok = this.take();
+          const p = nameTok.v.toLowerCase();
           if (Object.hasOwn(params, p))
             fail(
               "パラメータが重複しています：" + p,
@@ -1268,10 +1433,70 @@ export class PSParser {
           ];
           // 高度モード差分（ブロックB3）: 高度モード時のみ、高度
           // コマンドレットのスイッチ型パラメータも裸で受理する。
-          if (advancedActive())
+          if (advancedActive()) {
             for (const sw of ADVANCED_SWITCHES)
               if (!switches.includes(sw)) switches.push(sw);
-          if (switches.includes(p))
+            // CONV-R5-SMALL: コマンドレット固有のスイッチ（同名の値
+            // パラメータが別コマンドレットに実在するもの）も統合する。
+            const canonicalName =
+              psAlias[name.toLowerCase()] || name.toLowerCase();
+            const ownSwitches = ADVANCED_CMDLET_SWITCHES[canonicalName];
+            if (ownSwitches)
+              for (const sw of ownSwitches)
+                if (!switches.includes(sw)) switches.push(sw);
+            // CONV-R6-SMALL: コマンドレット固有の値パラメータ（基礎
+            // スイッチ表と同名だが対象では値を取るもの）はスイッチ
+            // 集合から外し、値の消費を必須にする。
+            const ownValueParams = ADVANCED_CMDLET_VALUE_PARAMS[canonicalName];
+            if (ownValueParams)
+              for (let i = switches.length - 1; i >= 0; i--)
+                if (ownValueParams.includes(switches[i]))
+                  switches.splice(i, 1);
+          }
+          // FIX54-PS-01（SMALL-PS-R11-01）: コロン形式のパラメータ値
+          // -<name>:<value> は Microsoft Learn about_Parameters が示す
+          // 公式形式であり、特にスイッチパラメータへ明示値を渡す唯一の
+          // 手段である（-Confirm:$false 等）。パラメータ名へ接着した
+          // ":" を消費し、スイッチでも値パラメータでも値を必須として
+          // 読む。従来は ":" が引数として残り「式：:」という虚偽原因で
+          // 全コマンドレットが停止し、checkConfirm の -Confirm:$false
+          // 続行分岐へ到達できなかった。
+          const colonTok = this.ts[this.i];
+          const hasColon =
+            colonTok?.k === "op" &&
+            colonTok.v === ":" &&
+            colonTok.start === nameTok.end;
+          if (hasColon) {
+            this.take();
+            const next = this.ts[this.i];
+            if (
+              !next ||
+              (next.k !== "string" &&
+                [";", "|", ")", "}", ",", "<eof>"].includes(next.v))
+            )
+              fail(
+                name + " -" + p + " の値が必要です",
+                token.line,
+                "ParameterBindingException",
+              );
+            try {
+              params[p] = this.argument();
+            } catch (e) {
+              if (/未対応または不正なPowerShellの式/.test(e.message))
+                fail(
+                  "未対応または不正なパラメータ値：" +
+                    name +
+                    " -" +
+                    p +
+                    "（" +
+                    e.message +
+                    "）",
+                  token.line,
+                  "SyntaxError",
+                );
+              throw e;
+            }
+          } else if (switches.includes(p))
             params[p] = { k: "literal", value: true, line: token.line };
           else {
             const next = this.ts[this.i];
@@ -1558,6 +1783,36 @@ export class PSParser {
     } finally {
       this.argGlued--;
     }
+  }
+  // 統合バッチ44（F5-PS 裁定）：メソッド呼び出しは構文段階で止めず、
+  // methodcall ノードとして実行段階へ通す。受け手が $null の場合は
+  // $null 固有の実行時エラー、それ以外は従来の未対応停止を engine 側で
+  // 出す（$?. 連鎖の短絡も engine 側の cond 判定で保たれる）。引数は
+  // カンマが区切りになる文脈（noComma）で読む。
+  methodCall(member, line) {
+    this.take("(");
+    const savedGlued = this.argGlued,
+      savedComma = this.noComma,
+      savedAssign = this.assignDepth;
+    this.argGlued = 0;
+    this.noComma = 1;
+    this.assignDepth++;
+    const args = [];
+    try {
+      if (!this.peek(")")) {
+        args.push(this.pipeline());
+        while (this.peek(",")) {
+          this.take();
+          args.push(this.pipeline());
+        }
+      }
+    } finally {
+      this.argGlued = savedGlued;
+      this.noComma = savedComma;
+      this.assignDepth = savedAssign;
+    }
+    this.take(")");
+    return { k: "methodcall", member, args, line };
   }
   expr(min = 0) {
     if (++this.depth > 64)
@@ -1879,7 +2134,34 @@ export class PSParser {
       failCompoundOperator(this.ts, this.i - 1);
       fail("未対応または不正なPowerShellの式：" + t.v, line, "SyntaxError");
     }
+    // EXP3-Y5: null条件アクセス（?.／?[]）の連鎖フラグ。この後置
+    // ループで ?. が一度現れたら、同じ連鎖の後続のメンバー／添字も
+    // 全て条件付き（cond）として短絡を伝播させる（実 PowerShell の
+    // 連鎖意味論: 一箇所でも $null に触れたら連鎖全体が $null）。
+    let chainCond = false;
     while (true) {
+      // EXP3-Y5: 接着した ?. ／ ?[] の検出（高度モード時のみ）。
+      // 前トークン・「?」・「.」または「[」が全て接着している場合
+      // だけ null条件アクセスとして扱い、三項演算子や ?? と混同
+      // しない（判定規則は従来の名指し停止と同じ）。
+      let condNow = false;
+      if (advancedActive() && this.peek("?")) {
+        const qTok = this.ts[this.i],
+          qNext = this.ts[this.i + 1],
+          qPrev = this.ts[this.i - 1];
+        if (
+          qNext &&
+          (qNext.v === "." || qNext.v === "[") &&
+          qNext.start === qTok.end &&
+          qPrev &&
+          qPrev.end === qTok.start
+        ) {
+          this.take();
+          condNow = true;
+          chainCond = true;
+        }
+      }
+      const markCond = condNow || chainCond;
       if (this.peek(".")) {
         this.take();
         // R30-N10: メンバー区切りの後の改行は式の継続として扱う。
@@ -1909,8 +2191,8 @@ export class PSParser {
                   line,
                 }
               : { k: "member", target: a, name: key.v, line };
-          if (this.peek("("))
-            fail("未対応：.NETメソッド呼び出し " + key.v, line);
+          if (markCond) a.cond = true;
+          if (this.peek("(")) a = this.methodCall(a, line);
           continue;
         }
         if (key.k === "var") {
@@ -1922,8 +2204,8 @@ export class PSParser {
             nameExpr: { k: "var", name: key.v, line: key.line },
             line,
           };
-          if (this.peek("("))
-            fail("未対応：.NETメソッド呼び出し $" + key.v, line);
+          if (markCond) a.cond = true;
+          if (this.peek("(")) a = this.methodCall(a, line);
           continue;
         }
         if (key.v === "(") {
@@ -1953,6 +2235,13 @@ export class PSParser {
             nameExpr: { k: "subexpression", pipe, line: open.line },
             line,
           };
+          if (markCond) a.cond = true;
+          // CONV-R3-SMALL: 括弧名メンバーも他のメンバー名3形と同じく、
+          // 直後の ( … ) は呼び出し引数リストであり methodCall へ通す。
+          // 従来はこの分岐だけが通しておらず、$h.('Add')(…) が
+          // メンバー読み＋独立した括弧式として黙って受理され、
+          // 引数の値が出力に化けたり ?. の短絡が効かなかった。
+          if (this.peek("(")) a = this.methodCall(a, line);
           continue;
         }
         this.take();
@@ -2008,7 +2297,8 @@ export class PSParser {
           name = name.slice(0, cut);
         }
         a = { k: "member", target: a, name, line };
-        if (this.peek("(")) fail("未対応：.NETメソッド呼び出し " + name, line);
+        if (markCond) a.cond = true;
+        if (this.peek("(")) a = this.methodCall(a, line);
         continue;
       }
       if (this.peek("[")) {
@@ -2037,9 +2327,18 @@ export class PSParser {
         this.skipNl();
         this.take("]");
         a = { k: "index", target: a, index, line };
+        if (markCond) a.cond = true;
         continue;
       }
       if (this.peek("++") || this.peek("--")) {
+        // EXP3-Y5: null条件アクセス（?.／?[]）は ++／-- の対象にも
+        // できない（代入先として不正）。
+        if (targetHasCond(a))
+          fail(
+            "代入先が不正です：null条件アクセス（?.／?[]）は代入先にできません",
+            line,
+            "SyntaxError",
+          );
         // R26-N2: 引数モード（argGlued）では、代入可能な対象（変数・
         // プロパティ・添字）でない一次式への後置 ++／-- は消費しない。
         // 消費すると評価側の代入先参照でホスト例外が漏出していた
@@ -2073,6 +2372,31 @@ export class PSParser {
       }
       const opToken = this.ts[this.i],
         opNext = this.ts[this.i + 1];
+      // EXP3-Y5: ??= は代入の位置でのみ受理する。代入可能な対象が
+      // 読めているなら、二項演算子として扱わずループを抜け、後段の
+      // 代入式（assignDepth あり）／代入文（statement）側へ消費を
+      // 委ねる。min を問わないのは、キャストの被演算子（expr(80)）
+      // の内側で先に名指し停止してしまうのを避けるため（消費側の
+      // 水準判定は後段に残る）。それ以外の位置では従来どおり
+      // 名指し停止する。
+      if (
+        advancedActive() &&
+        compoundOperatorAt(this.ts, this.i) === "??=" &&
+        (["var", "member", "index"].includes(a.k) ||
+          castChain(a).types.length > 0)
+      )
+        break;
+      // EXP3-Y5: > ／ >> は式の演算子では決してない（比較は -gt 等）。
+      // 高度モードでは二項演算子として扱わずループを抜け、pipeline
+      // 側のリダイレクト消費へ委ねる（ストリーム番号付き・マージ形は
+      // compoundOperatorAt の戻り値が ">" / ">>" にならないため、
+      // 従来どおり下の failCompoundOperator で名指し停止する）。
+      if (
+        advancedActive() &&
+        (compoundOperatorAt(this.ts, this.i) === ">" ||
+          compoundOperatorAt(this.ts, this.i) === ">>")
+      )
+        break;
       // FIX-PS-A（D5／D10）: 複合演算子（&&／||／??=／リダイレクト）の
       // 断片が演算子の位置に来たら、演算子全体を名指して止める。
       failCompoundOperator(this.ts, this.i);
@@ -2191,17 +2515,29 @@ export class PSParser {
     // 「) が必要です」等の虚偽原因にも、代入先の虚偽原因にもしない
     // ため、条件判定は castChain の結果で行う。
     const assignChain = castChain(a);
+    // EXP3-Y5: 代入式でも ??= を受理する（3トークンの接着形）。
+    const qqHere =
+      advancedActive() && compoundOperatorAt(this.ts, this.i) === "??=";
     if (
       this.assignDepth > 0 &&
       min <= 10 &&
-      ["=", "+=", "-=", "*=", "/=", "%="].includes(this.ts[this.i]?.v) &&
+      (["=", "+=", "-=", "*=", "/=", "%="].includes(this.ts[this.i]?.v) ||
+        qqHere) &&
       (["var", "member", "index"].includes(a.k) ||
         // R30-N11: 括弧内でも型付き代入式（[int]$x = "42"）を文位置と
         // 同じく型変換つき代入として読む（RG-271 の隣接形）。
         (assignChain.types.length &&
           ["var", "member", "index"].includes(assignChain.target.k)))
     ) {
-      const assignOp = this.take().v;
+      // EXP3-Y5: null条件アクセスは代入先にできない（文位置と同じ）。
+      if (targetHasCond(assignChain.types.length ? assignChain.target : a))
+        fail(
+          "代入先が不正です：null条件アクセス（?.／?[]）は代入先にできません",
+          line,
+          "SyntaxError",
+        );
+      const assignOp = qqHere ? "??=" : this.take().v;
+      if (qqHere) this.i += 3;
       a = assignChain.types.length
         ? {
             k: "assign-expr",
@@ -2231,17 +2567,22 @@ export class PSParser {
     // 括弧・条件・配列リテラル等に置いた形）も同じく多重代入その
     // ものを名指す。代入可能な形は上の分岐が演算子を消費済みのため
     // ここには来ない。
+    // EXP3-Y5: ??= の有無はここで再計算する（上の分岐が消費した後は
+    // qqHere が古いまま残り、消費済みの代入式へ誤発火するため）。
+    const qqRemains =
+      advancedActive() && compoundOperatorAt(this.ts, this.i) === "??=";
     if (
       this.assignDepth > 0 &&
       min <= 10 &&
-      ["=", "+=", "-=", "*=", "/=", "%="].includes(this.ts[this.i]?.v) &&
+      (["=", "+=", "-=", "*=", "/=", "%="].includes(this.ts[this.i]?.v) ||
+        qqRemains) &&
       !["var", "member", "index"].includes(a.k) &&
       !(
         assignChain.types.length &&
         ["var", "member", "index"].includes(assignChain.target.k)
       )
     )
-      failAssignTarget(a, this.ts[this.i].v, line);
+      failAssignTarget(a, qqRemains ? "??=" : this.ts[this.i].v, line);
     // R28-N7: 三項（条件）演算子（言語仕様 7.4。PowerShell 7 以降の
     // 正規の演算子）。優先順位は全二項演算子より下であるため、最も
     // 緩い水準（min <= 1）でだけ読み、分岐は完全な式として読む。
@@ -2252,6 +2593,9 @@ export class PSParser {
     // 高度モード差分（ブロックB3）: 接着した ?. ／ ?[] は三項演算子では
     // なく null 条件アクセスであり、モデルでは未対応として名指しする
     // （従来は「: が必要です」という無関係な原因で止まっていた）。
+    // EXP3-Y5: ?. ／ ?[] は後置ループで受理するようにしたため、ここに
+    // 残るのは後置ループを経ない位置（演算子の右辺の途中など）の
+    // 接着形だけであり、位置を名指して止める。
     if (advancedActive() && min <= 10 && this.peek("?")) {
       const qTok = this.ts[this.i],
         qNext = this.ts[this.i + 1],
@@ -2264,7 +2608,7 @@ export class PSParser {
         qPrev.end === qTok.start
       )
         fail(
-          "未対応：null条件アクセス（?.／?[]）はモデルで未対応です",
+          "未対応：この位置のnull条件アクセス（?.／?[]）はモデルで未対応です",
           qTok.line,
           "SyntaxError",
         );

@@ -1,0 +1,9750 @@
+[
+ {
+  "name": "print",
+  "syntax": "print(*objects, sep=' ', end='\\n', file=None, flush=False)",
+  "extra": [
+   "objects"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "args",
+   "sep",
+   "end",
+   "file",
+   "flush"
+  ]
+ },
+ {
+  "name": "isinstance",
+  "syntax": "isinstance(obj, classinfo)",
+  "extra": [
+   "classinfo"
+  ],
+  "missingReq": [
+   "class_or_tuple"
+  ],
+  "realNames": [
+   "obj",
+   "class_or_tuple"
+  ]
+ },
+ {
+  "name": "list.append",
+  "syntax": "list.append(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "object"
+  ],
+  "realNames": [
+   "self",
+   "object"
+  ]
+ },
+ {
+  "name": "reversed",
+  "syntax": "reversed(seq)",
+  "extra": [
+   "seq"
+  ],
+  "missingReq": [
+   "sequence"
+  ],
+  "realNames": [
+   "sequence"
+  ]
+ },
+ {
+  "name": "divmod",
+  "syntax": "divmod(a, b)",
+  "extra": [
+   "a",
+   "b"
+  ],
+  "missingReq": [
+   "x",
+   "y"
+  ],
+  "realNames": [
+   "x",
+   "y"
+  ]
+ },
+ {
+  "name": "hex",
+  "syntax": "hex(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "number"
+  ],
+  "realNames": [
+   "number"
+  ]
+ },
+ {
+  "name": "bin",
+  "syntax": "bin(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "number"
+  ],
+  "realNames": [
+   "number"
+  ]
+ },
+ {
+  "name": "oct",
+  "syntax": "oct(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "number"
+  ],
+  "realNames": [
+   "number"
+  ]
+ },
+ {
+  "name": "list.insert",
+  "syntax": "list.insert(index, x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "object"
+  ],
+  "realNames": [
+   "self",
+   "index",
+   "object"
+  ]
+ },
+ {
+  "name": "list.remove",
+  "syntax": "list.remove(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "list.index",
+  "syntax": "list.index(x, start=0, stop=len)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value",
+   "start",
+   "stop"
+  ]
+ },
+ {
+  "name": "list.count",
+  "syntax": "list.count(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "tuple.count",
+  "syntax": "tuple.count(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "tuple.index",
+  "syntax": "tuple.index(x, start=0, stop=len)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value",
+   "start",
+   "stop"
+  ]
+ },
+ {
+  "name": "issubclass",
+  "syntax": "issubclass(cls, classinfo)",
+  "extra": [
+   "classinfo"
+  ],
+  "missingReq": [
+   "class_or_tuple"
+  ],
+  "realNames": [
+   "cls",
+   "class_or_tuple"
+  ]
+ },
+ {
+  "name": "memoryview",
+  "syntax": "memoryview(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "object"
+  ],
+  "realNames": [
+   "object"
+  ]
+ },
+ {
+  "name": "float.fromhex",
+  "syntax": "float.fromhex(s)",
+  "extra": [
+   "s"
+  ],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "bytes.join",
+  "syntax": "bytes.join(iterable)",
+  "extra": [
+   "iterable"
+  ],
+  "missingReq": [
+   "iterable_of_bytes"
+  ],
+  "realNames": [
+   "self",
+   "iterable_of_bytes"
+  ]
+ },
+ {
+  "name": "bytearray.join",
+  "syntax": "bytearray.join(iterable)",
+  "extra": [
+   "iterable"
+  ],
+  "missingReq": [
+   "iterable_of_bytes"
+  ],
+  "realNames": [
+   "self",
+   "iterable_of_bytes"
+  ]
+ },
+ {
+  "name": "bytes.center",
+  "syntax": "bytes.center(width, fillbyte=b' ')",
+  "extra": [
+   "fillbyte"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "width",
+   "fillchar"
+  ]
+ },
+ {
+  "name": "bytearray.center",
+  "syntax": "bytearray.center(width, fillbyte=b' ')",
+  "extra": [
+   "fillbyte"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "width",
+   "fillchar"
+  ]
+ },
+ {
+  "name": "bytes.ljust",
+  "syntax": "bytes.ljust(width, fillbyte=b' ')",
+  "extra": [
+   "fillbyte"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "width",
+   "fillchar"
+  ]
+ },
+ {
+  "name": "bytearray.ljust",
+  "syntax": "bytearray.ljust(width, fillbyte=b' ')",
+  "extra": [
+   "fillbyte"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "width",
+   "fillchar"
+  ]
+ },
+ {
+  "name": "bytes.lstrip",
+  "syntax": "bytes.lstrip(chars=None)",
+  "extra": [
+   "chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "bytes"
+  ]
+ },
+ {
+  "name": "bytearray.lstrip",
+  "syntax": "bytearray.lstrip(chars=None)",
+  "extra": [
+   "chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "bytes"
+  ]
+ },
+ {
+  "name": "bytes.rjust",
+  "syntax": "bytes.rjust(width, fillbyte=b' ')",
+  "extra": [
+   "fillbyte"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "width",
+   "fillchar"
+  ]
+ },
+ {
+  "name": "bytearray.rjust",
+  "syntax": "bytearray.rjust(width, fillbyte=b' ')",
+  "extra": [
+   "fillbyte"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "width",
+   "fillchar"
+  ]
+ },
+ {
+  "name": "bytes.rstrip",
+  "syntax": "bytes.rstrip(chars=None)",
+  "extra": [
+   "chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "bytes"
+  ]
+ },
+ {
+  "name": "bytearray.rstrip",
+  "syntax": "bytearray.rstrip(chars=None)",
+  "extra": [
+   "chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "bytes"
+  ]
+ },
+ {
+  "name": "bytes.strip",
+  "syntax": "bytes.strip(chars=None)",
+  "extra": [
+   "chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "bytes"
+  ]
+ },
+ {
+  "name": "bytearray.strip",
+  "syntax": "bytearray.strip(chars=None)",
+  "extra": [
+   "chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "bytes"
+  ]
+ },
+ {
+  "name": "property",
+  "syntax": "@property\ndef 名前(self): ...（getter）",
+  "extra": [
+   "self"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "fget",
+   "fset",
+   "fdel",
+   "doc"
+  ]
+ },
+ {
+  "name": "object.__format__",
+  "syntax": "def __format__(self, spec): ...",
+  "extra": [
+   "spec"
+  ],
+  "missingReq": [
+   "format_spec"
+  ],
+  "realNames": [
+   "self",
+   "format_spec"
+  ]
+ },
+ {
+  "name": "object.__lt__",
+  "syntax": "def __lt__(self, other): ...",
+  "extra": [
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "object.__le__",
+  "syntax": "def __le__(self, other): ...",
+  "extra": [
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "object.__eq__",
+  "syntax": "def __eq__(self, other): ...",
+  "extra": [
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "object.__ne__",
+  "syntax": "def __ne__(self, other): ...",
+  "extra": [
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "object.__gt__",
+  "syntax": "def __gt__(self, other): ...",
+  "extra": [
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "object.__ge__",
+  "syntax": "def __ge__(self, other): ...",
+  "extra": [
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "object.__or__",
+  "syntax": "def __or__(self, other): ...",
+  "extra": [
+   "self",
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value"
+  ]
+ },
+ {
+  "name": "object.__ror__",
+  "syntax": "def __ror__(self, other): ...",
+  "extra": [
+   "self",
+   "other"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value"
+  ]
+ },
+ {
+  "name": "math.factorial",
+  "syntax": "math.factorial(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "n"
+  ],
+  "realNames": [
+   "n"
+  ]
+ },
+ {
+  "name": "math.isqrt",
+  "syntax": "math.isqrt(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "n"
+  ],
+  "realNames": [
+   "n"
+  ]
+ },
+ {
+  "name": "math.fsum",
+  "syntax": "math.fsum(iterable)",
+  "extra": [
+   "iterable"
+  ],
+  "missingReq": [
+   "seq"
+  ],
+  "realNames": [
+   "seq"
+  ]
+ },
+ {
+  "name": "abc.ABCMeta",
+  "syntax": "class ABCMeta(type)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "bases",
+   "namespace"
+  ],
+  "realNames": [
+   "name",
+   "bases",
+   "namespace",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "abc.abstractmethod",
+  "syntax": "abstractmethod(callable)",
+  "extra": [
+   "callable"
+  ],
+  "missingReq": [
+   "funcobj"
+  ],
+  "realNames": [
+   "funcobj"
+  ]
+ },
+ {
+  "name": "argparse.Action",
+  "syntax": "argparse.Action(...)",
+  "extra": [],
+  "missingReq": [
+   "option_strings",
+   "dest"
+  ],
+  "realNames": [
+   "option_strings",
+   "dest",
+   "nargs",
+   "const",
+   "default",
+   "type",
+   "choices",
+   "required",
+   "help",
+   "metavar"
+  ]
+ },
+ {
+  "name": "argparse.ArgumentDefaultsHelpFormatter",
+  "syntax": "argparse.ArgumentDefaultsHelpFormatter(...)",
+  "extra": [],
+  "missingReq": [
+   "prog"
+  ],
+  "realNames": [
+   "prog",
+   "indent_increment",
+   "max_help_position",
+   "width"
+  ]
+ },
+ {
+  "name": "argparse.ArgumentError",
+  "syntax": "argparse.ArgumentError(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "argument",
+   "message"
+  ],
+  "realNames": [
+   "argument",
+   "message"
+  ]
+ },
+ {
+  "name": "argparse.ArgumentParser.convert_arg_line_to_args",
+  "syntax": "argparse.ArgumentParser.convert_arg_line_to_args(...)",
+  "extra": [],
+  "missingReq": [
+   "arg_line"
+  ],
+  "realNames": [
+   "self",
+   "arg_line"
+  ]
+ },
+ {
+  "name": "argparse.ArgumentParser.error",
+  "syntax": "argparse.ArgumentParser.error(...)",
+  "extra": [],
+  "missingReq": [
+   "message"
+  ],
+  "realNames": [
+   "self",
+   "message"
+  ]
+ },
+ {
+  "name": "argparse.ArgumentParser.get_default",
+  "syntax": "argparse.ArgumentParser.get_default(...)",
+  "extra": [],
+  "missingReq": [
+   "dest"
+  ],
+  "realNames": [
+   "self",
+   "dest"
+  ]
+ },
+ {
+  "name": "argparse.BooleanOptionalAction",
+  "syntax": "argparse.BooleanOptionalAction(...)",
+  "extra": [],
+  "missingReq": [
+   "option_strings",
+   "dest"
+  ],
+  "realNames": [
+   "option_strings",
+   "dest",
+   "default",
+   "type",
+   "choices",
+   "required",
+   "help",
+   "metavar"
+  ]
+ },
+ {
+  "name": "argparse.MetavarTypeHelpFormatter",
+  "syntax": "argparse.MetavarTypeHelpFormatter(...)",
+  "extra": [],
+  "missingReq": [
+   "prog"
+  ],
+  "realNames": [
+   "prog",
+   "indent_increment",
+   "max_help_position",
+   "width"
+  ]
+ },
+ {
+  "name": "argparse.RawDescriptionHelpFormatter",
+  "syntax": "argparse.RawDescriptionHelpFormatter(...)",
+  "extra": [],
+  "missingReq": [
+   "prog"
+  ],
+  "realNames": [
+   "prog",
+   "indent_increment",
+   "max_help_position",
+   "width"
+  ]
+ },
+ {
+  "name": "argparse.RawTextHelpFormatter",
+  "syntax": "argparse.RawTextHelpFormatter(...)",
+  "extra": [],
+  "missingReq": [
+   "prog"
+  ],
+  "realNames": [
+   "prog",
+   "indent_increment",
+   "max_help_position",
+   "width"
+  ]
+ },
+ {
+  "name": "argparse._SubParsersAction.add_parser",
+  "syntax": "argparse._SubParsersAction.add_parser(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "array.array.append",
+  "syntax": "append(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "v"
+  ],
+  "realNames": [
+   "self",
+   "v"
+  ]
+ },
+ {
+  "name": "array.array.count",
+  "syntax": "count(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "v"
+  ],
+  "realNames": [
+   "self",
+   "v"
+  ]
+ },
+ {
+  "name": "array.array.extend",
+  "syntax": "extend(iterable)",
+  "extra": [
+   "iterable"
+  ],
+  "missingReq": [
+   "bb"
+  ],
+  "realNames": [
+   "self",
+   "bb"
+  ]
+ },
+ {
+  "name": "array.array.frombytes",
+  "syntax": "frombytes(bytes)",
+  "extra": [
+   "bytes"
+  ],
+  "missingReq": [
+   "buffer"
+  ],
+  "realNames": [
+   "self",
+   "buffer"
+  ]
+ },
+ {
+  "name": "array.array.fromunicode",
+  "syntax": "fromunicode(s)",
+  "extra": [
+   "s"
+  ],
+  "missingReq": [
+   "ustr"
+  ],
+  "realNames": [
+   "self",
+   "ustr"
+  ]
+ },
+ {
+  "name": "array.array.index",
+  "syntax": "index(x, start=0, stop=len)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "v"
+  ],
+  "realNames": [
+   "self",
+   "v",
+   "start",
+   "stop"
+  ]
+ },
+ {
+  "name": "array.array.insert",
+  "syntax": "insert(i, x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "v"
+  ],
+  "realNames": [
+   "self",
+   "i",
+   "v"
+  ]
+ },
+ {
+  "name": "array.array.remove",
+  "syntax": "remove(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "v"
+  ],
+  "realNames": [
+   "self",
+   "v"
+  ]
+ },
+ {
+  "name": "base64.a85decode",
+  "syntax": "a85decode(b, *, foldspaces=False, adobe=False, ignore_chars=' \\t\\n\\r\\v')",
+  "extra": [
+   "ignore_chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "b",
+   "foldspaces",
+   "adobe",
+   "ignorechars"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.canonic",
+  "syntax": "bdb.Bdb.canonic(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "self",
+   "filename"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.clear_all_file_breaks",
+  "syntax": "bdb.Bdb.clear_all_file_breaks(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "self",
+   "filename"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.clear_bpbynumber",
+  "syntax": "bdb.Bdb.clear_bpbynumber(...)",
+  "extra": [],
+  "missingReq": [
+   "arg"
+  ],
+  "realNames": [
+   "self",
+   "arg"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.clear_break",
+  "syntax": "bdb.Bdb.clear_break(...)",
+  "extra": [],
+  "missingReq": [
+   "filename",
+   "lineno"
+  ],
+  "realNames": [
+   "self",
+   "filename",
+   "lineno"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.get_bpbynumber",
+  "syntax": "bdb.Bdb.get_bpbynumber(...)",
+  "extra": [],
+  "missingReq": [
+   "arg"
+  ],
+  "realNames": [
+   "self",
+   "arg"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.get_break",
+  "syntax": "bdb.Bdb.get_break(...)",
+  "extra": [],
+  "missingReq": [
+   "filename",
+   "lineno"
+  ],
+  "realNames": [
+   "self",
+   "filename",
+   "lineno"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.get_breaks",
+  "syntax": "bdb.Bdb.get_breaks(...)",
+  "extra": [],
+  "missingReq": [
+   "filename",
+   "lineno"
+  ],
+  "realNames": [
+   "self",
+   "filename",
+   "lineno"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.get_file_breaks",
+  "syntax": "bdb.Bdb.get_file_breaks(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "self",
+   "filename"
+  ]
+ },
+ {
+  "name": "bdb.Bdb.set_break",
+  "syntax": "bdb.Bdb.set_break(...)",
+  "extra": [],
+  "missingReq": [
+   "filename",
+   "lineno"
+  ],
+  "realNames": [
+   "self",
+   "filename",
+   "lineno",
+   "temporary",
+   "cond",
+   "funcname"
+  ]
+ },
+ {
+  "name": "bdb.Breakpoint",
+  "syntax": "bdb.Breakpoint(...)",
+  "extra": [],
+  "missingReq": [
+   "file",
+   "line"
+  ],
+  "realNames": [
+   "file",
+   "line",
+   "temporary",
+   "cond",
+   "funcname"
+  ]
+ },
+ {
+  "name": "binascii.a2b_base64",
+  "syntax": "a2b_base64(string, *, strict_mode=False)",
+  "extra": [
+   "string"
+  ],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "strict_mode"
+  ]
+ },
+ {
+  "name": "binascii.a2b_hex",
+  "syntax": "a2b_hex(hexstr, *, ignorechars=None)",
+  "extra": [
+   "ignorechars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "hexstr"
+  ]
+ },
+ {
+  "name": "binascii.a2b_uu",
+  "syntax": "a2b_uu(string)",
+  "extra": [
+   "string"
+  ],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "binascii.crc32",
+  "syntax": "crc32(data, value=0)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "data",
+   "crc"
+  ]
+ },
+ {
+  "name": "binascii.crc_hqx",
+  "syntax": "crc_hqx(data, value)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "crc"
+  ],
+  "realNames": [
+   "data",
+   "crc"
+  ]
+ },
+ {
+  "name": "calendar.calendar",
+  "syntax": "calendar.calendar(year, w=2, l=1, c=6, m=3)",
+  "extra": [
+   "year"
+  ],
+  "missingReq": [
+   "theyear"
+  ],
+  "realNames": [
+   "theyear",
+   "w",
+   "l",
+   "c",
+   "m"
+  ]
+ },
+ {
+  "name": "calendar.prcal",
+  "syntax": "calendar.prcal(year, w=0, l=0, c=6, m=3)",
+  "extra": [
+   "year"
+  ],
+  "missingReq": [
+   "theyear"
+  ],
+  "realNames": [
+   "theyear",
+   "w",
+   "l",
+   "c",
+   "m"
+  ]
+ },
+ {
+  "name": "calendar.weekheader",
+  "syntax": "calendar.weekheader(n)",
+  "extra": [
+   "n"
+  ],
+  "missingReq": [
+   "width"
+  ],
+  "realNames": [
+   "width"
+  ]
+ },
+ {
+  "name": "cmath.acos",
+  "syntax": "cmath.acos(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.acosh",
+  "syntax": "cmath.acosh(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.asin",
+  "syntax": "cmath.asin(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.asinh",
+  "syntax": "cmath.asinh(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.atan",
+  "syntax": "cmath.atan(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.atanh",
+  "syntax": "cmath.atanh(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.cos",
+  "syntax": "cmath.cos(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.cosh",
+  "syntax": "cmath.cosh(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.exp",
+  "syntax": "cmath.exp(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.isfinite",
+  "syntax": "cmath.isfinite(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.isinf",
+  "syntax": "cmath.isinf(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.isnan",
+  "syntax": "cmath.isnan(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.log10",
+  "syntax": "cmath.log10(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.phase",
+  "syntax": "cmath.phase(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.polar",
+  "syntax": "cmath.polar(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.sin",
+  "syntax": "cmath.sin(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.sinh",
+  "syntax": "cmath.sinh(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.sqrt",
+  "syntax": "cmath.sqrt(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.tan",
+  "syntax": "cmath.tan(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmath.tanh",
+  "syntax": "cmath.tanh(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "z"
+  ],
+  "realNames": [
+   "z"
+  ]
+ },
+ {
+  "name": "cmd.Cmd.columnize",
+  "syntax": "cmd.Cmd.columnize(...)",
+  "extra": [],
+  "missingReq": [
+   "list"
+  ],
+  "realNames": [
+   "self",
+   "list",
+   "displaywidth"
+  ]
+ },
+ {
+  "name": "cmd.Cmd.default",
+  "syntax": "cmd.Cmd.default(...)",
+  "extra": [],
+  "missingReq": [
+   "line"
+  ],
+  "realNames": [
+   "self",
+   "line"
+  ]
+ },
+ {
+  "name": "cmd.Cmd.postcmd",
+  "syntax": "cmd.Cmd.postcmd(...)",
+  "extra": [],
+  "missingReq": [
+   "stop",
+   "line"
+  ],
+  "realNames": [
+   "self",
+   "stop",
+   "line"
+  ]
+ },
+ {
+  "name": "cmd.Cmd.precmd",
+  "syntax": "cmd.Cmd.precmd(...)",
+  "extra": [],
+  "missingReq": [
+   "line"
+  ],
+  "realNames": [
+   "self",
+   "line"
+  ]
+ },
+ {
+  "name": "codecs.charmap_build",
+  "syntax": "charmap_build(string)",
+  "extra": [
+   "string"
+  ],
+  "missingReq": [
+   "map"
+  ],
+  "realNames": [
+   "map"
+  ]
+ },
+ {
+  "name": "codecs.iterdecode",
+  "syntax": "iterdecode(iterable, encoding, errors='strict')",
+  "extra": [],
+  "missingReq": [
+   "iterator"
+  ],
+  "realNames": [
+   "iterator",
+   "encoding",
+   "errors",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "codecs.iterencode",
+  "syntax": "iterencode(iterable, encoding, errors='strict')",
+  "extra": [],
+  "missingReq": [
+   "iterator"
+  ],
+  "realNames": [
+   "iterator",
+   "encoding",
+   "errors",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "codecs.readbuffer_encode",
+  "syntax": "readbuffer_encode(string, errors='strict')",
+  "extra": [
+   "string"
+  ],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "errors"
+  ]
+ },
+ {
+  "name": "codecs.register_error",
+  "syntax": "register_error(name, error_handler)",
+  "extra": [
+   "name",
+   "error_handler"
+  ],
+  "missingReq": [
+   "errors",
+   "handler"
+  ],
+  "realNames": [
+   "errors",
+   "handler"
+  ]
+ },
+ {
+  "name": "collections.UserList",
+  "syntax": "UserList(iterable=None)",
+  "extra": [
+   "iterable"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "initlist"
+  ]
+ },
+ {
+  "name": "configparser.DuplicateOptionError",
+  "syntax": "class DuplicateOptionError(Error)",
+  "extra": [
+   "Error"
+  ],
+  "missingReq": [
+   "section",
+   "option"
+  ],
+  "realNames": [
+   "section",
+   "option",
+   "source",
+   "lineno"
+  ]
+ },
+ {
+  "name": "configparser.DuplicateSectionError",
+  "syntax": "class DuplicateSectionError(Error)",
+  "extra": [
+   "Error"
+  ],
+  "missingReq": [
+   "section"
+  ],
+  "realNames": [
+   "section",
+   "source",
+   "lineno"
+  ]
+ },
+ {
+  "name": "configparser.Error",
+  "syntax": "class Error(Exception)",
+  "extra": [
+   "Exception"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "configparser.InterpolationDepthError",
+  "syntax": "class InterpolationDepthError(InterpolationError)",
+  "extra": [
+   "InterpolationError"
+  ],
+  "missingReq": [
+   "option",
+   "section",
+   "rawval"
+  ],
+  "realNames": [
+   "option",
+   "section",
+   "rawval"
+  ]
+ },
+ {
+  "name": "configparser.InterpolationError",
+  "syntax": "class InterpolationError(Error)",
+  "extra": [
+   "Error"
+  ],
+  "missingReq": [
+   "option",
+   "section",
+   "msg"
+  ],
+  "realNames": [
+   "option",
+   "section",
+   "msg"
+  ]
+ },
+ {
+  "name": "configparser.InterpolationMissingOptionError",
+  "syntax": "class InterpolationMissingOptionError(InterpolationError)",
+  "extra": [
+   "InterpolationError"
+  ],
+  "missingReq": [
+   "option",
+   "section",
+   "rawval",
+   "reference"
+  ],
+  "realNames": [
+   "option",
+   "section",
+   "rawval",
+   "reference"
+  ]
+ },
+ {
+  "name": "configparser.InterpolationSyntaxError",
+  "syntax": "class InterpolationSyntaxError(InterpolationError)",
+  "extra": [
+   "InterpolationError"
+  ],
+  "missingReq": [
+   "option",
+   "section",
+   "msg"
+  ],
+  "realNames": [
+   "option",
+   "section",
+   "msg"
+  ]
+ },
+ {
+  "name": "configparser.MissingSectionHeaderError",
+  "syntax": "class MissingSectionHeaderError(ParsingError)",
+  "extra": [
+   "ParsingError"
+  ],
+  "missingReq": [
+   "filename",
+   "lineno",
+   "line"
+  ],
+  "realNames": [
+   "filename",
+   "lineno",
+   "line"
+  ]
+ },
+ {
+  "name": "configparser.NoOptionError",
+  "syntax": "class NoOptionError(Error)",
+  "extra": [
+   "Error"
+  ],
+  "missingReq": [
+   "option",
+   "section"
+  ],
+  "realNames": [
+   "option",
+   "section"
+  ]
+ },
+ {
+  "name": "configparser.NoSectionError",
+  "syntax": "class NoSectionError(Error)",
+  "extra": [
+   "Error"
+  ],
+  "missingReq": [
+   "section"
+  ],
+  "realNames": [
+   "section"
+  ]
+ },
+ {
+  "name": "configparser.ParsingError",
+  "syntax": "class ParsingError(Error)",
+  "extra": [
+   "Error"
+  ],
+  "missingReq": [
+   "source"
+  ],
+  "realNames": [
+   "source"
+  ]
+ },
+ {
+  "name": "contextvars.Context.get",
+  "syntax": "get(var, default=None)",
+  "extra": [
+   "var"
+  ],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "default"
+  ]
+ },
+ {
+  "name": "copyreg.pickle",
+  "syntax": "copyreg.pickle(type, function, constructor_ob=None)",
+  "extra": [
+   "type",
+   "function"
+  ],
+  "missingReq": [
+   "ob_type",
+   "pickle_function"
+  ],
+  "realNames": [
+   "ob_type",
+   "pickle_function",
+   "constructor_ob"
+  ]
+ },
+ {
+  "name": "csv.DictReader",
+  "syntax": "DictReader(iterable, fieldnames=None, restkey=None, restval=None, dialect='excel', **fmtparams)",
+  "extra": [],
+  "missingReq": [
+   "f"
+  ],
+  "realNames": [
+   "f",
+   "fieldnames",
+   "restkey",
+   "restval",
+   "dialect",
+   "args",
+   "kwds"
+  ]
+ },
+ {
+  "name": "csv.DictWriter",
+  "syntax": "DictWriter(writable, fieldnames, restval='', extrasaction='raise', dialect='excel', **fmtparams)",
+  "extra": [],
+  "missingReq": [
+   "f"
+  ],
+  "realNames": [
+   "f",
+   "fieldnames",
+   "restval",
+   "extrasaction",
+   "dialect",
+   "args",
+   "kwds"
+  ]
+ },
+ {
+  "name": "csv.excel",
+  "syntax": "class excel(Dialect)",
+  "extra": [
+   "Dialect"
+  ],
+  "missingReq": [],
+  "realNames": []
+ },
+ {
+  "name": "csv.excel_tab",
+  "syntax": "class excel_tab(Dialect)",
+  "extra": [
+   "Dialect"
+  ],
+  "missingReq": [],
+  "realNames": []
+ },
+ {
+  "name": "csv.unix_dialect",
+  "syntax": "class unix_dialect(Dialect)",
+  "extra": [
+   "Dialect"
+  ],
+  "missingReq": [],
+  "realNames": []
+ },
+ {
+  "name": "dataclasses.asdict",
+  "syntax": "asdict(instance)",
+  "extra": [
+   "instance"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj",
+   "dict_factory"
+  ]
+ },
+ {
+  "name": "dataclasses.astuple",
+  "syntax": "astuple(instance)",
+  "extra": [
+   "instance"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj",
+   "tuple_factory"
+  ]
+ },
+ {
+  "name": "dataclasses.is_dataclass",
+  "syntax": "is_dataclass(instance)",
+  "extra": [
+   "instance"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj"
+  ]
+ },
+ {
+  "name": "dataclasses.replace",
+  "syntax": "replace(instance, **changes)",
+  "extra": [],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj",
+   "changes"
+  ]
+ },
+ {
+  "name": "datetime.date.__str__",
+  "syntax": "str(date)",
+  "extra": [
+   "date"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "datetime.datetime.__str__",
+  "syntax": "str(datetime)",
+  "extra": [
+   "datetime"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "datetime.time.__str__",
+  "syntax": "str(time)",
+  "extra": [
+   "time"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "decimal.Decimal.canonical",
+  "syntax": "x.canonical(context=None)",
+  "extra": [
+   "context"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "decimal.Context.power",
+  "syntax": "c.power(x, y, modulo=None)",
+  "extra": [
+   "x",
+   "y"
+  ],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "self",
+   "a",
+   "b",
+   "modulo"
+  ]
+ },
+ {
+  "name": "decimal.setcontext",
+  "syntax": "setcontext(c)",
+  "extra": [
+   "c"
+  ],
+  "missingReq": [
+   "context"
+  ],
+  "realNames": [
+   "context"
+  ]
+ },
+ {
+  "name": "difflib.IS_CHARACTER_JUNK",
+  "syntax": "difflib.IS_CHARACTER_JUNK(chr)",
+  "extra": [
+   "chr"
+  ],
+  "missingReq": [
+   "ch"
+  ],
+  "realNames": [
+   "ch",
+   "ws"
+  ]
+ },
+ {
+  "name": "doctest.DocTest",
+  "syntax": "doctest.DocTest(...)",
+  "extra": [],
+  "missingReq": [
+   "examples",
+   "globs",
+   "name",
+   "filename",
+   "lineno",
+   "docstring"
+  ],
+  "realNames": [
+   "examples",
+   "globs",
+   "name",
+   "filename",
+   "lineno",
+   "docstring"
+  ]
+ },
+ {
+  "name": "doctest.DocTestFailure",
+  "syntax": "doctest.DocTestFailure(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "test",
+   "example",
+   "got"
+  ],
+  "realNames": [
+   "test",
+   "example",
+   "got"
+  ]
+ },
+ {
+  "name": "doctest.DocTestParser.get_doctest",
+  "syntax": "doctest.DocTestParser.get_doctest(...)",
+  "extra": [],
+  "missingReq": [
+   "string",
+   "globs",
+   "name",
+   "filename",
+   "lineno"
+  ],
+  "realNames": [
+   "self",
+   "string",
+   "globs",
+   "name",
+   "filename",
+   "lineno"
+  ]
+ },
+ {
+  "name": "doctest.DocTestParser.get_examples",
+  "syntax": "doctest.DocTestParser.get_examples(...)",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "self",
+   "string",
+   "name"
+  ]
+ },
+ {
+  "name": "doctest.DocTestParser.parse",
+  "syntax": "doctest.DocTestParser.parse(...)",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "self",
+   "string",
+   "name"
+  ]
+ },
+ {
+  "name": "doctest.Example",
+  "syntax": "doctest.Example(...)",
+  "extra": [],
+  "missingReq": [
+   "source",
+   "want"
+  ],
+  "realNames": [
+   "source",
+   "want",
+   "exc_msg",
+   "lineno",
+   "indent",
+   "options"
+  ]
+ },
+ {
+  "name": "doctest.OutputChecker.check_output",
+  "syntax": "doctest.OutputChecker.check_output(...)",
+  "extra": [],
+  "missingReq": [
+   "want",
+   "got",
+   "optionflags"
+  ],
+  "realNames": [
+   "self",
+   "want",
+   "got",
+   "optionflags"
+  ]
+ },
+ {
+  "name": "doctest.OutputChecker.output_difference",
+  "syntax": "doctest.OutputChecker.output_difference(...)",
+  "extra": [],
+  "missingReq": [
+   "example",
+   "got",
+   "optionflags"
+  ],
+  "realNames": [
+   "self",
+   "example",
+   "got",
+   "optionflags"
+  ]
+ },
+ {
+  "name": "doctest.TestResults",
+  "syntax": "doctest.TestResults(...)",
+  "extra": [],
+  "missingReq": [
+   "failed",
+   "attempted"
+  ],
+  "realNames": [
+   "failed",
+   "attempted"
+  ]
+ },
+ {
+  "name": "doctest.UnexpectedException",
+  "syntax": "doctest.UnexpectedException(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "test",
+   "example",
+   "exc_info"
+  ],
+  "realNames": [
+   "test",
+   "example",
+   "exc_info"
+  ]
+ },
+ {
+  "name": "doctest.script_from_examples",
+  "syntax": "doctest.script_from_examples(...)",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_7or8bit",
+  "syntax": "email.encoders.encode_7or8bit()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_base64",
+  "syntax": "email.encoders.encode_base64()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_noop",
+  "syntax": "email.encoders.encode_noop()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_quopri",
+  "syntax": "email.encoders.encode_quopri()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.header.Header.__eq__",
+  "syntax": "email.header.Header.__eq__()",
+  "extra": [],
+  "missingReq": [
+   "other"
+  ],
+  "realNames": [
+   "self",
+   "other"
+  ]
+ },
+ {
+  "name": "email.header.Header.__ne__",
+  "syntax": "email.header.Header.__ne__()",
+  "extra": [],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "value"
+  ]
+ },
+ {
+  "name": "email.header.Header.append",
+  "syntax": "email.header.Header.append()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "self",
+   "s",
+   "charset",
+   "errors"
+  ]
+ },
+ {
+  "name": "email.header.decode_header",
+  "syntax": "email.header.decode_header()",
+  "extra": [],
+  "missingReq": [
+   "header"
+  ],
+  "realNames": [
+   "header"
+  ]
+ },
+ {
+  "name": "email.header.make_header",
+  "syntax": "email.header.make_header()",
+  "extra": [],
+  "missingReq": [
+   "decoded_seq"
+  ],
+  "realNames": [
+   "decoded_seq",
+   "maxlinelen",
+   "header_name",
+   "continuation_ws"
+  ]
+ },
+ {
+  "name": "email.headerregistry.HeaderRegistry.__getitem__",
+  "syntax": "email.headerregistry.HeaderRegistry.__getitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.headerregistry.HeaderRegistry.map_to_type",
+  "syntax": "email.headerregistry.HeaderRegistry.map_to_type()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "cls"
+  ]
+ },
+ {
+  "name": "email.iterators.body_line_iterator",
+  "syntax": "email.iterators.body_line_iterator()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "decode"
+  ]
+ },
+ {
+  "name": "email.iterators.typed_subpart_iterator",
+  "syntax": "email.iterators.typed_subpart_iterator()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "maintype",
+   "subtype"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__contains__",
+  "syntax": "email.message.EmailMessage.__contains__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__delitem__",
+  "syntax": "email.message.EmailMessage.__delitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__getitem__",
+  "syntax": "email.message.EmailMessage.__getitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__setitem__",
+  "syntax": "email.message.EmailMessage.__setitem__()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "val"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.add_header",
+  "syntax": "email.message.EmailMessage.add_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value",
+   "_params"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.del_param",
+  "syntax": "email.message.EmailMessage.del_param()",
+  "extra": [],
+  "missingReq": [
+   "param"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "header",
+   "requote"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.get",
+  "syntax": "email.message.EmailMessage.get()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.get_all",
+  "syntax": "email.message.EmailMessage.get_all()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.replace_header",
+  "syntax": "email.message.EmailMessage.replace_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_boundary",
+  "syntax": "email.message.EmailMessage.set_boundary()",
+  "extra": [],
+  "missingReq": [
+   "boundary"
+  ],
+  "realNames": [
+   "self",
+   "boundary"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_default_type",
+  "syntax": "email.message.EmailMessage.set_default_type()",
+  "extra": [],
+  "missingReq": [
+   "ctype"
+  ],
+  "realNames": [
+   "self",
+   "ctype"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_param",
+  "syntax": "email.message.EmailMessage.set_param()",
+  "extra": [],
+  "missingReq": [
+   "param",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "value",
+   "header",
+   "requote",
+   "charset",
+   "language",
+   "replace"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_unixfrom",
+  "syntax": "email.message.EmailMessage.set_unixfrom()",
+  "extra": [],
+  "missingReq": [
+   "unixfrom"
+  ],
+  "realNames": [
+   "self",
+   "unixfrom"
+  ]
+ },
+ {
+  "name": "email.message.Message.__contains__",
+  "syntax": "email.message.Message.__contains__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.Message.__delitem__",
+  "syntax": "email.message.Message.__delitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.Message.__getitem__",
+  "syntax": "email.message.Message.__getitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.Message.__setitem__",
+  "syntax": "email.message.Message.__setitem__()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "val"
+  ]
+ },
+ {
+  "name": "email.message.Message.add_header",
+  "syntax": "email.message.Message.add_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value",
+   "_params"
+  ]
+ },
+ {
+  "name": "email.message.Message.attach",
+  "syntax": "email.message.Message.attach()",
+  "extra": [],
+  "missingReq": [
+   "payload"
+  ],
+  "realNames": [
+   "self",
+   "payload"
+  ]
+ },
+ {
+  "name": "email.message.Message.del_param",
+  "syntax": "email.message.Message.del_param()",
+  "extra": [],
+  "missingReq": [
+   "param"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "header",
+   "requote"
+  ]
+ },
+ {
+  "name": "email.message.Message.get",
+  "syntax": "email.message.Message.get()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.Message.get_all",
+  "syntax": "email.message.Message.get_all()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.Message.get_param",
+  "syntax": "email.message.Message.get_param()",
+  "extra": [],
+  "missingReq": [
+   "param"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "failobj",
+   "header",
+   "unquote"
+  ]
+ },
+ {
+  "name": "email.message.Message.replace_header",
+  "syntax": "email.message.Message.replace_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_boundary",
+  "syntax": "email.message.Message.set_boundary()",
+  "extra": [],
+  "missingReq": [
+   "boundary"
+  ],
+  "realNames": [
+   "self",
+   "boundary"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_charset",
+  "syntax": "email.message.Message.set_charset()",
+  "extra": [],
+  "missingReq": [
+   "charset"
+  ],
+  "realNames": [
+   "self",
+   "charset"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_default_type",
+  "syntax": "email.message.Message.set_default_type()",
+  "extra": [],
+  "missingReq": [
+   "ctype"
+  ],
+  "realNames": [
+   "self",
+   "ctype"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_param",
+  "syntax": "email.message.Message.set_param()",
+  "extra": [],
+  "missingReq": [
+   "param",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "value",
+   "header",
+   "requote",
+   "charset",
+   "language",
+   "replace"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_payload",
+  "syntax": "email.message.Message.set_payload()",
+  "extra": [],
+  "missingReq": [
+   "payload"
+  ],
+  "realNames": [
+   "self",
+   "payload",
+   "charset"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_type",
+  "syntax": "email.message.Message.set_type()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "header",
+   "requote"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_unixfrom",
+  "syntax": "email.message.Message.set_unixfrom()",
+  "extra": [],
+  "missingReq": [
+   "unixfrom"
+  ],
+  "realNames": [
+   "self",
+   "unixfrom"
+  ]
+ },
+ {
+  "name": "email.parser.Parser.parsestr",
+  "syntax": "email.parser.Parser.parsestr()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "self",
+   "text",
+   "headersonly"
+  ]
+ },
+ {
+  "name": "email.policy.Policy.handle_defect",
+  "syntax": "email.policy.Policy.handle_defect()",
+  "extra": [],
+  "missingReq": [
+   "obj",
+   "defect"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "defect"
+  ]
+ },
+ {
+  "name": "email.policy.Policy.register_defect",
+  "syntax": "email.policy.Policy.register_defect()",
+  "extra": [],
+  "missingReq": [
+   "obj",
+   "defect"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "defect"
+  ]
+ },
+ {
+  "name": "email.utils.collapse_rfc2231_value",
+  "syntax": "email.utils.collapse_rfc2231_value()",
+  "extra": [],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value",
+   "errors",
+   "fallback_charset"
+  ]
+ },
+ {
+  "name": "email.utils.decode_params",
+  "syntax": "email.utils.decode_params()",
+  "extra": [],
+  "missingReq": [
+   "params"
+  ],
+  "realNames": [
+   "params"
+  ]
+ },
+ {
+  "name": "email.utils.decode_rfc2231",
+  "syntax": "email.utils.decode_rfc2231()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s"
+  ]
+ },
+ {
+  "name": "email.utils.encode_rfc2231",
+  "syntax": "email.utils.encode_rfc2231()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "charset",
+   "language"
+  ]
+ },
+ {
+  "name": "email.utils.format_datetime",
+  "syntax": "email.utils.format_datetime()",
+  "extra": [],
+  "missingReq": [
+   "dt"
+  ],
+  "realNames": [
+   "dt",
+   "usegmt"
+  ]
+ },
+ {
+  "name": "email.utils.formataddr",
+  "syntax": "email.utils.formataddr()",
+  "extra": [],
+  "missingReq": [
+   "pair"
+  ],
+  "realNames": [
+   "pair",
+   "charset"
+  ]
+ },
+ {
+  "name": "email.utils.getaddresses",
+  "syntax": "email.utils.getaddresses()",
+  "extra": [],
+  "missingReq": [
+   "fieldvalues"
+  ],
+  "realNames": [
+   "fieldvalues",
+   "strict"
+  ]
+ },
+ {
+  "name": "email.utils.mktime_tz",
+  "syntax": "email.utils.mktime_tz()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.parseaddr",
+  "syntax": "email.utils.parseaddr()",
+  "extra": [],
+  "missingReq": [
+   "addr"
+  ],
+  "realNames": [
+   "addr",
+   "strict"
+  ]
+ },
+ {
+  "name": "email.utils.parsedate",
+  "syntax": "email.utils.parsedate()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.parsedate_to_datetime",
+  "syntax": "email.utils.parsedate_to_datetime()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.parsedate_tz",
+  "syntax": "email.utils.parsedate_tz()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.quote",
+  "syntax": "email.utils.quote()",
+  "extra": [],
+  "missingReq": [
+   "str"
+  ],
+  "realNames": [
+   "str"
+  ]
+ },
+ {
+  "name": "email.utils.unquote",
+  "syntax": "email.utils.unquote()",
+  "extra": [],
+  "missingReq": [
+   "str"
+  ],
+  "realNames": [
+   "str"
+  ]
+ },
+ {
+  "name": "email.message_from_string",
+  "syntax": "email.message_from_string()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "args",
+   "kws"
+  ]
+ },
+ {
+  "name": "enum.Enum",
+  "syntax": "class Enum(value, names=None, *, module=None, qualname=None, type=None, start=1, boundary=None)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "new_class_name"
+  ],
+  "realNames": [
+   "new_class_name",
+   "names",
+   "module",
+   "qualname",
+   "type",
+   "start",
+   "boundary"
+  ]
+ },
+ {
+  "name": "enum.EnumCheck",
+  "syntax": "class EnumCheck(StrEnum)",
+  "extra": [
+   "StrEnum"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "values"
+  ]
+ },
+ {
+  "name": "enum.EnumType",
+  "syntax": "class EnumType(type)",
+  "extra": [],
+  "missingReq": [
+   "bases",
+   "classdict"
+  ],
+  "realNames": [
+   "cls",
+   "bases",
+   "classdict",
+   "boundary",
+   "_simple",
+   "kwds"
+  ]
+ },
+ {
+  "name": "enum.Flag",
+  "syntax": "class Flag(value, names=None, *, module=None, qualname=None, type=None, start=1, boundary=None)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "new_class_name"
+  ],
+  "realNames": [
+   "new_class_name",
+   "names",
+   "module",
+   "qualname",
+   "type",
+   "start",
+   "boundary"
+  ]
+ },
+ {
+  "name": "enum.Flag.__contains__",
+  "syntax": "__contains__(member)",
+  "extra": [
+   "member"
+  ],
+  "missingReq": [
+   "other"
+  ],
+  "realNames": [
+   "self",
+   "other"
+  ]
+ },
+ {
+  "name": "enum.IntEnum",
+  "syntax": "class IntEnum(value, names=None, *, module=None, qualname=None, type=None, start=1)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "new_class_name"
+  ],
+  "realNames": [
+   "new_class_name",
+   "names",
+   "module",
+   "qualname",
+   "type",
+   "start",
+   "boundary"
+  ]
+ },
+ {
+  "name": "enum.IntFlag",
+  "syntax": "class IntFlag(value, names=None, *, module=None, qualname=None, type=None, start=1, boundary=None)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "new_class_name"
+  ],
+  "realNames": [
+   "new_class_name",
+   "names",
+   "module",
+   "qualname",
+   "type",
+   "start",
+   "boundary"
+  ]
+ },
+ {
+  "name": "enum.StrEnum",
+  "syntax": "class StrEnum(value, names=None, *, module=None, qualname=None, type=None, start=1)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "new_class_name"
+  ],
+  "realNames": [
+   "new_class_name",
+   "names",
+   "module",
+   "qualname",
+   "type",
+   "start",
+   "boundary"
+  ]
+ },
+ {
+  "name": "enum.show_flag_values",
+  "syntax": "show_flag_values(flag)",
+  "extra": [
+   "flag"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value"
+  ]
+ },
+ {
+  "name": "enum.unique",
+  "syntax": "unique(cls)",
+  "extra": [
+   "cls"
+  ],
+  "missingReq": [
+   "enumeration"
+  ],
+  "realNames": [
+   "enumeration"
+  ]
+ },
+ {
+  "name": "enum.verify",
+  "syntax": "verify(check)",
+  "extra": [
+   "check"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "checks"
+  ]
+ },
+ {
+  "name": "filecmp.cmpfiles",
+  "syntax": "filecmp.cmpfiles(dir1, dir2, common, shallow=True)",
+  "extra": [
+   "dir1",
+   "dir2"
+  ],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "a",
+   "b",
+   "common",
+   "shallow"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.__ceil__",
+  "syntax": "Fraction.__ceil__()",
+  "extra": [],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.__floor__",
+  "syntax": "Fraction.__floor__()",
+  "extra": [],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.__format__",
+  "syntax": "Fraction.__format__(spec)",
+  "extra": [
+   "spec"
+  ],
+  "missingReq": [
+   "format_spec"
+  ],
+  "realNames": [
+   "self",
+   "format_spec"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.from_float",
+  "syntax": "Fraction.from_float(flt)",
+  "extra": [
+   "flt"
+  ],
+  "missingReq": [
+   "f"
+  ],
+  "realNames": [
+   "f"
+  ]
+ },
+ {
+  "name": "functools.lru_cache",
+  "syntax": "functools.lru_cache(user_function=None, *, maxsize=128, typed=False)",
+  "extra": [
+   "user_function"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "maxsize",
+   "typed"
+  ]
+ },
+ {
+  "name": "getopt.getopt",
+  "syntax": "getopt.getopt(...)",
+  "extra": [],
+  "missingReq": [
+   "args",
+   "shortopts"
+  ],
+  "realNames": [
+   "args",
+   "shortopts",
+   "longopts"
+  ]
+ },
+ {
+  "name": "getopt.gnu_getopt",
+  "syntax": "getopt.gnu_getopt(...)",
+  "extra": [],
+  "missingReq": [
+   "args",
+   "shortopts"
+  ],
+  "realNames": [
+   "args",
+   "shortopts",
+   "longopts"
+  ]
+ },
+ {
+  "name": "gettext.NullTranslations.ngettext",
+  "syntax": "NullTranslations.ngettext(singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "self",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.NullTranslations.npgettext",
+  "syntax": "NullTranslations.npgettext(context, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "self",
+   "context",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.dngettext",
+  "syntax": "dngettext(domain, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "domain",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.dnpgettext",
+  "syntax": "dnpgettext(domain, context, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "domain",
+   "context",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.ngettext",
+  "syntax": "ngettext(singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.npgettext",
+  "syntax": "npgettext(context, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "context",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "hashlib.md5",
+  "syntax": "md5(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha1",
+  "syntax": "sha1(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha224",
+  "syntax": "sha224(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha256",
+  "syntax": "sha256(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha384",
+  "syntax": "sha384(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha3_224",
+  "syntax": "sha3_224(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha3_256",
+  "syntax": "sha3_256(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha3_384",
+  "syntax": "sha3_384(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha3_512",
+  "syntax": "sha3_512(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.sha512",
+  "syntax": "sha512(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.shake_128",
+  "syntax": "shake_128(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "hashlib.shake_256",
+  "syntax": "shake_256(data=b'', *, usedforsecurity=True)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "string",
+   "usedforsecurity"
+  ]
+ },
+ {
+  "name": "heapq.heapify",
+  "syntax": "heapify(x)",
+  "extra": [
+   "x"
+  ],
+  "missingReq": [
+   "heap"
+  ],
+  "realNames": [
+   "heap"
+  ]
+ },
+ {
+  "name": "http.cookiejar.Cookie.get_nonstandard_attr",
+  "syntax": "http.cookiejar.Cookie.get_nonstandard_attr()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "default"
+  ]
+ },
+ {
+  "name": "http.cookiejar.Cookie.has_nonstandard_attr",
+  "syntax": "http.cookiejar.Cookie.has_nonstandard_attr()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "http.cookiejar.Cookie.set_nonstandard_attr",
+  "syntax": "http.cookiejar.Cookie.set_nonstandard_attr()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "value"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookieJar.set_cookie",
+  "syntax": "http.cookiejar.CookieJar.set_cookie()",
+  "extra": [],
+  "missingReq": [
+   "cookie"
+  ],
+  "realNames": [
+   "self",
+   "cookie"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookieJar.set_cookie_if_ok",
+  "syntax": "http.cookiejar.CookieJar.set_cookie_if_ok()",
+  "extra": [],
+  "missingReq": [
+   "cookie",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookieJar.set_policy",
+  "syntax": "http.cookiejar.CookieJar.set_policy()",
+  "extra": [],
+  "missingReq": [
+   "policy"
+  ],
+  "realNames": [
+   "self",
+   "policy"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.domain_return_ok",
+  "syntax": "http.cookiejar.CookiePolicy.domain_return_ok()",
+  "extra": [],
+  "missingReq": [
+   "domain",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "domain",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.path_return_ok",
+  "syntax": "http.cookiejar.CookiePolicy.path_return_ok()",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.return_ok",
+  "syntax": "http.cookiejar.CookiePolicy.return_ok()",
+  "extra": [],
+  "missingReq": [
+   "cookie",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.set_ok",
+  "syntax": "http.cookiejar.CookiePolicy.set_ok()",
+  "extra": [],
+  "missingReq": [
+   "cookie",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.is_blocked",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.is_blocked()",
+  "extra": [],
+  "missingReq": [
+   "domain"
+  ],
+  "realNames": [
+   "self",
+   "domain"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.is_not_allowed",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.is_not_allowed()",
+  "extra": [],
+  "missingReq": [
+   "domain"
+  ],
+  "realNames": [
+   "self",
+   "domain"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.set_allowed_domains",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.set_allowed_domains()",
+  "extra": [],
+  "missingReq": [
+   "allowed_domains"
+  ],
+  "realNames": [
+   "self",
+   "allowed_domains"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.set_blocked_domains",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.set_blocked_domains()",
+  "extra": [],
+  "missingReq": [
+   "blocked_domains"
+  ],
+  "realNames": [
+   "self",
+   "blocked_domains"
+  ]
+ },
+ {
+  "name": "http.cookies.BaseCookie.load",
+  "syntax": "http.cookies.BaseCookie.load()",
+  "extra": [],
+  "missingReq": [
+   "rawdata"
+  ],
+  "realNames": [
+   "self",
+   "rawdata"
+  ]
+ },
+ {
+  "name": "http.cookies.BaseCookie.value_decode",
+  "syntax": "http.cookies.BaseCookie.value_decode()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "val"
+  ]
+ },
+ {
+  "name": "http.cookies.BaseCookie.value_encode",
+  "syntax": "http.cookies.BaseCookie.value_encode()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "val"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.isReservedKey",
+  "syntax": "http.cookies.Morsel.isReservedKey()",
+  "extra": [],
+  "missingReq": [
+   "K"
+  ],
+  "realNames": [
+   "self",
+   "K"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.set",
+  "syntax": "http.cookies.Morsel.set()",
+  "extra": [],
+  "missingReq": [
+   "key",
+   "val",
+   "coded_val"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "val",
+   "coded_val"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.setdefault",
+  "syntax": "http.cookies.Morsel.setdefault()",
+  "extra": [],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "val"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.update",
+  "syntax": "http.cookies.Morsel.update()",
+  "extra": [],
+  "missingReq": [
+   "values"
+  ],
+  "realNames": [
+   "self",
+   "values"
+  ]
+ },
+ {
+  "name": "importlib.abc.FileLoader",
+  "syntax": "importlib.abc.FileLoader(...)",
+  "extra": [],
+  "missingReq": [
+   "fullname",
+   "path"
+  ],
+  "realNames": [
+   "fullname",
+   "path"
+  ]
+ },
+ {
+  "name": "importlib.machinery.ModuleSpec",
+  "syntax": "importlib.machinery.ModuleSpec(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "loader"
+  ],
+  "realNames": [
+   "name",
+   "loader",
+   "origin",
+   "loader_state",
+   "is_package"
+  ]
+ },
+ {
+  "name": "importlib.metadata.EntryPoint",
+  "syntax": "importlib.metadata.EntryPoint(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "value",
+   "group"
+  ],
+  "realNames": [
+   "name",
+   "value",
+   "group"
+  ]
+ },
+ {
+  "name": "importlib.util.LazyLoader",
+  "syntax": "importlib.util.LazyLoader(...)",
+  "extra": [],
+  "missingReq": [
+   "loader"
+  ],
+  "realNames": [
+   "loader"
+  ]
+ },
+ {
+  "name": "importlib.util.cache_from_source",
+  "syntax": "importlib.util.cache_from_source(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "debug_override",
+   "optimization"
+  ]
+ },
+ {
+  "name": "importlib.util.decode_source",
+  "syntax": "importlib.util.decode_source(...)",
+  "extra": [],
+  "missingReq": [
+   "source_bytes"
+  ],
+  "realNames": [
+   "source_bytes"
+  ]
+ },
+ {
+  "name": "importlib.util.resolve_name",
+  "syntax": "importlib.util.resolve_name(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "package"
+  ],
+  "realNames": [
+   "name",
+   "package"
+  ]
+ },
+ {
+  "name": "importlib.util.source_from_cache",
+  "syntax": "importlib.util.source_from_cache(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "importlib.import_module",
+  "syntax": "importlib.import_module(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name",
+   "package"
+  ]
+ },
+ {
+  "name": "io.BufferedIOBase.readinto",
+  "syntax": "BufferedIOBase.readinto(b)",
+  "extra": [
+   "b"
+  ],
+  "missingReq": [
+   "buffer"
+  ],
+  "realNames": [
+   "self",
+   "buffer"
+  ]
+ },
+ {
+  "name": "io.BufferedIOBase.readinto1",
+  "syntax": "BufferedIOBase.readinto1(b)",
+  "extra": [
+   "b"
+  ],
+  "missingReq": [
+   "buffer"
+  ],
+  "realNames": [
+   "self",
+   "buffer"
+  ]
+ },
+ {
+  "name": "io.BufferedRWPair",
+  "syntax": "class io.BufferedRWPair(r, w, buffer_size=DEFAULT_BUFFER_SIZE)",
+  "extra": [
+   "r",
+   "w"
+  ],
+  "missingReq": [
+   "reader",
+   "writer"
+  ],
+  "realNames": [
+   "reader",
+   "writer",
+   "buffer_size"
+  ]
+ },
+ {
+  "name": "io.BufferedWriter.write",
+  "syntax": "BufferedWriter.write(b)",
+  "extra": [
+   "b"
+  ],
+  "missingReq": [
+   "buffer"
+  ],
+  "realNames": [
+   "self",
+   "buffer"
+  ]
+ },
+ {
+  "name": "io.BytesIO.readinto1",
+  "syntax": "BytesIO.readinto1(b)",
+  "extra": [
+   "b"
+  ],
+  "missingReq": [
+   "buffer"
+  ],
+  "realNames": [
+   "self",
+   "buffer"
+  ]
+ },
+ {
+  "name": "io.TextIOWrapper.seek",
+  "syntax": "TextIOWrapper.seek(offset, whence=SEEK_SET)",
+  "extra": [
+   "offset"
+  ],
+  "missingReq": [
+   "cookie"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "whence"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Address",
+  "syntax": "IPv4Address('192.0.2.1')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Address.__format__",
+  "syntax": "format(addr, 'b')",
+  "extra": [
+   "addr"
+  ],
+  "missingReq": [
+   "fmt"
+  ],
+  "realNames": [
+   "self",
+   "fmt"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Interface",
+  "syntax": "IPv4Interface('192.0.2.1/24')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Network",
+  "syntax": "IPv4Network('192.0.2.0/24')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address",
+   "strict"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Address",
+  "syntax": "IPv6Address('2001:db8::1')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Address.__format__",
+  "syntax": "format(addr, 'x')",
+  "extra": [
+   "addr"
+  ],
+  "missingReq": [
+   "fmt"
+  ],
+  "realNames": [
+   "self",
+   "fmt"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Interface",
+  "syntax": "IPv6Interface('2001:db8::1/64')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Network",
+  "syntax": "IPv6Network('2001:db8::/64')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address",
+   "strict"
+  ]
+ },
+ {
+  "name": "itertools.batched",
+  "syntax": "itertools.batched(iterable, n, *, strict=False)",
+  "extra": [
+   "strict"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "iterable",
+   "n"
+  ]
+ },
+ {
+  "name": "itertools.filterfalse",
+  "syntax": "itertools.filterfalse(predicate, iterable)",
+  "extra": [
+   "predicate"
+  ],
+  "missingReq": [
+   "function"
+  ],
+  "realNames": [
+   "function",
+   "iterable"
+  ]
+ },
+ {
+  "name": "linecache.getline",
+  "syntax": "linecache.getline(...)",
+  "extra": [],
+  "missingReq": [
+   "filename",
+   "lineno"
+  ],
+  "realNames": [
+   "filename",
+   "lineno",
+   "module_globals"
+  ]
+ },
+ {
+  "name": "linecache.lazycache",
+  "syntax": "linecache.lazycache(...)",
+  "extra": [],
+  "missingReq": [
+   "filename",
+   "module_globals"
+  ],
+  "realNames": [
+   "filename",
+   "module_globals"
+  ]
+ },
+ {
+  "name": "locale.atof",
+  "syntax": "locale.atof()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "func"
+  ]
+ },
+ {
+  "name": "locale.atoi",
+  "syntax": "locale.atoi()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "locale.bind_textdomain_codeset",
+  "syntax": "locale.bind_textdomain_codeset()",
+  "extra": [],
+  "missingReq": [
+   "domain",
+   "codeset"
+  ],
+  "realNames": [
+   "domain",
+   "codeset"
+  ]
+ },
+ {
+  "name": "locale.bindtextdomain",
+  "syntax": "locale.bindtextdomain()",
+  "extra": [],
+  "missingReq": [
+   "domain",
+   "dir"
+  ],
+  "realNames": [
+   "domain",
+   "dir"
+  ]
+ },
+ {
+  "name": "locale.currency",
+  "syntax": "locale.currency()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "val",
+   "symbol",
+   "grouping",
+   "international"
+  ]
+ },
+ {
+  "name": "locale.dcgettext",
+  "syntax": "locale.dcgettext()",
+  "extra": [],
+  "missingReq": [
+   "domain",
+   "msg",
+   "category"
+  ],
+  "realNames": [
+   "domain",
+   "msg",
+   "category"
+  ]
+ },
+ {
+  "name": "locale.delocalize",
+  "syntax": "locale.delocalize()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "locale.dgettext",
+  "syntax": "locale.dgettext()",
+  "extra": [],
+  "missingReq": [
+   "domain",
+   "msg"
+  ],
+  "realNames": [
+   "domain",
+   "msg"
+  ]
+ },
+ {
+  "name": "locale.format_string",
+  "syntax": "locale.format_string()",
+  "extra": [],
+  "missingReq": [
+   "f",
+   "val"
+  ],
+  "realNames": [
+   "f",
+   "val",
+   "grouping",
+   "monetary"
+  ]
+ },
+ {
+  "name": "locale.gettext",
+  "syntax": "locale.gettext()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "locale.localize",
+  "syntax": "locale.localize()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "grouping",
+   "monetary"
+  ]
+ },
+ {
+  "name": "locale.nl_langinfo",
+  "syntax": "locale.nl_langinfo()",
+  "extra": [],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "key"
+  ]
+ },
+ {
+  "name": "locale.setlocale",
+  "syntax": "locale.setlocale()",
+  "extra": [],
+  "missingReq": [
+   "category"
+  ],
+  "realNames": [
+   "category",
+   "locale"
+  ]
+ },
+ {
+  "name": "locale.str",
+  "syntax": "locale.str()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "val"
+  ]
+ },
+ {
+  "name": "locale.strcoll",
+  "syntax": "locale.strcoll()",
+  "extra": [],
+  "missingReq": [
+   "os1",
+   "os2"
+  ],
+  "realNames": [
+   "os1",
+   "os2"
+  ]
+ },
+ {
+  "name": "locale.strxfrm",
+  "syntax": "locale.strxfrm()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "locale.textdomain",
+  "syntax": "locale.textdomain()",
+  "extra": [],
+  "missingReq": [
+   "domain"
+  ],
+  "realNames": [
+   "domain"
+  ]
+ },
+ {
+  "name": "logging.handlers.BufferingHandler",
+  "syntax": "logging.handlers.BufferingHandler(...)",
+  "extra": [],
+  "missingReq": [
+   "capacity"
+  ],
+  "realNames": [
+   "capacity"
+  ]
+ },
+ {
+  "name": "logging.handlers.BufferingHandler.emit",
+  "syntax": "logging.handlers.BufferingHandler.emit(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.handlers.BufferingHandler.shouldFlush",
+  "syntax": "logging.handlers.BufferingHandler.shouldFlush(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.handlers.MemoryHandler",
+  "syntax": "logging.handlers.MemoryHandler(...)",
+  "extra": [],
+  "missingReq": [
+   "capacity"
+  ],
+  "realNames": [
+   "capacity",
+   "flushLevel",
+   "target",
+   "flushOnClose"
+  ]
+ },
+ {
+  "name": "logging.handlers.MemoryHandler.setTarget",
+  "syntax": "logging.handlers.MemoryHandler.setTarget(...)",
+  "extra": [],
+  "missingReq": [
+   "target"
+  ],
+  "realNames": [
+   "self",
+   "target"
+  ]
+ },
+ {
+  "name": "logging.handlers.MemoryHandler.shouldFlush",
+  "syntax": "logging.handlers.MemoryHandler.shouldFlush(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.handlers.QueueHandler",
+  "syntax": "logging.handlers.QueueHandler(...)",
+  "extra": [],
+  "missingReq": [
+   "queue"
+  ],
+  "realNames": [
+   "queue"
+  ]
+ },
+ {
+  "name": "logging.handlers.QueueHandler.emit",
+  "syntax": "logging.handlers.QueueHandler.emit(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.handlers.QueueHandler.enqueue",
+  "syntax": "logging.handlers.QueueHandler.enqueue(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.handlers.QueueHandler.prepare",
+  "syntax": "logging.handlers.QueueHandler.prepare(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.BufferingFormatter.format",
+  "syntax": "logging.BufferingFormatter.format(...)",
+  "extra": [],
+  "missingReq": [
+   "records"
+  ],
+  "realNames": [
+   "self",
+   "records"
+  ]
+ },
+ {
+  "name": "logging.BufferingFormatter.formatFooter",
+  "syntax": "logging.BufferingFormatter.formatFooter(...)",
+  "extra": [],
+  "missingReq": [
+   "records"
+  ],
+  "realNames": [
+   "self",
+   "records"
+  ]
+ },
+ {
+  "name": "logging.BufferingFormatter.formatHeader",
+  "syntax": "logging.BufferingFormatter.formatHeader(...)",
+  "extra": [],
+  "missingReq": [
+   "records"
+  ],
+  "realNames": [
+   "self",
+   "records"
+  ]
+ },
+ {
+  "name": "logging.Filter.filter",
+  "syntax": "logging.Filter.filter(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Formatter.format",
+  "syntax": "logging.Formatter.format(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Formatter.formatException",
+  "syntax": "logging.Formatter.formatException(...)",
+  "extra": [],
+  "missingReq": [
+   "ei"
+  ],
+  "realNames": [
+   "self",
+   "ei"
+  ]
+ },
+ {
+  "name": "logging.Formatter.formatStack",
+  "syntax": "logging.Formatter.formatStack(...)",
+  "extra": [],
+  "missingReq": [
+   "stack_info"
+  ],
+  "realNames": [
+   "self",
+   "stack_info"
+  ]
+ },
+ {
+  "name": "logging.Formatter.formatTime",
+  "syntax": "logging.Formatter.formatTime(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record",
+   "datefmt"
+  ]
+ },
+ {
+  "name": "logging.Handler.addFilter",
+  "syntax": "logging.Handler.addFilter(...)",
+  "extra": [],
+  "missingReq": [
+   "filter"
+  ],
+  "realNames": [
+   "self",
+   "filter"
+  ]
+ },
+ {
+  "name": "logging.Handler.emit",
+  "syntax": "logging.Handler.emit(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Handler.filter",
+  "syntax": "logging.Handler.filter(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Handler.format",
+  "syntax": "logging.Handler.format(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Handler.handle",
+  "syntax": "logging.Handler.handle(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Handler.handleError",
+  "syntax": "logging.Handler.handleError(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Handler.removeFilter",
+  "syntax": "logging.Handler.removeFilter(...)",
+  "extra": [],
+  "missingReq": [
+   "filter"
+  ],
+  "realNames": [
+   "self",
+   "filter"
+  ]
+ },
+ {
+  "name": "logging.Handler.setFormatter",
+  "syntax": "logging.Handler.setFormatter(...)",
+  "extra": [],
+  "missingReq": [
+   "fmt"
+  ],
+  "realNames": [
+   "self",
+   "fmt"
+  ]
+ },
+ {
+  "name": "logging.Handler.setLevel",
+  "syntax": "logging.Handler.setLevel(...)",
+  "extra": [],
+  "missingReq": [
+   "level"
+  ],
+  "realNames": [
+   "self",
+   "level"
+  ]
+ },
+ {
+  "name": "logging.LogRecord",
+  "syntax": "logging.LogRecord(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "level",
+   "pathname",
+   "lineno",
+   "msg",
+   "args",
+   "exc_info"
+  ],
+  "realNames": [
+   "name",
+   "level",
+   "pathname",
+   "lineno",
+   "msg",
+   "args",
+   "exc_info",
+   "func",
+   "sinfo",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger",
+  "syntax": "logging.Logger(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name",
+   "level"
+  ]
+ },
+ {
+  "name": "logging.Logger.addFilter",
+  "syntax": "logging.Logger.addFilter(...)",
+  "extra": [],
+  "missingReq": [
+   "filter"
+  ],
+  "realNames": [
+   "self",
+   "filter"
+  ]
+ },
+ {
+  "name": "logging.Logger.addHandler",
+  "syntax": "logging.Logger.addHandler(...)",
+  "extra": [],
+  "missingReq": [
+   "hdlr"
+  ],
+  "realNames": [
+   "self",
+   "hdlr"
+  ]
+ },
+ {
+  "name": "logging.Logger.critical",
+  "syntax": "logging.Logger.critical(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger.debug",
+  "syntax": "logging.Logger.debug(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger.error",
+  "syntax": "logging.Logger.error(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger.exception",
+  "syntax": "logging.Logger.exception(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "args",
+   "exc_info",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger.filter",
+  "syntax": "logging.Logger.filter(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Logger.getChild",
+  "syntax": "logging.Logger.getChild(...)",
+  "extra": [],
+  "missingReq": [
+   "suffix"
+  ],
+  "realNames": [
+   "self",
+   "suffix"
+  ]
+ },
+ {
+  "name": "logging.Logger.handle",
+  "syntax": "logging.Logger.handle(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.Logger.info",
+  "syntax": "logging.Logger.info(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger.isEnabledFor",
+  "syntax": "logging.Logger.isEnabledFor(...)",
+  "extra": [],
+  "missingReq": [
+   "level"
+  ],
+  "realNames": [
+   "self",
+   "level"
+  ]
+ },
+ {
+  "name": "logging.Logger.log",
+  "syntax": "logging.Logger.log(...)",
+  "extra": [],
+  "missingReq": [
+   "level",
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "level",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.Logger.makeRecord",
+  "syntax": "logging.Logger.makeRecord(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "level",
+   "fn",
+   "lno",
+   "msg",
+   "args",
+   "exc_info"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "level",
+   "fn",
+   "lno",
+   "msg",
+   "args",
+   "exc_info",
+   "func",
+   "extra",
+   "sinfo"
+  ]
+ },
+ {
+  "name": "logging.Logger.removeFilter",
+  "syntax": "logging.Logger.removeFilter(...)",
+  "extra": [],
+  "missingReq": [
+   "filter"
+  ],
+  "realNames": [
+   "self",
+   "filter"
+  ]
+ },
+ {
+  "name": "logging.Logger.removeHandler",
+  "syntax": "logging.Logger.removeHandler(...)",
+  "extra": [],
+  "missingReq": [
+   "hdlr"
+  ],
+  "realNames": [
+   "self",
+   "hdlr"
+  ]
+ },
+ {
+  "name": "logging.Logger.setLevel",
+  "syntax": "logging.Logger.setLevel(...)",
+  "extra": [],
+  "missingReq": [
+   "level"
+  ],
+  "realNames": [
+   "self",
+   "level"
+  ]
+ },
+ {
+  "name": "logging.Logger.warning",
+  "syntax": "logging.Logger.warning(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.LoggerAdapter",
+  "syntax": "logging.LoggerAdapter(...)",
+  "extra": [],
+  "missingReq": [
+   "logger"
+  ],
+  "realNames": [
+   "logger",
+   "extra"
+  ]
+ },
+ {
+  "name": "logging.LoggerAdapter.process",
+  "syntax": "logging.LoggerAdapter.process(...)",
+  "extra": [],
+  "missingReq": [
+   "msg",
+   "kwargs"
+  ],
+  "realNames": [
+   "self",
+   "msg",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.NullHandler.emit",
+  "syntax": "logging.NullHandler.emit(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.NullHandler.handle",
+  "syntax": "logging.NullHandler.handle(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.StreamHandler.emit",
+  "syntax": "logging.StreamHandler.emit(...)",
+  "extra": [],
+  "missingReq": [
+   "record"
+  ],
+  "realNames": [
+   "self",
+   "record"
+  ]
+ },
+ {
+  "name": "logging.StreamHandler.setStream",
+  "syntax": "logging.StreamHandler.setStream(...)",
+  "extra": [],
+  "missingReq": [
+   "stream"
+  ],
+  "realNames": [
+   "self",
+   "stream"
+  ]
+ },
+ {
+  "name": "logging.addLevelName",
+  "syntax": "logging.addLevelName(...)",
+  "extra": [],
+  "missingReq": [
+   "level",
+   "levelName"
+  ],
+  "realNames": [
+   "level",
+   "levelName"
+  ]
+ },
+ {
+  "name": "logging.critical",
+  "syntax": "logging.critical(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.debug",
+  "syntax": "logging.debug(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.error",
+  "syntax": "logging.error(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.exception",
+  "syntax": "logging.exception(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "args",
+   "exc_info",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.getLevelName",
+  "syntax": "logging.getLevelName(...)",
+  "extra": [],
+  "missingReq": [
+   "level"
+  ],
+  "realNames": [
+   "level"
+  ]
+ },
+ {
+  "name": "logging.info",
+  "syntax": "logging.info(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.log",
+  "syntax": "logging.log(...)",
+  "extra": [],
+  "missingReq": [
+   "level",
+   "msg"
+  ],
+  "realNames": [
+   "level",
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "logging.makeLogRecord",
+  "syntax": "logging.makeLogRecord(...)",
+  "extra": [],
+  "missingReq": [
+   "dict"
+  ],
+  "realNames": [
+   "dict"
+  ]
+ },
+ {
+  "name": "logging.setLogRecordFactory",
+  "syntax": "logging.setLogRecordFactory(...)",
+  "extra": [],
+  "missingReq": [
+   "factory"
+  ],
+  "realNames": [
+   "factory"
+  ]
+ },
+ {
+  "name": "logging.setLoggerClass",
+  "syntax": "logging.setLoggerClass(...)",
+  "extra": [],
+  "missingReq": [
+   "klass"
+  ],
+  "realNames": [
+   "klass"
+  ]
+ },
+ {
+  "name": "logging.warning",
+  "syntax": "logging.warning(...)",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "lzma.is_check_supported",
+  "syntax": "lzma.is_check_supported(check)",
+  "extra": [
+   "check"
+  ],
+  "missingReq": [
+   "check_id"
+  ],
+  "realNames": [
+   "check_id"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.add_type",
+  "syntax": "mimetypes.MimeTypes.add_type()",
+  "extra": [],
+  "missingReq": [
+   "type",
+   "ext"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "ext",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.guess_all_extensions",
+  "syntax": "mimetypes.MimeTypes.guess_all_extensions()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.guess_extension",
+  "syntax": "mimetypes.MimeTypes.guess_extension()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.guess_type",
+  "syntax": "mimetypes.MimeTypes.guess_type()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "self",
+   "url",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.add_type",
+  "syntax": "mimetypes.add_type()",
+  "extra": [],
+  "missingReq": [
+   "type",
+   "ext"
+  ],
+  "realNames": [
+   "type",
+   "ext",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.guess_all_extensions",
+  "syntax": "mimetypes.guess_all_extensions()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.guess_extension",
+  "syntax": "mimetypes.guess_extension()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.guess_type",
+  "syntax": "mimetypes.guess_type()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url",
+   "strict"
+  ]
+ },
+ {
+  "name": "operator.__abs__",
+  "syntax": "operator.__abs__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.__index__",
+  "syntax": "operator.__index__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.__inv__",
+  "syntax": "operator.__inv__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.__invert__",
+  "syntax": "operator.__invert__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.__neg__",
+  "syntax": "operator.__neg__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.__not__",
+  "syntax": "operator.__not__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.__pos__",
+  "syntax": "operator.__pos__(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.abs",
+  "syntax": "operator.abs(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.index",
+  "syntax": "operator.index(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.inv",
+  "syntax": "operator.inv(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.invert",
+  "syntax": "operator.invert(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.neg",
+  "syntax": "operator.neg(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.not_",
+  "syntax": "operator.not_(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.pos",
+  "syntax": "operator.pos(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "operator.truth",
+  "syntax": "operator.truth(obj)",
+  "extra": [
+   "obj"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "optparse.AmbiguousOptionError",
+  "syntax": "optparse.AmbiguousOptionError(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "opt_str",
+   "possibilities"
+  ],
+  "realNames": [
+   "opt_str",
+   "possibilities"
+  ]
+ },
+ {
+  "name": "optparse.BadOptionError",
+  "syntax": "optparse.BadOptionError(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "opt_str"
+  ],
+  "realNames": [
+   "opt_str"
+  ]
+ },
+ {
+  "name": "optparse.OptionConflictError",
+  "syntax": "optparse.OptionConflictError(msg)",
+  "extra": [],
+  "missingReq": [
+   "option"
+  ],
+  "realNames": [
+   "msg",
+   "option"
+  ]
+ },
+ {
+  "name": "optparse.OptionError",
+  "syntax": "optparse.OptionError(msg)",
+  "extra": [],
+  "missingReq": [
+   "option"
+  ],
+  "realNames": [
+   "msg",
+   "option"
+  ]
+ },
+ {
+  "name": "optparse.OptionGroup",
+  "syntax": "optparse.OptionGroup(...)",
+  "extra": [],
+  "missingReq": [
+   "parser",
+   "title"
+  ],
+  "realNames": [
+   "parser",
+   "title",
+   "description"
+  ]
+ },
+ {
+  "name": "optparse.OptionParser.get_option",
+  "syntax": "optparse.OptionParser.get_option(...)",
+  "extra": [],
+  "missingReq": [
+   "opt_str"
+  ],
+  "realNames": [
+   "self",
+   "opt_str"
+  ]
+ },
+ {
+  "name": "optparse.OptionParser.get_option_group",
+  "syntax": "optparse.OptionParser.get_option_group(...)",
+  "extra": [],
+  "missingReq": [
+   "opt_str"
+  ],
+  "realNames": [
+   "self",
+   "opt_str"
+  ]
+ },
+ {
+  "name": "optparse.OptionParser.has_option",
+  "syntax": "optparse.OptionParser.has_option(...)",
+  "extra": [],
+  "missingReq": [
+   "opt_str"
+  ],
+  "realNames": [
+   "self",
+   "opt_str"
+  ]
+ },
+ {
+  "name": "optparse.OptionParser.remove_option",
+  "syntax": "optparse.OptionParser.remove_option(...)",
+  "extra": [],
+  "missingReq": [
+   "opt_str"
+  ],
+  "realNames": [
+   "self",
+   "opt_str"
+  ]
+ },
+ {
+  "name": "optparse.OptionParser.set_usage",
+  "syntax": "optparse.OptionParser.set_usage(...)",
+  "extra": [],
+  "missingReq": [
+   "usage"
+  ],
+  "realNames": [
+   "self",
+   "usage"
+  ]
+ },
+ {
+  "name": "pathlib.Path.is_dir",
+  "syntax": "path.is_dir(follow_symlinks=True)",
+  "extra": [
+   "follow_symlinks"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "pathlib.Path.is_file",
+  "syntax": "path.is_file(follow_symlinks=True)",
+  "extra": [
+   "follow_symlinks"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "pathlib.PurePath.joinpath",
+  "syntax": "path.joinpath(*others)",
+  "extra": [
+   "others"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "pathsegments"
+  ]
+ },
+ {
+  "name": "pathlib.PurePath.match",
+  "syntax": "path.match(pattern)",
+  "extra": [
+   "pattern"
+  ],
+  "missingReq": [
+   "path_pattern"
+  ],
+  "realNames": [
+   "self",
+   "path_pattern",
+   "case_sensitive"
+  ]
+ },
+ {
+  "name": "platform.system_alias",
+  "syntax": "platform.system_alias()",
+  "extra": [],
+  "missingReq": [
+   "system",
+   "release",
+   "version"
+  ],
+  "realNames": [
+   "system",
+   "release",
+   "version"
+  ]
+ },
+ {
+  "name": "plistlib.InvalidFileException",
+  "syntax": "class InvalidFileException(ValueError)",
+  "extra": [
+   "ValueError"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "message"
+  ]
+ },
+ {
+  "name": "plistlib.loads",
+  "syntax": "loads(data, *, fmt=None, dict_type=dict)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value",
+   "fmt",
+   "dict_type"
+  ]
+ },
+ {
+  "name": "pyclbr.Class",
+  "syntax": "pyclbr.Class(module, name, super, file, lineno, parent=None)",
+  "extra": [
+   "super"
+  ],
+  "missingReq": [
+   "super_"
+  ],
+  "realNames": [
+   "module",
+   "name",
+   "super_",
+   "file",
+   "lineno",
+   "parent",
+   "end_lineno"
+  ]
+ },
+ {
+  "name": "queue.Queue.put",
+  "syntax": "queue.Queue.put(...)",
+  "extra": [],
+  "missingReq": [
+   "item"
+  ],
+  "realNames": [
+   "self",
+   "item",
+   "block",
+   "timeout"
+  ]
+ },
+ {
+  "name": "queue.Queue.put_nowait",
+  "syntax": "queue.Queue.put_nowait(...)",
+  "extra": [],
+  "missingReq": [
+   "item"
+  ],
+  "realNames": [
+   "self",
+   "item"
+  ]
+ },
+ {
+  "name": "queue.SimpleQueue.put",
+  "syntax": "queue.SimpleQueue.put(...)",
+  "extra": [],
+  "missingReq": [
+   "item"
+  ],
+  "realNames": [
+   "self",
+   "item",
+   "block",
+   "timeout"
+  ]
+ },
+ {
+  "name": "queue.SimpleQueue.put_nowait",
+  "syntax": "queue.SimpleQueue.put_nowait(...)",
+  "extra": [],
+  "missingReq": [
+   "item"
+  ],
+  "realNames": [
+   "self",
+   "item"
+  ]
+ },
+ {
+  "name": "quopri.decodestring",
+  "syntax": "decodestring(input, header=False)",
+  "extra": [
+   "input"
+  ],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "header"
+  ]
+ },
+ {
+  "name": "quopri.encodestring",
+  "syntax": "encodestring(input, quotetabs=False, header=False)",
+  "extra": [
+   "input"
+  ],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "quotetabs",
+   "header"
+  ]
+ },
+ {
+  "name": "random.Random",
+  "syntax": "class random.Random(a=None)",
+  "extra": [
+   "a"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "x"
+  ]
+ },
+ {
+  "name": "reprlib.Repr.repr",
+  "syntax": "repr(object)",
+  "extra": [
+   "object"
+  ],
+  "missingReq": [
+   "x"
+  ],
+  "realNames": [
+   "self",
+   "x"
+  ]
+ },
+ {
+  "name": "reprlib.Repr.repr1",
+  "syntax": "repr1(object, level)",
+  "extra": [
+   "object"
+  ],
+  "missingReq": [
+   "x"
+  ],
+  "realNames": [
+   "self",
+   "x",
+   "level"
+  ]
+ },
+ {
+  "name": "reprlib.repr",
+  "syntax": "repr(object)",
+  "extra": [
+   "object"
+  ],
+  "missingReq": [
+   "x"
+  ],
+  "realNames": [
+   "x"
+  ]
+ },
+ {
+  "name": "sched.scheduler.cancel",
+  "syntax": "sched.scheduler.cancel(...)",
+  "extra": [],
+  "missingReq": [
+   "event"
+  ],
+  "realNames": [
+   "self",
+   "event"
+  ]
+ },
+ {
+  "name": "sched.scheduler.enter",
+  "syntax": "sched.scheduler.enter(...)",
+  "extra": [],
+  "missingReq": [
+   "delay",
+   "priority",
+   "action"
+  ],
+  "realNames": [
+   "self",
+   "delay",
+   "priority",
+   "action",
+   "argument",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "sched.scheduler.enterabs",
+  "syntax": "sched.scheduler.enterabs(...)",
+  "extra": [],
+  "missingReq": [
+   "time",
+   "priority",
+   "action"
+  ],
+  "realNames": [
+   "self",
+   "time",
+   "priority",
+   "action",
+   "argument",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_b1",
+  "syntax": "stringprep.in_table_b1(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.map_table_b2",
+  "syntax": "stringprep.map_table_b2(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "stringprep.map_table_b3",
+  "syntax": "stringprep.map_table_b3(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c11",
+  "syntax": "stringprep.in_table_c11(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c12",
+  "syntax": "stringprep.in_table_c12(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c11_c12",
+  "syntax": "stringprep.in_table_c11_c12(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c21",
+  "syntax": "stringprep.in_table_c21(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c22",
+  "syntax": "stringprep.in_table_c22(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c21_c22",
+  "syntax": "stringprep.in_table_c21_c22(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c3",
+  "syntax": "stringprep.in_table_c3(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c4",
+  "syntax": "stringprep.in_table_c4(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c5",
+  "syntax": "stringprep.in_table_c5(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c6",
+  "syntax": "stringprep.in_table_c6(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c7",
+  "syntax": "stringprep.in_table_c7(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c8",
+  "syntax": "stringprep.in_table_c8(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c9",
+  "syntax": "stringprep.in_table_c9(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "sys.intern",
+  "syntax": "sys.intern()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "sysconfig.get_config_var",
+  "syntax": "sysconfig.get_config_var()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name"
+  ]
+ },
+ {
+  "name": "sysconfig.get_path",
+  "syntax": "sysconfig.get_path()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name",
+   "scheme",
+   "vars",
+   "expand"
+  ]
+ },
+ {
+  "name": "sysconfig.get_preferred_scheme",
+  "syntax": "sysconfig.get_preferred_scheme()",
+  "extra": [],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "key"
+  ]
+ },
+ {
+  "name": "textwrap.TextWrapper",
+  "syntax": "textwrap.TextWrapper(width=70, **kwargs)",
+  "extra": [
+   "kwargs"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "width",
+   "initial_indent",
+   "subsequent_indent",
+   "expand_tabs",
+   "replace_whitespace",
+   "fix_sentence_endings",
+   "break_long_words",
+   "drop_whitespace",
+   "break_on_hyphens",
+   "tabsize",
+   "max_lines",
+   "placeholder"
+  ]
+ },
+ {
+  "name": "tokenize.untokenize",
+  "syntax": "tokenize.untokenize(tokens)",
+  "extra": [
+   "tokens"
+  ],
+  "missingReq": [
+   "iterable"
+  ],
+  "realNames": [
+   "iterable"
+  ]
+ },
+ {
+  "name": "traceback.StackSummary.format_frame_summary",
+  "syntax": "traceback.StackSummary.format_frame_summary(frame)",
+  "extra": [
+   "frame"
+  ],
+  "missingReq": [
+   "frame_summary"
+  ],
+  "realNames": [
+   "self",
+   "frame_summary"
+  ]
+ },
+ {
+  "name": "tracemalloc.DomainFilter",
+  "syntax": "tracemalloc.DomainFilter(...)",
+  "extra": [],
+  "missingReq": [
+   "inclusive",
+   "domain"
+  ],
+  "realNames": [
+   "inclusive",
+   "domain"
+  ]
+ },
+ {
+  "name": "tracemalloc.Filter",
+  "syntax": "tracemalloc.Filter(...)",
+  "extra": [],
+  "missingReq": [
+   "inclusive",
+   "filename_pattern"
+  ],
+  "realNames": [
+   "inclusive",
+   "filename_pattern",
+   "lineno",
+   "all_frames",
+   "domain"
+  ]
+ },
+ {
+  "name": "tracemalloc.Frame",
+  "syntax": "tracemalloc.Frame(...)",
+  "extra": [],
+  "missingReq": [
+   "frame"
+  ],
+  "realNames": [
+   "frame"
+  ]
+ },
+ {
+  "name": "tracemalloc.Snapshot",
+  "syntax": "tracemalloc.Snapshot(...)",
+  "extra": [],
+  "missingReq": [
+   "traces",
+   "traceback_limit"
+  ],
+  "realNames": [
+   "traces",
+   "traceback_limit"
+  ]
+ },
+ {
+  "name": "tracemalloc.Snapshot.statistics",
+  "syntax": "tracemalloc.Snapshot.statistics(...)",
+  "extra": [],
+  "missingReq": [
+   "key_type"
+  ],
+  "realNames": [
+   "self",
+   "key_type",
+   "cumulative"
+  ]
+ },
+ {
+  "name": "tracemalloc.Statistic",
+  "syntax": "tracemalloc.Statistic(...)",
+  "extra": [],
+  "missingReq": [
+   "traceback",
+   "size",
+   "count"
+  ],
+  "realNames": [
+   "traceback",
+   "size",
+   "count"
+  ]
+ },
+ {
+  "name": "tracemalloc.StatisticDiff",
+  "syntax": "tracemalloc.StatisticDiff(...)",
+  "extra": [],
+  "missingReq": [
+   "traceback",
+   "size",
+   "size_diff",
+   "count",
+   "count_diff"
+  ],
+  "realNames": [
+   "traceback",
+   "size",
+   "size_diff",
+   "count",
+   "count_diff"
+  ]
+ },
+ {
+  "name": "tracemalloc.Trace",
+  "syntax": "tracemalloc.Trace(...)",
+  "extra": [],
+  "missingReq": [
+   "trace"
+  ],
+  "realNames": [
+   "trace"
+  ]
+ },
+ {
+  "name": "tracemalloc.Traceback",
+  "syntax": "tracemalloc.Traceback(...)",
+  "extra": [],
+  "missingReq": [
+   "frames"
+  ],
+  "realNames": [
+   "frames",
+   "total_nframe"
+  ]
+ },
+ {
+  "name": "types.MethodType",
+  "syntax": "MethodType(function, object)",
+  "extra": [
+   "object"
+  ],
+  "missingReq": [
+   "instance"
+  ],
+  "realNames": [
+   "function",
+   "instance"
+  ]
+ },
+ {
+  "name": "typing.ForwardRef",
+  "syntax": "typing.ForwardRef('name')",
+  "extra": [],
+  "missingReq": [
+   "arg"
+  ],
+  "realNames": [
+   "arg",
+   "is_argument",
+   "module",
+   "is_class"
+  ]
+ },
+ {
+  "name": "typing.NewType",
+  "syntax": "typing.NewType('Name', type)",
+  "extra": [
+   "type"
+  ],
+  "missingReq": [
+   "name",
+   "tp"
+  ],
+  "realNames": [
+   "name",
+   "tp"
+  ]
+ },
+ {
+  "name": "typing.TypedDict",
+  "syntax": "typing.TypedDict('Name', {'x': int})",
+  "extra": [],
+  "missingReq": [
+   "typename"
+  ],
+  "realNames": [
+   "typename",
+   "fields",
+   "total",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "typing.NamedTuple",
+  "syntax": "typing.NamedTuple('Name', [('x', int)])",
+  "extra": [],
+  "missingReq": [
+   "typename"
+  ],
+  "realNames": [
+   "typename",
+   "fields",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "typing.cast",
+  "syntax": "typing.cast(type, value)",
+  "extra": [
+   "type",
+   "value"
+  ],
+  "missingReq": [
+   "typ",
+   "val"
+  ],
+  "realNames": [
+   "typ",
+   "val"
+  ]
+ },
+ {
+  "name": "typing.assert_type",
+  "syntax": "typing.assert_type(value, type)",
+  "extra": [
+   "value",
+   "type"
+  ],
+  "missingReq": [
+   "val",
+   "typ"
+  ],
+  "realNames": [
+   "val",
+   "typ"
+  ]
+ },
+ {
+  "name": "typing.assert_never",
+  "syntax": "typing.assert_never(value)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "arg"
+  ],
+  "realNames": [
+   "arg"
+  ]
+ },
+ {
+  "name": "typing.reveal_type",
+  "syntax": "typing.reveal_type(value)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj"
+  ]
+ },
+ {
+  "name": "shutil.chown",
+  "syntax": "shutil.chown(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "user",
+   "group"
+  ]
+ },
+ {
+  "name": "shutil.copy",
+  "syntax": "shutil.copy(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "shutil.copy2",
+  "syntax": "shutil.copy2(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "shutil.copyfile",
+  "syntax": "shutil.copyfile(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "shutil.copyfileobj",
+  "syntax": "shutil.copyfileobj(...)",
+  "extra": [],
+  "missingReq": [
+   "fsrc",
+   "fdst"
+  ],
+  "realNames": [
+   "fsrc",
+   "fdst",
+   "length"
+  ]
+ },
+ {
+  "name": "shutil.copymode",
+  "syntax": "shutil.copymode(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "shutil.copystat",
+  "syntax": "shutil.copystat(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "shutil.copytree",
+  "syntax": "shutil.copytree(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "symlinks",
+   "ignore",
+   "copy_function",
+   "ignore_dangling_symlinks",
+   "dirs_exist_ok"
+  ]
+ },
+ {
+  "name": "shutil.move",
+  "syntax": "shutil.move(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "copy_function"
+  ]
+ },
+ {
+  "name": "shutil.register_archive_format",
+  "syntax": "shutil.register_archive_format(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "function"
+  ],
+  "realNames": [
+   "name",
+   "function",
+   "extra_args",
+   "description"
+  ]
+ },
+ {
+  "name": "shutil.register_unpack_format",
+  "syntax": "shutil.register_unpack_format(...)",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "extensions",
+   "function"
+  ],
+  "realNames": [
+   "name",
+   "extensions",
+   "function",
+   "extra_args",
+   "description"
+  ]
+ },
+ {
+  "name": "shutil.rmtree",
+  "syntax": "shutil.rmtree(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "ignore_errors",
+   "onerror",
+   "onexc",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "shutil.unregister_archive_format",
+  "syntax": "shutil.unregister_archive_format(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name"
+  ]
+ },
+ {
+  "name": "shutil.unregister_unpack_format",
+  "syntax": "shutil.unregister_unpack_format(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name"
+  ]
+ },
+ {
+  "name": "fileinput.hook_encoded",
+  "syntax": "fileinput.hook_encoded(...)",
+  "extra": [],
+  "missingReq": [
+   "encoding"
+  ],
+  "realNames": [
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "os.WCOREDUMP",
+  "syntax": "os.WCOREDUMP(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WEXITSTATUS",
+  "syntax": "os.WEXITSTATUS(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WIFCONTINUED",
+  "syntax": "os.WIFCONTINUED(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WIFEXITED",
+  "syntax": "os.WIFEXITED(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WIFSIGNALED",
+  "syntax": "os.WIFSIGNALED(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WIFSTOPPED",
+  "syntax": "os.WIFSTOPPED(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WSTOPSIG",
+  "syntax": "os.WSTOPSIG(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.WTERMSIG",
+  "syntax": "os.WTERMSIG(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.access",
+  "syntax": "os.access(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "mode"
+  ],
+  "realNames": [
+   "path",
+   "mode",
+   "dir_fd",
+   "effective_ids",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.chdir",
+  "syntax": "os.chdir(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.chmod",
+  "syntax": "os.chmod(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "mode"
+  ],
+  "realNames": [
+   "path",
+   "mode",
+   "dir_fd",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.chown",
+  "syntax": "os.chown(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "uid",
+   "gid"
+  ],
+  "realNames": [
+   "path",
+   "uid",
+   "gid",
+   "dir_fd",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.close",
+  "syntax": "os.close(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.closerange",
+  "syntax": "os.closerange(...)",
+  "extra": [],
+  "missingReq": [
+   "fd_low",
+   "fd_high"
+  ],
+  "realNames": [
+   "fd_low",
+   "fd_high"
+  ]
+ },
+ {
+  "name": "os.copy_file_range",
+  "syntax": "os.copy_file_range(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst",
+   "count"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "count",
+   "offset_src",
+   "offset_dst"
+  ]
+ },
+ {
+  "name": "os.device_encoding",
+  "syntax": "os.device_encoding(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.dup",
+  "syntax": "os.dup(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.dup2",
+  "syntax": "os.dup2(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "fd2"
+  ],
+  "realNames": [
+   "fd",
+   "fd2",
+   "inheritable"
+  ]
+ },
+ {
+  "name": "os.fchdir",
+  "syntax": "os.fchdir(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.fchmod",
+  "syntax": "os.fchmod(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "mode"
+  ],
+  "realNames": [
+   "fd",
+   "mode"
+  ]
+ },
+ {
+  "name": "os.fchown",
+  "syntax": "os.fchown(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "uid",
+   "gid"
+  ],
+  "realNames": [
+   "fd",
+   "uid",
+   "gid"
+  ]
+ },
+ {
+  "name": "os.fdatasync",
+  "syntax": "os.fdatasync(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.fdopen",
+  "syntax": "os.fdopen(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd",
+   "mode",
+   "buffering",
+   "encoding",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "os.fsdecode",
+  "syntax": "os.fsdecode(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename"
+  ]
+ },
+ {
+  "name": "os.fsencode",
+  "syntax": "os.fsencode(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename"
+  ]
+ },
+ {
+  "name": "os.fspath",
+  "syntax": "os.fspath(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.fstat",
+  "syntax": "os.fstat(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.fsync",
+  "syntax": "os.fsync(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.ftruncate",
+  "syntax": "os.ftruncate(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "length"
+  ],
+  "realNames": [
+   "fd",
+   "length"
+  ]
+ },
+ {
+  "name": "os.get_blocking",
+  "syntax": "os.get_blocking(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.get_inheritable",
+  "syntax": "os.get_inheritable(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.getxattr",
+  "syntax": "os.getxattr(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "attribute"
+  ],
+  "realNames": [
+   "path",
+   "attribute",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.isatty",
+  "syntax": "os.isatty(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.lchown",
+  "syntax": "os.lchown(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "uid",
+   "gid"
+  ],
+  "realNames": [
+   "path",
+   "uid",
+   "gid"
+  ]
+ },
+ {
+  "name": "os.lockf",
+  "syntax": "os.lockf(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "command",
+   "length"
+  ],
+  "realNames": [
+   "fd",
+   "command",
+   "length"
+  ]
+ },
+ {
+  "name": "os.lseek",
+  "syntax": "os.lseek(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "position",
+   "whence"
+  ],
+  "realNames": [
+   "fd",
+   "position",
+   "whence"
+  ]
+ },
+ {
+  "name": "os.lstat",
+  "syntax": "os.lstat(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.major",
+  "syntax": "os.major(...)",
+  "extra": [],
+  "missingReq": [
+   "device"
+  ],
+  "realNames": [
+   "device"
+  ]
+ },
+ {
+  "name": "os.makedev",
+  "syntax": "os.makedev(...)",
+  "extra": [],
+  "missingReq": [
+   "major",
+   "minor"
+  ],
+  "realNames": [
+   "major",
+   "minor"
+  ]
+ },
+ {
+  "name": "os.makedirs",
+  "syntax": "os.makedirs(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name",
+   "mode",
+   "exist_ok"
+  ]
+ },
+ {
+  "name": "os.memfd_create",
+  "syntax": "os.memfd_create(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name",
+   "flags"
+  ]
+ },
+ {
+  "name": "os.minor",
+  "syntax": "os.minor(...)",
+  "extra": [],
+  "missingReq": [
+   "device"
+  ],
+  "realNames": [
+   "device"
+  ]
+ },
+ {
+  "name": "os.mkdir",
+  "syntax": "os.mkdir(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "mode",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.open",
+  "syntax": "os.open(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "flags"
+  ],
+  "realNames": [
+   "path",
+   "flags",
+   "mode",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.posix_fadvise",
+  "syntax": "os.posix_fadvise(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "offset",
+   "length",
+   "advice"
+  ],
+  "realNames": [
+   "fd",
+   "offset",
+   "length",
+   "advice"
+  ]
+ },
+ {
+  "name": "os.posix_fallocate",
+  "syntax": "os.posix_fallocate(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "offset",
+   "length"
+  ],
+  "realNames": [
+   "fd",
+   "offset",
+   "length"
+  ]
+ },
+ {
+  "name": "os.pread",
+  "syntax": "os.pread(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "length",
+   "offset"
+  ],
+  "realNames": [
+   "fd",
+   "length",
+   "offset"
+  ]
+ },
+ {
+  "name": "os.preadv",
+  "syntax": "os.preadv(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "buffers",
+   "offset"
+  ],
+  "realNames": [
+   "fd",
+   "buffers",
+   "offset",
+   "flags"
+  ]
+ },
+ {
+  "name": "os.pwrite",
+  "syntax": "os.pwrite(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "buffer",
+   "offset"
+  ],
+  "realNames": [
+   "fd",
+   "buffer",
+   "offset"
+  ]
+ },
+ {
+  "name": "os.pwritev",
+  "syntax": "os.pwritev(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "buffers",
+   "offset"
+  ],
+  "realNames": [
+   "fd",
+   "buffers",
+   "offset",
+   "flags"
+  ]
+ },
+ {
+  "name": "os.read",
+  "syntax": "os.read(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "length"
+  ],
+  "realNames": [
+   "fd",
+   "length"
+  ]
+ },
+ {
+  "name": "os.readlink",
+  "syntax": "os.readlink(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.readv",
+  "syntax": "os.readv(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "buffers"
+  ],
+  "realNames": [
+   "fd",
+   "buffers"
+  ]
+ },
+ {
+  "name": "os.remove",
+  "syntax": "os.remove(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.removedirs",
+  "syntax": "os.removedirs(...)",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name"
+  ]
+ },
+ {
+  "name": "os.removexattr",
+  "syntax": "os.removexattr(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "attribute"
+  ],
+  "realNames": [
+   "path",
+   "attribute",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.rename",
+  "syntax": "os.rename(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "src_dir_fd",
+   "dst_dir_fd"
+  ]
+ },
+ {
+  "name": "os.renames",
+  "syntax": "os.renames(...)",
+  "extra": [],
+  "missingReq": [
+   "old",
+   "new"
+  ],
+  "realNames": [
+   "old",
+   "new"
+  ]
+ },
+ {
+  "name": "os.replace",
+  "syntax": "os.replace(...)",
+  "extra": [],
+  "missingReq": [
+   "src",
+   "dst"
+  ],
+  "realNames": [
+   "src",
+   "dst",
+   "src_dir_fd",
+   "dst_dir_fd"
+  ]
+ },
+ {
+  "name": "os.rmdir",
+  "syntax": "os.rmdir(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.sendfile",
+  "syntax": "os.sendfile(...)",
+  "extra": [],
+  "missingReq": [
+   "out_fd",
+   "in_fd",
+   "offset",
+   "count"
+  ],
+  "realNames": [
+   "out_fd",
+   "in_fd",
+   "offset",
+   "count"
+  ]
+ },
+ {
+  "name": "os.set_blocking",
+  "syntax": "os.set_blocking(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "blocking"
+  ],
+  "realNames": [
+   "fd",
+   "blocking"
+  ]
+ },
+ {
+  "name": "os.set_inheritable",
+  "syntax": "os.set_inheritable(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "inheritable"
+  ],
+  "realNames": [
+   "fd",
+   "inheritable"
+  ]
+ },
+ {
+  "name": "os.setxattr",
+  "syntax": "os.setxattr(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "attribute",
+   "value"
+  ],
+  "realNames": [
+   "path",
+   "attribute",
+   "value",
+   "flags",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.stat",
+  "syntax": "os.stat(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "dir_fd",
+   "follow_symlinks"
+  ]
+ },
+ {
+  "name": "os.strerror",
+  "syntax": "os.strerror(...)",
+  "extra": [],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "os.truncate",
+  "syntax": "os.truncate(...)",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "length"
+  ],
+  "realNames": [
+   "path",
+   "length"
+  ]
+ },
+ {
+  "name": "os.ttyname",
+  "syntax": "os.ttyname(...)",
+  "extra": [],
+  "missingReq": [
+   "fd"
+  ],
+  "realNames": [
+   "fd"
+  ]
+ },
+ {
+  "name": "os.umask",
+  "syntax": "os.umask(...)",
+  "extra": [],
+  "missingReq": [
+   "mask"
+  ],
+  "realNames": [
+   "mask"
+  ]
+ },
+ {
+  "name": "os.unlink",
+  "syntax": "os.unlink(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "dir_fd"
+  ]
+ },
+ {
+  "name": "os.waitstatus_to_exitcode",
+  "syntax": "os.waitstatus_to_exitcode(...)",
+  "extra": [],
+  "missingReq": [
+   "status"
+  ],
+  "realNames": [
+   "status"
+  ]
+ },
+ {
+  "name": "os.write",
+  "syntax": "os.write(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "data"
+  ],
+  "realNames": [
+   "fd",
+   "data"
+  ]
+ },
+ {
+  "name": "os.writev",
+  "syntax": "os.writev(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "buffers"
+  ],
+  "realNames": [
+   "fd",
+   "buffers"
+  ]
+ },
+ {
+  "name": "os.path.abspath",
+  "syntax": "os.path.abspath(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.basename",
+  "syntax": "os.path.basename(...)",
+  "extra": [],
+  "missingReq": [
+   "p"
+  ],
+  "realNames": [
+   "p"
+  ]
+ },
+ {
+  "name": "os.path.commonpath",
+  "syntax": "os.path.commonpath(...)",
+  "extra": [],
+  "missingReq": [
+   "paths"
+  ],
+  "realNames": [
+   "paths"
+  ]
+ },
+ {
+  "name": "os.path.commonprefix",
+  "syntax": "os.path.commonprefix(...)",
+  "extra": [],
+  "missingReq": [
+   "m"
+  ],
+  "realNames": [
+   "m"
+  ]
+ },
+ {
+  "name": "os.path.dirname",
+  "syntax": "os.path.dirname(...)",
+  "extra": [],
+  "missingReq": [
+   "p"
+  ],
+  "realNames": [
+   "p"
+  ]
+ },
+ {
+  "name": "os.path.exists",
+  "syntax": "os.path.exists(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.expanduser",
+  "syntax": "os.path.expanduser(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.expandvars",
+  "syntax": "os.path.expandvars(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.getatime",
+  "syntax": "os.path.getatime(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename"
+  ]
+ },
+ {
+  "name": "os.path.getctime",
+  "syntax": "os.path.getctime(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename"
+  ]
+ },
+ {
+  "name": "os.path.getmtime",
+  "syntax": "os.path.getmtime(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename"
+  ]
+ },
+ {
+  "name": "os.path.getsize",
+  "syntax": "os.path.getsize(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename"
+  ]
+ },
+ {
+  "name": "os.path.isabs",
+  "syntax": "os.path.isabs(...)",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s"
+  ]
+ },
+ {
+  "name": "os.path.isdir",
+  "syntax": "os.path.isdir(...)",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s"
+  ]
+ },
+ {
+  "name": "os.path.isfile",
+  "syntax": "os.path.isfile(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.isjunction",
+  "syntax": "os.path.isjunction(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.islink",
+  "syntax": "os.path.islink(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.ismount",
+  "syntax": "os.path.ismount(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.join",
+  "syntax": "os.path.join(...)",
+  "extra": [],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a",
+   "p"
+  ]
+ },
+ {
+  "name": "os.path.lexists",
+  "syntax": "os.path.lexists(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.normcase",
+  "syntax": "os.path.normcase(...)",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s"
+  ]
+ },
+ {
+  "name": "os.path.normpath",
+  "syntax": "os.path.normpath(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path"
+  ]
+ },
+ {
+  "name": "os.path.realpath",
+  "syntax": "os.path.realpath(...)",
+  "extra": [],
+  "missingReq": [
+   "filename"
+  ],
+  "realNames": [
+   "filename",
+   "strict"
+  ]
+ },
+ {
+  "name": "os.path.relpath",
+  "syntax": "os.path.relpath(...)",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "path",
+   "start"
+  ]
+ },
+ {
+  "name": "os.path.samefile",
+  "syntax": "os.path.samefile(...)",
+  "extra": [],
+  "missingReq": [
+   "f1",
+   "f2"
+  ],
+  "realNames": [
+   "f1",
+   "f2"
+  ]
+ },
+ {
+  "name": "os.path.sameopenfile",
+  "syntax": "os.path.sameopenfile(...)",
+  "extra": [],
+  "missingReq": [
+   "fp1",
+   "fp2"
+  ],
+  "realNames": [
+   "fp1",
+   "fp2"
+  ]
+ },
+ {
+  "name": "os.path.samestat",
+  "syntax": "os.path.samestat(...)",
+  "extra": [],
+  "missingReq": [
+   "s1",
+   "s2"
+  ],
+  "realNames": [
+   "s1",
+   "s2"
+  ]
+ },
+ {
+  "name": "os.path.split",
+  "syntax": "os.path.split(...)",
+  "extra": [],
+  "missingReq": [
+   "p"
+  ],
+  "realNames": [
+   "p"
+  ]
+ },
+ {
+  "name": "os.path.splitdrive",
+  "syntax": "os.path.splitdrive(...)",
+  "extra": [],
+  "missingReq": [
+   "p"
+  ],
+  "realNames": [
+   "p"
+  ]
+ },
+ {
+  "name": "os.path.splitext",
+  "syntax": "os.path.splitext(...)",
+  "extra": [],
+  "missingReq": [
+   "p"
+  ],
+  "realNames": [
+   "p"
+  ]
+ },
+ {
+  "name": "os.path.splitroot",
+  "syntax": "os.path.splitroot(...)",
+  "extra": [],
+  "missingReq": [
+   "p"
+  ],
+  "realNames": [
+   "p"
+  ]
+ },
+ {
+  "name": "fcntl.fcntl",
+  "syntax": "fcntl.fcntl(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "cmd"
+  ],
+  "realNames": [
+   "fd",
+   "cmd",
+   "arg"
+  ]
+ },
+ {
+  "name": "fcntl.flock",
+  "syntax": "fcntl.flock(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "operation"
+  ],
+  "realNames": [
+   "fd",
+   "operation"
+  ]
+ },
+ {
+  "name": "fcntl.lockf",
+  "syntax": "fcntl.lockf(...)",
+  "extra": [],
+  "missingReq": [
+   "fd",
+   "cmd"
+  ],
+  "realNames": [
+   "fd",
+   "cmd",
+   "len",
+   "start",
+   "whence"
+  ]
+ },
+ {
+  "name": "unittest.mock.Mock.assert_has_calls",
+  "syntax": "unittest.mock.Mock.assert_has_calls(...)",
+  "extra": [],
+  "missingReq": [
+   "calls"
+  ],
+  "realNames": [
+   "self",
+   "calls",
+   "any_order"
+  ]
+ },
+ {
+  "name": "unittest.mock.Mock.attach_mock",
+  "syntax": "unittest.mock.Mock.attach_mock(...)",
+  "extra": [],
+  "missingReq": [
+   "mock",
+   "attribute"
+  ],
+  "realNames": [
+   "self",
+   "mock",
+   "attribute"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.addCleanup",
+  "syntax": "unittest.TestCase.addCleanup(...)",
+  "extra": [],
+  "missingReq": [
+   "function"
+  ],
+  "realNames": [
+   "self",
+   "function",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.addTypeEqualityFunc",
+  "syntax": "unittest.TestCase.addTypeEqualityFunc(...)",
+  "extra": [],
+  "missingReq": [
+   "typeobj",
+   "function"
+  ],
+  "realNames": [
+   "self",
+   "typeobj",
+   "function"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertAlmostEqual",
+  "syntax": "unittest.TestCase.assertAlmostEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "first",
+   "second"
+  ],
+  "realNames": [
+   "self",
+   "first",
+   "second",
+   "places",
+   "msg",
+   "delta"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertCountEqual",
+  "syntax": "unittest.TestCase.assertCountEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "first",
+   "second"
+  ],
+  "realNames": [
+   "self",
+   "first",
+   "second",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertDictEqual",
+  "syntax": "unittest.TestCase.assertDictEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "d1",
+   "d2"
+  ],
+  "realNames": [
+   "self",
+   "d1",
+   "d2",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertEqual",
+  "syntax": "unittest.TestCase.assertEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "first",
+   "second"
+  ],
+  "realNames": [
+   "self",
+   "first",
+   "second",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertFalse",
+  "syntax": "unittest.TestCase.assertFalse(...)",
+  "extra": [],
+  "missingReq": [
+   "expr"
+  ],
+  "realNames": [
+   "self",
+   "expr",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertGreater",
+  "syntax": "unittest.TestCase.assertGreater(...)",
+  "extra": [],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "self",
+   "a",
+   "b",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertGreaterEqual",
+  "syntax": "unittest.TestCase.assertGreaterEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "self",
+   "a",
+   "b",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertIn",
+  "syntax": "unittest.TestCase.assertIn(...)",
+  "extra": [],
+  "missingReq": [
+   "member",
+   "container"
+  ],
+  "realNames": [
+   "self",
+   "member",
+   "container",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertIs",
+  "syntax": "unittest.TestCase.assertIs(...)",
+  "extra": [],
+  "missingReq": [
+   "expr1",
+   "expr2"
+  ],
+  "realNames": [
+   "self",
+   "expr1",
+   "expr2",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertIsInstance",
+  "syntax": "unittest.TestCase.assertIsInstance(...)",
+  "extra": [],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "cls",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertIsNone",
+  "syntax": "unittest.TestCase.assertIsNone(...)",
+  "extra": [],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertIsNot",
+  "syntax": "unittest.TestCase.assertIsNot(...)",
+  "extra": [],
+  "missingReq": [
+   "expr1",
+   "expr2"
+  ],
+  "realNames": [
+   "self",
+   "expr1",
+   "expr2",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertIsNotNone",
+  "syntax": "unittest.TestCase.assertIsNotNone(...)",
+  "extra": [],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertLess",
+  "syntax": "unittest.TestCase.assertLess(...)",
+  "extra": [],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "self",
+   "a",
+   "b",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertLessEqual",
+  "syntax": "unittest.TestCase.assertLessEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "self",
+   "a",
+   "b",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertListEqual",
+  "syntax": "unittest.TestCase.assertListEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "list1",
+   "list2"
+  ],
+  "realNames": [
+   "self",
+   "list1",
+   "list2",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertMultiLineEqual",
+  "syntax": "unittest.TestCase.assertMultiLineEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "first",
+   "second"
+  ],
+  "realNames": [
+   "self",
+   "first",
+   "second",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertNotAlmostEqual",
+  "syntax": "unittest.TestCase.assertNotAlmostEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "first",
+   "second"
+  ],
+  "realNames": [
+   "self",
+   "first",
+   "second",
+   "places",
+   "msg",
+   "delta"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertNotEqual",
+  "syntax": "unittest.TestCase.assertNotEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "first",
+   "second"
+  ],
+  "realNames": [
+   "self",
+   "first",
+   "second",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertNotIn",
+  "syntax": "unittest.TestCase.assertNotIn(...)",
+  "extra": [],
+  "missingReq": [
+   "member",
+   "container"
+  ],
+  "realNames": [
+   "self",
+   "member",
+   "container",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertNotIsInstance",
+  "syntax": "unittest.TestCase.assertNotIsInstance(...)",
+  "extra": [],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "cls",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertNotRegex",
+  "syntax": "unittest.TestCase.assertNotRegex(...)",
+  "extra": [],
+  "missingReq": [
+   "text",
+   "unexpected_regex"
+  ],
+  "realNames": [
+   "self",
+   "text",
+   "unexpected_regex",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertRaises",
+  "syntax": "unittest.TestCase.assertRaises(...)",
+  "extra": [],
+  "missingReq": [
+   "expected_exception"
+  ],
+  "realNames": [
+   "self",
+   "expected_exception",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertRaisesRegex",
+  "syntax": "unittest.TestCase.assertRaisesRegex(...)",
+  "extra": [],
+  "missingReq": [
+   "expected_exception",
+   "expected_regex"
+  ],
+  "realNames": [
+   "self",
+   "expected_exception",
+   "expected_regex",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertRegex",
+  "syntax": "unittest.TestCase.assertRegex(...)",
+  "extra": [],
+  "missingReq": [
+   "text",
+   "expected_regex"
+  ],
+  "realNames": [
+   "self",
+   "text",
+   "expected_regex",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertSequenceEqual",
+  "syntax": "unittest.TestCase.assertSequenceEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "seq1",
+   "seq2"
+  ],
+  "realNames": [
+   "self",
+   "seq1",
+   "seq2",
+   "msg",
+   "seq_type"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertSetEqual",
+  "syntax": "unittest.TestCase.assertSetEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "set1",
+   "set2"
+  ],
+  "realNames": [
+   "self",
+   "set1",
+   "set2",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertTrue",
+  "syntax": "unittest.TestCase.assertTrue(...)",
+  "extra": [],
+  "missingReq": [
+   "expr"
+  ],
+  "realNames": [
+   "self",
+   "expr",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.assertTupleEqual",
+  "syntax": "unittest.TestCase.assertTupleEqual(...)",
+  "extra": [],
+  "missingReq": [
+   "tuple1",
+   "tuple2"
+  ],
+  "realNames": [
+   "self",
+   "tuple1",
+   "tuple2",
+   "msg"
+  ]
+ },
+ {
+  "name": "unittest.TestCase.skipTest",
+  "syntax": "unittest.TestCase.skipTest(...)",
+  "extra": [],
+  "missingReq": [
+   "reason"
+  ],
+  "realNames": [
+   "self",
+   "reason"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addDuration",
+  "syntax": "unittest.TestResult.addDuration(...)",
+  "extra": [],
+  "missingReq": [
+   "test",
+   "elapsed"
+  ],
+  "realNames": [
+   "self",
+   "test",
+   "elapsed"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addError",
+  "syntax": "unittest.TestResult.addError(...)",
+  "extra": [],
+  "missingReq": [
+   "test",
+   "err"
+  ],
+  "realNames": [
+   "self",
+   "test",
+   "err"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addExpectedFailure",
+  "syntax": "unittest.TestResult.addExpectedFailure(...)",
+  "extra": [],
+  "missingReq": [
+   "test",
+   "err"
+  ],
+  "realNames": [
+   "self",
+   "test",
+   "err"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addFailure",
+  "syntax": "unittest.TestResult.addFailure(...)",
+  "extra": [],
+  "missingReq": [
+   "test",
+   "err"
+  ],
+  "realNames": [
+   "self",
+   "test",
+   "err"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addSkip",
+  "syntax": "unittest.TestResult.addSkip(...)",
+  "extra": [],
+  "missingReq": [
+   "test",
+   "reason"
+  ],
+  "realNames": [
+   "self",
+   "test",
+   "reason"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addSubTest",
+  "syntax": "unittest.TestResult.addSubTest(...)",
+  "extra": [],
+  "missingReq": [
+   "test",
+   "subtest",
+   "err"
+  ],
+  "realNames": [
+   "self",
+   "test",
+   "subtest",
+   "err"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addSuccess",
+  "syntax": "unittest.TestResult.addSuccess(...)",
+  "extra": [],
+  "missingReq": [
+   "test"
+  ],
+  "realNames": [
+   "self",
+   "test"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.addUnexpectedSuccess",
+  "syntax": "unittest.TestResult.addUnexpectedSuccess(...)",
+  "extra": [],
+  "missingReq": [
+   "test"
+  ],
+  "realNames": [
+   "self",
+   "test"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.startTest",
+  "syntax": "unittest.TestResult.startTest(...)",
+  "extra": [],
+  "missingReq": [
+   "test"
+  ],
+  "realNames": [
+   "self",
+   "test"
+  ]
+ },
+ {
+  "name": "unittest.TestResult.stopTest",
+  "syntax": "unittest.TestResult.stopTest(...)",
+  "extra": [],
+  "missingReq": [
+   "test"
+  ],
+  "realNames": [
+   "self",
+   "test"
+  ]
+ },
+ {
+  "name": "unittest.TestSuite.addTest",
+  "syntax": "unittest.TestSuite.addTest(...)",
+  "extra": [],
+  "missingReq": [
+   "test"
+  ],
+  "realNames": [
+   "self",
+   "test"
+  ]
+ },
+ {
+  "name": "unittest.TestSuite.addTests",
+  "syntax": "unittest.TestSuite.addTests(...)",
+  "extra": [],
+  "missingReq": [
+   "tests"
+  ],
+  "realNames": [
+   "self",
+   "tests"
+  ]
+ },
+ {
+  "name": "unittest.TextTestResult",
+  "syntax": "unittest.TextTestResult(...)",
+  "extra": [],
+  "missingReq": [
+   "stream",
+   "descriptions",
+   "verbosity"
+  ],
+  "realNames": [
+   "stream",
+   "descriptions",
+   "verbosity",
+   "durations"
+  ]
+ },
+ {
+  "name": "unittest.addModuleCleanup",
+  "syntax": "unittest.addModuleCleanup(...)",
+  "extra": [],
+  "missingReq": [
+   "function"
+  ],
+  "realNames": [
+   "function",
+   "args",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "unittest.expectedFailure",
+  "syntax": "unittest.expectedFailure(...)",
+  "extra": [],
+  "missingReq": [
+   "test_item"
+  ],
+  "realNames": [
+   "test_item"
+  ]
+ },
+ {
+  "name": "unittest.registerResult",
+  "syntax": "unittest.registerResult(...)",
+  "extra": [],
+  "missingReq": [
+   "result"
+  ],
+  "realNames": [
+   "result"
+  ]
+ },
+ {
+  "name": "unittest.removeResult",
+  "syntax": "unittest.removeResult(...)",
+  "extra": [],
+  "missingReq": [
+   "result"
+  ],
+  "realNames": [
+   "result"
+  ]
+ },
+ {
+  "name": "unittest.skip",
+  "syntax": "unittest.skip(...)",
+  "extra": [],
+  "missingReq": [
+   "reason"
+  ],
+  "realNames": [
+   "reason"
+  ]
+ },
+ {
+  "name": "unittest.skipIf",
+  "syntax": "unittest.skipIf(...)",
+  "extra": [],
+  "missingReq": [
+   "condition",
+   "reason"
+  ],
+  "realNames": [
+   "condition",
+   "reason"
+  ]
+ },
+ {
+  "name": "unittest.skipUnless",
+  "syntax": "unittest.skipUnless(...)",
+  "extra": [],
+  "missingReq": [
+   "condition",
+   "reason"
+  ],
+  "realNames": [
+   "condition",
+   "reason"
+  ]
+ },
+ {
+  "name": "urllib.parse.parse_qs",
+  "syntax": "urllib.parse.parse_qs()",
+  "extra": [],
+  "missingReq": [
+   "qs"
+  ],
+  "realNames": [
+   "qs",
+   "keep_blank_values",
+   "strict_parsing",
+   "encoding",
+   "errors",
+   "max_num_fields",
+   "separator"
+  ]
+ },
+ {
+  "name": "urllib.parse.parse_qsl",
+  "syntax": "urllib.parse.parse_qsl()",
+  "extra": [],
+  "missingReq": [
+   "qs"
+  ],
+  "realNames": [
+   "qs",
+   "keep_blank_values",
+   "strict_parsing",
+   "encoding",
+   "errors",
+   "max_num_fields",
+   "separator"
+  ]
+ },
+ {
+  "name": "urllib.parse.quote",
+  "syntax": "urllib.parse.quote()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "safe",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.quote_from_bytes",
+  "syntax": "urllib.parse.quote_from_bytes()",
+  "extra": [],
+  "missingReq": [
+   "bs"
+  ],
+  "realNames": [
+   "bs",
+   "safe"
+  ]
+ },
+ {
+  "name": "urllib.parse.quote_plus",
+  "syntax": "urllib.parse.quote_plus()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "safe",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.unquote",
+  "syntax": "urllib.parse.unquote()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.unquote_plus",
+  "syntax": "urllib.parse.unquote_plus()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.unquote_to_bytes",
+  "syntax": "urllib.parse.unquote_to_bytes()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "urllib.parse.unwrap",
+  "syntax": "urllib.parse.unwrap()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url"
+  ]
+ },
+ {
+  "name": "urllib.parse.urldefrag",
+  "syntax": "urllib.parse.urldefrag()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlencode",
+  "syntax": "urllib.parse.urlencode()",
+  "extra": [],
+  "missingReq": [
+   "query"
+  ],
+  "realNames": [
+   "query",
+   "doseq",
+   "safe",
+   "encoding",
+   "errors",
+   "quote_via"
+  ]
+ },
+ {
+  "name": "urllib.parse.urljoin",
+  "syntax": "urllib.parse.urljoin()",
+  "extra": [],
+  "missingReq": [
+   "base",
+   "url"
+  ],
+  "realNames": [
+   "base",
+   "url",
+   "allow_fragments"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlparse",
+  "syntax": "urllib.parse.urlparse()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url",
+   "scheme",
+   "allow_fragments"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlsplit",
+  "syntax": "urllib.parse.urlsplit()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url",
+   "scheme",
+   "allow_fragments"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlunparse",
+  "syntax": "urllib.parse.urlunparse()",
+  "extra": [],
+  "missingReq": [
+   "components"
+  ],
+  "realNames": [
+   "components"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlunsplit",
+  "syntax": "urllib.parse.urlunsplit()",
+  "extra": [],
+  "missingReq": [
+   "components"
+  ],
+  "realNames": [
+   "components"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.can_fetch",
+  "syntax": "urllib.robotparser.RobotFileParser.can_fetch()",
+  "extra": [],
+  "missingReq": [
+   "useragent",
+   "url"
+  ],
+  "realNames": [
+   "self",
+   "useragent",
+   "url"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.crawl_delay",
+  "syntax": "urllib.robotparser.RobotFileParser.crawl_delay()",
+  "extra": [],
+  "missingReq": [
+   "useragent"
+  ],
+  "realNames": [
+   "self",
+   "useragent"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.parse",
+  "syntax": "urllib.robotparser.RobotFileParser.parse()",
+  "extra": [],
+  "missingReq": [
+   "lines"
+  ],
+  "realNames": [
+   "self",
+   "lines"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.set_url",
+  "syntax": "urllib.robotparser.RobotFileParser.set_url()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "self",
+   "url"
+  ]
+ },
+ {
+  "name": "uuid.SafeUUID",
+  "syntax": "class SafeUUID(Enum)",
+  "extra": [
+   "Enum"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "values"
+  ]
+ },
+ {
+  "name": "xml.dom.minidom.parse",
+  "syntax": "xml.dom.minidom.parse()",
+  "extra": [],
+  "missingReq": [
+   "file"
+  ],
+  "realNames": [
+   "file",
+   "parser",
+   "bufsize"
+  ]
+ },
+ {
+  "name": "xml.dom.minidom.parseString",
+  "syntax": "xml.dom.minidom.parseString()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.append",
+  "syntax": "xml.etree.ElementTree.Element.append()",
+  "extra": [],
+  "missingReq": [
+   "subelement"
+  ],
+  "realNames": [
+   "self",
+   "subelement"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.extend",
+  "syntax": "xml.etree.ElementTree.Element.extend()",
+  "extra": [],
+  "missingReq": [
+   "elements"
+  ],
+  "realNames": [
+   "self",
+   "elements"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.find",
+  "syntax": "xml.etree.ElementTree.Element.find()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.findall",
+  "syntax": "xml.etree.ElementTree.Element.findall()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.findtext",
+  "syntax": "xml.etree.ElementTree.Element.findtext()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "default",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.get",
+  "syntax": "xml.etree.ElementTree.Element.get()",
+  "extra": [],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "default"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.insert",
+  "syntax": "xml.etree.ElementTree.Element.insert()",
+  "extra": [],
+  "missingReq": [
+   "index",
+   "subelement"
+  ],
+  "realNames": [
+   "self",
+   "index",
+   "subelement"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.iterfind",
+  "syntax": "xml.etree.ElementTree.Element.iterfind()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.makeelement",
+  "syntax": "xml.etree.ElementTree.Element.makeelement()",
+  "extra": [],
+  "missingReq": [
+   "tag",
+   "attrib"
+  ],
+  "realNames": [
+   "self",
+   "tag",
+   "attrib"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.remove",
+  "syntax": "xml.etree.ElementTree.Element.remove()",
+  "extra": [],
+  "missingReq": [
+   "subelement"
+  ],
+  "realNames": [
+   "self",
+   "subelement"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.Element.set",
+  "syntax": "xml.etree.ElementTree.Element.set()",
+  "extra": [],
+  "missingReq": [
+   "key",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "value"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree._setroot",
+  "syntax": "xml.etree.ElementTree.ElementTree._setroot()",
+  "extra": [],
+  "missingReq": [
+   "element"
+  ],
+  "realNames": [
+   "self",
+   "element"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.find",
+  "syntax": "xml.etree.ElementTree.ElementTree.find()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.findall",
+  "syntax": "xml.etree.ElementTree.ElementTree.findall()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.findtext",
+  "syntax": "xml.etree.ElementTree.ElementTree.findtext()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "default",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.iterfind",
+  "syntax": "xml.etree.ElementTree.ElementTree.iterfind()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ProcessingInstruction",
+  "syntax": "xml.etree.ElementTree.ProcessingInstruction()",
+  "extra": [],
+  "missingReq": [
+   "target"
+  ],
+  "realNames": [
+   "target",
+   "text"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.TreeBuilder.comment",
+  "syntax": "xml.etree.ElementTree.TreeBuilder.comment()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "self",
+   "text"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.TreeBuilder.data",
+  "syntax": "xml.etree.ElementTree.TreeBuilder.data()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "self",
+   "data"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.TreeBuilder.end",
+  "syntax": "xml.etree.ElementTree.TreeBuilder.end()",
+  "extra": [],
+  "missingReq": [
+   "tag"
+  ],
+  "realNames": [
+   "self",
+   "tag"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.TreeBuilder.pi",
+  "syntax": "xml.etree.ElementTree.TreeBuilder.pi()",
+  "extra": [],
+  "missingReq": [
+   "target"
+  ],
+  "realNames": [
+   "self",
+   "target",
+   "text"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.TreeBuilder.start",
+  "syntax": "xml.etree.ElementTree.TreeBuilder.start()",
+  "extra": [],
+  "missingReq": [
+   "tag",
+   "attrs"
+  ],
+  "realNames": [
+   "self",
+   "tag",
+   "attrs"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XML",
+  "syntax": "xml.etree.ElementTree.XML()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "text",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XMLID",
+  "syntax": "xml.etree.ElementTree.XMLID()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "text",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XMLParser.feed",
+  "syntax": "xml.etree.ElementTree.XMLParser.feed()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "self",
+   "data"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XMLPullParser.feed",
+  "syntax": "xml.etree.ElementTree.XMLPullParser.feed()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "self",
+   "data"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.fromstring",
+  "syntax": "xml.etree.ElementTree.fromstring()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "text",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.fromstringlist",
+  "syntax": "xml.etree.ElementTree.fromstringlist()",
+  "extra": [],
+  "missingReq": [
+   "sequence"
+  ],
+  "realNames": [
+   "sequence",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.indent",
+  "syntax": "xml.etree.ElementTree.indent()",
+  "extra": [],
+  "missingReq": [
+   "tree"
+  ],
+  "realNames": [
+   "tree",
+   "space",
+   "level"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.iselement",
+  "syntax": "xml.etree.ElementTree.iselement()",
+  "extra": [],
+  "missingReq": [
+   "element"
+  ],
+  "realNames": [
+   "element"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.register_namespace",
+  "syntax": "xml.etree.ElementTree.register_namespace()",
+  "extra": [],
+  "missingReq": [
+   "prefix",
+   "uri"
+  ],
+  "realNames": [
+   "prefix",
+   "uri"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.tostring",
+  "syntax": "xml.etree.ElementTree.tostring()",
+  "extra": [],
+  "missingReq": [
+   "element"
+  ],
+  "realNames": [
+   "element",
+   "encoding",
+   "method",
+   "xml_declaration",
+   "default_namespace",
+   "short_empty_elements"
+  ]
+ },
+ {
+  "name": "xml.parsers.expat.ErrorString",
+  "syntax": "xml.parsers.expat.ErrorString()",
+  "extra": [],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.characters",
+  "syntax": "xml.sax.handler.ContentHandler.characters()",
+  "extra": [],
+  "missingReq": [
+   "content"
+  ],
+  "realNames": [
+   "self",
+   "content"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.endElement",
+  "syntax": "xml.sax.handler.ContentHandler.endElement()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.endElementNS",
+  "syntax": "xml.sax.handler.ContentHandler.endElementNS()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "qname"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "qname"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.endPrefixMapping",
+  "syntax": "xml.sax.handler.ContentHandler.endPrefixMapping()",
+  "extra": [],
+  "missingReq": [
+   "prefix"
+  ],
+  "realNames": [
+   "self",
+   "prefix"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.ignorableWhitespace",
+  "syntax": "xml.sax.handler.ContentHandler.ignorableWhitespace()",
+  "extra": [],
+  "missingReq": [
+   "whitespace"
+  ],
+  "realNames": [
+   "self",
+   "whitespace"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.processingInstruction",
+  "syntax": "xml.sax.handler.ContentHandler.processingInstruction()",
+  "extra": [],
+  "missingReq": [
+   "target",
+   "data"
+  ],
+  "realNames": [
+   "self",
+   "target",
+   "data"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.setDocumentLocator",
+  "syntax": "xml.sax.handler.ContentHandler.setDocumentLocator()",
+  "extra": [],
+  "missingReq": [
+   "locator"
+  ],
+  "realNames": [
+   "self",
+   "locator"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.skippedEntity",
+  "syntax": "xml.sax.handler.ContentHandler.skippedEntity()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.startElement",
+  "syntax": "xml.sax.handler.ContentHandler.startElement()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "attrs"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "attrs"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.startElementNS",
+  "syntax": "xml.sax.handler.ContentHandler.startElementNS()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "qname",
+   "attrs"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "qname",
+   "attrs"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.startPrefixMapping",
+  "syntax": "xml.sax.handler.ContentHandler.startPrefixMapping()",
+  "extra": [],
+  "missingReq": [
+   "prefix",
+   "uri"
+  ],
+  "realNames": [
+   "self",
+   "prefix",
+   "uri"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.DTDHandler.notationDecl",
+  "syntax": "xml.sax.handler.DTDHandler.notationDecl()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "publicId",
+   "systemId"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "publicId",
+   "systemId"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.DTDHandler.unparsedEntityDecl",
+  "syntax": "xml.sax.handler.DTDHandler.unparsedEntityDecl()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "publicId",
+   "systemId",
+   "ndata"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "publicId",
+   "systemId",
+   "ndata"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.EntityResolver.resolveEntity",
+  "syntax": "xml.sax.handler.EntityResolver.resolveEntity()",
+  "extra": [],
+  "missingReq": [
+   "publicId",
+   "systemId"
+  ],
+  "realNames": [
+   "self",
+   "publicId",
+   "systemId"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ErrorHandler.error",
+  "syntax": "xml.sax.handler.ErrorHandler.error()",
+  "extra": [],
+  "missingReq": [
+   "exception"
+  ],
+  "realNames": [
+   "self",
+   "exception"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ErrorHandler.fatalError",
+  "syntax": "xml.sax.handler.ErrorHandler.fatalError()",
+  "extra": [],
+  "missingReq": [
+   "exception"
+  ],
+  "realNames": [
+   "self",
+   "exception"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ErrorHandler.warning",
+  "syntax": "xml.sax.handler.ErrorHandler.warning()",
+  "extra": [],
+  "missingReq": [
+   "exception"
+  ],
+  "realNames": [
+   "self",
+   "exception"
+  ]
+ },
+ {
+  "name": "xml.sax.saxutils.escape",
+  "syntax": "xml.sax.saxutils.escape()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "entities"
+  ]
+ },
+ {
+  "name": "xml.sax.saxutils.quoteattr",
+  "syntax": "xml.sax.saxutils.quoteattr()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "entities"
+  ]
+ },
+ {
+  "name": "xml.sax.saxutils.unescape",
+  "syntax": "xml.sax.saxutils.unescape()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "entities"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setByteStream",
+  "syntax": "xml.sax.xmlreader.InputSource.setByteStream()",
+  "extra": [],
+  "missingReq": [
+   "bytefile"
+  ],
+  "realNames": [
+   "self",
+   "bytefile"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setCharacterStream",
+  "syntax": "xml.sax.xmlreader.InputSource.setCharacterStream()",
+  "extra": [],
+  "missingReq": [
+   "charfile"
+  ],
+  "realNames": [
+   "self",
+   "charfile"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setEncoding",
+  "syntax": "xml.sax.xmlreader.InputSource.setEncoding()",
+  "extra": [],
+  "missingReq": [
+   "encoding"
+  ],
+  "realNames": [
+   "self",
+   "encoding"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setPublicId",
+  "syntax": "xml.sax.xmlreader.InputSource.setPublicId()",
+  "extra": [],
+  "missingReq": [
+   "public_id"
+  ],
+  "realNames": [
+   "self",
+   "public_id"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setSystemId",
+  "syntax": "xml.sax.xmlreader.InputSource.setSystemId()",
+  "extra": [],
+  "missingReq": [
+   "system_id"
+  ],
+  "realNames": [
+   "self",
+   "system_id"
+  ]
+ }
+]

@@ -164,7 +164,7 @@ export const referenceAdvanced = [
     "syntax": "Oct(number)",
     "description": "数値を、8進表記で表した文字列を返します。",
     "example": "x = Oct(8)",
-    "caution": "引数が整数でない場合は、変換前に整数へ丸められます。負の数は2の補数表現になります。このアプリでは負の数の桁数は値が収まる最小の型の幅になります（例：Hex(-1) は \"FFFF\" です。実 VBA で Long 型の -1 は \"FFFFFFFF\" になります）。",
+    "caution": "引数が整数でない場合は、変換前に整数へ丸められます。負の数は2の補数表現になります。このアプリでは負の数の桁数は値が収まる最小の型の幅になります（例：Oct(-1) は \"177777\" です。実 VBA で Long 型の -1 は \"37777777777\" になります）。",
     "status": "supported"
   },
   {
@@ -209,7 +209,7 @@ export const referenceAdvanced = [
     "syntax": "CDate(expression)",
     "description": "日付や時刻として解釈できる式を Date 型に変換します。数値を渡した場合は、そのシリアル値に対応する日付になります。",
     "example": "x = CDate(\"2026/1/15\")",
-    "caution": "文字列の解釈は実行環境の地域設定に依存します。日付として解釈できない場合は型が一致しないエラーになります。IsDate で事前に確認できます。",
+    "caution": "文字列の解釈は実行環境の地域設定に依存します。日付として解釈できない場合は型が一致しないエラーになります。IsDate で事前に確認できます。本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値も数値として扱われ、Variant変数へ代入するとDoubleになり、IsDateはFalseを返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -263,7 +263,7 @@ export const referenceAdvanced = [
     "syntax": "TypeName(varname)",
     "description": "変数の型名を表す文字列を返します（例：\"Integer\"、\"String\"、\"Double\"）。オブジェクトが Nothing の場合は \"Nothing\" を返します。",
     "example": "x = TypeName(42)",
-    "caution": "引数が配列の場合は、要素の型名の後に () が付いた文字列を返します。このアプリでは数値を Double として保持するため、整数リテラルでも \"Double\" を返します（実 VBA では \"Integer\" です）。",
+    "caution": "引数が配列の場合は、要素の型名の後に () が付いた文字列を返します。リテラル・宣言した型・変換関数の結果など、値の由来が分かる場合は実 VBA どおりの型名を返します。Variant 変数に代入された数値など由来が分からない数値は、このアプリでは数値を Double として保持するモデルのため \"Double\" を返します（実 VBA では代入した値の型名になります）。日付も同じモデルでシリアル値（数値）として保持されるため、Variant変数へ代入した日付は \"Double\" になります。",
     "status": "supported"
   },
   {
@@ -362,7 +362,7 @@ export const referenceAdvanced = [
     "syntax": "DateAdd(interval, number, date)",
     "description": "date に対して、interval で指定した単位（\"yyyy\"=年、\"m\"=月、\"d\"=日、\"h\"=時など）の number 分を加えた日付を返します。number に負の数を指定すると過去の日付になります。",
     "example": "x = DateAdd(\"d\", 7, Date)",
-    "caution": "interval の \"m\" は月、\"n\" は分を表します。月末の日付に月を加える場合は、結果はその月の月末日に調整されます。",
+    "caution": "interval の \"m\" は月、\"n\" は分を表します。月末の日付に月を加える場合は、結果はその月の月末日に調整されます。本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値も数値として扱われ、Variant変数へ代入するとDoubleになり、IsDateはFalseを返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -389,7 +389,7 @@ export const referenceAdvanced = [
     "syntax": "DateSerial(year, month, day)",
     "description": "年・月・日を指定して、その日付を表す値を組み立てて返します。",
     "example": "x = DateSerial(2026, 1, 15)",
-    "caution": "month に 13、day に 0 などを指定すると、翌年や前月に繰り上げ・繰り下げて解釈されます（相対的な日付指定ができます）。",
+    "caution": "month に 13、day に 0 などを指定すると、翌年や前月に繰り上げ・繰り下げて解釈されます（相対的な日付指定ができます）。本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値も数値として扱われ、Variant変数へ代入するとDoubleになり、IsDateはFalseを返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -398,7 +398,7 @@ export const referenceAdvanced = [
     "syntax": "DateValue(date)",
     "description": "日付を表す文字列を日付の値に変換して返します。時刻の部分は含まれません。",
     "example": "x = DateValue(\"2026/1/15\")",
-    "caution": "文字列の解釈は実行環境の地域設定に依存します。日付として認識できない文字列を渡すと、型が一致しないエラーになります。",
+    "caution": "文字列の解釈は実行環境の地域設定に依存します。日付として認識できない文字列を渡すと、型が一致しないエラーになります。本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値も数値として扱われ、Variant変数へ代入するとDoubleになり、IsDateはFalseを返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -470,7 +470,7 @@ export const referenceAdvanced = [
     "syntax": "TimeSerial(hour, minute, second)",
     "description": "時・分・秒を指定して、その時刻を表す値を組み立てて返します。",
     "example": "x = TimeSerial(13, 30, 0)",
-    "caution": "hour に 24 以上を指定するなど、範囲外の値は繰り上げて解釈されます。",
+    "caution": "hour に 24 以上を指定するなど、範囲外の値は繰り上げて解釈されます。本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値も数値として扱われ、Variant変数へ代入するとDoubleになり、IsDateはFalseを返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -479,7 +479,7 @@ export const referenceAdvanced = [
     "syntax": "TimeValue(time)",
     "description": "時刻を表す文字列を時刻の値に変換して返します。日付の部分は切り捨てられます。",
     "example": "x = TimeValue(\"13:30:00\")",
-    "caution": "文字列の解釈は実行環境の地域設定に依存します。",
+    "caution": "文字列の解釈は実行環境の地域設定に依存します。本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値も数値として扱われ、Variant変数へ代入するとDoubleになり、IsDateはFalseを返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -668,7 +668,7 @@ export const referenceAdvanced = [
     "syntax": "IsDate(expression)",
     "description": "式が日付として認識できるとき True を返します。",
     "example": "x = IsDate(\"2026/1/15\")",
-    "caution": "",
+    "caution": "本アプリでは日付はシリアル値（数値）として保持するモデルのため、DateSerialやCDateなどで作った日付の値（数値）に対しては False を返し、日付として解釈できる文字列に対してのみ True を返します（モデル境界）。",
     "status": "supported"
   },
   {
@@ -720,37 +720,37 @@ export const referenceAdvanced = [
     "name": "EOF",
     "category": "入出力",
     "syntax": "EOF(filenumber)",
-    "description": "Open ステートメントで開いたファイルが、末尾に達したかどうかを返します。【未対応の理由】実ファイル入出力に依存するため未対応です。",
-    "example": "x = EOF(1)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルが、末尾に達したかどうかを返します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abc\"\nClose #1\nOpen \"a.txt\" For Input As #1\nDo While Not EOF(1)\n Line Input #1, s\nLoop\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。出力・追加モードで開いたファイルでは常に True を返します。ランダム／バイナリモードでは、最後に実行した Get がレコード（必要量）を読み切れなかったときに True になります（位置が末尾かどうかでは決まりません）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "FileAttr",
     "category": "入出力",
     "syntax": "FileAttr(filenumber, [returntype])",
-    "description": "Open ステートメントで開いたファイルの、開き方のモードや OS のファイルハンドルを返します。【未対応の理由】開いている実ファイルの情報参照に依存するため未対応です。",
-    "example": "x = FileAttr(1, 1)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルの、開き方のモードや OS のファイルハンドルを返します。",
+    "example": "Open \"a.txt\" For Output As #1\nx = FileAttr(1, 1)\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。returntype=2（OS のファイルハンドル）は実 OS の値のため、実行時に決まる値として表示します。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "FileDateTime",
     "category": "入出力",
     "syntax": "FileDateTime(pathname)",
-    "description": "指定したファイルが作成された、または最後に変更された日時を返します。【未対応の理由】実ファイルの日時参照に依存するため未対応です。",
-    "example": "x = FileDateTime(\"C:\\work\\book.xlsx\")",
-    "caution": "",
-    "status": "unsupported"
+    "description": "指定したファイルが作成された、または最後に変更された日時を返します。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1\nx = FileDateTime(\"a.txt\")",
+    "caution": "ファイルの作成・更新日時はモデルの保持しない情報のため、存在するファイルでも実行時に決まる値として表示します（存在しないファイルはエラー53）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "FileLen",
     "category": "入出力",
     "syntax": "FileLen(pathname)",
-    "description": "指定したファイルの長さ（バイト数）を返します。【未対応の理由】実ファイルのサイズ参照に依存するため未対応です。",
-    "example": "x = FileLen(\"C:\\work\\book.xlsx\")",
-    "caution": "",
-    "status": "unsupported"
+    "description": "指定したファイルの長さ（バイト数）を返します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abc\"\nClose #1\nx = FileLen(\"a.txt\")",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。長さは文字数で数えます（日本語文字も1文字を1として数えるため、実ファイルのバイト数とは異なる場合があります）。開いているファイルについては Open 時点の長さを返します。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "GetAllSettings",
@@ -783,28 +783,28 @@ export const referenceAdvanced = [
     "name": "Input",
     "category": "入出力",
     "syntax": "Input(number, [#]filenumber)",
-    "description": "Open ステートメントで開いたシーケンシャルファイルから、number で指定した文字数を読み取って返します。【未対応の理由】実ファイルからの読み取りに依存するため未対応です。",
-    "example": "x = Input(10, #1)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイル（入力／バイナリモード）から、number で指定した文字数を読み取って返します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abcdef\"\nClose #1\nOpen \"a.txt\" For Input As #1\nx = Input(3, #1)\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。残りの文字数が足りない場合は、残り全部を返します。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Loc",
     "category": "入出力",
     "syntax": "Loc(filenumber)",
-    "description": "Open ステートメントで開いたファイルの、現在の読み取り・書き込み位置を返します。【未対応の理由】実ファイルの現在位置に依存するため未対応です。",
-    "example": "x = Loc(1)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルの、現在の読み取り・書き込み位置を返します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abcdef\"\nClose #1\nOpen \"a.txt\" For Input As #1\nx = Input(2, #1)\ny = Loc(1)\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。返す値の意味はモードで異なります。ランダムモードでは最後に読み書きしたレコード番号、バイナリモードでは最後に読み書きしたバイトの位置、シーケンシャルファイルでは「現在の位置÷128」を返します（一次資料の明記どおりで、位置そのものではありません）。位置は文字数で数えます。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "LOF",
     "category": "入出力",
     "syntax": "LOF(filenumber)",
-    "description": "Open ステートメントで開いたファイルのサイズ（バイト数）を返します。【未対応の理由】実ファイルのサイズに依存するため未対応です。",
-    "example": "x = LOF(1)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルのサイズ（バイト数）を返します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abc\"\nClose #1\nOpen \"a.txt\" For Input As #1\nx = LOF(1)\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。サイズは文字数で数えます（日本語文字も1文字を1として数えます）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "MacID",
@@ -828,34 +828,34 @@ export const referenceAdvanced = [
     "name": "Seek",
     "category": "入出力",
     "syntax": "Seek(filenumber) ／ Seek [#]filenumber, position",
-    "description": "Open ステートメントで開いたファイルの、現在の読み取り・書き込み位置を返します。文として使う形は、ファイル内の位置を設定します。【未対応の理由】実ファイルの現在位置・位置設定に依存するため未対応です。",
-    "example": "x = Seek(1)",
-    "caution": "ステートメントとしての Seek（位置の設定）とは別の項目です。",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルの、現在の読み取り・書き込み位置を返します。文として使う形は、ファイル内の位置を設定します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abcdef\"\nClose #1\nOpen \"a.txt\" For Input As #1\nSeek #1, 3\nx = Input(2, #1)\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。関数の形（次の読み書き位置）と文の形（位置の設定）の両方に対応します。ランダムモードでは位置はレコード番号として扱い、それ以外のモードではバイト位置（文字数）として扱います。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Spc",
     "category": "入出力",
     "syntax": "Spc(n)",
-    "description": "Print # ステートメントや Debug.Print での出力に、n 個のスペースを挿入するための位置指定関数です。【未対応の理由】ファイル・印刷出力専用の位置指定であり、出力先を持たない本アプリでは再現できないため未対応です。",
+    "description": "Print # ステートメントや Debug.Print での出力に、n 個のスペースを挿入するための位置指定関数です。",
     "example": "Debug.Print \"a\"; Spc(5); \"b\"",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "Print # と Debug.Print の出力リストの中でのみ使えます（通常の式の中では使えません）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Tab",
     "category": "入出力",
     "syntax": "Tab([n])",
-    "description": "Print # ステートメントや Debug.Print での出力位置を、n 桁目へ移すための位置指定関数です。【未対応の理由】ファイル・印刷出力専用の位置指定であり、出力先を持たない本アプリでは再現できないため未対応です。",
+    "description": "Print # ステートメントや Debug.Print での出力位置を、n 桁目へ移すための位置指定関数です。",
     "example": "Debug.Print \"a\"; Tab(10); \"b\"",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "Print # と Debug.Print の出力リストの中でのみ使えます。桁は1から数え、現在の位置より小さい桁を指定すると次の行へ進みます。引数なしでは次の印刷ゾーン（14桁ごと）へ進みます。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Do...Loop",
     "category": "繰り返し",
     "syntax": "Do [{While | Until} condition] ... Loop",
-    "description": "条件が満たされる間（While）、または条件が満たされるまで（Until）、ブロック内の文を繰り返し実行します。条件は Do の側にも Loop の側にも書けます。棚卸し表記の項目で、基礎の Do 文と同一実体です。",
+    "description": "条件が満たされる間（While）、または条件が満たされるまで（Until）、ブロック内の文を繰り返し実行します。条件は Do の側にも Loop の側にも書けます。基礎の Do 文と同一実体です。",
     "example": "Dim i As Long\nDo While i < 3\n    i = i + 1\nLoop",
     "caution": "条件を書かない Do...Loop は、Exit Do で抜けなければ無限に繰り返します。",
     "status": "supported"
@@ -864,7 +864,7 @@ export const referenceAdvanced = [
     "name": "Exit",
     "category": "文",
     "syntax": "Exit {Do | For | Function | Property | Sub}",
-    "description": "Do ループ、For ループ、Function／Sub プロシージャなどを途中で抜けます。棚卸しでは Exit として一括された項目で、基礎では Exit Do／Exit For／Exit Sub として実装されています。",
+    "description": "Do ループ、For ループ、Function／Sub プロシージャなどを途中で抜けます。基礎では Exit Do／Exit For／Exit Sub として実装されています。",
     "example": "For i = 1 To 3\n    Exit For\nNext i",
     "caution": "",
     "status": "supported"
@@ -873,7 +873,7 @@ export const referenceAdvanced = [
     "name": "For Each...Next",
     "category": "繰り返し",
     "syntax": "For Each element In group ... Next [element]",
-    "description": "配列やコレクションの各要素について、ブロック内の文を繰り返し実行します。棚卸し表記の項目で、基礎の For Each 文と同一実体です。",
+    "description": "配列やコレクションの各要素について、ブロック内の文を繰り返し実行します。基礎の For Each 文と同一実体です。",
     "example": "Dim v As Variant\nFor Each v In Array(1, 2)\n    Debug.Print v\nNext v",
     "caution": "",
     "status": "supported"
@@ -882,7 +882,7 @@ export const referenceAdvanced = [
     "name": "For...Next",
     "category": "繰り返し",
     "syntax": "For counter = start To end [Step step] ... Next [counter]",
-    "description": "カウンタ変数を start から end まで step ずつ変化させながら、ブロック内の文を繰り返し実行します。棚卸し表記の項目で、基礎の For 文と同一実体です。",
+    "description": "カウンタ変数を start から end まで step ずつ変化させながら、ブロック内の文を繰り返し実行します。基礎の For 文と同一実体です。",
     "example": "Dim total As Long\nFor i = 1 To 3\n    total = total + i\nNext i",
     "caution": "",
     "status": "supported"
@@ -891,7 +891,7 @@ export const referenceAdvanced = [
     "name": "If...Then...Else",
     "category": "分岐",
     "syntax": "If condition Then ... [ElseIf condition Then ...] [Else ...] End If",
-    "description": "条件が True のときにブロック内の文を実行します。ElseIf で条件を追加し、Else でどの条件にも当てはまらない場合の処理を書きます。棚卸し表記の項目で、基礎の If 文と同一実体です。",
+    "description": "条件が True のときにブロック内の文を実行します。ElseIf で条件を追加し、Else でどの条件にも当てはまらない場合の処理を書きます。基礎の If 文と同一実体です。",
     "example": "Dim x As Long\nIf 1 = 1 Then\n    x = 1\nElse\n    x = 2\nEnd If",
     "caution": "",
     "status": "supported"
@@ -900,7 +900,7 @@ export const referenceAdvanced = [
     "name": "AppActivate",
     "category": "文",
     "syntax": "AppActivate title, [wait]",
-    "description": "実行中の他のアプリケーションのウィンドウをアクティブにします。title にはタイトルバーに表示される文字列を指定します。【未対応の理由】OS のアプリケーションウィンドウの操作はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "実行中の他のアプリケーションのウィンドウをアクティブにします。title にはタイトルバーに表示される文字列を指定します。【未対応の理由】OS のアプリケーションウィンドウの操作はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "AppActivate \"Microsoft Excel\"",
     "caution": "",
     "status": "unsupported"
@@ -909,7 +909,7 @@ export const referenceAdvanced = [
     "name": "Beep",
     "category": "文",
     "syntax": "Beep",
-    "description": "コンピュータのスピーカーからビープ音を鳴らします。【未対応の理由】システムのサウンド装置への出力はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "コンピュータのスピーカーからビープ音を鳴らします。【未対応の理由】システムのサウンド装置への出力はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Beep",
     "caution": "",
     "status": "unsupported"
@@ -918,7 +918,7 @@ export const referenceAdvanced = [
     "name": "Call",
     "category": "手続き",
     "syntax": "Call name [argumentlist]",
-    "description": "Sub または Function プロシージャへ制御を移して呼び出します。Call を使う場合は、引数リストを括弧で囲む必要があります。【未対応の理由】本アプリは単一の Sub のみを扱い、Call によるプロシージャ呼び出しは受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "Sub または Function プロシージャへ制御を移して呼び出します。Call を使う場合は、引数リストを括弧で囲む必要があります。【未対応の理由】本アプリは単一の Sub のみを扱い、Call によるプロシージャ呼び出しは受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Call MySub(1, 2)",
     "caution": "Call を省略して呼び出す場合は、引数を括弧で囲みません。",
     "status": "unsupported"
@@ -927,34 +927,34 @@ export const referenceAdvanced = [
     "name": "ChDir",
     "category": "入出力",
     "syntax": "ChDir path",
-    "description": "カレントフォルダ（現在の作業フォルダ）を変更します。【未対応の理由】実ファイルシステムのカレントフォルダ変更に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "ChDir \"C:\\work\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "カレントフォルダ（現在の作業フォルダ）を変更します。",
+    "example": "MkDir \"work\"\nChDir \"work\"\nx = CurDir",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。ドライブ付きのパスを指定しても、現在のドライブ自体は変わりません（ドライブの変更は ChDrive の役割です）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "ChDrive",
     "category": "入出力",
     "syntax": "ChDrive drive",
-    "description": "カレントドライブを変更します。【未対応の理由】実ドライブの変更に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "ChDrive \"C\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "カレントドライブを変更します。",
+    "example": "ChDrive \"D\"\nx = CurDir",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。ドライブは A〜Z のすべてが仮想的に存在するものとして扱います。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Close",
     "category": "入出力",
     "syntax": "Close [[#]filenumberlist]",
-    "description": "Open ステートメントで開いたファイル入出力を終了し、ファイルを閉じます。【未対応の理由】実ファイル入出力に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Close #1",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイル入出力を終了し、ファイルを閉じます。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。開いていないファイル番号を指定するとエラー52になります。引数なしでは、開いている全ファイルを閉じます。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Const",
     "category": "宣言",
     "syntax": "Const constname [As type] = expression",
-    "description": "定数を宣言します。定数には実行中に値を代入できません。モジュールレベルでは Public／Private も指定できます。【未対応の理由】基礎エンジンは Const 文を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。本アプリで使える定数は組み込み定数のみです。",
+    "description": "定数を宣言します。定数には実行中に値を代入できません。モジュールレベルでは Public／Private も指定できます。【未対応の理由】基礎エンジンは Const 文を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。本アプリで使える定数は組み込み定数のみです。",
     "example": "Const MaxCount As Long = 100",
     "caution": "",
     "status": "unsupported"
@@ -963,7 +963,7 @@ export const referenceAdvanced = [
     "name": "Declare",
     "category": "宣言",
     "syntax": "Declare [PtrSafe] {Sub | Function} name Lib \"libname\" [Alias \"aliasname\"] [([arglist])] [As type]",
-    "description": "DLL（ダイナミックリンクライブラリ）に含まれる外部プロシージャを、モジュールレベルで宣言します。【未対応の理由】外部 DLL のプロシージャの宣言と実行はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "DLL（ダイナミックリンクライブラリ）に含まれる外部プロシージャを、モジュールレベルで宣言します。【未対応の理由】外部 DLL のプロシージャの宣言と実行はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Declare Function GetTickCount Lib \"kernel32\" () As Long",
     "caution": "",
     "status": "unsupported"
@@ -972,7 +972,7 @@ export const referenceAdvanced = [
     "name": "Deftype",
     "category": "宣言",
     "syntax": "Deftype letterrange",
-    "description": "DefBool、DefByte、DefInt、DefLng、DefCur、DefSng、DefDbl、DefDec、DefDate、DefStr、DefObj、DefVar など14種の総称です。変数名の先頭文字ごとに、宣言時の既定のデータ型をモジュールレベルで設定します。【未対応の理由】基礎エンジンは Deftype 系の宣言を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。（プローブは DefInt で実施）",
+    "description": "DefBool、DefByte、DefInt、DefLng、DefCur、DefSng、DefDbl、DefDec、DefDate、DefStr、DefObj、DefVar など14種の総称です。変数名の先頭文字ごとに、宣言時の既定のデータ型をモジュールレベルで設定します。【未対応の理由】基礎エンジンは Deftype 系の宣言を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "DefInt I-N",
     "caution": "",
     "status": "unsupported"
@@ -981,7 +981,7 @@ export const referenceAdvanced = [
     "name": "DeleteSetting",
     "category": "入出力",
     "syntax": "DeleteSetting appname, section, [key]",
-    "description": "Windows レジストリ内の Visual Basic の設定領域から、アプリケーションの設定（セクションまたはキー）を削除します。【未対応の理由】Windows レジストリの削除はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "Windows レジストリ内の Visual Basic の設定領域から、アプリケーションの設定（セクションまたはキー）を削除します。【未対応の理由】Windows レジストリの削除はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "DeleteSetting \"MyApp\", \"Startup\"",
     "caution": "",
     "status": "unsupported"
@@ -990,7 +990,7 @@ export const referenceAdvanced = [
     "name": "End",
     "category": "文",
     "syntax": "End",
-    "description": "実行を直ちに終了します。変数の解放やファイルの終了処理は行われません。【未対応の理由】基礎エンジンは単独の End 文を持たず、End If などブロックの終端としてのみ扱うため未対応です。プローブでは「対応する開始文がありません：End」と停止しました。",
+    "description": "実行を直ちに終了します。変数の解放やファイルの終了処理は行われません。【未対応の理由】基礎エンジンは単独の End 文を持たず、End If などブロックの終端としてのみ扱うため未対応です。基礎エンジンでは単独の End は「対応する開始文がありません：End」というエラーで停止します。",
     "example": "End",
     "caution": "End If、End Select、End Sub などは、それぞれ対応するブロックの終端であり、この End 文とは別の扱いです。",
     "status": "unsupported"
@@ -999,7 +999,7 @@ export const referenceAdvanced = [
     "name": "Enum",
     "category": "宣言",
     "syntax": "[Public | Private] Enum name ... End Enum",
-    "description": "列挙型を定義します。メンバーには自動的に連番の Long 値が割り当てられます。【未対応の理由】基礎エンジンは Enum 定義を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。組み込みの列挙定数（vb〜 で始まる定数）は利用できます。",
+    "description": "列挙型を定義します。メンバーには自動的に連番の Long 値が割り当てられます。【未対応の理由】基礎エンジンは Enum 定義を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。組み込みの列挙定数（vb〜 で始まる定数）は利用できます。",
     "example": "Enum Colors\n    Red\n    Green\nEnd Enum",
     "caution": "",
     "status": "unsupported"
@@ -1008,7 +1008,7 @@ export const referenceAdvanced = [
     "name": "Erase",
     "category": "配列",
     "syntax": "Erase arraylist",
-    "description": "配列を再初期化します。固定長配列では各要素が初期値に戻り、動的配列では確保した領域が解放されます。【未対応の理由】基礎エンジンは Erase 文を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "配列を再初期化します。固定長配列では各要素が初期値に戻り、動的配列では確保した領域が解放されます。【未対応の理由】基礎エンジンは Erase 文を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Erase myArray",
     "caution": "",
     "status": "unsupported"
@@ -1017,7 +1017,7 @@ export const referenceAdvanced = [
     "name": "Event",
     "category": "手続き",
     "syntax": "[Public] Event procedurename [(arglist)]",
-    "description": "クラスモジュールで、カスタムイベントを宣言します。発生は RaiseEvent 文で行います。【未対応の理由】クラスモジュールとイベント機構を本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "クラスモジュールで、カスタムイベントを宣言します。発生は RaiseEvent 文で行います。【未対応の理由】クラスモジュールとイベント機構を本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Public Event Finished()",
     "caution": "",
     "status": "unsupported"
@@ -1026,16 +1026,16 @@ export const referenceAdvanced = [
     "name": "FileCopy",
     "category": "入出力",
     "syntax": "FileCopy source, destination",
-    "description": "ファイルをコピーします。source はコピー元、destination はコピー先のパスです。【未対応の理由】実ファイルのコピーに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "FileCopy \"a.txt\", \"b.txt\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "ファイルをコピーします。source はコピー元、destination はコピー先のパスです。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1\nFileCopy \"a.txt\", \"b.txt\"",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。開いているファイルをコピー元・コピー先に指定するとエラー55になります。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Function",
     "category": "手続き",
     "syntax": "[Public | Private | Friend] [Static] Function name [(arglist)] [As type] ... End Function",
-    "description": "値を返すユーザー定義の Function プロシージャを定義します。戻り値は、プロシージャ名への代入で設定します。【未対応の理由】本アプリは単一の Sub のみを扱い、Function プロシージャの定義は受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "値を返すユーザー定義の Function プロシージャを定義します。戻り値は、プロシージャ名への代入で設定します。【未対応の理由】本アプリは単一の Sub のみを扱い、Function プロシージャの定義は受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Function Twice(ByVal n As Long) As Long\n    Twice = n * 2\nEnd Function",
     "caution": "",
     "status": "unsupported"
@@ -1044,16 +1044,16 @@ export const referenceAdvanced = [
     "name": "Get",
     "category": "入出力",
     "syntax": "Get [#]filenumber, [recnumber], varname",
-    "description": "Open ステートメントで開いたランダムアクセス／バイナリファイルから、変数へデータを読み取ります。【未対応の理由】実ファイルからの読み取りに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Get #1, 1, myValue",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたランダムアクセス／バイナリファイルから、変数へデータを読み取ります。recnumber を省略すると、現在の位置から読み取ります。",
+    "example": "Dim x As Long\nx = 42\nOpen \"data.bin\" For Random As #1 Len = 4\nPut #1, 1, x\nx = 0\nGet #1, 1, x\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。読み取りは変数の型で決まる形式で行います（Integer は2バイト、Long は4バイト、Double は8バイトなど。Variant はファイル内の型情報から復元します）。ファイルの終わりを超えて読んでもエラーにはならず、不足分は 0 として読み取られ、EOF が True になります。位置や長さは文字数で数えます（1文字を1バイトとして数えるため、日本語文字を含む文字列では実ファイルのバイト数と異なる場合があります）。数値の Variant は本アプリでは Double として保持するため、数値の読み書きは Double の形式になります。固定長文字列とユーザー定義型は本アプリで宣言できないため、その形式のレコードは扱いません。意味論は Microsoft Learn と MS-VBAL の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "GoSub...Return",
     "category": "手続き",
     "syntax": "GoSub line ... Return",
-    "description": "同じプロシージャ内のラベル行へ分岐し、Return 文で GoSub の次の文へ戻ります。【未対応の理由】基礎エンジンはラベルと GoSub...Return を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "同じプロシージャ内のラベル行へ分岐し、Return 文で GoSub の次の文へ戻ります。【未対応の理由】基礎エンジンはラベルと GoSub...Return を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "GoSub MyLabel",
     "caution": "",
     "status": "unsupported"
@@ -1062,7 +1062,7 @@ export const referenceAdvanced = [
     "name": "GoTo",
     "category": "手続き",
     "syntax": "GoTo line",
-    "description": "同じプロシージャ内のラベル行へ、無条件に分岐します。【未対応の理由】基礎エンジンは GoTo とラベルを受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。基礎のエラー処理は On Error GoTo 0 の範囲に限られます。",
+    "description": "同じプロシージャ内のラベル行へ、無条件に分岐します。【未対応の理由】基礎エンジンは GoTo とラベルを受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。基礎のエラー処理は On Error GoTo 0 の範囲に限られます。",
     "example": "GoTo MyLabel",
     "caution": "",
     "status": "unsupported"
@@ -1071,7 +1071,7 @@ export const referenceAdvanced = [
     "name": "Implements",
     "category": "宣言",
     "syntax": "Implements interfacename",
-    "description": "クラスモジュールが、指定したインターフェース（または他のクラス）を実装することを宣言します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "クラスモジュールが、指定したインターフェース（または他のクラス）を実装することを宣言します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Implements IMyInterface",
     "caution": "",
     "status": "unsupported"
@@ -1080,34 +1080,34 @@ export const referenceAdvanced = [
     "name": "Input #",
     "category": "入出力",
     "syntax": "Input #filenumber, varlist",
-    "description": "Open ステートメントで開いたシーケンシャルファイルからデータを読み取り、カンマ区切りの値を varlist の変数へ順に代入します。【未対応の理由】実ファイルからの読み取りに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Input #1, myValue",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイル（入力／バイナリモード）からデータを読み取り、カンマ区切りの値を varlist の変数へ順に代入します。",
+    "example": "Dim a As String, b As Long\nOpen \"a.txt\" For Output As #1\nWrite #1, \"abc\", 42\nClose #1\nOpen \"a.txt\" For Input As #1\nInput #1, a, b\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。数値型の変数に数値でないデータを読み込むと 0 が代入されます。ファイルの終わりを超えて読もうとするとエラー62になります。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Kill",
     "category": "入出力",
     "syntax": "Kill pathname",
-    "description": "指定したファイルを削除します。パスにワイルドカードも使えます。【未対応の理由】実ファイルの削除に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Kill \"a.txt\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "指定したファイルを削除します。パスにワイルドカードも使えます。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1\nKill \"a.txt\"",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。ワイルドカード（* と?）も使えます。開いているファイルは削除できません（エラー55）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Line Input #",
     "category": "入出力",
     "syntax": "Line Input #filenumber, varname",
-    "description": "Open ステートメントで開いたシーケンシャルファイルから1行を読み取り、文字列変数へ代入します。【未対応の理由】実ファイルからの読み取りに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Line Input #1, myLine",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイル（入力／バイナリモード）から1行を読み取り、文字列変数へ代入します。",
+    "example": "Dim s As String\nOpen \"a.txt\" For Output As #1\nPrint #1, \"1行目\"\nClose #1\nOpen \"a.txt\" For Input As #1\nLine Input #1, s\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。行の区切りは CR または CRLF で、区切り文字自体は代入されません。LF だけでは行は終わりません。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Load",
     "category": "文",
     "syntax": "Load object",
-    "description": "フォームやコントロールなどのオブジェクトをメモリへ読み込みます（表示はされません）。【未対応の理由】UserForm などの GUI オブジェクトを本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "フォームやコントロールなどのオブジェクトをメモリへ読み込みます（表示はされません）。【未対応の理由】UserForm などの GUI オブジェクトを本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Load UserForm1",
     "caution": "",
     "status": "unsupported"
@@ -1116,25 +1116,25 @@ export const referenceAdvanced = [
     "name": "Lock",
     "category": "入出力",
     "syntax": "Lock [#]filenumber [, recordrange]",
-    "description": "Open ステートメントで開いたファイルの全体、またはレコードの範囲を、他のプロセスからアクセスできないようロックします。【未対応の理由】実ファイルのロックに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Lock #1",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルの全体、またはレコードの範囲を、他のプロセスからアクセスできないようロックします。範囲は「開始 To 終了」の形でも指定できます。",
+    "example": "Open \"data.bin\" For Random As #1\nLock #1, 1 To 10\nUnlock #1, 1 To 10\nClose #1",
+    "caution": "本アプリは単独実行のモデルのため、他のプロセスとの排他そのものは観測できません。代わりに、ロックした範囲の記録と Unlock との対応付け（対応しない範囲の解除はエラーになる、ファイルを閉じるとロックはすべて解除される、シーケンシャルファイルでは範囲を指定しても全体のロックになる）を再現しています。意味論は Microsoft Learn と MS-VBAL の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Unlock",
     "category": "入出力",
     "syntax": "Unlock [#]filenumber [, recordrange]",
-    "description": "Lock 文でかけたロックを解除し、他のプロセスがファイルへアクセスできるようにします。【未対応の理由】実ファイルのロック解除に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Unlock #1",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Lock 文でかけたロックを解除し、他のプロセスがファイルへアクセスできるようにします。範囲を省略すると、そのファイルのロックをすべて解除します。",
+    "example": "Open \"data.bin\" For Random As #1\nLock #1\nUnlock #1\nClose #1",
+    "caution": "範囲を指定して解除する場合は、Lock 文で指定した範囲と正確に一致しなければならず、一致しない場合はエラー70（アクセス拒否）になります。ファイルを閉じるとロックはすべて解除されます。本アプリは単独実行のモデルのため、他のプロセスとの排他そのものは観測できません。意味論は Microsoft Learn と MS-VBAL の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "LSet",
     "category": "文字列",
     "syntax": "LSet stringvar = string",
-    "description": "固定長文字列の変数へ、文字列を左詰めで代入します。ユーザー定義型の変数同士の代入にも使います。【未対応の理由】基礎エンジンは固定長文字列（String * 長さ）を未対応としており、LSet 文も受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "固定長文字列の変数へ、文字列を左詰めで代入します。ユーザー定義型の変数同士の代入にも使います。【未対応の理由】基礎エンジンは固定長文字列（String * 長さ）を未対応としており、LSet 文も受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "LSet myFixed = \"abc\"",
     "caution": "",
     "status": "unsupported"
@@ -1143,25 +1143,25 @@ export const referenceAdvanced = [
     "name": "MkDir",
     "category": "入出力",
     "syntax": "MkDir path",
-    "description": "新しいフォルダを作成します。【未対応の理由】実ファイルシステムへのフォルダ作成に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "MkDir \"C:\\work\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "新しいフォルダを作成します。",
+    "example": "MkDir \"work\"",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。親フォルダが無い場合はエラー76、既に存在する場合はエラー75になります。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Name",
     "category": "入出力",
     "syntax": "Name oldpathname As newpathname",
-    "description": "ファイルやフォルダの名前を変更します。別のフォルダを指定すると移動もできます。【未対応の理由】実ファイル／フォルダの名前変更・移動に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Name \"a.txt\" As \"b.txt\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "ファイルやフォルダの名前を変更します。別のフォルダを指定すると移動もできます。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1\nName \"a.txt\" As \"b.txt\"",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。ドライブをまたぐ変更はエラー74になります。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "On...GoSub, On...GoTo",
     "category": "手続き",
     "syntax": "On expression GoSub destinationlist / On expression GoTo destinationlist",
-    "description": "式の値（1始まり）に応じて、列挙したラベルのうち対応する位置のラベルへ分岐します。GoSub 版は Return で戻ります。【未対応の理由】基礎エンジンはラベルへの分岐を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "式の値（1始まり）に応じて、列挙したラベルのうち対応する位置のラベルへ分岐します。GoSub 版は Return で戻ります。【未対応の理由】基礎エンジンはラベルへの分岐を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "On 1 GoTo Label1",
     "caution": "",
     "status": "unsupported"
@@ -1170,16 +1170,16 @@ export const referenceAdvanced = [
     "name": "Open",
     "category": "入出力",
     "syntax": "Open pathname For mode [Access access] [lock] As [#]filenumber [Len=reclength]",
-    "description": "ファイルを開き、ファイル番号を通じた入出力を可能にします。mode には Input、Output、Append、Random、Binary などを指定します。【未対応の理由】実ファイル入出力に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Open \"a.txt\" For Input As #1",
-    "caution": "",
-    "status": "unsupported"
+    "description": "ファイルを開き、ファイル番号を通じた入出力を可能にします。mode には Input、Output、Append、Random、Binary などを指定します。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abc\"\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。モードは Input／Output／Append／Random／Binary のすべてに対応します（モードを省略すると Random になります）。Random のレコード長（Len=）の既定値は 128 で、Binary では Len= は無視されます。Random／Binary の読み書きは Get／Put 文で行います。Access／ロックの指定は受理しますが、単独実行のモデルでは効果を持ちません。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Option Compare",
     "category": "宣言",
     "syntax": "Option Compare {Binary | Text | Database}",
-    "description": "モジュール内での文字列比較の既定の方法を指定します。Binary は文字コード順、Text は大文字小文字を区別しない順です。【未対応の理由】基礎エンジンは Option Compare を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。比較方法の指定は、StrComp や InStr などの compare 引数で行います。",
+    "description": "モジュール内での文字列比較の既定の方法を指定します。Binary は文字コード順、Text は大文字小文字を区別しない順です。【未対応の理由】基礎エンジンは Option Compare を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。比較方法の指定は、StrComp や InStr などの compare 引数で行います。",
     "example": "Option Compare Text",
     "caution": "",
     "status": "unsupported"
@@ -1188,7 +1188,7 @@ export const referenceAdvanced = [
     "name": "Option Private",
     "category": "宣言",
     "syntax": "Option Private Module",
-    "description": "モジュールの内容（Public なプロシージャや変数など）を、他のプロジェクトから参照できないようにします。【未対応の理由】複数モジュール／プロジェクトの概念を本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "モジュールの内容（Public なプロシージャや変数など）を、他のプロジェクトから参照できないようにします。【未対応の理由】複数モジュール／プロジェクトの概念を本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Option Private Module",
     "caution": "",
     "status": "unsupported"
@@ -1197,16 +1197,16 @@ export const referenceAdvanced = [
     "name": "Print #",
     "category": "入出力",
     "syntax": "Print #filenumber, [outputlist]",
-    "description": "書式付きのデータを、Open ステートメントで開いたシーケンシャルファイルへ書き込みます。【未対応の理由】実ファイルへの書き込みに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Print #1, \"abc\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "書式付きのデータを、Open ステートメントで開いたシーケンシャルファイルへ書き込みます。",
+    "example": "Open \"a.txt\" For Output As #1\nPrint #1, \"abc\", 123\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。「,」は14桁ごとの印刷ゾーンへ進み、「;」は続けて書きます。行幅は Width # で設定できます。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Private",
     "category": "宣言",
     "syntax": "Private [WithEvents] varname [([subscripts])] [As [New] type]",
-    "description": "モジュールレベルの Private 変数を宣言します。その変数は、宣言したモジュール内でのみ使えます。【未対応の理由】基礎エンジンはモジュールレベルの Private 宣言を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。変数の宣言は Sub の中での Dim で行います。",
+    "description": "モジュールレベルの Private 変数を宣言します。その変数は、宣言したモジュール内でのみ使えます。【未対応の理由】基礎エンジンはモジュールレベルの Private 宣言を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。変数の宣言は Sub の中での Dim で行います。",
     "example": "Private myValue As Long",
     "caution": "",
     "status": "unsupported"
@@ -1215,7 +1215,7 @@ export const referenceAdvanced = [
     "name": "Property Get",
     "category": "手続き",
     "syntax": "[Public | Private | Friend] [Static] Property Get name [(arglist)] [As type] ... End Property",
-    "description": "クラスモジュールで、プロパティの値を返す Property プロシージャを定義します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "クラスモジュールで、プロパティの値を返す Property プロシージャを定義します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Public Property Get MyValue() As Long\nEnd Property",
     "caution": "",
     "status": "unsupported"
@@ -1224,7 +1224,7 @@ export const referenceAdvanced = [
     "name": "Property Let",
     "category": "手続き",
     "syntax": "[Public | Private | Friend] [Static] Property Let name ([arglist,] value) ... End Property",
-    "description": "クラスモジュールで、プロパティへ値を設定する Property プロシージャを定義します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "クラスモジュールで、プロパティへ値を設定する Property プロシージャを定義します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Public Property Let MyValue(ByVal v As Long)\nEnd Property",
     "caution": "",
     "status": "unsupported"
@@ -1233,7 +1233,7 @@ export const referenceAdvanced = [
     "name": "Property Set",
     "category": "手続き",
     "syntax": "[Public | Private | Friend] [Static] Property Set name ([arglist,] reference) ... End Property",
-    "description": "クラスモジュールで、プロパティへオブジェクト参照を設定する Property プロシージャを定義します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "クラスモジュールで、プロパティへオブジェクト参照を設定する Property プロシージャを定義します。【未対応の理由】クラスモジュールを本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Public Property Set MyObj(ByVal v As Object)\nEnd Property",
     "caution": "",
     "status": "unsupported"
@@ -1242,7 +1242,7 @@ export const referenceAdvanced = [
     "name": "Public",
     "category": "宣言",
     "syntax": "Public [WithEvents] varname [([subscripts])] [As [New] type]",
-    "description": "モジュールレベルの Public 変数を宣言します。その変数は、すべてのモジュールから使えます。【未対応の理由】基礎エンジンはモジュールレベルの Public 宣言を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。変数の宣言は Sub の中での Dim で行います。",
+    "description": "モジュールレベルの Public 変数を宣言します。その変数は、すべてのモジュールから使えます。【未対応の理由】基礎エンジンはモジュールレベルの Public 宣言を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。変数の宣言は Sub の中での Dim で行います。",
     "example": "Public myValue As Long",
     "caution": "",
     "status": "unsupported"
@@ -1251,16 +1251,16 @@ export const referenceAdvanced = [
     "name": "Put",
     "category": "入出力",
     "syntax": "Put [#]filenumber, [recnumber], varname",
-    "description": "変数の内容を、Open ステートメントで開いたランダムアクセス／バイナリファイルへ書き込みます。【未対応の理由】実ファイルへの書き込みに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Put #1, 1, myValue",
-    "caution": "",
-    "status": "unsupported"
+    "description": "変数の内容を、Open ステートメントで開いたランダムアクセス／バイナリファイルへ書き込みます。recnumber を省略すると、現在の位置へ書き込みます。",
+    "example": "Dim x As Long\nx = 42\nOpen \"data.bin\" For Random As #1 Len = 4\nPut #1, 1, x\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。書き込みは変数（式）の型で決まる形式で行います（Integer は2バイト、Long は4バイト、Double は8バイトなど。Variant は型情報を付けて書き込みます）。ランダムアクセスでは、データがレコード長（Len=）を超えるとエラー59、レコード番号が 0 以下だとエラー63 になります。読み取り専用のファイルへは書き込めません（エラー70）。位置や長さは文字数で数えます（1文字を1バイトとして数えるため、日本語文字を含む文字列では実ファイルのバイト数と異なる場合があります）。数値の Variant は本アプリでは Double として保持するため、数値の書き込みは Double の形式になります。固定長文字列とユーザー定義型は本アプリで宣言できないため、その形式のレコードは扱いません。意味論は Microsoft Learn と MS-VBAL の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "RaiseEvent",
     "category": "手続き",
     "syntax": "RaiseEvent eventname [(argumentlist)]",
-    "description": "Event 文で宣言したカスタムイベントを発生させます。【未対応の理由】イベント機構を本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "Event 文で宣言したカスタムイベントを発生させます。【未対応の理由】イベント機構を本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "RaiseEvent Finished",
     "caution": "",
     "status": "unsupported"
@@ -1269,7 +1269,7 @@ export const referenceAdvanced = [
     "name": "Randomize",
     "category": "数値",
     "syntax": "Randomize [number]",
-    "description": "乱数ジェネレータを初期化し、Rnd 関数が返す乱数の列を変えます。number を省略するとシステムタイマに基づく値が使われます。【未対応の理由】基礎エンジンは Randomize 文を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。Rnd 関数そのものは利用できます。",
+    "description": "乱数ジェネレータを初期化し、Rnd 関数が返す乱数の列を変えます。number を省略するとシステムタイマに基づく値が使われます。【未対応の理由】基礎エンジンは Randomize 文を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。Rnd 関数そのものは利用できます。",
     "example": "Randomize",
     "caution": "",
     "status": "unsupported"
@@ -1278,7 +1278,7 @@ export const referenceAdvanced = [
     "name": "ReDim",
     "category": "配列",
     "syntax": "ReDim [Preserve] varname(subscripts) [As type]",
-    "description": "動的配列の大きさを宣言し直します。Preserve を付けると、既存の要素の値を保持したまま大きさを変更できます。【未対応の理由】基礎エンジンは動的配列と ReDim を未対応として名指しで停止するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。固定長の配列は Dim で宣言します。",
+    "description": "動的配列の大きさを宣言し直します。Preserve を付けると、既存の要素の値を保持したまま大きさを変更できます。【未対応の理由】基礎エンジンは動的配列と ReDim を未対応として名指しで停止するため未対応です。基礎エンジンでは構文名を挙げて停止します。固定長の配列は Dim で宣言します。",
     "example": "ReDim myArray(10)",
     "caution": "",
     "status": "unsupported"
@@ -1287,16 +1287,16 @@ export const referenceAdvanced = [
     "name": "Reset",
     "category": "入出力",
     "syntax": "Reset",
-    "description": "Open ステートメントで開いたすべてのファイルを閉じ、書き込みバッファの内容をファイルへ書き込みます。【未対応の理由】実ファイル入出力に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Reset",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたすべてのファイルを閉じ、書き込みバッファの内容をファイルへ書き込みます。",
+    "example": "Open \"a.txt\" For Output As #1\nReset",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。書き込みは即時反映のモデルのため、バッファの書き出しは行いません（閉じる動作のみです）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Resume",
     "category": "エラー処理",
     "syntax": "Resume [{Next | line}]",
-    "description": "エラー処理ルーチンの終了後に、実行を再開します。Resume はエラーになった文から、Resume Next は次の文から、Resume line は指定したラベルから再開します。【未対応の理由】基礎エンジンのエラー処理は On Error Resume Next／On Error GoTo 0 の範囲に限られ、Resume 文は受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "エラー処理ルーチンの終了後に、実行を再開します。Resume はエラーになった文から、Resume Next は次の文から、Resume line は指定したラベルから再開します。【未対応の理由】基礎エンジンのエラー処理は On Error Resume Next／On Error GoTo 0 の範囲に限られ、Resume 文は受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Resume Next",
     "caution": "",
     "status": "unsupported"
@@ -1305,16 +1305,16 @@ export const referenceAdvanced = [
     "name": "RmDir",
     "category": "入出力",
     "syntax": "RmDir path",
-    "description": "空のフォルダを削除します。【未対応の理由】実ファイルシステムのフォルダ削除に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "RmDir \"C:\\work\"",
-    "caution": "",
-    "status": "unsupported"
+    "description": "空のフォルダを削除します。",
+    "example": "MkDir \"work\"\nRmDir \"work\"",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。中身のあるフォルダや、現在のフォルダは削除できません（エラー75）。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "RSet",
     "category": "文字列",
     "syntax": "RSet stringvar = string",
-    "description": "固定長文字列の変数へ、文字列を右詰めで代入します。【未対応の理由】基礎エンジンは固定長文字列（String * 長さ）を未対応としており、RSet 文も受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "固定長文字列の変数へ、文字列を右詰めで代入します。【未対応の理由】基礎エンジンは固定長文字列（String * 長さ）を未対応としており、RSet 文も受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "RSet myFixed = \"abc\"",
     "caution": "",
     "status": "unsupported"
@@ -1323,7 +1323,7 @@ export const referenceAdvanced = [
     "name": "SaveSetting",
     "category": "入出力",
     "syntax": "SaveSetting appname, section, key, setting",
-    "description": "Windows レジストリ内の Visual Basic の設定領域へ、アプリケーションの設定を保存します。【未対応の理由】Windows レジストリへの書き込みはブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "Windows レジストリ内の Visual Basic の設定領域へ、アプリケーションの設定を保存します。【未対応の理由】Windows レジストリへの書き込みはブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "SaveSetting \"MyApp\", \"Startup\", \"Left\", \"100\"",
     "caution": "",
     "status": "unsupported"
@@ -1332,7 +1332,7 @@ export const referenceAdvanced = [
     "name": "SendKeys",
     "category": "入出力",
     "syntax": "SendKeys string, [wait]",
-    "description": "キーボードから入力したかのように、キーストロークをアクティブなウィンドウへ送ります。【未対応の理由】OS へのキー入力送信はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "キーボードから入力したかのように、キーストロークをアクティブなウィンドウへ送ります。【未対応の理由】OS へのキー入力送信はブラウザ内シミュレーションでは再現できないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "SendKeys \"abc\"",
     "caution": "",
     "status": "unsupported"
@@ -1341,7 +1341,7 @@ export const referenceAdvanced = [
     "name": "Static",
     "category": "宣言",
     "syntax": "Static varname [([subscripts])] [As [New] type]",
-    "description": "プロシージャの終了後も値を保持する、ローカル変数を宣言します。【未対応の理由】基礎エンジンは Static 宣言を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "プロシージャの終了後も値を保持する、ローカル変数を宣言します。【未対応の理由】基礎エンジンは Static 宣言を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Static counter As Long",
     "caution": "",
     "status": "unsupported"
@@ -1350,7 +1350,7 @@ export const referenceAdvanced = [
     "name": "Stop",
     "category": "文",
     "syntax": "Stop",
-    "description": "実行を一時停止します。ファイルは閉じられず、変数の値も保持されます（デバッグ用途）。【未対応の理由】基礎エンジンは Stop 文を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "実行を一時停止します。ファイルは閉じられず、変数の値も保持されます（デバッグ用途）。【未対応の理由】基礎エンジンは Stop 文を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Stop",
     "caution": "",
     "status": "unsupported"
@@ -1359,7 +1359,7 @@ export const referenceAdvanced = [
     "name": "Type",
     "category": "宣言",
     "syntax": "[Private | Public] Type typename ... End Type",
-    "description": "ユーザー定義型をモジュールレベルで定義します。メンバーには変数や固定長配列などを置けます。【未対応の理由】基礎エンジンは Type 定義を受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "ユーザー定義型をモジュールレベルで定義します。メンバーには変数や固定長配列などを置けます。【未対応の理由】基礎エンジンは Type 定義を受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Type MyRecord\n    Id As Long\nEnd Type",
     "caution": "",
     "status": "unsupported"
@@ -1368,7 +1368,7 @@ export const referenceAdvanced = [
     "name": "While...Wend",
     "category": "繰り返し",
     "syntax": "While condition ... Wend",
-    "description": "条件が True の間、ブロック内の文を繰り返し実行します。【未対応の理由】基礎エンジンは While...Wend 構文を受理せず、構文名を挙げて停止するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。同じ繰り返しは Do While...Loop で書けます。",
+    "description": "条件が True の間、ブロック内の文を繰り返し実行します。【未対応の理由】基礎エンジンは While...Wend 構文を受理せず、構文名を挙げて停止するため未対応です。基礎エンジンでは構文名を挙げて停止します。同じ繰り返しは Do While...Loop で書けます。",
     "example": "Dim i As Long\nWhile i < 3\n    i = i + 1\nWend",
     "caution": "",
     "status": "unsupported"
@@ -1377,16 +1377,16 @@ export const referenceAdvanced = [
     "name": "Width #",
     "category": "入出力",
     "syntax": "Width #filenumber, width",
-    "description": "Open ステートメントで開いたファイルの出力行の幅（1行の文字数）を設定します。【未対応の理由】実ファイルへの出力設定に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Width #1, 80",
-    "caution": "",
-    "status": "unsupported"
+    "description": "Open ステートメントで開いたファイルの出力行の幅（1行の文字数）を設定します。",
+    "example": "Open \"a.txt\" For Output As #1\nWidth #1, 10\nPrint #1, \"0123456789ABC\"\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。幅を超える書き込みは次の行へ折り返します。0 は無制限です。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "With",
     "category": "文",
     "syntax": "With object ... End With",
-    "description": "1つのオブジェクトに対する一連の文を、オブジェクト名を繰り返さずに書けるようにします。ブロック内では .プロパティ のように先頭のドットで参照します。【未対応の理由】基礎エンジンは With 文を未対応としており（基礎の対応範囲の説明にも未対応と明記）、受理しないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "1つのオブジェクトに対する一連の文を、オブジェクト名を繰り返さずに書けるようにします。ブロック内では .プロパティ のように先頭のドットで参照します。【未対応の理由】基礎エンジンは With 文を未対応としており（基礎の対応範囲の説明にも未対応と明記）、受理しないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "With Range(\"A1\")\n    .Value = 1\nEnd With",
     "caution": "",
     "status": "unsupported"
@@ -1395,10 +1395,10 @@ export const referenceAdvanced = [
     "name": "Write #",
     "category": "入出力",
     "syntax": "Write #filenumber, [outputlist]",
-    "description": "データを、Open ステートメントで開いたシーケンシャルファイルへ、Input # で読み戻せる区切り付きの形式で書き込みます。【未対応の理由】実ファイルへの書き込みに依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "Write #1, \"abc\", 123",
-    "caution": "",
-    "status": "unsupported"
+    "description": "データを、Open ステートメントで開いたシーケンシャルファイルへ、Input # で読み戻せる区切り付きの形式で書き込みます。",
+    "example": "Open \"a.txt\" For Output As #1\nWrite #1, \"abc\", 123\nClose #1",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。文字列は二重引用符で囲み、真偽値・Null・エラー値は #…# 形式で書きます。本アプリの日付は数値（シリアル値）として保持するため、日付の値は数値として書き込まれます。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "DriveTypeConstants.Unknown",
@@ -1832,7 +1832,7 @@ export const referenceOverrides = [
     "syntax": "VarType(varname)",
     "description": "変数のサブタイプを表す数値（VbVarType 定数）を返します。引数が配列の場合は、vbArray（8192）と要素の型を表す値の合計を返します。",
     "example": "x = VarType(42)",
-    "caution": "戻り値は vbInteger、vbString などの VbVarType 定数と比較して判定します。このアプリでは数値を Double として保持するため、整数リテラルでも vbDouble（5）を返します（実 VBA では整数リテラルは vbInteger（2）です）。",
+    "caution": "戻り値は vbInteger、vbString などの VbVarType 定数と比較して判定します。リテラル・宣言した型・変換関数の結果など、値の由来が分かる場合は実 VBA どおりのサブタイプを返します。Variant 変数に代入された数値など由来が分からない数値は、このアプリでは数値を Double として保持するモデルのため vbDouble（5）を返します（実 VBA では代入した値のサブタイプになります）。日付も同じモデルでシリアル値（数値）として保持されるため、Variant変数へ代入した日付は vbDouble（5）になります。",
     "status": "supported"
   },
   {
@@ -1866,19 +1866,19 @@ export const referenceOverrides = [
     "name": "Dir",
     "category": "入出力",
     "syntax": "Dir([pathname], [attributes])",
-    "description": "指定したパターンやファイル属性に一致するファイルやフォルダの名前を返します。attributes には vbDirectory などのファイル属性定数を指定します。【未対応の理由】実ファイルシステムの検索に依存するため未対応です。本アプリは実ファイルにアクセスしません。",
+    "description": "指定したパターンやファイル属性に一致するファイルやフォルダの名前を返します。attributes には vbDirectory などのファイル属性定数を指定します。",
     "example": "x = Dir(\"*.txt\")",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。列挙の並びは名前順です（実際の列挙順はファイルシステム依存です）。列挙が終わった後に引数なしで呼び続けるとエラー52になります。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "GetAttr",
     "category": "入出力",
     "syntax": "GetAttr(pathname)",
-    "description": "ファイルやフォルダの属性を表す数値を返します。戻り値は vbReadOnly、vbDirectory などのファイル属性定数の組み合わせです。【未対応の理由】実ファイルの属性取得に依存するため未対応です。",
-    "example": "x = GetAttr(\"C:\\work\")",
-    "caution": "",
-    "status": "unsupported"
+    "description": "ファイルやフォルダの属性を表す数値を返します。戻り値は vbReadOnly、vbDirectory などのファイル属性定数の組み合わせです。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1\nx = GetAttr(\"a.txt\")",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。新規ファイルの属性は vbArchive（32）です。SetAttr で読み取り専用・隠し・システム・アーカイブの各ビットを変更できます。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Shell",
@@ -1893,16 +1893,16 @@ export const referenceOverrides = [
     "name": "SetAttr",
     "category": "文",
     "syntax": "SetAttr pathname, attributes",
-    "description": "ファイルの属性を設定します。attributes には vbReadOnly、vbHidden などのファイル属性定数を指定します。【未対応の理由】実ファイルの属性設定に依存するため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
-    "example": "SetAttr \"a.txt\", vbNormal",
-    "caution": "",
-    "status": "unsupported"
+    "description": "ファイルの属性を設定します。attributes には vbReadOnly、vbHidden などのファイル属性定数を指定します。",
+    "example": "Open \"a.txt\" For Output As #1\nClose #1\nSetAttr \"a.txt\", vbReadOnly",
+    "caution": "本アプリのメモリ内ファイルモデルで再現しています（実行開始時は空で、実ファイルには触れません）。変更できるのは読み取り専用・隠し・システム・アーカイブの各ビットです。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
+    "status": "supported"
   },
   {
     "name": "Unload",
     "category": "文",
     "syntax": "Unload object",
-    "description": "フォームやコントロールなどのオブジェクトをメモリから解放します。【未対応の理由】UserForm などの GUI オブジェクトを本アプリは持たないため未対応です。基礎エンジンにプローブを通したところ、構文名を挙げて停止しました（報告書に記録）。",
+    "description": "フォームやコントロールなどのオブジェクトをメモリから解放します。【未対応の理由】UserForm などの GUI オブジェクトを本アプリは持たないため未対応です。基礎エンジンでは構文名を挙げて停止します。",
     "example": "Unload UserForm1",
     "caution": "",
     "status": "unsupported"

@@ -211,6 +211,14 @@ function toSerial(ctx, v) {
   }
   ctx.fail(ERR_13, 13);
 }
+// CONV-R9-VBA: エンジン側（関係比較の Date 実効値型変換）からも同じ
+// 日付文字列パーサを使うための公開窓口。CDate の受理書式そのもので、
+// 解釈できなければ null（呼び出し側がエラー13にする）。
+export function dateSerialFromString(raw) {
+  if (typeof raw !== "string") return null;
+  const p = parseDateTimeString(raw);
+  return p ? parsedToSerial(p) : null;
+}
 function fdowArg(ctx, v) {
   if (v === undefined) return 1; // vbSunday
   const n = longArg(ctx, v);
@@ -279,10 +287,14 @@ const hChr = (args, ctx) => {
 };
 const hHexOct = (isHex) => (args, ctx) => {
   arity(ctx, args, 1, 1);
+  // FIX53-VBA D-VBA-07: Hex／Oct は Null をそのまま返す
+  // （MS-VBAL 6.1.2.3.1.17／19）。
+  if (isNull(args[0])) return ctx.NULL;
   const n = longArg(ctx, args[0]);
   if (n >= 0) return n.toString(isHex ? 16 : 8).toUpperCase();
-  // 負数は 2 の補数。Integer 範囲内なら 16 ビット、それ以外は 32 ビット。
-  const bits = n >= -32768 ? 16 : 32;
+  // 負数は 2 の補数。FIX53-VBA D-VBA-10: -32768 は 32 ビット表記
+  // （MS-VBAL 6.1.2.3.1.17／19 の例示境界。Hex(-32768)="FFFF8000"）。
+  const bits = n > -32768 ? 16 : 32;
   const u = n + 2 ** bits;
   return u.toString(isHex ? 16 : 8).toUpperCase().padStart(isHex ? bits / 4 : Math.ceil(bits / 3), "0");
 };
@@ -292,14 +304,18 @@ const hStr = (args, ctx) => {
   const n = numArg(ctx, args[0]);
   return (n >= 0 ? " " : "") + ctx.str(n);
 };
-const hMath1 = (f, domain) => nullPropagating((args, ctx) => {
+// FIX53-VBA D-VBA-07: Double 仮引数の数学関数（Atn／Cos／Exp／Log／
+// Sin／Sqr／Tan）は Null を伝播せずエラー94（MS-VBAL 5.5.1.2.10／
+// 6.1.2.10.1.2-5,7,9-11）。numArg が Null で 94 を出す。引数過多も
+// 伝播より先に arity で 450 にする。
+const hMath1 = (f, domain) => (args, ctx) => {
   arity(ctx, args, 1, 1);
   const x = numArg(ctx, args[0]);
   if (domain && !domain(x)) ctx.fail(ERR_5, 5);
   const r = f(x);
   if (!Number.isFinite(r)) ctx.fail(ERR_6, 6);
   return r;
-});
+};
 const hCBool = (args, ctx) => {
   arity(ctx, args, 1, 1);
   return boolArg(ctx, args[0]);
@@ -346,7 +362,12 @@ const hCVar = (args, ctx) => {
 const hCDate = (args, ctx) => {
   arity(ctx, args, 1, 1);
   // 日付型はモデルではシリアル数値そのもの。受理書式は parseDateTimeString。
-  return toSerial(ctx, args[0]);
+  const result = toSerial(ctx, args[0]);
+  // FIX53-VBA D-VBA-08: Date の定義域（100年〜9999年）外への変換は
+  // オーバーフロー（エラー6。MS-VBAL 6.1.2.3.1.4／5.5.1.2.3）。
+  const { day } = decompose(result);
+  if (day < MIN_DATE_DAY || day > MAX_DATE_DAY) ctx.fail(ERR_6, 6);
+  return result;
 };
 const hError = (args, ctx) => {
   arity(ctx, args, 0, 1);
@@ -387,11 +408,21 @@ const hError = (args, ctx) => {
     return cur === 0 ? "" : ERROR_MESSAGES[cur] || "Application-defined or object-defined error";
   }
   const n = longArg(ctx, args[0]);
+  // FIX53-VBA D-VBA-10: Error(0) は ""、負数はエラー5、65535 超は
+  // エラー6（MS-VBAL 6.1.2.3.1.15）。
+  if (n === 0) return "";
+  if (n < 0) ctx.fail(ERR_5, 5);
+  if (n > 65535) ctx.fail(ERR_6, 6);
   return ERROR_MESSAGES[n] || "Application-defined or object-defined error";
 };
 const hCVErr = (args, ctx) => {
   arity(ctx, args, 1, 1);
+  // FIX53-VBA D-VBA-10: CVErr は冪等（エラー値を渡すとそのまま返す、
+  // MS-VBAL 6.1.2.3.1.14）。番号は 0〜65535 の範囲外ならエラー5
+  // （6.1.2.3.1.14／5.5.1.2.9）。
+  if (args[0]?.kind === "err") return args[0];
   const n = longArg(ctx, args[0]);
+  if (n < 0 || n > 65535) ctx.fail(ERR_5, 5);
   return { kind: "err", code: n };
 };
 
@@ -471,8 +502,11 @@ const hSplit = (args, ctx) => {
   if (compare === -1) ctx.unsupported("Split の compare 引数 -1（Option Compare 依存）");
   if (compare !== 0 && compare !== 1) ctx.fail(ERR_5, 5);
   if (limit < -1) ctx.fail(ERR_5, 5);
-  if (expr === "" || limit === 0) return { kind: "array", low: 0, values: [] };
-  if (delim === "") return { kind: "array", low: 0, values: [expr] };
+  // CONV-R3-VBAIJ: Split／Filter の結果は文字列配列（実 VBA では
+  // VarType が 8200＝vbArray＋vbString、TypeName が "String()" を返す。
+  // 要素への代入も文字列へ変換される）。宣言配列と同じく type を持たせる。
+  if (expr === "" || limit === 0) return { kind: "array", low: 0, values: [], type: "string" };
+  if (delim === "") return { kind: "array", low: 0, values: [expr], type: "string" };
   const hay = compare === 1 ? expr.toLowerCase() : expr;
   const needle = compare === 1 ? delim.toLowerCase() : delim;
   const out = [];
@@ -485,12 +519,14 @@ const hSplit = (args, ctx) => {
     pos = at + delim.length;
   }
   out.push(expr.slice(pos));
-  return { kind: "array", low: 0, values: out };
+  return { kind: "array", low: 0, values: out, type: "string" };
 };
 const hFilter = (args, ctx) => {
   arity(ctx, args, 2, 4);
   const arr = arrayArg(ctx, args[0]);
-  if (isNull(args[1])) return ctx.NULL;
+  // FIX53-VBA D-VBA-07: Filter の検索文字列（String 仮引数）の Null
+  // はエラー94（MS-VBAL 6.1.2.11.1.7）。
+  if (isNull(args[1])) ctx.fail(ERR_94, 94);
   const match = ctx.str(args[1]);
   const include = args.length >= 3 ? boolArg(ctx, args[2]) : true;
   const compare = args.length >= 4 ? longArg(ctx, args[3]) : 0;
@@ -502,9 +538,11 @@ const hFilter = (args, ctx) => {
     if (isNull(v)) ctx.fail(ERR_94, 94);
     const s = ctx.str(v);
     const hit = (compare === 1 ? s.toLowerCase() : s).includes(needle);
-    if (hit === include) out.push(v);
+    // FIX53-VBA D-VBA-07: Filter の戻りは文字列配列であり、要素も
+    // 文字列へ変換して格納する（数値要素が Double のまま残っていた）。
+    if (hit === include) out.push(s);
   }
-  return { kind: "array", low: 0, values: out };
+  return { kind: "array", low: 0, values: out, type: "string" };
 };
 const hInStrRev = (args, ctx) => {
   arity(ctx, args, 2, 4);
@@ -588,23 +626,33 @@ const hDateAdd = (args, ctx) => {
   if (isNull(args[1]) || isNull(args[2])) return ctx.NULL;
   const number = numArg(ctx, args[1]);
   const serial = toSerial(ctx, args[2]);
+  // FIX53-VBA D-VBA-10: number は整数へ丸めてから加える（MS-VBAL
+  // 6.1.2.4.1.1。1.6 は 2 として扱う）。従来は yyyy/q/m が切捨て、
+  // 日以下が小数加算になっていた。
+  const count = ctx.roundEven(number);
   let result;
   switch (interval) {
-    case "yyyy": result = addMonthsSerial(serial, Math.trunc(number) * 12); break;
-    case "q": result = addMonthsSerial(serial, Math.trunc(number) * 3); break;
-    case "m": result = addMonthsSerial(serial, Math.trunc(number)); break;
+    case "yyyy": result = addMonthsSerial(serial, count * 12); break;
+    case "q": result = addMonthsSerial(serial, count * 3); break;
+    case "m": result = addMonthsSerial(serial, count); break;
     default: {
       // 日以下の単位は civil な（日, 秒）空間で加算してから OLE 形式へ
       // 戻す。シリアルへ直接加算すると、負シリアル（1899-12-30 より前）
       // の小数部の絶対値規則と衝突して日がずれる（監査 D7）。
       const unitSec = { ww: 604800, y: 86400, d: 86400, w: 86400, h: 3600, n: 60, s: 1 }[interval];
       const { day, sec } = decompose(serial);
-      const total = day * 86400 + sec + number * unitSec;
+      const total = day * 86400 + sec + count * unitSec;
       const nd = Math.floor(total / 86400);
       result = composeSerial(nd, total - nd * 86400);
     }
   }
-  guardDateRange(ctx, result, ERR_6, 6);
+  // FIX53-VBA D-VBA-10: 結果が 100 年未満になる場合はエラー5、
+  // 9999 年を超える場合はエラー6（MS-VBAL 6.1.2.4.1.1）。
+  {
+    const { day } = decompose(result);
+    if (day < MIN_DATE_DAY) ctx.fail(ERR_5, 5);
+    if (day > MAX_DATE_DAY) ctx.fail(ERR_6, 6);
+  }
   return result;
 };
 const hDateDiff = (args, ctx) => {
@@ -739,7 +787,8 @@ const hWeekdayName = (args, ctx) => {
   const n = longArg(ctx, args[0]);
   const abbr = args.length >= 2 && !isEmpty(args[1]) ? boolArg(ctx, args[1]) : false;
   const fdow = fdowArg(ctx, args[2]);
-  if (n < 1 || n > 7) ctx.fail("インデックスが有効範囲にありません", 9);
+  // FIX53-VBA D-VBA-10: 範囲外はエラー5（Microsoft Learn の各ページ）。
+  if (n < 1 || n > 7) ctx.fail(ERR_5, 5);
   const idx = (fdow - 1 + (n - 1)) % 7;
   return (abbr ? WEEKDAY_ABBR : WEEKDAY_FULL)[idx];
 };
@@ -748,7 +797,8 @@ const hMonthName = (args, ctx) => {
   if (isNull(args[0])) ctx.fail(ERR_94, 94);
   const n = longArg(ctx, args[0]);
   const abbr = args.length >= 2 && !isEmpty(args[1]) ? boolArg(ctx, args[1]) : false;
-  if (n < 1 || n > 12) ctx.fail("インデックスが有効範囲にありません", 9);
+  // FIX53-VBA D-VBA-10: 範囲外はエラー5（Microsoft Learn）。
+  if (n < 1 || n > 12) ctx.fail(ERR_5, 5);
   return (abbr ? MONTH_ABBR : MONTH_FULL)[n - 1];
 };
 function formatDateTimeValue(ctx, serial, named) {
@@ -1086,11 +1136,16 @@ function formatNumericSection(ctx, value, section) {
   }
   const dotAt = midClean.indexOf(".");
   const intPatRaw = dotAt >= 0 ? midClean.slice(0, dotAt) : midClean;
-  const fracPat = dotAt >= 0 ? midClean.slice(dotAt + 1) : "";
+  let fracPat = dotAt >= 0 ? midClean.slice(dotAt + 1) : "";
   // 末尾カンマは 1000 単位の縮小、途中のカンマは桁区切り
   let scalingCommas = 0;
   let intPat = intPatRaw;
   while (intPat.endsWith(",")) { scalingCommas++; intPat = intPat.slice(0, -1); }
+  // バッチ100 CL-01：小数部の末尾（最後の桁プレースホルダ直後）のカンマも
+  // 1000 単位のスケーリングであり、小数桁数には数えない（Microsoft の
+  // カスタム数値書式規則。例：#,##0.0,, は 100,000,000 を 100.0 と表示する）。
+  // 従来は fracPat にカンマを含んだまま長さを数え、縮小せず小数桁まで増えていた。
+  while (fracPat.endsWith(",")) { scalingCommas++; fracPat = fracPat.slice(0, -1); }
   const grouping = intPat.includes(",");
   intPat = intPat.replace(/,/g, "");
   scaled = scaled / 1000 ** scalingCommas;
@@ -1116,10 +1171,15 @@ function splitSections(fmt) {
   out.push(cur);
   return out;
 }
-function formatDateSection(ctx, serial, section) {
+function formatDateSection(ctx, serial, section, fdow = 1, fwoy = 1) {
   const { day, sec } = decompose(serial);
   const [y, m, d] = civilFromDays(day - EPOCH_OFFSET);
   const [hh, mi, ss] = [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60];
+  // FIX53-VBA D-VBA-04: h／hh は AM/PM または A/P の指定がある場合
+  // のみ12時間制で、指定が無ければ24時間制（0-23／00-23。
+  // Microsoft Learn Format function）。
+  const use12 = /am\/pm|a\/p/i.test(section);
+  const hDisp = use12 ? (hh % 12 === 0 ? 12 : hh % 12) : hh;
   const tokens = [
     ["am/pm", () => (hh < 12 ? "AM" : "PM")],
     ["a/p", () => (hh < 12 ? "A" : "P")],
@@ -1130,18 +1190,18 @@ function formatDateSection(ctx, serial, section) {
     ["ddd", () => WEEKDAY_ABBR[sun0Of(day)]],
     ["yy", () => String(((y % 100) + 100) % 100).padStart(2, "0")],
     ["dd", () => String(d).padStart(2, "0")],
-    ["hh", () => String(hh % 12 === 0 ? 12 : hh % 12).padStart(2, "0")],
+    ["hh", () => String(hDisp).padStart(2, "0")],
     ["nn", () => String(mi).padStart(2, "0")],
     ["ss", () => String(ss).padStart(2, "0")],
     ["mm", null], // 文脈依存（月／分）は下で処理
     ["m", null],
     ["d", () => String(d)],
-    ["h", () => String(hh % 12 === 0 ? 12 : hh % 12)],
+    ["h", () => String(hDisp)],
     ["n", () => String(mi)],
     ["s", () => String(ss)],
     ["q", () => String(Math.floor((m - 1) / 3) + 1)],
     ["y", () => String(day - serialFromYMD(y, 1, 1) + 1)],
-    ["ww", () => String(weekNumberOf(day, 1, 1))],
+    ["ww", () => String(weekNumberOf(day, fdow, fwoy))],
     ["w", () => String(sun0Of(day) + 1)],
     ["c", () => formatDateTimeValue(ctx, serial, 0)],
   ];
@@ -1228,13 +1288,25 @@ function formatStringSection(ctx, value, section) {
   return out;
 }
 const hFormat = (args, ctx) => {
-  arity(ctx, args, 1, 2);
+  // FIX53-VBA D-VBA-04: 第3・第4引数（firstdayofweek／
+  // firstweekofyear）を受理する（MS-VBAL 6.1.2.11.1.8）。
+  arity(ctx, args, 1, 4);
   const expr = args[0];
-  if (isNull(expr)) return "";
   const fmt = args.length >= 2 && !isEmpty(args[1]) ? strArg(ctx, args[1]) : null;
+  if (isNull(expr)) {
+    // FIX53-VBA D-VBA-04: 4セクション書式では第4部が Null 用。
+    if (fmt) {
+      const secs = splitSections(fmt);
+      if (secs.length === 4)
+        return secs[3].replace(/"([^"]*)"/g, "$1");
+    }
+    return "";
+  }
   if (fmt === null || fmt === "") {
     return isEmpty(expr) ? "" : ctx.str(expr);
   }
+  const fdow = fdowArg(ctx, args[2]);
+  const fwoy = fwoyArg(ctx, args[3]);
   const named = fmt.trim().toLowerCase();
   const PREDEFINED = {
     "general number": () => ctx.str(numArg(ctx, expr)),
@@ -1272,11 +1344,13 @@ const hFormat = (args, ctx) => {
   }
   // 日付書式か
   const unquoted = fmt.replace(/"[^"]*"/g, "");
-  if (DATE_FORMAT_HINT.test(unquoted) || /(^|[^a-z])h([^a-z]|$)/i.test(unquoted) && /[:s]/.test(unquoted)) {
+  // FIX53-VBA D-VBA-04: 単独の d／m／w／q／y も日付指定子として
+  // 解釈する（従来はヒントに無く文字のまま返っていた）。
+  if (DATE_FORMAT_HINT.test(unquoted) || /(^|[^a-z])h([^a-z]|$)/i.test(unquoted) && /[:s]/.test(unquoted) || /^[dmwyq]$/i.test(unquoted.trim())) {
     const serial = typeof expr === "string" && parseDateTimeString(expr) ? toSerial(ctx, expr)
       : typeof expr === "number" || isEmpty(expr) ? (isEmpty(expr) ? 0 : expr)
       : ctx.fail(ERR_13, 13);
-    return formatDateSection(ctx, serial, sections[0]);
+    return formatDateSection(ctx, serial, sections[0], fdow, fwoy);
   }
   // 数値書式
   let value;
@@ -1299,7 +1373,11 @@ function formatDecimalValue(ctx, value, { digits, group, leadingZero, parens }) 
   const neg = value < 0;
   const { intStr, fracStr } = roundedParts(Math.abs(value), digits);
   let intOut = intStr;
-  if (!leadingZero && intOut === "0" && Math.abs(value) < 1) intOut = "";
+  // FIX53-VBA D-VBA-05: 先行ゼロの抑止は小数部がある場合だけ。
+  // 小数部0桁の 0 は "0" そのものが消えてはならない
+  // （FormatNumber(0, 0, vbFalse) = "0"）。
+  if (!leadingZero && intOut === "0" && Math.abs(value) < 1 && digits > 0)
+    intOut = "";
   if (group && intOut) intOut = groupInt(intOut);
   const body = (intOut || "0") === "0" && intOut === "" ? "." + fracStr : intOut + (digits > 0 ? "." + fracStr : "");
   const plain = digits > 0 ? (intOut + "." + fracStr) : intOut;
@@ -1470,8 +1548,12 @@ const hQBColor = (args, ctx) => {
   return QB_TABLE[n];
 };
 // 値モデルの種別 → 実 VBA の型名／VarType コード対応（報告書に表で明記）。
-// 数値はモデルが Double で保持するため一律 Double(5) とする（実 VBA の
-// リテラル Integer 等のサブタイプは値だけでは区別できない。報告書に明記）。
+// 本ハンドラは評価済みの値だけを見るため、数値は一律 Double(5) とする。
+// ただし CONV-R2-VBAIJ 以降、エンジン側ディスパッチ（js/engine.js）が
+// 引数ノードの由来（リテラル・宣言型・変換関数等）を解決できる場合は
+// 実 VBA どおりのサブタイプを先に返し、本ハンドラは由来が値からしか
+// 分からない場合（Variant 変数の保持値など）と、数値・配列以外の値の
+// 受け口として残る（項目の caution で開示）。
 function typeInfoOf(ctx, v) {
   if (isEmpty(v)) return ["Empty", 0];
   if (isNull(v)) return ["Null", 1];
@@ -1498,21 +1580,256 @@ const hSpace = (args, ctx) => {
   arity(ctx, args, 1, 1);
   const n = longArg(ctx, args[0]);
   if (n < 0) ctx.fail(ERR_5, 5);
-  if (n > 200000) return ctx.unknown("とても長い文字列");
+  if (n > 200000)
+    return ctx.unknown("とても長い文字列", { symbol: `space-${n}` });
   return " ".repeat(n);
 };
-const hStrReverse = nullPropagating((args, ctx) => {
+// FIX53-VBA D-VBA-07: StrReverse は String 仮引数のため Null は
+// エラー94（MS-VBAL 6.1.2.11.1.40）。引数過多は 450 を先に判定する。
+const hStrReverse = (args, ctx) => {
   arity(ctx, args, 1, 1);
-  return Array.from(ctx.str(args[0])).reverse().join("");
-});
-const trimSide = (side) => nullPropagating((args, ctx) => {
+  return Array.from(strArg(ctx, args[0])).reverse().join("");
+};
+// LTrim／RTrim は Null を返すが、引数過多（450）は Null 伝播より先に
+// 判定する（FIX53-VBA D-VBA-07）。
+const trimSide = (side) => (args, ctx) => {
   arity(ctx, args, 1, 1);
+  if (isNull(args[0])) return ctx.NULL;
   const s = ctx.str(args[0]);
   return side === "l" ? s.replace(/^ +/, "") : s.replace(/ +$/, "");
-});
+};
+
+/* ---------------- ファイル入出力（E11、メモリ内ファイルモデル） ----------------
+   状態は ctx.s の openFiles／fsFiles／fsDirs／driveDirs／dirEnum。
+   パス解決はエンジン側の実装（ctx.filePath）を共有する。意味論は
+   Microsoft Learn の各関数ページ（EOF／LOF／Loc／Seek／Input／FileLen／
+   FileAttr／FileDateTime／Dir／GetAttr／FreeFile／CurDir）と Open 等の
+   ステートメントページに基づく（実 Excel での照合はしていない）。 */
+const ERR_52 = "ファイル名または番号が不正です";
+const ERR_53 = "ファイルが見つかりません";
+const ERR_54 = "ファイル モードが不正です";
+const fileRecOf = (ctx, v) => {
+  const num = ctx.toLong(v);
+  const rec = ctx.s.openFiles[num];
+  if (!rec) ctx.fail(`ファイル番号 ${num} は開かれていません`, 52);
+  return rec;
+};
+const fileEntryOf = (ctx, rec) => ctx.s.fsFiles[rec.key];
+const hEOF = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const rec = fileRecOf(ctx, args[0]);
+  const entry = fileEntryOf(ctx, rec);
+  if (!entry || entry.contentKnown === false || rec.unknownPos)
+    // XPATH-R10-7 是正（バッチ53）：ファイルと位置から決まる symbol を付け、
+    // 別ファイルの EOF と同一視しない（同じ状態の再評価では一致する）。
+    return ctx.unknown("ファイルの終わりかどうか（内容が未確定）", {
+      symbol: `eof-${rec.key}-${rec.pos}-${rec.eofHit === true}`,
+    });
+  // X4: MS-VBAL 6.1.2.5.1.3 — Output／Append は常に True。Random／Binary は
+  // 「最後に実行した Get がレコード全体を読めなかった」ときだけ True
+  // （位置ではなく Get の結果で決まる）。Input は位置が末尾に達したら True
+  if (rec.mode === "output" || rec.mode === "append") return true;
+  if (rec.mode === "random" || rec.mode === "binary")
+    return rec.eofHit === true;
+  return rec.pos >= entry.content.length;
+};
+const hLOF = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const rec = fileRecOf(ctx, args[0]);
+  const entry = fileEntryOf(ctx, rec);
+  if (!entry || entry.contentKnown === false)
+    return ctx.unknown("ファイルの長さ（内容が未確定）", {
+      symbol: `lof-${rec.key}`,
+    });
+  return entry.content.length;
+};
+const hLoc = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const rec = fileRecOf(ctx, args[0]);
+  const entry = fileEntryOf(ctx, rec);
+  if (!entry || entry.contentKnown === false || rec.unknownPos)
+    return ctx.unknown("読み書き位置（内容が未確定）", {
+      symbol: `loc-${rec.key}-${rec.pos}`,
+    });
+  // X4: MS-VBAL 6.1.2.5.1.8 — Random は「最後に読み書きしたレコード番号」、
+  // Binary は「最後に読み書きしたバイトの位置」、シーケンシャルは
+  // 「現在のバイト位置 ÷ 128」（Learn 明記）。内部位置は 0 始まりの
+  // バイト位置で、Random では常にレコード境界に一致する
+  if (rec.mode === "random") return Math.floor(rec.pos / rec.recLen);
+  if (rec.mode === "binary") return rec.pos;
+  return Math.floor(rec.pos / 128);
+};
+const hSeekFn = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const rec = fileRecOf(ctx, args[0]);
+  if (rec.unknownPos)
+    return ctx.unknown("読み書き位置（内容が未確定）", {
+      symbol: `seek-${rec.key}-${rec.pos}`,
+    });
+  // X4: MS-VBAL 6.1.2.5.1.10 — Random は「次に読み書きするレコード番号」、
+  // それ以外は「次の操作が行われるバイト位置（1始まり）」
+  if (rec.mode === "random") return rec.pos / rec.recLen + 1;
+  return rec.pos + 1;
+};
+const hInputFn = (args, ctx) => {
+  arity(ctx, args, 2, 2);
+  const n = longArg(ctx, args[0]);
+  if (n < 0) ctx.fail(ERR_5, 5);
+  const rec = fileRecOf(ctx, args[1]);
+  // X4: Input 関数は Input モードのほか Binary モードでも使える
+  // （Learn の Input 関数ページ: Input または Binary モード専用）
+  if (rec.mode !== "input" && rec.mode !== "binary") ctx.fail(ERR_54, 54);
+  const entry = fileEntryOf(ctx, rec);
+  if (!entry || entry.contentKnown === false)
+    // XPATH-R10-7 是正（バッチ53）：読み取りごとに独立した symbol。
+    return ctx.unknown("ファイルから読み取った文字列（内容が未確定）", {
+      symbol: `inputfn-${ctx.s.inputId++}`,
+    });
+  // FIX53-VBA D-VBA-13: 残量を超える読み取りはエラー62
+  // （Input past end of file。Microsoft Learn Input function）。
+  if (n > entry.content.length - rec.pos)
+    ctx.fail("ファイルの終わりを超えて読み取ろうとしました", 62);
+  const text = entry.content.slice(rec.pos, rec.pos + n);
+  rec.pos += text.length;
+  return text;
+};
+const hFileLen = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const path = strArg(ctx, args[0]);
+  const rp = ctx.filePath(path);
+  const entry = ctx.s.fsFiles[rp.key];
+  if (!entry) ctx.fail(ERR_53, 53);
+  // 開いているファイルは Open 時点の長さ（MS-VBAL の FileLen 規則）
+  const open = Object.values(ctx.s.openFiles).find((r) => r.key === rp.key);
+  if (open) return open.openLen;
+  if (entry.contentKnown === false)
+    return ctx.unknown("ファイルの長さ（内容が未確定）", {
+      symbol: `filelen-${rp.key}`,
+    });
+  return entry.content.length;
+};
+const hFileAttr = (args, ctx) => {
+  arity(ctx, args, 1, 2);
+  const rec = fileRecOf(ctx, args[0]);
+  const rt = args.length > 1 ? longArg(ctx, args[1]) : 1;
+  // X4: モード値は MS-VBAL 6.1.2.5.1.4 の表（Random=4、Binary=32）
+  if (rt === 1)
+    return { input: 1, output: 2, random: 4, append: 8, binary: 32 }[rec.mode];
+  if (rt === 2)
+    return ctx.unknown("OS のファイル ハンドル", {
+      symbol: `fileattr-${rec.key}`,
+    });
+  ctx.fail(ERR_5, 5);
+};
+const hFileDateTime = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const path = strArg(ctx, args[0]);
+  const rp = ctx.filePath(path);
+  if (!ctx.s.fsFiles[rp.key] && !ctx.s.fsDirs[rp.key]) ctx.fail(ERR_53, 53);
+  return ctx.unknown(`ファイル「${rp.display}」の作成・更新日時`);
+};
+const hFreeFile = (args, ctx) => {
+  arity(ctx, args, 0, 1);
+  const range = args.length ? longArg(ctx, args[0]) : 0;
+  if (range !== 0 && range !== 1) ctx.fail(ERR_5, 5);
+  const n = ctx.freeFileNumber(range);
+  if (n < 0) ctx.fail("開けるファイルが多すぎます", 67);
+  return n;
+};
+const hCurDir = (args, ctx) => {
+  arity(ctx, args, 0, 1);
+  if (!args.length) return ctx.dirDisplay(ctx.s.curDrive);
+  const d = strArg(ctx, args[0]);
+  // FIX53-VBA D-VBA-13: CurDir("") はカレントドライブのパスを返す。
+  // ドライブとして解釈できない指定はエラー68（デバイス利用不可。
+  // MS-VBAL 6.1.2.5.1.1）。
+  if (d.trim() === "") return ctx.dirDisplay(ctx.s.curDrive);
+  const m = /^\s*([a-zA-Z])/.exec(d);
+  if (!m) ctx.fail("デバイスが利用できません", 68);
+  return ctx.dirDisplay(m[1].toLowerCase());
+};
+const hGetAttr = (args, ctx) => {
+  arity(ctx, args, 1, 1);
+  const path = strArg(ctx, args[0]);
+  const rp = ctx.filePath(path);
+  const entry = ctx.s.fsFiles[rp.key] || ctx.s.fsDirs[rp.key];
+  if (!entry) ctx.fail(ERR_53, 53);
+  return entry.attrs;
+};
+// Dir の列挙開始。候補は対象フォルダの直下だけ。属性フィルタは
+// ReadOnly／Hidden／System／Directory の各ビットだけを見る（Archive は
+// 照合対象外。実 Dir の「指定属性に加えて属性なしファイルも返す」規則）。
+// 並びは名前順（実ファイルシステムの列挙順は環境依存のため、モデルでは
+// 決定的な順序に固定し、項目の caution に開示する）。
+function dirStart(ctx, pathname, attrs) {
+  const rp = ctx.filePath(pathname);
+  const finish = (names) => {
+    ctx.s.dirEnum = {
+      names,
+      idx: 1,
+      exhausted: names.length === 0,
+    };
+    return names.length ? names[0] : "";
+  };
+  if (attrs & 8 && (attrs & ~8) === 0) return finish([]); // ボリュームラベルはモデルに無い
+  const mask = attrs & (1 | 2 | 4 | 16);
+  const matches = (entryAttrs) => (entryAttrs & 0x17 & ~mask) === 0;
+  const names = [];
+  for (const [key, e] of Object.entries(ctx.s.fsFiles)) {
+    if (ctx.parentKeyOf(key) !== rp.parentKey) continue;
+    const name = e.display.split("\\").at(-1);
+    if (ctx.wildcardMatch(rp.name, name) && matches(e.attrs)) names.push(name);
+  }
+  if (attrs & 16)
+    for (const [key, e] of Object.entries(ctx.s.fsDirs)) {
+      if (ctx.parentKeyOf(key) !== rp.parentKey) continue;
+      const name = e.display.split("\\").at(-1);
+      if (ctx.wildcardMatch(rp.name, name) && matches(e.attrs)) names.push(name);
+    }
+  names.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  return finish(names);
+}
+const hDir = (args, ctx) => {
+  arity(ctx, args, 0, 2);
+  if (args.length && typeof args[0] === "string" && args[0] !== "") {
+    const attrs = args.length > 1 ? longArg(ctx, args[1]) : 0;
+    return dirStart(ctx, args[0], attrs);
+  }
+  if (args.length && args[0] !== "") ctx.fail(ERR_13, 13);
+  const st = ctx.s.dirEnum;
+  // FIX53-VBA D-VBA-13: 列挙を開始していない Dir() はエラー5
+  // （Microsoft Learn Dir function）。
+  if (!st)
+    ctx.fail(
+      "Dir の列挙が始まっていません（最初はパス名を指定してください）",
+      5,
+    );
+  if (st.exhausted)
+    ctx.fail(
+      "Dir の列挙が既に終わっています（最初はパス名を指定してください）",
+      52,
+    );
+  if (st.idx >= st.names.length) {
+    st.exhausted = true;
+    return "";
+  }
+  return st.names[st.idx++];
+};
 
 export const advancedBuiltins = {
   asc: hAsc,
+  curdir: hCurDir,
+  dir: hDir,
+  eof: hEOF,
+  fileattr: hFileAttr,
+  filedatetime: hFileDateTime,
+  filelen: hFileLen,
+  freefile: hFreeFile,
+  getattr: hGetAttr,
+  input: hInputFn,
+  loc: hLoc,
+  lof: hLOF,
+  seek: hSeekFn,
   chr: hChr,
   cverr: hCVErr,
   format: hFormat,
@@ -1523,11 +1840,13 @@ export const advancedBuiltins = {
   cos: hMath1((x) => Math.cos(x)),
   exp: hMath1((x) => Math.exp(x)),
   log: hMath1((x) => Math.log(x), (x) => x > 0),
-  sgn: nullPropagating((args, ctx) => {
+  sgn: (args, ctx) => {
+    // 引数過多（450）は Null 伝播より先（FIX53-VBA D-VBA-07）。
     arity(ctx, args, 1, 1);
+    if (isNull(args[0])) return ctx.NULL;
     const x = numArg(ctx, args[0]);
     return x > 0 ? 1 : x < 0 ? -1 : 0;
-  }),
+  },
   sin: hMath1((x) => Math.sin(x)),
   sqr: hMath1((x) => Math.sqrt(x), (x) => x >= 0),
   tan: hMath1((x) => Math.tan(x)),

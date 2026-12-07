@@ -4,13 +4,14 @@ import { additionalTemplates } from "./additional-templates.js";
 // モード判定（localStorage・getMode 等）は一切書かない。有効化は機構の
 // advanced-loader が advanced-engine.js の applyAdvancedEngine を呼ぶ
 // 経路でのみ行われる。
-import { advancedFunctions, advancedState } from "./semantics-advanced.js";
+import { advancedFunctions, advancedState, concatUnknown, fxTriEq, fxLenClampCompare, fxLenCompare, fxWrappedCompare, fxLenRevClampCompare, fxLenEnumCompare, fxDeterministicEmpty, fxBlankCompose, fxMarkMayError, fxMayError } from "./semantics-advanced.js";
 import {
   ScriptParser,
   executeProgram,
   parseExpression,
   scanScript,
   baseBinary,
+  derivedUnknown,
   callName,
   PracticeError,
   unsupported,
@@ -164,9 +165,9 @@ const reference = rows([
     "Value",
     "型変換",
     "Value(Text [, LanguageTag])",
-    "明示した10進数文字列を数値へ変換します。指数表記（1e3）と百分率（10%→0.1）も変換します。入力がBlankまたは空文字列の場合はBlankを返します。",
+    "明示した10進数文字列を数値へ変換します。指数表記（1e3）と百分率（10%→0.1）も変換します。en-USの書式として、桁区切りのカンマ（1,234→1234）と先頭の通貨記号（$12.34→12.34）も変換します（通貨記号と%の併用は変換できません）。真偽値はtrue→1、false→0に変換します。入力がBlankまたは空文字列の場合はBlankを返します。",
     "Value(Input1.Text)",
-    "言語タグはen-USのみ対応します。地域依存書式は未対応です。",
+    "言語タグはen-USのみ対応します。en-US以外の地域依存書式は未対応です。",
   ],
   ["Blank", "欠損", "Blank()", "空白値を返します。", "Set(Answer, Blank())"],
   [
@@ -581,7 +582,9 @@ export const definition = {
       },
     ],
   },
-  scan: (code) => scanScript(code, reference, "fx"),
+  // CAT-R10-01 是正（バッチ53）：照合先は基礎カタログではなく、機構が
+  // 差し込む有効カタログ（definition.__catalogReference）があればそちら。
+  scan: (code) => scanScript(code, definition.__catalogReference || reference, "fx"),
   async simulate(code, model, limits) {
     try {
       // R31-N13: モデル形状は入口で検証し、項目名を名指して停止する。
@@ -947,6 +950,32 @@ export const definition = {
             // casing are the Boolean literals.
             if (lower === "true") return { handled: true, value: true };
             if (lower === "false") return { handled: true, value: false };
+            // 修正バッチ100（SL-01）：TimeUnit は DateAdd／DateDiff の
+            // 単位列挙であり、Microsoft Learn の公式記法は
+            // TimeUnit.Days 等の列挙参照。NotificationType と同じく
+            // 列挙オブジェクトとして解決する（従来は「未定義の名前：
+            // TimeUnit」という NameError で停止していた。文字列形
+            // "Days" は従来どおり併用できる）。SortOrder も同じ
+            // 公式列挙（Sort／SortByColumns の並び順）として解決する。
+            if (lower === "timeunit")
+              return {
+                handled: true,
+                value: {
+                  Milliseconds: "Milliseconds",
+                  Seconds: "Seconds",
+                  Minutes: "Minutes",
+                  Hours: "Hours",
+                  Days: "Days",
+                  Months: "Months",
+                  Quarters: "Quarters",
+                  Years: "Years",
+                },
+              };
+            if (lower === "sortorder")
+              return {
+                handled: true,
+                value: { Ascending: "Ascending", Descending: "Descending" },
+              };
             // RA-57: NotificationType は Notify の第2引数で使う列挙で、
             // NotificationType.Success のようなメンバー参照で値を得る。
             if (lower === "notificationtype")
@@ -957,6 +986,61 @@ export const definition = {
                   Success: "Success",
                   Warning: "Warning",
                   Error: "Error",
+                },
+              };
+            // バッチ105（G01-N1）：同機構で未登録だった列挙名前空間を
+            // 追加する。StartOfWeek は Weekday／WeekNum の第2引数で使う
+            // 公式列挙で、メンバー値は Learn の Excel 互換コード表
+            // （Sunday=1/17、Monday=2/11、MondayZero=3、Tuesday=12〜
+            // Saturday=16）に対応する数値。Weekday.StartMonday 等の
+            // 関数名側の接頭辞形も、G01 の再現形として同じコード値で
+            // 解決する。MatchOptions は Match／IsMatch の第3引数で使う
+            // 列挙で、fxRegExp が解釈できる5メンバーを同名文字列で
+            // 解決する（Multiline 等、エンジンが解釈できないメンバーは
+            // 虚偽成功を避けるため登録しない）。TraceSeverity は Trace
+            // の第2引数で使う列挙（同名文字列）。
+            if (lower === "startofweek")
+              return {
+                handled: true,
+                value: {
+                  Sunday: 1,
+                  Monday: 2,
+                  MondayZero: 3,
+                  Tuesday: 12,
+                  Wednesday: 13,
+                  Thursday: 14,
+                  Friday: 15,
+                  Saturday: 16,
+                },
+              };
+            if (lower === "weekday")
+              return {
+                handled: true,
+                value: {
+                  StartSunday: 1,
+                  StartMonday: 2,
+                  StartSaturday: 16,
+                },
+              };
+            if (lower === "matchoptions")
+              return {
+                handled: true,
+                value: {
+                  BeginsWith: "BeginsWith",
+                  Complete: "Complete",
+                  Contains: "Contains",
+                  EndsWith: "EndsWith",
+                  IgnoreCase: "IgnoreCase",
+                },
+              };
+            if (lower === "traceseverity")
+              return {
+                handled: true,
+                value: {
+                  Critical: "Critical",
+                  Error: "Error",
+                  Warning: "Warning",
+                  Information: "Information",
                 },
               };
             // R7-111（バッチ13）: コンテキスト変数（現在の画面）と
@@ -1027,30 +1111,78 @@ export const definition = {
           // テーブルでは要素の包含を判定する。in はテキスト比較で大文字小文字を
           // 区別せず、exactin は区別する（Microsoft 公式ドキュメント準拠）。
           if (op === "in" || op === "exactin") {
+            // XPATH-R10-2 是正（バッチ53）：未確定の被演算子をそのまま返すと
+            // 別の in 比較や素の値との比較と同一視され、虚偽の相関が生じる。
+            // 両被演算子から派生した別個の未確定値として返す。
             if (isUnknown(a) || isUnknown(b))
-              return isUnknown(a) ? a : b;
+              return derivedUnknown(`${op} 演算子の結果による`, a, b);
             const fold = (v) =>
               op === "in" && typeof v === "string" ? v.toLowerCase() : v;
             if (typeof a === "string" && typeof b === "string")
               return fold(b).includes(fold(a));
             if (Array.isArray(b)) {
-              const hit = (row) => {
+              // FIX60-PA（XSEM-R17-04）：所属判定も fxTriEq で三値化する
+              // （バッチ59で Remove／Update／Patch の照合だけが三値化され、
+              // in／exactin は表外に残っていた）。行のセルに未確定が含ま
+              // れ、左辺と一致し得る場合は False と決め打たず未確定を返す。
+              // 決定的に一致する行が1つでもあれば、他の行が未確定でも
+              // 所属は決定的に真である。
+              const hitTri = (row) => {
+                if (isUnknown(row)) return "maybe";
                 if (row !== null && typeof row === "object" && !Array.isArray(row)) {
-                  if (a !== null && typeof a === "object" && !Array.isArray(a))
-                    return Object.entries(a).every(
-                      ([k, v]) => fold(row[k]) === fold(v),
-                    );
+                  if (a !== null && typeof a === "object" && !Array.isArray(a)) {
+                    let maybe = false;
+                    for (const [k, v] of Object.entries(a)) {
+                      const t = fxTriEq(fold(row[k]), fold(v));
+                      if (t === "neq") return "neq";
+                      if (t === "maybe") maybe = true;
+                    }
+                    return maybe ? "maybe" : "eq";
+                  }
                   const keys = Object.keys(row);
-                  return keys.length === 1 && fold(row[keys[0]]) === fold(a);
+                  return keys.length === 1
+                    ? fxTriEq(fold(row[keys[0]]), fold(a))
+                    : "neq";
                 }
-                return fold(row) === fold(a);
+                return fxTriEq(fold(row), fold(a));
               };
-              return b.some(hit);
+              let maybe = false;
+              for (const row of b) {
+                const t = hitTri(row);
+                if (t === "eq") return true;
+                if (t === "maybe") maybe = true;
+              }
+              if (maybe)
+                return derivedUnknown(`${op} 演算子の結果による`, a, b);
+              return false;
             }
             api.fail(
               `${op} の右辺は文字列またはテーブルである必要があります`,
               node,
             );
+          }
+          // FIX60-PA（XFUNC-FX-R17-02）：部分文字列の Len（min クランプ
+          // 域）の値と具体数値の比較は、基底長への条件へ翻訳してから
+          // 精緻化する（不透明アトムのままだと同時成立不能な条件組合せ
+          // のパスが列挙される）。対象外の形は undefined が返り従来経路。
+          if (["=", "<>", "<", "<=", ">", ">="].includes(op)) {
+            const clampCmp = fxLenClampCompare(op, a, b);
+            if (clampCmp !== undefined) return clampCmp;
+            // FIX62-PA（XFUNC-FX-R19-01）：関数ラッパー（Abs／Mod／
+            // Text 等）を経た未確定値の比較は、ラッパーの内側の式への
+            // 制約へ翻訳してから精緻化する。
+            const wrapCmp = fxWrappedCompare(op, a, b);
+            if (wrapCmp !== undefined) return wrapCmp;
+            // FIX62-PA（XPATH-R19-02(i)）：長さと具体数値の比較は、
+            // 長さ代数（0 以上の整数）の整数強度で基底長へ翻訳する。
+            const lenCmp = fxLenCompare(op, a, b);
+            if (lenCmp !== undefined) return lenCmp;
+            // FIX63-PA（XPATH-R20-02／XFUNC-FX-R20-02）：逆クランプ形・
+            // 列挙形の Len 値の比較も基底長への制約へ翻訳する。
+            const revCmp = fxLenRevClampCompare(op, a, b);
+            if (revCmp !== undefined) return revCmp;
+            const enumCmp = fxLenEnumCompare(op, a, b);
+            if (enumCmp !== undefined) return enumCmp;
           }
           if (op === "=")
             return isUnknown(a) || isUnknown(b)
@@ -1061,8 +1193,13 @@ export const definition = {
               ? baseBinary(op, a, b)
               : !fxEqual(a, b);
           if (op === "&")
+            // FIX58-PA 統合是正：未確定を含む連結は Concatenate と同じ
+            // 正準形（全被演算子から同一性を合成したアトム＋concatParts）
+            // で返し、両形式の意味論（等号条件の相関・Len の分解）を
+            // 一致させる。記号木（baseBinary の op: "&"）では文字列等号
+            // 条件が精緻化で扱えず経路が潰れる（R13-01 回帰）。
             return isUnknown(a) || isUnknown(b)
-              ? baseBinary(op, a, b, "fx")
+              ? concatUnknown([a, b])
               : fxTextOf(a) + fxTextOf(b);
           if (a === null) a = 0;
           if (b === null) b = 0;
@@ -1070,15 +1207,47 @@ export const definition = {
           // error value, never Infinity / NaN. Stop explicitly so the
           // trace, Notify output and final state cannot disagree, and a
           // string such as "Infinity" is never stored by Set.
-          if (
-            (op === "/" || op === "%") &&
-            typeof a === "number" &&
-            b === 0
-          )
+          // FIX56-PA（XSEM-R13-01(c)）：除数が具体的な 0 の場合は分子の
+          // 型によらず停止する（従来は typeof a === "number" 条件のため、
+          // 分子が未確定だと記号木の未確定値が無言で返っていた）。除数
+          // 自体が未確定の場合は b === 0 にならず、従来どおり未確定を返す。
+          if ((op === "/" || op === "%") && b === 0)
             api.fail(
               "0 で割ることはできません（Power Fx ではエラー値になります）",
               node,
             );
+          // 修正バッチ95（R33-19）：冪乗 ^ の結果が無限大・非数に
+          // なる形（0 ^ -1、10 ^ 400、(-1) ^ 0.5）は実 Power Fx
+          // ではエラー値であり、Blank に化けてはならない
+          // （Power 関数側の是正と同根。Microsoft Learn
+          // 「Understand errors in Power Fx」）。
+          if (op === "^" && typeof a === "number" && typeof b === "number") {
+            const r = Math.pow(a, b);
+            if (!Number.isFinite(r))
+              api.fail(
+                "冪乗の結果が有限の数値になりません（Power Fx ではエラー値になります）",
+                node,
+              );
+            return r;
+          }
+          // CONV-R8-XSEM：テキスト同士の順序比較は、等価（fxEqual）と
+          // Sort／SortByColumns の比較子と同じく、大文字小文字を区別
+          // しない折り畳み比較に統一する。従来は baseBinary のコード
+          // 単位順序に落ち、"a" = "A" が true なのに "a" <= "A" も
+          // "a" >= "A" も false になり、Sort の並びとも矛盾していた
+          // （実 Power Fx のテキスト比較は大小を区別しない）。
+          if (
+            ["<", "<=", ">", ">="].includes(op) &&
+            typeof a === "string" &&
+            typeof b === "string"
+          ) {
+            const x = a.toLowerCase();
+            const y = b.toLowerCase();
+            if (op === "<") return x < y;
+            if (op === "<=") return x <= y;
+            if (op === ">") return x > y;
+            return x >= y;
+          }
           return baseBinary(op, a, b, "fx");
         },
         call(name, args, s, api, node) {
@@ -1158,6 +1327,10 @@ export const definition = {
             return a.name;
           }
           function rowEval(table, formula) {
+            // FIX55-PA（XPATH-R12-03）：未確定のテーブルは「テーブルが
+            // 必要です」ではなく未確定であることが停止の真因。
+            if (isUnknown(table))
+              api.fail("未確定のテーブルは未対応です", node);
             if (!Array.isArray(table)) api.fail("テーブルが必要です", node);
             if (table.length > 1000) api.fail("モデルの行数上限です", node);
             // R7-214（バッチ13）: テーブルのスキーマは全行の列の和集合で、
@@ -1166,7 +1339,7 @@ export const definition = {
             // Value 列のレコードとして扱う。
             let union = [];
             for (let rec of table)
-              if (rec && typeof rec === "object" && !Array.isArray(rec))
+              if (rec && typeof rec === "object" && !Array.isArray(rec) && !isUnknown(rec))
                 for (let k of Object.keys(rec))
                   if (!union.includes(k)) union.push(k);
             let ctxOverlay =
@@ -1174,14 +1347,22 @@ export const definition = {
             return table.map((record, i) => {
               let previous = s.vars,
                 old = s.record;
+              // FIX59-PA（洗い直し）：行自体が未確定値の場合はレコード
+              // ではなく単一列の行として扱う。内部キー（kind 等）を
+              // 列としてスコープへ入れると、Value 列の参照が Blank に
+              // 化けて下流（集計・重複排除・検索等）が具体化する。
               let scoped = Array.isArray(record)
                 ? { Value: record }
-                : record && typeof record === "object"
+                : record && typeof record === "object" && !isUnknown(record)
                   ? {
                       ...Object.fromEntries(union.map((k) => [k, null])),
                       ...record,
                     }
-                  : record;
+                  : // CONV-R5-XFUNC: 単一列テーブルのスカラー行も Value 列の
+                    // レコードとして扱う（Sequence／Split の行と揃える）。
+                    // リテラル [1, 2, 3] に対して Sum(..., Value) や
+                    // ThisRecord.Value が「未定義の名前」で止まっていた。
+                    { Value: record };
               s.record = scoped;
               s.vars = {
                 ...previous,
@@ -1205,9 +1386,14 @@ export const definition = {
               return null;
             case "isblank": {
               let v = get(0);
-              return isUnknown(v)
-                ? unknown("IsBlankの引数による", v.id)
-                : v === null || v === "";
+              // FIX65-PA（XFUNC-FX-R22-05）／FIX66-PA（R23-02／03）／
+              // XPATH-R10-2（バッチ53）の合成規則は、FIX70-PA で共有
+              // ヘルパー fxBlankCompose（semantics-advanced.js）へ集約
+              // した。等価定義 Or(IsBlank(X), IsError(X)) を持つ合成述語
+              // IsBlankOrError も同じヘルパーを使うため、両述語の未確定
+              // 値の扱い（確定的に空なら真、それ以外は IsBlank と同一の
+              // アトム）は構造的に一致する。
+              return fxBlankCompose(v);
             }
             // RG-50 (R16-N7): the function forms And / Or / Not are part
             // of Power Fx, and function names are case-insensitive, so
@@ -1216,27 +1402,61 @@ export const definition = {
             // parser; a capitalised call reaches this switch instead).
             case "not": {
               let v = get(0);
-              return isUnknown(v) ? v : !fxTruth(v, node.line);
+              // XPATH-R10-2 是正（バッチ53）：未確定値をそのまま返すと
+              // Not(c) が c 自身と同一視され真理値が反転しない。演算子形
+              // （!c）と同一のシンボリック木（op: "!"）で返す。
+              return isUnknown(v)
+                ? { ...unknown("Notの結果による"), op: "!", a: v }
+                : !fxTruth(v, node.line);
             }
             case "and": {
               // R7-64（バッチ13）: 関数形 And は短絡評価する。偽が確定した
               // 時点で残りの引数は評価しない（And(false, 1/0=0) が
               // ゼロ除算で停止しない。SDK 実測どおり）。
+              // XPATH-R10-2 是正（バッチ53）：未確定の引数があっても、後続に
+              // 確定した偽があれば結果は偽で確定する。確定できない場合は
+              // 最初の未確定引数をそのまま返さず（後続引数の破棄・素通し）、
+              // 未確定引数だけを && のシンボリック木として保持する。
+              let unknowns = [];
               for (let i = 0; i < args.length; i++) {
                 let v = get(i);
-                if (isUnknown(v)) return v;
+                if (isUnknown(v)) {
+                  unknowns.push(v);
+                  continue;
+                }
                 if (!fxTruth(v, node.line)) return false;
               }
-              return true;
+              if (!unknowns.length) return true;
+              if (unknowns.length === 1) return unknowns[0];
+              return unknowns.reduce((acc, v) => ({
+                ...unknown("Andの結果による"),
+                op: "&&",
+                a: acc,
+                b: v,
+              }));
             }
             case "or": {
               // R7-64（バッチ13）: 関数形 Or も短絡評価する（真で確定）。
+              // XPATH-R10-2 是正（バッチ53）：And と同じく、確定した真が
+              // あれば真で確定し、確定できない場合は未確定引数だけを
+              // || のシンボリック木として保持する。
+              let unknowns = [];
               for (let i = 0; i < args.length; i++) {
                 let v = get(i);
-                if (isUnknown(v)) return v;
+                if (isUnknown(v)) {
+                  unknowns.push(v);
+                  continue;
+                }
                 if (fxTruth(v, node.line)) return true;
               }
-              return false;
+              if (!unknowns.length) return false;
+              if (unknowns.length === 1) return unknowns[0];
+              return unknowns.reduce((acc, v) => ({
+                ...unknown("Orの結果による"),
+                op: "||",
+                a: acc,
+                b: v,
+              }));
             }
             case "if": {
               for (let i = 0; i + 1 < args.length; i += 2) {
@@ -1300,19 +1520,24 @@ export const definition = {
                   node,
                 );
               screen.context ??= {};
+              // CONV-R10-XFUNC-FX（FX-15）：Learn（function-updatecontext）
+              // の引数はレコード必須。文字列・配列・数値などを渡すと
+              // Object.assign が文字や要素を数値キーとして書き込み、
+              // コンテキストと変数を破損していた。レコード（テーブル
+              // ではない）以外は名前を挙げて停止する。
+              if (!fields || typeof fields !== "object" || Array.isArray(fields))
+                api.fail(
+                  "UpdateContext の引数はレコードで指定してください（例：UpdateContext({ 変数名: 値 })）",
+                  node,
+                );
               // NX-N15: コンテキスト変数も大小不区別の同一性で既存キー
               // を更新する（別項目を作らない）。s.vars 側も同じキーに
               // 寄せ、読み戻しが旧値にならないようにする。
-              if (fields && typeof fields === "object") {
-                for (let [fieldName, fieldValue] of Object.entries(fields)) {
-                  let ctxKey = ciKey(screen.context, fieldName) ?? fieldName;
-                  screen.context[ctxKey] = fieldValue;
-                  ciDropDuplicates(s.vars, ctxKey, fieldName);
-                  s.vars[ctxKey] = fieldValue;
-                }
-              } else {
-                Object.assign(screen.context, fields);
-                Object.assign(s.vars, fields);
+              for (let [fieldName, fieldValue] of Object.entries(fields)) {
+                let ctxKey = ciKey(screen.context, fieldName) ?? fieldName;
+                screen.context[ctxKey] = fieldValue;
+                ciDropDuplicates(s.vars, ctxKey, fieldName);
+                s.vars[ctxKey] = fieldValue;
               }
               recalc(s, api);
               return null;
@@ -1324,6 +1549,12 @@ export const definition = {
               let outRows = [];
               for (let i = 0; i < args.length; i++) {
                 let v = get(i);
+                // FIX59-PA（洗い直し）：未確定値はレコードではない。
+                // オブジェクトであることだけで行として受理すると、内部
+                // キー（kind／source／id）を列名とする偽のレコードが
+                // 製造され未確定が消える。テーブル値自体が未確定になる
+                // ため、そのまま未確定値として返す。
+                if (isUnknown(v)) return v;
                 if (Array.isArray(v)) outRows.push(...v);
                 else if (v !== null && typeof v === "object")
                   outRows.push(v);
@@ -1335,10 +1566,13 @@ export const definition = {
               }
               let keys = [];
               for (let row of outRows)
-                if (row && typeof row === "object" && !Array.isArray(row))
+                if (row && typeof row === "object" && !Array.isArray(row) && !isUnknown(row))
                   for (let k of Object.keys(row))
                     if (!keys.includes(k)) keys.push(k);
               return outRows.map((row) => {
+                // FIX59-PA: 展開されたテーブル内の未確定行もレコードと
+                // して正規化せず、単一列の行として包む。
+                if (isUnknown(row)) return { Value: row };
                 if (!row || typeof row !== "object" || Array.isArray(row))
                   return row;
                 let normalized = {};
@@ -1358,8 +1592,10 @@ export const definition = {
               // 例もあるため、従来どおり値をそのまま使う。
               // R7-65（バッチ13）: テーブル／レコード／真偽値を件数として
               // 暗黙変換しない（Sequence(Table()) が空表を返す等を防ぐ）。
+              const seqVals = [];
               for (let i = 0; i < args.length; i++) {
                 let av = get(i);
+                seqVals.push(av);
                 if (
                   !isUnknown(av) &&
                   (Array.isArray(av) ||
@@ -1371,9 +1607,14 @@ export const definition = {
                     node,
                   );
               }
-              let raw = Number(get(0)),
-                start = args[1] ? Number(get(1)) : 1,
-                step = args[2] ? Number(get(2)) : 1;
+              // FIX55-PA（XPATH-R12-03）：未確定の引数を Number 化すると
+              // NaN になり「行数が不正」という虚偽原因で停止していた。
+              // 真因（未確定）を名指しで停止する。
+              if (seqVals.some(isUnknown))
+                api.fail("Sequenceの引数が未確定のため未対応です", node);
+              let raw = Number(seqVals[0]),
+                start = args[1] ? Number(seqVals[1]) : 1,
+                step = args[2] ? Number(seqVals[2]) : 1;
               if (Number.isNaN(raw))
                 api.fail(
                   "Sequenceの行数が不正です（0以上の数で指定してください）",
@@ -1402,11 +1643,17 @@ export const definition = {
                   // R7-215（バッチ13）: 結果がテーブル（配列）の行は裸の
                   // 配列でなく Value 列のレコードにする（次の行スコープで
                   // Value として参照できる）。
-                  Array.isArray(v)
+                  // FIX59-PA（洗い直し）：未確定値はレコードではないため
+                  // Value 列のレコードとして包む。素通しすると下流の
+                  // rowEval が内部キーを列と誤認し Value 列が Blank に
+                  // 化けて、集計・重複排除・検索の結果が具体化する。
+                  isUnknown(v)
                     ? { Value: v }
-                    : typeof v === "object"
-                      ? v
-                      : { Value: v },
+                    : Array.isArray(v)
+                      ? { Value: v }
+                      : typeof v === "object"
+                        ? v
+                        : { Value: v },
                 );
             }
             case "countrows": {
@@ -1415,6 +1662,10 @@ export const definition = {
               // 止める。ガードが無いと null.length のホスト例外が汎用文に
               //化けて、真因（テーブルでないこと）が伝わらない。
               let table = get(0);
+              // FIX55-PA（XPATH-R12-03）：未確定のテーブルは未確定である
+              // ことが停止の真因（高度層 needTable と文言を揃える）。
+              if (isUnknown(table))
+                api.fail("未確定のテーブルは未対応です", node);
               if (!Array.isArray(table)) api.fail("テーブルが必要です", node);
               return table.length;
             }
@@ -1436,7 +1687,9 @@ export const definition = {
                 // あって 0 ではない（SDK 実測: IsBlank(Sum(...)) は true）。
                 let values = rowEval(first, args[1]),
                   unk = values.find(isUnknown);
-                if (unk !== undefined) return unk;
+                // XPATH-R10-2 是正（バッチ53）：行値の素通しはしない。
+                if (unk !== undefined)
+                  return derivedUnknown("Sumの結果による", unk);
                 let seen = false,
                   total = 0;
                 for (let b of values) {
@@ -1477,11 +1730,20 @@ export const definition = {
                   ? null
                   : rest.reduce((a, b) => a + Number(b ?? 0), 0);
               }
+              // FIX55-PA（XPATH-R12-01／XSEM-R12-01）：高度層集計
+              // （aggregate）と規則を統一し、全引数を評価してから同一性を
+              // 構築する。最初に遭遇した未確定引数だけで派生すると、
+              // 評価済みの他の引数（リテラル等）が同一性から落ち、引数
+              // 違いの呼び出し同士が同一視されて同時成立パスが欠落する。
+              let sumValues = [first];
+              for (let i = 1; i < args.length; i++) sumValues.push(get(i));
+              // XPATH-R10-2 是正（バッチ53）の趣旨は維持する：未確定引数を
+              // そのまま返さず、全引数から派生した未確定値を返す。
+              if (sumValues.some(isUnknown))
+                return derivedUnknown("Sumの結果による", ...sumValues);
               let total = 0,
                 seenNum = false;
-              for (let i = 0; i < args.length; i++) {
-                let v = i === 0 ? first : get(i);
-                if (isUnknown(v)) return v;
+              for (let v of sumValues) {
                 // PFX-D1（高度A2監査）: テーブル形と揃え、Learn
                 // （function-aggregates）の規則どおり数値でない引数は
                 // 変換せず無視する（Blank も数えない）。数値が1つも
@@ -1515,7 +1777,17 @@ export const definition = {
                 fxTruth(results[i], node.line),
               );
               if (fn === "filter") return selected;
-              let found = selected[0] ?? null;
+              // CONV-R6-XFUNC: スカラー行は Value 列のレコードとして
+              // 返す／絞り込み式のスコープに入れる（rowEval の
+              // CONV-R5-XFUNC 正規化と同根）。素通しすると戻り値への
+              // .Value 参照と絞り込み式の Value 参照が壊れていた。
+              let foundRow = selected[0] ?? null;
+              let found =
+                foundRow === null
+                  ? null
+                  : foundRow && typeof foundRow === "object" && !Array.isArray(foundRow)
+                    ? foundRow
+                    : { Value: foundRow };
               // RG-18: LookUp's third argument (the reduction formula)
               // is evaluated in the found record's scope and its value
               // is returned, instead of being silently ignored and
@@ -1630,6 +1902,56 @@ export const definition = {
                         ),
                     );
                 }
+                // FIX59-PA（洗い直し）：対象レコードに未確定セルがあり、
+                // 一致し得る行が残る場合は「ありません」と決め打たない
+                // （Remove／Update の三値照合と同根）。名指しで停止する。
+                if (index < 0) {
+                  let baseKeys2 =
+                    base && typeof base === "object"
+                      ? Object.keys(base).filter(
+                          (k) => k !== "__defaultSource",
+                        )
+                      : [];
+                  if (
+                    baseKeys2.length &&
+                    table.some(
+                      (row) =>
+                        row &&
+                        typeof row === "object" &&
+                        baseKeys2.every(
+                          (k) => fxTriEq(row[k], base[k]) !== "neq",
+                        ),
+                    )
+                  )
+                    api.fail("未確定のPatch対象レコードは未対応です", node);
+                }
+                // FIX60-PA（XFUNC-FX-R17-01）：確定一致が見つかった場合も、
+                // その行より前に一致し得る（maybe）行があれば、最初に
+                // 一致する行は未確定次第で変わるため、更新効果を具体化
+                // せず名指しで停止する（Remove／Update の順序込み三値
+                // 照合と同根。従来は index < 0 の分岐内に限定されていた）。
+                if (index >= 0) {
+                  let baseKeys3 =
+                    base && typeof base === "object"
+                      ? Object.keys(base).filter(
+                          (k) => k !== "__defaultSource",
+                        )
+                      : [];
+                  if (
+                    baseKeys3.length &&
+                    table.slice(0, index).some((row) => {
+                      if (!row || typeof row !== "object") return false;
+                      let maybe = false;
+                      for (const k of baseKeys3) {
+                        const t = fxTriEq(row[k], base[k]);
+                        if (t === "neq") return false;
+                        if (t === "maybe") maybe = true;
+                      }
+                      return maybe;
+                    })
+                  )
+                    api.fail("未確定のPatch対象レコードは未対応です", node);
+                }
                 if (index < 0)
                   api.fail("更新するレコードがデータソースにありません", node);
                 result = Object.assign(table[index], changes);
@@ -1687,7 +2009,7 @@ export const definition = {
               if (!control) api.fail("モデルにコントロールがありません", node);
               control.Text = Object.hasOwn(control, "Default")
                 ? control.Default
-                : unknown("コントロールのDefault");
+                : unknown("コントロールのDefault", "コントロールのDefault:" + (controlKey ?? n));
               recalc(s, api);
               return null;
             }
@@ -1733,7 +2055,70 @@ export const definition = {
             }
             case "text": {
               let v = get(0);
-              if (isUnknown(v)) return v;
+              // XPATH-R10-2 是正（バッチ53）：Text(a) と a 自身を同一視しない。
+              // FIX55-PA（XPATH-R12-01／02）：第1引数が未確定でも、書式・
+              // 結果言語タグの検証（第1引数の値に依存しない検証）は具体値
+              // と同じく実施し、同一性には評価済みの全引数を含める
+              // （高度層の規則と統一。書式違いの呼び出し同士を同一視しない）。
+              if (isUnknown(v)) {
+                const vals = [v];
+                let format;
+                if (args.length >= 2) {
+                  format = get(1);
+                  vals.push(format);
+                }
+                let tag;
+                if (args.length >= 3) {
+                  tag = get(2);
+                  vals.push(tag);
+                }
+                if (format !== undefined && !isUnknown(format)) {
+                  if (typeof format !== "string")
+                    api.fail("Text の書式は文字列で指定してください", node);
+                }
+                if (tag !== undefined && !isUnknown(tag)) {
+                  if (typeof tag !== "string")
+                    api.fail(
+                      "Text の結果言語タグは文字列で指定してください",
+                      node,
+                    );
+                  if (tag.toLowerCase() !== "en-us")
+                    api.fail(
+                      "Text の結果言語タグは未対応です（このモデルは en-US のみ対応）：" +
+                        tag,
+                      node,
+                    );
+                }
+                if (typeof format === "string")
+                  fxFormatNumber(0, format, (m) => api.fail(m, node));
+                // FIX62-PA（XFUNC-FX-R19-01）：書式なしの Text は
+                // ラッパー情報を保持し、比較時に内側の式への制約へ
+                // 翻訳できるようにする（同一性は従来どおり）。
+                if (args.length === 1)
+                  return {
+                    ...derivedUnknown("Textの結果による", ...vals),
+                    __fxWrap: { fn: "text", arg: v },
+                    // FIX67-PA（XFUNC-FX-R24-03）：内側が確定的に空なら
+                    // Text の結果も空に確定する（文字列の Text は文字列
+                    // 自体を返す）。導出マーカーを保持しないと IsBlank／
+                    // Len の合成がラッパーで消滅していた（EncodeUrl 等
+                    // の素通しラッパーと同根）。
+                    ...(fxDeterministicEmpty(v) ? { __fxEmpty: true } : {}),
+                  };
+                // FIX63-PA（XFUNC-FX-R20-01）：書式 "0" の Text も
+                // ラッパー情報を保持する（整数値の内側では正準形と
+                // 一致するため、比較時に翻訳できる）。
+                // FIX64-PA（XFUNC-FX-R21-01）： "0" 系書式（"00"／
+                // "0.0" 等）も同じ理由で保持する。
+                if (args.length === 2 && /^0+(\.0+)?$/.test(format))
+                  return {
+                    ...derivedUnknown("Textの結果による", ...vals),
+                    __fxWrap: { fn: "text", arg: v, fmt: format },
+                    // FIX67-PA（XFUNC-FX-R24-03）：書式なし形と同根。
+                    ...(fxDeterministicEmpty(v) ? { __fxEmpty: true } : {}),
+                  };
+                return derivedUnknown("Textの結果による", ...vals);
+              }
               // R7-65（バッチ13）: テーブルを文字列へ暗黙変換しない
               // （Text(Table()) が "[]" になる等を防ぐ型エラー）。
               // レコードの Text() は RG-18 で確定した人間可読表示の
@@ -1750,10 +2135,44 @@ export const definition = {
               // format argument.
               if (args.length >= 2) {
                 let format = get(1);
+                // FIX56-PA（XPATH-R13-03）：書式・結果言語タグが未確定
+                // なら、結果を未確定値として返す（値側が未確定な形と
+                // 統一）。具体的な非文字列の書式・未対応タグは従来
+                // どおり名指しで停止し、具体的な書式の検証も実施する。
+                let tag;
+                if (args.length >= 3) tag = get(2);
+                if (isUnknown(format)) {
+                  if (tag !== undefined && !isUnknown(tag)) {
+                    if (typeof tag !== "string")
+                      api.fail(
+                        "Text の結果言語タグは文字列で指定してください",
+                        node,
+                      );
+                    if (tag.toLowerCase() !== "en-us")
+                      api.fail(
+                        "Text の結果言語タグは未対応です（このモデルは en-US のみ対応）：" +
+                          tag,
+                        node,
+                      );
+                  }
+                  return derivedUnknown(
+                    "Textの結果による",
+                    ...[v, format, tag].filter((x) => x !== undefined),
+                  );
+                }
                 if (typeof format !== "string")
                   api.fail("Text の書式は文字列で指定してください", node);
-                if (args.length >= 3) {
-                  let tag = get(2);
+                if (tag !== undefined) {
+                  if (isUnknown(tag)) {
+                    if (v !== null && typeof v !== "number")
+                      api.fail(
+                        "Text の書式指定はこのモデルでは数値に対してのみ対応しています",
+                        node,
+                      );
+                    // 具体的な書式の検証はタグの未確定性によらず実施する。
+                    fxFormatNumber(v ?? 0, format, (m) => api.fail(m, node));
+                    return derivedUnknown("Textの結果による", v, format, tag);
+                  }
                   if (typeof tag !== "string")
                     api.fail(
                       "Text の結果言語タグは文字列で指定してください",
@@ -1778,15 +2197,68 @@ export const definition = {
                   api.fail(m, node),
                 );
               }
-              return v === null ? "" : fxTextOf(v);
+              // 修正バッチ95（R33-38）：書式なし Text の Blank は
+              // Blank のまま伝播する（実 Power Fx：Text(Blank()) =
+              // Blank() が真。Microsoft Learn「Blank, Coalesce,
+              // IsBlank, and IsEmpty functions」）。書式指定つきは
+              // 従来どおり Blank を 0 として整形する（R7-116 の
+              // SDK 実測に基づく既存規則を保持）。
+              return v === null ? null : fxTextOf(v);
             }
             case "value": {
               let v = get(0);
-              if (isUnknown(v)) return v;
+              // XPATH-R10-2 是正（バッチ53）：Value(u) と u 自身を同一視しない。
+              // FIX55-PA（XPATH-R12-02／XSEM-R12-01）：言語タグの検証は
+              // 第1引数の値に依存しないため、未確定でも具体値と同じく
+              // 実施する。同一性にはタグも含める。
+              // バッチ71（XFUNC-FX-R28-01）：未確定テキストの数値化は、
+              // 数値化できない文字列なら実行時にエラーになるため、
+              // 結果にエラー可能性（__fxMayError）を印付けする。
+              // 確定的に空の入力は Value("")＝Blank でエラーにならない
+              // ため印付けしない（IsError(Value(E0)) の false 確定が
+              // 正しい対照形を壊さない）。
+              const valueUnknown = (r) =>
+                fxDeterministicEmpty(v) ? r : fxMarkMayError(r);
+              if (isUnknown(v)) {
+                if (args.length >= 2) {
+                  let tag = get(1);
+                  if (!isUnknown(tag)) {
+                    if (typeof tag !== "string")
+                      api.fail(
+                        "Value の言語タグは文字列で指定してください",
+                        node,
+                      );
+                    if (tag.toLowerCase() !== "en-us")
+                      api.fail(
+                        "Value の言語タグは未対応です（このモデルは en-US のみ対応）：" +
+                          tag,
+                        node,
+                      );
+                  }
+                  return valueUnknown(derivedUnknown("Valueの結果による", v, tag));
+                }
+                // FIX63-PA（XFUNC-FX-R20-01）：Value(Text(x)) は数値 x の
+                // 正準形を経由して x へ戻るため、入れ子ラッパーとして
+                // 内側の式を保持し、比較時に翻訳できるようにする
+                // （同一性は従来どおり）。
+                if (v.__fxWrap && v.__fxWrap.fn === "text" && !v.__fxWrap.fmt)
+                  return valueUnknown({
+                    ...derivedUnknown("Valueの結果による", v),
+                    __fxWrap: { fn: "valuetext", arg: v.__fxWrap.arg },
+                  });
+                return valueUnknown(derivedUnknown("Valueの結果による", v));
+              }
               // RA-58: 第2引数の言語タグを受ける（Text と揃え、en-US
               // のみ対応し、それ以外は名前を挙げて停止する）。
               if (args.length >= 2) {
                 let tag = get(1);
+                // FIX56-PA（XPATH-R13-03）：言語タグが未確定なら、結果を
+                // 未確定値として返す（値側が未確定な形と統一）。具体的な
+                // 非文字列・未対応タグは従来どおり名指しで停止する。
+                if (isUnknown(tag))
+                  // タグが未確定なら、タグ不正・変換失敗のいずれでも
+                  // 実行時にエラーになりうる（バッチ71 XFUNC-FX-R28-01）。
+                  return fxMarkMayError(derivedUnknown("Valueの結果による", v, tag));
                 if (typeof tag !== "string")
                   api.fail(
                     "Value の言語タグは文字列で指定してください",
@@ -1808,11 +2280,40 @@ export const definition = {
               // 変換できる指数表記（"1e3"→1000）と百分率（"10%"→0.1）を
               // 実装する。「変換できません」と断定する虚偽の文言で、
               // 変換可能な入力を止めない。
+              // CONV-R8-XFUNC-FX: Learn（function-value）の例表が en-US で
+              // 変換可能と明示する残りの形も同じ理由で受理する。真偽値
+              // （Value(true) = 1）、桁区切りのカンマ（"123,456" →
+              // 123456）、先頭の通貨記号（"$12.34" → 12.34。現在言語の
+              // 記号は無視される）。通貨記号と % の併用は Learn が禁じる
+              // ため変換できない。
+              if (typeof v === "boolean") return v ? 1 : 0;
               if (typeof v !== "string")
                 api.fail("Value：数値へ変換できません", node);
               let text = v.trim(),
                 percent = text.endsWith("%"),
-                numericPart = percent ? text.slice(0, -1).trim() : text;
+                numericPart = percent ? text.slice(0, -1).trim() : text,
+                currency = false;
+              if (numericPart.startsWith("$")) {
+                currency = true;
+                numericPart = numericPart.slice(1).trim();
+              } else if (/^[-+]\$/.test(numericPart)) {
+                currency = true;
+                numericPart =
+                  numericPart[0] + numericPart.slice(2).trim();
+              }
+              if (currency && percent)
+                api.fail("Value：数値へ変換できません", node);
+              if (numericPart.includes(",")) {
+                // カンマは整数部の中（数字の間）だけを桁区切りとして
+                // 取り除く。小数部・指数部のカンマは変換できない。
+                let cut = numericPart.search(/[.eE]/);
+                let intPart =
+                    cut < 0 ? numericPart : numericPart.slice(0, cut),
+                  restPart = cut < 0 ? "" : numericPart.slice(cut);
+                if (!/^[-+]?\d+(,\d+)*$/.test(intPart))
+                  api.fail("Value：数値へ変換できません", node);
+                numericPart = intPart.replace(/,/g, "") + restPart;
+              }
               if (
                 !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(
                   numericPart,
@@ -1831,12 +2332,23 @@ export const definition = {
               const advanced = advancedState.enabled
                 ? advancedFunctions[fn]
                 : undefined;
-              if (advanced)
-                return advanced({
+              if (advanced) {
+                // XPATH-R10-2 是正（バッチ53）：高度ハンドラが未確定の引数を
+                // そのまま返却する素通し（Abs／Len／Upper 等 約79箇所）を
+                // 委譲境界で一括して派生値へ変換する。評価済み引数を記録し、
+                // 戻り値がそのいずれかと同一（参照または id 一致）で記号木
+                // でもない場合だけ、関数名と全評価済み引数から派生させる。
+                const evaluated = [];
+                const recordingGet = (i) => {
+                  const v = get(i);
+                  evaluated[i] = v;
+                  return v;
+                };
+                const result = advanced({
                   name,
                   fn,
                   args,
-                  get,
+                  get: recordingGet,
                   key,
                   node,
                   api,
@@ -1848,6 +2360,67 @@ export const definition = {
                   fxTruth,
                   textOf: fxTextOf,
                 });
+                if (
+                  isUnknown(result) &&
+                  evaluated.some(
+                    (v) =>
+                      isUnknown(v) &&
+                      (v === result ||
+                        (!result.op && v.id === result.id) ||
+                        // バッチ72統合調整：fxMarkMayError／
+                        // fxStripMayError が付けたフラグだけが異なる
+                        // 素通し複写（同一性・構造・出所は同一）も
+                        // 素通しとして検出する。IfError の捕捉済み
+                        // 複写が除算等の op 保持値だと、従来条件では
+                        // 派生化し直しが発動せず、フォールバックを
+                        // 含む同一性（R12-01）が失われていた。
+                        (v.id === result.id &&
+                          v.op === result.op &&
+                          v.source === result.source &&
+                          (result.__fxMayErrorCleared === true ||
+                            result.__fxMayError === true))),
+                  )
+                ) {
+                  const derived = derivedUnknown(
+                    `${name}の結果による`,
+                    ...evaluated.filter((v) => v !== undefined),
+                  );
+                  // バッチ72（XFUNC-FX-R29-02）：素通し返却で派生化し直す
+                  // 際に、評価済み引数のエラー可能性（__fxMayError）を
+                  // 派生値へ継ぐ（Mod 除数・Coalesce・Date 引数等の関数
+                  // 位置で印が落ちていた）。IfError で捕捉済みの値
+                  // （__fxMayErrorCleared）は継がない。
+                  if (
+                    !result.__fxMayErrorCleared &&
+                    evaluated.some((v) => isUnknown(v) && fxMayError(v))
+                  )
+                    return fxMarkMayError(derived);
+                  // 捕捉済みの素通しは、派生化し直しても捕捉済みのまま
+                  // にする（Decimal(IfError(u, "5")) 等の対照形が、境界で
+                  // 捕捉情報だけを失って誤確定側へ戻らないように）。
+                  if (result.__fxMayErrorCleared)
+                    return { ...derived, __fxMayErrorCleared: true };
+                  return derived;
+                }
+                return result;
+              }
+              // 修正バッチ95（R33-22 PowerApps表面）：定義済みの
+              // 非関数変数（Set／UpdateContext の変数・コレクション・
+              // コントロール）を呼び出した場合は、未対応ではなく
+              // 呼び出せない原因を伝える。未対応文言は未知・未収録の
+              // 関数名だけに使う（識別子は大小無視で照合）。
+              if (
+                ciKey(s.model.variables || {}, name) !== undefined ||
+                ciKey(s.model.collections || {}, name) !== undefined ||
+                ciKey(s.model.controls || {}, name) !== undefined ||
+                Object.values(s.model.screens || {}).some(
+                  (sc) => ciKey(sc?.context || {}, name) !== undefined,
+                )
+              )
+                api.fail(
+                  name + " は関数ではありません（定義済みの値は呼び出せません）",
+                  node,
+                );
               api.fail(
                 "このPower Fx関数は説明に対応していません：" + name,
                 node,
