@@ -2637,7 +2637,7 @@ export const referenceAdvanced = [
   "syntax": "forwarding_query_t forwarding_query{};",
   "description": "クエリオブジェクトが転送可能（forwarding）かどうかを調べるカスタマイゼーションポイントオブジェクト。sender／receiver の環境クエリで使う。",
   "example": "auto result = std::forwarding_query(env);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2648,7 +2648,7 @@ export const referenceAdvanced = [
   "syntax": "get_allocator_t get_allocator{};",
   "description": "環境（env）からアロケータを取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::get_allocator(env);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2659,7 +2659,7 @@ export const referenceAdvanced = [
   "syntax": "get_stop_token_t get_stop_token{};",
   "description": "環境（env）から停止トークンを取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::get_stop_token(env);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2736,7 +2736,7 @@ export const referenceAdvanced = [
   "syntax": "get_domain_t get_domain{};",
   "description": "環境やスケジューラからドメイン（sender アルゴリズムの実装を決めるタグ）を取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_domain(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2747,7 +2747,7 @@ export const referenceAdvanced = [
   "syntax": "get_scheduler_t get_scheduler{};",
   "description": "環境からスケジューラを取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_scheduler(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2758,7 +2758,7 @@ export const referenceAdvanced = [
   "syntax": "get_delegation_scheduler_t get_delegation_scheduler{};",
   "description": "環境から委譲用スケジューラを取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_delegation_scheduler(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2780,7 +2780,7 @@ export const referenceAdvanced = [
   "syntax": "get_forward_progress_guarantee_t get_forward_progress_guarantee{};",
   "description": "スケジューラの前方進行保証を取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_forward_progress_guarantee(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2791,7 +2791,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CPO> get_completion_scheduler_t<CPO> get_completion_scheduler{};",
   "description": "指定した完了シグナルに対する完了スケジューラを環境から取得するクエリのカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_completion_scheduler(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2824,7 +2824,7 @@ export const referenceAdvanced = [
   "syntax": "get_env_t get_env{};",
   "description": "sender や receiver から、その環境（env）を取得するカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_env(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2945,7 +2945,7 @@ export const referenceAdvanced = [
   "syntax": "set_value_t set_value{};",
   "description": "receiver へ値の完了シグナルを送るカスタマイゼーションポイントオブジェクト。",
   "example": "std::execution::set_value(receiver, 42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2956,7 +2956,7 @@ export const referenceAdvanced = [
   "syntax": "set_error_t set_error{};",
   "description": "receiver へエラーの完了シグナルを送るカスタマイゼーションポイントオブジェクト。",
   "example": "std::execution::set_error(receiver, 42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -2967,7 +2967,7 @@ export const referenceAdvanced = [
   "syntax": "set_stopped_t set_stopped{};",
   "description": "receiver へ停止の完了シグナルを送るカスタマイゼーションポイントオブジェクト。",
   "example": "std::execution::set_stopped(receiver);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3011,7 +3011,7 @@ export const referenceAdvanced = [
   "syntax": "start_t start{};",
   "description": "operation state の非同期操作を開始するカスタマイゼーションポイントオブジェクト。",
   "example": "std::execution::start(state);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3077,7 +3077,7 @@ export const referenceAdvanced = [
   "syntax": "get_completion_signatures_t get_completion_signatures{};",
   "description": "sender の完了シグネチャの集合を取得するカスタマイゼーションポイントオブジェクト。",
   "example": "auto result = std::execution::get_completion_signatures(target);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3121,7 +3121,7 @@ export const referenceAdvanced = [
   "syntax": "bool sends_stopped = /* implementation-defined */;",
   "description": "変数テンプレート。sender が停止シグネチャを持つかどうかを表す。",
   "example": "constexpr bool b = std::execution::sends_stopped<Sender, Env>;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3154,7 +3154,7 @@ export const referenceAdvanced = [
   "syntax": "connect_t connect{};",
   "description": "sender と receiver を接続し、operation state を作るカスタマイゼーションポイントオブジェクト。",
   "example": "auto state = std::execution::connect(sndr, receiver);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3220,7 +3220,7 @@ export const referenceAdvanced = [
   "syntax": "just_t just{};",
   "description": "sender ファクトリ。与えた値で即座に値完了する sender を返す。",
   "example": "auto sndr = std::execution::just(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3231,7 +3231,7 @@ export const referenceAdvanced = [
   "syntax": "just_error_t just_error{};",
   "description": "sender ファクトリ。与えたエラーで即座にエラー完了する sender を返す。",
   "example": "auto sndr = std::execution::just_error(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3242,7 +3242,7 @@ export const referenceAdvanced = [
   "syntax": "just_stopped_t just_stopped{};",
   "description": "sender ファクトリ。引数なしで即座に停止完了する sender を返す。",
   "example": "auto sndr = std::execution::just_stopped();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3253,7 +3253,7 @@ export const referenceAdvanced = [
   "syntax": "schedule_t schedule{};",
   "description": "スケジューラから、その実行リソース上で完了する sender を取得するカスタマイゼーションポイントオブジェクト。",
   "example": "auto sndr = std::execution::schedule(sched);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/execution/scheduler"
@@ -3264,7 +3264,7 @@ export const referenceAdvanced = [
   "syntax": "read_env{};",
   "description": "sender ファクトリ。環境（env）へのクエリの結果を値として送る sender を返す。",
   "example": "auto s2 = std::execution::read_env(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3484,7 +3484,7 @@ export const referenceAdvanced = [
   "syntax": "starts_on_t starts_on{};",
   "description": "sender アダプタ。子 sender の作業を指定したスケジューラ上で開始させる sender を作る。",
   "example": "auto s2 = std::execution::starts_on(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3495,7 +3495,7 @@ export const referenceAdvanced = [
   "syntax": "continues_on_t continues_on{};",
   "description": "sender アダプタ。子 sender の完了後、指定したスケジューラ上で後続の receiver へ完了を伝える sender を作る。",
   "example": "auto s2 = std::execution::continues_on(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3506,7 +3506,7 @@ export const referenceAdvanced = [
   "syntax": "on_t on{};",
   "description": "sender アダプタ。スケジューラを指定して子 sender の実行場所を切り替える sender を作る。",
   "example": "auto s2 = std::execution::on(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/experimental/execution"
@@ -3517,7 +3517,7 @@ export const referenceAdvanced = [
   "syntax": "schedule_from_t schedule_from{};",
   "description": "sender アダプタ。スケジューラ経由で子 sender の完了を伝える sender を作る。",
   "example": "auto s2 = std::execution::schedule_from(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3528,7 +3528,7 @@ export const referenceAdvanced = [
   "syntax": "then_t then{};",
   "description": "sender アダプタ。値完了の結果に関数を適用し、その戻り値を次の値として送る sender を作る。",
   "example": "auto s2 = std::execution::then(sndr, [](int v) { return v + 1; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3539,7 +3539,7 @@ export const referenceAdvanced = [
   "syntax": "upon_error_t upon_error{};",
   "description": "sender アダプタ。エラー完了のエラーに関数を適用し、値完了に変える sender を作る。",
   "example": "auto s2 = std::execution::upon_error(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3550,7 +3550,7 @@ export const referenceAdvanced = [
   "syntax": "upon_stopped_t upon_stopped{};",
   "description": "sender アダプタ。停止完了のときに関数を適用し、値完了に変える sender を作る。",
   "example": "auto s2 = std::execution::upon_stopped(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3561,7 +3561,7 @@ export const referenceAdvanced = [
   "syntax": "let_value_t let_value{};",
   "description": "sender アダプタ。値完了の結果から新しい sender を作り、それを続けて実行する sender を作る。",
   "example": "auto s2 = std::execution::let_value(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3572,7 +3572,7 @@ export const referenceAdvanced = [
   "syntax": "let_error_t let_error{};",
   "description": "sender アダプタ。エラー完了のエラーから新しい sender を作り、それを続けて実行する sender を作る。",
   "example": "auto s2 = std::execution::let_error(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3583,7 +3583,7 @@ export const referenceAdvanced = [
   "syntax": "let_stopped_t let_stopped{};",
   "description": "sender アダプタ。停止完了のときに新しい sender を作り、それを続けて実行する sender を作る。",
   "example": "auto s2 = std::execution::let_stopped(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3594,7 +3594,7 @@ export const referenceAdvanced = [
   "syntax": "bulk_t bulk{};",
   "description": "sender アダプタ。値完了のときに、インデックス範囲に対する処理を一括（バルク）で実行する sender を作る。",
   "example": "auto s2 = std::execution::bulk(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3605,7 +3605,7 @@ export const referenceAdvanced = [
   "syntax": "split_t split{};",
   "description": "sender アダプタ。シングルショットの sender を、複数回 connect できるマルチショットの sender に変える。",
   "example": "auto s2 = std::execution::split(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3616,7 +3616,7 @@ export const referenceAdvanced = [
   "syntax": "when_all_t when_all{};",
   "description": "sender アダプタ。複数の sender のすべての完了を待ち、値をまとめて送る sender を作る。",
   "example": "auto s2 = std::execution::when_all(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3627,7 +3627,7 @@ export const referenceAdvanced = [
   "syntax": "when_all_with_variant_t when_all_with_variant{};",
   "description": "sender アダプタ。when_all と同様にすべての完了を待つが、各 sender の値を variant に包んで送る。",
   "example": "auto s2 = std::execution::when_all_with_variant(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3638,7 +3638,7 @@ export const referenceAdvanced = [
   "syntax": "into_variant_t into_variant{};",
   "description": "sender アダプタ。sender の値の型の並びを variant に包んで送る sender を作る。",
   "example": "auto s2 = std::execution::into_variant(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3649,7 +3649,7 @@ export const referenceAdvanced = [
   "syntax": "stopped_as_optional_t stopped_as_optional{};",
   "description": "sender アダプタ。停止完了を空の optional としての値完了に変える。",
   "example": "auto s2 = std::execution::stopped_as_optional(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3660,7 +3660,7 @@ export const referenceAdvanced = [
   "syntax": "stopped_as_error_t stopped_as_error{};",
   "description": "sender アダプタ。停止完了を指定したエラーでのエラー完了に変える。",
   "example": "auto s2 = std::execution::stopped_as_error(sndr);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3693,7 +3693,7 @@ export const referenceAdvanced = [
   "syntax": "using transform_completion_signatures_of = transform_completion_signatures<completion_signatures_of_t<Sndr, Env>, AdditionalSignatures, SetValue, SetError, SetStopped>;",
   "description": "エイリアステンプレート。sender の完了シグネチャに変換を適用した結果の型を与える。",
   "example": "using Out = std::execution::transform_completion_signatures_of<Sigs>;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3770,7 +3770,7 @@ export const referenceAdvanced = [
   "syntax": "as_awaitable_t as_awaitable{};",
   "description": "sender をコルーチンで await できるオブジェクトに変換するカスタマイゼーションポイントオブジェクト。",
   "example": "auto awaitable = std::execution::as_awaitable(sndr, promise);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3781,7 +3781,7 @@ export const referenceAdvanced = [
   "syntax": "template< Promise> struct with_awaitable_senders;",
   "description": "コルーチンの promise 型の基底として使うためのクラステンプレート。sender をそのコルーチン内で await できるようにする。",
   "example": "struct Promise : std::execution::with_awaitable_senders<Promise> {};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::execution の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/execution"
@@ -3814,8 +3814,8 @@ export const referenceAdvanced = [
   "syntax": "int rename( const char* old_filename, const char* new_filename );",
   "description": "ファイルの名前を old_filename から new_filename へ変更する。",
   "example": "std::rename(\"old.txt\", \"new.txt\");",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "ファイルは実行の間だけ存在するメモリ内ファイルで識別され、実行ごとに空の状態から始まります（実ファイルには触れません）。テキスト／バイナリモードの区別はありません。存在しないファイルの変更は -1 を返します。",
+  "status": "supported",
   "returns": "成功なら 0、失敗なら 0 以外",
   "source": "https://en.cppreference.com/w/cpp/io/c/rename"
  },
@@ -3825,8 +3825,8 @@ export const referenceAdvanced = [
   "syntax": "std::FILE* tmpfile();",
   "description": "自動生成された一意な名前の一時ファイルを作成して開き、そのストリームを返す。",
   "example": "std::FILE* tmp = std::tmpfile();",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "ファイルは実行の間だけ存在するメモリ内ファイルで識別され、実行ごとに空の状態から始まります（実ファイルには触れません）。テキスト／バイナリモードの区別はありません。一時ファイルには名前がなく、fopen では開けません。",
+  "status": "supported",
   "returns": "一時ファイルのストリーム（失敗ならヌルポインタ）",
   "source": "https://en.cppreference.com/w/cpp/io/c/tmpfile"
  },
@@ -3847,8 +3847,8 @@ export const referenceAdvanced = [
   "syntax": "int fclose( std::FILE* stream );",
   "description": "ファイルストリームを閉じる。未書き込みのバッファ内容は書き出され、未読み込み分は破棄される。",
   "example": "std::fclose(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "モデルでは書き込みは即時に反映されるため、閉じる際の失敗は再現しません（常に成功します）。既に閉じたストリームへの操作は未定義動作として停止します。",
+  "status": "supported",
   "returns": "成功なら 0、失敗なら EOF",
   "source": "https://en.cppreference.com/w/cpp/io/c/fclose"
  },
@@ -3858,8 +3858,8 @@ export const referenceAdvanced = [
   "syntax": "int fflush( std::FILE* stream );",
   "description": "出力ストリームのバッファに残っているデータを、対応する出力先へ書き出す。",
   "example": "std::fflush(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "モデルではバッファリングを再現しておらず、書き込みは即時に反映されるため、fflush は検証のみを行い常に成功（0）を返します。",
+  "status": "supported",
   "returns": "成功なら 0、失敗なら EOF",
   "source": "https://en.cppreference.com/w/cpp/io/c/fflush"
  },
@@ -3869,8 +3869,8 @@ export const referenceAdvanced = [
   "syntax": "std::FILE* fopen( const char* filename, const char* mode );",
   "description": "指定した名前のファイルを開き、それに関連付けられたファイルストリームを返す。mode がアクセス方式を決める。",
   "example": "std::FILE* fp = std::fopen(\"data.txt\", \"r\");",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "ファイルは実行の間だけ存在するメモリ内ファイルで識別され、実行ごとに空の状態から始まります（実ファイルには触れません）。テキスト／バイナリモードの区別はありません。存在しないファイルを \"r\" で開くと NULL が返り、失敗の理由は perror で確認できます。ディレクトリの概念はなく、パスはそのままファイル名として扱います。モード文字列の検証はモデル規則として、先頭が r／w／a のいずれかで、後続は +／b／x と glibc が無視する文字（e／t／m／c／s）だけを受理します。glibc は \"rw\" のような余分な後続文字も無視して受理しますが（gcc 13.3.0 実測）、モデルでは EINVAL として開けません。",
+  "status": "supported",
   "returns": "開いたストリーム（失敗ならヌルポインタ）",
   "source": "https://en.cppreference.com/w/cpp/io/c/fopen"
  },
@@ -3880,8 +3880,8 @@ export const referenceAdvanced = [
   "syntax": "std::FILE* freopen( const char* filename, const char* mode, std::FILE* stream );",
   "description": "ストリームに関連付けられたファイルを閉じ、指定したファイルを同じストリームで開き直す。",
   "example": "std::freopen(\"out.txt\", \"w\", stdout);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "ファイルは実行の間だけ存在するメモリ内ファイルで識別され、実行ごとに空の状態から始まります（実ファイルには触れません）。テキスト／バイナリモードの区別はありません。失敗した場合は元のストリームが閉じられ、NULL が返ります。",
+  "status": "supported",
   "returns": "ストリームへのポインタ（失敗ならヌルポインタ）",
   "source": "https://en.cppreference.com/w/cpp/io/c/freopen"
  },
@@ -3891,8 +3891,8 @@ export const referenceAdvanced = [
   "syntax": "void setbuf( std::FILE* stream, char* buffer );",
   "description": "C ストリームの入出力に使う内部バッファを設定する。",
   "example": "std::setbuf(fp, buf);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "モデルではバッファリングを再現していないため、setbuf の効果は観測できません（ストリームの検証のみを行います）。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/setbuf"
  },
@@ -3901,9 +3901,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "int setvbuf( std::FILE* stream, char* buffer, int mode, std::size_t size );",
   "description": "ファイルストリームのバッファリング方式とバッファサイズを変更する。",
-  "example": "std::setvbuf(fp, buf, _IOFBF, sizeof buf);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "example": "std::setvbuf(fp, buf, 0, sizeof buf);",
+  "caution": "モデルではバッファリングを再現していないため効果は観測できません。_IOFBF／_IOLBF／_IONBF のマクロは名前として使えないため、mode は数値（0／1／2）で判定し、それ以外は -1 を返します（実環境 glibc と同じ戻り値）。",
+  "status": "supported",
   "returns": "成功なら 0、失敗なら 0 以外",
   "source": "https://en.cppreference.com/w/cpp/io/c/setvbuf"
  },
@@ -3913,8 +3913,8 @@ export const referenceAdvanced = [
   "syntax": "int fprintf( std::FILE* stream, const char* format, ... );",
   "description": "書式文字列に従ってデータを文字列化し、指定したファイルストリームへ書き込む。",
   "example": "std::fprintf(fp, \"%d\\n\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "caution": "ファイルは実行の間だけ存在するメモリ内ファイルで識別され、実行ごとに空の状態から始まります（実ファイルには触れません）。テキスト／バイナリモードの区別はありません。読み取り専用ストリームへの書き込みは -1 を返し、エラー指標が立ちます。",
+  "status": "supported",
   "returns": "書き込んだ文字数（失敗なら負の値）",
   "source": "https://en.cppreference.com/w/cpp/io/c/printf"
  },
@@ -3924,8 +3924,8 @@ export const referenceAdvanced = [
   "syntax": "int fscanf( std::FILE* stream, const char* format, ... );",
   "description": "ファイルストリームから書式文字列に従ってデータを読み取り、指定した場所へ格納する。",
   "example": "int n;\nstd::fscanf(fp, \"%d\", &n);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "caution": "モデルの対応範囲は sscanf と同じ（変換 %d %i %f %s %c %u %%、抑止、%s／%c への幅指定のみ）です。入力が尽きて最初の変換前に止まった場合は -1（EOF）を返し、EOF 指標が立ちます。書き込み専用ストリームへの fscanf は、指標を立てずに -1 を返します（glibc の実測どおり）。",
+  "status": "supported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/scanf"
  },
@@ -3935,8 +3935,8 @@ export const referenceAdvanced = [
   "syntax": "int scanf( const char* format, ... );",
   "description": "標準入力から書式文字列に従ってデータを読み取り、指定した場所へ格納する。",
   "example": "int n;\nstd::scanf(\"%d\", &n);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "caution": "モデルでは標準入力は常に空です（キーボード入力は再現しません）。ungetc で stdin へ戻した文字だけが読み取れます。何も読めない場合は -1（EOF）を返します。",
+  "status": "supported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/scanf"
  },
@@ -3946,8 +3946,8 @@ export const referenceAdvanced = [
   "syntax": "int snprintf( char* buffer, std::size_t buf_size, const char* format, ... );",
   "description": "書式文字列に従ってデータを文字列化し、サイズ上限付きでバッファへ書き込む。",
   "example": "std::snprintf(buf, sizeof buf, \"%d\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "caution": "戻り値は切り捨てがなければ書き込まれたはずの文字数で、宛先に入った文字数とは異なります。size が宛先の配列の残り要素数を超えていて、実際に書き込む量が残りを超える場合は未定義動作として停止します。",
+  "status": "supported",
   "returns": "書き込まれるはずだった文字数",
   "source": "https://en.cppreference.com/w/cpp/io/c/printf"
  },
@@ -3957,8 +3957,8 @@ export const referenceAdvanced = [
   "syntax": "int sprintf( char* buffer, const char* format, ... );",
   "description": "書式文字列に従ってデータを文字列化し、バッファへ書き込む。",
   "example": "std::sprintf(buf, \"%d\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "caution": "整形結果＋ヌル文字が宛先の配列の残り要素数を超える場合は未定義動作として停止します（実環境でもバッファオーバーフローは未定義動作です）。宛先が配列の途中を指す場合は、残り要素数が基準になります。",
+  "status": "supported",
   "returns": "書き込んだ文字数",
   "source": "https://en.cppreference.com/w/cpp/io/c/printf"
  },
@@ -3968,8 +3968,8 @@ export const referenceAdvanced = [
   "syntax": "int sscanf( const char* buffer, const char* format, ... );",
   "description": "文字列から書式文字列に従ってデータを読み取り、指定した場所へ格納する。",
   "example": "int n;\nstd::sscanf(\"42\", \"%d\", &n);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "caution": "モデルの対応範囲は変換 %d %i %f %s %c %u %%、抑止（*）、%s／%c への幅指定のみです。長さ修飾子（%ld 等）や %n などは未対応として停止します。%s の書き込みが代入先の配列を超える場合は未定義動作として停止します。",
+  "status": "supported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/scanf"
  },
@@ -3979,7 +3979,7 @@ export const referenceAdvanced = [
   "syntax": "int vfprintf( std::FILE* stream, const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った出力をファイルストリームへ書き込む。fprintf の va_list 版。",
   "example": "std::vfprintf(fp, fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "書き込んだ文字数（失敗なら負の値）",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfprintf"
@@ -3990,7 +3990,7 @@ export const referenceAdvanced = [
   "syntax": "int vfscanf( std::FILE* stream, const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った入力をファイルストリームから読み取る。fscanf の va_list 版。",
   "example": "std::vfscanf(fp, fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfscanf"
@@ -4001,7 +4001,7 @@ export const referenceAdvanced = [
   "syntax": "int vprintf( const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った出力を標準出力へ書き込む。printf の va_list 版。",
   "example": "std::vprintf(fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "書き込んだ文字数（失敗なら負の値）",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfprintf"
@@ -4012,7 +4012,7 @@ export const referenceAdvanced = [
   "syntax": "int vscanf( const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った入力を標準入力から読み取る。scanf の va_list 版。",
   "example": "std::vscanf(fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfscanf"
@@ -4023,7 +4023,7 @@ export const referenceAdvanced = [
   "syntax": "int vsnprintf( char* buffer, std::size_t buf_size, const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った出力をサイズ上限付きでバッファへ書き込む。snprintf の va_list 版。",
   "example": "std::vsnprintf(buf, sizeof buf, fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "書き込まれるはずだった文字数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfprintf"
@@ -4034,7 +4034,7 @@ export const referenceAdvanced = [
   "syntax": "int vsprintf( char* buffer, const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った出力をバッファへ書き込む。sprintf の va_list 版。",
   "example": "std::vsprintf(buf, fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "書き込んだ文字数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfprintf"
@@ -4045,7 +4045,7 @@ export const referenceAdvanced = [
   "syntax": "int vsscanf( const char* buffer, const char* format, std::va_list vlist );",
   "description": "可変引数リスト（va_list）を使って、書式に従った入力を文字列から読み取る。sscanf の va_list 版。",
   "example": "std::vsscanf(str, fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "va_list を使う形式は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfscanf"
@@ -4056,8 +4056,8 @@ export const referenceAdvanced = [
   "syntax": "int fgetc( std::FILE* stream ); int getc( std::FILE* stream );",
   "description": "入力ストリームから次の1文字を読み取る。",
   "example": "int c = std::fgetc(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "終端では EOF(-1) を返し EOF 指標が立ちます。書き込み専用ストリームからの読み取りは EOF を返しエラー指標が立ちます。読み取れるのは 0..255 のバイト値です（EOF と区別できます）。",
+  "status": "supported",
   "returns": "読み取った文字（終端・エラーなら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/fgetc"
  },
@@ -4067,8 +4067,8 @@ export const referenceAdvanced = [
   "syntax": "char* fgets( char* str, int count, std::FILE* stream );",
   "description": "ファイルストリームから最大で count-1 文字を読み取り、文字列として格納する。改行で止まり、改行も含まれる。",
   "example": "char buf[64];\nstd::fgets(buf, sizeof buf, fp);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "1 文字も読めずに終端やエラーに達した場合は NULL を返します。count が 1 の場合はヌル文字だけを書いて str を返し、何も読みません（glibc の実測どおり）。書き込みが宛先の配列を超える場合は未定義動作として停止します。",
+  "status": "supported",
   "returns": "str へのポインタ（失敗ならヌルポインタ）",
   "source": "https://en.cppreference.com/w/cpp/io/c/fgets"
  },
@@ -4078,8 +4078,8 @@ export const referenceAdvanced = [
   "syntax": "int fputc( int ch, std::FILE* stream ); int putc( int ch, std::FILE* stream );",
   "description": "出力ストリームへ1文字を書き込む。",
   "example": "std::fputc('a', fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "引数は unsigned char へ変換されて書き込まれます（例: 300 は 44 になります。glibc の実測どおり）。読み取り専用ストリームへの書き込みは EOF を返しエラー指標が立ちます。",
+  "status": "supported",
   "returns": "書き込んだ文字（失敗なら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/fputc"
  },
@@ -4089,8 +4089,8 @@ export const referenceAdvanced = [
   "syntax": "int fputs( const char* str, std::FILE* stream );",
   "description": "ヌル終端文字列のすべての文字を出力ストリームへ書き込む。",
   "example": "std::fputs(\"hello\", fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "成功時の戻り値は 1 です（glibc の実測。規格は「0 以上の値」とだけ定めています）。読み取り専用ストリームへの書き込みは EOF を返しエラー指標が立ちます。",
+  "status": "supported",
   "returns": "成功なら EOF でない値、失敗なら EOF",
   "source": "https://en.cppreference.com/w/cpp/io/c/fputs"
  },
@@ -4100,8 +4100,8 @@ export const referenceAdvanced = [
   "syntax": "int ungetc( int ch, std::FILE *stream );",
   "description": "入力ストリームから次の1文字を読み取る。fgetc と同等だがマクロとして実装されうる。",
   "example": "int c = std::getc(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "終端では EOF(-1) を返し EOF 指標が立ちます。実環境ではマクロとして実装されることがありますが、モデルでは関数として扱います。",
+  "status": "supported",
   "returns": "読み取った文字（終端・エラーなら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/ungetc"
  },
@@ -4111,8 +4111,8 @@ export const referenceAdvanced = [
   "syntax": "int getchar();",
   "description": "標準入力 stdin から次の1文字を読み取る。",
   "example": "int c = std::getchar();",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "モデルでは標準入力は常に空のため、ungetc で戻した文字がない限り直ちに EOF(-1) を返します。",
+  "status": "supported",
   "returns": "読み取った文字（終端・エラーなら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/getchar"
  },
@@ -4122,8 +4122,8 @@ export const referenceAdvanced = [
   "syntax": "int putchar( int ch );",
   "description": "出力ストリームへ1文字を書き込む。fputc と同等だがマクロとして実装されうる。",
   "example": "std::putc('a', fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "引数は unsigned char へ変換されて書き込まれます。実環境ではマクロとして実装されることがありますが、モデルでは関数として扱います。",
+  "status": "supported",
   "returns": "書き込んだ文字（失敗なら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/putchar"
  },
@@ -4133,8 +4133,8 @@ export const referenceAdvanced = [
   "syntax": "int putchar( int ch );",
   "description": "標準出力 stdout へ1文字を書き込む。",
   "example": "std::putchar('a');",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "引数は unsigned char へ変換されて書き込まれます。書き込まれた文字は画面の出力に現れます。",
+  "status": "supported",
   "returns": "書き込んだ文字（失敗なら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/putchar"
  },
@@ -4144,8 +4144,8 @@ export const referenceAdvanced = [
   "syntax": "int puts( const char *str );",
   "description": "ヌル終端文字列と改行1つを標準出力 stdout へ書き込む。",
   "example": "std::puts(\"hello\");",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "戻り値は改行を含む書き込み文字数です（puts(\"ab\") なら 3。glibc の実測どおり）。",
+  "status": "supported",
   "returns": "成功なら EOF でない値、失敗なら EOF",
   "source": "https://en.cppreference.com/w/cpp/io/c/puts"
  },
@@ -4155,8 +4155,8 @@ export const referenceAdvanced = [
   "syntax": "int ungetc( int ch, std::FILE *stream );",
   "description": "1文字を入力ストリームのバッファへ押し戻し、次回の読み取りでその文字が得られるようにする。",
   "example": "std::ungetc(c, fp);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "押し戻すと EOF 指標は消えます。fseek や rewind を呼ぶと押し戻した文字は破棄されます。書き込み専用ストリームでも押し戻しは成功し、その 1 文字は次の読み取りで返ります（glibc の実測どおり）。EOF(-1) の押し戻しは何もしません。",
+  "status": "supported",
   "returns": "押し戻した文字（失敗なら EOF）",
   "source": "https://en.cppreference.com/w/cpp/io/c/ungetc"
  },
@@ -4165,9 +4165,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "std::size_t fread( void* buffer, std::size_t size, std::size_t count, std::FILE* stream );",
   "description": "入力ストリームから最大 count 個のオブジェクトをバッファ配列へ読み取る。",
-  "example": "std::size_t n = std::fread(buf, 1, sizeof buf, fp);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "example": "auto n = std::fread(buf, 1, sizeof buf, fp);",
+  "caution": "戻り値は完全に読み取れた要素数です。要素の途中で入力が尽きた場合、その要素には読めたバイトだけが書かれ、位置は消費したバイト分進みます。数値のバイト並びはリトルエンディアン（x86_64 と同じ）として扱います。size または count が 0 の場合は何も起きません。",
+  "status": "supported",
   "returns": "実際に読み取ったオブジェクト数",
   "source": "https://en.cppreference.com/w/cpp/io/c/fread"
  },
@@ -4176,9 +4176,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "std::size_t fwrite( const void* buffer, std::size_t size, std::size_t count, std::FILE* stream );",
   "description": "配列バッファから最大 count 個のオブジェクトを出力ストリームへ書き込む。",
-  "example": "std::size_t n = std::fwrite(buf, 1, len, fp);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "example": "auto n = std::fwrite(buf, 1, len, fp);",
+  "caution": "数値のバイト並びはリトルエンディアン（x86_64 と同じ）として書き込みます。未初期化の要素を含む書き込みは未定義動作として停止します。読み取り専用ストリームへの書き込みは 0 を返しエラー指標が立ちます。",
+  "status": "supported",
   "returns": "実際に書き込んだオブジェクト数",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwrite"
  },
@@ -4198,9 +4198,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "int fseek( std::FILE* stream, long offset, int origin );",
   "description": "ファイルストリームの位置表示子を設定する。",
-  "example": "std::fseek(fp, 0, SEEK_SET);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "example": "std::fseek(fp, 0, 0);",
+  "caution": "SEEK_SET／SEEK_CUR／SEEK_END のマクロは名前として使えないため、origin は数値（0／1／2）で指定します。成功すると EOF 指標が消え、ungetc の押し戻しは破棄されます。末尾を超える位置への移動もできます。負になる位置への移動は失敗し、位置は変わりません。",
+  "status": "supported",
   "returns": "成功なら 0、失敗なら 0 以外",
   "source": "https://en.cppreference.com/w/cpp/io/c/fseek"
  },
@@ -4221,8 +4221,8 @@ export const referenceAdvanced = [
   "syntax": "long ftell( std::FILE* stream );",
   "description": "ファイルストリームの位置表示子の現在の値を返す。",
   "example": "long pos = std::ftell(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "ungetc で押し戻した分は位置から引かれます。戻り値は long 型です。std::printf で表示する場合は %ld、または (int) へのキャストと %d を使ってください。",
+  "status": "supported",
   "returns": "現在位置（失敗なら -1）",
   "source": "https://en.cppreference.com/w/cpp/io/c/ftell"
  },
@@ -4232,8 +4232,8 @@ export const referenceAdvanced = [
   "syntax": "void rewind( std::FILE* stream );",
   "description": "ファイル位置表示子をストリームの先頭へ戻す。",
   "example": "std::rewind(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "fseek(stream, 0, SEEK_SET) と clearerr を合わせた動作です。ungetc の押し戻しは破棄されます。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/rewind"
  },
@@ -4243,8 +4243,8 @@ export const referenceAdvanced = [
   "syntax": "void clearerr( std::FILE* stream );",
   "description": "ファイルストリームのエラーフラグと EOF 表示子をリセットする。",
   "example": "std::clearerr(fp);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "位置や押し戻した文字には影響しません。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/clearerr"
  },
@@ -4254,8 +4254,8 @@ export const referenceAdvanced = [
   "syntax": "int feof( std::FILE* stream );",
   "description": "ファイルストリームの終端に達したかどうかを調べる。",
   "example": "if (std::feof(fp)) { /* 終端 */ }",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "EOF 指標は、終端を超えて読み取ろうとしたときに初めて立ちます（最後の文字を読んだだけでは立ちません）。",
+  "status": "supported",
   "returns": "終端に達していれば 0 以外",
   "source": "https://en.cppreference.com/w/cpp/io/c/feof"
  },
@@ -4265,8 +4265,8 @@ export const referenceAdvanced = [
   "syntax": "int ferror( std::FILE* stream );",
   "description": "ファイルストリームにエラーが発生しているかどうかを調べる。",
   "example": "if (std::ferror(fp)) { /* エラー */ }",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "書き込み専用ストリームへの読み取りや、読み取り専用ストリームへの書き込みでエラー指標が立ちます。fscanf は例外で、書き込み専用ストリームでも指標を立てません（glibc の実測どおり）。",
+  "status": "supported",
   "returns": "エラーがあれば 0 以外",
   "source": "https://en.cppreference.com/w/cpp/io/c/ferror"
  },
@@ -4276,13 +4276,13 @@ export const referenceAdvanced = [
   "syntax": "void perror( const char *s );",
   "description": "errno に保存されたエラーコードの説明文を標準エラー出力へ表示する。",
   "example": "std::perror(\"open failed\");",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "caution": "理由はモデル内部のエラー値（fopen や remove などの失敗時に設定されます）から引かれます。errno 変数そのものはモデルでは読み取れません。接頭辞が NULL または空文字列の場合はメッセージだけが出力されます。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/perror"
  },
  {
-  "name": "std::_IOFBF",
+  "name": "_IOFBF",
   "category": "<cstdio>",
   "syntax": "#define _IOFBF",
   "description": "定数マクロ。setvbuf で使う全面バッファリング（full buffering）方式を表す。",
@@ -4293,7 +4293,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::_IOLBF",
+  "name": "_IOLBF",
   "category": "<cstdio>",
   "syntax": "#define _IOLBF",
   "description": "定数マクロ。setvbuf で使う行バッファリング（line buffering）方式を表す。",
@@ -4304,7 +4304,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::_IONBF",
+  "name": "_IONBF",
   "category": "<cstdio>",
   "syntax": "#define _IONBF",
   "description": "定数マクロ。setvbuf で使うバッファリングなし（no buffering）方式を表す。",
@@ -4315,7 +4315,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::BUFSIZ",
+  "name": "BUFSIZ",
   "category": "<cstdio>",
   "syntax": "#define BUFSIZ",
   "description": "定数マクロ。setbuf で使うバッファのサイズを表す。",
@@ -4326,7 +4326,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::EOF",
+  "name": "EOF",
   "category": "<cstdio>",
   "syntax": "#define EOF",
   "description": "定数マクロ。ファイルの終端などを表す負の整数値。",
@@ -4337,7 +4337,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::FOPEN_MAX",
+  "name": "FOPEN_MAX",
   "category": "<cstdio>",
   "syntax": "#define FOPEN_MAX",
   "description": "定数マクロ。同時に開けることが保証されるファイル数の最小値。",
@@ -4348,7 +4348,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::FILENAME_MAX",
+  "name": "FILENAME_MAX",
   "category": "<cstdio>",
   "syntax": "#define FILENAME_MAX",
   "description": "定数マクロ。ファイル名として保証される最大の長さ。",
@@ -4359,7 +4359,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::L_tmpnam",
+  "name": "L_tmpnam",
   "category": "<cstdio>",
   "syntax": "#define L_tmpnam",
   "description": "定数マクロ。tmpnam が生成するファイル名に十分なバッファのサイズ。",
@@ -4370,7 +4370,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::SEEK_CUR",
+  "name": "SEEK_CUR",
   "category": "<cstdio>",
   "syntax": "#define SEEK_CUR",
   "description": "定数マクロ。fseek の基準位置「現在位置」を表す。",
@@ -4381,7 +4381,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::SEEK_END",
+  "name": "SEEK_END",
   "category": "<cstdio>",
   "syntax": "#define SEEK_END",
   "description": "定数マクロ。fseek の基準位置「ファイルの終端」を表す。",
@@ -4392,7 +4392,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::SEEK_SET",
+  "name": "SEEK_SET",
   "category": "<cstdio>",
   "syntax": "#define SEEK_SET",
   "description": "定数マクロ。fseek の基準位置「ファイルの先頭」を表す。",
@@ -4403,7 +4403,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdio"
  },
  {
-  "name": "std::TMP_MAX",
+  "name": "TMP_MAX",
   "category": "<cstdio>",
   "syntax": "#define TMP_MAX",
   "description": "定数マクロ。tmpnam が生成できる一意なファイル名の数の最小値。",
@@ -4418,9 +4418,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "extern std::FILE* stderr;",
   "description": "標準エラー出力に結び付けられた FILE へのポインタ。プログラム開始時に用意される。",
-  "example": "std::fputs(\"error\", std::stderr);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "example": "std::fputs(\"error\", stderr);",
+  "caution": "標準エラー出力はメモリ内モデルで再現します（perror の出力先です）。libstdc++ では std 名前空間に stderr は無いため、実コードでは std:: を付けずに書きます（このシミュレータでは std:: 付きでも動作します）。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/std_streams"
  },
@@ -4429,9 +4429,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "extern std::FILE* stdin;",
   "description": "標準入力に結び付けられた FILE へのポインタ。プログラム開始時に用意される。",
-  "example": "char buf[64];\nstd::fgets(buf, sizeof buf, std::stdin);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "example": "char buf[64];\nstd::fgets(buf, sizeof buf, stdin);",
+  "caution": "標準入力はメモリ内モデルで再現します（常に空で、ungetc で stdin へ戻した文字だけが読めます）。libstdc++ では std 名前空間に stdin は無いため、実コードでは std:: を付けずに書きます（このシミュレータでは std:: 付きでも動作します）。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/std_streams"
  },
@@ -4440,9 +4440,9 @@ export const referenceAdvanced = [
   "category": "<cstdio>",
   "syntax": "extern std::FILE* stdout;",
   "description": "標準出力に結び付けられた FILE へのポインタ。プログラム開始時に用意される。",
-  "example": "std::fputs(\"hello\", std::stdout);",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
-  "status": "unsupported",
+  "example": "std::fputs(\"hello\", stdout);",
+  "caution": "標準出力はメモリ内モデルで再現します。libstdc++ では std 名前空間に stdout は無いため、実コードでは std:: を付けずに書きます（このシミュレータでは std:: 付きでも動作します）。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/c/std_streams"
  },
@@ -4463,7 +4463,7 @@ export const referenceAdvanced = [
   "syntax": "template< class UIntType, UIntType a, UIntType c, UIntType m > class linear_congruential_engine;",
   "description": "線形合同法（LCG）に基づく乱数エンジンのクラステンプレート。",
   "example": "std::minstd_rand gen{42};\nauto v = gen();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/linear_congruential_engine"
@@ -4474,7 +4474,7 @@ export const referenceAdvanced = [
   "syntax": "template< class UIntType, std::size_t w, std::size_t n, std::size_t m, std::size_t r, UIntType a, std::size_t u, UIntType d, std::size_t s, UIntType b, std::size_t t, UIntType c, std::size_t l, UIntType f > class mersenne_twister_engine;",
   "description": "メルセンヌ・ツイスタ法に基づく乱数エンジンのクラステンプレート。高品質だが暗号用途には適さない符号なし整数の乱数を生成する。",
   "example": "std::mt19937 gen{42};\nauto v = gen();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/mersenne_twister_engine"
@@ -4485,7 +4485,7 @@ export const referenceAdvanced = [
   "syntax": "template< class UIntType, std::size_t w, std::size_t s, std::size_t r > class subtract_with_carry_engine;",
   "description": "キャリー付き減算法（subtract-with-carry）を使う乱数エンジンのクラステンプレート。",
   "example": "std::ranlux24_base gen{42};\nauto v = gen();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/subtract_with_carry_engine"
@@ -4496,7 +4496,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Engine, std::size_t P, std::size_t R > class discard_block_engine;",
   "description": "エンジンアダプタのクラステンプレート。基になるエンジンが生成したブロックの一部を破棄して使う。",
   "example": "std::ranlux24 gen{42};\nauto v = gen();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/discard_block_engine"
@@ -4507,7 +4507,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Engine, std::size_t W, class UIntType > class independent_bits_engine;",
   "description": "エンジンアダプタのクラステンプレート。基になるエンジンと異なるビット数の乱数を生成する。",
   "example": "std::independent_bits_engine<std::mt19937, 64, std::uint64_t> gen{42};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/independent_bits_engine"
@@ -4518,7 +4518,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Engine, std::size_t K > class shuffle_order_engine;",
   "description": "エンジンアダプタのクラステンプレート。基になるエンジンの出力をテーブルに蓄え、ランダムな順序で取り出す。",
   "example": "std::knuth_b gen{42};\nauto v = gen();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/shuffle_order_engine"
@@ -4529,7 +4529,7 @@ export const referenceAdvanced = [
   "syntax": "template< class UIntType, std::size_t w, std::size_t n, std::size_t r, UIntType... consts > class philox_engine;",
   "description": "カウンタベースの乱数エンジン Philox のクラステンプレート。",
   "example": "std::philox4x32 gen{42};\nauto v = gen();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/philox_engine"
@@ -4683,7 +4683,7 @@ export const referenceAdvanced = [
   "syntax": "class seed_seq;",
   "description": "整数データの並びを消費し、エンジンのシードに使う32ビット符号なし整数値を生成するクラス。",
   "example": "std::seed_seq seq{1, 2, 3};\nstd::mt19937 gen{seq};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/seed_seq"
@@ -4694,7 +4694,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType, std::size_t Bits, class Generator > RealType generate_canonical( Generator& g );",
   "description": "乱数生成器を使い、区間 [0, 1) の浮動小数点乱数を生成する関数テンプレート。",
   "example": "std::mt19937 gen{42};\ndouble x = std::generate_canonical<double, 10>(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "[0, 1) の乱数",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/generate_canonical"
@@ -4705,7 +4705,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R, class G> ranges::borrowed_iterator_t<R> generate_random(R&& r, G&& g);",
   "description": "レンジ版の乱数生成ユーティリティ。生成器または分布の generate_random を使い、範囲へ乱数を生成する（無ければ要素ごとの生成にフォールバックする）。",
   "example": "std::ranges::generate_random(range, gen, dist);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges アルゴリズムは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/algorithm/ranges/generate_random"
@@ -4716,7 +4716,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IntType = int > class uniform_int_distribution;",
   "description": "乱数分布のクラステンプレート。一様整数分布（区間 [a, b] の整数を一様に生成する）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::uniform_int_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/uniform_int_distribution"
@@ -4727,7 +4727,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class uniform_real_distribution;",
   "description": "乱数分布のクラステンプレート。一様実数分布（区間 [a, b) の実数を一様に生成する）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::uniform_real_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/uniform_real_distribution"
@@ -4738,7 +4738,7 @@ export const referenceAdvanced = [
   "syntax": "class bernoulli_distribution;",
   "description": "乱数分布のクラステンプレート。ベルヌーイ分布（確率 p で true を生成する）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::bernoulli_distribution dist{0.5};\nbool b = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/bernoulli_distribution"
@@ -4749,7 +4749,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IntType = int > class binomial_distribution;",
   "description": "乱数分布のクラステンプレート。二項分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::binomial_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/binomial_distribution"
@@ -4760,7 +4760,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IntType = int > class geometric_distribution;",
   "description": "乱数分布のクラステンプレート。幾何分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::geometric_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/geometric_distribution"
@@ -4771,7 +4771,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IntType = int > class negative_binomial_distribution;",
   "description": "乱数分布のクラステンプレート。負の二項分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::negative_binomial_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/negative_binomial_distribution"
@@ -4782,7 +4782,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IntType = int > class poisson_distribution;",
   "description": "乱数分布のクラステンプレート。ポアソン分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::poisson_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/poisson_distribution"
@@ -4793,7 +4793,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class exponential_distribution;",
   "description": "乱数分布のクラステンプレート。指数分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::exponential_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/exponential_distribution"
@@ -4804,7 +4804,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class gamma_distribution;",
   "description": "乱数分布のクラステンプレート。ガンマ分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::gamma_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/gamma_distribution"
@@ -4815,7 +4815,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class weibull_distribution;",
   "description": "乱数分布のクラステンプレート。ワイブル分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::weibull_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/weibull_distribution"
@@ -4826,7 +4826,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class extreme_value_distribution;",
   "description": "乱数分布のクラステンプレート。極値分布（グンベル分布）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::extreme_value_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/extreme_value_distribution"
@@ -4837,7 +4837,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class normal_distribution;",
   "description": "乱数分布のクラステンプレート。正規分布（ガウス分布）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::normal_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/normal_distribution"
@@ -4848,7 +4848,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class lognormal_distribution;",
   "description": "乱数分布のクラステンプレート。対数正規分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::lognormal_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/lognormal_distribution"
@@ -4859,7 +4859,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class chi_squared_distribution;",
   "description": "乱数分布のクラステンプレート。カイ二乗分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::chi_squared_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/chi_squared_distribution"
@@ -4870,7 +4870,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class cauchy_distribution;",
   "description": "乱数分布のクラステンプレート。コーシー分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::cauchy_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/cauchy_distribution"
@@ -4881,7 +4881,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class fisher_f_distribution;",
   "description": "乱数分布のクラステンプレート。フィッシャーの F 分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::fisher_f_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/fisher_f_distribution"
@@ -4892,7 +4892,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class student_t_distribution;",
   "description": "乱数分布のクラステンプレート。スチューデントの t 分布に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::student_t_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/student_t_distribution"
@@ -4903,7 +4903,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IntType = int > class discrete_distribution;",
   "description": "乱数分布のクラステンプレート。離散分布（重み付きの整数を生成する）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::discrete_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/discrete_distribution"
@@ -4914,7 +4914,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class piecewise_constant_distribution;",
   "description": "乱数分布のクラステンプレート。区分定数分布（区間ごとに一様な分布）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::piecewise_constant_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/piecewise_constant_distribution"
@@ -4925,7 +4925,7 @@ export const referenceAdvanced = [
   "syntax": "template< class RealType = double > class piecewise_linear_distribution;",
   "description": "乱数分布のクラステンプレート。区分線形分布（区間ごとに線形な密度の分布）に従う乱数を生成する。",
   "example": "std::mt19937 gen{42};\nstd::piecewise_linear_distribution<> dist{};\nauto x = dist(gen);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "乱数エンジン／分布の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/random/piecewise_linear_distribution"
@@ -5024,8 +5024,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > bool cmp_equal( T t, U u ) ;",
   "description": "整数同士を安全に比較する関数。符号付きと符号なしの混在でも、組み込み演算子のような符号変換の落とし穴なしに等しいかどうかを判定する。",
   "example": "bool eq = std::cmp_equal(-1, 4294967295u); // false",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/intcmp"
  },
@@ -5035,8 +5035,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > bool cmp_not_equal( T t, U u ) ;",
   "description": "整数同士を安全に比較する関数。符号付きと符号なしの混在でも安全に等しくないかどうかを判定する。",
   "example": "bool ne = std::cmp_not_equal(-1, 1u); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/intcmp"
  },
@@ -5046,8 +5046,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > bool cmp_less( T t, U u ) ;",
   "description": "整数同士を安全に比較する関数。符号付きと符号なしの混在でも安全に小さいかどうかを判定する。",
   "example": "bool lt = std::cmp_less(-1, 1u); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/intcmp"
  },
@@ -5057,8 +5057,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > bool cmp_greater( T t, U u ) ;",
   "description": "整数同士を安全に比較する関数。符号付きと符号なしの混在でも安全に大きいかどうかを判定する。",
   "example": "bool gt = std::cmp_greater(2u, -1); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/intcmp"
  },
@@ -5068,8 +5068,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > bool cmp_less_equal( T t, U u ) ;",
   "description": "整数同士を安全に比較する関数。符号付きと符号なしの混在でも安全に以下かどうかを判定する。",
   "example": "bool le = std::cmp_less_equal(-1, 1u); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/intcmp"
  },
@@ -5079,8 +5079,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > bool cmp_greater_equal( T t, U u ) ;",
   "description": "整数同士を安全に比較する関数。符号付きと符号なしの混在でも安全に以上かどうかを判定する。",
   "example": "bool ge = std::cmp_greater_equal(1u, -1); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/intcmp"
  },
@@ -5090,7 +5090,7 @@ export const referenceAdvanced = [
   "syntax": "template< class R, class T > bool in_range( T t ) ;",
   "description": "値 t が型 R で表せる範囲内にある（値を保ったまま R へ変換できる）かどうかを返す関数テンプレート。",
   "example": "bool ok = std::in_range<unsigned>(42); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "範囲内なら true",
   "source": "https://en.cppreference.com/w/cpp/utility/in_range"
@@ -5310,7 +5310,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> bool operator!=(const T& lhs, const T& rhs);",
   "description": "std::rel_ops 名前空間の演算子。ユーザ定義の operator== と operator< から、通常の意味の operator!= を提供する。",
   "example": "using namespace std::rel_ops;\nbool b = (a != b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::rel_ops の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/rel_ops/operator_cmp"
@@ -5321,7 +5321,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> bool operator>(const T& lhs, const T& rhs);",
   "description": "std::rel_ops 名前空間の演算子。ユーザ定義の operator== と operator< から、通常の意味の operator> を提供する。",
   "example": "using namespace std::rel_ops;\nbool b = (a > b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::rel_ops の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/rel_ops/operator_cmp"
@@ -5332,7 +5332,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> bool operator<=(const T& lhs, const T& rhs);",
   "description": "std::rel_ops 名前空間の演算子。ユーザ定義の operator== と operator< から、通常の意味の operator<= を提供する。",
   "example": "using namespace std::rel_ops;\nbool b = (a <= b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::rel_ops の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/rel_ops/operator_cmp"
@@ -5343,7 +5343,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> bool operator>=(const T& lhs, const T& rhs);",
   "description": "std::rel_ops 名前空間の演算子。ユーザ定義の operator== と operator< から、通常の意味の operator>= を提供する。",
   "example": "using namespace std::rel_ops;\nbool b = (a >= b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::rel_ops の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/rel_ops/operator_cmp"
@@ -5387,7 +5387,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Codecvt, class Elem = wchar_t, class Wide_alloc = std::allocator<Elem>, class Byte_alloc = std::allocator<char> > class wstring_convert; (deprecated in C++17) (removed in C++26);",
   "description": "バイト文字列とワイド文字列の変換を行うクラステンプレート（codecvt ファセットを使う）。非推奨とされている。",
   "example": "std::wstring_convert<std::codecvt_utf8<wchar_t>> conv;\nauto wide = conv.from_bytes(\"abc\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/wstring_convert"
@@ -5398,7 +5398,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Codecvt, class Elem = wchar_t, class Tr = std::char_traits<Elem> > class wbuffer_convert : public std::basic_streambuf<Elem, Tr> (deprecated in C++17) (removed in C++26);",
   "description": "char のストリームバッファをワイド文字のバッファのように見せるラッパクラス。変換を伴う入出力を行う。",
   "example": "std::wbuffer_convert<std::codecvt_utf8<wchar_t>> buf{std::cout.rdbuf()};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/wbuffer_convert"
@@ -5420,7 +5420,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT > class ctype;",
   "description": "文字分類の規則をカプセル化するファセット。ストリーム入力での空白判定などに使われる。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::ctype<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/ctype"
@@ -5431,7 +5431,7 @@ export const referenceAdvanced = [
   "syntax": "explicit ctype_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの文字分類規則を持つ ctype ファセット。",
   "example": "std::ctype_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/ctype_byname"
@@ -5453,7 +5453,7 @@ export const referenceAdvanced = [
   "syntax": "template< class InternT, class ExternT, class StateT > class codecvt;",
   "description": "ワイド文字やマルチバイト文字を含む文字列を、あるエンコーディングから別のエンコーディングへ変換する規則をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::codecvt<wchar_t, char, std::mbstate_t>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/codecvt"
@@ -5464,7 +5464,7 @@ export const referenceAdvanced = [
   "syntax": "explicit codecvt_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの変換規則を持つ codecvt ファセット。",
   "example": "std::codecvt_byname<wchar_t, char, std::mbstate_t> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/codecvt_byname"
@@ -5475,7 +5475,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class InputIt = std::istreambuf_iterator<CharT> > class num_get;",
   "description": "数値の文字列表現を解析する規則をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::num_get<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/num_get"
@@ -5486,7 +5486,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class OutputIt = std::ostreambuf_iterator<CharT> > class num_put;",
   "description": "数値を文字列へ書式化する規則をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::num_put<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/num_put"
@@ -5497,7 +5497,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT > class numpunct;",
   "description": "数値の句読点（小数点や桁区切り）の設定をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::numpunct<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/numpunct"
@@ -5508,7 +5508,7 @@ export const referenceAdvanced = [
   "syntax": "explicit numpunct_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの数値句読点設定を持つ numpunct ファセット。",
   "example": "std::numpunct_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/numpunct_byname"
@@ -5519,7 +5519,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT > class collate;",
   "description": "ロケール固有の文字列の照合（比較）とハッシュの規則をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::collate<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/collate"
@@ -5530,7 +5530,7 @@ export const referenceAdvanced = [
   "syntax": "explicit collate_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの照合規則を持つ collate ファセット。",
   "example": "std::collate_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/collate_byname"
@@ -5552,7 +5552,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class InputIt = std::istreambuf_iterator<CharT> > class time_get;",
   "description": "日付と時刻の解析規則をカプセル化するファセット。std::get_time などが使う。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::time_get<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/time_get"
@@ -5563,7 +5563,7 @@ export const referenceAdvanced = [
   "syntax": "explicit time_get_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの日付・時刻解析規則を持つ time_get ファセット。",
   "example": "std::time_get_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/time_get_byname"
@@ -5574,7 +5574,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class OutputIt = std::ostreambuf_iterator<CharT> > class time_put;",
   "description": "日付と時刻の書式化規則をカプセル化するファセット。std::put_time などが使う。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::time_put<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/time_put"
@@ -5585,7 +5585,7 @@ export const referenceAdvanced = [
   "syntax": "explicit time_put_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの日付・時刻書式化規則を持つ time_put ファセット。",
   "example": "std::time_put_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/time_put_byname"
@@ -5607,7 +5607,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class InputIt = std::istreambuf_iterator<CharT> > class money_get;",
   "description": "文字ストリームから通貨値を解析する規則をカプセル化するファセット。std::get_money などが使う。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::money_get<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/money_get"
@@ -5618,7 +5618,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class OutputIt = std::ostreambuf_iterator<CharT> > class money_put;",
   "description": "通貨値を文字列へ書式化する規則をカプセル化するファセット。std::put_money などが使う。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::money_put<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/money_put"
@@ -5629,7 +5629,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, bool International = false > class moneypunct;",
   "description": "通貨値の書式（通貨記号や小数点など）の設定をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::moneypunct<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/moneypunct"
@@ -5640,7 +5640,7 @@ export const referenceAdvanced = [
   "syntax": "explicit moneypunct_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールの通貨書式設定を持つ moneypunct ファセット。",
   "example": "std::moneypunct_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/moneypunct_byname"
@@ -5662,7 +5662,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT > class messages;",
   "description": "メッセージカタログから文字列を取り出す規則をカプセル化するファセット。",
   "example": "std::locale loc;\nconst auto& f = std::use_facet<std::messages<char>>(loc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/messages"
@@ -5673,7 +5673,7 @@ export const referenceAdvanced = [
   "syntax": "explicit messages_byname( const char* name, std::size_t refs = 0 );",
   "description": "構築時に指定したロケールのメッセージカタログ規則を持つ messages ファセット。",
   "example": "std::messages_byname<char> facet{\"en_US.UTF-8\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ロケール（地域化）の仕組みは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/messages_byname"
@@ -5695,8 +5695,8 @@ export const referenceAdvanced = [
   "syntax": "template< class InputIt > typename std::iterator_traits<InputIt>::value_type reduce( InputIt first, InputIt last );",
   "description": "範囲の要素を二項演算で畳み込む（並列実行ポリシー付きの形式もある）。accumulate と違い、演算の結合性・交換性が前提になる。",
   "example": "std::reduce(v.begin(), v.end(), 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "演算を指定する形式（第4引数）は未対応です（既定の加算のみ）",
+  "status": "supported",
   "returns": "畳み込みの結果",
   "source": "https://en.cppreference.com/w/cpp/algorithm/reduce"
  },
@@ -5717,8 +5717,8 @@ export const referenceAdvanced = [
   "syntax": "template< class InputIt1, class InputIt2, class T > T transform_reduce( InputIt1 first1, InputIt1 last1, InputIt2 first2, T init );",
   "description": "範囲の要素に変換を適用してから二項演算で畳み込む。",
   "example": "auto r = std::transform_reduce(a.begin(), a.end(), b.begin(), 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "演算は関数オブジェクトで指定する形式に対応します。実行ポリシーを指定する形式は未対応です",
+  "status": "supported",
   "returns": "畳み込みの結果",
   "source": "https://en.cppreference.com/w/cpp/algorithm/transform_reduce"
  },
@@ -5738,9 +5738,9 @@ export const referenceAdvanced = [
   "category": "<numeric>",
   "syntax": "template< class InputIt, class OutputIt, class T > OutputIt exclusive_scan( InputIt first, InputIt last, OutputIt d_first, T init );",
   "description": "範囲の排他的累積和（その要素自身を含まない途中までの合計）を出力範囲へ書き込む。",
-  "example": "std::exclusive_scan(v.begin(), v.end(), out.begin(), 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "std::vector<int> v = {1, 2, 3};\nstd::vector<int> out(3);\nstd::exclusive_scan(v.begin(), v.end(), out.begin(), 0);",
+  "caution": "二項演算を指定する形式は未対応です",
+  "status": "supported",
   "returns": "出力範囲の終端イテレータ",
   "source": "https://en.cppreference.com/w/cpp/algorithm/exclusive_scan"
  },
@@ -5749,9 +5749,9 @@ export const referenceAdvanced = [
   "category": "<numeric>",
   "syntax": "template< class InputIt, class OutputIt > OutputIt inclusive_scan( InputIt first, InputIt last, OutputIt d_first );",
   "description": "範囲の包含的累積和（その要素自身を含む途中までの合計）を出力範囲へ書き込む。partial_sum の並列対応版。",
-  "example": "std::inclusive_scan(v.begin(), v.end(), out.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "std::vector<int> v = {1, 2, 3};\nstd::vector<int> out(3);\nstd::inclusive_scan(v.begin(), v.end(), out.begin());",
+  "caution": "二項演算を指定する形式は未対応です",
+  "status": "supported",
   "returns": "出力範囲の終端イテレータ",
   "source": "https://en.cppreference.com/w/cpp/algorithm/inclusive_scan"
  },
@@ -5760,9 +5760,9 @@ export const referenceAdvanced = [
   "category": "<numeric>",
   "syntax": "template< class InputIt, class OutputIt, class T, class BinaryOp, class UnaryOp > OutputIt transform_exclusive_scan ( InputIt first, InputIt last, OutputIt d_first, T init, BinaryOp binary_op, UnaryOp unary_op );",
   "description": "要素に変換を適用してから排他的累積和を出力範囲へ書き込む。",
-  "example": "std::transform_exclusive_scan(v.begin(), v.end(), out.begin(), 0, std::plus<>{}, f);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "std::transform_exclusive_scan(v.begin(), v.end(), out.begin(), 0, std::plus<int>(), std::negate<int>());",
+  "caution": "演算は関数オブジェクトで指定する形式に対応します。ラムダを演算に取る形式は未対応です",
+  "status": "supported",
   "returns": "出力範囲の終端イテレータ",
   "source": "https://en.cppreference.com/w/cpp/algorithm/transform_exclusive_scan"
  },
@@ -5771,9 +5771,9 @@ export const referenceAdvanced = [
   "category": "<numeric>",
   "syntax": "template< class InputIt, class OutputIt, class BinaryOp, class UnaryOp > OutputIt transform_inclusive_scan ( InputIt first, InputIt last, OutputIt d_first, BinaryOp binary_op, UnaryOp unary_op );",
   "description": "要素に変換を適用してから包含的累積和を出力範囲へ書き込む。",
-  "example": "std::transform_inclusive_scan(v.begin(), v.end(), out.begin(), std::plus<>{}, f);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "std::transform_inclusive_scan(v.begin(), v.end(), out.begin(), std::plus<int>(), std::negate<int>());",
+  "caution": "演算は関数オブジェクトで指定する形式に対応します。ラムダを演算に取る形式は未対応です",
+  "status": "supported",
   "returns": "出力範囲の終端イテレータ",
   "source": "https://en.cppreference.com/w/cpp/algorithm/transform_inclusive_scan"
  },
@@ -5815,9 +5815,9 @@ export const referenceAdvanced = [
   "category": "<numeric>",
   "syntax": "template<class O, class S, class T> iota_result<O, T> iota(O first, S last, T value);",
   "description": "レンジ版の iota。範囲へ開始値から1ずつ増える連続値を書き込む。",
-  "example": "std::ranges::iota(range, 1);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
-  "status": "unsupported",
+  "example": "std::ranges::iota(v, 1);",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/algorithm/ranges/iota"
  },
@@ -5827,8 +5827,8 @@ export const referenceAdvanced = [
   "syntax": "template< class M, class N > std::common_type_t<M, N> gcd( M m, N n );",
   "description": "整数 m と n の最大公約数を計算する関数テンプレート。",
   "example": "int g = std::gcd(24, 36); // 12",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "結果が安全整数の範囲を超える場合は停止します",
+  "status": "supported",
   "returns": "最大公約数",
   "source": "https://en.cppreference.com/w/cpp/numeric/gcd"
  },
@@ -5838,8 +5838,8 @@ export const referenceAdvanced = [
   "syntax": "template< class M, class N > std::common_type_t<M, N> lcm( M m, N n );",
   "description": "整数 m と n の最小公倍数を計算する関数テンプレート。",
   "example": "int l = std::lcm(4, 6); // 12",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "結果が安全整数の範囲を超える場合は停止します",
+  "status": "supported",
   "returns": "最小公倍数",
   "source": "https://en.cppreference.com/w/cpp/numeric/lcm"
  },
@@ -5849,8 +5849,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T > T midpoint( T a, T b ) ;",
   "description": "整数・浮動小数点・ポインタの a と b の中点を、オーバーフローを避けて計算する。",
   "example": "int m = std::midpoint(10, 20); // 15",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "ポインタに対する形式は未対応です",
+  "status": "supported",
   "returns": "中点",
   "source": "https://en.cppreference.com/w/cpp/numeric/midpoint"
  },
@@ -5860,7 +5860,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > T add_sat( T x, T y ) ;",
   "description": "飽和加算 x + y を計算する関数テンプレート。結果は型の範囲に収まるよう切り取られる。",
   "example": "auto r = std::add_sat(100, 100);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "C++26 の飽和演算は未対応です（明示的テンプレート引数が必要な形式です）",
   "status": "unsupported",
   "returns": "飽和した和",
   "source": "https://en.cppreference.com/w/cpp/numeric/add_sat"
@@ -5871,7 +5871,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > T sub_sat( T x, T y ) ;",
   "description": "飽和減算 x - y を計算する関数テンプレート。結果は型の範囲に収まるよう切り取られる。",
   "example": "auto r = std::sub_sat(0, 1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "C++26 の飽和演算は未対応です（明示的テンプレート引数が必要な形式です）",
   "status": "unsupported",
   "returns": "飽和した差",
   "source": "https://en.cppreference.com/w/cpp/numeric/sub_sat"
@@ -5882,7 +5882,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > T mul_sat( T x, T y ) ;",
   "description": "飽和乗算 x × y を計算する関数テンプレート。結果は型の範囲に収まるよう切り取られる。",
   "example": "auto r = std::mul_sat(100, 100);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "C++26 の飽和演算は未対応です（明示的テンプレート引数が必要な形式です）",
   "status": "unsupported",
   "returns": "飽和した積",
   "source": "https://en.cppreference.com/w/cpp/numeric/mul_sat"
@@ -5893,7 +5893,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > T div_sat( T x, T y ) ;",
   "description": "飽和除算 x / y を計算する関数テンプレート。符号付き最小値 ÷ -1 のような溢れる場合も範囲内に収める。",
   "example": "auto r = std::div_sat(10, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "C++26 の飽和演算は未対応です（明示的テンプレート引数が必要な形式です）",
   "status": "unsupported",
   "returns": "飽和した商",
   "source": "https://en.cppreference.com/w/cpp/numeric/div_sat"
@@ -5904,13 +5904,13 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > T saturate_cast( U x ) ;",
   "description": "値 x を型 T へ変換する関数テンプレート。範囲外の値は T の最小値・最大値に切り取られる。",
   "example": "auto r = std::saturate_cast<unsigned char>(300); // 255",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "C++26 の飽和演算は未対応です（明示的テンプレート引数が必要な形式です）",
   "status": "unsupported",
   "returns": "変換後の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/saturate_cast"
  },
  {
-  "name": "std::CHAR_BIT",
+  "name": "CHAR_BIT",
   "category": "<climits>",
   "syntax": "#define CHAR_BIT",
   "description": "char のビット数（1バイトのビット数）を表すマクロ。",
@@ -5921,7 +5921,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::SCHAR_MIN",
+  "name": "SCHAR_MIN",
   "category": "<climits>",
   "syntax": "#define SCHAR_MIN",
   "description": "signed char 型の最小値を表すマクロ。",
@@ -5932,7 +5932,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::SCHAR_MAX",
+  "name": "SCHAR_MAX",
   "category": "<climits>",
   "syntax": "#define SCHAR_MAX",
   "description": "signed char 型の最大値を表すマクロ。",
@@ -5943,7 +5943,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::UCHAR_MAX",
+  "name": "UCHAR_MAX",
   "category": "<climits>",
   "syntax": "#define UCHAR_MAX",
   "description": "unsigned char 型の最大値を表すマクロ。",
@@ -5954,7 +5954,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::CHAR_MIN",
+  "name": "CHAR_MIN",
   "category": "<climits>",
   "syntax": "#define CHAR_MIN",
   "description": "char 型の最小値を表すマクロ。",
@@ -5965,7 +5965,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::CHAR_MAX",
+  "name": "CHAR_MAX",
   "category": "<climits>",
   "syntax": "#define CHAR_MAX",
   "description": "char 型の最大値を表すマクロ。",
@@ -5976,7 +5976,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::MB_LEN_MAX",
+  "name": "MB_LEN_MAX",
   "category": "<climits>",
   "syntax": "#define MB_LEN_MAX",
   "description": "マルチバイト文字を構成するバイト数の最大値を表すマクロ。",
@@ -5987,7 +5987,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::SHRT_MIN",
+  "name": "SHRT_MIN",
   "category": "<climits>",
   "syntax": "#define SHRT_MIN",
   "description": "short 型の最小値を表すマクロ。",
@@ -5998,7 +5998,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::SHRT_MAX",
+  "name": "SHRT_MAX",
   "category": "<climits>",
   "syntax": "#define SHRT_MAX",
   "description": "short 型の最大値を表すマクロ。",
@@ -6009,7 +6009,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::USHRT_MAX",
+  "name": "USHRT_MAX",
   "category": "<climits>",
   "syntax": "#define USHRT_MAX",
   "description": "unsigned short 型の最大値を表すマクロ。",
@@ -6020,7 +6020,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::INT_MIN",
+  "name": "INT_MIN",
   "category": "<climits>",
   "syntax": "#define INT_MIN",
   "description": "int 型の最小値を表すマクロ。",
@@ -6031,7 +6031,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::INT_MAX",
+  "name": "INT_MAX",
   "category": "<climits>",
   "syntax": "#define INT_MAX",
   "description": "int 型の最大値を表すマクロ。",
@@ -6042,7 +6042,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::UINT_MAX",
+  "name": "UINT_MAX",
   "category": "<climits>",
   "syntax": "#define UINT_MAX",
   "description": "unsigned int 型の最大値を表すマクロ。",
@@ -6053,7 +6053,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::LONG_MIN",
+  "name": "LONG_MIN",
   "category": "<climits>",
   "syntax": "#define LONG_MIN",
   "description": "long 型の最小値を表すマクロ。",
@@ -6064,7 +6064,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::LONG_MAX",
+  "name": "LONG_MAX",
   "category": "<climits>",
   "syntax": "#define LONG_MAX",
   "description": "long 型の最大値を表すマクロ。",
@@ -6075,7 +6075,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::ULONG_MAX",
+  "name": "ULONG_MAX",
   "category": "<climits>",
   "syntax": "#define ULONG_MAX",
   "description": "unsigned long 型の最大値を表すマクロ。",
@@ -6086,7 +6086,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::LLONG_MIN",
+  "name": "LLONG_MIN",
   "category": "<climits>",
   "syntax": "#define LLONG_MIN",
   "description": "long long 型の最小値を表すマクロ。",
@@ -6097,7 +6097,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::LLONG_MAX",
+  "name": "LLONG_MAX",
   "category": "<climits>",
   "syntax": "#define LLONG_MAX",
   "description": "long long 型の最大値を表すマクロ。",
@@ -6108,7 +6108,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/climits"
  },
  {
-  "name": "std::ULLONG_MAX",
+  "name": "ULLONG_MAX",
   "category": "<climits>",
   "syntax": "#define ULLONG_MAX",
   "description": "unsigned long long 型の最大値を表すマクロ。",
@@ -6146,7 +6146,7 @@ export const referenceAdvanced = [
   "syntax": "int isblank( int ch );",
   "description": "文字が空白文字（スペースやタブなど、文中で単語を区切る空白）かどうかを、現在の C ロケールの分類で調べる。",
   "example": "bool b = std::isblank('a') != 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/byte/isblank"
@@ -6410,8 +6410,8 @@ export const referenceAdvanced = [
   "syntax": "template< class... Types > class variant;",
   "description": "型安全な共用体を表すクラステンプレート。候補型のうち1つの値を保持し、保持していない状態（valueless）になることもある。",
   "example": "std::variant<int, std::string> v = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/variant"
  },
@@ -6476,7 +6476,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class... Types > bool holds_alternative( const std::variant<Types...>& v ) ;",
   "description": "variant v が候補型 T の値を保持しているかどうかを調べる関数テンプレート。",
   "example": "bool b = std::holds_alternative<int>(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "保持していれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/holds_alternative"
@@ -6498,7 +6498,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Visitor, class... Variants > /* see below */ visit( Visitor&& v, Variants&&... values );",
   "description": "variant の保持する値へ、呼び出し可能オブジェクト（visitor）を適用する関数テンプレート。",
   "example": "std::visit([](auto&& x) { /* x を使う */ }, v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/visit2"
@@ -6531,8 +6531,8 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class Traits > std::basic_ostream<CharT, Traits>& ends( std::basic_ostream<CharT, Traits>& os );",
   "description": "出力マニピュレータ。出力列へヌル文字を挿入する。",
   "example": "std::cout << \"abc\" << std::ends;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "同名の変数がある場合はそちらが優先します",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/manip/ends"
  },
@@ -6553,7 +6553,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class Traits > std::basic_ostream<CharT, Traits>& emit_on_flush( std::basic_ostream<CharT, Traits>& os );",
   "description": "出力マニピュレータ。syncbuf に対して、フラッシュ時に emit（下位バッファへ送信）するよう設定する。",
   "example": "std::cout << std::emit_on_flush;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "同期ストリーム（osyncstream）のマニピュレータは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/manip/emit_on_flush"
@@ -6564,7 +6564,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class Traits > std::basic_ostream<CharT, Traits>& noemit_on_flush( std::basic_ostream<CharT, Traits>& os );",
   "description": "出力マニピュレータ。syncbuf に対して、フラッシュ時に emit しないよう設定する。",
   "example": "std::cout << std::noemit_on_flush;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "同期ストリーム（osyncstream）のマニピュレータは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/manip/emit_on_flush"
@@ -6575,7 +6575,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class Traits > std::basic_ostream<CharT, Traits>& flush_emit( std::basic_ostream<CharT, Traits>& os );",
   "description": "出力マニピュレータ。ストリームをフラッシュし、syncbuf なら emit も行う。",
   "example": "std::cout << std::flush_emit;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "同期ストリーム（osyncstream）のマニピュレータは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/manip/flush_emit"
@@ -6586,7 +6586,7 @@ export const referenceAdvanced = [
   "syntax": "template< class... Args > void print( std::ostream& os, std::format_string<Args...> fmt, Args&&... args );",
   "description": "書式文字列に従って引数を書式化し、出力ストリームへ挿入する関数テンプレート（std::print のストリーム版）。",
   "example": "std::print(os, \"{} items\", 3);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "std::print 系は未対応です（std::format は対応しています）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream/print"
@@ -6597,7 +6597,7 @@ export const referenceAdvanced = [
   "syntax": "template< class... Args > void println( std::ostream& os, std::format_string<Args...> fmt, Args&&... args );",
   "description": "書式文字列に従って引数を書式化し、改行を付けて出力ストリームへ挿入する関数テンプレート。",
   "example": "std::println(os, \"{} items\", 3);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "std::print 系は未対応です（std::format は対応しています）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream/println"
@@ -6608,7 +6608,7 @@ export const referenceAdvanced = [
   "syntax": "void vprint_unicode( std::ostream& os, std::string_view fmt, std::format_args args );",
   "description": "書式文字列と format_args を使い、Unicode として書式化した結果を出力ストリームへ書き込む関数。",
   "example": "std::vprint_unicode(os, \"{}\", std::make_format_args(3));",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "std::print 系は未対応です（std::format は対応しています）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream/vprint_unicode"
@@ -6619,7 +6619,7 @@ export const referenceAdvanced = [
   "syntax": "void vprint_nonunicode( std::ostream& os, std::string_view fmt, std::format_args args );",
   "description": "書式文字列と format_args を使い、Unicode でないものとして書式化した結果を出力ストリームへ書き込む関数。",
   "example": "std::vprint_nonunicode(os, \"{}\", std::make_format_args(3));",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "std::print 系は未対応です（std::format は対応しています）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream/vprint_nonunicode"
@@ -6663,7 +6663,7 @@ export const referenceAdvanced = [
   "syntax": "extern std::wistream wcin;",
   "description": "標準入力に結び付けられたワイド文字入力ストリームオブジェクト。std::cin のワイド文字版。",
   "example": "int n;\nstd::wcin >> n;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字ストリームは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/cin"
@@ -6674,7 +6674,7 @@ export const referenceAdvanced = [
   "syntax": "extern std::wostream wcout;",
   "description": "標準出力に結び付けられたワイド文字出力ストリームオブジェクト。std::cout のワイド文字版。",
   "example": "std::wcout << L\"hello\\n\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字ストリームは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/cout"
@@ -6685,7 +6685,7 @@ export const referenceAdvanced = [
   "syntax": "extern std::wostream wcerr;",
   "description": "標準エラー出力に結び付けられたワイド文字出力ストリームオブジェクト。std::wcerr はバッファリングされない。",
   "example": "std::wcerr << L\"error\\n\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字ストリームは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/cerr"
@@ -6696,7 +6696,7 @@ export const referenceAdvanced = [
   "syntax": "extern std::wostream wclog;",
   "description": "標準エラー出力に結び付けられたワイド文字出力ストリームオブジェクト。wcerr と違いバッファリングされる。",
   "example": "std::wclog << L\"log\\n\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字ストリームは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/clog"
@@ -6817,8 +6817,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Allocator = std::allocator<T>> class deque;",
   "description": "両端キュー（double-ended queue）を表すシーケンスコンテナのクラステンプレート。両端での挿入・削除が高速で、インデックスアクセスもできる。",
   "example": "std::deque<int> d{1, 2, 3};\nd.push_front(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque"
  },
@@ -6828,7 +6828,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Alloc, class U > std::deque<T, Alloc>::size_type erase( std::deque<T, Alloc>& c, const U& value );",
   "description": "コンテナに対する非メンバ関数。指定した値と等しい要素をすべて削除し、削除した要素数を返す（この項目は deque 版）。",
   "example": "auto removed = std::erase(d, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/deque/erase2"
@@ -6839,7 +6839,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Alloc, class Pred > std::deque<T, Alloc>::size_type erase_if( std::deque<T, Alloc>& c, Pred pred );",
   "description": "コンテナに対する非メンバ関数。述語を満たす要素をすべて削除し、削除した要素数を返す（この項目は deque 版）。",
   "example": "auto removed = std::erase_if(d, [](int x) { return x % 2 == 0; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/deque/erase2"
@@ -6850,7 +6850,7 @@ export const referenceAdvanced = [
   "syntax": "namespace pmr { template< class T > using deque = std::deque<T, std::pmr::polymorphic_allocator<T>>; }",
   "description": "両端キュー（double-ended queue）を表すシーケンスコンテナのクラステンプレート。両端での挿入・削除が高速で、インデックスアクセスもできる。 std::pmr 版は polymorphic_allocator を使う別名。",
   "example": "std::pmr::deque<int> c;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque"
@@ -6872,7 +6872,7 @@ export const referenceAdvanced = [
   "syntax": "explicit codecvt_utf8( std::size_t refs = 0 );",
   "description": "UTF-8 バイト文字列と UCS-2／UTF-32 文字列の変換をカプセル化する codecvt ファセット。",
   "example": "std::wstring_convert<std::codecvt_utf8<wchar_t>> conv;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/codecvt_utf8"
@@ -6883,7 +6883,7 @@ export const referenceAdvanced = [
   "syntax": "explicit codecvt_utf16( std::size_t refs = 0 );",
   "description": "UTF-16 バイト文字列と UCS-2／UTF-32 文字列の変換をカプセル化する codecvt ファセット。",
   "example": "std::wstring_convert<std::codecvt_utf16<wchar_t>> conv;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/codecvt_utf16"
@@ -6894,7 +6894,7 @@ export const referenceAdvanced = [
   "syntax": "explicit codecvt_utf8_utf16( std::size_t refs = 0 );",
   "description": "UTF-8 バイト文字列と UTF-16 文字列の変換をカプセル化する codecvt ファセット。",
   "example": "std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> conv;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/codecvt_utf8_utf16"
@@ -6916,8 +6916,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ElementType, std::size_t Extent = dynamic_extent> class span;",
   "description": "連続したオブジェクト列を参照するビューを表すクラステンプレート。所有権は持たず、先頭要素と要素数を保持する。",
   "example": "int a[]{1, 2, 3};\nstd::span<int> s{a};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/span"
  },
@@ -6938,7 +6938,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Allocator = std::allocator<T>> class list;",
   "description": "双方向連結リストを表すシーケンスコンテナのクラステンプレート。任意位置での挿入・削除が定数時間だが、ランダムアクセスはできない。",
   "example": "std::list<int> l{1, 2, 3};\nl.push_front(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list"
@@ -6949,7 +6949,7 @@ export const referenceAdvanced = [
   "syntax": "namespace pmr { template< class T > using list = std::list<T, std::pmr::polymorphic_allocator<T>>; }",
   "description": "双方向連結リストを表すシーケンスコンテナのクラステンプレート。任意位置での挿入・削除が定数時間だが、ランダムアクセスはできない。 std::pmr 版は polymorphic_allocator を使う別名。",
   "example": "std::pmr::list<int> c;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list"
@@ -6960,7 +6960,7 @@ export const referenceAdvanced = [
   "syntax": "void vprint_unicode_locking(FILE* stream, string_view fmt, format_args args);",
   "description": "書式文字列と format_args を使い、ストリームをロックして Unicode として書式化した結果を FILE ストリームへ書き込む関数。",
   "example": "std::vprint_unicode_locking(stdout, \"{}\", std::make_format_args(3));",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "std::print 系は未対応です（std::format は対応しています）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/print"
@@ -6971,7 +6971,7 @@ export const referenceAdvanced = [
   "syntax": "void vprint_nonunicode_locking(FILE* stream, string_view fmt, format_args args);",
   "description": "書式文字列と format_args を使い、ストリームをロックして Unicode でないものとして書式化した結果を FILE ストリームへ書き込む関数。",
   "example": "std::vprint_nonunicode_locking(stdout, \"{}\", std::make_format_args(3));",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "std::print 系は未対応です（std::format は対応しています）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/print"
@@ -6982,7 +6982,7 @@ export const referenceAdvanced = [
   "syntax": "class type_index;",
   "description": "std::type_info のラッパクラス。連想コンテナのキー（インデックス）として使える。",
   "example": "std::type_index ti = typeid(int);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/types/type_index"
@@ -6993,7 +6993,7 @@ export const referenceAdvanced = [
   "syntax": "struct text_encoding;",
   "description": "文字エンコーディングを識別する仕組みを提供するクラス。リテラルのエンコーディング取得などに使う。",
   "example": "auto enc = std::text_encoding::environment();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/locale/text_encoding"
