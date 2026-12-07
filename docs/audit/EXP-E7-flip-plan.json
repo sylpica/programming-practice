@@ -1,0 +1,1703 @@
+[
+ {
+  "name": "std::acosf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::acosf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::acosl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::acosl(0.5);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::asinf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::asinf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::asinl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::asinl(0.5);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::atanf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::atanf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::atanl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::atanl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::atan2f",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::atan2f(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::atan2l",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::atan2l(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::cosf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::cosf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::cosl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::cosl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::sinf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::sinf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::sinl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::sinl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::tanf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::tanf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::tanl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::tanl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::acoshf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::acoshf(1.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::acoshl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::acoshl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::asinhf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::asinhf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::asinhl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::asinhl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::atanhf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::atanhf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::atanhl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::atanhl(0.5);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::coshf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::coshf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::coshl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::coshl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::sinhf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::sinhf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::sinhl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::sinhl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::tanhf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::tanhf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::tanhl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::tanhl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::expf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::expf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::expl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::expl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::exp2f",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::exp2f(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::exp2l",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::exp2l(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::expm1",
+  "part": 1,
+  "group": "cmath-new",
+  "example": "double r = std::expm1(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::expm1f",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::expm1f(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::expm1l",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::expm1l(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::ilogbf",
+  "part": 1,
+  "group": "variant",
+  "example": "int r = std::ilogbf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::ilogbl",
+  "part": 1,
+  "group": "variant",
+  "example": "int r = std::ilogbl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::ldexpf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::ldexpf(0.5, 2);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::ldexpl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::ldexpl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::logf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::logf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::logl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::logl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::log10f",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::log10f(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::log10l",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::log10l(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::log1p",
+  "part": 1,
+  "group": "cmath-new",
+  "example": "double r = std::log1p(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::log1pf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::log1pf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::log1pl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::log1pl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::log2f",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::log2f(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::log2l",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::log2l(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::logbf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::logbf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::logbl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::logbl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::scalbnf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::scalbnf(0.5, 2);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::scalbnl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::scalbnl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::scalblnf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::scalblnf(0.5, 2);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::scalblnl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::scalblnl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::cbrtf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::cbrtf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::cbrtl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::cbrtl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::fabsf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::fabsf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::fabsl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::fabsl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::hypotf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::hypotf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::hypotl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::hypotl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::powf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::powf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::powl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::powl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::sqrtf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::sqrtf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::sqrtl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::sqrtl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::erf",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::erf(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::erff",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::erff(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::erfl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::erfl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::erfc",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::erfc(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::erfcf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::erfcf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::erfcl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::erfcl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::lgamma",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::lgamma(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::lgammaf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::lgammaf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::lgammal",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::lgammal(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::tgamma",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::tgamma(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::tgammaf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::tgammaf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::tgammal",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::tgammal(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::ceilf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::ceilf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::ceill",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::ceill(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::floorf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::floorf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::floorl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::floorl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::nearbyintf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::nearbyintf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::nearbyintl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::nearbyintl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::rintf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::rintf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::rintl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::rintl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::lrintf",
+  "part": 1,
+  "group": "variant",
+  "example": "long r = std::lrintf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::lrintl",
+  "part": 1,
+  "group": "variant",
+  "example": "long r = std::lrintl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::llrintf",
+  "part": 1,
+  "group": "variant",
+  "example": "long long r = std::llrintf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::llrintl",
+  "part": 1,
+  "group": "variant",
+  "example": "long long r = std::llrintl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::roundf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::roundf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::roundl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::roundl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::lroundf",
+  "part": 1,
+  "group": "variant",
+  "example": "long r = std::lroundf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::lroundl",
+  "part": 1,
+  "group": "variant",
+  "example": "long r = std::lroundl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::llroundf",
+  "part": 1,
+  "group": "variant",
+  "example": "long long r = std::llroundf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::llroundl",
+  "part": 1,
+  "group": "variant",
+  "example": "long long r = std::llroundl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::truncf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::truncf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::truncl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::truncl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::fmodf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::fmodf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::fmodl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::fmodl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::remainderf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::remainderf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::remainderl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::remainderl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::copysignf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::copysignf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::copysignl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::copysignl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::nanf",
+  "part": 1,
+  "group": "variant",
+  "example": "float x = std::nanf(\"1\");",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::nanl",
+  "part": 1,
+  "group": "variant",
+  "example": "double x = std::nanl(\"1\");",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::nextafterf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::nextafterf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::nextafterl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::nextafterl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::nexttowardf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::nexttowardf(0.5, 2);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::nexttowardl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::nexttowardl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::fdimf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::fdimf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::fdiml",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::fdiml(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::fmaxf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::fmaxf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::fmaxl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::fmaxl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::fminf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::fminf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::fminl",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::fminl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::fma",
+  "part": 1,
+  "group": "cmath-new",
+  "example": "double r = std::fma(0.5, 0.25, 1.5);",
+  "caution": "積と和を単一丸めで計算します（厳密演算）"
+ },
+ {
+  "name": "std::fmaf",
+  "part": 1,
+  "group": "variant",
+  "example": "float r = std::fmaf(0.5, 0.25, 1.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::fmal",
+  "part": 1,
+  "group": "variant",
+  "example": "double r = std::fmal(2, 2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::lerp",
+  "part": 1,
+  "group": "cmath-new",
+  "example": "double r = std::lerp(0.5, 0.25, 1.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::assoc_laguerre",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::assoc_laguerre(2, 2, 0.5);",
+  "caution": "x < 0 でも多項式の値を返します（libstdc++ は std::domain_error を投げます）"
+ },
+ {
+  "name": "std::assoc_laguerref",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::assoc_laguerref(2, 2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::assoc_laguerrel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::assoc_laguerrel(2, 2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::assoc_legendre",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::assoc_legendre(2, 2, 0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::assoc_legendref",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::assoc_legendref(2, 2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::assoc_legendrel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::assoc_legendrel(2, 2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::beta",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::beta(0.5, 0.25);",
+  "caution": "符号は Γ 関数の符号を含む数学的定義に従います（libstdc++ の実装は符号を返しません）"
+ },
+ {
+  "name": "std::betaf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::betaf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::betal",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::betal(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::comp_ellint_1",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::comp_ellint_1(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::comp_ellint_1f",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::comp_ellint_1f(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::comp_ellint_1l",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::comp_ellint_1l(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::comp_ellint_2",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::comp_ellint_2(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::comp_ellint_2f",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::comp_ellint_2f(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::comp_ellint_2l",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::comp_ellint_2l(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::comp_ellint_3",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::comp_ellint_3(0.5, 0.25);",
+  "caution": "主値が必要な領域は停止します（libstdc++ の std::domain_error に対応します）"
+ },
+ {
+  "name": "std::comp_ellint_3f",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::comp_ellint_3f(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::comp_ellint_3l",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::comp_ellint_3l(0.5, 0.25);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::cyl_bessel_i",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_bessel_i(0.5, 0.25);",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります"
+ },
+ {
+  "name": "std::cyl_bessel_if",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::cyl_bessel_if(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::cyl_bessel_il",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_bessel_il(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::cyl_bessel_j",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_bessel_j(0.5, 0.25);",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります"
+ },
+ {
+  "name": "std::cyl_bessel_jf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::cyl_bessel_jf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::cyl_bessel_jl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_bessel_jl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::cyl_bessel_k",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_bessel_k(0.5, 0.25);",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります"
+ },
+ {
+  "name": "std::cyl_bessel_kf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::cyl_bessel_kf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::cyl_bessel_kl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_bessel_kl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::cyl_neumann",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_neumann(0.5, 0.25);",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります"
+ },
+ {
+  "name": "std::cyl_neumannf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::cyl_neumannf(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::cyl_neumannl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::cyl_neumannl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::ellint_1",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::ellint_1(0.5, 0.25);",
+  "caution": ""
+ },
+ {
+  "name": "std::ellint_1f",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::ellint_1f(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::ellint_1l",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::ellint_1l(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::ellint_2",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::ellint_2(0.5, 0.25);",
+  "caution": ""
+ },
+ {
+  "name": "std::ellint_2f",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::ellint_2f(0.5, 0.25);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::ellint_2l",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::ellint_2l(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::ellint_3",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::ellint_3(0.5, 0.25, 1.5);",
+  "caution": "主値が必要な領域は停止します（libstdc++ の std::domain_error に対応します）"
+ },
+ {
+  "name": "std::ellint_3f",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::ellint_3f(0.5, 0.25, 1.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::ellint_3l",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::ellint_3l(0.5, 0.25, 1.0);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::expint",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::expint(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::expintf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::expintf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::expintl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::expintl(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::hermite",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::hermite(2, 0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::hermitef",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::hermitef(2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::hermitel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::hermitel(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::laguerre",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::laguerre(2, 0.5);",
+  "caution": "x < 0 でも多項式の値を返します（libstdc++ は std::domain_error を投げます）"
+ },
+ {
+  "name": "std::laguerref",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::laguerref(2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::laguerrel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::laguerrel(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::legendre",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::legendre(2, 0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::legendref",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::legendref(2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::legendrel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::legendrel(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::riemann_zeta",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::riemann_zeta(0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::riemann_zetaf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::riemann_zetaf(0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::riemann_zetal",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::riemann_zetal(2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::sph_bessel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::sph_bessel(2, 0.5);",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります"
+ },
+ {
+  "name": "std::sph_besself",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::sph_besself(2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::sph_bessell",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::sph_bessell(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::sph_legendre",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::sph_legendre(2, 2, 0.5);",
+  "caution": ""
+ },
+ {
+  "name": "std::sph_legendref",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::sph_legendref(2, 2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::sph_legendrel",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::sph_legendrel(2, 2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::sph_neumann",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::sph_neumann(2, 0.5);",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります"
+ },
+ {
+  "name": "std::sph_neumannf",
+  "part": 1,
+  "group": "spec",
+  "example": "float r = std::sph_neumannf(2, 0.5);",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します"
+ },
+ {
+  "name": "std::sph_neumannl",
+  "part": 1,
+  "group": "spec",
+  "example": "double r = std::sph_neumannl(2, 2);",
+  "caution": "long double 版も double 精度で計算します"
+ },
+ {
+  "name": "std::format",
+  "part": 1,
+  "group": "format",
+  "example": "std::string s = std::format(\"{} {}\", \"abc\", 42);",
+  "caution": "ロケール依存の 'n' 型と '=' 位置合わせ、make_format_args 等の型消去 API は未対応です"
+ },
+ {
+  "name": "std::formatted_size",
+  "part": 1,
+  "group": "format",
+  "example": "unsigned long r = std::formatted_size(\"{}\", 42);",
+  "caution": "ロケール依存の 'n' 型と '=' 位置合わせ、make_format_args 等の型消去 API は未対応です"
+ },
+ {
+  "name": "std::cmp_equal",
+  "part": 3,
+  "group": "cmp",
+  "example": "bool eq = std::cmp_equal(-1, 4294967295u); // false",
+  "caution": ""
+ },
+ {
+  "name": "std::cmp_not_equal",
+  "part": 3,
+  "group": "cmp",
+  "example": "bool ne = std::cmp_not_equal(-1, 1u); // true",
+  "caution": ""
+ },
+ {
+  "name": "std::cmp_less",
+  "part": 3,
+  "group": "cmp",
+  "example": "bool lt = std::cmp_less(-1, 1u); // true",
+  "caution": ""
+ },
+ {
+  "name": "std::cmp_greater",
+  "part": 3,
+  "group": "cmp",
+  "example": "bool gt = std::cmp_greater(2u, -1); // true",
+  "caution": ""
+ },
+ {
+  "name": "std::cmp_less_equal",
+  "part": 3,
+  "group": "cmp",
+  "example": "bool le = std::cmp_less_equal(-1, 1u); // true",
+  "caution": ""
+ },
+ {
+  "name": "std::cmp_greater_equal",
+  "part": 3,
+  "group": "cmp",
+  "example": "bool ge = std::cmp_greater_equal(1u, -1); // true",
+  "caution": ""
+ },
+ {
+  "name": "std::exclusive_scan",
+  "part": 3,
+  "group": "scan",
+  "example": "std::vector<int> v = {1, 2, 3};\nstd::vector<int> out(3);\nstd::exclusive_scan(v.begin(), v.end(), out.begin(), 0);",
+  "caution": "二項演算を指定する形式は未対応です"
+ },
+ {
+  "name": "std::inclusive_scan",
+  "part": 3,
+  "group": "scan",
+  "example": "std::vector<int> v = {1, 2, 3};\nstd::vector<int> out(3);\nstd::inclusive_scan(v.begin(), v.end(), out.begin());",
+  "caution": "二項演算を指定する形式は未対応です"
+ },
+ {
+  "name": "std::gcd",
+  "part": 3,
+  "group": "numeric3",
+  "example": "int g = std::gcd(24, 36); // 12",
+  "caution": "結果が安全整数の範囲を超える場合は停止します"
+ },
+ {
+  "name": "std::lcm",
+  "part": 3,
+  "group": "numeric3",
+  "example": "int l = std::lcm(4, 6); // 12",
+  "caution": "結果が安全整数の範囲を超える場合は停止します"
+ },
+ {
+  "name": "std::midpoint",
+  "part": 3,
+  "group": "numeric3",
+  "example": "int m = std::midpoint(10, 20); // 15",
+  "caution": "ポインタに対する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::find",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nauto it = std::ranges::find(v, 3);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::find_first_of",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::vector<int> cand = {2, 3};\nauto it = std::ranges::find_first_of(v, cand);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::adjacent_find",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 1, 2};\nauto it = std::ranges::adjacent_find(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::count",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 3};\nlong n = std::ranges::count(v, 3);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::equal",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> a = {1, 2, 3};\nstd::vector<int> b = {1, 2, 3};\nbool same = std::ranges::equal(a, b);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::is_permutation",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> a = {1, 2, 3};\nstd::vector<int> b = {3, 2, 1};\nbool p = std::ranges::is_permutation(a, b);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::replace",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::replace(v, 3, 99);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::fill",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::fill(v, 7);",
+  "caution": ""
+ },
+ {
+  "name": "std::ranges::reverse",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::reverse(v);",
+  "caution": ""
+ },
+ {
+  "name": "std::ranges::sort",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::sort(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::stable_sort",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::stable_sort(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::partial_sort",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::partial_sort(v, v.begin() + 3);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::is_sorted",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {1, 2, 3};\nbool s = std::ranges::is_sorted(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::nth_element",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nstd::ranges::nth_element(v, v.begin() + 2);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::lower_bound",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {1, 2, 3};\nauto it = std::ranges::lower_bound(v, 3);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::upper_bound",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {1, 2, 3};\nauto it = std::ranges::upper_bound(v, 3);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::binary_search",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {1, 2, 3};\nbool has = std::ranges::binary_search(v, 3);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::min",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nint m = std::ranges::min(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::max",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nint m = std::ranges::max(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::min_element",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nauto it = std::ranges::min_element(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::ranges::max_element",
+  "part": 4,
+  "group": "ranges",
+  "example": "std::vector<int> v = {3, 1, 2};\nauto it = std::ranges::max_element(v);",
+  "caution": "比較関数や射影を指定する形式は未対応です"
+ },
+ {
+  "name": "std::boolalpha",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::boolalpha << true;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::noboolalpha",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::noboolalpha << true;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::showbase",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::showbase << std::hex << 255;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::noshowbase",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::noshowbase << std::hex << 255;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::showpoint",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::showpoint << 1.0;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::noshowpoint",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::noshowpoint << 1.0;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::showpos",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::showpos << 42;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::noshowpos",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::noshowpos << 42;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::skipws",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "int x;\nstd::cin >> std::skipws >> x;",
+  "caution": "入力はモデルの未確定値として扱われるため、空白の読み飛ばしの効果は表示されません。同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::noskipws",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "char c;\nstd::cin >> std::noskipws >> c;",
+  "caution": "入力はモデルの未確定値として扱われるため、空白の読み飛ばしの効果は表示されません。同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::uppercase",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::uppercase << std::hex << 255;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::nouppercase",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::nouppercase << std::hex << 255;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::unitbuf",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::unitbuf;",
+  "caution": "出力バッファのフラッシュはモデル化されないため、表示上の効果はありません。同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::nounitbuf",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::nounitbuf;",
+  "caution": "出力バッファのフラッシュはモデル化されないため、表示上の効果はありません。同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::internal",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::internal << std::setw(8) << -42;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::left",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::left << std::setw(8) << 42;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::right",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::right << std::setw(8) << 42;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::dec",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::dec << 255;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::hex",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::hex << 255;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::oct",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::oct << 64;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::fixed",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::fixed << 3.14159;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::scientific",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::scientific << 3.14159;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::hexfloat",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::hexfloat << 3.14159;",
+  "caution": "setprecision は16進浮動小数点表示には適用されません。同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::defaultfloat",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::cout << std::defaultfloat << 3.14159;",
+  "caution": "同名の変数がある場合はそちらが優先します"
+ },
+ {
+  "name": "std::setbase",
+  "part": 4,
+  "group": "manip-arg",
+  "example": "std::cout << std::setbase(16) << 255;",
+  "caution": ""
+ },
+ {
+  "name": "std::setfill",
+  "part": 4,
+  "group": "manip-arg",
+  "example": "std::cout << std::setfill('0') << std::setw(5) << 42;",
+  "caution": ""
+ },
+ {
+  "name": "std::setprecision",
+  "part": 4,
+  "group": "manip-arg",
+  "example": "std::cout << std::setprecision(3) << 3.14159;",
+  "caution": ""
+ },
+ {
+  "name": "std::setw",
+  "part": 4,
+  "group": "manip-arg",
+  "example": "std::cout << std::setw(8) << 42;",
+  "caution": ""
+ },
+ {
+  "name": "std::quoted",
+  "part": 4,
+  "group": "manip-arg",
+  "example": "std::string s = \"a \\\"b\\\"\";\nstd::cout << std::quoted(s);",
+  "caution": ""
+ },
+ {
+  "name": "std::ws",
+  "part": 4,
+  "group": "manip-noarg",
+  "example": "std::string s;\nstd::cin >> std::ws >> s;",
+  "caution": "入力はモデルの未確定値として扱われるため、空白の読み飛ばしの効果は表示されません。同名の変数がある場合はそちらが優先します"
+ }
+]
