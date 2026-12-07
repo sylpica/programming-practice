@@ -30,7 +30,7 @@ export const referenceAdvanced = [
   "syntax": "string& append_range(R&& range)",
   "description": "レンジの要素を末尾に追加する。",
   "example": "std::string s = \"abc\";\ns.append_range(std::string(\"xy\"));",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/append_range"
@@ -52,7 +52,7 @@ export const referenceAdvanced = [
   "syntax": "string& assign_range(R&& range)",
   "description": "レンジの要素で内容を置き換える。",
   "example": "std::string s = \"abc\";\ns.assign_range(std::string(\"xy\"));",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/assign_range"
@@ -106,9 +106,9 @@ export const referenceAdvanced = [
   "category": "std::string のメンバ関数",
   "syntax": "const CharT* c_str()",
   "description": "文字列の内容を指す、ヌル文字で終端された C 文字列へのポインタを返す。",
-  "example": "std::string s = \"abc\";\nconst char* p = s.c_str();",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "example": "std::string s = \"abc\";\nauto p = s.c_str();",
+  "caution": "指す先は呼び出し時点の文字列の内容です（文字列を変更したあとで古いポインタを読む動作は再現しません）",
+  "status": "supported",
   "returns": "C 文字列へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/c_str"
  },
@@ -118,7 +118,7 @@ export const referenceAdvanced = [
   "syntax": "size_type capacity()",
   "description": "再確保なしで格納できる文字数（現在の容量）を返す。",
   "example": "std::string s = \"abc\";\nauto c = s.capacity();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "現在の容量",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/capacity"
@@ -184,8 +184,8 @@ export const referenceAdvanced = [
   "syntax": "size_type copy(CharT* dest, size_type count, size_type pos = 0)",
   "description": "部分文字列を指定した文字配列へコピーする。末尾にヌル文字は追加されない。",
   "example": "std::string s = \"abc\";\nchar buf[4];\ns.copy(buf, 2);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "コピーした文字数",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/copy"
  },
@@ -338,7 +338,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator()",
   "description": "コンテナがメモリ確保に使っているアロケータのコピーを返す。",
   "example": "std::string s = \"abc\";\nauto alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "アロケータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/get_allocator"
@@ -357,10 +357,10 @@ export const referenceAdvanced = [
  {
   "name": "std::string::insert_range",
   "category": "std::string のメンバ関数",
-  "syntax": "string& insert_range(size_type index, R&& range)",
+  "syntax": "iterator insert_range(const_iterator pos, R&& range)",
   "description": "指定位置にレンジの要素を挿入する。",
-  "example": "std::string s = \"abc\";\ns.insert_range(1, std::string(\"xy\"));",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "example": "std::string s = \"abc\";\ns.insert_range(s.begin() + 1, std::string(\"xy\"));",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "挿入した最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/insert_range"
@@ -382,7 +382,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size()",
   "description": "格納できる文字数の上限を返す。",
   "example": "std::string s = \"abc\";\nauto m = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "文字数の上限",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/max_size"
@@ -481,7 +481,7 @@ export const referenceAdvanced = [
   "syntax": "string& replace_with_range(size_type pos, size_type count, R&& range)",
   "description": "指定した範囲の文字を、レンジの要素で置き換える。",
   "example": "std::string s = \"abc\";\ns.replace_with_range(0, 1, std::string(\"x\"));",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/replace_with_range"
@@ -514,7 +514,7 @@ export const referenceAdvanced = [
   "syntax": "void resize_and_overwrite(size_type count, Operation op)",
   "description": "サイズを変更し、渡した操作関数にバッファへ直接書き込ませて内容を作る。",
   "example": "std::string s = \"abc\";\ns.resize_and_overwrite(3, [](char* buf, std::size_t n) { return n; });",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
+  "caution": "呼び出しが文字列バッファへ直接書き込む形式のため未対応です（関数オブジェクト・ラムダともに対応していません）",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/resize_and_overwrite"
@@ -723,8 +723,8 @@ export const referenceAdvanced = [
   "syntax": "using traits_type = std::char_traits<CharT>",
   "description": "std::string における文字の比較やコピーなどの操作を担う特性クラスの型。",
   "example": "using Traits = std::string::traits_type;",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
  },
@@ -745,8 +745,8 @@ export const referenceAdvanced = [
   "syntax": "static const size_type npos",
   "description": "find 系の関数が「見つからなかった」ことを表す特別な値で、size_type の最大値と等しい。",
   "example": "std::string_view sv = \"abc\";\nbool found = sv.find(\"x\") != std::string_view::npos;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -756,8 +756,8 @@ export const referenceAdvanced = [
   "syntax": "reference at(size_type pos)",
   "description": "指定位置の文字への参照を返す。位置が範囲外なら例外 std::out_of_range を投げる。",
   "example": "std::string_view sv = \"abc\";\nauto x = sv.at(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定位置の文字への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/at"
  },
@@ -767,8 +767,8 @@ export const referenceAdvanced = [
   "syntax": "reference back()",
   "description": "末尾の文字への参照を返す。",
   "example": "std::string_view sv = \"abc\";\nauto x = sv.back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の文字への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/back"
  },
@@ -778,8 +778,8 @@ export const referenceAdvanced = [
   "syntax": "string_view(const CharT* s)",
   "description": "新しい std::string_view を構築する。引数に応じて、既存の要素列や文字列を指すビューとして初期化できる（形式は複数ある）。",
   "example": "std::string_view sv = \"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/basic_string_view"
  },
@@ -789,8 +789,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin()",
   "description": "先頭を指すイテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/begin"
  },
@@ -800,8 +800,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin()",
   "description": "先頭を指す読み取り専用イテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/begin"
  },
@@ -811,8 +811,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend()",
   "description": "末尾の次を指す読み取り専用イテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/end"
  },
@@ -822,8 +822,8 @@ export const referenceAdvanced = [
   "syntax": "int compare(basic_string_view v)",
   "description": "文字列を辞書順に比較する。自分が小さい場合は負、等しい場合は 0、大きい場合は正の値を返す。",
   "example": "std::string_view sv = \"abc\";\nint r = sv.compare(\"abc\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/compare"
  },
@@ -833,8 +833,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(basic_string_view v)",
   "description": "指定した部分文字列を含むかどうかを調べる。",
   "example": "std::string_view sv = \"abc\";\nbool b = sv.contains(\"b\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "含むなら true",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/contains"
  },
@@ -844,8 +844,8 @@ export const referenceAdvanced = [
   "syntax": "size_type copy(CharT* dest, size_type count, size_type pos = 0)",
   "description": "部分文字列を指定した文字配列へコピーする。末尾にヌル文字は追加されない。",
   "example": "std::string_view sv = \"abc\";\nchar buf[4];\nsv.copy(buf, 2);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "コピーした文字数",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/copy"
  },
@@ -855,8 +855,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin()",
   "description": "逆順の先頭（末尾の要素）を指す読み取り専用の逆イテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/rbegin"
  },
@@ -866,8 +866,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend()",
   "description": "逆順の末尾の次を指す読み取り専用の逆イテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/rend"
  },
@@ -877,8 +877,8 @@ export const referenceAdvanced = [
   "syntax": "const CharT* data()",
   "description": "文字列が保持する文字配列へのポインタを返す。",
   "example": "std::string_view sv = \"abc\";\nauto p = sv.data();",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "末尾にヌル文字は付きません（string_view の長さの範囲で読みます）",
+  "status": "supported",
   "returns": "先頭要素へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/data"
  },
@@ -888,8 +888,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty()",
   "description": "要素数が 0 で空かどうかを調べる。",
   "example": "std::string_view sv = \"abc\";\nbool e = sv.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/empty"
  },
@@ -899,8 +899,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end()",
   "description": "末尾の次を指すイテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/end"
  },
@@ -910,8 +910,8 @@ export const referenceAdvanced = [
   "syntax": "bool ends_with(basic_string_view v)",
   "description": "文字列が指定した接尾辞で終わるかどうかを調べる。",
   "example": "std::string_view sv = \"abc\";\nbool b = sv.ends_with(\"bc\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "終わるなら true",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/ends_with"
  },
@@ -921,8 +921,8 @@ export const referenceAdvanced = [
   "syntax": "size_type find(basic_string_view v, size_type pos = 0)",
   "description": "部分文字列が最初に現れる位置を返す。見つからなければ npos を返す。",
   "example": "std::string_view sv = \"abc\";\nauto pos = sv.find(\"b\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つかった位置（なければ npos）",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/find"
  },
@@ -932,8 +932,8 @@ export const referenceAdvanced = [
   "syntax": "size_type find_first_not_of(basic_string_view v, size_type pos = 0)",
   "description": "指定した文字集合に含まれない文字が最初に現れる位置を返す。見つからなければ npos を返す。",
   "example": "std::string_view sv = \"abc\";\nauto pos = sv.find_first_not_of(\"ab\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つかった位置（なければ npos）",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/find_first_not_of"
  },
@@ -943,8 +943,8 @@ export const referenceAdvanced = [
   "syntax": "size_type find_first_of(basic_string_view v, size_type pos = 0)",
   "description": "指定した文字集合のいずれかが最初に現れる位置を返す。見つからなければ npos を返す。",
   "example": "std::string_view sv = \"abc\";\nauto pos = sv.find_first_of(\"ab\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つかった位置（なければ npos）",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/find_first_of"
  },
@@ -954,8 +954,8 @@ export const referenceAdvanced = [
   "syntax": "size_type find_last_not_of(basic_string_view v, size_type pos = 0)",
   "description": "指定した文字集合に含まれない文字が最後に現れる位置を返す。見つからなければ npos を返す。",
   "example": "std::string_view sv = \"abc\";\nauto pos = sv.find_last_not_of(\"ab\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つかった位置（なければ npos）",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/find_last_not_of"
  },
@@ -965,8 +965,8 @@ export const referenceAdvanced = [
   "syntax": "size_type find_last_of(basic_string_view v, size_type pos = 0)",
   "description": "指定した文字集合のいずれかが最後に現れる位置を返す。見つからなければ npos を返す。",
   "example": "std::string_view sv = \"abc\";\nauto pos = sv.find_last_of(\"ab\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つかった位置（なければ npos）",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/find_last_of"
  },
@@ -976,8 +976,8 @@ export const referenceAdvanced = [
   "syntax": "reference front()",
   "description": "先頭の文字への参照を返す。",
   "example": "std::string_view sv = \"abc\";\nauto x = sv.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭の文字への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/front"
  },
@@ -987,8 +987,8 @@ export const referenceAdvanced = [
   "syntax": "size_type length()",
   "description": "現在の文字数を返す。size() と同じ値を返す。",
   "example": "std::string_view sv = \"abc\";\nauto n = sv.length();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "文字数",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/size"
  },
@@ -998,7 +998,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size()",
   "description": "格納できる文字数の上限を返す。",
   "example": "std::string_view sv = \"abc\";\nauto m = sv.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "文字数の上限",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/max_size"
@@ -1009,8 +1009,8 @@ export const referenceAdvanced = [
   "syntax": "std::string_view& operator=(const std::string_view& other)",
   "description": "別の std::string_view を代入し、指している範囲を置き換える（要素自体は変更しない）。",
   "example": "std::string_view sv = \"abc\";\nstd::string_view tv = \"xy\";\nsv = tv;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/operator="
  },
@@ -1020,8 +1020,8 @@ export const referenceAdvanced = [
   "syntax": "reference operator[](size_type pos)",
   "description": "指定位置の文字への参照を返す。範囲チェックは行わない。",
   "example": "std::string_view sv = \"abc\";\nauto x = sv[0];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定位置の文字への参照",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/operator_at"
  },
@@ -1031,8 +1031,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin()",
   "description": "逆順の先頭（末尾の要素）を指す逆イテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/rbegin"
  },
@@ -1042,8 +1042,8 @@ export const referenceAdvanced = [
   "syntax": "void remove_prefix(size_type n)",
   "description": "先頭の n 文字をビューの範囲から外す。元の文字列自体は変わらない。",
   "example": "std::string_view sv = \"abc\";\nsv.remove_prefix(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/remove_prefix"
  },
@@ -1053,8 +1053,8 @@ export const referenceAdvanced = [
   "syntax": "void remove_suffix(size_type n)",
   "description": "末尾の n 文字をビューの範囲から外す。元の文字列自体は変わらない。",
   "example": "std::string_view sv = \"abc\";\nsv.remove_suffix(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/remove_suffix"
  },
@@ -1064,8 +1064,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend()",
   "description": "逆順の末尾の次を指す逆イテレータを返す。",
   "example": "std::string_view sv = \"abc\";\nauto it = sv.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/rend"
  },
@@ -1075,8 +1075,8 @@ export const referenceAdvanced = [
   "syntax": "size_type rfind(basic_string_view v, size_type pos = npos)",
   "description": "部分文字列が最後に現れる位置を返す。見つからなければ npos を返す。",
   "example": "std::string_view sv = \"abc\";\nauto pos = sv.rfind(\"b\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つかった位置（なければ npos）",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/rfind"
  },
@@ -1086,8 +1086,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size()",
   "description": "現在の文字数を返す。",
   "example": "std::string_view sv = \"abc\";\nauto n = sv.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "文字数",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/size"
  },
@@ -1097,8 +1097,8 @@ export const referenceAdvanced = [
   "syntax": "bool starts_with(basic_string_view v)",
   "description": "文字列が指定した接頭辞で始まるかどうかを調べる。",
   "example": "std::string_view sv = \"abc\";\nbool b = sv.starts_with(\"ab\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "始まるなら true",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/starts_with"
  },
@@ -1108,8 +1108,8 @@ export const referenceAdvanced = [
   "syntax": "string_view substr(size_type pos = 0, size_type count = npos)",
   "description": "指定位置から指定した長さの部分文字列を指すビューを返す。",
   "example": "std::string_view sv = \"abc\";\nauto sub = sv.substr(1, 1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "部分文字列のビュー",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/substr"
  },
@@ -1119,8 +1119,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(std::string_view& other)",
   "description": "別の std::string_view と指している範囲を交換する（要素自体は変更しない）。",
   "example": "std::string_view sv = \"abc\";\nstd::string_view tv = \"xy\";\nsv.swap(tv);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/swap"
  },
@@ -1130,8 +1130,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = 実装定義のイテレータ型",
   "description": "std::string_view における要素を読み取り専用で順方向にたどるイテレータの型。",
   "example": "std::string_view sv = \"abc\";\nstd::string_view::const_iterator it = sv.cbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -1163,8 +1163,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = 実装定義の逆イテレータ型",
   "description": "std::string_view における要素を読み取り専用で逆方向にたどるイテレータの型。",
   "example": "std::string_view sv = \"abc\";\nstd::string_view::const_reverse_iterator it = sv.crbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -1185,8 +1185,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = 実装定義のイテレータ型",
   "description": "std::string_view における要素を順方向にたどるイテレータの型。",
   "example": "std::string_view sv = \"abc\";\nstd::string_view::iterator it = sv.begin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -1218,8 +1218,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = 実装定義の逆イテレータ型",
   "description": "std::string_view における要素を逆方向にたどるイテレータの型。",
   "example": "std::string_view sv = \"abc\";\nstd::string_view::reverse_iterator it = sv.rbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -1240,8 +1240,8 @@ export const referenceAdvanced = [
   "syntax": "using traits_type = std::char_traits<CharT>",
   "description": "std::string_view における文字の比較やコピーなどの操作を担う特性クラスの型。",
   "example": "using Traits = std::string_view::traits_type;",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -1350,8 +1350,8 @@ export const referenceAdvanced = [
   "syntax": "T* data()",
   "description": "連続して格納された要素列の先頭へのポインタを返す。",
   "example": "std::array<int, 3> a = {1, 2, 3};\nauto p = a.data();",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "先頭要素へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/container/array/data"
  },
@@ -1603,7 +1603,7 @@ export const referenceAdvanced = [
   "syntax": "void append_range(R&& range)",
   "description": "レンジの要素を末尾に追加する。",
   "example": "std::vector<int> v = {1, 2, 3};\nint src[2] = {7, 8};\nv.append_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/vector/append_range"
@@ -1625,7 +1625,7 @@ export const referenceAdvanced = [
   "syntax": "void assign_range(R&& range)",
   "description": "レンジの要素で内容を置き換える。",
   "example": "std::vector<int> v = {1, 2, 3};\nint src[2] = {7, 8};\nv.assign_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/vector/assign_range"
@@ -1669,7 +1669,7 @@ export const referenceAdvanced = [
   "syntax": "size_type capacity()",
   "description": "再確保なしで格納できる要素数（現在の容量）を返す。",
   "example": "std::vector<int> v = {1, 2, 3};\nauto c = v.capacity();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "現在の容量",
   "source": "https://en.cppreference.com/w/cpp/container/vector/capacity"
@@ -1735,8 +1735,8 @@ export const referenceAdvanced = [
   "syntax": "T* data()",
   "description": "連続して格納された要素列の先頭へのポインタを返す。",
   "example": "std::vector<int> v = {1, 2, 3};\nauto p = v.data();",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "先頭要素へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/container/vector/data"
  },
@@ -1812,7 +1812,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator()",
   "description": "コンテナがメモリ確保に使っているアロケータのコピーを返す。",
   "example": "std::vector<int> v = {1, 2, 3};\nauto alloc = v.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "アロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/vector/get_allocator"
@@ -1834,7 +1834,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert_range(const_iterator pos, R&& range)",
   "description": "指定位置にレンジの要素を挿入する。",
   "example": "std::vector<int> v = {1, 2, 3};\nint src[2] = {7, 8};\nv.insert_range(v.begin(), src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "挿入した最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/vector/insert_range"
@@ -1845,7 +1845,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size()",
   "description": "格納できる要素数の上限を返す。",
   "example": "std::vector<int> v = {1, 2, 3};\nauto m = v.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "要素数の上限",
   "source": "https://en.cppreference.com/w/cpp/container/vector/max_size"
@@ -2131,7 +2131,7 @@ export const referenceAdvanced = [
   "syntax": "void append_range(R&& range)",
   "description": "レンジの要素を末尾に追加する。",
   "example": "std::deque<int> d = {1, 2, 3};\nint src[2] = {7, 8};\nd.append_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/append_range"
@@ -2142,8 +2142,8 @@ export const referenceAdvanced = [
   "syntax": "void assign(size_type count, const T& value)",
   "description": "内容を指定した個数の要素で置き換える。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.assign(3, 7);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/assign"
  },
@@ -2153,7 +2153,7 @@ export const referenceAdvanced = [
   "syntax": "void assign_range(R&& range)",
   "description": "レンジの要素で内容を置き換える。",
   "example": "std::deque<int> d = {1, 2, 3};\nint src[2] = {7, 8};\nd.assign_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/assign_range"
@@ -2164,8 +2164,8 @@ export const referenceAdvanced = [
   "syntax": "reference at(size_type pos)",
   "description": "std::deque の指定位置の要素への参照を返す。位置が範囲外なら例外 std::out_of_range を投げる。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto x = d.at(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定位置の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/at"
  },
@@ -2175,8 +2175,8 @@ export const referenceAdvanced = [
   "syntax": "reference back()",
   "description": "末尾の要素への参照を返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto x = d.back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/back"
  },
@@ -2186,8 +2186,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin()",
   "description": "先頭を指すイテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/begin"
  },
@@ -2197,8 +2197,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin()",
   "description": "先頭を指す読み取り専用イテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/begin"
  },
@@ -2208,8 +2208,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend()",
   "description": "末尾の次を指す読み取り専用イテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/end"
  },
@@ -2219,8 +2219,8 @@ export const referenceAdvanced = [
   "syntax": "void clear()",
   "description": "全ての要素を削除して空にする。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/clear"
  },
@@ -2230,8 +2230,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin()",
   "description": "逆順の先頭（末尾の要素）を指す読み取り専用の逆イテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/rbegin"
  },
@@ -2241,8 +2241,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend()",
   "description": "逆順の末尾の次を指す読み取り専用の逆イテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/rend"
  },
@@ -2252,8 +2252,8 @@ export const referenceAdvanced = [
   "syntax": "deque(std::initializer_list<T> init)",
   "description": "新しい std::deque を構築する。引数に応じて空・指定した要素・コピーなどで初期化できる（形式は複数ある）。",
   "example": "std::deque<int> d = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/deque"
  },
@@ -2263,8 +2263,8 @@ export const referenceAdvanced = [
   "syntax": "iterator emplace(const_iterator pos, Args... args)",
   "description": "指定位置の直前に、要素を指定した引数で直接構築して挿入する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.emplace(d.begin(), 9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/emplace"
  },
@@ -2274,8 +2274,8 @@ export const referenceAdvanced = [
   "syntax": "reference emplace_back(Args... args)",
   "description": "末尾に要素を指定した引数で直接構築して追加する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.emplace_back(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/emplace_back"
  },
@@ -2285,8 +2285,8 @@ export const referenceAdvanced = [
   "syntax": "reference emplace_front(Args... args)",
   "description": "先頭に要素を指定した引数で直接構築して追加する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.emplace_front(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/emplace_front"
  },
@@ -2296,8 +2296,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty()",
   "description": "要素数が 0 で空かどうかを調べる。",
   "example": "std::deque<int> d = {1, 2, 3};\nbool e = d.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/container/deque/empty"
  },
@@ -2307,8 +2307,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end()",
   "description": "末尾の次を指すイテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/end"
  },
@@ -2318,8 +2318,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(const_iterator pos)",
   "description": "指定位置の要素を削除する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.erase(d.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/erase"
  },
@@ -2329,8 +2329,8 @@ export const referenceAdvanced = [
   "syntax": "reference front()",
   "description": "先頭の要素への参照を返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto x = d.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/front"
  },
@@ -2340,7 +2340,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator()",
   "description": "コンテナがメモリ確保に使っているアロケータのコピーを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto alloc = d.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "アロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/get_allocator"
@@ -2351,8 +2351,8 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const_iterator pos, const T& value)",
   "description": "指定位置の直前に要素を挿入する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.insert(d.begin(), 9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/insert"
  },
@@ -2362,7 +2362,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert_range(const_iterator pos, R&& range)",
   "description": "指定位置にレンジの要素を挿入する。",
   "example": "std::deque<int> d = {1, 2, 3};\nint src[2] = {7, 8};\nd.insert_range(d.begin(), src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "挿入した最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/insert_range"
@@ -2373,7 +2373,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size()",
   "description": "格納できる要素数の上限を返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto m = d.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "要素数の上限",
   "source": "https://en.cppreference.com/w/cpp/container/deque/max_size"
@@ -2384,8 +2384,8 @@ export const referenceAdvanced = [
   "syntax": "std::deque& operator=(const std::deque& other)",
   "description": "別の std::deque の内容を代入し、現在の内容を置き換える。",
   "example": "std::deque<int> d = {1, 2, 3};\nstd::deque<int> w = {4, 5};\nd = w;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/operator="
  },
@@ -2395,8 +2395,8 @@ export const referenceAdvanced = [
   "syntax": "reference operator[](size_type pos)",
   "description": "指定位置の要素への参照を返す。範囲チェックは行わない。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto x = d[0];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定位置の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/deque/operator_at"
  },
@@ -2406,8 +2406,8 @@ export const referenceAdvanced = [
   "syntax": "void pop_back()",
   "description": "末尾の要素を 1 つ削除する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.pop_back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/pop_back"
  },
@@ -2417,8 +2417,8 @@ export const referenceAdvanced = [
   "syntax": "void pop_front()",
   "description": "先頭の要素を 1 つ削除する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.pop_front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/pop_front"
  },
@@ -2428,7 +2428,7 @@ export const referenceAdvanced = [
   "syntax": "void prepend_range(R&& range)",
   "description": "レンジの要素を先頭に追加する。",
   "example": "std::deque<int> d = {1, 2, 3};\nint src[2] = {7, 8};\nd.prepend_range(src);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/prepend_range"
@@ -2439,8 +2439,8 @@ export const referenceAdvanced = [
   "syntax": "void push_back(const T& value)",
   "description": "末尾に要素を 1 つ追加する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.push_back(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/push_back"
  },
@@ -2450,8 +2450,8 @@ export const referenceAdvanced = [
   "syntax": "void push_front(const T& value)",
   "description": "先頭に要素を 1 つ追加する。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.push_front(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/push_front"
  },
@@ -2461,8 +2461,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin()",
   "description": "逆順の先頭（末尾の要素）を指す逆イテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/rbegin"
  },
@@ -2472,8 +2472,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend()",
   "description": "逆順の末尾の次を指す逆イテレータを返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto it = d.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/deque/rend"
  },
@@ -2483,8 +2483,8 @@ export const referenceAdvanced = [
   "syntax": "void resize(size_type count)",
   "description": "要素数を変更する。増えた分は値初期化した要素で埋められ、減る場合は末尾から削除される。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.resize(5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/resize"
  },
@@ -2494,8 +2494,8 @@ export const referenceAdvanced = [
   "syntax": "void shrink_to_fit()",
   "description": "未使用の容量を解放するよう要求し、容量を要素数に近づける。",
   "example": "std::deque<int> d = {1, 2, 3};\nd.shrink_to_fit();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/shrink_to_fit"
  },
@@ -2505,8 +2505,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size()",
   "description": "現在の要素数を返す。",
   "example": "std::deque<int> d = {1, 2, 3};\nauto n = d.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/deque/size"
  },
@@ -2516,8 +2516,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(std::deque& other)",
   "description": "別の std::deque と内容を交換する。",
   "example": "std::deque<int> d = {1, 2, 3};\nstd::deque<int> w = {4, 5};\nd.swap(w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/swap"
  },
@@ -2527,8 +2527,8 @@ export const referenceAdvanced = [
   "syntax": "~deque()",
   "description": "保持している全要素を破棄し、確保したメモリを解放する。",
   "example": "{\n  std::deque<int> d = {1, 2, 3};\n} // スコープを抜けると自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque/~deque"
  },
@@ -2549,8 +2549,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = 実装定義のイテレータ型",
   "description": "std::deque における要素を読み取り専用で順方向にたどるイテレータの型。",
   "example": "std::deque<int> d = {1, 2, 3};\nstd::deque<int>::const_iterator it = d.cbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque"
  },
@@ -2582,8 +2582,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = 実装定義の逆イテレータ型",
   "description": "std::deque における要素を読み取り専用で逆方向にたどるイテレータの型。",
   "example": "std::deque<int> d = {1, 2, 3};\nstd::deque<int>::const_reverse_iterator it = d.crbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque"
  },
@@ -2604,8 +2604,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = 実装定義のイテレータ型",
   "description": "std::deque における要素を順方向にたどるイテレータの型。",
   "example": "std::deque<int> d = {1, 2, 3};\nstd::deque<int>::iterator it = d.begin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque"
  },
@@ -2637,8 +2637,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = 実装定義の逆イテレータ型",
   "description": "std::deque における要素を逆方向にたどるイテレータの型。",
   "example": "std::deque<int> d = {1, 2, 3};\nstd::deque<int>::reverse_iterator it = d.rbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/deque"
  },
@@ -2670,7 +2670,7 @@ export const referenceAdvanced = [
   "syntax": "void append_range(R&& range)",
   "description": "レンジの要素を末尾に追加する。",
   "example": "std::list<int> l = {1, 2, 3};\nint src[2] = {7, 8};\nl.append_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges アルゴリズムは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/append_range"
@@ -2681,7 +2681,7 @@ export const referenceAdvanced = [
   "syntax": "void assign(size_type count, const T& value)",
   "description": "内容を指定した個数の要素で置き換える。",
   "example": "std::list<int> l = {1, 2, 3};\nl.assign(3, 7);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/assign"
@@ -2692,7 +2692,7 @@ export const referenceAdvanced = [
   "syntax": "void assign_range(R&& range)",
   "description": "レンジの要素で内容を置き換える。",
   "example": "std::list<int> l = {1, 2, 3};\nint src[2] = {7, 8};\nl.assign_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges アルゴリズムは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/assign_range"
@@ -2703,7 +2703,7 @@ export const referenceAdvanced = [
   "syntax": "reference back()",
   "description": "末尾の要素への参照を返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto x = l.back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/list/back"
@@ -2714,7 +2714,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin()",
   "description": "先頭を指すイテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/begin"
@@ -2725,7 +2725,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin()",
   "description": "先頭を指す読み取り専用イテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/begin"
@@ -2736,7 +2736,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend()",
   "description": "末尾の次を指す読み取り専用イテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/end"
@@ -2747,7 +2747,7 @@ export const referenceAdvanced = [
   "syntax": "void clear()",
   "description": "全ての要素を削除して空にする。",
   "example": "std::list<int> l = {1, 2, 3};\nl.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/clear"
@@ -2758,7 +2758,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin()",
   "description": "逆順の先頭（末尾の要素）を指す読み取り専用の逆イテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/rbegin"
@@ -2769,7 +2769,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend()",
   "description": "逆順の末尾の次を指す読み取り専用の逆イテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/rend"
@@ -2780,7 +2780,7 @@ export const referenceAdvanced = [
   "syntax": "iterator emplace(const_iterator pos, Args... args)",
   "description": "指定位置の直前に、要素を指定した引数で直接構築して挿入する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.emplace(l.begin(), 9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/emplace"
@@ -2791,7 +2791,7 @@ export const referenceAdvanced = [
   "syntax": "reference emplace_back(Args... args)",
   "description": "末尾に要素を指定した引数で直接構築して追加する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.emplace_back(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/list/emplace_back"
@@ -2802,7 +2802,7 @@ export const referenceAdvanced = [
   "syntax": "reference emplace_front(Args... args)",
   "description": "先頭に要素を指定した引数で直接構築して追加する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.emplace_front(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/list/emplace_front"
@@ -2813,7 +2813,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty()",
   "description": "要素数が 0 で空かどうかを調べる。",
   "example": "std::list<int> l = {1, 2, 3};\nbool e = l.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/container/list/empty"
@@ -2824,7 +2824,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end()",
   "description": "末尾の次を指すイテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/end"
@@ -2835,7 +2835,7 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(const_iterator pos)",
   "description": "指定位置の要素を削除する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.erase(l.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/erase"
@@ -2846,7 +2846,7 @@ export const referenceAdvanced = [
   "syntax": "reference front()",
   "description": "先頭の要素への参照を返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto x = l.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/list/front"
@@ -2857,7 +2857,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator()",
   "description": "コンテナがメモリ確保に使っているアロケータのコピーを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto alloc = l.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "アロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/get_allocator"
@@ -2868,7 +2868,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const_iterator pos, const T& value)",
   "description": "指定位置の直前に要素を挿入する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.insert(l.begin(), 9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/insert"
@@ -2879,7 +2879,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert_range(const_iterator pos, R&& range)",
   "description": "指定位置にレンジの要素を挿入する。",
   "example": "std::list<int> l = {1, 2, 3};\nint src[2] = {7, 8};\nl.insert_range(l.begin(), src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges アルゴリズムは未対応です",
   "status": "unsupported",
   "returns": "挿入した最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/insert_range"
@@ -2890,7 +2890,7 @@ export const referenceAdvanced = [
   "syntax": "list(std::initializer_list<T> init)",
   "description": "新しい std::list を構築する。引数に応じて空・指定した要素・コピーなどで初期化できる（形式は複数ある）。",
   "example": "std::list<int> l = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/list"
@@ -2901,7 +2901,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size()",
   "description": "格納できる要素数の上限を返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto m = l.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数の上限",
   "source": "https://en.cppreference.com/w/cpp/container/list/max_size"
@@ -2912,7 +2912,7 @@ export const referenceAdvanced = [
   "syntax": "void merge(std::list& other)",
   "description": "別のソート済みリストの全要素を、順序を保ったまま自分へ移動する。移動元のリストは空になる。",
   "example": "std::list<int> l = {1, 2, 3};\nstd::list<int> w = {4, 5};\nl.merge(w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/merge"
@@ -2923,7 +2923,7 @@ export const referenceAdvanced = [
   "syntax": "std::list& operator=(const std::list& other)",
   "description": "別の std::list の内容を代入し、現在の内容を置き換える。",
   "example": "std::list<int> l = {1, 2, 3};\nstd::list<int> w = {4, 5};\nl = w;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/container/list/operator="
@@ -2934,7 +2934,7 @@ export const referenceAdvanced = [
   "syntax": "void pop_back()",
   "description": "末尾の要素を 1 つ削除する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.pop_back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/pop_back"
@@ -2945,7 +2945,7 @@ export const referenceAdvanced = [
   "syntax": "void pop_front()",
   "description": "先頭の要素を 1 つ削除する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.pop_front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/pop_front"
@@ -2956,7 +2956,7 @@ export const referenceAdvanced = [
   "syntax": "void prepend_range(R&& range)",
   "description": "レンジの要素を先頭に追加する。",
   "example": "std::list<int> l = {1, 2, 3};\nint src[2] = {7, 8};\nl.prepend_range(src);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/prepend_range"
@@ -2967,7 +2967,7 @@ export const referenceAdvanced = [
   "syntax": "void push_back(const T& value)",
   "description": "末尾に要素を 1 つ追加する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.push_back(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/push_back"
@@ -2978,7 +2978,7 @@ export const referenceAdvanced = [
   "syntax": "void push_front(const T& value)",
   "description": "先頭に要素を 1 つ追加する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.push_front(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/push_front"
@@ -2989,7 +2989,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin()",
   "description": "逆順の先頭（末尾の要素）を指す逆イテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/rbegin"
@@ -3000,7 +3000,7 @@ export const referenceAdvanced = [
   "syntax": "size_type remove(const T& value)",
   "description": "指定した値と等しい要素を全て削除する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.remove(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/list/remove"
@@ -3011,7 +3011,7 @@ export const referenceAdvanced = [
   "syntax": "size_type remove_if(Predicate pred)",
   "description": "述語（条件）が true を返す要素を全て削除する。",
   "example": "std::list<int> l = {1, 2, 3};\nl.remove_if([](int x) { return x > 1; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/list/remove"
@@ -3022,7 +3022,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend()",
   "description": "逆順の末尾の次を指す逆イテレータを返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto it = l.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/list/rend"
@@ -3033,7 +3033,7 @@ export const referenceAdvanced = [
   "syntax": "void resize(size_type count)",
   "description": "要素数を変更する。増えた分は値初期化した要素で埋められ、減る場合は末尾から削除される。",
   "example": "std::list<int> l = {1, 2, 3};\nl.resize(5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/resize"
@@ -3044,7 +3044,7 @@ export const referenceAdvanced = [
   "syntax": "void reverse()",
   "description": "要素の順序を反転させる。",
   "example": "std::list<int> l = {1, 2, 3};\nl.reverse();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/reverse"
@@ -3055,7 +3055,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size()",
   "description": "現在の要素数を返す。",
   "example": "std::list<int> l = {1, 2, 3};\nauto n = l.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/list/size"
@@ -3066,7 +3066,7 @@ export const referenceAdvanced = [
   "syntax": "void sort()",
   "description": "要素を昇順に並べ替える。",
   "example": "std::list<int> l = {1, 2, 3};\nl.sort();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/sort"
@@ -3077,7 +3077,7 @@ export const referenceAdvanced = [
   "syntax": "void splice(const_iterator pos, list& other)",
   "description": "別のリストの要素をコピーせず、指定位置へ移動する。",
   "example": "std::list<int> l = {1, 2, 3};\nstd::list<int> w = {4, 5};\nl.splice(l.begin(), w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/splice"
@@ -3088,7 +3088,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(std::list& other)",
   "description": "別の std::list と内容を交換する。",
   "example": "std::list<int> l = {1, 2, 3};\nstd::list<int> w = {4, 5};\nl.swap(w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/swap"
@@ -3099,7 +3099,7 @@ export const referenceAdvanced = [
   "syntax": "size_type unique()",
   "description": "連続して重複する要素を取り除き、重複のない並びにする。",
   "example": "std::list<int> l = {1, 2, 3};\nl.unique();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/list/unique"
@@ -3110,7 +3110,7 @@ export const referenceAdvanced = [
   "syntax": "~list()",
   "description": "保持している全要素を破棄し、確保したメモリを解放する。",
   "example": "{\n  std::list<int> l = {1, 2, 3};\n} // スコープを抜けると自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/list/~list"
@@ -3253,7 +3253,7 @@ export const referenceAdvanced = [
   "syntax": "void assign(size_type count, const T& value)",
   "description": "内容を指定した個数の要素で置き換える。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.assign(3, 7);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/assign"
@@ -3264,7 +3264,7 @@ export const referenceAdvanced = [
   "syntax": "void assign_range(R&& range)",
   "description": "レンジの要素で内容を置き換える。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nint src[2] = {7, 8};\nfl.assign_range(src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges アルゴリズムは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/assign_range"
@@ -3275,7 +3275,7 @@ export const referenceAdvanced = [
   "syntax": "iterator before_begin()",
   "description": "先頭要素の直前を指すイテレータを返す。その要素自体にはアクセスできず、insert_after などの引数として使う。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto it = fl.before_begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭の直前を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/before_begin"
@@ -3286,7 +3286,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin()",
   "description": "先頭を指すイテレータを返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto it = fl.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/begin"
@@ -3297,7 +3297,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbefore_begin()",
   "description": "先頭要素の直前を指す読み取り専用イテレータを返す。その要素自体にはアクセスできず、insert_after などの引数として使う。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto it = fl.cbefore_begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭の直前を指す読み取り専用イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/before_begin"
@@ -3308,7 +3308,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin()",
   "description": "先頭を指す読み取り専用イテレータを返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto it = fl.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/begin"
@@ -3319,7 +3319,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend()",
   "description": "末尾の次を指す読み取り専用イテレータを返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto it = fl.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/end"
@@ -3330,7 +3330,7 @@ export const referenceAdvanced = [
   "syntax": "void clear()",
   "description": "全ての要素を削除して空にする。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/clear"
@@ -3341,7 +3341,7 @@ export const referenceAdvanced = [
   "syntax": "iterator emplace_after(const_iterator pos, Args... args)",
   "description": "指定位置の直後に、要素を指定した引数で直接構築して挿入する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.emplace_after(fl.before_begin(), 9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/emplace_after"
@@ -3352,7 +3352,7 @@ export const referenceAdvanced = [
   "syntax": "reference emplace_front(Args... args)",
   "description": "先頭に要素を指定した引数で直接構築して追加する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.emplace_front(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/emplace_front"
@@ -3363,7 +3363,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty()",
   "description": "要素数が 0 で空かどうかを調べる。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nbool e = fl.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/empty"
@@ -3374,7 +3374,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end()",
   "description": "末尾の次を指すイテレータを返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto it = fl.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/end"
@@ -3385,7 +3385,7 @@ export const referenceAdvanced = [
   "syntax": "iterator erase_after(const_iterator pos)",
   "description": "指定位置の直後の要素を削除する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.erase_after(fl.before_begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/erase_after"
@@ -3396,7 +3396,7 @@ export const referenceAdvanced = [
   "syntax": "forward_list(std::initializer_list<T> init)",
   "description": "新しい std::forward_list を構築する。引数に応じて空・指定した要素・コピーなどで初期化できる（形式は複数ある）。",
   "example": "std::forward_list<int> fl = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/forward_list"
@@ -3407,7 +3407,7 @@ export const referenceAdvanced = [
   "syntax": "reference front()",
   "description": "先頭の要素への参照を返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto x = fl.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/front"
@@ -3418,7 +3418,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator()",
   "description": "コンテナがメモリ確保に使っているアロケータのコピーを返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto alloc = fl.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "アロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/get_allocator"
@@ -3429,7 +3429,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert_after(const_iterator pos, const T& value)",
   "description": "指定位置の直後に要素を挿入する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.insert_after(fl.before_begin(), 9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最後に挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/insert_after"
@@ -3440,7 +3440,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert_range_after(const_iterator pos, R&& range)",
   "description": "指定位置の直後にレンジの要素を挿入する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nint src[2] = {7, 8};\nfl.insert_range_after(fl.before_begin(), src);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges アルゴリズムは未対応です",
   "status": "unsupported",
   "returns": "最後に挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/insert_range_after"
@@ -3451,7 +3451,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size()",
   "description": "格納できる要素数の上限を返す。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nauto m = fl.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数の上限",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/max_size"
@@ -3462,7 +3462,7 @@ export const referenceAdvanced = [
   "syntax": "void merge(std::forward_list& other)",
   "description": "別のソート済みリストの全要素を、順序を保ったまま自分へ移動する。移動元のリストは空になる。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nstd::forward_list<int> w = {4, 5};\nfl.merge(w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/merge"
@@ -3473,7 +3473,7 @@ export const referenceAdvanced = [
   "syntax": "std::forward_list& operator=(const std::forward_list& other)",
   "description": "別の std::forward_list の内容を代入し、現在の内容を置き換える。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nstd::forward_list<int> w = {4, 5};\nfl = w;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/operator="
@@ -3484,7 +3484,7 @@ export const referenceAdvanced = [
   "syntax": "void pop_front()",
   "description": "先頭の要素を 1 つ削除する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.pop_front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/pop_front"
@@ -3495,7 +3495,7 @@ export const referenceAdvanced = [
   "syntax": "void prepend_range(R&& range)",
   "description": "レンジの要素を先頭に追加する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nint src[2] = {7, 8};\nfl.prepend_range(src);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/prepend_range"
@@ -3506,7 +3506,7 @@ export const referenceAdvanced = [
   "syntax": "void push_front(const T& value)",
   "description": "先頭に要素を 1 つ追加する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.push_front(9);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/push_front"
@@ -3517,7 +3517,7 @@ export const referenceAdvanced = [
   "syntax": "size_type remove(const T& value)",
   "description": "指定した値と等しい要素を全て削除する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.remove(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/remove"
@@ -3528,7 +3528,7 @@ export const referenceAdvanced = [
   "syntax": "size_type remove_if(Predicate pred)",
   "description": "述語（条件）が true を返す要素を全て削除する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.remove_if([](int x) { return x > 1; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/remove"
@@ -3539,7 +3539,7 @@ export const referenceAdvanced = [
   "syntax": "void resize(size_type count)",
   "description": "要素数を変更する。増えた分は値初期化した要素で埋められ、減る場合は末尾から削除される。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.resize(5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/resize"
@@ -3550,7 +3550,7 @@ export const referenceAdvanced = [
   "syntax": "void reverse()",
   "description": "要素の順序を反転させる。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.reverse();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/reverse"
@@ -3561,7 +3561,7 @@ export const referenceAdvanced = [
   "syntax": "void sort()",
   "description": "要素を昇順に並べ替える。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.sort();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/sort"
@@ -3572,7 +3572,7 @@ export const referenceAdvanced = [
   "syntax": "void splice_after(const_iterator pos, forward_list& other)",
   "description": "別のリストの要素をコピーせず、指定位置の直後へ移動する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nstd::forward_list<int> w = {4, 5};\nfl.splice_after(fl.before_begin(), w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/splice_after"
@@ -3583,7 +3583,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(std::forward_list& other)",
   "description": "別の std::forward_list と内容を交換する。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nstd::forward_list<int> w = {4, 5};\nfl.swap(w);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/swap"
@@ -3594,7 +3594,7 @@ export const referenceAdvanced = [
   "syntax": "size_type unique()",
   "description": "連続して重複する要素を取り除き、重複のない並びにする。",
   "example": "std::forward_list<int> fl = {1, 2, 3};\nfl.unique();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/unique"
@@ -3605,7 +3605,7 @@ export const referenceAdvanced = [
   "syntax": "~forward_list()",
   "description": "保持している全要素を破棄し、確保したメモリを解放する。",
   "example": "{\n  std::forward_list<int> fl = {1, 2, 3};\n} // スコープを抜けると自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::forward_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list/~forward_list"
@@ -3726,7 +3726,7 @@ export const referenceAdvanced = [
   "syntax": "reference at(size_type pos)",
   "description": "std::span の指定位置の要素への参照を返す。位置が範囲外なら例外 std::out_of_range を投げる。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto x = sp.at(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "指定位置の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/span/at"
@@ -3737,8 +3737,8 @@ export const referenceAdvanced = [
   "syntax": "reference back()",
   "description": "末尾の要素への参照を返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto x = sp.back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/span/back"
  },
@@ -3748,8 +3748,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin()",
   "description": "先頭を指すイテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/begin"
  },
@@ -3759,8 +3759,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin()",
   "description": "先頭を指す読み取り専用イテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/begin"
  },
@@ -3770,8 +3770,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend()",
   "description": "末尾の次を指す読み取り専用イテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/end"
  },
@@ -3781,8 +3781,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin()",
   "description": "逆順の先頭（末尾の要素）を指す読み取り専用の逆イテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/rbegin"
  },
@@ -3792,8 +3792,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend()",
   "description": "逆順の末尾の次を指す読み取り専用の逆イテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/rend"
  },
@@ -3803,8 +3803,8 @@ export const referenceAdvanced = [
   "syntax": "element_type* data()",
   "description": "連続して格納された要素列の先頭へのポインタを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto p = sp.data();",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/container/span/data"
  },
@@ -3814,8 +3814,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty()",
   "description": "要素数が 0 で空かどうかを調べる。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nbool e = sp.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/container/span/empty"
  },
@@ -3825,8 +3825,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end()",
   "description": "末尾の次を指すイテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/end"
  },
@@ -3836,8 +3836,8 @@ export const referenceAdvanced = [
   "syntax": "span first(size_type count)",
   "description": "先頭から指定した個数の要素からなる部分スパンを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto head = sp.first(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭部分のスパン",
   "source": "https://en.cppreference.com/w/cpp/container/span/first"
  },
@@ -3847,8 +3847,8 @@ export const referenceAdvanced = [
   "syntax": "reference front()",
   "description": "先頭の要素への参照を返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto x = sp.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/span/front"
  },
@@ -3858,8 +3858,8 @@ export const referenceAdvanced = [
   "syntax": "span last(size_type count)",
   "description": "末尾の指定した個数の要素からなる部分スパンを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto tail = sp.last(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾部分のスパン",
   "source": "https://en.cppreference.com/w/cpp/container/span/last"
  },
@@ -3869,8 +3869,8 @@ export const referenceAdvanced = [
   "syntax": "std::span& operator=(const std::span& other)",
   "description": "別の std::span を代入し、指している範囲を置き換える（要素自体は変更しない）。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nint brr[3] = {4, 5, 6}; std::span<int> other = brr;\nsp = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/container/span/operator="
  },
@@ -3880,8 +3880,8 @@ export const referenceAdvanced = [
   "syntax": "reference operator[](size_type pos)",
   "description": "指定位置の要素への参照を返す。範囲チェックは行わない。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto x = sp[0];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定位置の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/span/operator_at"
  },
@@ -3891,8 +3891,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin()",
   "description": "逆順の先頭（末尾の要素）を指す逆イテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/rbegin"
  },
@@ -3902,8 +3902,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend()",
   "description": "逆順の末尾の次を指す逆イテレータを返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto it = sp.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/span/rend"
  },
@@ -3913,8 +3913,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size()",
   "description": "現在の要素数を返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto n = sp.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/span/size"
  },
@@ -3924,8 +3924,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size_bytes()",
   "description": "全要素が占めるバイト数の合計を返す。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto bytes = sp.size_bytes();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "全体のバイト数",
   "source": "https://en.cppreference.com/w/cpp/container/span/size_bytes"
  },
@@ -3935,8 +3935,8 @@ export const referenceAdvanced = [
   "syntax": "span(element_type* ptr, size_type count)",
   "description": "新しい std::span を構築する。引数に応じて、既存の要素列や文字列を指すビューとして初期化できる（形式は複数ある）。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/span/span"
  },
@@ -3946,8 +3946,8 @@ export const referenceAdvanced = [
   "syntax": "span subspan(size_type offset, size_type count = dynamic_extent)",
   "description": "指定したオフセットから始まる部分スパンを返す。個数を省略すると末尾までになる。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nauto mid = sp.subspan(1, 1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "部分スパン",
   "source": "https://en.cppreference.com/w/cpp/container/span/subspan"
  },
@@ -3957,8 +3957,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = 実装定義のイテレータ型",
   "description": "std::span における要素を読み取り専用で順方向にたどるイテレータの型。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nstd::span<int>::const_iterator it = sp.cbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/span"
  },
@@ -3990,8 +3990,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = 実装定義の逆イテレータ型",
   "description": "std::span における要素を読み取り専用で逆方向にたどるイテレータの型。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nstd::span<int>::const_reverse_iterator it = sp.crbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/span"
  },
@@ -4023,8 +4023,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = 実装定義のイテレータ型",
   "description": "std::span における要素を順方向にたどるイテレータの型。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nstd::span<int>::iterator it = sp.begin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/span"
  },
@@ -4056,8 +4056,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = 実装定義の逆イテレータ型",
   "description": "std::span における要素を逆方向にたどるイテレータの型。",
   "example": "int arr[3] = {1, 2, 3};\nstd::span<int> sp = arr;\nstd::span<int>::reverse_iterator it = sp.rbegin();",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/span"
  },
@@ -4089,7 +4089,7 @@ export const referenceAdvanced = [
   "syntax": "const accessor_type& accessor()",
   "description": "保持しているアクセサへの const 参照を返す。アクセサは要素へのアクセス方法を決める。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto acc = ms.accessor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "アクセサへの参照",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/accessor"
@@ -4100,7 +4100,7 @@ export const referenceAdvanced = [
   "syntax": "const data_handle_type& data_handle()",
   "description": "保持しているデータハンドルへの const 参照を返す。データハンドルは要素列を指す（通常はポインタ）。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto handle = ms.data_handle();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "データハンドルへの参照",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/data_handle"
@@ -4111,7 +4111,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty()",
   "description": "いずれかの次元の要素数が 0 で、要素が存在しないかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool e = ms.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/empty"
@@ -4122,7 +4122,7 @@ export const referenceAdvanced = [
   "syntax": "index_type extent(rank_type r)",
   "description": "次元 r の要素数を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto e = ms.extent(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "次元 r の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/extent"
@@ -4133,7 +4133,7 @@ export const referenceAdvanced = [
   "syntax": "const extents_type& extents()",
   "description": "各次元の大きさを表す extents への const 参照を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto ex = ms.extents();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "extents への参照",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/extents"
@@ -4144,7 +4144,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_always_exhaustive()",
   "description": "型の性質として、インデックス空間が常に隙間なく要素に対応するかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool e = ms.is_always_exhaustive();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "常に網羅的なら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -4155,7 +4155,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_always_strided()",
   "description": "型の性質として、各次元が常に一定のストライドで表せるかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool st = ms.is_always_strided();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "常にストライドで表せるなら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -4166,7 +4166,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_always_unique()",
   "description": "型の性質として、全ての多次元インデックスが常に異なる要素に対応するかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool u = ms.is_always_unique();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "常に一意なら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -4177,7 +4177,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_exhaustive()",
   "description": "インデックス空間が隙間なく要素に対応し、最後の要素まで連続しているかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool e = ms.is_exhaustive();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "網羅的なら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -4188,7 +4188,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_strided()",
   "description": "各次元が一定のストライドで表せるかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool st = ms.is_strided();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ストライドで表せるなら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -4199,7 +4199,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_unique()",
   "description": "全ての多次元インデックスがそれぞれ異なる要素に対応するかどうかを調べる。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nbool u = ms.is_unique();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一意なら true",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -4210,7 +4210,7 @@ export const referenceAdvanced = [
   "syntax": "const mapping_type& mapping()",
   "description": "多次元インデックスを要素のオフセットへ変換するマッピングへの const 参照を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto mp = ms.mapping();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "マッピングへの参照",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/mapping"
@@ -4221,7 +4221,7 @@ export const referenceAdvanced = [
   "syntax": "mdspan(data_handle_type ptr, const extents_type& ext)",
   "description": "新しい std::mdspan を構築する。引数に応じて、既存の要素列や文字列を指すビューとして初期化できる（形式は複数ある）。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/mdspan"
@@ -4232,7 +4232,7 @@ export const referenceAdvanced = [
   "syntax": "std::mdspan& operator=(const std::mdspan& other)",
   "description": "別の std::mdspan を代入し、指している範囲を置き換える（要素自体は変更しない）。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto other = std::mdspan(data, 2, 3);\nms = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自分への参照",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/operator="
@@ -4243,7 +4243,7 @@ export const referenceAdvanced = [
   "syntax": "reference operator[](Indices... indices)",
   "description": "多次元インデックスで指定した要素への参照を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto x = ms[0, 1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "指定した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/operator_at"
@@ -4254,7 +4254,7 @@ export const referenceAdvanced = [
   "syntax": "rank_type rank()",
   "description": "次元の数（ランク）を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto r = ms.rank();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "次元の数",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/rank"
@@ -4265,7 +4265,7 @@ export const referenceAdvanced = [
   "syntax": "rank_type rank_dynamic()",
   "description": "実行時に大きさが決まる次元の数を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto rd = ms.rank_dynamic();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "動的な次元の数",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/rank_dynamic"
@@ -4276,7 +4276,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size()",
   "description": "全次元を通じた要素の総数を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto n = ms.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全要素数",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/size"
@@ -4287,7 +4287,7 @@ export const referenceAdvanced = [
   "syntax": "size_type static_extent(rank_type r)",
   "description": "次元 r のコンパイル時に決まる要素数を返す。実行時に決まる次元では dynamic_extent を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto se = ms.static_extent(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "次元 r の静的な要素数",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/static_extent"
@@ -4298,7 +4298,7 @@ export const referenceAdvanced = [
   "syntax": "index_type stride(rank_type r)",
   "description": "次元 r のインデックスを 1 増やしたときに進む要素数（ストライド）を返す。",
   "example": "int data[6] = {1, 2, 3, 4, 5, 6};\nauto ms = std::mdspan(data, 2, 3);\nauto st = ms.stride(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::mdspan の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "次元 r のストライド",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/stride"
@@ -4430,14 +4430,14 @@ export const referenceAdvanced = [
   "syntax": "operator std::string_view()",
   "description": "文字列全体を指す std::string_view へ変換する。",
   "example": "std::string s = \"abc\";\nstd::string_view view = s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "文字列全体を指すビュー",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素の型。",
   "example": "std::hive<int> h;\nstd::hive<int>::value_type x = 42;",
   "name": "std::hive::value_type",
@@ -4448,7 +4448,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "メモリ確保に使うアロケータの型。",
   "example": "std::hive<int> h;\nauto alloc = h.get_allocator();",
   "name": "std::hive::allocator_type",
@@ -4459,7 +4459,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素へのポインタの型。",
   "example": "std::hive<int> h = {1};\nstd::hive<int>::pointer p = &*h.begin();",
   "name": "std::hive::pointer",
@@ -4470,7 +4470,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素への const ポインタの型。",
   "example": "std::hive<int> h = {1};\nstd::hive<int>::const_pointer p = &*h.begin();",
   "name": "std::hive::const_pointer",
@@ -4481,7 +4481,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素への参照の型。",
   "example": "std::hive<int> h = {1};\nstd::hive<int>::reference r = *h.begin();",
   "name": "std::hive::reference",
@@ -4492,7 +4492,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素への const 参照の型。",
   "example": "std::hive<int> h = {1};\nstd::hive<int>::const_reference r = *h.begin();",
   "name": "std::hive::const_reference",
@@ -4503,7 +4503,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素数などを表す符号なし整数型（実装定義）。",
   "example": "std::hive<int> h = {1, 2};\nstd::hive<int>::size_type n = h.size();",
   "name": "std::hive::size_type",
@@ -4514,7 +4514,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "イテレータ間の距離を表す符号付き整数型（実装定義）。",
   "example": "std::hive<int> h = {1, 2};\nauto d = h.end() - h.begin();",
   "name": "std::hive::difference_type",
@@ -4525,7 +4525,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素をたどる双方向イテレータの型（実装定義）。",
   "example": "std::hive<int> h = {1, 2};\nfor (auto it = h.begin(); it != h.end(); ++it) { }",
   "name": "std::hive::iterator",
@@ -4536,7 +4536,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素をたどる const 双方向イテレータの型（実装定義）。",
   "example": "std::hive<int> h = {1, 2};\nfor (auto it = h.cbegin(); it != h.cend(); ++it) { }",
   "name": "std::hive::const_iterator",
@@ -4547,7 +4547,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素を逆順にたどるイテレータの型。",
   "example": "std::hive<int> h = {1, 2};\nfor (auto it = h.rbegin(); it != h.rend(); ++it) { }",
   "name": "std::hive::reverse_iterator",
@@ -4558,7 +4558,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ型",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素を逆順にたどる const イテレータの型。",
   "example": "std::hive<int> h = {1, 2};\nfor (auto it = h.crbegin(); it != h.crend(); ++it) { }",
   "name": "std::hive::const_reverse_iterator",
@@ -4569,7 +4569,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "新しい hive を構築する。hive は挿入と削除が定数時間のシーケンスコンテナで、要素は複数のメモリブロックに格納される（C++26）。",
   "example": "std::hive<int> h;\nstd::hive<int> h2 = {1, 2, 3};",
   "name": "std::hive::hive",
@@ -4580,7 +4580,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "hive を破棄し、要素と確保したブロックを解放する。変数の寿命が終わるときに自動で呼ばれる。",
   "example": "std::hive<int> h = {1, 2, 3};",
   "name": "std::hive::~hive",
@@ -4591,7 +4591,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "別の hive の内容を代入する。",
   "example": "std::hive<int> a = {1, 2};\nstd::hive<int> b;\nb = a;",
   "name": "std::hive::operator=",
@@ -4602,7 +4602,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "内容を指定した要素で置き換える。",
   "example": "std::hive<int> h;\nh.assign(3, 7);",
   "name": "std::hive::assign",
@@ -4613,8 +4613,8 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "description": "内容をレンジの要素で置き換える（C++23 のレンジ形式）。",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
+  "description": "内容をレンジの要素で置き換える（C++26 のレンジ形式）。",
   "example": "std::hive<int> h;\nh.assign_range(std::vector<int>{1, 2});",
   "name": "std::hive::assign_range",
   "returns": "",
@@ -4624,7 +4624,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "関連付けられたアロケータを返す。",
   "example": "std::hive<int> h;\nauto alloc = h.get_allocator();",
   "name": "std::hive::get_allocator",
@@ -4635,7 +4635,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "先頭要素へのイテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.begin();",
   "name": "std::hive::begin",
@@ -4646,7 +4646,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "先頭要素への const イテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.cbegin();",
   "name": "std::hive::cbegin",
@@ -4657,7 +4657,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "末尾の次へのイテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.end();",
   "name": "std::hive::end",
@@ -4668,7 +4668,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "末尾の次への const イテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.cend();",
   "name": "std::hive::cend",
@@ -4679,7 +4679,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "末尾要素への逆イテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.rbegin();",
   "name": "std::hive::rbegin",
@@ -4690,7 +4690,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "末尾要素への const 逆イテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.crbegin();",
   "name": "std::hive::crbegin",
@@ -4701,7 +4701,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "先頭の前への逆イテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.rend();",
   "name": "std::hive::rend",
@@ -4712,7 +4712,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "先頭の前への const 逆イテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.crend();",
   "name": "std::hive::crend",
@@ -4723,7 +4723,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "コンテナが空かどうかを調べる。",
   "example": "std::hive<int> h;\nbool b = h.empty();",
   "name": "std::hive::empty",
@@ -4734,7 +4734,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素数を返す。",
   "example": "std::hive<int> h = {1, 2};\nauto n = h.size();",
   "name": "std::hive::size",
@@ -4745,7 +4745,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "格納できる要素数の上限を返す。",
   "example": "std::hive<int> h;\nauto m = h.max_size();",
   "name": "std::hive::max_size",
@@ -4756,7 +4756,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "現在確保済みのブロックに格納できる要素数を返す。",
   "example": "std::hive<int> h = {1, 2};\nauto c = h.capacity();",
   "name": "std::hive::capacity",
@@ -4767,7 +4767,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "予約ブロックを作成して容量を確保する。",
   "example": "std::hive<int> h;\nh.reserve(100);",
   "name": "std::hive::reserve",
@@ -4778,7 +4778,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "未使用のメモリを解放して使用量を減らす（拘束力のない要求）。",
   "example": "std::hive<int> h = {1, 2};\nh.shrink_to_fit();",
   "name": "std::hive::shrink_to_fit",
@@ -4789,7 +4789,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "予約ブロックを解放し、容量をそれに応じて減らす。",
   "example": "std::hive<int> h = {1, 2};\nh.trim_capacity();",
   "name": "std::hive::trim_capacity",
@@ -4800,7 +4800,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "現在のブロック容量の制限（最小・最大）を返す。",
   "example": "std::hive<int> h;\nauto lim = h.block_capacity_limits();",
   "name": "std::hive::block_capacity_limits",
@@ -4811,7 +4811,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "ブロック容量の既定の制限を返す静的メンバ関数。",
   "example": "auto lim = std::hive<int>::block_capacity_default_limits();",
   "name": "std::hive::block_capacity_default_limits",
@@ -4822,7 +4822,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "ブロック容量のハードリミット（実装が許容する範囲）を返す静的メンバ関数。",
   "example": "auto lim = std::hive<int>::block_capacity_hard_limits();",
   "name": "std::hive::block_capacity_hard_limits",
@@ -4833,7 +4833,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "与えた容量制限がハードリミットの範囲内かどうかを調べる静的メンバ関数。",
   "example": "bool ok = std::hive<int>::is_within_hard_limits(std::hive<int>::block_capacity_default_limits());",
   "name": "std::hive::is_within_hard_limits",
@@ -4844,7 +4844,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "アクティブなブロックを、指定したブロック容量制限に収まるよう再配置する。",
   "example": "std::hive<int> h = {1, 2};\nh.reshape(h.block_capacity_limits());",
   "name": "std::hive::reshape",
@@ -4855,7 +4855,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素をその場で構築して挿入する。",
   "example": "std::hive<int> h;\nh.emplace(42);",
   "name": "std::hive::emplace",
@@ -4866,7 +4866,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "ヒント位置の近くに要素をその場で構築して挿入する。",
   "example": "std::hive<int> h;\nh.emplace_hint(h.begin(), 42);",
   "name": "std::hive::emplace_hint",
@@ -4877,7 +4877,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素を挿入する（挿入位置は規定されない）。",
   "example": "std::hive<int> h;\nh.insert(42);",
   "name": "std::hive::insert",
@@ -4888,8 +4888,8 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "description": "レンジの要素を挿入する（C++23 のレンジ形式）。",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
+  "description": "レンジの要素を挿入する（C++26 のレンジ形式）。",
   "example": "std::hive<int> h;\nh.insert_range(std::vector<int>{1, 2});",
   "name": "std::hive::insert_range",
   "returns": "",
@@ -4899,7 +4899,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "指定位置の要素を削除する。",
   "example": "std::hive<int> h = {1, 2};\nh.erase(h.begin());",
   "name": "std::hive::erase",
@@ -4910,7 +4910,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "別の hive と内容を交換する。",
   "example": "std::hive<int> a = {1};\nstd::hive<int> b = {2};\na.swap(b);",
   "name": "std::hive::swap",
@@ -4921,7 +4921,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "全ての要素を削除する。",
   "example": "std::hive<int> h = {1, 2};\nh.clear();",
   "name": "std::hive::clear",
@@ -4932,7 +4932,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "別の hive から要素を移動する。",
   "example": "std::hive<int> a = {1};\nstd::hive<int> b = {2};\na.splice(b);",
   "name": "std::hive::splice",
@@ -4943,7 +4943,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "連続する重複要素を取り除く。",
   "example": "std::hive<int> h = {1, 1, 2};\nh.unique();",
   "name": "std::hive::unique",
@@ -4954,7 +4954,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素をソートする。",
   "example": "std::hive<int> h = {3, 1, 2};\nh.sort();",
   "name": "std::hive::sort",
@@ -4965,7 +4965,7 @@ export const referenceAdvanced = [
  },
  {
   "category": "std::hive のメンバ関数",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::hive の値モデルは未実装のため、実行できません",
   "description": "要素へのポインタと同じ要素を指すイテレータを返す。",
   "example": "std::hive<int> h = {1, 2};\nauto it = h.get_iterator(&*h.begin());",
   "name": "std::hive::get_iterator",
