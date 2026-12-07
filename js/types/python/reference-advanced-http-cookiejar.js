@@ -16,7 +16,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.comment",
   "description": "http.cookiejar の属性「Cookie.comment」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.comment)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.comment)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.comment"
@@ -26,7 +26,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.comment_url",
   "description": "http.cookiejar の属性「Cookie.comment_url」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.comment_url)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.comment_url)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.comment_url"
@@ -36,7 +36,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.discard",
   "description": "http.cookiejar の属性「Cookie.discard」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.discard)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.discard)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.discard"
@@ -46,7 +46,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.domain",
   "description": "http.cookiejar の属性「Cookie.domain」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.domain)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.domain)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.domain"
@@ -56,7 +56,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.domain_initial_dot",
   "description": "http.cookiejar の属性「Cookie.domain_initial_dot」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.domain_initial_dot)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.domain_initial_dot)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.domain_initial_dot"
@@ -66,7 +66,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.domain_specified",
   "description": "http.cookiejar の属性「Cookie.domain_specified」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.domain_specified)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.domain_specified)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.domain_specified"
@@ -76,7 +76,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.expires",
   "description": "http.cookiejar の属性「Cookie.expires」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.expires)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.expires)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.expires"
@@ -116,7 +116,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.name",
   "description": "http.cookiejar の属性「Cookie.name」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.name)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.name)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.name"
@@ -126,7 +126,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.path",
   "description": "http.cookiejar の属性「Cookie.path」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.path)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.path)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.path"
@@ -136,7 +136,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.port",
   "description": "http.cookiejar の属性「Cookie.port」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.port)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.port)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.port"
@@ -146,7 +146,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.port_specified",
   "description": "http.cookiejar の属性「Cookie.port_specified」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.port_specified)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.port_specified)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.port_specified"
@@ -156,7 +156,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.rfc2109",
   "description": "http.cookiejar の属性「Cookie.rfc2109」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.rfc2109)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.rfc2109)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.rfc2109"
@@ -166,7 +166,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.secure",
   "description": "http.cookiejar の属性「Cookie.secure」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.secure)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.secure)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.secure"
@@ -186,7 +186,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.value",
   "description": "http.cookiejar の属性「Cookie.value」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.value)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.value)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.value"
@@ -196,7 +196,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.Cookie.version",
   "description": "http.cookiejar の属性「Cookie.version」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.Cookie.version)",
+  "example": "import http.cookiejar\nc = http.cookiejar.Cookie(0, 'n', 'v', None, False, 'example.com', True, False, '/', True, False, None, True, None, None, {})\nprint(c.version)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.Cookie.version"
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookiejar.CookieJar.add_cookie_header()",
   "description": "http.cookiejar のメソッド「CookieJar.add_cookie_header」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookiejar",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "HTTP リクエスト／レスポンスオブジェクトとファイル永続化が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.CookieJar.add_cookie_header"
  },
  {
@@ -247,8 +247,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookiejar.CookieJar.extract_cookies()",
   "description": "http.cookiejar のメソッド「CookieJar.extract_cookies」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookiejar",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "HTTP リクエスト／レスポンスオブジェクトとファイル永続化が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.CookieJar.extract_cookies"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookiejar.CookieJar.make_cookies()",
   "description": "http.cookiejar のメソッド「CookieJar.make_cookies」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookiejar",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "HTTP リクエスト／レスポンスオブジェクトとファイル永続化が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.CookieJar.make_cookies"
  },
  {
@@ -316,7 +316,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.CookiePolicy.hide_cookie2",
   "description": "http.cookiejar の属性「CookiePolicy.hide_cookie2」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.CookiePolicy.hide_cookie2)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().hide_cookie2)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.CookiePolicy.hide_cookie2"
@@ -326,7 +326,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.CookiePolicy.netscape",
   "description": "http.cookiejar の属性「CookiePolicy.netscape」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.CookiePolicy.netscape)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().netscape)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.CookiePolicy.netscape"
@@ -356,7 +356,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.CookiePolicy.rfc2965",
   "description": "http.cookiejar の属性「CookiePolicy.rfc2965」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.CookiePolicy.rfc2965)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().rfc2965)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.CookiePolicy.rfc2965"
@@ -476,7 +476,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.rfc2109_as_netscape",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.rfc2109_as_netscape」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.rfc2109_as_netscape)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().rfc2109_as_netscape)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.rfc2109_as_netscape"
@@ -506,7 +506,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.strict_domain",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.strict_domain」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.strict_domain)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().strict_domain)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.strict_domain"
@@ -516,7 +516,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.strict_ns_domain",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.strict_ns_domain」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.strict_ns_domain)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().strict_ns_domain)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.strict_ns_domain"
@@ -526,7 +526,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.strict_ns_set_initial_dollar",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.strict_ns_set_initial_dollar」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.strict_ns_set_initial_dollar)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().strict_ns_set_initial_dollar)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.strict_ns_set_initial_dollar"
@@ -536,7 +536,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.strict_ns_set_path",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.strict_ns_set_path」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.strict_ns_set_path)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().strict_ns_set_path)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.strict_ns_set_path"
@@ -546,7 +546,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.strict_ns_unverifiable",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.strict_ns_unverifiable」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.strict_ns_unverifiable)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().strict_ns_unverifiable)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.strict_ns_unverifiable"
@@ -556,7 +556,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookiejar.DefaultCookiePolicy.strict_rfc2965_unverifiable",
   "description": "http.cookiejar の属性「DefaultCookiePolicy.strict_rfc2965_unverifiable」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy.strict_rfc2965_unverifiable)",
+  "example": "import http.cookiejar\nprint(http.cookiejar.DefaultCookiePolicy().strict_rfc2965_unverifiable)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.DefaultCookiePolicy.strict_rfc2965_unverifiable"
@@ -577,8 +577,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookiejar.FileCookieJar.delayload",
   "description": "http.cookiejar の属性「FileCookieJar.delayload」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookiejar",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "HTTP リクエスト／レスポンスオブジェクトとファイル永続化が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.FileCookieJar.delayload"
  },
  {
@@ -587,8 +587,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookiejar.FileCookieJar.filename",
   "description": "http.cookiejar の属性「FileCookieJar.filename」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookiejar",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "HTTP リクエスト／レスポンスオブジェクトとファイル永続化が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookiejar.html#http.cookiejar.FileCookieJar.filename"
  },
  {
