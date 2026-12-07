@@ -133,12 +133,32 @@ const handlerExamples = {
 for (const r of ref) if (handlerExamples[r.name]) r.example = handlerExamples[r.name];
 const pythonRefs = pythonDefinition.reference.filter(r => !ref.some(f => f.name === r.name)).map(r => ({
   ...r,
+  // バッチ53 XDATA 是正（XD9-04）：Python と参照配列を共有するが、CloudFormation
+  // 単独起動では Python 高度 stdlib を読み込まないため、文面を実態へ分離する。
+  // math は基本関数・定数以外が未確定値になり、random／json／datetime は
+  // モジュール読み込み自体が未対応として停止する。
+  caution:
+    r.name === 'math'
+      ? (r.caution || '') + 'CloudFormation の Lambda マクロ内では高度な標準ライブラリが読み込まれないため、基本関数と定数以外は未確定値になる。'
+      : ["random", "json", "datetime"].includes(r.name)
+        ? (r.caution || '').replace('モジュールの読み込みや主な機能は実行できる。', 'CloudFormation の Lambda マクロ内では、このモジュールの読み込みは未対応として停止する。')
+        : r.caution,
+  // バッチ53 CAT-R10-08 波及是正：os 項目は Python 側で「実行できる」実態へ
+  // 是正したが、CloudFormation のマクロハンドラでは import os は実際に
+  // 未対応停止するため、CF 側の os だけ従来の停止文面に戻す（共有元の
+  // 追記を CF 用に差し替える）。
+  ...(r.name === 'os' ? {
+    caution: (r.caution || '').replace(
+      'この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。',
+      'このアプリのシミュレーションでは未対応として停止する。',
+    ),
+  } : {}),
   example: 'def handler(event, context):\n' + r.example.split('\n').map(line => '    ' + line).join('\n') + '\n    return {"requestId":event["requestId"],"status":"success","fragment":event["fragment"]}',
 }));
 // RG-69（R19-N3）：ハンドラ判定が先頭行の # コメントに引きずられないよう、
 // 空行と # コメント行を除いた最初の実質行を返す。
 function firstCodeLine(code) {
-  for (const line of code.split("\n")) {
+  for (const line of code.split(/\r\n|\r|\n/)) {
     const t = line.trim();
     if (t === "" || t.startsWith("#")) continue;
     return line;
@@ -325,7 +345,7 @@ export const definition = {
     description:
       "公式のevent / response形式、Transformの順序、Fn::Transformの兄弟スコープをモデル化します。Lambda本体はPython部分評価エンジンで解析します。",
     support:
-      "AWS::Include / AWS::Serverless、デプロイ、IAM、外部サービス、YAML短縮タグは未対応。モデルにないマクロは未確認として停止します。",
+      "AWS::Include等の組込みTransform（公式6系統）、デプロイ、IAM、外部サービス、YAML短縮タグは未対応。モデルにないマクロは未確認として停止します。",
     sources: [
       {
         title: "AWS公式 マクロのリクエスト・レスポンス",
@@ -400,9 +420,21 @@ export const definition = {
         if (model.event.fragment === undefined)
           modelFail("モデルeventにfragmentがありません");
       }
-      // RG-63: 先頭の BOM は取り除く。先頭の不可視文字は JSON／YAML の判定を
-      // すり抜けてライブラリの生エラーを露出させるため、文字を名指して止める。
-      if (code.charCodeAt(0) === 0xfeff) code = code.slice(1);
+      // バッチ107（DUI-R35-01 横展開）：共通契約 LIMITS.source
+      // （100,000字）の検査が本種別にも無く、有効なまま 100,000字超の
+      // 入力が通常実行されていた（棚卸し実測。ハンドラ形は Python
+      // エンジン直接呼出のため python/index の検査でも被覆されない）。
+      // 他経路と同型に実行入口で適用する。
+      if (typeof code === "string" && code.length > LIMITS.source)
+        throw new PracticeError(
+          "コードは100000文字以内にしてください",
+          1,
+          "limit",
+        );
+      // RG-63: 先頭の不可視文字は JSON／YAML の判定をすり抜けてライブラリ
+      // の生エラーを露出させるため、文字を名指して止める。
+      // XP-R10-17（B53是正）：BOM の剥離は decodeFile の1回だけが契約の
+      // ため、ここでは剥離しない（U+FEFF も下の名指し対象に含まれる）。
       if (
         code.length &&
         /^[\u00A0\u1680\u2000-\u200D\u202F\u205F\u2060\u3000\uFEFF]$/.test(code[0])
@@ -412,7 +444,7 @@ export const definition = {
           1,
         );
       const py = await import("../python/engine.js");
-      const lines = code.split("\n").length;
+      const lines = code.split(/\r\n|\r|\n/).length;
       async function runHandler(source, event) {
         let call = source + "\n__macro_response = handler(event, None)";
         let raw = py.simulatePythonPaths(call, {
@@ -426,7 +458,7 @@ export const definition = {
             ...pythonDefinition.scan(line),
           ],
         });
-        const sourceLineCount = source.split("\n").length;
+        const sourceLineCount = source.split(/\r\n|\r|\n/).length;
         for (let p of normalized.paths) {
           p.response = p.captures?.__macro_response;
           // R30-N33: エンジンが合成した代入のナレーションを露出させない。
@@ -600,12 +632,27 @@ export const definition = {
           let tag = /unknown tag\s*!<([^>]+)>/.exec(e?.message || "");
           if (tag) {
             let name = tag[1].replace(/^!/, "");
+            // CFN-R10-01: AWS 公式では Ref と Condition の完全表記は
+            // Fn:: を付けない（{ "Ref": ... }／{ "Condition": ... }、
+            // YAML では Ref: ... の形）。Fn:: 系はそれ以外の組み込み
+            // 関数のみ。公式に短縮タグのある組み込み関数以外は、実在
+            // しない完全表記を例示しない。
+            const FN_INTRINSICS = new Set([
+              "And", "Base64", "Cidr", "Equals", "FindInMap", "GetAtt",
+              "GetAZs", "If", "ImportValue", "Join", "Not", "Or",
+              "Select", "Split", "Sub", "Transform",
+            ]);
+            let hint = "完全な表記で書いてください";
+            if (name === "Ref" || name === "Condition")
+              hint = name + " のような完全な表記で書いてください";
+            else if (FN_INTRINSICS.has(name))
+              hint = "Fn::" + name + " のような完全な表記で書いてください";
             throw new PracticeError(
               "未対応：YAML短縮タグ !" +
                 name +
-                " はこのモデルでは未対応です（Fn::" +
-                name +
-                " のような完全な表記で書いてください）",
+                " はこのモデルでは未対応です（" +
+                hint +
+                "）",
               (e.mark?.line ?? 0) + 1,
             );
           }
@@ -632,7 +679,6 @@ export const definition = {
           },
         ],
         truncated = false,
-        start = performance.now(),
         ops = 0;
       function cap(items) {
         if (items.length > LIMITS.paths) truncated = true;
@@ -653,7 +699,12 @@ export const definition = {
             Error("マクロ名が指定されていません（呼び出しにNameが含まれていません）"),
             { line },
           );
-        if (["AWS::Include", "AWS::Serverless", "AWS::Serverless-2016-10-31"].includes(name))
+        // CFN-R10-03: AWS 公式 Transform reference の組み込み 6 系統
+        // （CodeDeployBlueGreen／Include／LanguageExtensions／
+        // SecretsManager（版付き2種）／Serverless（版付き含む）／
+        // ServiceCatalog）はすべて未対応として名指しで止める。
+        // これらを「モデルにマクロ定義がありません」と誤分類しない。
+        if (["AWS::Include", "AWS::Serverless", "AWS::Serverless-2016-10-31", "AWS::LanguageExtensions", "AWS::CodeDeployBlueGreen", "AWS::SecretsManager-2020-07-23", "AWS::SecretsManager-2024-09-16", "AWS::ServiceCatalog"].includes(name))
           throw Object.assign(Error("未対応：組込みTransformの実際の変換・外部サービスへの接続は実装していません：" + name), {line, category: "未対応"});
         // R7-218: マクロ名の存在は自有プロパティで判定する。従来の
         // model.macros?.[name] は Object.prototype の継承プロパティ
@@ -686,7 +737,15 @@ export const definition = {
         }));
       }
       async function nested(value, path = "", ancestors = new Set()) {
-        if (++ops > 10000 || performance.now() - start > 1200)
+        // バッチ71（G01-R28-01 是正）：壁時計 1200ms のハードコード
+        // 打ち切りを廃止する。従来は経路上限（LIMITS.paths=2000、用
+        // cap／combine）の到達前に時間壁が発火し、低速・高負荷環境では
+        // 仕様どおりの2000経路打ち切りが得られなかった。打ち切りは
+        // 処理量だけで決める：経路は cap／combine が 2000 で抑え、
+        // 走査量は ops（nested 呼び出し回数）の上限 10000 で抑える。
+        // どちらも入力だけから決まる決定的な量であり、同一テンプレート
+        // の成否は機械負荷で変わらない。
+        if (++ops > 10000)
           throw Error("変換の探索上限で停止しました");
         if (!value || typeof value !== "object")
           return [{ fragment: value, trace: [], outputs: [] }];
