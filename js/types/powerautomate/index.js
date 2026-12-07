@@ -6,6 +6,7 @@ import {
   PracticeError,
   toLearnerError,
   baseBinary,
+  derivedUnknown,
 } from "../../core/script.js";
 import { rows, sourceFailure } from "../../core/data.js";
 import {
@@ -15,7 +16,7 @@ import {
   uiCondition,
 } from "../../core/actions.js";
 import { createActionEditor } from "../../core/action-editor.js";
-import { formatModelValue as formatValue, isUnknown, unknown } from "../../core/contract.js";
+import { formatModelValue as formatValue, isUnknown, unknown, LIMITS } from "../../core/contract.js";
 const palette = [
   {
     name: "Set variable",
@@ -39,6 +40,13 @@ const palette = [
   {
     name: "If",
     sample: { action: "If", target: "", value: "", condition: "%Count% > 0" },
+  },
+  // CONV-R10-XFUNC-FX（PAD-01）：公式 PAD のフロー制御アクションには
+  // 「Else if」が実在する（If ブロックの条件分岐）。従来はパレットに
+  // 無くリファレンスへ手動で追加していたため、パレットへ移した。
+  {
+    name: "Else if",
+    sample: { action: "Else if", condition: "%Count% > 0" },
   },
   { name: "Else", sample: { action: "Else", target: "", value: "" } },
   { name: "End", sample: { action: "End", target: "", value: "" } },
@@ -117,34 +125,12 @@ for (const r of reference) {
   const setup = [{action:"Set variable",target:"Count",value:0},{action:"Set variable",target:"Items",value:["A","B"]}];
   let actions = [sample];
   if (["If","Else","End"].includes(r.name)) actions = [{action:"If",condition:"%Count% > 0"},{action:"Display message",value:"正"},{action:"Else"},{action:"Display message",value:"0"},{action:"End"}];
+  if (r.name === "Else if") actions = [{action:"If",condition:"%Count% > 1"},{action:"Display message",value:"大きい"},{action:"Else if",condition:"%Count% > 0"},{action:"Display message",value:"正"},{action:"Else"},{action:"Display message",value:"0"},{action:"End"}];
   if (["Loop","For each"].includes(r.name)) actions = [sample,{action:"Display message",value:r.name === "Loop" ? "%Index%" : "%Item%"},{action:"End"}];
   if (r.name === "Loop condition") actions = [sample,{action:"Increase variable",target:"Count",value:1},{action:"End"}];
   if (r.name === "Exit loop") actions = [{action:"Loop",target:"Index",from:1,to:3,step:1},sample,{action:"End"}];
   r.example = encode([...setup,...actions]);
 }
-// Else if はパレットには無いが、フロー分類（classify）で elseif として処理される
-// アクションのため、リファレンスにだけ項目を持つ（If／Else／End と同列）。
-reference.push({
-  name: "Else if",
-  category: "アクション",
-  syntax: JSON.stringify({ action: "Else if", condition: "%Count% > 0" }),
-  description:
-    "Power Automate for desktopの「Else if」を学習用モデル上で説明します。",
-  example: encode([
-    { action: "Set variable", target: "Count", value: 0 },
-    { action: "Set variable", target: "Items", value: ["A", "B"] },
-    { action: "If", condition: "%Count% > 1" },
-    { action: "Display message", value: "大きい" },
-    { action: "Else if", condition: "%Count% > 0" },
-    { action: "Display message", value: "正" },
-    { action: "Else" },
-    { action: "Display message", value: "0" },
-    { action: "End" },
-  ]),
-  caution:
-    "JSONはこのアプリの学習用フロー表現で、製品のエクスポート形式ではありません。",
-  supported: true,
-});
 export const definition = {
   id: "powerautomate",
   name: "Power Automate",
@@ -290,6 +276,16 @@ export const definition = {
     if (model.sentMail !== undefined && !Array.isArray(model.sentMail))
       return modelFailure("モデルsentMailは配列で指定してください");
     try {
+      // バッチ107（DUI-R35-01 横展開）：共通契約 LIMITS.source
+      // （100,000字）の検査が JSON アクション形式の本種別にも無く、
+      // 有効なまま 100,000字超の入力が通常実行されていた（棚卸し
+      // 実測）。他経路と同型に実行入口で適用する。
+      if (typeof code === "string" && code.length > LIMITS.source)
+        throw new PracticeError(
+          "コードは100000文字以内にしてください",
+          1,
+          "limit",
+        );
       let { nodes } = actionProgram(code, {
         classify: (n) =>
           ({
@@ -398,9 +394,11 @@ export const definition = {
             // uiCondition（大小区別）に渡す。
             let condText = unwrapPercentWrapped(n.test);
             if (typeof condText === "string")
-              condText = condText.replace(
-                /%([A-Za-z_]\w*)%/g,
-                (m, name) => "%" + (ciVarKey(s.vars, name) ?? name) + "%",
+              condText = padConditionOperators(
+                condText.replace(
+                  /%([A-Za-z_]\w*)%/g,
+                  (m, name) => "%" + (ciVarKey(s.vars, name) ?? name) + "%",
+                ),
               );
             let v = uiCondition(condText, s, api),
               done = [];
@@ -595,7 +593,12 @@ export const definition = {
               let old = s.model.files[path] || "";
               s.model.files[path] = a.append
                 ? isUnknown(old) || isUnknown(value)
-                  ? unknown("追記するファイル内容による")
+                  ? // XPATH 是正（収束判定ラウンド第8試行）：追記後の内容の
+                    // 同一性は旧内容と追記値から導く。素の unknown は
+                    // source を id に流用するため、別ファイルへの追記結果
+                    // どうしが条件精緻化で同一視されていた（第7試行
+                    // XPATH-R8-1 と同根）。
+                    derivedUnknown("追記するファイル内容による", old, value)
                   : String(old) + String(value)
                 : value;
               api.note(
@@ -615,7 +618,13 @@ export const definition = {
               checkPadReservedName(a.target, n);
               let readKey = ciVarKey(s.vars, a.target) ?? a.target;
               if (isUnknown(value))
-                s.vars[readKey] = unknown("読み取り先のファイルによる");
+                // XPATH 是正（収束判定ラウンド第8試行）：内容の同一性は
+                // 読み取り先パスから導く。素の unknown は source を id に
+                // 流用するため、異なる2ファイルの読み取り結果が条件
+                // 精緻化で同一視され、実現可能なパスが消えていた
+                // （第7試行 XPATH-R8-1 と同根）。同じパス値の再読み取りは
+                // 同じ原子のまま（書き込みは未確定パスへ到達できない）。
+                s.vars[readKey] = derivedUnknown("読み取り先のファイルによる", value);
               else if (!Object.hasOwn(s.model.files || {}, value))
                 api.fail("モデルにファイルがありません：" + value, n);
               else s.vars[readKey] = s.model.files[value];
@@ -718,22 +727,37 @@ function ciVarKey(vars, name) {
 }
 // R7-227（バッチ13）: PAD の予約語（Microsoft Learn の変数・フロー制御の
 // キーワード）は変数名に使えない。
+// CONV-R10-XFUNC-FX（PAD-02）: 予約語の一覧を Learn の逐語一覧（45語）に
+// 是正した。従来の一覧は公式に無い elseif／each／do を含み、公式の
+// from／to／step／in／label／goto 等の多くが漏れていた。
 const PAD_RESERVED_NAMES = new Set([
-  "if", "else", "elseif", "loop", "foreach", "for", "each", "while",
-  "end", "and", "or", "not", "true", "false", "switch", "case",
-  "default", "exit", "next", "then", "do",
+  "if", "then", "else", "switch", "case", "default", "loop", "from",
+  "to", "step", "foreach", "in", "while", "next", "exit", "label",
+  "goto", "call", "output", "function", "block", "end", "error",
+  "wait", "for", "set", "main", "and", "or", "xor", "not", "true",
+  "false", "yes", "no", "disable", "on", "repeat", "times", "throw",
+  "action", "mod", "global", "input", "import",
 ]);
 function checkPadReservedName(name, node) {
-  if (PAD_RESERVED_NAMES.has(String(name).trim().toLowerCase()))
+  const n = String(name).trim();
+  if (PAD_RESERVED_NAMES.has(n.toLowerCase()))
     throw new PracticeError(
       `変数名「${name}」は Power Automate Desktop の予約語のため使えません`,
+      node?.line || 1,
+    );
+  // CONV-R10-XFUNC-FX（PAD-02）: Learn の変数名規則（先頭は文字または
+  // アンダースコア、以降は文字・アンダースコア・数字）。数字始まりや
+  // 記号を含む名前は、名前を挙げて停止する。
+  if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(n))
+    throw new PracticeError(
+      `変数名「${name}」は使えません（先頭は文字または _ 、以降は文字・_・数字だけが使えます）`,
       node?.line || 1,
     );
 }
 // 完全な %変数% 参照と %% エスケープとリテラルだけで構成されるか。
 function isPurePercentInterpolation(text) {
   let rest = text
-    .replace(/%%/g, " ")
+    .replace(/%%/g, "\x00")
     .replace(/%[A-Za-z_][\w.]*%/g, "");
   return !rest.includes("%");
 }
@@ -742,7 +766,9 @@ function isPurePercentInterpolation(text) {
 // する。単独で残る % はリテラルとして残す。
 function padInterpolate(text, s, api) {
   if (typeof text !== "string") return text;
-  let unknownValue;
+  // XPATH-R10-8 是正（バッチ53）：展開結果の同一性は元変数だけでなく
+  // テンプレート文字列全体から決める（"foo_%A%" と "bar_%A%" の衝突防止）。
+  let unknownValues = [];
   const embedName = (key) => {
     if (key === "True" || key === "False") return key;
     let stored = ciVarKey(s.vars, key);
@@ -750,7 +776,7 @@ function padInterpolate(text, s, api) {
       throw new PracticeError("変数がありません：" + key);
     let v = s.vars[stored];
     if (v?.kind === "unknown") {
-      unknownValue = v;
+      unknownValues.push(v);
       return "";
     }
     return String(v);
@@ -790,7 +816,7 @@ function padInterpolate(text, s, api) {
           }
           if (ast) {
             let val = api.read(ast, s);
-            if (isUnknown(val)) unknownValue = val;
+            if (isUnknown(val)) unknownValues.push(val);
             else out += String(val ?? "");
             i += m[0].length;
             continue;
@@ -804,8 +830,8 @@ function padInterpolate(text, s, api) {
     out += text[i];
     i++;
   }
-  return unknownValue
-    ? { ...unknownValue, source: "変数を展開した文字列による" }
+  return unknownValues.length
+    ? derivedUnknown("変数を展開した文字列による", text, ...unknownValues)
     : out;
 }
 // 文字列が完全な %変数% 参照で始まるか（R27-N9 の判定）。
@@ -814,13 +840,49 @@ function padInterpolate(text, s, api) {
 function startsWithPercentVariable(text) {
   return /^%[A-Za-z_]\w*%/.test(text.trim());
 }
+// CONV-R10-XFUNC-FX（PAD-03）: PAD 公式の条件演算子は = （等しい）と
+// <> （等しくない）で、If／Else if／Loop condition の条件にこの記法で
+// 書く。内部の式エンジン（js 方言）へ渡す前に、文字列リテラルの外側
+// だけを == ／ != へ変換する（>= ／ <= ／ == ／ != の = は変換しない）。
+function padConditionOperators(text) {
+  let out = "",
+    quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      out += c;
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      quote = c;
+      out += c;
+      continue;
+    }
+    if (c === "<" && text[i + 1] === ">") {
+      out += "!=";
+      i++;
+      continue;
+    }
+    if (
+      c === "=" &&
+      text[i + 1] !== "=" &&
+      !"<>=!".includes(text[i - 1] ?? " ")
+    ) {
+      out += "==";
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
 function conditionAST(text, s) {
   // R7-123: %変数% は保存キーの大小へ寄せてから裸の名前へ置換する。
   let normalized = unwrapPercentWrapped(text).replace(
     /%([A-Za-z_]\w*)%/g,
     (m, name) => ciVarKey(s.vars, name) ?? name,
   );
-  return parseExpression(normalized);
+  return parseExpression(padConditionOperators(normalized));
 }
 // R26-N17: 条件全体を %…% で包んだ形（値側の resolve が受理する PAD の
 // 式記法）は、包みを外した内側を式として解釈する。内側の %変数% 参照は

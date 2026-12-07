@@ -18,7 +18,7 @@ export const referenceDetails = {
   "If": {
     "returns": "戻り値なし（宣言または制御文）",
     "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/conditionals#if",
-    "description": "条件が成立したときだけブロック内のアクションを実行します。"
+    "description": "条件が成立したときだけブロック内のアクションを実行します。条件の比較演算子は公式 PAD の記法（= は等しい、<> は等しくない、> < >= <=）が使えます（このモデルでは == と != も受理します）。"
   },
   "Else": {
     "returns": "戻り値なし（宣言または制御文）",
@@ -28,7 +28,7 @@ export const referenceDetails = {
   "Else if": {
     "returns": "戻り値なし（宣言または制御文）",
     "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/conditionals#elseif",
-    "description": "前のIfやElse ifの条件がすべて成立せず、この条件が成立した場合のブロックです。条件を複数段つなげられます。"
+    "description": "前のIfやElse ifの条件がすべて成立せず、この条件が成立した場合のブロックです。条件を複数段つなげられます。条件の比較演算子は If と同じく公式 PAD の記法（= ／ <> など）が使えます。"
   },
   "End": {
     "returns": "戻り値なし（宣言または制御文）",
@@ -48,7 +48,7 @@ export const referenceDetails = {
   "Loop condition": {
     "returns": "戻り値なし（宣言または制御文）",
     "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/loops#while",
-    "description": "条件が成立している間、本体を繰り返します。"
+    "description": "条件が成立している間、本体を繰り返します。条件の比較演算子は公式 PAD の記法（= は等しい、<> は等しくない、> < >= <=）が使えます（このモデルでは == と != も受理します）。"
   },
   "Exit loop": {
     "returns": "戻り値なし（宣言または制御文）",
@@ -58,7 +58,7 @@ export const referenceDetails = {
   "Write text to file": {
     "returns": "出力変数なし。モデルファイルの内容を更新",
     "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/file#writetext",
-    "description": "テキストを指定先へ書き込み、追記または上書きします。本モデルのファイルだけを更新します。"
+    "description": "テキストを指定先へ書き込み、追記または上書きします。本モデルのファイルだけを更新します。なお実 PAD の追記には「新しい行を追加」オプション（既定で有効）があり既定では改行付きで追記されますが、本モデルでは改行なしでそのまま連結します。"
   },
   "Read text from file": {
     "returns": "FileContents（本モデルではtargetで指定）",
