@@ -1,0 +1,208 @@
+[
+ {
+  "n": "__debug__",
+  "kind": "DIFF",
+  "app": "",
+  "real": "True",
+  "type": "bool"
+ },
+ {
+  "n": "False",
+  "kind": "APP_EXC",
+  "exc": "NO_PATH",
+  "real": "False"
+ },
+ {
+  "n": "True",
+  "kind": "APP_EXC",
+  "exc": "NO_PATH",
+  "real": "True"
+ },
+ {
+  "n": "None",
+  "kind": "APP_EXC",
+  "exc": "NO_PATH",
+  "real": "None"
+ },
+ {
+  "n": "property.__name__",
+  "kind": "DIFF",
+  "app": "",
+  "real": "property",
+  "type": "str"
+ },
+ {
+  "n": "cmd.Cmd.doc_header",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "Documented commands (type help <topic>):"
+ },
+ {
+  "n": "cmd.Cmd.identchars",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+ },
+ {
+  "n": "cmd.Cmd.intro",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "cmd.Cmd.lastcmd",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": ""
+ },
+ {
+  "n": "cmd.Cmd.misc_header",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "Miscellaneous help topics:"
+ },
+ {
+  "n": "cmd.Cmd.prompt",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "(Cmd) "
+ },
+ {
+  "n": "cmd.Cmd.ruler",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "="
+ },
+ {
+  "n": "cmd.Cmd.undoc_header",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "Undocumented commands:"
+ },
+ {
+  "n": "cmd.Cmd.use_rawinput",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "1"
+ },
+ {
+  "n": "csv.Dialect.delimiter",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "csv.Dialect.doublequote",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "csv.Dialect.escapechar",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "csv.Dialect.lineterminator",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "csv.Dialect.quotechar",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "csv.Dialect.quoting",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "csv.Dialect.skipinitialspace",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "None"
+ },
+ {
+  "n": "hashlib.blake2b.MAX_DIGEST_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「MAX_DIGEST_SIZE」の値",
+  "real": "64"
+ },
+ {
+  "n": "hashlib.blake2b.MAX_KEY_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「MAX_KEY_SIZE」の値",
+  "real": "64"
+ },
+ {
+  "n": "hashlib.blake2b.PERSON_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「PERSON_SIZE」の値",
+  "real": "16"
+ },
+ {
+  "n": "hashlib.blake2b.SALT_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「SALT_SIZE」の値",
+  "real": "16"
+ },
+ {
+  "n": "hashlib.blake2s.MAX_DIGEST_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「MAX_DIGEST_SIZE」の値",
+  "real": "32"
+ },
+ {
+  "n": "hashlib.blake2s.MAX_KEY_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「MAX_KEY_SIZE」の値",
+  "real": "32"
+ },
+ {
+  "n": "hashlib.blake2s.PERSON_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「PERSON_SIZE」の値",
+  "real": "8"
+ },
+ {
+  "n": "hashlib.blake2s.SALT_SIZE",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「SALT_SIZE」の値",
+  "real": "8"
+ },
+ {
+  "n": "logging.StreamHandler.terminator",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "\n"
+ },
+ {
+  "n": "typing.NewType.__name__",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「__name__」の値",
+  "real": "NewType"
+ },
+ {
+  "n": "typing.NewType.__module__",
+  "kind": "UNDET",
+  "app": "実行時に決まる：属性「__module__」の値",
+  "real": "typing"
+ },
+ {
+  "n": "unittest.TestCase.longMessage",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "True"
+ },
+ {
+  "n": "unittest.TestCase.maxDiff",
+  "kind": "APP_EXC",
+  "exc": "AttributeError",
+  "real": "640"
+ }
+]

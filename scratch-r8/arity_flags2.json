@@ -1,0 +1,3207 @@
+[
+ {
+  "name": "abc.abstractmethod",
+  "syntax": "abstractmethod(callable)",
+  "extra": [
+   "callable"
+  ],
+  "missingReq": [
+   "funcobj"
+  ],
+  "realNames": [
+   "funcobj"
+  ]
+ },
+ {
+  "name": "argparse.ArgumentError",
+  "syntax": "argparse.ArgumentError(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "argument",
+   "message"
+  ],
+  "realNames": [
+   "argument",
+   "message"
+  ]
+ },
+ {
+  "name": "base64.a85decode",
+  "syntax": "a85decode(b, *, foldspaces=False, adobe=False, ignore_chars=' \\t\\n\\r\\v')",
+  "extra": [
+   "ignore_chars"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "b",
+   "foldspaces",
+   "adobe",
+   "ignorechars"
+  ]
+ },
+ {
+  "name": "codecs.iterdecode",
+  "syntax": "iterdecode(iterable, encoding, errors='strict')",
+  "extra": [],
+  "missingReq": [
+   "iterator"
+  ],
+  "realNames": [
+   "iterator",
+   "encoding",
+   "errors",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "codecs.iterencode",
+  "syntax": "iterencode(iterable, encoding, errors='strict')",
+  "extra": [],
+  "missingReq": [
+   "iterator"
+  ],
+  "realNames": [
+   "iterator",
+   "encoding",
+   "errors",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "collections.UserList",
+  "syntax": "UserList(iterable=None)",
+  "extra": [
+   "iterable"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "initlist"
+  ]
+ },
+ {
+  "name": "copyreg.pickle",
+  "syntax": "copyreg.pickle(type, function, constructor_ob=None)",
+  "extra": [
+   "type",
+   "function"
+  ],
+  "missingReq": [
+   "ob_type",
+   "pickle_function"
+  ],
+  "realNames": [
+   "ob_type",
+   "pickle_function",
+   "constructor_ob"
+  ]
+ },
+ {
+  "name": "csv.DictReader",
+  "syntax": "DictReader(iterable, fieldnames=None, restkey=None, restval=None, dialect='excel', **fmtparams)",
+  "extra": [],
+  "missingReq": [
+   "f"
+  ],
+  "realNames": [
+   "f",
+   "fieldnames",
+   "restkey",
+   "restval",
+   "dialect",
+   "args",
+   "kwds"
+  ]
+ },
+ {
+  "name": "csv.DictWriter",
+  "syntax": "DictWriter(writable, fieldnames, restval='', extrasaction='raise', dialect='excel', **fmtparams)",
+  "extra": [],
+  "missingReq": [
+   "f"
+  ],
+  "realNames": [
+   "f",
+   "fieldnames",
+   "restval",
+   "extrasaction",
+   "dialect",
+   "args",
+   "kwds"
+  ]
+ },
+ {
+  "name": "dataclasses.asdict",
+  "syntax": "asdict(instance)",
+  "extra": [
+   "instance"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj",
+   "dict_factory"
+  ]
+ },
+ {
+  "name": "dataclasses.astuple",
+  "syntax": "astuple(instance)",
+  "extra": [
+   "instance"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj",
+   "tuple_factory"
+  ]
+ },
+ {
+  "name": "dataclasses.is_dataclass",
+  "syntax": "is_dataclass(instance)",
+  "extra": [
+   "instance"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj"
+  ]
+ },
+ {
+  "name": "dataclasses.replace",
+  "syntax": "replace(instance, **changes)",
+  "extra": [],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj",
+   "changes"
+  ]
+ },
+ {
+  "name": "difflib.IS_CHARACTER_JUNK",
+  "syntax": "difflib.IS_CHARACTER_JUNK(chr)",
+  "extra": [
+   "chr"
+  ],
+  "missingReq": [
+   "ch"
+  ],
+  "realNames": [
+   "ch",
+   "ws"
+  ]
+ },
+ {
+  "name": "doctest.DocTestFailure",
+  "syntax": "doctest.DocTestFailure(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "test",
+   "example",
+   "got"
+  ],
+  "realNames": [
+   "test",
+   "example",
+   "got"
+  ]
+ },
+ {
+  "name": "doctest.UnexpectedException",
+  "syntax": "doctest.UnexpectedException(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "test",
+   "example",
+   "exc_info"
+  ],
+  "realNames": [
+   "test",
+   "example",
+   "exc_info"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_7or8bit",
+  "syntax": "email.encoders.encode_7or8bit()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_base64",
+  "syntax": "email.encoders.encode_base64()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_noop",
+  "syntax": "email.encoders.encode_noop()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.encoders.encode_quopri",
+  "syntax": "email.encoders.encode_quopri()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg"
+  ]
+ },
+ {
+  "name": "email.header.Header.__eq__",
+  "syntax": "email.header.Header.__eq__()",
+  "extra": [],
+  "missingReq": [
+   "other"
+  ],
+  "realNames": [
+   "self",
+   "other"
+  ]
+ },
+ {
+  "name": "email.header.Header.append",
+  "syntax": "email.header.Header.append()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "self",
+   "s",
+   "charset",
+   "errors"
+  ]
+ },
+ {
+  "name": "email.header.decode_header",
+  "syntax": "email.header.decode_header()",
+  "extra": [],
+  "missingReq": [
+   "header"
+  ],
+  "realNames": [
+   "header"
+  ]
+ },
+ {
+  "name": "email.header.make_header",
+  "syntax": "email.header.make_header()",
+  "extra": [],
+  "missingReq": [
+   "decoded_seq"
+  ],
+  "realNames": [
+   "decoded_seq",
+   "maxlinelen",
+   "header_name",
+   "continuation_ws"
+  ]
+ },
+ {
+  "name": "email.headerregistry.HeaderRegistry.__getitem__",
+  "syntax": "email.headerregistry.HeaderRegistry.__getitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.headerregistry.HeaderRegistry.map_to_type",
+  "syntax": "email.headerregistry.HeaderRegistry.map_to_type()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "cls"
+  ]
+ },
+ {
+  "name": "email.iterators.body_line_iterator",
+  "syntax": "email.iterators.body_line_iterator()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "decode"
+  ]
+ },
+ {
+  "name": "email.iterators.typed_subpart_iterator",
+  "syntax": "email.iterators.typed_subpart_iterator()",
+  "extra": [],
+  "missingReq": [
+   "msg"
+  ],
+  "realNames": [
+   "msg",
+   "maintype",
+   "subtype"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__contains__",
+  "syntax": "email.message.EmailMessage.__contains__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__delitem__",
+  "syntax": "email.message.EmailMessage.__delitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__getitem__",
+  "syntax": "email.message.EmailMessage.__getitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.__setitem__",
+  "syntax": "email.message.EmailMessage.__setitem__()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "val"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.add_header",
+  "syntax": "email.message.EmailMessage.add_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value",
+   "_params"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.del_param",
+  "syntax": "email.message.EmailMessage.del_param()",
+  "extra": [],
+  "missingReq": [
+   "param"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "header",
+   "requote"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.get",
+  "syntax": "email.message.EmailMessage.get()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.get_all",
+  "syntax": "email.message.EmailMessage.get_all()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.replace_header",
+  "syntax": "email.message.EmailMessage.replace_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_boundary",
+  "syntax": "email.message.EmailMessage.set_boundary()",
+  "extra": [],
+  "missingReq": [
+   "boundary"
+  ],
+  "realNames": [
+   "self",
+   "boundary"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_default_type",
+  "syntax": "email.message.EmailMessage.set_default_type()",
+  "extra": [],
+  "missingReq": [
+   "ctype"
+  ],
+  "realNames": [
+   "self",
+   "ctype"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_param",
+  "syntax": "email.message.EmailMessage.set_param()",
+  "extra": [],
+  "missingReq": [
+   "param",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "value",
+   "header",
+   "requote",
+   "charset",
+   "language",
+   "replace"
+  ]
+ },
+ {
+  "name": "email.message.EmailMessage.set_unixfrom",
+  "syntax": "email.message.EmailMessage.set_unixfrom()",
+  "extra": [],
+  "missingReq": [
+   "unixfrom"
+  ],
+  "realNames": [
+   "self",
+   "unixfrom"
+  ]
+ },
+ {
+  "name": "email.message.Message.__contains__",
+  "syntax": "email.message.Message.__contains__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.Message.__delitem__",
+  "syntax": "email.message.Message.__delitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.Message.__getitem__",
+  "syntax": "email.message.Message.__getitem__()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "email.message.Message.__setitem__",
+  "syntax": "email.message.Message.__setitem__()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "val"
+  ]
+ },
+ {
+  "name": "email.message.Message.add_header",
+  "syntax": "email.message.Message.add_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value",
+   "_params"
+  ]
+ },
+ {
+  "name": "email.message.Message.attach",
+  "syntax": "email.message.Message.attach()",
+  "extra": [],
+  "missingReq": [
+   "payload"
+  ],
+  "realNames": [
+   "self",
+   "payload"
+  ]
+ },
+ {
+  "name": "email.message.Message.del_param",
+  "syntax": "email.message.Message.del_param()",
+  "extra": [],
+  "missingReq": [
+   "param"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "header",
+   "requote"
+  ]
+ },
+ {
+  "name": "email.message.Message.get",
+  "syntax": "email.message.Message.get()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.Message.get_all",
+  "syntax": "email.message.Message.get_all()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "failobj"
+  ]
+ },
+ {
+  "name": "email.message.Message.get_param",
+  "syntax": "email.message.Message.get_param()",
+  "extra": [],
+  "missingReq": [
+   "param"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "failobj",
+   "header",
+   "unquote"
+  ]
+ },
+ {
+  "name": "email.message.Message.replace_header",
+  "syntax": "email.message.Message.replace_header()",
+  "extra": [],
+  "missingReq": [
+   "_name",
+   "_value"
+  ],
+  "realNames": [
+   "self",
+   "_name",
+   "_value"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_boundary",
+  "syntax": "email.message.Message.set_boundary()",
+  "extra": [],
+  "missingReq": [
+   "boundary"
+  ],
+  "realNames": [
+   "self",
+   "boundary"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_charset",
+  "syntax": "email.message.Message.set_charset()",
+  "extra": [],
+  "missingReq": [
+   "charset"
+  ],
+  "realNames": [
+   "self",
+   "charset"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_default_type",
+  "syntax": "email.message.Message.set_default_type()",
+  "extra": [],
+  "missingReq": [
+   "ctype"
+  ],
+  "realNames": [
+   "self",
+   "ctype"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_param",
+  "syntax": "email.message.Message.set_param()",
+  "extra": [],
+  "missingReq": [
+   "param",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "param",
+   "value",
+   "header",
+   "requote",
+   "charset",
+   "language",
+   "replace"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_payload",
+  "syntax": "email.message.Message.set_payload()",
+  "extra": [],
+  "missingReq": [
+   "payload"
+  ],
+  "realNames": [
+   "self",
+   "payload",
+   "charset"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_type",
+  "syntax": "email.message.Message.set_type()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "header",
+   "requote"
+  ]
+ },
+ {
+  "name": "email.message.Message.set_unixfrom",
+  "syntax": "email.message.Message.set_unixfrom()",
+  "extra": [],
+  "missingReq": [
+   "unixfrom"
+  ],
+  "realNames": [
+   "self",
+   "unixfrom"
+  ]
+ },
+ {
+  "name": "email.parser.Parser.parsestr",
+  "syntax": "email.parser.Parser.parsestr()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "self",
+   "text",
+   "headersonly"
+  ]
+ },
+ {
+  "name": "email.policy.Policy.handle_defect",
+  "syntax": "email.policy.Policy.handle_defect()",
+  "extra": [],
+  "missingReq": [
+   "obj",
+   "defect"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "defect"
+  ]
+ },
+ {
+  "name": "email.policy.Policy.register_defect",
+  "syntax": "email.policy.Policy.register_defect()",
+  "extra": [],
+  "missingReq": [
+   "obj",
+   "defect"
+  ],
+  "realNames": [
+   "self",
+   "obj",
+   "defect"
+  ]
+ },
+ {
+  "name": "email.utils.collapse_rfc2231_value",
+  "syntax": "email.utils.collapse_rfc2231_value()",
+  "extra": [],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value",
+   "errors",
+   "fallback_charset"
+  ]
+ },
+ {
+  "name": "email.utils.decode_params",
+  "syntax": "email.utils.decode_params()",
+  "extra": [],
+  "missingReq": [
+   "params"
+  ],
+  "realNames": [
+   "params"
+  ]
+ },
+ {
+  "name": "email.utils.decode_rfc2231",
+  "syntax": "email.utils.decode_rfc2231()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s"
+  ]
+ },
+ {
+  "name": "email.utils.encode_rfc2231",
+  "syntax": "email.utils.encode_rfc2231()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "charset",
+   "language"
+  ]
+ },
+ {
+  "name": "email.utils.format_datetime",
+  "syntax": "email.utils.format_datetime()",
+  "extra": [],
+  "missingReq": [
+   "dt"
+  ],
+  "realNames": [
+   "dt",
+   "usegmt"
+  ]
+ },
+ {
+  "name": "email.utils.formataddr",
+  "syntax": "email.utils.formataddr()",
+  "extra": [],
+  "missingReq": [
+   "pair"
+  ],
+  "realNames": [
+   "pair",
+   "charset"
+  ]
+ },
+ {
+  "name": "email.utils.getaddresses",
+  "syntax": "email.utils.getaddresses()",
+  "extra": [],
+  "missingReq": [
+   "fieldvalues"
+  ],
+  "realNames": [
+   "fieldvalues",
+   "strict"
+  ]
+ },
+ {
+  "name": "email.utils.mktime_tz",
+  "syntax": "email.utils.mktime_tz()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.parseaddr",
+  "syntax": "email.utils.parseaddr()",
+  "extra": [],
+  "missingReq": [
+   "addr"
+  ],
+  "realNames": [
+   "addr",
+   "strict"
+  ]
+ },
+ {
+  "name": "email.utils.parsedate",
+  "syntax": "email.utils.parsedate()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.parsedate_to_datetime",
+  "syntax": "email.utils.parsedate_to_datetime()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.parsedate_tz",
+  "syntax": "email.utils.parsedate_tz()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data"
+  ]
+ },
+ {
+  "name": "email.utils.quote",
+  "syntax": "email.utils.quote()",
+  "extra": [],
+  "missingReq": [
+   "str"
+  ],
+  "realNames": [
+   "str"
+  ]
+ },
+ {
+  "name": "email.utils.unquote",
+  "syntax": "email.utils.unquote()",
+  "extra": [],
+  "missingReq": [
+   "str"
+  ],
+  "realNames": [
+   "str"
+  ]
+ },
+ {
+  "name": "email.message_from_string",
+  "syntax": "email.message_from_string()",
+  "extra": [],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "args",
+   "kws"
+  ]
+ },
+ {
+  "name": "enum.Flag.__contains__",
+  "syntax": "__contains__(member)",
+  "extra": [
+   "member"
+  ],
+  "missingReq": [
+   "other"
+  ],
+  "realNames": [
+   "self",
+   "other"
+  ]
+ },
+ {
+  "name": "enum.show_flag_values",
+  "syntax": "show_flag_values(flag)",
+  "extra": [
+   "flag"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value"
+  ]
+ },
+ {
+  "name": "enum.unique",
+  "syntax": "unique(cls)",
+  "extra": [
+   "cls"
+  ],
+  "missingReq": [
+   "enumeration"
+  ],
+  "realNames": [
+   "enumeration"
+  ]
+ },
+ {
+  "name": "enum.verify",
+  "syntax": "verify(check)",
+  "extra": [
+   "check"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "checks"
+  ]
+ },
+ {
+  "name": "filecmp.cmpfiles",
+  "syntax": "filecmp.cmpfiles(dir1, dir2, common, shallow=True)",
+  "extra": [
+   "dir1",
+   "dir2"
+  ],
+  "missingReq": [
+   "a",
+   "b"
+  ],
+  "realNames": [
+   "a",
+   "b",
+   "common",
+   "shallow"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.__ceil__",
+  "syntax": "Fraction.__ceil__()",
+  "extra": [],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.__floor__",
+  "syntax": "Fraction.__floor__()",
+  "extra": [],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "fractions.Fraction.__format__",
+  "syntax": "Fraction.__format__(spec)",
+  "extra": [
+   "spec"
+  ],
+  "missingReq": [
+   "format_spec"
+  ],
+  "realNames": [
+   "self",
+   "format_spec"
+  ]
+ },
+ {
+  "name": "functools.lru_cache",
+  "syntax": "functools.lru_cache(user_function=None, *, maxsize=128, typed=False)",
+  "extra": [
+   "user_function"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "maxsize",
+   "typed"
+  ]
+ },
+ {
+  "name": "gettext.NullTranslations.ngettext",
+  "syntax": "NullTranslations.ngettext(singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "self",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.NullTranslations.npgettext",
+  "syntax": "NullTranslations.npgettext(context, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "self",
+   "context",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.dngettext",
+  "syntax": "dngettext(domain, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "domain",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.dnpgettext",
+  "syntax": "dnpgettext(domain, context, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "domain",
+   "context",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.ngettext",
+  "syntax": "ngettext(singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "gettext.npgettext",
+  "syntax": "npgettext(context, singular, plural, n)",
+  "extra": [
+   "singular",
+   "plural"
+  ],
+  "missingReq": [
+   "msgid1",
+   "msgid2"
+  ],
+  "realNames": [
+   "context",
+   "msgid1",
+   "msgid2",
+   "n"
+  ]
+ },
+ {
+  "name": "http.cookiejar.Cookie.get_nonstandard_attr",
+  "syntax": "http.cookiejar.Cookie.get_nonstandard_attr()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "default"
+  ]
+ },
+ {
+  "name": "http.cookiejar.Cookie.has_nonstandard_attr",
+  "syntax": "http.cookiejar.Cookie.has_nonstandard_attr()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "http.cookiejar.Cookie.set_nonstandard_attr",
+  "syntax": "http.cookiejar.Cookie.set_nonstandard_attr()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "value"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "value"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookieJar.set_cookie",
+  "syntax": "http.cookiejar.CookieJar.set_cookie()",
+  "extra": [],
+  "missingReq": [
+   "cookie"
+  ],
+  "realNames": [
+   "self",
+   "cookie"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookieJar.set_cookie_if_ok",
+  "syntax": "http.cookiejar.CookieJar.set_cookie_if_ok()",
+  "extra": [],
+  "missingReq": [
+   "cookie",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookieJar.set_policy",
+  "syntax": "http.cookiejar.CookieJar.set_policy()",
+  "extra": [],
+  "missingReq": [
+   "policy"
+  ],
+  "realNames": [
+   "self",
+   "policy"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.domain_return_ok",
+  "syntax": "http.cookiejar.CookiePolicy.domain_return_ok()",
+  "extra": [],
+  "missingReq": [
+   "domain",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "domain",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.path_return_ok",
+  "syntax": "http.cookiejar.CookiePolicy.path_return_ok()",
+  "extra": [],
+  "missingReq": [
+   "path",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.return_ok",
+  "syntax": "http.cookiejar.CookiePolicy.return_ok()",
+  "extra": [],
+  "missingReq": [
+   "cookie",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.CookiePolicy.set_ok",
+  "syntax": "http.cookiejar.CookiePolicy.set_ok()",
+  "extra": [],
+  "missingReq": [
+   "cookie",
+   "request"
+  ],
+  "realNames": [
+   "self",
+   "cookie",
+   "request"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.is_blocked",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.is_blocked()",
+  "extra": [],
+  "missingReq": [
+   "domain"
+  ],
+  "realNames": [
+   "self",
+   "domain"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.is_not_allowed",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.is_not_allowed()",
+  "extra": [],
+  "missingReq": [
+   "domain"
+  ],
+  "realNames": [
+   "self",
+   "domain"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.set_allowed_domains",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.set_allowed_domains()",
+  "extra": [],
+  "missingReq": [
+   "allowed_domains"
+  ],
+  "realNames": [
+   "self",
+   "allowed_domains"
+  ]
+ },
+ {
+  "name": "http.cookiejar.DefaultCookiePolicy.set_blocked_domains",
+  "syntax": "http.cookiejar.DefaultCookiePolicy.set_blocked_domains()",
+  "extra": [],
+  "missingReq": [
+   "blocked_domains"
+  ],
+  "realNames": [
+   "self",
+   "blocked_domains"
+  ]
+ },
+ {
+  "name": "http.cookies.BaseCookie.load",
+  "syntax": "http.cookies.BaseCookie.load()",
+  "extra": [],
+  "missingReq": [
+   "rawdata"
+  ],
+  "realNames": [
+   "self",
+   "rawdata"
+  ]
+ },
+ {
+  "name": "http.cookies.BaseCookie.value_decode",
+  "syntax": "http.cookies.BaseCookie.value_decode()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "val"
+  ]
+ },
+ {
+  "name": "http.cookies.BaseCookie.value_encode",
+  "syntax": "http.cookies.BaseCookie.value_encode()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "self",
+   "val"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.isReservedKey",
+  "syntax": "http.cookies.Morsel.isReservedKey()",
+  "extra": [],
+  "missingReq": [
+   "K"
+  ],
+  "realNames": [
+   "self",
+   "K"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.set",
+  "syntax": "http.cookies.Morsel.set()",
+  "extra": [],
+  "missingReq": [
+   "key",
+   "val",
+   "coded_val"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "val",
+   "coded_val"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.setdefault",
+  "syntax": "http.cookies.Morsel.setdefault()",
+  "extra": [],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "self",
+   "key",
+   "val"
+  ]
+ },
+ {
+  "name": "http.cookies.Morsel.update",
+  "syntax": "http.cookies.Morsel.update()",
+  "extra": [],
+  "missingReq": [
+   "values"
+  ],
+  "realNames": [
+   "self",
+   "values"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Address",
+  "syntax": "IPv4Address('192.0.2.1')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Address.__format__",
+  "syntax": "format(addr, 'b')",
+  "extra": [
+   "addr"
+  ],
+  "missingReq": [
+   "fmt"
+  ],
+  "realNames": [
+   "self",
+   "fmt"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Interface",
+  "syntax": "IPv4Interface('192.0.2.1/24')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv4Network",
+  "syntax": "IPv4Network('192.0.2.0/24')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address",
+   "strict"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Address",
+  "syntax": "IPv6Address('2001:db8::1')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Address.__format__",
+  "syntax": "format(addr, 'x')",
+  "extra": [
+   "addr"
+  ],
+  "missingReq": [
+   "fmt"
+  ],
+  "realNames": [
+   "self",
+   "fmt"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Interface",
+  "syntax": "IPv6Interface('2001:db8::1/64')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address"
+  ]
+ },
+ {
+  "name": "ipaddress.IPv6Network",
+  "syntax": "IPv6Network('2001:db8::/64')",
+  "extra": [],
+  "missingReq": [
+   "address"
+  ],
+  "realNames": [
+   "address",
+   "strict"
+  ]
+ },
+ {
+  "name": "locale.atof",
+  "syntax": "locale.atof()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "func"
+  ]
+ },
+ {
+  "name": "locale.atoi",
+  "syntax": "locale.atoi()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "locale.currency",
+  "syntax": "locale.currency()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "val",
+   "symbol",
+   "grouping",
+   "international"
+  ]
+ },
+ {
+  "name": "locale.delocalize",
+  "syntax": "locale.delocalize()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "locale.format_string",
+  "syntax": "locale.format_string()",
+  "extra": [],
+  "missingReq": [
+   "f",
+   "val"
+  ],
+  "realNames": [
+   "f",
+   "val",
+   "grouping",
+   "monetary"
+  ]
+ },
+ {
+  "name": "locale.localize",
+  "syntax": "locale.localize()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "grouping",
+   "monetary"
+  ]
+ },
+ {
+  "name": "locale.setlocale",
+  "syntax": "locale.setlocale()",
+  "extra": [],
+  "missingReq": [
+   "category"
+  ],
+  "realNames": [
+   "category",
+   "locale"
+  ]
+ },
+ {
+  "name": "locale.str",
+  "syntax": "locale.str()",
+  "extra": [],
+  "missingReq": [
+   "val"
+  ],
+  "realNames": [
+   "val"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.add_type",
+  "syntax": "mimetypes.MimeTypes.add_type()",
+  "extra": [],
+  "missingReq": [
+   "type",
+   "ext"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "ext",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.guess_all_extensions",
+  "syntax": "mimetypes.MimeTypes.guess_all_extensions()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.guess_extension",
+  "syntax": "mimetypes.MimeTypes.guess_extension()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "self",
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.MimeTypes.guess_type",
+  "syntax": "mimetypes.MimeTypes.guess_type()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "self",
+   "url",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.add_type",
+  "syntax": "mimetypes.add_type()",
+  "extra": [],
+  "missingReq": [
+   "type",
+   "ext"
+  ],
+  "realNames": [
+   "type",
+   "ext",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.guess_all_extensions",
+  "syntax": "mimetypes.guess_all_extensions()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.guess_extension",
+  "syntax": "mimetypes.guess_extension()",
+  "extra": [],
+  "missingReq": [
+   "type"
+  ],
+  "realNames": [
+   "type",
+   "strict"
+  ]
+ },
+ {
+  "name": "mimetypes.guess_type",
+  "syntax": "mimetypes.guess_type()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url",
+   "strict"
+  ]
+ },
+ {
+  "name": "optparse.AmbiguousOptionError",
+  "syntax": "optparse.AmbiguousOptionError(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "opt_str",
+   "possibilities"
+  ],
+  "realNames": [
+   "opt_str",
+   "possibilities"
+  ]
+ },
+ {
+  "name": "optparse.BadOptionError",
+  "syntax": "optparse.BadOptionError(msg)",
+  "extra": [
+   "msg"
+  ],
+  "missingReq": [
+   "opt_str"
+  ],
+  "realNames": [
+   "opt_str"
+  ]
+ },
+ {
+  "name": "optparse.OptionConflictError",
+  "syntax": "optparse.OptionConflictError(msg)",
+  "extra": [],
+  "missingReq": [
+   "option"
+  ],
+  "realNames": [
+   "msg",
+   "option"
+  ]
+ },
+ {
+  "name": "optparse.OptionError",
+  "syntax": "optparse.OptionError(msg)",
+  "extra": [],
+  "missingReq": [
+   "option"
+  ],
+  "realNames": [
+   "msg",
+   "option"
+  ]
+ },
+ {
+  "name": "pathlib.Path.is_dir",
+  "syntax": "path.is_dir(follow_symlinks=True)",
+  "extra": [
+   "follow_symlinks"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "pathlib.Path.is_file",
+  "syntax": "path.is_file(follow_symlinks=True)",
+  "extra": [
+   "follow_symlinks"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self"
+  ]
+ },
+ {
+  "name": "pathlib.PurePath.joinpath",
+  "syntax": "path.joinpath(*others)",
+  "extra": [
+   "others"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "self",
+   "pathsegments"
+  ]
+ },
+ {
+  "name": "pathlib.PurePath.match",
+  "syntax": "path.match(pattern)",
+  "extra": [
+   "pattern"
+  ],
+  "missingReq": [
+   "path_pattern"
+  ],
+  "realNames": [
+   "self",
+   "path_pattern",
+   "case_sensitive"
+  ]
+ },
+ {
+  "name": "platform.system_alias",
+  "syntax": "platform.system_alias()",
+  "extra": [],
+  "missingReq": [
+   "system",
+   "release",
+   "version"
+  ],
+  "realNames": [
+   "system",
+   "release",
+   "version"
+  ]
+ },
+ {
+  "name": "plistlib.loads",
+  "syntax": "loads(data, *, fmt=None, dict_type=dict)",
+  "extra": [
+   "data"
+  ],
+  "missingReq": [
+   "value"
+  ],
+  "realNames": [
+   "value",
+   "fmt",
+   "dict_type"
+  ]
+ },
+ {
+  "name": "pyclbr.Class",
+  "syntax": "pyclbr.Class(module, name, super, file, lineno, parent=None)",
+  "extra": [
+   "super"
+  ],
+  "missingReq": [
+   "super_"
+  ],
+  "realNames": [
+   "module",
+   "name",
+   "super_",
+   "file",
+   "lineno",
+   "parent",
+   "end_lineno"
+  ]
+ },
+ {
+  "name": "quopri.decodestring",
+  "syntax": "decodestring(input, header=False)",
+  "extra": [
+   "input"
+  ],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "header"
+  ]
+ },
+ {
+  "name": "quopri.encodestring",
+  "syntax": "encodestring(input, quotetabs=False, header=False)",
+  "extra": [
+   "input"
+  ],
+  "missingReq": [
+   "s"
+  ],
+  "realNames": [
+   "s",
+   "quotetabs",
+   "header"
+  ]
+ },
+ {
+  "name": "reprlib.Repr.repr",
+  "syntax": "repr(object)",
+  "extra": [
+   "object"
+  ],
+  "missingReq": [
+   "x"
+  ],
+  "realNames": [
+   "self",
+   "x"
+  ]
+ },
+ {
+  "name": "reprlib.Repr.repr1",
+  "syntax": "repr1(object, level)",
+  "extra": [
+   "object"
+  ],
+  "missingReq": [
+   "x"
+  ],
+  "realNames": [
+   "self",
+   "x",
+   "level"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_b1",
+  "syntax": "stringprep.in_table_b1(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.map_table_b2",
+  "syntax": "stringprep.map_table_b2(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "a"
+  ],
+  "realNames": [
+   "a"
+  ]
+ },
+ {
+  "name": "stringprep.map_table_b3",
+  "syntax": "stringprep.map_table_b3(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c11",
+  "syntax": "stringprep.in_table_c11(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c12",
+  "syntax": "stringprep.in_table_c12(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c11_c12",
+  "syntax": "stringprep.in_table_c11_c12(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c21",
+  "syntax": "stringprep.in_table_c21(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c22",
+  "syntax": "stringprep.in_table_c22(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c21_c22",
+  "syntax": "stringprep.in_table_c21_c22(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c3",
+  "syntax": "stringprep.in_table_c3(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c4",
+  "syntax": "stringprep.in_table_c4(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c5",
+  "syntax": "stringprep.in_table_c5(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c6",
+  "syntax": "stringprep.in_table_c6(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c7",
+  "syntax": "stringprep.in_table_c7(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c8",
+  "syntax": "stringprep.in_table_c8(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "stringprep.in_table_c9",
+  "syntax": "stringprep.in_table_c9(codepoint)",
+  "extra": [
+   "codepoint"
+  ],
+  "missingReq": [
+   "code"
+  ],
+  "realNames": [
+   "code"
+  ]
+ },
+ {
+  "name": "sysconfig.get_config_var",
+  "syntax": "sysconfig.get_config_var()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name"
+  ]
+ },
+ {
+  "name": "sysconfig.get_path",
+  "syntax": "sysconfig.get_path()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "name",
+   "scheme",
+   "vars",
+   "expand"
+  ]
+ },
+ {
+  "name": "sysconfig.get_preferred_scheme",
+  "syntax": "sysconfig.get_preferred_scheme()",
+  "extra": [],
+  "missingReq": [
+   "key"
+  ],
+  "realNames": [
+   "key"
+  ]
+ },
+ {
+  "name": "textwrap.TextWrapper",
+  "syntax": "textwrap.TextWrapper(width=70, **kwargs)",
+  "extra": [
+   "kwargs"
+  ],
+  "missingReq": [],
+  "realNames": [
+   "width",
+   "initial_indent",
+   "subsequent_indent",
+   "expand_tabs",
+   "replace_whitespace",
+   "fix_sentence_endings",
+   "break_long_words",
+   "drop_whitespace",
+   "break_on_hyphens",
+   "tabsize",
+   "max_lines",
+   "placeholder"
+  ]
+ },
+ {
+  "name": "tokenize.untokenize",
+  "syntax": "tokenize.untokenize(tokens)",
+  "extra": [
+   "tokens"
+  ],
+  "missingReq": [
+   "iterable"
+  ],
+  "realNames": [
+   "iterable"
+  ]
+ },
+ {
+  "name": "traceback.StackSummary.format_frame_summary",
+  "syntax": "traceback.StackSummary.format_frame_summary(frame)",
+  "extra": [
+   "frame"
+  ],
+  "missingReq": [
+   "frame_summary"
+  ],
+  "realNames": [
+   "self",
+   "frame_summary"
+  ]
+ },
+ {
+  "name": "typing.ForwardRef",
+  "syntax": "typing.ForwardRef('name')",
+  "extra": [],
+  "missingReq": [
+   "arg"
+  ],
+  "realNames": [
+   "arg",
+   "is_argument",
+   "module",
+   "is_class"
+  ]
+ },
+ {
+  "name": "typing.NewType",
+  "syntax": "typing.NewType('Name', type)",
+  "extra": [
+   "type"
+  ],
+  "missingReq": [
+   "name",
+   "tp"
+  ],
+  "realNames": [
+   "name",
+   "tp"
+  ]
+ },
+ {
+  "name": "typing.TypedDict",
+  "syntax": "typing.TypedDict('Name', {'x': int})",
+  "extra": [],
+  "missingReq": [
+   "typename"
+  ],
+  "realNames": [
+   "typename",
+   "fields",
+   "total",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "typing.NamedTuple",
+  "syntax": "typing.NamedTuple('Name', [('x', int)])",
+  "extra": [],
+  "missingReq": [
+   "typename"
+  ],
+  "realNames": [
+   "typename",
+   "fields",
+   "kwargs"
+  ]
+ },
+ {
+  "name": "typing.cast",
+  "syntax": "typing.cast(type, value)",
+  "extra": [
+   "type",
+   "value"
+  ],
+  "missingReq": [
+   "typ",
+   "val"
+  ],
+  "realNames": [
+   "typ",
+   "val"
+  ]
+ },
+ {
+  "name": "typing.assert_type",
+  "syntax": "typing.assert_type(value, type)",
+  "extra": [
+   "value",
+   "type"
+  ],
+  "missingReq": [
+   "val",
+   "typ"
+  ],
+  "realNames": [
+   "val",
+   "typ"
+  ]
+ },
+ {
+  "name": "typing.assert_never",
+  "syntax": "typing.assert_never(value)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "arg"
+  ],
+  "realNames": [
+   "arg"
+  ]
+ },
+ {
+  "name": "typing.reveal_type",
+  "syntax": "typing.reveal_type(value)",
+  "extra": [
+   "value"
+  ],
+  "missingReq": [
+   "obj"
+  ],
+  "realNames": [
+   "obj"
+  ]
+ },
+ {
+  "name": "urllib.parse.parse_qs",
+  "syntax": "urllib.parse.parse_qs()",
+  "extra": [],
+  "missingReq": [
+   "qs"
+  ],
+  "realNames": [
+   "qs",
+   "keep_blank_values",
+   "strict_parsing",
+   "encoding",
+   "errors",
+   "max_num_fields",
+   "separator"
+  ]
+ },
+ {
+  "name": "urllib.parse.parse_qsl",
+  "syntax": "urllib.parse.parse_qsl()",
+  "extra": [],
+  "missingReq": [
+   "qs"
+  ],
+  "realNames": [
+   "qs",
+   "keep_blank_values",
+   "strict_parsing",
+   "encoding",
+   "errors",
+   "max_num_fields",
+   "separator"
+  ]
+ },
+ {
+  "name": "urllib.parse.quote",
+  "syntax": "urllib.parse.quote()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "safe",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.quote_from_bytes",
+  "syntax": "urllib.parse.quote_from_bytes()",
+  "extra": [],
+  "missingReq": [
+   "bs"
+  ],
+  "realNames": [
+   "bs",
+   "safe"
+  ]
+ },
+ {
+  "name": "urllib.parse.quote_plus",
+  "syntax": "urllib.parse.quote_plus()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "safe",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.unquote",
+  "syntax": "urllib.parse.unquote()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.unquote_plus",
+  "syntax": "urllib.parse.unquote_plus()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "encoding",
+   "errors"
+  ]
+ },
+ {
+  "name": "urllib.parse.unquote_to_bytes",
+  "syntax": "urllib.parse.unquote_to_bytes()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string"
+  ]
+ },
+ {
+  "name": "urllib.parse.unwrap",
+  "syntax": "urllib.parse.unwrap()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url"
+  ]
+ },
+ {
+  "name": "urllib.parse.urldefrag",
+  "syntax": "urllib.parse.urldefrag()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlencode",
+  "syntax": "urllib.parse.urlencode()",
+  "extra": [],
+  "missingReq": [
+   "query"
+  ],
+  "realNames": [
+   "query",
+   "doseq",
+   "safe",
+   "encoding",
+   "errors",
+   "quote_via"
+  ]
+ },
+ {
+  "name": "urllib.parse.urljoin",
+  "syntax": "urllib.parse.urljoin()",
+  "extra": [],
+  "missingReq": [
+   "base",
+   "url"
+  ],
+  "realNames": [
+   "base",
+   "url",
+   "allow_fragments"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlparse",
+  "syntax": "urllib.parse.urlparse()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "url",
+   "scheme",
+   "allow_fragments"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlunparse",
+  "syntax": "urllib.parse.urlunparse()",
+  "extra": [],
+  "missingReq": [
+   "components"
+  ],
+  "realNames": [
+   "components"
+  ]
+ },
+ {
+  "name": "urllib.parse.urlunsplit",
+  "syntax": "urllib.parse.urlunsplit()",
+  "extra": [],
+  "missingReq": [
+   "components"
+  ],
+  "realNames": [
+   "components"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.can_fetch",
+  "syntax": "urllib.robotparser.RobotFileParser.can_fetch()",
+  "extra": [],
+  "missingReq": [
+   "useragent",
+   "url"
+  ],
+  "realNames": [
+   "self",
+   "useragent",
+   "url"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.crawl_delay",
+  "syntax": "urllib.robotparser.RobotFileParser.crawl_delay()",
+  "extra": [],
+  "missingReq": [
+   "useragent"
+  ],
+  "realNames": [
+   "self",
+   "useragent"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.parse",
+  "syntax": "urllib.robotparser.RobotFileParser.parse()",
+  "extra": [],
+  "missingReq": [
+   "lines"
+  ],
+  "realNames": [
+   "self",
+   "lines"
+  ]
+ },
+ {
+  "name": "urllib.robotparser.RobotFileParser.set_url",
+  "syntax": "urllib.robotparser.RobotFileParser.set_url()",
+  "extra": [],
+  "missingReq": [
+   "url"
+  ],
+  "realNames": [
+   "self",
+   "url"
+  ]
+ },
+ {
+  "name": "xml.dom.minidom.parse",
+  "syntax": "xml.dom.minidom.parse()",
+  "extra": [],
+  "missingReq": [
+   "file"
+  ],
+  "realNames": [
+   "file",
+   "parser",
+   "bufsize"
+  ]
+ },
+ {
+  "name": "xml.dom.minidom.parseString",
+  "syntax": "xml.dom.minidom.parseString()",
+  "extra": [],
+  "missingReq": [
+   "string"
+  ],
+  "realNames": [
+   "string",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree._setroot",
+  "syntax": "xml.etree.ElementTree.ElementTree._setroot()",
+  "extra": [],
+  "missingReq": [
+   "element"
+  ],
+  "realNames": [
+   "self",
+   "element"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.find",
+  "syntax": "xml.etree.ElementTree.ElementTree.find()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.findall",
+  "syntax": "xml.etree.ElementTree.ElementTree.findall()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.findtext",
+  "syntax": "xml.etree.ElementTree.ElementTree.findtext()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "default",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ElementTree.iterfind",
+  "syntax": "xml.etree.ElementTree.ElementTree.iterfind()",
+  "extra": [],
+  "missingReq": [
+   "path"
+  ],
+  "realNames": [
+   "self",
+   "path",
+   "namespaces"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.ProcessingInstruction",
+  "syntax": "xml.etree.ElementTree.ProcessingInstruction()",
+  "extra": [],
+  "missingReq": [
+   "target"
+  ],
+  "realNames": [
+   "target",
+   "text"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XML",
+  "syntax": "xml.etree.ElementTree.XML()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "text",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XMLID",
+  "syntax": "xml.etree.ElementTree.XMLID()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "text",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.XMLPullParser.feed",
+  "syntax": "xml.etree.ElementTree.XMLPullParser.feed()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "self",
+   "data"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.fromstring",
+  "syntax": "xml.etree.ElementTree.fromstring()",
+  "extra": [],
+  "missingReq": [
+   "text"
+  ],
+  "realNames": [
+   "text",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.fromstringlist",
+  "syntax": "xml.etree.ElementTree.fromstringlist()",
+  "extra": [],
+  "missingReq": [
+   "sequence"
+  ],
+  "realNames": [
+   "sequence",
+   "parser"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.indent",
+  "syntax": "xml.etree.ElementTree.indent()",
+  "extra": [],
+  "missingReq": [
+   "tree"
+  ],
+  "realNames": [
+   "tree",
+   "space",
+   "level"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.iselement",
+  "syntax": "xml.etree.ElementTree.iselement()",
+  "extra": [],
+  "missingReq": [
+   "element"
+  ],
+  "realNames": [
+   "element"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.register_namespace",
+  "syntax": "xml.etree.ElementTree.register_namespace()",
+  "extra": [],
+  "missingReq": [
+   "prefix",
+   "uri"
+  ],
+  "realNames": [
+   "prefix",
+   "uri"
+  ]
+ },
+ {
+  "name": "xml.etree.ElementTree.tostring",
+  "syntax": "xml.etree.ElementTree.tostring()",
+  "extra": [],
+  "missingReq": [
+   "element"
+  ],
+  "realNames": [
+   "element",
+   "encoding",
+   "method",
+   "xml_declaration",
+   "default_namespace",
+   "short_empty_elements"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.characters",
+  "syntax": "xml.sax.handler.ContentHandler.characters()",
+  "extra": [],
+  "missingReq": [
+   "content"
+  ],
+  "realNames": [
+   "self",
+   "content"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.endElement",
+  "syntax": "xml.sax.handler.ContentHandler.endElement()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.endElementNS",
+  "syntax": "xml.sax.handler.ContentHandler.endElementNS()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "qname"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "qname"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.endPrefixMapping",
+  "syntax": "xml.sax.handler.ContentHandler.endPrefixMapping()",
+  "extra": [],
+  "missingReq": [
+   "prefix"
+  ],
+  "realNames": [
+   "self",
+   "prefix"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.ignorableWhitespace",
+  "syntax": "xml.sax.handler.ContentHandler.ignorableWhitespace()",
+  "extra": [],
+  "missingReq": [
+   "whitespace"
+  ],
+  "realNames": [
+   "self",
+   "whitespace"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.processingInstruction",
+  "syntax": "xml.sax.handler.ContentHandler.processingInstruction()",
+  "extra": [],
+  "missingReq": [
+   "target",
+   "data"
+  ],
+  "realNames": [
+   "self",
+   "target",
+   "data"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.setDocumentLocator",
+  "syntax": "xml.sax.handler.ContentHandler.setDocumentLocator()",
+  "extra": [],
+  "missingReq": [
+   "locator"
+  ],
+  "realNames": [
+   "self",
+   "locator"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.skippedEntity",
+  "syntax": "xml.sax.handler.ContentHandler.skippedEntity()",
+  "extra": [],
+  "missingReq": [
+   "name"
+  ],
+  "realNames": [
+   "self",
+   "name"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.startElement",
+  "syntax": "xml.sax.handler.ContentHandler.startElement()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "attrs"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "attrs"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.startElementNS",
+  "syntax": "xml.sax.handler.ContentHandler.startElementNS()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "qname",
+   "attrs"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "qname",
+   "attrs"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ContentHandler.startPrefixMapping",
+  "syntax": "xml.sax.handler.ContentHandler.startPrefixMapping()",
+  "extra": [],
+  "missingReq": [
+   "prefix",
+   "uri"
+  ],
+  "realNames": [
+   "self",
+   "prefix",
+   "uri"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.DTDHandler.notationDecl",
+  "syntax": "xml.sax.handler.DTDHandler.notationDecl()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "publicId",
+   "systemId"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "publicId",
+   "systemId"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.DTDHandler.unparsedEntityDecl",
+  "syntax": "xml.sax.handler.DTDHandler.unparsedEntityDecl()",
+  "extra": [],
+  "missingReq": [
+   "name",
+   "publicId",
+   "systemId",
+   "ndata"
+  ],
+  "realNames": [
+   "self",
+   "name",
+   "publicId",
+   "systemId",
+   "ndata"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.EntityResolver.resolveEntity",
+  "syntax": "xml.sax.handler.EntityResolver.resolveEntity()",
+  "extra": [],
+  "missingReq": [
+   "publicId",
+   "systemId"
+  ],
+  "realNames": [
+   "self",
+   "publicId",
+   "systemId"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ErrorHandler.error",
+  "syntax": "xml.sax.handler.ErrorHandler.error()",
+  "extra": [],
+  "missingReq": [
+   "exception"
+  ],
+  "realNames": [
+   "self",
+   "exception"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ErrorHandler.fatalError",
+  "syntax": "xml.sax.handler.ErrorHandler.fatalError()",
+  "extra": [],
+  "missingReq": [
+   "exception"
+  ],
+  "realNames": [
+   "self",
+   "exception"
+  ]
+ },
+ {
+  "name": "xml.sax.handler.ErrorHandler.warning",
+  "syntax": "xml.sax.handler.ErrorHandler.warning()",
+  "extra": [],
+  "missingReq": [
+   "exception"
+  ],
+  "realNames": [
+   "self",
+   "exception"
+  ]
+ },
+ {
+  "name": "xml.sax.saxutils.escape",
+  "syntax": "xml.sax.saxutils.escape()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "entities"
+  ]
+ },
+ {
+  "name": "xml.sax.saxutils.quoteattr",
+  "syntax": "xml.sax.saxutils.quoteattr()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "entities"
+  ]
+ },
+ {
+  "name": "xml.sax.saxutils.unescape",
+  "syntax": "xml.sax.saxutils.unescape()",
+  "extra": [],
+  "missingReq": [
+   "data"
+  ],
+  "realNames": [
+   "data",
+   "entities"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setByteStream",
+  "syntax": "xml.sax.xmlreader.InputSource.setByteStream()",
+  "extra": [],
+  "missingReq": [
+   "bytefile"
+  ],
+  "realNames": [
+   "self",
+   "bytefile"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setCharacterStream",
+  "syntax": "xml.sax.xmlreader.InputSource.setCharacterStream()",
+  "extra": [],
+  "missingReq": [
+   "charfile"
+  ],
+  "realNames": [
+   "self",
+   "charfile"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setEncoding",
+  "syntax": "xml.sax.xmlreader.InputSource.setEncoding()",
+  "extra": [],
+  "missingReq": [
+   "encoding"
+  ],
+  "realNames": [
+   "self",
+   "encoding"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setPublicId",
+  "syntax": "xml.sax.xmlreader.InputSource.setPublicId()",
+  "extra": [],
+  "missingReq": [
+   "public_id"
+  ],
+  "realNames": [
+   "self",
+   "public_id"
+  ]
+ },
+ {
+  "name": "xml.sax.xmlreader.InputSource.setSystemId",
+  "syntax": "xml.sax.xmlreader.InputSource.setSystemId()",
+  "extra": [],
+  "missingReq": [
+   "system_id"
+  ],
+  "realNames": [
+   "self",
+   "system_id"
+  ]
+ }
+]

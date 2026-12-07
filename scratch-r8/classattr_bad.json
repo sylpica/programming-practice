@@ -1,0 +1,1562 @@
+[
+ {
+  "n": "array.array.itemsize",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "array.array.typecode",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "calendar.Calendar.firstweekday",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "cmd.Cmd.doc_header",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.identchars",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.intro",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "cmd.Cmd.lastcmd",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.misc_header",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.prompt",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.ruler",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.undoc_header",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "cmd.Cmd.use_rawinput",
+  "app_exc": "AttributeError",
+  "vtype": "int"
+ },
+ {
+  "n": "collections.ChainMap.parents",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "collections.defaultdict.default_factory",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "collections.deque.maxlen",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "contextvars.ContextVar.name",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "contextvars.Token.old_value",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "contextvars.Token.var",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "csv.Dialect.delimiter",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.Dialect.doublequote",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.Dialect.escapechar",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.Dialect.lineterminator",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.Dialect.quotechar",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.Dialect.quoting",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.Dialect.skipinitialspace",
+  "app_exc": "AttributeError",
+  "vtype": "NoneType"
+ },
+ {
+  "n": "csv.DictReader.fieldnames",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "decimal.Context.prec",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "decimal.Context.rounding",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "decimal.Context.Emin",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "decimal.Context.Emax",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "decimal.Context.capitals",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "decimal.Context.clamp",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "doctest.TestResults.attempted",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "doctest.TestResults.failed",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "enum.EnumType.__members__",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "fractions.Fraction.denominator",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "fractions.Fraction.numerator",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "functools.partial.args",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "functools.partial.func",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "functools.partial.keywords",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "hmac.HMAC.block_size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "hmac.HMAC.digest_size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "hmac.HMAC.name",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "importlib.machinery.ModuleSpec.cached",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "importlib.machinery.ModuleSpec.has_location",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "importlib.machinery.ModuleSpec.parent",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.Parameter.name",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.Parameter.kind",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.Parameter.default",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.Parameter.annotation",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.Signature.parameters",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.Signature.return_annotation",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.BoundArguments.signature",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.BoundArguments.arguments",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "inspect.BoundArguments.args",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "inspect.BoundArguments.kwargs",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "io.IOBase.closed",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "io.TextIOBase.encoding",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "io.TextIOBase.errors",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "io.TextIOBase.newlines",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "io.TextIOWrapper.line_buffering",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "io.TextIOWrapper.write_through",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "ipaddress.IPv4Address.compressed",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.exploded",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_global",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_link_local",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_loopback",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_multicast",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_private",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_reserved",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.is_unspecified",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.max_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.packed",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.reverse_pointer",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Address.version",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Interface.ip",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Interface.with_hostmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Interface.with_netmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Interface.with_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.broadcast_address",
+  "app_exc": "AttributeError",
+  "vtype": "cached_property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.compressed",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.exploded",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.hostmask",
+  "app_exc": "AttributeError",
+  "vtype": "cached_property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.is_link_local",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.is_loopback",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.is_multicast",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.is_private",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.is_reserved",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.is_unspecified",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.max_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.num_addresses",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.version",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.with_hostmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.with_netmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv4Network.with_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.compressed",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.exploded",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.ipv4_mapped",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_global",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_link_local",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_loopback",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_multicast",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_private",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_reserved",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_site_local",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.is_unspecified",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.max_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.packed",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.reverse_pointer",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.scope_id",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.sixtofour",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.teredo",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Address.version",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Interface.ip",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Interface.with_hostmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Interface.with_netmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Interface.with_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.broadcast_address",
+  "app_exc": "AttributeError",
+  "vtype": "cached_property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.compressed",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.exploded",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.hostmask",
+  "app_exc": "AttributeError",
+  "vtype": "cached_property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_link_local",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_loopback",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_multicast",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_private",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_reserved",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_site_local",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.is_unspecified",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.max_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.num_addresses",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.version",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.with_hostmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.with_netmask",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "ipaddress.IPv6Network.with_prefixlen",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "logging.StreamHandler.terminator",
+  "app_exc": "AttributeError",
+  "vtype": "str"
+ },
+ {
+  "n": "pathlib.PurePath.anchor",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.drive",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.name",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.parent",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.parents",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.parts",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.root",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.stem",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.suffix",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "pathlib.PurePath.suffixes",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "re.Pattern.pattern",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Pattern.flags",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Pattern.groups",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Pattern.groupindex",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "re.Match.pos",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Match.endpos",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Match.string",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Match.re",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "re.Match.lastindex",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "re.Match.lastgroup",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "sched.scheduler.queue",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "statistics.NormalDist.mean",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "statistics.NormalDist.median",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "statistics.NormalDist.mode",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "statistics.NormalDist.stdev",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "statistics.NormalDist.variance",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "struct.Struct.format",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "struct.Struct.size",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.chksum",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.devmajor",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.devminor",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.gid",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.gname",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.linkname",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.mode",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.mtime",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.name",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.offset",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.offset_data",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.pax_headers",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.sparse",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.type",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.uid",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tarfile.TarInfo.uname",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_gmtoff",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_hour",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_isdst",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_mday",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_min",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_mon",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_sec",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_wday",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_yday",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_year",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "time.struct_time.tm_zone",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tokenize.TokenInfo.type",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "tokenize.TokenInfo.string",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "tokenize.TokenInfo.start",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "tokenize.TokenInfo.end",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "tokenize.TokenInfo.line",
+  "app_exc": "AttributeError",
+  "vtype": "_tuplegetter"
+ },
+ {
+  "n": "tokenize.TokenInfo.exact_type",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "traceback.FrameSummary.filename",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "traceback.FrameSummary.lineno",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "traceback.FrameSummary.name",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "traceback.FrameSummary.line",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "traceback.FrameSummary.colno",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "traceback.FrameSummary.end_lineno",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "traceback.FrameSummary.end_colno",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.DomainFilter.domain",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Filter.filename_pattern",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Frame.filename",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Frame.lineno",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Statistic.count",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.Statistic.size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.Statistic.traceback",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.StatisticDiff.count",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.StatisticDiff.count_diff",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.StatisticDiff.size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.StatisticDiff.size_diff",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.StatisticDiff.traceback",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "tracemalloc.Trace.domain",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Trace.size",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Trace.traceback",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "tracemalloc.Traceback.total_nframe",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "typing.TypeVar.__bound__",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "typing.TypeVar.__constraints__",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "typing.TypeVar.__covariant__",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "typing.TypeVar.__contravariant__",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "typing.TypeVar.__infer_variance__",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "typing.ParamSpec.__covariant__",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "typing.ParamSpec.__contravariant__",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "typing.ParamSpec.__infer_variance__",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "typing.ParamSpec.args",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "typing.ParamSpec.kwargs",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "typing.TypeAliasType.__type_params__",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "typing.TypeAliasType.__value__",
+  "app_exc": "AttributeError",
+  "vtype": "getset_descriptor"
+ },
+ {
+  "n": "os.DirEntry.name",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.DirEntry.path",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.sched_param.sched_priority",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_atime",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_atime_ns",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_blksize",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_blocks",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_ctime",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_ctime_ns",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_dev",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_gid",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_ino",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_mode",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_mtime",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_mtime_ns",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_nlink",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_rdev",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.stat_result.st_uid",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_bavail",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_bfree",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_blocks",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_bsize",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_favail",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_ffree",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_files",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_flag",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_frsize",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_fsid",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.statvfs_result.f_namemax",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.terminal_size.columns",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.terminal_size.lines",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.uname_result.machine",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.uname_result.nodename",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.uname_result.release",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.uname_result.sysname",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "os.uname_result.version",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "unittest.mock.Mock.call_args",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.mock.Mock.call_args_list",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.mock.Mock.call_count",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.mock.Mock.called",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.mock.Mock.mock_calls",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.mock.Mock.return_value",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.mock.Mock.side_effect",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "unittest.TestCase.longMessage",
+  "app_exc": "AttributeError",
+  "vtype": "bool"
+ },
+ {
+  "n": "unittest.TestCase.maxDiff",
+  "app_exc": "AttributeError",
+  "vtype": "int"
+ },
+ {
+  "n": "uuid.UUID.bytes",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.bytes_le",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.clock_seq",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.clock_seq_hi_variant",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.clock_seq_low",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.fields",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.hex",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.is_safe",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "uuid.UUID.node",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.time_hi_version",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.time_low",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.time_mid",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.urn",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.variant",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "uuid.UUID.version",
+  "app_exc": "AttributeError",
+  "vtype": "property"
+ },
+ {
+  "n": "zipfile.ZipInfo.CRC",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.comment",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.compress_size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.compress_type",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.create_system",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.create_version",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.date_time",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.external_attr",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.extra",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.extract_version",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.file_size",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.filename",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.flag_bits",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.header_offset",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.internal_attr",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.reserved",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ },
+ {
+  "n": "zipfile.ZipInfo.volume",
+  "app_exc": "AttributeError",
+  "vtype": "member_descriptor"
+ }
+]
