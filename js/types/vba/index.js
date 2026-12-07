@@ -89,6 +89,17 @@ export const definition = {
           entries: p.changes.map(([k, v]) => [k, display(v)]),
         },
       ];
+      // E11: メモリ内ファイルモデルにファイルが存在する場合、その内容を
+      // 「終わったときの状態」に表示する（中身が未確定になったファイルは
+      // その旨を表示する）。
+      const fileEntries = Object.values(p.fsFiles || {})
+        .sort((a, b) => a.display.localeCompare(b.display))
+        .map((e) => [
+          e.display,
+          e.contentKnown === false ? "（内容は未確定です）" : e.content,
+        ]);
+      if (fileEntries.length)
+        p.groups.push({ title: "ファイルの内容", entries: fileEntries });
     }
     return r;
   },
@@ -106,10 +117,10 @@ import { referenceAdvancedNames } from "./reference-advanced-names.js";
 // 無いため、refs に高度名が混ざっても app.js の usedTraceNames／
 // resolveReferenceName が落とし、表示は変わらない。
 // 登録から除く名前（12件）：
-// ・「#」を含む項目（Print #／Input # 等のファイル入出力文）: 字句解析器
-//   自身が # を未対応として停止するため、受理されるコードのトークン列に
-//   現れ得ない。ピース化すると "print" 等に化けて Debug.Print や同名の
-//   変数へ誤って一致するため、登録しない。
+// ・「#」を含む項目（Print #／Input # 等のファイル入出力文）: E11 で
+//   ファイル入出力文は実装されたが、項目名をピース化すると "print" 等に
+//   化けて Debug.Print や同名の変数へ誤って一致するため、登録しない
+//   （文の使用はトレース表示で追える）。
 // ・「...」を含む項目（Do...Loop 等の句項目）: ピースに "." が連続して
 //   実際のトークン列と一致し得ない。対象の文自体は基礎項目（Do／For 等）
 //   で解決される。

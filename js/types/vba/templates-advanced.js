@@ -4,6 +4,7 @@ export const templatesAdvanced = [
   {
     id: "vba-adv-deadline",
     title: "期限計算 · 30日後の日付と日数",
+    level: "応用",
     code: `Sub 期限計算()
     Dim startDate
     Dim dueDate
@@ -13,12 +14,13 @@ export const templatesAdvanced = [
     Debug.Print DateDiff("d", startDate, dueDate)
 End Sub`,
     intro:
-      "DateSerialで開始日を作り、DateAddで30日後の期限を求めます。DateDiffで2つの日付の間にある日の区切りの数（30）を確認します。",
+      "DateSerialで開始日を作り、DateAddで30日後の期限を求めます。DateDiffで2つの日付の間にある日の区切りの数（30）を確認します。なお本アプリでは日付はシリアル値（数値）として保持するモデルのため、dueDateはシリアル値の数値で表示されます。",
     refs: ["DateSerial", "DateAdd", "DateDiff", "Debug.Print"],
   },
   {
     id: "vba-adv-format",
     title: "表示整形 · 数値と日付の書式",
+    level: "応用",
     code: `Sub 表示整形()
     Dim price As Long
     price = 1234567
@@ -33,6 +35,7 @@ End Sub`,
   {
     id: "vba-adv-split-join",
     title: "文字列処理 · 分割と結合",
+    level: "実践",
     code: `Sub 単語処理()
     Dim parts As Variant
     Dim i As Long
@@ -49,6 +52,7 @@ End Sub`,
   {
     id: "vba-adv-loan",
     title: "ローン計算 · 毎月の返済額",
+    level: "応用",
     code: `Sub ローン計算()
     Dim monthly As Double
     monthly = Pmt(0.005, 12, 100000)
@@ -63,6 +67,7 @@ End Sub`,
   {
     id: "vba-adv-branch",
     title: "分岐 · ChooseとSwitch",
+    level: "実践",
     code: `Sub 評価判定()
     Dim score As Long
     score = 85
