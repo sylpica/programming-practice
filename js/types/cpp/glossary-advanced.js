@@ -12,7 +12,7 @@ export const glossaryAdvanced = [
  ],
  [
   "コンテナ",
-  "複数の要素をまとめて保持する型です。高度モードで値モデルがあるのは std::string、std::vector、std::array などです。"
+  "複数の要素をまとめて保持する型です。値モデルがあるのは std::string、std::vector、std::array などです。"
  ],
  [
   "メンバ関数",

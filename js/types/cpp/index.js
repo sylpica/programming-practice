@@ -1,5 +1,6 @@
 import { additionalTemplates } from "./additional-templates.js";
 import { createCFamily } from "../../core/c-family.js";
+import { scanScript } from "../../core/script.js";
 export const definition = createCFamily({
   id: "cpp",
   name: "C++",
@@ -17,7 +18,14 @@ for (const r of definition.reference) if (referenceDetails[r.name]) Object.assig
 // クラス::メンバ の形から高度メンバ項目名（std::vector::push_back 等）を
 // 追加で返す。リファレンスに存在する名前だけを、出現順・重複なしで足す。
 const baseScan = definition.scan;
-const MEMBER_CLASSES = ["vector", "array", "pair", "string"];
+const MEMBER_CLASSES = [
+  "vector", "array", "pair", "string",
+  // X3：値モデルクラス群。
+  "deque", "map", "unordered_map", "set", "unordered_set",
+  "multimap", "unordered_multimap", "multiset", "unordered_multiset",
+  "stack", "queue", "priority_queue", "tuple", "optional",
+  "variant", "span", "string_view",
+];
 const ITERATOR_NAMES = [
   "iterator",
   "const_iterator",
@@ -75,7 +83,7 @@ function collectDeclarations(tokens) {
       else if (first === "std" && tokens[j + 2] === "::" && MEMBER_CLASSES.includes(tokens[j + 3]))
         elemClass = "std::" + tokens[j + 3];
       j = skipAngles(tokens, j);
-    } else if (cls !== "std::string") continue;
+    } else if (cls !== "std::string" && cls !== "std::string_view") continue;
     let isIter = false;
     if (tokens[j] === "::" && ITERATOR_NAMES.includes(tokens[j + 1])) {
       isIter = true;
@@ -169,9 +177,17 @@ function advancedNamespaceScan(code, names) {
 }
 
 definition.scan = (code) => {
-  const base = baseScan(code);
+  // CAT-R10-01 是正（バッチ53）：基礎走査自体も有効カタログで照合する
+  // （ファクトリの scan は scanScript(code, 基礎 reference, "cpp") と等価）。
+  const base = definition.__catalogReference
+    ? scanScript(code, definition.__catalogReference, "cpp")
+    : baseScan(code);
   try {
-    const names = new Set(definition.reference.map((r) => r.name));
+    // CAT-R10-01 是正（バッチ53）：照合先は基礎カタログではなく、機構が
+    // 差し込む有効カタログ（合成カタログ）にする。従来は基礎33件だけで
+    // フィルタしていたため高度メンバ／名前空間項目が全て捨てられていた。
+    const catalog = definition.__catalogReference || definition.reference;
+    const names = new Set(catalog.map((r) => r.name));
     const extra = advancedMemberScan(code).filter(
       (n) => names.has(n) && !base.includes(n),
     );

@@ -13,5 +13,7 @@ export const advancedManifest = {
   "reference-advanced-part8.js"
  ],
  "templatesFile": "templates-advanced.js",
- "glossaryFile": "glossary-advanced.js"
+ "glossaryFile": "glossary-advanced.js",
+ // Y3（拡張フェーズ3）：<cstdio> の意味論拡張（C 側 stdio モデルの再利用）。
+ "engineFile": "advanced-engine.js"
 };
