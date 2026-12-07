@@ -123,10 +123,10 @@ export const referenceAdvanced = [
     "name": "case.names",
     "category": "モデル",
     "syntax": "case.names(object, ...)",
-    "description": "適合済みモデルからケース名（観測の名前）を返すジェネリックです。【未対応の理由】適合済みモデルオブジェクト（lmのモデルフレーム等）を前提とするため",
-    "example": "case.names(fit)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "ケース名（観測の名前）を返すジェネリックです。データフレームでは行名を返し、それ以外では NULL を返します（default メソッド）。",
+    "example": "case.names(data.frame(a = 1:3))",
+    "caution": "lm オブジェクト等のメソッドは、モデルオブジェクトが値モデルに無いため対象外です。",
+    "status": "supported"
   },
   {
     "name": "case.names.lm",
@@ -141,10 +141,10 @@ export const referenceAdvanced = [
     "name": "variable.names",
     "category": "モデル",
     "syntax": "variable.names(object, ...)",
-    "description": "適合済みモデルから変数名を返すジェネリックです。【未対応の理由】適合済みモデルオブジェクト（lmのモデルフレーム等）を前提とするため",
-    "example": "variable.names(fit)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "変数名を返すジェネリックです。データフレームでは列名を返し、それ以外では NULL を返します（default メソッド）。",
+    "example": "variable.names(data.frame(a = 1:2, b = 3:4))",
+    "caution": "lm オブジェクト等のメソッドは、モデルオブジェクトが値モデルに無いため対象外です。",
+    "status": "supported"
   },
   {
     "name": "variable.names.lm",
@@ -231,46 +231,46 @@ export const referenceAdvanced = [
     "name": "contr.helmert",
     "category": "モデル",
     "syntax": "contr.helmert(n, contrasts = TRUE, sparse = FALSE)",
-    "description": "因子の水準に対する Helmert 対比の行列を返します（各水準をそれ以前の水準の平均と対比します）。【未対応の理由】返り値が対比行列（matrix）であり、値モデルに行列型が無いため（sparse = TRUE では Matrix パッケージの疎行列クラスを返す点も再現できない）",
+    "description": "因子の水準に対する Helmert 対比の行列を返します（各水準をそれ以前の水準の平均と対比します）。",
     "example": "contr.helmert(4)",
-    "caution": "contrasts = FALSE では n 行 n 列の指示行列を返します。",
-    "status": "unsupported"
+    "caution": "contrasts = FALSE と sparse = TRUE は未対応です。",
+    "status": "supported"
   },
   {
     "name": "contr.poly",
     "category": "モデル",
     "syntax": "contr.poly(n, scores = 1:n, contrasts = TRUE, sparse = FALSE)",
-    "description": "因子の水準に対する直交多項式対比の行列を返します。【未対応の理由】返り値が対比行列（matrix）であり、値モデルに行列型が無いため（sparse = TRUE では Matrix パッケージの疎行列クラスを返す点も再現できない）",
+    "description": "因子の水準に対する直交多項式対比の行列を返します。",
     "example": "contr.poly(3)",
     "caution": "contrasts = FALSE では0次の定数項の列も含みます。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "contr.SAS",
     "category": "モデル",
     "syntax": "contr.SAS(n, contrasts = TRUE, sparse = FALSE)",
-    "description": "因子の水準に対する SAS 式の対比行列を返します（最後の水準を基準とする contr.treatment のラッパーです）。【未対応の理由】返り値が対比行列（matrix）であり、値モデルに行列型が無いため（sparse = TRUE では Matrix パッケージの疎行列クラスを返す点も再現できない）",
+    "description": "因子の水準に対する SAS 式の対比行列を返します（最後の水準を基準とする contr.treatment のラッパーです）。",
     "example": "contr.SAS(5)",
-    "caution": "contrasts = FALSE では n 行 n 列の指示行列を返します。",
-    "status": "unsupported"
+    "caution": "sparse = TRUE（Matrix パッケージの疎行列を返す形）は未対応です。",
+    "status": "supported"
   },
   {
     "name": "contr.sum",
     "category": "モデル",
     "syntax": "contr.sum(n, contrasts = TRUE, sparse = FALSE)",
-    "description": "因子の水準に対する総和ゼロ対比（sum contrasts）の行列を返します。【未対応の理由】返り値が対比行列（matrix）であり、値モデルに行列型が無いため（sparse = TRUE では Matrix パッケージの疎行列クラスを返す点も再現できない）",
+    "description": "因子の水準に対する総和ゼロ対比（sum contrasts）の行列を返します。",
     "example": "contr.sum(4)",
-    "caution": "contrasts = FALSE では n 行 n 列の指示行列を返します。",
-    "status": "unsupported"
+    "caution": "contrasts = FALSE と sparse = TRUE は未対応です。",
+    "status": "supported"
   },
   {
     "name": "contr.treatment",
     "category": "モデル",
     "syntax": "contr.treatment(n, base = 1, contrasts = TRUE, sparse = FALSE)",
-    "description": "因子の水準に対する処置対比の行列を返します（各水準を base で指定した基準水準と対比します）。【未対応の理由】返り値が対比行列（matrix）であり、値モデルに行列型が無いため（sparse = TRUE では Matrix パッケージの疎行列クラスを返す点も再現できない）",
+    "description": "因子の水準に対する処置対比の行列を返します（各水準を base で指定した基準水準と対比します）。",
     "example": "contr.treatment(5)",
-    "caution": "contrasts = FALSE では n 行 n 列の指示行列を返します。",
-    "status": "unsupported"
+    "caution": "sparse = TRUE（疎行列での返却）は未対応です。",
+    "status": "supported"
   },
   {
     "name": "contrasts",
@@ -591,10 +591,10 @@ export const referenceAdvanced = [
     "name": "glm.control",
     "category": "モデル",
     "syntax": "glm.control(epsilon = 1e-08, maxit = 25, trace = FALSE)",
-    "description": "glm の適合の制御パラメータ（収束判定・最大反復回数等）をまとめたリストを返します。【未対応の理由】返り値がリストであり、値モデルにリスト型が無いため（制御リストは glm の内部でのみ意味を持ちます）",
+    "description": "glm の適合の制御パラメータ（収束判定・最大反復回数等）をまとめたリストを返します。",
     "example": "glm.control(maxit = 50)",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "family.glm",
@@ -672,7 +672,7 @@ export const referenceAdvanced = [
     "name": "hat",
     "category": "モデル",
     "syntax": "hat(x, intercept = TRUE)",
-    "description": "計画行列からハット行列の対角要素（てこ比）を計算する内部関数です。【未対応の理由】行列を入力としQR分解等の行列演算を前提とするため（値モデルに行列型が無い）",
+    "description": "計画行列からハット行列の対角要素（てこ比）を計算する内部関数です。【未対応の理由】モデル適合オブジェクトと QR 分解オブジェクトを前提とするため",
     "example": "hat(x)",
     "caution": "",
     "status": "unsupported"
@@ -825,19 +825,19 @@ export const referenceAdvanced = [
     "name": "lm.fit",
     "category": "モデル",
     "syntax": "lm.fit(x, y, offset = NULL, method = \"qr\", tol = 1e-07, singular.ok = TRUE, ...)",
-    "description": "計画行列 x と応答 y から最小二乗適合を行う低水準フィッタで、QR分解を含むリストを返します。【未対応の理由】行列を入力とし、QR分解オブジェクトを含むリストを返すため（値モデルに行列型・リスト型が無い）",
-    "example": "lm.fit(x, y)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "計画行列 x と応答 y から最小二乗適合を行う低水準フィッタで、QR分解を含むリストを返します。",
+    "example": "lm.fit(cbind(1, 1:4), c(2, 4, 5, 8))",
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "lm.wfit",
     "category": "モデル",
     "syntax": "lm.wfit(x, y, w, offset = NULL, method = \"qr\", tol = 1e-07, singular.ok = TRUE, ...)",
-    "description": "計画行列 x と応答 y の重み付き最小二乗適合を行う低水準フィッタで、QR分解を含むリストを返します。【未対応の理由】行列を入力とし、QR分解オブジェクトを含むリストを返すため（値モデルに行列型・リスト型が無い）",
-    "example": "lm.wfit(x, y, w)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "計画行列 x と応答 y の重み付き最小二乗適合を行う低水準フィッタで、QR分解を含むリストを返します。",
+    "example": "lm.wfit(cbind(1, 1:4), c(2, 4, 5, 8), c(1, 1, 1, 1))",
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": ".lm.fit",
@@ -861,10 +861,10 @@ export const referenceAdvanced = [
     "name": "ls.diag",
     "category": "モデル",
     "syntax": "ls.diag(ls.out)",
-    "description": "lsfit の結果から回帰診断量を計算し、リストで返します。【未対応の理由】lsfit結果オブジェクト（リスト）を前提とし、リストを返すため",
-    "example": "ls.diag(lsfit(x, y))",
-    "caution": "",
-    "status": "unsupported"
+    "description": "lsfit の結果から回帰診断量を計算し、リストで返します。",
+    "example": "ls.diag(lsfit(1:4, c(2, 4, 5, 8)))",
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "ls.print",
@@ -879,10 +879,10 @@ export const referenceAdvanced = [
     "name": "lsfit",
     "category": "モデル",
     "syntax": "lsfit(x, y, wt = NULL, intercept = TRUE, tolerance = 1e-07, yname = NULL)",
-    "description": "最小二乗適合を行う旧式の関数で、係数・残差・QR分解等を含むリストを返します。【未対応の理由】行列を入力とし、QR分解を含むリストを返すため（値モデルに行列型・リスト型が無い）",
-    "example": "lsfit(x, y)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "最小二乗適合を行う旧式の関数で、係数・残差・QR分解等を含むリストを返します。",
+    "example": "lsfit(1:4, c(2, 4, 5, 8))",
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "make.link",
@@ -1005,10 +1005,10 @@ export const referenceAdvanced = [
     "name": "na.contiguous",
     "category": "欠損値",
     "syntax": "na.contiguous(object, ...)",
-    "description": "時系列オブジェクトから NA でない最長の連続区間を取り出すジェネリックです。【未対応の理由】ts（時系列）クラスオブジェクトを前提とし、値モデルに ts 型が無いため",
-    "example": "na.contiguous(x)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "NA でない最長の連続区間を取り出すジェネリックです。ts のメソッドが本命ですが、default メソッドは素のベクトルやデータフレーム以外でも動作します。",
+    "example": "na.contiguous(c(1, NA, 2, 3, NA, 4))",
+    "caution": "取り出した区間には na.action 属性は付きません。データフレーム入力は実 R でもエラーになります。全て NA の場合はエラーです。",
+    "status": "supported"
   },
   {
     "name": "na.exclude",
@@ -1104,10 +1104,10 @@ export const referenceAdvanced = [
     "name": "nls.control",
     "category": "モデル",
     "syntax": "nls.control(maxiter = 50, tol = 1e-05, minFactor = 1/1024, printEval = FALSE, warnOnly = FALSE, scaleOffset = 0, nDcentral = FALSE)",
-    "description": "nls の反復計算の制御パラメータをまとめたリストを返します。【未対応の理由】返り値がリストであり、値モデルにリスト型が無いため（制御リストは nls の内部でのみ意味を持ちます）",
+    "description": "nls の反復計算の制御パラメータをまとめたリストを返します。",
     "example": "nls.control(maxiter = 100)",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "NLSstAsymptotic",
@@ -1221,16 +1221,16 @@ export const referenceAdvanced = [
     "name": "poly",
     "category": "モデル",
     "syntax": "poly(x, ..., degree = 1, coefs = NULL, raw = FALSE, simple = FALSE)",
-    "description": "直交多項式の基底を行列で返します（次数と係数の属性を持つ poly クラス付き行列）。【未対応の理由】返り値が属性付きの行列であり、値モデルに行列型と任意属性が無いため",
-    "example": "poly(x, degree = 2)",
+    "description": "直交多項式の基底を行列で返します（次数と係数の属性を持つ poly クラス付き行列）。",
+    "example": "poly(1:4, degree = 2)",
     "caution": "",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "polym",
     "category": "モデル",
     "syntax": "polym(..., degree = 1, coefs = NULL, raw = FALSE)",
-    "description": "複数の変数に対する直交多項式の基底を行列で返します（poly の多変量版）。【未対応の理由】返り値が属性付きの行列であり、値モデルに行列型と任意属性が無いため",
+    "description": "複数の変数に対する直交多項式の基底を行列で返します（poly の多変量版）。【未対応の理由】返り値は正規化の係数（coefs）等の属性を持つ直交基底行列であり、属性つきオブジェクトを値モデルで表せないため",
     "example": "polym(x, y, degree = 2)",
     "caution": "",
     "status": "unsupported"
@@ -1239,10 +1239,10 @@ export const referenceAdvanced = [
     "name": "predict.poly",
     "category": "モデル",
     "syntax": "predict.poly(object, newdata, ...)",
-    "description": "poly オブジェクトの係数を使って、新しい x に対する多項式基底を計算する predict のメソッドです。【未対応の理由】polyオブジェクト（係数属性付き行列）を前提とし、行列を返すため",
-    "example": "predict(p, newdata = 1:5)",
+    "description": "poly オブジェクトの係数を使って、新しい x に対する多項式基底を計算する predict のメソッドです。",
+    "example": "predict.poly(poly(1:4, 2), 2.5)",
     "caution": "",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "pairs.profile",
@@ -1311,7 +1311,7 @@ export const referenceAdvanced = [
     "name": "printCoefmat",
     "category": "モデル",
     "syntax": "printCoefmat(x, digits = max(3L, getOption(\"digits\") - 2L), signif.stars = getOption(\"show.signif.stars\"), signif.legend = signif.stars, dig.tst = max(1L, min(5L, digits - 1L)), cs.ind = 1:k, tst.ind = k + 1, zap.ind = integer(), P.values = NULL, has.Pvalue = nc >= 4L && length(cn <- colnames(x)) && substr(cn[nc], 1L, 3L) %in%     c(\"Pr(\", \"p-v\"), eps.Pvalue=.Machine$double.eps, na.print=\"NA\", quote=FALSE, right=TRUE, ...)",
-    "description": "係数行列に有意性スター等を付けて表示するための整形表示関数です。【未対応の理由】行列を入力とし、コンソール表示の整形そのものを目的とするため（値モデルに行列型が無い）",
+    "description": "係数行列に有意性スター等を付けて表示するための整形表示関数です。【未対応の理由】行列の整形表示そのものを目的とする表示専用関数のため",
     "example": "printCoefmat(m)",
     "caution": "",
     "status": "unsupported"
