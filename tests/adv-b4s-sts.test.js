@@ -7,6 +7,7 @@ import { referenceAdvanced as refP2} from "../js/types/r/reference-advanced-part
 import { names as namesP1} from "../js/types/r/names-advanced-part1.js";
 import { names as namesP2} from "../js/types/r/names-advanced-part2.js";
 import { builtins} from "../js/types/r/functions-advanced-statsts.js";
+import { advancedBuiltins} from "../js/types/r/functions-advanced.js";
 import { definition} from "../js/types/r/index.js";
 
 // 高度モード B4S・R stats 時系列・平滑化班（sts）。
@@ -43,8 +44,8 @@ const SLICE = [
 "scatter.smooth",
 ];
 const SUPPORTED = [
-"ARMAacf", "ARMAtoMA", "bw.nrd", "bw.nrd0", "diffinv", "runmed", "smooth",
-"smoothEnds", "spec.taper",
+"ARMAacf", "ARMAtoMA", "acf2AR", "bw.nrd", "bw.nrd0", "diffinv", "embed", "runmed", "smooth",
+"smoothEnds", "spec.taper", "approx", "ksmooth", "loess.control", "spline",
 ];
 const NAMES_EXCLUDED = ["[.acf", "[.ts", "head.ts", "spec", "tail.ts"];
 
@@ -57,10 +58,13 @@ assert.deepEqual(ref7.map((r) => r.name), SLICE);
 assert.equal(new Set(ref7.map((r) => r.name)).size, 127);
 });
 
-test("sts data: 内訳は対応9／未対応118／未検証0", () => {
+test("sts data: 内訳は対応15／未対応112／未検証0", () => {
+// EXP2-X5 前提更新：acf2AR／embed が行列値モデルで対応化。
+// EXP3-Y1 前提更新：approx／ksmooth／loess.control／spline が
+// リスト値モデルで対応化。
 const count = (s) => ref7.filter((r) => r.status === s).length;
-assert.equal(count("supported"), 9);
-assert.equal(count("unsupported"), 118);
+assert.equal(count("supported"), 15);
+assert.equal(count("unsupported"), 112);
 assert.equal(count("unverified"), 0);
 assert.deepEqual(
 ref7.filter((r) => r.status === "supported").map((r) => r.name).sort(),
@@ -97,8 +101,13 @@ assert.ok(!baseItems.has(n), `基礎項目と重複: ${n}`);
 for (const r of ref7) assert.ok(!b4Items.has(r.name), r.name);
 });
 
-test("sts data: ハンドラは対応9関数のみ（未対応はエンジン側で名指し停止する）", () => {
-assert.deepEqual([...builtins.keys()].sort(), [...SUPPORTED].sort());
+test("sts data: ハンドラは対応15関数のみ（未対応はエンジン側で名指し停止する）", () => {
+// EXP2-X5：acf2AR／embed のハンドラは functions-advanced-e10.js 側、
+// EXP3-Y1：approx／ksmooth／loess.control／spline のハンドラは
+// functions-advanced-e11.js 側にあるため、スライス内蔵分は従来の
+// 9関数、追加6件は集約側で確認する。
+assert.deepEqual([...builtins.keys()].sort(), [...SUPPORTED].filter((n) => !["acf2AR", "embed", "approx", "ksmooth", "loess.control", "spline"].includes(n)).sort());
+for (const n of ["acf2AR", "embed", "approx", "ksmooth", "loess.control", "spline"]) assert.ok(advancedBuiltins.has(n), n);
 });
 
 // ============================================================

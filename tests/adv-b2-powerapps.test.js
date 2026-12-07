@@ -102,13 +102,15 @@ test("(a) 未対応・未検証には caution に理由がある", () => {
   }
 });
 
-test("(a) 件数内訳: supported 136 / unsupported 52 / unverified 5", () => {
+test("(a) 件数内訳: supported 137 / unsupported 52 / unverified 4", () => {
   // 監査班Aの裁定変更（2026-11-17）: Column は Learn
   // （function-columnnames-column）で動的レコードからの値取得と確定
   // できたため unverified → supported に変更した。内訳はその分移動する。
+  // E2（2026-11-19）: Summarize をパーサー拡張（As 構文）＋ ThisGroup
+  // 評価で実装し unverified → supported に変更した。内訳はその分移動する。
   const by = {};
   for (const r of referenceAdvanced) by[r.status] = (by[r.status] || 0) + 1;
-  assert.deepEqual(by, { supported: 136, unsupported: 52, unverified: 5 });
+  assert.deepEqual(by, { supported: 137, unsupported: 52, unverified: 4 });
 });
 
 test("(a) supported の関数にはハンドラがある（exactin は基礎演算子、Calendar/Clock は配下関数）", () => {
@@ -252,7 +254,11 @@ test("(b) テキスト: 典型・境界", async () => {
   assert.equal(await val("UniChar(9731)"), "☃");
   assert.equal(await val('Len("Hello")'), 5);
   assert.equal(await val('Len("")'), 0);
-  assert.equal(await val("Len(Table({Value: 1}, {Value: 2}))"), 2);
+  // CONV-R10-XFUNC-FX（FX-04）で是正：Len は単一列テーブルに行数では
+  // なく各値の長さのテーブルを返す（Learn function-len の公式例
+  // Len(["Hello", "to the", "World", ""]) → 5, 6, 5, 0）。数値は
+  // Power Fx の暗黙変換でテキスト化した長さ。
+  assert.deepEqual(await val("Len(Table({Value: 1}, {Value: 2}))"), [{ Value: 1 }, { Value: 1 }]);
   assert.equal(await val('Left("Hello", 2)'), "He");
   assert.equal(await val('Left("Hello", 0)'), "");
   assert.equal(await val('Left("Hello", 99)'), "Hello");
@@ -261,7 +267,9 @@ test("(b) テキスト: 典型・境界", async () => {
   assert.equal(await val('Mid("Hello", 2, 3)'), "ell");
   assert.equal(await val('Mid("Hello", 4)'), "lo");
   assert.equal(await val('Find("l", "Hello")'), 3);
-  assert.equal(await val('Find("L", "Hello")'), 3);
+  // CONV-R10-XFUNC-FX（FX-03）で是正：Find は StringComparison.Ordinal
+  // （大小区別あり）。"L" は "Hello" に含まれないため Blank。
+  assert.equal(await val('Find("L", "Hello")'), null);
   assert.equal(await val('Find("z", "Hello")'), null);
   assert.equal(await val('Find("l", "Hello", 4)'), 4);
   assert.equal(await val('Replace("Hello", 1, 1, "J")'), "Jello");
@@ -285,10 +293,14 @@ test("(b) テキスト: 典型・境界", async () => {
   assert.equal(await val('EncodeHTML("<a>")'), "&lt;a&gt;");
   assert.equal(await val('PlainText("<b>太字</b>")'), "太字");
   assert.deepEqual(await val('HashTags("投稿 #PowerFx と #テスト")'), [{ Value: "#PowerFx" }, { Value: "#テスト" }]);
-  assert.equal(await val('IsMatch("abc123", "[0-9]+")'), true);
+  // CONV-R10-XFUNC-FX（FX-05）で是正：IsMatch の既定は Complete
+  // （全体一致）。部分一致は Contains を明示する。Match の開始位置
+  // プロパティは StartMatch（Start は存在しない）。
+  assert.equal(await val('IsMatch("abc123", "[0-9]+")'), false);
+  assert.equal(await val('IsMatch("abc123", "[0-9]+", "Contains")'), true);
   assert.equal(await val('IsMatch("abc", "[0-9]+")'), false);
   assert.equal(await val('IsMatch("ABC", "abc", "IgnoreCase")'), true);
-  assert.equal(await val('Match("abc123", "[0-9]+").Start'), 4);
+  assert.equal(await val('Match("abc123", "[0-9]+").StartMatch'), 4);
   assert.equal(await val('Match("abc123", "[0-9]+").FullMatch'), "123");
   assert.equal(await val('Match("abc", "[0-9]+")'), null);
   assert.equal(await val('CountRows(MatchAll("a1 b2", "[a-z][0-9]"))'), 2);
@@ -299,7 +311,9 @@ test("(b) テキスト: 典型・境界", async () => {
   assert.equal(await val("IsNumeric(Blank())"), false);
   // Blank の伝播
   assert.equal(await val("Left(Blank(), 2)"), null);
-  assert.equal(await val("Len(Blank())"), null);
+  // CONV-R10-XFUNC-FX（FX-04）で是正：Len(Blank()) は Learn
+  // （function-len: blank には 0）の定義どおり 0 を返す。
+  assert.equal(await val("Len(Blank())"), 0);
 });
 
 test("(b) テキスト: 異常", async () => {
@@ -316,8 +330,11 @@ test("(b) 色と列挙（Calendar / Clock）", async () => {
   assert.equal(await val('ColorValue("red")'), "#FF0000");
   assert.equal(await val("RGBA(255, 0, 0, 1)"), "#FF0000");
   assert.equal(await val("RGBA(0, 128, 255, 0.5)"), "#0080FF80");
-  assert.equal(await val("ColorFade(RGBA(255, 0, 0, 1), -0.5)"), "#800000");
-  assert.equal(await val("ColorFade(RGBA(255, 0, 0, 1), 0.5)"), "#FF8080");
+  // CONV-R10-XFUNC-FX（FX-15）で是正：ColorFade のチャネル計算は
+  // microsoft/Power-Fx LibraryColor.cs が (int)Math.Floor（切り捨て）。
+  // 127.5 は 127 になるため #7F0000／#FF7F7F が正しい。
+  assert.equal(await val("ColorFade(RGBA(255, 0, 0, 1), -0.5)"), "#7F0000");
+  assert.equal(await val("ColorFade(RGBA(255, 0, 0, 1), 0.5)"), "#FF7F7F");
   assert.equal(await val("ColorFade(RGBA(255, 0, 0, 1), 0)"), "#FF0000");
   assert.match((await errOf("Set(r, RGBA(256, 0, 0, 1))")).message, /RGBA/);
   assert.match((await errOf('Set(r, ColorValue("notacolor"))')).message, /色として解釈できません/);
@@ -384,7 +401,11 @@ test("(b) コレクション変更: Remove / RemoveIf / Update / UpdateIf / Erro
   const setup = "ClearCollect(Items, {Name: \"A\", Done: false}, {Name: \"B\", Done: false});\n";
   let p = await first(setup + "Remove(Items, {Name: \"A\", Done: false}); Set(r, CountRows(Items))");
   assert.equal(p.model.variables.r, 1);
-  p = await first(setup + "Remove(Items, All); Set(r, CountRows(Items))");
+  // CONV-R10-XFUNC-FX（FX-08）で是正：Remove(コレクション, All) は
+  // Learn に無い形（All は指定レコードの全コピー削除フラグ）であり、
+  // 名前を挙げて停止する。全行削除は Clear で行う。
+  assert.match((await errOf(setup + "Remove(Items, All)"))?.message || "", /Clear/);
+  p = await first(setup + "Clear(Items); Set(r, CountRows(Items))");
   assert.equal(p.model.variables.r, 0);
   p = await first(setup + "RemoveIf(Items, Name = \"B\"); Set(r, CountRows(Items))");
   assert.equal(p.model.variables.r, 1);
@@ -425,8 +446,12 @@ test("(b) 日時: 生成・分解・加減・曜日", async () => {
   assert.equal(await val('DateAdd(Date(2026, 1, 15), -1, "Years")'), "2025-01-15");
   assert.equal(await val('DateAdd(DateTime(2026, 1, 15, 13, 0, 0), 90, "Minutes")'), "2026-01-15T14:30:00");
   assert.equal(await val("DateDiff(Date(2026, 1, 1), Date(2026, 2, 1))"), 31);
-  assert.equal(await val('DateDiff(Date(2026, 1, 15), Date(2026, 3, 14), "Months")'), 1);
-  assert.equal(await val('DateDiff(Date(2026, 1, 15), Date(2027, 1, 14), "Years")'), 0);
+  // CONV-R10-XFUNC-FX（FX-06）で是正：DateDiff は単位境界を跨いだ数
+  // （Learn 公式例 2013-07-15→2014-01-01 の Months=6／Years の
+  // 2025-12-31→2026-01-01=1、LibraryDate.cs の境界差）。満了月数・
+  // 満了年数ではないため 2／1 が正しい。
+  assert.equal(await val('DateDiff(Date(2026, 1, 15), Date(2026, 3, 14), "Months")'), 2);
+  assert.equal(await val('DateDiff(Date(2026, 1, 15), Date(2027, 1, 14), "Years")'), 1);
   assert.equal(await val('DateDiff(Date(2026, 1, 15), Date(2027, 1, 15), "Years")'), 1);
   assert.equal(await val("EDate(Date(2026, 1, 31), 1)"), "2026-02-28");
   assert.equal(await val("EDate(Date(2026, 1, 15), -1)"), "2025-12-15");
@@ -616,9 +641,9 @@ test("(c) 追加の未対応項目も名前を挙げて停止する", async () =
 });
 
 // ---------------- (d) 未検証項目 ----------------
-const UNVERIFIED = ["AsType", "IsType", "RecordOf", "Summarize", "Type"];
-test("(d) 未検証5件はカタログで unverified と明記される", () => {
-  assert.equal(UNVERIFIED.length, 5);
+const UNVERIFIED = ["AsType", "IsType", "RecordOf", "Type"];
+test("(d) 未検証4件はカタログで unverified と明記される", () => {
+  assert.equal(UNVERIFIED.length, 4);
   for (const name of UNVERIFIED) {
     const r = referenceAdvanced.find((x) => x.name === name);
     assert.ok(r, name);
@@ -631,7 +656,6 @@ for (const [name, code] of [
   ["AsType", 'Set(r, AsType({A: 1}, "Orders"))'],
   ["IsType", 'Set(r, IsType({A: 1}, "Orders"))'],
   ["RecordOf", 'Set(r, RecordOf("Orders"))'],
-  ["Summarize", "Set(r, Summarize(Table({A: 1}), A))"],
   ["Type", 'Set(r, Type("Orders"))'],
 ]) {
   test(`(d) 未検証 ${name} は未対応と同様に名前を挙げて停止する`, async () => {
@@ -641,6 +665,35 @@ for (const [name, code] of [
     assert.match(err.message, /対応していません/);
   });
 }
+
+// ---------------- (e) E2: Summarize ----------------
+test("(e) Summarize は ThisGroup で集計し、グループは初出順になる", async () => {
+  const v = await val(
+    'Summarize(Table({Country: "日本", City: "東京", Population: 14}, {Country: "日本", City: "大阪", Population: 9}, {Country: "米国", City: "NYC", Population: 8}), Country, Sum(ThisGroup, Population) As \'Total Population\', Concat(ThisGroup, City) As Cities)',
+  );
+  assert.deepEqual(v, [
+    { Country: "日本", "Total Population": 23, Cities: "東京大阪" },
+    { Country: "米国", "Total Population": 8, Cities: "NYC" },
+  ]);
+});
+test("(e) Summarize は引数順不同と複数グループ列を受ける", async () => {
+  const v = await val(
+    "Summarize(Table({A: 1, B: \"x\", V: 10}, {A: 1, B: \"y\", V: 20}, {A: 1, B: \"x\", V: 30}), CountRows(ThisGroup) As N, A, B, Sum(ThisGroup, V) As Total)",
+  );
+  assert.deepEqual(v, [
+    { A: 1, B: "x", N: 2, Total: 40 },
+    { A: 1, B: "y", N: 1, Total: 20 },
+  ]);
+});
+test("(e) Summarize の検証: グループ列なし・As なしはエラー、As の他関数への影響なし", async () => {
+  const e1 = await errOf("Set(r, Summarize(Table({A: 1, B: 2}), Sum(ThisGroup, A) As T, Sum(ThisGroup, B) As U))");
+  assert.match(e1.message, /グループ化する列が少なくとも1つ必要/);
+  const e2 = await errOf("Set(r, Summarize(Table({A: 1, B: 2}), A, B))");
+  assert.match(e2.message, /As で名前を付けた集計列が少なくとも1つ必要/);
+  // As 構文は Summarize の引数内だけで受理され、他の呼び出しでは従来どおり解釈できない
+  const e3 = await errOf("Set(r, Sum(1 As X))");
+  assert.ok(e3, "Sum(1 As X) は受理されない");
+});
 
 // ---------------- 教材・用語集 ----------------
 test("教材6件はすべて実行でき、refs が実在する", async () => {

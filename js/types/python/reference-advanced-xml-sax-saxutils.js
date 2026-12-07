@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.saxutils.XMLFilterBase",
   "description": "xml.sax.saxutils のクラス「XMLFilterBase」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.saxutils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.utils.html#xml.sax.saxutils.XMLFilterBase"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.saxutils.XMLFilterBase.getParent()",
   "description": "xml.sax.saxutils のメソッド「XMLFilterBase.getParent」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.saxutils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.utils.html#xml.sax.saxutils.XMLFilterBase.getParent"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.saxutils.XMLFilterBase.setParent()",
   "description": "xml.sax.saxutils のメソッド「XMLFilterBase.setParent」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.saxutils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.utils.html#xml.sax.saxutils.XMLFilterBase.setParent"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.saxutils.XMLGenerator",
   "description": "xml.sax.saxutils のクラス「XMLGenerator」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.saxutils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.utils.html#xml.sax.saxutils.XMLGenerator"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.saxutils.prepare_input_source()",
   "description": "xml.sax.saxutils の関数「prepare_input_source」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.saxutils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.utils.html#xml.sax.saxutils.prepare_input_source"
  },
  {

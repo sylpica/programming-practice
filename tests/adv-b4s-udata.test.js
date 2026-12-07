@@ -7,6 +7,7 @@ import { names as names1 } from "../js/types/r/names-advanced-part1.js";
 import { names as names2 } from "../js/types/r/names-advanced-part2.js";
 import { names as names7 } from "../js/types/r/names-advanced-part7.js";
 import { builtins } from "../js/types/r/functions-advanced-utilsdata.js";
+import { advancedBuiltins } from "../js/types/r/functions-advanced.js";
 
 // 高度モード B4S・udata 班（R utils：データ操作・入出力）。
 // 期待値は公式ヘルプ（stat.ethz.ch R-manual）の Usage／Examples と
@@ -50,7 +51,8 @@ const warnHas = async (code, re, model) => {
 
 // ---------- 内容の自己検査（分母・重複・状態内訳） ----------
 
-test("part9: 37項目・正規7フィールド・状態内訳 14/23/0", () => {
+test("part9: 37項目・正規7フィールド・状態内訳 15/22/0", () => {
+// EXP2-X5 前提更新：adist が行列値モデルで対応化（14/23→15/22）。
   assert.equal(ref9.length, 37);
   const counts = { supported: 0, unsupported: 0, unverified: 0 };
   for (const it of ref9) {
@@ -65,7 +67,7 @@ test("part9: 37項目・正規7フィールド・状態内訳 14/23/0", () => {
     ]);
     counts[it.status] += 1;
   }
-  assert.deepEqual(counts, { supported: 14, unsupported: 23, unverified: 0 });
+  assert.deepEqual(counts, { supported: 15, unsupported: 22, unverified: 0 });
   const names = ref9.map((i) => i.name);
   assert.equal(new Set(names).size, 37);
 });
@@ -83,7 +85,9 @@ test("part9: names は35件、既存 part と重複なし、.checkHT/.romans は
 
 test("part9: supported 項目は全てハンドラを持ち、逆も成り立つ", () => {
   for (const it of ref9) {
-    if (it.status === "supported") assert.ok(builtins.has(it.name), it.name);
+    // EXP2-X5：adist のハンドラは functions-advanced-e10.js 側にあるため
+    // 集約（advancedBuiltins）で確認する（E6 の smodel 前例と同じ）。
+    if (it.status === "supported") assert.ok(advancedBuiltins.has(it.name), it.name);
   }
   for (const k of builtins.keys()) {
     assert.equal(ref9.find((i) => i.name === k)?.status, "supported", k);
@@ -124,7 +128,11 @@ test("URLencode/URLdecode: 多バイト・NA・異常系", async () => {
   await outIs('print(URLencode("あ"))', ['c("%E3%81%82")']);
   await outIs('print(URLdecode("%E3%81%82"))', ['c("あ")']);
   await outIs('print(URLdecode("a+b"))', ['c("a+b")']);
-  await outIs("print(URLencode(NA))", ['c("NA")']);
+  // FIX53-R（D-R10-7c）：旧ピンは誤り。実 R 4.3.3 では裸の NA
+  // （論理 NA）の URLencode は "non-character argument" エラー
+  // （2026-11-23 実 R 4.3.3 で再実測。"NA" になるのは
+  // NA_character_ の場合）。
+  await errMatch("URLencode(NA)", /non-character argument/);
   await errMatch("URLencode(42)", /non-character argument/);
   await errMatch("URLdecode(42)", /argument must be a character vector of length 1/);
   await errMatch('URLdecode("a%zzb")', /embedded nul in string/);
@@ -344,8 +352,9 @@ test("未対応: ファイル入出力・データセット・表示系は名指
 });
 
 test("未対応: 表せない戻り値の関数は名指しで停止", async () => {
+  // EXP2-X5 前提更新：adist は戻り値の行列が値モデルで表せるように
+  // なったため対応化し、この一覧から外した（根拠は EXP2-X5.md）。
   const cases = [
-    ['adist("kitten", "sitting")', "adist"],
     ['aregexec("laysy", "1 lazy")', "aregexec"],
     ["as.relistable(c(1, 2))", "as.relistable"],
     ["relist(c(1, 2), c(1, 2))", "relist"],

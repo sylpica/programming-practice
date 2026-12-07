@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Attributes.getLength()",
   "description": "xml.sax.xmlreader のメソッド「Attributes.getLength」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Attributes.getLength"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Attributes.getNames()",
   "description": "xml.sax.xmlreader のメソッド「Attributes.getNames」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Attributes.getNames"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Attributes.getType()",
   "description": "xml.sax.xmlreader のメソッド「Attributes.getType」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Attributes.getType"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Attributes.getValue()",
   "description": "xml.sax.xmlreader のメソッド「Attributes.getValue」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Attributes.getValue"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.AttributesNS.getNameByQName()",
   "description": "xml.sax.xmlreader のメソッド「AttributesNS.getNameByQName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.AttributesNS.getNameByQName"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.AttributesNS.getQNameByName()",
   "description": "xml.sax.xmlreader のメソッド「AttributesNS.getQNameByName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.AttributesNS.getQNameByName"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.AttributesNS.getQNames()",
   "description": "xml.sax.xmlreader のメソッド「AttributesNS.getQNames」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.AttributesNS.getQNames"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.AttributesNS.getValueByQName()",
   "description": "xml.sax.xmlreader のメソッド「AttributesNS.getValueByQName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.AttributesNS.getValueByQName"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.IncrementalParser",
   "description": "xml.sax.xmlreader のクラス「IncrementalParser」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.IncrementalParser"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.IncrementalParser.close()",
   "description": "xml.sax.xmlreader のメソッド「IncrementalParser.close」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.IncrementalParser.close"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.IncrementalParser.feed()",
   "description": "xml.sax.xmlreader のメソッド「IncrementalParser.feed」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.IncrementalParser.feed"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.IncrementalParser.prepareParser()",
   "description": "xml.sax.xmlreader のメソッド「IncrementalParser.prepareParser」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.IncrementalParser.prepareParser"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.IncrementalParser.reset()",
   "description": "xml.sax.xmlreader のメソッド「IncrementalParser.reset」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.IncrementalParser.reset"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Locator",
   "description": "xml.sax.xmlreader のクラス「Locator」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Locator"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Locator.getColumnNumber()",
   "description": "xml.sax.xmlreader のメソッド「Locator.getColumnNumber」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Locator.getColumnNumber"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Locator.getLineNumber()",
   "description": "xml.sax.xmlreader のメソッド「Locator.getLineNumber」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Locator.getLineNumber"
  },
  {
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Locator.getPublicId()",
   "description": "xml.sax.xmlreader のメソッド「Locator.getPublicId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Locator.getPublicId"
  },
  {
@@ -307,8 +307,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.Locator.getSystemId()",
   "description": "xml.sax.xmlreader のメソッド「Locator.getSystemId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.Locator.getSystemId"
  },
  {
@@ -317,8 +317,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader",
   "description": "xml.sax.xmlreader のクラス「XMLReader」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.getContentHandler()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.getContentHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.getContentHandler"
  },
  {
@@ -337,8 +337,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.getDTDHandler()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.getDTDHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.getDTDHandler"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.getEntityResolver()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.getEntityResolver」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.getEntityResolver"
  },
  {
@@ -357,8 +357,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.getErrorHandler()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.getErrorHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.getErrorHandler"
  },
  {
@@ -367,8 +367,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.getFeature()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.getFeature」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.getFeature"
  },
  {
@@ -377,8 +377,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.getProperty()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.getProperty」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.getProperty"
  },
  {
@@ -387,8 +387,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.parse()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.parse」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.parse"
  },
  {
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setContentHandler()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setContentHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setContentHandler"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setDTDHandler()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setDTDHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setDTDHandler"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setEntityResolver()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setEntityResolver」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setEntityResolver"
  },
  {
@@ -427,8 +427,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setErrorHandler()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setErrorHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setErrorHandler"
  },
  {
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setFeature()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setFeature」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setFeature"
  },
  {
@@ -447,8 +447,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setLocale()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setLocale」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setLocale"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.xmlreader.XMLReader.setProperty()",
   "description": "xml.sax.xmlreader のメソッド「XMLReader.setProperty」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.xmlreader",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.reader.html#xml.sax.xmlreader.XMLReader.setProperty"
  }
 ];

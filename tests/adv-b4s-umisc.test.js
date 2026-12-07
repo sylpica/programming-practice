@@ -10,6 +10,7 @@ import { names as namesP1} from "../js/types/r/names-advanced-part1.js";
 import { names as namesP2} from "../js/types/r/names-advanced-part2.js";
 import { names as namesP5} from "../js/types/r/names-advanced-part5.js";
 import { builtins} from "../js/types/r/functions-advanced-utilsmisc.js";
+import { advancedBuiltins } from "../js/types/r/functions-advanced.js";
 import { definition} from "../js/types/r/index.js";
 
 // 高度モード B4S・R utils その他全般班（umisc）。
@@ -41,14 +42,14 @@ assert.deepEqual(ref10.map((r) => r.name), SLICE);
 assert.equal(new Set(ref10.map((r) => r.name)).size, 284);
 });
 
-test("umisc data: 内訳は対応2／未対応282／未検証0", () => {
+test("umisc data: 内訳は対応3／未対応281／未検証0", () => {
 const count = (s) => ref10.filter((r) => r.status === s).length;
-assert.equal(count("supported"), 2);
-assert.equal(count("unsupported"), 282);
+assert.equal(count("supported"), 3);
+assert.equal(count("unsupported"), 281);
 assert.equal(count("unverified"), 0);
 assert.deepEqual(
 ref10.filter((r) => r.status === "supported").map((r) => r.name).sort(),
-["formatOL", "formatUL"],
+["flush.console", "formatOL", "formatUL"],
 );
 });
 
@@ -91,7 +92,11 @@ assert.ok(!baseItems.has(r.name), r.name);
 });
 
 test("umisc data: ハンドラは formatUL／formatOL のみ", () => {
+// E6 前提更新：flush.console は E6 で対応化したが実装は
+// functions-advanced-e6.js 側のため、このファイルの builtins は
+// 従来どおり2件。集約側に flush.console があることを確認する。
 assert.deepEqual([...builtins.keys()].sort(), ["formatOL", "formatUL"]);
+assert.ok(advancedBuiltins.has("flush.console"));
 });
 
 // ============================================================
@@ -233,7 +238,7 @@ const r = await run(code, model);
 return [r.error,...(r.paths || []).map((p) => p.error)].filter(Boolean);
 };
 
-test("umisc unsupported: 全282件が停止し、値を返さない", async () => {
+test("umisc unsupported: 全281件が停止し、値を返さない", async () => {
 const nameSet = new Set(names10);
 for (const r of ref10) {
 if (r.status === "supported") continue;
@@ -260,7 +265,7 @@ const reps = [
 "person", "bibentry", "citation", "object.size", // 構造化オブジェクト
 "getFromNamespace", "getS3method", "methods", "isS3method", // 内省
 "removeSource", "getParseData", // 言語オブジェクト
-"alarm", "flush.console", "txtProgressBar", // 副作用のみ
+"alarm", "txtProgressBar", // 副作用のみ（flush.console は E6 で対応化）
 "hashtab", "charClass", "warnErrList", // 実験的・内部
 "edit", "fix", "savehistory", // 編集・履歴
 ];

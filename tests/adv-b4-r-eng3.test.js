@@ -110,7 +110,9 @@ test("eng3 constructors and vector()", async () => {
   await outIs('print(vector())', ["c()"]);
   await errMatch('print(numeric(-1))', /invalid 'length' argument/);
   await errMatch('print(vector("foo"))', /cannot make a vector of mode/);
-  await errMatch('print(vector("list", 2))', /未対応/);
+  // EXP3-Y1 前提更新：リスト値モデルの導入で vector("list") が実 R
+  // どおり NULL のリストを返すようになった（旧前提はリスト型なし）。
+  await outIs('print(vector("list", 2))', ["list(NULL, NULL)"]);
 });
 test("eng3 as.double/as.integer/as.logical/as.null/as.vector/strtoi", async () => {
   await outIs('print(as.double(c("1.5", "x")))', ["c(1.5, NA)"]);
@@ -127,7 +129,10 @@ test("eng3 as.double/as.integer/as.logical/as.null/as.vector/strtoi", async () =
   await outIs('print(as.null(c(1, 2)))', ["NULL"]);
   await outIs('print(as.vector(c(a = 1, b = 2)))', ["c(1, 2)"]); // 名前は除去
   await outIs('print(as.vector(1:3, "character"))', ['c("1", "2", "3")']);
-  await errMatch(DF + 'print(as.vector(df))', /未対応/);
+  // EXP3-Y1 前提更新：as.vector(data.frame) は実 R どおり列のリストを
+  // 返すようになった（旧前提はリスト型なし。mode 指定時の deparse
+  // 文字列化は引き続き未対応として停止する）。
+  await outIs(DF + 'print(as.vector(df))', ["list(x = c(1, 2), y = c(3, 4))"]);
   await outIs('print(strtoi(c("0x10", "010", "42", "zz")))', ["c(16, 8, 42, NA)"]);
   await outIs('print(strtoi("ff", 16))', ["c(255)"]);
   await outIs('print(strtoi(c("-12", NA)))', ["c(-12, NA)"]);
@@ -147,7 +152,10 @@ test("eng3 append/lengths/NROW/NCOL/dim/colnames/rownames", async () => {
   await outIs('print(NROW(NULL))', ["0"]);
   await outIs(DF + 'print(NCOL(df))', ["2"]);
   await outIs('print(NCOL(c(1, 2)))', ["1"]);
-  await outIs('print(NCOL(NULL))', ["0"]);
+  // FIX53-R（D-R10-6）：旧ピンは誤り。実 R 4.3.3 の NCOL 本体
+  // （if (length(d <- dim(x)) > 1L) d[2L] else 1L）により
+  // NCOL(NULL) は 1L（2026-11-23 実 R 4.3.3 で再実測）。
+  await outIs('print(NCOL(NULL))', ["1"]);
   await outIs(DF + 'print(dim(df))', ["c(2, 2)"]);
   await outIs('print(dim(c(1, 2)))', ["NULL"]);
   await outIs('print(dim(NULL))', ["NULL"]);
@@ -187,7 +195,12 @@ test("eng3 cbind/rbind data.frame forms and named stops", async () => {
     DF + 'print(cbind(df, 10:11))', // 列名は deparse の "10:11"
     ["x: c(1, 2)\ny: c(3, 4)\n10:11: c(10, 11)"],
   );
-  await errMatch('print(cbind(1:3, 4:6))', /行列を返すため未対応/);
+  // EXP2-X5 前提更新：行列値モデル導入でベクトルのみの cbind は
+  // 行列を返して対応化した（実 R 差分照合済み、EXP2-X5.md）。
+  await outIs(
+    'print(cbind(1:3, 4:6))',
+    ["matrix(c(1, 2, 3, 4, 5, 6), nrow = 3, ncol = 2)"],
+  );
   await errMatch(
     DF + 'print(cbind(df, data.frame(z = 1:3)))',
     /arguments imply differing number of rows/,
@@ -200,7 +213,10 @@ test("eng3 cbind/rbind data.frame forms and named stops", async () => {
     'print(rbind(data.frame(x = 1), data.frame(z = 1)))',
     /numbers of columns of arguments do not match/,
   );
-  await errMatch('print(rbind(1:3, 4:6))', /行列を返すため未対応/);
+  await outIs(
+    'print(rbind(1:3, 4:6))',
+    ["matrix(c(1, 4, 2, 5, 3, 6), nrow = 2, ncol = 3)"],
+  );
 });
 test("eng3 merge", async () => {
   await outIs(
@@ -248,9 +264,13 @@ test("eng3 expand.grid", async () => {
 });
 test("eng3 colSums/rowSums/colMeans/rowMeans on data frames", async () => {
   await outIs(DF + 'print(colSums(df))', ["c(x = 3, y = 7)"]);
-  await outIs(DF + 'print(rowSums(df))', ["c(1 = 4, 2 = 6)"]);
+  // CONV-R5-RJS：実 R 4.3.3 では既定行名（"1".."n"）のデータフレームの
+  // rowSums は無名になる（旧ピンは自動行名が結果名に現れる誤挙動を
+  // 固定していたため実測に合わせて変更）。
+  await outIs(DF + 'print(rowSums(df))', ["c(4, 6)"]);
   await outIs(DF + 'print(colMeans(df))', ["c(x = 1.5, y = 3.5)"]);
-  await outIs(DF + 'print(rowMeans(df))', ["c(1 = 2, 2 = 3)"]);
+  // CONV-R5-RJS：rowSums と同じく既定行名では無名（実 R 4.3.3 実測）。
+  await outIs(DF + 'print(rowMeans(df))', ["c(2, 3)"]);
   await outIs(
     'print(colSums(data.frame(x = c(1, NA), y = c(3, 4)), na.rm = TRUE))',
     ["c(x = 1, y = 7)"],

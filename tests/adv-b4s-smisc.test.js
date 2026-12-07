@@ -386,8 +386,13 @@ test("smisc unsupported: clustering, dist, matrices, fft", async () => {
   await stopIs("as.hclust(1)", "as.hclust");
   await stopIs("cophenetic(1)", "cophenetic");
   await stopIs("cutree(1, 2)", "cutree");
-  await stopIs("toeplitz(1:5)", "toeplitz");
-  await stopIs("toeplitz2(1:5)", "toeplitz2");
+  // EXP2-X5 前提更新：toeplitz／toeplitz2 は行列値モデルで対応化した
+  // ため停止対象から外す。toeplitz2 は nrow／ncol 両方省略時に実 R
+  // でもエラーになる形だけを固定する。根拠は EXP2-X5.md。
+  {
+    const errs = await errOf("toeplitz2(1:5)");
+    assert.ok(errs.some((e) => e.message.includes("どちらかが必要です")), "toeplitz2(1:5) -> " + JSON.stringify(errs));
+  }
   await stopIs("fft(1:4)", "fft");
   await stopIs("mvfft(1)", "mvfft");
 });
@@ -422,9 +427,11 @@ test("smisc unsupported: S3 methods and graphics", async () => {
   await stopIs("print.hclust(1)", "print.hclust");
   await stopIs("print.loadings(1)", "print.loadings");
   await stopIs("print.ts(1)", "print.ts");
-  // .preformat.ts は先頭が "." のため、このシミュレータのパーサが
-  // 呼び出し式として解釈できず構文エラーになる（誤った値は返らない）。
-  await errMatch(".preformat.ts(1)", /式を解釈できません/);
+  // .preformat.ts は先頭ドット名。修正バッチ48の統合裁定(E)で R 方言の
+  // 字句規則が実 R の名前規則どおり先頭ドットを受理するようになり、
+  // 構文エラーではなく関数名を名指して停止する（実 R でも名前解決の
+  // 段階で止まる）。
+  await stopIs(".preformat.ts(1)", ".preformat.ts");
   await stopIs("biplot(1)", "biplot");
   await stopIs("biplot.princomp(1)", "biplot.princomp");
   await stopIs("plot.dendrogram(1)", "plot.dendrogram");

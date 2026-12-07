@@ -479,9 +479,11 @@ test("sdist argument errors and unsupported stops", async () => {
   // 部分一致（実 R どおり）
   await numsApprox("print(pnorm(1, mea=2))", [0.15865525393145705]);
   await numsApprox("print(dnorm(0, lo=TRUE))", [-0.91893853320467278]);
-  // 未対応4関数は名指し停止（理由はリファレンス項目と報告書に明記）
-  await errMatch("print(ptukey(3, 5, 10))", /このR関数は説明に対応していません：ptukey/);
-  await errMatch("print(qtukey(0.95, 5, 10))", /このR関数は説明に対応していません：qtukey/);
-  await errMatch("print(psmirnov(0.3, c(10, 12)))", /このR関数は説明に対応していません：psmirnov/);
-  await errMatch("print(qsmirnov(0.95, c(10, 12)))", /このR関数は説明に対応していません：qsmirnov/);
+  // E6 前提更新（2026-11-19）：ptukey／qtukey／psmirnov／qsmirnov は
+  // 実 R（nmath／ks.c）の移植で対応化したため、名指し停止ではなく
+  // 実 R 4.3.3 の実測値を返す（根拠は docs/audit/EXP-E6-R.md）。
+  await outIs("print(ptukey(3, 5, 10))", ["c(0.717013452015528)"]);
+  await outIs("print(qtukey(0.95, 5, 10))", ["c(4.654293075543335)"]);
+  await outIs("print(psmirnov(0.3, c(10, 12)))", ["c(0.3702922464532371)"]);
+  await outIs("print(qsmirnov(0.95, c(10, 12)))", ["c(0.55)"]);
 });

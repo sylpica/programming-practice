@@ -38,7 +38,7 @@ const EXPECTED_NAMES = [
   "DriveGetSerial", "DriveGetSpaceFree", "DriveGetStatus", "DriveGetStatusCD", "DriveGetType", "DriveLock",
   "DriveRetract", "DriveSetLabel", "DriveUnlock", "Edit", "EditGetCurrentCol", "EditGetCurrentLine",
   "EditGetLine", "EditGetLineCount", "EditGetSelectedText", "EditPaste", "Else", "EnvGet",
-  "EnvSet", "Exit", "ExitApp", "Exp", "FileAppend", "FileCopy",
+  "EnvSet", "Error", "Exit", "ExitApp", "Exp", "FileAppend", "FileCopy",
   "FileCreateShortcut", "FileDelete", "FileEncoding", "FileExist", "FileGetAttrib", "FileGetShortcut",
   "FileGetSize", "FileGetTime", "FileGetVersion", "FileInstall", "FileMove", "FileOpen",
   "FileRead", "FileRecycle", "FileRecycleEmpty", "FileSelect", "FileSetAttrib", "FileSetTime",
@@ -92,10 +92,11 @@ const EXPECTED_NAMES = [
   "RegExMatchInfo.Pos", "RegExMatchInfo.Len", "RegExMatchInfo.Name",
 ];
 
-test("adv-b2 catalog: 405件が過不足なく収載されている", () => {
+test("adv-b2 catalog: 406件が過不足なく収載されている", () => {
+  // バッチ53 CAT-R10-06 是正：Error 束ね項目（例外クラス群）を追加し406件。
   const names = referenceAdvanced.map((e) => e.name);
-  assert.equal(names.length, 405);
-  assert.equal(new Set(names).size, 405, "重複がある");
+  assert.equal(names.length, 406);
+  assert.equal(new Set(names).size, 406, "重複がある");
   assert.deepEqual([...names].sort(), [...EXPECTED_NAMES].sort());
 });
 
@@ -111,7 +112,7 @@ test("adv-b2 catalog: 項目の形・status・source（supported は併記しな
       assert.ok(e.caution.includes("未対応"), `${e.name} の caution に理由（未対応）が必要`);
   }
   const sup = referenceAdvanced.filter((e) => e.status === "supported");
-  assert.equal(sup.length, 98, "supported は98件");
+  assert.equal(sup.length, 99, "supported は99件（バッチ53で Error 束ね項目を追加）");
   assert.equal(referenceAdvanced.filter((e) => e.status === "unsupported").length, 307);
   assert.equal(referenceAdvanced.filter((e) => e.status === "unverified").length, 0);
 });
@@ -150,14 +151,19 @@ test("adv-b2 gating: 未適用では基礎どおり停止し、applyAdvancedEngi
 test("adv-b2 math: 典型・境界・異常", async () => {
   let r = await run("a := Abs(-5)\nb := Ceil(1.2)\nc := Floor(1.8)\ne := Exp(0)");
   assert.equal(errOf(r), null);
-  // Float 入力の結果は Float として保持され、スナップショットでは "2.0" の形で見える。
-  assert.deepEqual([vars(r).a, vars(r).b, vars(r).c, vars(r).e], [5, "2.0", "1.0", 1]);
+  // バッチ53 SR-06 是正：公式 Math 文書では Ceil/Floor の戻り値は
+  // Integer、Exp・Sqrt・Log・Ln などは Float。従来ピンは入力 Float に
+  // 引きずられた型を期待していたため、原典に基づきピンを是正した。
+  assert.deepEqual([vars(r).a, vars(r).b, vars(r).c, vars(r).e], [5, 2, 1, "1.0"]);
   r = await run("x := Sqrt(9)\ny := Log(100)\nz := Ln(1)");
-  assert.equal(vars(r).x, 3);
-  assert.equal(vars(r).y, 2);
-  assert.equal(vars(r).z, 0);
-  r = await run("x := Mod(-5, 3)"); // 符号は除数に一致 → 1
-  assert.equal(vars(r).x, 1);
+  assert.equal(vars(r).x, "3.0");
+  assert.equal(vars(r).y, "2.0");
+  assert.equal(vars(r).z, "0.0");
+  r = await run("x := Mod(-5, 3)"); // 符号は被除数に一致 → -2
+  // CONV-R7-SMALL 是正：従来ピンは「符号は除数に一致 → 1」だったが、
+  // 公式ドキュメント（Math の Mod）は「結果の符号は常に第1引数
+  // （被除数）と同じ」と明記する。原典に基づきピンを是正した。
+  assert.equal(vars(r).x, -2);
   // A2監査 F4：Round の戻り値の型は桁数で決まる（省略・0・負→Integer、
   // 正→Float）。従来の期待値 "3.0" は入力 Float に引きずられた誤り。
   r = await run("x := Round(2.5)\ny := Round(3.14159, 2)\nz := Round(1234, -2)");
@@ -344,9 +350,12 @@ test("adv-b2 Map メソッド: 典型・境界・異常", async () => {
 });
 
 test("adv-b2 Object 関数とメソッド", async () => {
-  let r = await run('o := {x: 1}\na := ObjHasOwnProp(o, "x")\nb := ObjOwnPropCount(o)\nc := HasProp(o, "x")\ne := HasMethod([1], "Push")\nf := IsObject(o)\ng := HasBase(o)');
+  // バッチ53 SR-05 是正：公式 HasBase の構文は HasBase(Value, BaseObj)
+  // の2引数で、1引数呼び出しは存在しない。基底は本モデルの境界上
+  // 取得できないため、正直な 0 を返す（リファレンスに明記）。
+  let r = await run('o := {x: 1}\na := ObjHasOwnProp(o, "x")\nb := ObjOwnPropCount(o)\nc := HasProp(o, "x")\ne := HasMethod([1], "Push")\nf := IsObject(o)\ng := HasBase(o, {})');
   assert.deepEqual([vars(r).a, vars(r).b, vars(r).c, vars(r).e, vars(r).f, vars(r).g],
-    [1, 1, 1, 1, 1, 1]);
+    [1, 1, 1, 1, 1, 0]);
   r = await run('o := {x: 1}\no.DefineProp("y", {Value: 9})\nv := o.y\nd := o.GetOwnPropDesc("x")\nw := d.Value');
   assert.equal(vars(r).v, 9);
   assert.equal(vars(r).w, 1);

@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "zoneinfo.TZPATH",
   "description": "ZoneInfo が tz データを探すパスのタプル。",
   "example": "import zoneinfo\nprint(zoneinfo.TZPATH)",
-  "caution": "本アプリの高度モードでは未検証です。探索パスは実行環境に依存するため。",
-  "status": "unverified",
+  "caution": "システムの tz データベースが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.TZPATH"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "zoneinfo.ZoneInfo(key)",
   "description": "IANA タイムゾーン（例 \"Asia/Tokyo\"）を表す tzinfo。",
   "example": "import zoneinfo\nprint(zoneinfo.ZoneInfo(\"Asia/Tokyo\"))",
-  "caution": "本アプリの高度モードでは未検証です。エンジンに tz データベースが無いため、生成を確定できない。datetime.timezone による代用はしない。",
-  "status": "unverified",
+  "caution": "システムの tz データベースが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.ZoneInfo"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "zoneinfo.ZoneInfo.clear_cache(only_keys=None)",
   "description": "ZoneInfo のキャッシュを消去するクラスメソッド。",
   "example": "import zoneinfo\nzoneinfo.ZoneInfo.clear_cache()",
-  "caution": "本アプリの高度モードでは未検証です。キャッシュ対象の tz データが無いため。",
-  "status": "unverified",
+  "caution": "実 CPython 3.12.3 と差分照合し確認済みです。モデルにはキャッシュ対象の tz データがないため、呼び出しても実質何もしません（戻り値は None）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.ZoneInfo.clear_cache"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "zoneinfo.ZoneInfo.from_file(file_obj, /, key=None)",
   "description": "TZif ファイルから ZoneInfo を作るクラスメソッド。",
   "example": "import zoneinfo\nprint(zoneinfo.ZoneInfo.from_file)",
-  "caution": "本アプリの高度モードでは未検証です。TZif ファイルの読み込みと tz データ確定ができないため。",
-  "status": "unverified",
+  "caution": "システムの tz データベースが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.ZoneInfo.from_file"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "ZoneInfo.key",
   "description": "このタイムゾーンの IANA キー（文字列）。",
   "example": "import zoneinfo\nprint(zoneinfo.ZoneInfo(\"UTC\").key)",
-  "caution": "本アプリの高度モードでは未検証です。ZoneInfo 自体の生成が未検証のため。",
-  "status": "unverified",
+  "caution": "システムの tz データベースが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.ZoneInfo.key"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "zoneinfo.ZoneInfo.no_cache(key)",
   "description": "キャッシュを使わずに ZoneInfo を作るクラスメソッド。",
   "example": "import zoneinfo\nprint(zoneinfo.ZoneInfo.no_cache(\"UTC\"))",
-  "caution": "本アプリの高度モードでは未検証です。tz データベースが無いため。",
-  "status": "unverified",
+  "caution": "システムの tz データベースが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.ZoneInfo.no_cache"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "zoneinfo.available_timezones()",
   "description": "利用可能なタイムゾーンキーの集合を返す。",
   "example": "import zoneinfo\nprint(\"UTC\" in zoneinfo.available_timezones())",
-  "caution": "本アプリの高度モードでは未検証です。tz データベースが無いため、集合の内容を確定できない。",
-  "status": "unverified",
+  "caution": "システムの tz データベースが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/zoneinfo.html#zoneinfo.available_timezones"
  },
  {

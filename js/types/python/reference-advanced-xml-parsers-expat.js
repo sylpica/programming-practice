@@ -7,7 +7,7 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.EXPAT_VERSION",
   "description": "xml.parsers.expat のデータ「EXPAT_VERSION」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
+  "caution": "リンクされる expat ライブラリの版・ビルド設定で決まる値、または自前パーサでは実 expat のエラーコード／位置と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.EXPAT_VERSION"
  },
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.ExpatError.code",
   "description": "xml.parsers.expat の属性「ExpatError.code」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.ExpatError.code"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.ExpatError.lineno",
   "description": "xml.parsers.expat の属性「ExpatError.lineno」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.ExpatError.lineno"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.ExpatError.offset",
   "description": "xml.parsers.expat の属性「ExpatError.offset」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.ExpatError.offset"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.ParserCreate()",
   "description": "xml.parsers.expat の関数「ParserCreate」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.ParserCreate"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.XMLParserType",
   "description": "xml.parsers.expat のデータ「XMLParserType」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.XMLParserType"
  },
  {
@@ -97,7 +97,7 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.features",
   "description": "xml.parsers.expat のデータ「features」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
+  "caution": "リンクされる expat ライブラリの版・ビルド設定で決まる値、または自前パーサでは実 expat のエラーコード／位置と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.features"
  },
@@ -107,7 +107,7 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.version_info",
   "description": "xml.parsers.expat のデータ「version_info」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
+  "caution": "リンクされる expat ライブラリの版・ビルド設定で決まる値、または自前パーサでは実 expat のエラーコード／位置と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.version_info"
  },
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.AttlistDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.AttlistDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.AttlistDeclHandler"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.CharacterDataHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.CharacterDataHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.CharacterDataHandler"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.CommentHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.CommentHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.CommentHandler"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.CurrentByteIndex",
   "description": "xml.parsers.expat の属性「xmlparser.CurrentByteIndex」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.CurrentByteIndex"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.CurrentColumnNumber",
   "description": "xml.parsers.expat の属性「xmlparser.CurrentColumnNumber」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.CurrentColumnNumber"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.CurrentLineNumber",
   "description": "xml.parsers.expat の属性「xmlparser.CurrentLineNumber」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.CurrentLineNumber"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.DefaultHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.DefaultHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.DefaultHandler"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.DefaultHandlerExpand()",
   "description": "xml.parsers.expat のメソッド「xmlparser.DefaultHandlerExpand」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.DefaultHandlerExpand"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ElementDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.ElementDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ElementDeclHandler"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.EndCdataSectionHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.EndCdataSectionHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.EndCdataSectionHandler"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.EndDoctypeDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.EndDoctypeDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.EndDoctypeDeclHandler"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.EndElementHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.EndElementHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.EndElementHandler"
  },
  {
@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.EndNamespaceDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.EndNamespaceDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.EndNamespaceDeclHandler"
  },
  {
@@ -247,8 +247,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.EntityDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.EntityDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.EntityDeclHandler"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ErrorByteIndex",
   "description": "xml.parsers.expat の属性「xmlparser.ErrorByteIndex」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ErrorByteIndex"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ErrorCode",
   "description": "xml.parsers.expat の属性「xmlparser.ErrorCode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ErrorCode"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ErrorColumnNumber",
   "description": "xml.parsers.expat の属性「xmlparser.ErrorColumnNumber」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ErrorColumnNumber"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ErrorLineNumber",
   "description": "xml.parsers.expat の属性「xmlparser.ErrorLineNumber」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ErrorLineNumber"
  },
  {
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ExternalEntityParserCreate()",
   "description": "xml.parsers.expat のメソッド「xmlparser.ExternalEntityParserCreate」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ExternalEntityParserCreate"
  },
  {
@@ -307,8 +307,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ExternalEntityRefHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.ExternalEntityRefHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ExternalEntityRefHandler"
  },
  {
@@ -317,8 +317,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.GetBase()",
   "description": "xml.parsers.expat のメソッド「xmlparser.GetBase」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.GetBase"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.GetInputContext()",
   "description": "xml.parsers.expat のメソッド「xmlparser.GetInputContext」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.GetInputContext"
  },
  {
@@ -337,8 +337,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.GetReparseDeferralEnabled()",
   "description": "xml.parsers.expat のメソッド「xmlparser.GetReparseDeferralEnabled」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.GetReparseDeferralEnabled"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.NotStandaloneHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.NotStandaloneHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.NotStandaloneHandler"
  },
  {
@@ -357,8 +357,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.NotationDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.NotationDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.NotationDeclHandler"
  },
  {
@@ -367,8 +367,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.Parse()",
   "description": "xml.parsers.expat のメソッド「xmlparser.Parse」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.Parse"
  },
  {
@@ -377,8 +377,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ParseFile()",
   "description": "xml.parsers.expat のメソッド「xmlparser.ParseFile」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ParseFile"
  },
  {
@@ -387,8 +387,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ProcessingInstructionHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.ProcessingInstructionHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ProcessingInstructionHandler"
  },
  {
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetAllocTrackerActivationThreshold()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetAllocTrackerActivationThreshold」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetAllocTrackerActivationThreshold"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetAllocTrackerMaximumAmplification()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetAllocTrackerMaximumAmplification」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetAllocTrackerMaximumAmplification"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetBase()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetBase」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetBase"
  },
  {
@@ -427,8 +427,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetBillionLaughsAttackProtectionActivationThreshold()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetBillionLaughsAttackProtectionActivationThreshold」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetBillionLaughsAttackProtectionActivationThreshold"
  },
  {
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetBillionLaughsAttackProtectionMaximumAmplification()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetBillionLaughsAttackProtectionMaximumAmplification」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetBillionLaughsAttackProtectionMaximumAmplification"
  },
  {
@@ -447,8 +447,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetParamEntityParsing()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetParamEntityParsing」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetParamEntityParsing"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SetReparseDeferralEnabled()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SetReparseDeferralEnabled」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SetReparseDeferralEnabled"
  },
  {
@@ -467,8 +467,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.SkippedEntityHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.SkippedEntityHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.SkippedEntityHandler"
  },
  {
@@ -477,8 +477,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.StartCdataSectionHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.StartCdataSectionHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.StartCdataSectionHandler"
  },
  {
@@ -487,8 +487,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.StartDoctypeDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.StartDoctypeDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.StartDoctypeDeclHandler"
  },
  {
@@ -497,8 +497,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.StartElementHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.StartElementHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.StartElementHandler"
  },
  {
@@ -507,8 +507,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.StartNamespaceDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.StartNamespaceDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.StartNamespaceDeclHandler"
  },
  {
@@ -517,8 +517,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.UnparsedEntityDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.UnparsedEntityDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.UnparsedEntityDeclHandler"
  },
  {
@@ -527,8 +527,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.UseForeignDTD()",
   "description": "xml.parsers.expat のメソッド「xmlparser.UseForeignDTD」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.UseForeignDTD"
  },
  {
@@ -537,8 +537,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.XmlDeclHandler()",
   "description": "xml.parsers.expat のメソッド「xmlparser.XmlDeclHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.XmlDeclHandler"
  },
  {
@@ -547,8 +547,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.buffer_size",
   "description": "xml.parsers.expat の属性「xmlparser.buffer_size」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.buffer_size"
  },
  {
@@ -557,8 +557,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.buffer_text",
   "description": "xml.parsers.expat の属性「xmlparser.buffer_text」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.buffer_text"
  },
  {
@@ -567,8 +567,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.buffer_used",
   "description": "xml.parsers.expat の属性「xmlparser.buffer_used」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.buffer_used"
  },
  {
@@ -577,8 +577,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.intern",
   "description": "xml.parsers.expat の属性「xmlparser.intern」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.intern"
  },
  {
@@ -587,8 +587,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.namespace_prefixes",
   "description": "xml.parsers.expat の属性「xmlparser.namespace_prefixes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.namespace_prefixes"
  },
  {
@@ -597,8 +597,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.ordered_attributes",
   "description": "xml.parsers.expat の属性「xmlparser.ordered_attributes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.ordered_attributes"
  },
  {
@@ -607,8 +607,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.xmlparser.specified_attributes",
   "description": "xml.parsers.expat の属性「xmlparser.specified_attributes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat",
-  "caution": "未検証です。コールバック属性の代入をエンジンが扱えず（native 属性代入フックなし）、ハンドラ駆動の意味論を検証できなかったため未検証。",
-  "status": "unverified",
+  "caution": "expat パーサの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.xmlparser.specified_attributes"
  }
 ];

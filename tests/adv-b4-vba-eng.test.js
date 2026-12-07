@@ -52,7 +52,7 @@ test("adv-b4-vba string basics from Learn", async () => {
 });
 test("adv-b4-vba Hex/Oct negative two's complement widths", async () => {
   assert.equal(await out1("Hex(-1)"), "FFFF"); // Integer 範囲は16ビット
-  assert.equal(await out1("Hex(-32768)"), "8000");
+  assert.equal(await out1("Hex(-32768)"), "FFFF8000"); // FIX53 D-VBA-10: -32768 は32ビット表記
   assert.equal(await out1("Hex(-32769)"), "FFFF7FFF"); // Long 範囲は32ビット
   assert.equal(await out1("Oct(-1)"), "177777");
 });
@@ -124,7 +124,7 @@ test("adv-b4-vba math functions", async () => {
   assert.equal(await out1("Sgn(-5)"), "-1");
   assert.equal(await out1("Sgn(0)"), "0");
   assert.equal(await out1("Sgn(3.5)"), "1");
-  assert.equal(await out1("Sin(Null)"), "Null");
+  await pathErr("Debug.Print Sin(Null)", 94); // FIX53 D-VBA-07: Double仮引数の Null は94
   await pathErr("Debug.Print Sqr(-1)", 5);
   await pathErr("Debug.Print Log(0)", 5);
   await pathErr("Debug.Print Exp(1000)", 6);
@@ -182,7 +182,7 @@ test("adv-b4-vba Is functions, TypeName, VarType, Error, CVErr", async () => {
   assert.equal(await out1("VarType(Empty)"), "0");
   assert.equal(await out1("VarType(True)"), "11");
   assert.equal(await out1('VarType("x")'), "8");
-  assert.equal(await out1("VarType(1)"), "5"); // モデルでは数値は Double
+  assert.equal(await out1("VarType(1)"), "2"); // CONV-R2-VBAIJ是正: 整数リテラルは実VBAどおり vbInteger（旧ピンはモデル都合の5で、F6の誤値そのもの）
   assert.equal(await out1("VarType(Array(1, 2))"), "8204"); // vbArray + vbVariant
   assert.equal(await out1("VarType(CVErr(2042))"), "10");
   assert.equal(await out1('TypeName("x")'), "String");
@@ -228,7 +228,7 @@ test("adv-b4-vba date part getters and Weekday", async () => {
   assert.equal(await out1('WeekdayName(1, False, vbMonday)'), "Monday");
   assert.equal(await out1("MonthName(2)"), "February");
   assert.equal(await out1("MonthName(2, True)"), "Feb");
-  await pathErr("Debug.Print MonthName(13)", 9);
+  await pathErr("Debug.Print MonthName(13)", 5); // FIX53 D-VBA-10: 範囲外は5
   await pathErr("Debug.Print Weekday(45000, 0)"); // vbUseSystem は名指し停止
 });
 test("adv-b4-vba CDate accepted formats", async () => {
@@ -351,7 +351,7 @@ test("adv-b4-vba Format numeric", async () => {
 test("adv-b4-vba Format date and string", async () => {
   assert.equal(await out1('Format(DateSerial(1969, 2, 12), "mmmm dd, yyyy")'), "February 12, 1969");
   assert.equal(await out1('Format(DateSerial(1969, 2, 12), "yyyy-mm-dd")'), "1969-02-12");
-  assert.equal(await out1('Format(TimeSerial(13, 5, 9), "hh:nn:ss")'), "01:05:09");
+  assert.equal(await out1('Format(TimeSerial(13, 5, 9), "hh:nn:ss")'), "13:05:09"); // FIX53 D-VBA-04: AM/PM無しの hh は24時間制（Learn）
   assert.equal(await out1('Format(DateSerial(2023, 3, 15), "Long Date")'), "Wednesday, March 15, 2023");
   assert.equal(await out1('Format("abc", ">&&&")'), "ABC");
   assert.equal(await out1('Format("ABC", "<&&&")'), "abc");
@@ -425,10 +425,12 @@ test("adv-b4-vba advanced constants resolve by member name", async () => {
 
 /* ---------------- 未対応関数は名指しで止まる ---------------- */
 test("adv-b4-vba environment-dependent functions stay named stops", async () => {
+  // E11 で Dir／GetAttr／FileLen はメモリ内ファイルモデルで対応化した
+  // ため、この一覧からは外した（残りは実環境依存のまま）。
   for (const [expr, name] of [
-    ['Dir("x")', "dir"], ['Shell("x")', "shell"], ['GetAttr("x")', "getattr"],
+    ['Shell("x")', "shell"],
     ['CallByName(1, "x", 1)', "callbyname"], ['Environ("PATH")', "environ"],
-    ['FileLen("x")', "filelen"], ['CreateObject("x")', "createobject"],
+    ['CreateObject("x")', "createobject"],
   ]) {
     const e = await pathErr(`Debug.Print ${expr}`);
     assert.ok(e.message.includes(name), `${expr} -> ${e.message}`);

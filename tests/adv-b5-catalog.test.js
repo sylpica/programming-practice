@@ -36,7 +36,9 @@ const countBy = (items) => items.reduce((a, i) => ((a[i.status] = (a[i.status] |
 
 test("adv-b5 catalog C#: 構造・件数・ステータス分布", () => {
   assert.equal(csRef.length, 440);
-  assert.deepEqual(countBy(csRef), { supported: 284, unsupported: 156 });
+  // 拡張フェーズ3 ブロックY2（C# 残部）で56件を対応化（359→415、
+  // 未対応 81→25）。根拠は EXP3-Y2.md（実 dotnet 8.0.428 照合）。
+  assert.deepEqual(countBy(csRef), { supported: 415, unsupported: 25 });
   const names = checkCatalog(csRef, "csharp");
   const base = getDefinition("csharp");
   const baseNames = new Set(base.reference.map((r) => r.name));
@@ -60,7 +62,12 @@ test("adv-b5 catalog C#: referenceOverrides は基礎項目だけを対象にす
 
 test("adv-b5 catalog JS: 構造・件数・ステータス分布・バンドル到達名", () => {
   assert.equal(jsRef.length, 489);
-  assert.deepEqual(countBy(jsRef), { supported: 304, unsupported: 160, unverified: 25 });
+  // EXP2-X6：ロケール6項目を supported へ格上げ（322+6、unverified 6→0）
+  // EXP3-Y6：記述子3項目＋Atomics.isLockFree／pause を supported へ
+  // 格上げ（328+5、unsupported 161-5）
+  // FIX95-A2 項目2：Date.prototype.* 41件を unsupported へ是正
+  // （Date インスタンスの構築経路が無いため到達不能。対応 −41／未対応 +41）
+  assert.deepEqual(countBy(jsRef), { supported: 292, unsupported: 197 });
   const names = checkCatalog(jsRef, "javascript");
   const baseNames = new Set(getDefinition("javascript").reference.map((r) => r.name));
   for (const n of names) assert.ok(!baseNames.has(n), `javascript: advanced name duplicates base: ${n}`);

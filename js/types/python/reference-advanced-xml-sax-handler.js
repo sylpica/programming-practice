@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.handler.LexicalHandler",
   "description": "xml.sax.handler のクラス「LexicalHandler」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.handler",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.handler.html#xml.sax.handler.LexicalHandler"
  },
  {
@@ -247,8 +247,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.handler.LexicalHandler.comment()",
   "description": "xml.sax.handler のメソッド「LexicalHandler.comment」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.handler",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.handler.html#xml.sax.handler.LexicalHandler.comment"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.handler.LexicalHandler.endCDATA()",
   "description": "xml.sax.handler のメソッド「LexicalHandler.endCDATA」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.handler",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.handler.html#xml.sax.handler.LexicalHandler.endCDATA"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.handler.LexicalHandler.endDTD()",
   "description": "xml.sax.handler のメソッド「LexicalHandler.endDTD」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.handler",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.handler.html#xml.sax.handler.LexicalHandler.endDTD"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.handler.LexicalHandler.startCDATA()",
   "description": "xml.sax.handler のメソッド「LexicalHandler.startCDATA」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.handler",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.handler.html#xml.sax.handler.LexicalHandler.startCDATA"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.handler.LexicalHandler.startDTD()",
   "description": "xml.sax.handler のメソッド「LexicalHandler.startDTD」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax.handler",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.handler.html#xml.sax.handler.LexicalHandler.startDTD"
  },
  {

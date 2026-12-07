@@ -34,7 +34,9 @@ test("registry covers all non-base cmdlets with counts", () => {
     else assert.fail("no disposition for " + k);
     assert.ok(Array.isArray(e.params), k + " params");
   }
-  assert.deepEqual(by, { run: 56, unsupported: 168, unverified: 26 });
+  // EXP2-X6: Get-Verb を本体ソースで確定して格上げ（run 59→60、unverified 14→13）
+  // EXP3-Y5: Invoke-Command／Invoke-Expression 格上げ（run 60→62、unsupported 177→175）
+  assert.deepEqual(by, { run: 62, unsupported: 175, unverified: 13 });
   // 基礎にあるものは高度レジストリに二重登録しない
   for (const base of ["get-content", "select-object", "measure-object", "where-object", "foreach-object", "sort-object", "test-path", "write-output"])
     assert.ok(!(base in CMDLETS), base);
@@ -152,7 +154,8 @@ test("ConvertTo-Csv / ConvertFrom-Csv round trip values", () => {
     '$rows = \'[{"Name":"Alice","Score":"80"},{"Name":"Bob","Score":"90"}]\' | ConvertFrom-Json\n$rows | ConvertTo-Csv',
   );
   assert.deepEqual(errors(r), []);
-  assert.deepEqual(out(r), [["Name,Score", "Alice,80", "Bob,90"]]);
+  // FIX53-PS-06: -UseQuotes の既定は Always（Learn）のため全フィールドが引用される。
+  assert.deepEqual(out(r), [[`"Name","Score"`, `"Alice","80"`, `"Bob","90"`]]);
   const back = run(
     'Get-Content data.csv | ConvertFrom-Csv | Select-Object -ExpandProperty Name',
   );
@@ -201,8 +204,9 @@ test("Get-Unique removes adjacent duplicates of sorted input", () => {
 });
 test("Join-String joins with separator, prefix and suffix", () => {
   assert.deepEqual(out(run("'a','b','c' | Join-String -Separator ','")), [["a,b,c"]]);
-  // 既定の区切りは $OFS の既定値（空白1つ）
-  assert.deepEqual(out(run("'a','b' | Join-String")), [["a b"]]);
+  // FIX53-PS-05: 既定の区切りは空文字列（Learn Join-String の公式例
+  // `1..3 | Join-String` → `123`。$OFS は設定時のみ使う）。
+  assert.deepEqual(out(run("'a','b' | Join-String")), [["ab"]]);
   assert.deepEqual(
     out(run("'a','b' | Join-String -Separator '-' -OutputPrefix '<' -OutputSuffix '>'")),
     [["<a-b>"]],
@@ -329,9 +333,8 @@ for (const [code, pattern] of [
   ["1 | Format-Table", /未対応：Format-Table はモデルで未対応です/],
   ["Start-Job { 1 }", /未対応：Start-Job はモデルで未対応です/],
   ["Get-Acl notes.txt", /未対応：Get-Acl はモデルで未対応です/],
-  ["Get-Culture", /未検証：Get-Culture は意味論を一次情報で確定できていないため停止します/],
-  ["Get-History", /未検証：Get-History は意味論を一次情報で確定できていないため停止します/],
-  ["Get-ExecutionPolicy", /未検証：Get-ExecutionPolicy/],
+  ["Get-History", /未対応：Get-History はモデルで未対応です（セッション履歴の読み取りであり、モデルにセッション履歴の機構が無いため）/],
+  ["Get-ExecutionPolicy", /未対応：Get-ExecutionPolicy はモデルで未対応です/],
   ['Join-Path "C:\\Practice" "x" -Bogus 1', /未対応のパラメータ：Join-Path -bogus/],
 ])
   test("named stop: " + code, () => {
@@ -354,7 +357,9 @@ test("context-only automatic variables are $null outside their context", () => {
     assert.deepEqual(stream(run(name)), [null], name);
 });
 test("environment-dependent automatic variables are unverified unknowns", () => {
-  for (const name of ["$PID", "$PROFILE", "$PSCulture", "$PSUICulture", "$Host", "$Error", "$PSHOME", "$StackTrace", "$ExecutionContext", "$input", "$MyInvocation", "$PSCmdlet", "${$}", "${^}"]) {
+  // EXP2-X6: $PSCmdlet はトップレベルでは $null に確定したため除外
+  // （関数内では引き続き未検証の未確定値。新規テスト exp2-x6-powershell で検証）
+  for (const name of ["$PID", "$PROFILE", "$PSCulture", "$PSUICulture", "$Host", "$Error", "$PSHOME", "$StackTrace", "$ExecutionContext", "$input", "$MyInvocation", "${$}", "${^}"]) {
     const r = run(name);
     assert.deepEqual(errors(r), [], name);
     assert.match(out(r)[0][0], /実行時に決まる：未検証/, name);
@@ -364,4 +369,53 @@ test("$foreach inside a loop is an unverified unknown, not a fabricated enumerat
   const r = run("foreach ($i in 1..2) { $foreach }");
   assert.deepEqual(errors(r), []);
   assert.ok(stream(r).some((v) => v && v.kind === "unknown"));
+});
+
+/* ---------- E2: カルチャと呼び出し履歴 ---------- */
+test("E2-PS Get-Culture -Name returns CultureInfo for listed cultures", () => {
+  assert.deepEqual(out(run("(Get-Culture -Name ja-JP).Name")), [["ja-JP"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name ja-JP).EnglishName")), [["Japanese (Japan)"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name ja-JP).NativeName")), [["日本語 (日本)"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name en-US).DisplayName")), [["English (United States)"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name de).IsNeutralCulture")), [["True"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name de-DE).IsNeutralCulture")), [["False"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name zh-Hans).ThreeLetterISOLanguageName")), [["zho"]]);
+  assert.deepEqual(out(run("(Get-Culture -Name zh-Hans).TwoLetterISOLanguageName")), [["zh"]]);
+  // CONV-R6-SMALL: Get-UICulture は PowerShell 7.4 では固有パラメータを
+  // 持たない（Learn の構文は共通パラメータのみ）。従来ピンしていた
+  // -Name での CultureInfo 返却は実在しない挙動だったため、一次情報
+  // （PowerShell-Docs 7.4 の Get-UICulture 文書）に基づき是正した。
+  assert.match(errors(run("Get-UICulture -Name ko-KR"))[0].message, /未対応のパラメータ：Get-UICulture -name/);
+  const uiNoArg = run("$u = Get-UICulture\n$u");
+  assert.deepEqual(errors(uiNoArg), []);
+  assert.ok(stream(uiNoArg).some((v) => v && v.kind === "unknown"));
+  // 名前の照合は大文字小文字を区別しない（.NET のカルチャ名解決）
+  assert.deepEqual(out(run("(Get-Culture -Name JA-jp).Name")), [["ja-JP"]]);
+  // 配列指定は複数の CultureInfo を返す
+  assert.deepEqual(out(run("Get-Culture -Name ja-JP, en-US | ForEach-Object { $_.Name }")), [["ja-JP", "en-US"]]);
+});
+test("E2-PS Get-Culture edges: no-arg unknown, -ListAvailable and unlisted names stop unverified", () => {
+  const noArg = run("$c = Get-Culture\n$c");
+  assert.deepEqual(errors(noArg), []);
+  assert.ok(stream(noArg).some((v) => v && v.kind === "unknown"));
+  assert.match(errors(run("Get-Culture -ListAvailable $true"))[0].message, /未検証：Get-Culture -ListAvailable/);
+  assert.match(errors(run("Get-Culture -Name xx-YY"))[0].message, /未検証：カルチャ「xx-YY」はモデルの収録範囲/);
+});
+test("E2-PS Get-PSCallStack reports frame commands innermost-first", () => {
+  assert.deepEqual(out(run("(Get-PSCallStack).Command")), [["<ScriptBlock>"]]);
+  assert.deepEqual(out(run("function B { (Get-PSCallStack).Command }; function A { B }; A")), [["B", "A", "<ScriptBlock>"]]);
+  assert.deepEqual(out(run("function A { (Get-PSCallStack)[1].Command }; A")), [["<ScriptBlock>"]]);
+  assert.deepEqual(out(run("function A { (Get-PSCallStack)[0].Command }; A")), [["A"]]);
+});
+test("E2-PS history and environment cmdlets are unsupported, not unverified", () => {
+  for (const [code, name] of [
+    ["Add-History", "Add-History"],
+    ["Clear-History", "Clear-History"],
+    ["Invoke-History", "Invoke-History"],
+    ["Get-Error", "Get-Error"],
+    ["Get-Host", "Get-Host"],
+    ["New-TemporaryFile", "New-TemporaryFile"],
+    ["Import-LocalizedData -BindingVariable x", "Import-LocalizedData"],
+  ])
+    assert.match(errors(run(code))[0].message, new RegExp("未対応：" + name + " はモデルで未対応です"), code);
 });

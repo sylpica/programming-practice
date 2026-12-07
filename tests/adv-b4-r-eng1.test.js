@@ -85,7 +85,9 @@ test("eng1 elementary math functions", async () => {
   await outIs("print(sinpi(0.5))", ["c(1)"]);
   await outIs("print(cospi(1))", ["c(-1)"]);
   await outIs("print(sinpi(1))", ["c(0)"]);
-  await outIs("print(tanpi(0.25))", ["c(0.9999999999999999)"]);
+  // CONV-R5-RJS：実 R 4.3.3 は tanpi(1/4) を正確に 1 と返す（旧ピンは
+  // tan(pi * x) の浮動小数誤差を固定していたため実測に合わせて変更）。
+  await outIs("print(tanpi(0.25))", ["c(1)"]);
 });
 test("eng1 math domain warnings and errors", async () => {
   await outIs("print(sqrt(-1))", ["c(NaN)"]);
@@ -98,8 +100,8 @@ test("eng1 math domain warnings and errors", async () => {
   await outIs("print(exp(NA))", ["c(NA)"]);
   await errMatch("print(abs('a'))", /non-numeric argument to mathematical function/);
   await errMatch("print(sqrt('a'))", /non-numeric argument to mathematical function/);
-  await errMatch("print(log10(8, 2))", /unused argument/);
-  await errMatch("print(abs())", /argument "x" is missing/);
+  await errMatch("print(log10(8, 2))", /2 arguments passed to 'log10' which requires 1/);
+  await errMatch("print(abs())", /0 arguments passed to 'abs' which requires 1/);
 });
 test("eng1 atan2 recycling with warning", async () => {
   const p = await first("print(atan2(c(1, 2, 3), c(1, 2)))");

@@ -106,7 +106,9 @@ test("B2-WDL テンプレートと対応116件の例が全て正常に実行で�
 
 test("B2-WDL (c) F-01 文字列関数：典型・境界・異常・組み合わせ", async () => {
   assert.equal(await value("concat('Hello', ' ', 'WDL')"), "Hello WDL");
-  assert.deepEqual(await value("concat(createArray(1, 2), createArray(3))"), [1, 2, 3]);
+  // CONV-R10-XFUNC-FX（WDL-05）で是正：Learn の concat は文字列専用。
+  // 配列の連結は名前を挙げて停止する（配列の結合は union）。
+  assert.match((await failure("concat(createArray(1, 2), createArray(3))")).message, /concat/);
   assert.deepEqual(await value("chunk('abcdef', 2)"), ["ab", "cd", "ef"]);
   assert.deepEqual(await value("chunk('abcdef', 4)"), ["abcd", "ef"]);
   assert.deepEqual(await value("chunk(createArray(1, 2, 3, 4, 5), 2)"), [[1, 2], [3, 4], [5]]);
@@ -129,7 +131,9 @@ test("B2-WDL (c) F-01 文字列関数：典型・境界・異常・組み合わ�
   assert.equal(await value("replace('a-b-a', 'A', 'x')"), "a-b-a"); // Learn：replace は大小区別
   assert.equal(await value("slice('abcdef', 1, 4)"), "bcd");
   assert.equal(await value("slice('abcdef', -2)"), "ef");
-  assert.deepEqual(await value("slice(createArray(1, 2, 3), 1)"), [2, 3]);
+  // CONV-R10-XFUNC-FX（WDL-05）で是正：Learn の slice は文字列専用。
+  // 配列は名前を挙げて停止する。
+  assert.match((await failure("slice(createArray(1, 2, 3), 1)")).message, /slice/);
   assert.deepEqual(await value("split('a,b,c', ',')"), ["a", "b", "c"]);
   assert.equal(await value("substring('abcdef', 2, 3)"), "cde");
   assert.match((await failure("substring('abc', 2, 5)")).message, /substring/);
@@ -294,7 +298,9 @@ test("B2-WDL (c) F-01 日時・URI・JSON/XML：典型・境界・異常・組�
   assert.equal(await value("uriPathAndQuery('https://example.com/p?q=1')"), "/p?q=1");
   assert.equal(await value("uriPort('https://example.com/path')"), 443);
   assert.equal(await value("uriPort('https://example.com:8080/path')"), 8080);
-  assert.equal(await value("uriQuery('https://example.com/path?q=1&r=2')"), "q=1&r=2");
+  // CONV-R5-XFUNC 是正: Learn の uriQuery 公式例は "?date=today"（? を含む）を返す。
+  // 旧ピンは ? を除いた値を正としていたため一次情報に基づき付け替えた。
+  assert.equal(await value("uriQuery('https://example.com/path?q=1&r=2')"), "?q=1&r=2");
   assert.equal(await value("uriScheme('https://example.com/path')"), "https");
   assert.match((await failure("uriHost('/relative/path')")).message, /uriHost/);
   // JSON・XML操作
@@ -713,7 +719,9 @@ const PROBES2 = [
   ["formatDateTime", "formatDateTime('2026-01-15T09:00:00Z', 'yyyy')", "2026"],
   ["formatDateTime", "formatDateTime('2026-01-15T09:05:03Z', 'hh:mm:ss tt')", "09:05:03 AM"],
   ["formatTimeSpan", "formatTimeSpan('4.20:00:00', '%d')", "4"],
-  ["formatTimeSpan", "formatTimeSpan('1.02:03:04')", "1.02:03:04"],
+  // CONV-R10-XFUNC-FX（WDL-04）で是正：format は Learn の定義どおり
+  // 必須。標準書式 'c' の出力が従来の省略時出力と一致することを確認。
+  ["formatTimeSpan", "formatTimeSpan('1.02:03:04', 'c')", "1.02:03:04"],
   ["formatTimeSpan", "formatTimeSpan('-2.00:00:00', 'd')", "-2"],
   ["getFutureTime", "getFutureTime(5, 'Day')", "2026-01-20T09:00:00.0000000Z"],
   ["getFutureTime", "getFutureTime(2, 'Week', 'yyyy-MM-dd')", "2026-01-29"],
@@ -743,7 +751,7 @@ const PROBES2 = [
   ["uriPort", "uriPort('https://example.com:8080/path')", 8080],
   ["uriPort", "uriPort('http://example.com/')", 80],
   ["uriPort", "uriPort('ftp://example.com/')", 21],
-  ["uriQuery", "uriQuery('https://example.com/path?q=1&r=2')", "q=1&r=2"],
+  ["uriQuery", "uriQuery('https://example.com/path?q=1&r=2')", "?q=1&r=2"],
   ["uriQuery", "uriQuery('https://example.com/path')", ""],
   ["uriScheme", "uriScheme('https://example.com/path')", "https"],
   ["uriScheme", "uriScheme('ftp://example.com/')", "ftp"],
@@ -848,8 +856,10 @@ test("B2-WDL (g) 演算子の優先順位・結合性とメンバー参照・添
   assert.match((await failure("json('{\"a\": null}').a.b")).message, /メンバー参照/);
   assert.match((await failure("createArray(1, 2)[5]")).message, /添字/);
   assert.match((await failure("'abc'[3]")).message, /添字/);
-  // null 条件演算子 ? は文法の範囲外として、文字を名指しして止まる。
-  assert.match((await failure("json('{\"a\": null}')?.a")).message, /\?/);
+  // CONV-R10-XFUNC-FX（WDL-02）で是正：安全参照 ? は WDL 公式スキーマ
+  // の演算子（null-ignore）。対象や項目が null でも止まらず null を返す。
+  assert.equal(await value("json('{\"a\": null}')?.a"), null);
+  assert.equal(await value("json('null')?.a"), null);
   // 入れ子の深さと再実行の独立性（状態漏れがないこと）。
   assert.equal(await value("(".repeat(200) + "1" + ")".repeat(200)), 1);
   assert.equal(await value("concat(".repeat(30) + "'a'" + ", 'b')".repeat(30)), "a" + "b".repeat(30));

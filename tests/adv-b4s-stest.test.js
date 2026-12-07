@@ -41,12 +41,13 @@ assert.deepEqual(ref5.map((r) => r.name), SLICE);
 assert.equal(new Set(ref5.map((r) => r.name)).size, 38);
 });
 
-test("stest data: 内訳は対応1／未対応37／未検証0", () => {
+test("stest data: 内訳は対応2／未対応36／未検証0", () => {
 const count = (s) => ref5.filter((r) => r.status === s).length;
-assert.equal(count("supported"), 1);
-assert.equal(count("unsupported"), 37);
+assert.equal(count("supported"), 2);
+assert.equal(count("unsupported"), 36);
 assert.equal(count("unverified"), 0);
-assert.equal(ref5.find((r) => r.status === "supported").name, "p.adjust");
+// E6 前提更新：p.adjust.methods も定数として対応化した
+assert.deepEqual(ref5.filter((r) => r.status === "supported").map((r) => r.name).sort(), ["p.adjust", "p.adjust.methods"]);
 });
 
 test("stest data: 正規形（6フィールドのみ）・未対応は理由を名指し", () => {
@@ -62,7 +63,8 @@ assert.ok(!r.description.includes("【未対応の理由】"), r.name);
 // 構成要素に触れていること（機械的複写でないことの最低限の固定）。
 for (const r of ref5) {
 if (r.name === "p.adjust.methods")
-assert.ok(r.description.includes("データオブジェクト"), r.name);
+// E6 で定数として対応化（旧裁定の「データオブジェクト」理由は解消）
+assert.ok(r.description.includes("文字列ベクトル"), r.name);
 else if (r.name === "pairwise.table")
 assert.ok(r.description.includes("関数オブジェクト"), r.name);
 else if (r.name === "power")
@@ -269,7 +271,10 @@ approx(padjust(fakeCtx([[true, false], "bonferroni"])), [1, 0], "logical");
 test("stest p.adjust: 異常系（実 R の文言で停止する）", () => {
 assert.throws(() => padjust(fakeCtx([P1, "h"])), /'arg' should be one of/);
 assert.throws(() => padjust(fakeCtx([P1, "xyz"])), /'arg' should be one of/);
-assert.throws(() => padjust(fakeCtx([P1, NA])), /'arg' should be one of/);
+// バッチ64（R21-03）ピン訂正：method = NA は実 R 4.3.3 では型検査の
+// 文言（'arg' must be NULL or a character vector）。従来ピンは欠陥側
+// （should be one of）を固定していたため実測文言へ訂正する。
+assert.throws(() => padjust(fakeCtx([P1, NA])), /'arg' must be NULL or a character vector/);
 assert.throws(
 () => padjust(fakeCtx([P1, ["holm", "BH"]])),
 /'arg' must be of length 1/,
@@ -314,17 +319,11 @@ const r = await run(code, model);
 return [r.error,...(r.paths || []).map((p) => p.error)].filter(Boolean);
 };
 
-test("stest unsupported: 全37件が関数名を挙げて停止する", async () => {
+test("stest unsupported: 全36件が関数名を挙げて停止する", async () => {
 for (const name of SLICE) {
 if (name === "p.adjust") continue;
-if (name === "p.adjust.methods") {
-const errs = await errOf("p.adjust.methods");
-assert.ok(
-errs.some((e) => e.message.includes("p.adjust.methods")),
-`p.adjust.methods: ${JSON.stringify(errs)}`,
-);
-continue;
-}
+// E6 で定数として対応化したため、未対応の停止対象から外れる
+if (name === "p.adjust.methods") continue;
 const errs = await errOf(`${name}(c(1, 2, 3))`);
 assert.ok(
 errs.some((e) =>

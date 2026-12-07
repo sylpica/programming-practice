@@ -387,17 +387,17 @@ test('getStringWidth stops as unsupported (font metrics are not modeled)', async
   await stopsWith('print(getStringWidth("abc"));', /未対応：getStringWidth/, /フォント計測/);
 });
 
-test('String.copy stops as unsupported (clipboard is not modeled)', async () => {
-  await stopsWith('String.copy("abc");', /未対応：String\.copy/, /クリップボード/);
+test('String.copy/String.paste round-trip within a run (E11 flip)', async () => {
+  // E11: 実行内クリップボード（メモリ内）で対応化した。一次情報は
+  // Functions.java（copy は引数の文字列をコピーし null を返す）。
+  const p = await first('String.copy("abc"); s = String.paste(); print(s);');
+  assert.deepEqual(outputs(p), ['abc']);
 });
 
-test('String.paste stops and names the function', async () => {
-  // 既知事項: 基礎の SIM_OFFICIAL に "String.paste" が無いため、表示される
-  // エラーは静的チェックの「定義されていない関数です」が先行する。
-  // 実行時ハンドラ側の未対応登録は engine-advanced-pure.js にある。
-  const r = await run('s = String.paste(); print("after");');
-  assert.ok(errors(r).some((m) => /String\.paste/.test(m)), JSON.stringify(errors(r)));
-  assert.ok(!(r.paths?.[0]?.outputs || []).some((o) => o.text === 'after'));
+test('String.paste before any copy yields an undetermined value (E11 flip)', async () => {
+  // 実クリップボードは環境状態のため、実行内コピーが無い場合は未確定値。
+  const p = await first('s = String.paste(); print("after");');
+  assert.deepEqual(outputs(p), ['after']);
 });
 
 test('Array.show stops as unsupported (no array window in the model)', async () => {
@@ -458,8 +458,12 @@ test('Color.wavelengthToColor returns Colors.java piecewise values', async () =>
   assert.deepEqual(outputs(p), ['blue', 'cyan', '#00ff92', 'green', 'yellow', 'red', '#610061', 'black']);
 });
 
-test('IJ.getFullVersion stops as unverified (exact format not in the sources)', async () => {
-  await stopsWith('print(IJ.getFullVersion());', /未検証：IJ\.getFullVersion/, /書式/);
+/* EXP2-X6 で格上げ（期待値変更の理由）: タグ v1.54p の ImageJ.java で
+   VERSION="1.54p"／BUILD="" が一次情報として確認でき、IJ.java の
+   getFullVersion() の規則（BUILD が空なら "99"）により "1.54p99" に確定 */
+test('IJ.getFullVersion returns "1.54p99" (VERSION 1.54p + empty BUILD -> 99)', async () => {
+  const p = await first('print(IJ.getFullVersion());');
+  assert.deepEqual(outputs(p), ['1.54p99']);
 });
 
 /* 統合時の追加検証（Tools.java 取得で確定した Array.resample） */

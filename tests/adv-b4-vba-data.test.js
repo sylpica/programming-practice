@@ -22,7 +22,7 @@ import { reference as baseReference, glossary as baseGlossary } from "../js/cont
 //   契約違反）。
 // - Error／Seek は関数と文で同名だが、カタログの照合キーは name のため
 //   1項目に統合した（Error は関数の形が対応・文の形は caution で開示、
-//   Seek は両形とも未対応）。合計は 213−2＝211件。
+//   Seek は E11 で両形とも対応化）。合計は 213−2＝211件。
 const EXPECTED_FUNCS = ["Asc", "Chr", "CVErr", "Format", "Hex", "Oct", "Str", "Atn", "Cos", "Exp", "Log", "Sgn", "Sin", "Sqr", "Tan", "CBool", "CByte", "CCur", "CDate", "CDec", "CLngLng", "CLngPtr", "CSng", "CVar", "CallByName", "Choose", "CreateObject", "DateAdd", "DateDiff", "DatePart", "DateSerial", "DateValue", "Day", "DDB", "Dir", "Environ", "EOF", "Error", "FileAttr", "FileDateTime", "FileLen", "Filter", "FormatCurrency", "FormatDateTime", "FormatNumber", "FormatPercent", "FV", "GetAllSettings", "GetAttr", "GetObject", "GetSetting", "Hour", "IIf", "Input", "InStrRev", "IPmt", "IRR", "IsArray", "IsDate", "IsError", "IsMissing", "IsObject", "Join", "Loc", "LOF", "LTrim", "RTrim", "MacID", "MacScript", "Minute", "MIRR", "Month", "MonthName", "NPer", "NPV", "Partition", "Pmt", "PPmt", "PV", "QBColor", "Rate", "RGB", "Second", "Seek", "Shell", "SLN", "Space", "Spc", "Split", "StrComp", "StrConv", "StrReverse", "Switch", "SYD", "Tab", "TimeSerial", "TimeValue", "TypeName", "VarType", "Weekday", "WeekdayName", "Year"];
 const EXPECTED_STMTS = ["AppActivate", "Beep", "Call", "ChDir", "ChDrive", "Close", "Const", "Declare", "Deftype", "DeleteSetting", "Do...Loop", "End", "Enum", "Erase", "Error", "Event", "Exit", "FileCopy", "For Each...Next", "For...Next", "Function", "Get", "GoSub...Return", "GoTo", "If...Then...Else", "Implements", "Input #", "Kill", "Line Input #", "Load", "Lock", "Unlock", "LSet", "MkDir", "Name", "On...GoSub, On...GoTo", "Open", "Option Compare", "Option Private", "Print #", "Private", "Property Get", "Property Let", "Property Set", "Public", "Put", "RaiseEvent", "Randomize", "ReDim", "Reset", "Resume", "RmDir", "RSet", "SaveSetting", "Seek", "SendKeys", "SetAttr", "Static", "Stop", "Type", "Unload", "While...Wend", "Width #", "With", "Write #"];
 const EXPECTED_CONSTS = ["DriveTypeConstants.CDROM", "DriveTypeConstants.Fixed", "DriveTypeConstants.RAMDisk", "DriveTypeConstants.Remote", "DriveTypeConstants.Removable", "DriveTypeConstants.Unknown", "FileAttributeConstants.Alias", "FileAttributeConstants.Archive", "FileAttributeConstants.Compressed", "FileAttributeConstants.Directory", "FileAttributeConstants.Hidden", "FileAttributeConstants.Normal", "FileAttributeConstants.ReadOnly", "FileAttributeConstants.System", "FileAttributeConstants.Volume", "FileInputOutputConstants.ForAppending", "FileInputOutputConstants.ForReading", "FileInputOutputConstants.ForWriting", "SpecialFolderConstants.SystemFolder", "SpecialFolderConstants.TemporaryFolder", "SpecialFolderConstants.WindowsFolder", "SystemColorConstants.vb3DDKShadow", "SystemColorConstants.vb3DHighlight", "SystemColorConstants.vb3DLight", "SystemColorConstants.vbActiveBorder", "SystemColorConstants.vbActiveTitleBar", "SystemColorConstants.vbApplicationWorkspace", "SystemColorConstants.vbButtonFace", "SystemColorConstants.vbButtonShadow", "SystemColorConstants.vbButtonText", "SystemColorConstants.vbDesktop", "SystemColorConstants.vbGrayText", "SystemColorConstants.vbHighlight", "SystemColorConstants.vbHighlightText", "SystemColorConstants.vbInactiveBorder", "SystemColorConstants.vbInactiveCaptionText", "SystemColorConstants.vbInactiveTitleBar", "SystemColorConstants.vbInfoBackground", "SystemColorConstants.vbInfoText", "SystemColorConstants.vbMenuBar", "SystemColorConstants.vbMenuText", "SystemColorConstants.vbScrollBars", "SystemColorConstants.vbTitleBarText", "SystemColorConstants.vbWindowBackground", "SystemColorConstants.vbWindowFrame", "SystemColorConstants.vbWindowText"];
@@ -83,11 +83,16 @@ test("adv-b4 vba-data: スキーマ検証（契約の正規形・status・理由
   }
 });
 
-test("adv-b4 vba-data: ステータス内訳は 対応132／未対応79／未検証0", () => {
+test("adv-b4 vba-data: ステータス内訳は 対応164／未対応47／未検証0", () => {
   // 未対応は統合前81件から Error 文・Seek 文の統合で各1件減り79件。
+  // E11（拡張ブロック）でファイル入出力28件（関数10＋文15＋override 3）を
+  // メモリ内ファイルモデルで対応化し、対応160／未対応51 になった
+  // （報告書 docs/audit/EXP-E11-REST.md）。
+  // X4（拡張フェーズ2）で Get／Put／Lock／Unlock の4件を対応化し、
+  // 対応164／未対応47 になった（報告書 docs/audit/EXP2-X4.md）。
   const count = (s) => ALL_ITEMS.filter((r) => r.status === s).length;
-  assert.equal(count("supported"), 132);
-  assert.equal(count("unsupported"), 79);
+  assert.equal(count("supported"), 164);
+  assert.equal(count("unsupported"), 47);
   assert.equal(count("unverified"), 0);
 });
 
@@ -100,7 +105,8 @@ test("adv-b4 vba-data: 名前の重複なし。Error／Seek は関数・文を�
   assert.ok(err.syntax.includes("／"), "Error の syntax は関数の形と文の形を併記");
   assert.ok(err.caution.includes("文として使う形"), "Error の文の形の未対応を caution で開示");
   const seek = ALL_ITEMS.find((r) => r.name === "Seek");
-  assert.equal(seek.status, "unsupported", "Seek は両形とも未対応");
+  // E11: Seek はメモリ内ファイルモデルで関数の形・文の形の両方を対応化した
+  assert.equal(seek.status, "supported", "Seek は両形とも対応（E11）");
   assert.ok(seek.syntax.includes("／"), "Seek の syntax は関数の形と文の形を併記");
 });
 

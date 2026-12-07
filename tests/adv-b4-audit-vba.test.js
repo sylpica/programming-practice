@@ -37,8 +37,10 @@ const STMT_SUPPORTED = ["Do...Loop", "Exit", "For Each...Next", "For...Next", "I
 test("audit-vba matrix: ステータス内訳と status 必須・重複なし（契約 a/b）", () => {
   const count = (s) => ALL.filter((r) => r.status === s).length;
   assert.equal(ALL.length, 211);
-  assert.equal(count("supported"), 132);
-  assert.equal(count("unsupported"), 79);
+  // E11: ファイル入出力28件をメモリ内モデルで対応化（対応132→160）
+  // X4: Get／Put／Lock／Unlock の4件を対応化（対応160→164）
+  assert.equal(count("supported"), 164);
+  assert.equal(count("unsupported"), 47);
   assert.equal(count("unverified"), 0);
   for (const r of ALL) assert.ok(["supported", "unsupported", "unverified"].includes(r.status), r.name);
   const names = ALL.map((r) => r.name);
@@ -52,15 +54,25 @@ test("audit-vba matrix: ステータス内訳と status 必須・重複なし（
   for (const r of referenceOverrides) assert.ok(baseNames.has(r.name), `override 対象 ${r.name} が基礎に実在`);
 });
 
-test("audit-vba matrix: 対応関数81件とハンドラ81件が双方向に一致（契約 d/e）", () => {
+test("audit-vba matrix: 対応関数91件とハンドラ91件が双方向に一致（契約 d/e）", () => {
+  // E11 の対応化に伴う照合範囲の精密化:
+  // - ファイル文15件＋SetAttr は文ノードとして実装され関数ハンドラを持たない
+  // - Spc／Tab は Print #／Debug.Print の出力リスト専用項目として実装され、
+  //   通常の関数ハンドラを持たない
+  // - CurDir／FreeFile のハンドラは基礎項目（referenceOverrides でなく
+  //   基礎カタログ側の項目）のためのものなので、高度側の照合から除く
+  // X4: Get／Put／Lock／Unlock も文ノードとして実装され関数ハンドラを持たない
+  const STMT_FILE_E11 = ["ChDir", "ChDrive", "Close", "FileCopy", "Input #", "Kill", "Line Input #", "MkDir", "Name", "Open", "Print #", "Reset", "RmDir", "Width #", "Write #", "SetAttr", "Get", "Put", "Lock", "Unlock"];
+  const PRINTLIST_E11 = ["Spc", "Tab"];
   const supFns = ALL.filter(
-    (r) => r.status === "supported" && !r.name.includes("Constants.") && !STMT_SUPPORTED.includes(r.name),
+    (r) => r.status === "supported" && !r.name.includes("Constants.") && !STMT_SUPPORTED.includes(r.name) && !STMT_FILE_E11.includes(r.name) && !PRINTLIST_E11.includes(r.name),
   );
-  assert.equal(supFns.length, 81);
-  assert.equal(Object.keys(advancedBuiltins).length, 81);
+  assert.equal(supFns.length, 91);
+  const handlerKeys = Object.keys(advancedBuiltins).filter((k) => !["curdir", "freefile"].includes(k));
+  assert.equal(handlerKeys.length, 91);
   for (const r of supFns) assert.ok(r.name.toLowerCase() in advancedBuiltins, `${r.name} のハンドラがある`);
   const supLower = new Set(supFns.map((r) => r.name.toLowerCase()));
-  for (const k of Object.keys(advancedBuiltins)) assert.ok(supLower.has(k), `ハンドラ ${k} は対応項目に対応`);
+  for (const k of handlerKeys) assert.ok(supLower.has(k), `ハンドラ ${k} は対応項目に対応`);
 });
 
 test("audit-vba matrix: 全211件の example 実走（対応=実行可、未対応=停止）", async () => {
@@ -75,7 +87,9 @@ test("audit-vba matrix: 全211件の example 実走（対応=実行可、未対�
 });
 
 test("audit-vba matrix: 未対応関数は名前を挙げて停止する（F-03）", async () => {
-  for (const fn of ["CallByName", "CreateObject", "Dir", "Environ", "EOF", "FileAttr", "FileDateTime", "FileLen", "GetAllSettings", "GetAttr", "GetObject", "GetSetting", "Loc", "LOF", "MacID", "MacScript", "Shell", "Spc", "Tab"]) {
+  // E11 で Dir／EOF／FileAttr／FileDateTime／FileLen／GetAttr／Loc／LOF／
+  // Spc／Tab は対応化したため、この一覧からは外した。
+  for (const fn of ["CallByName", "CreateObject", "Environ", "GetAllSettings", "GetObject", "GetSetting", "MacID", "MacScript", "Shell"]) {
     const r = await runBody(`x = ${fn}("x")`);
     const msg = String(r.error?.message ?? r.paths?.[0]?.error?.message ?? "");
     assert.ok(r.error || r.paths?.[0]?.error, `${fn} は停止する`);

@@ -257,7 +257,13 @@ test("typed numeric versus numeric Variant string and typed string vs Variant", 
       'Dim n As Long\nn = 10\nv = "2"\nDebug.Print n > v\nDim s As String\ns = "2"\nv = 100\nDebug.Print s > v',
     ),
     // RG-04 統合裁定で期待値を実 VBA 表記へ是正（True/False）
-    ["True", "True"],
+    // CONV-R8-VBA フィニッシャーで2件目を訂正（True→False）: s > v
+    // （宣言 String × Variant 格納の数値）は、MS-VBAL 5.6.9.5 の
+    // 実効値型表が値型で決まる（String × Integer → Integer、文字列
+    // 側を数値へ Let 変換）ため 2 > 100 で False。「数値が文字列
+    // より小さい」例外は両辺とも宣言型が Variant の場合だけ。
+    // 従来の True は D-R8-1 修正前のアプリ挙動を固定したもの。
+    ["True", "False"],
   );
   assert.equal(
     sim('Dim n As Long\nv = "text"\nx = n > v').paths[0].error.code,
@@ -353,12 +359,21 @@ test("Next overflow and postcondition errors identify their actual line", () => 
   let post = sim("Do\nx = 1\nLoop While 1 / 0");
   assert.equal(post.paths[0].error.line, 3);
 });
-test("Select Case uses declared String comparison with a numeric Variant", () => {
+test("Select Case follows relational comparison with a numeric Variant", () => {
+  // CONV-R8-VBA フィニッシャーで訂正（旧名 "Select Case uses declared
+  // String comparison with a numeric Variant"、期待値 "string-order"
+  // → "wrong"）: Select Case の Is 比較は MS-VBAL 5.4.2.10 により
+  // 関係演算そのもので、宣言型による文字列比較への切替は仕様に
+  // ない。s（宣言 String "2"）> v（Variant 格納 100）は 5.6.9.5 の
+  // 実効値型（Integer）で False となり Case Else が選ばれる。
+  // 従来の期待値は D-R8-1 修正前の挙動の固定で、リテラル 100 との
+  // 比較（従来から数値比較で "wrong"）と Variant の有無だけで
+  // 結果が変わる不整合だった。
   assert.deepEqual(
     outputs(
       'Dim s As String\ns = "2"\nv = 100\nSelect Case s\nCase Is > v\nDebug.Print "string-order"\nCase Else\nDebug.Print "wrong"\nEnd Select',
     ),
-    ["string-order"], // RG-04 統合裁定：実 VBA 表記（引用符なし）
+    ["wrong"],
   );
 });
 test("default maximum is exactly 2000 paths", () => {

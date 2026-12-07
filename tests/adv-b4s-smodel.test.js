@@ -4,6 +4,7 @@ import { getDefinition} from "../js/types/registry.js";
 import { referenceAdvanced} from "../js/types/r/reference-advanced-part6.js";
 import { names as namesPart6} from "../js/types/r/names-advanced-part6.js";
 import { builtins} from "../js/types/r/functions-advanced-statsmodel.js";
+import { advancedBuiltins } from "../js/types/r/functions-advanced.js";
 import { referenceAdvanced as refP1} from "../js/types/r/reference-advanced-part1.js";
 import { referenceAdvanced as refP2} from "../js/types/r/reference-advanced-part2.js";
 import { names as namesP1} from "../js/types/r/names-advanced-part1.js";
@@ -143,30 +144,28 @@ test("smodel offset identity (fake ctx)", () => {
 // 呼び出し形で書ける未対応名は全件、エンジンの名指し停止文言で止まること。
 const STOP_NAMES = [
 "AIC", "BIC", "add1", "drop1", "alias", "anova", "anova.glm", "anova.lm",
-"anova.mlm", "aov", "Error", "print.aov", "asOneSidedFormula", "case.names",
-"case.names.lm", "variable.names", "variable.names.lm", "coef",
-"coef.default", "coefficients", "confint", "constrOptim", "contr.helmert",
-"contr.poly", "contr.SAS", "contr.sum", "contr.treatment", "contrasts",
+"anova.mlm", "aov", "Error", "print.aov", "asOneSidedFormula",
+"case.names.lm", "variable.names.lm", "coef",
+"coef.default", "coefficients", "confint", "constrOptim", "contrasts",
 "delete.response", "drop.terms", "reformulate", "D", "deriv", "deriv3",
 "deviance", "df.residual", "dummy.coef", "dummy.coef.lm", "eff.aovlist",
 "effects", "expand.model.frame", "extractAIC", "binomial", "family",
 "Gamma", "gaussian", "inverse.gaussian", "poisson", "quasi",
 "quasibinomial", "quasipoisson", "fitted.values", "as.formula",
 "DF2formula", "formula", "print.formula", "formula.nls", "getInitial",
-"glm", "weights.glm", "glm.control", "family.glm", "residuals.glm",
+"glm", "weights.glm", "family.glm", "residuals.glm",
 "cooks.distance", "cooks.distance.lm", "covratio", "dfbeta", "dfbetas",
 "dffits", "hat", "hatvalues", "influence.measures", "rstandard",
 "rstudent", "integrate", "print.integrate", "is.empty.model", "lm",
 "print.lm", "influence", "lm.influence", "qr.influence", "family.lm",
-"formula.lm", "labels.lm", "residuals.lm", "lm.fit", "lm.wfit", "logLik",
-"ls.diag", "ls.print", "lsfit", "make.link", "makepredictcall", "manova",
+"formula.lm", "labels.lm", "residuals.lm", "logLik", "ls.print", "make.link", "makepredictcall", "manova",
 "model.extract", "model.offset", "model.response", "model.weights",
 "get_all_vars", "model.frame", "model.matrix", "model.tables",
-"na.action", "na.contiguous", "na.exclude", "napredict", "naresid",
-"naprint", "nlm", "nlminb", "nls", "nls.control", "NLSstAsymptotic",
+"na.action", "na.exclude", "napredict", "naresid",
+"naprint", "nlm", "nlminb", "nls", "NLSstAsymptotic",
 "NLSstClosestX", "NLSstLfAsymptote", "NLSstRtAsymptote", "nobs",
 "numericDeriv", "optim", "optimHess", "optimise", "optimize",
-"makepredictcall.poly", "poly", "polym", "predict.poly", "pairs.profile",
+"makepredictcall.poly", "polym", "pairs.profile",
 "plot.profile", "plot.profile.nls", "predict", "predict.glm",
 "predict.lm", "predict.nls", "printCoefmat", "profile", "profile.glm",
 "profile.nls", "proj", "replications", "resid", "residuals",
@@ -188,10 +187,16 @@ new RegExp("このR関数は説明に対応していません：" + n.replace(/\
 );
 }
 });
-// ドット始まり名はパーサ段階で名指し停止する（実測：式を解釈できません）
-test("smodel dot names stop at parser", async () => {
+// ドット始まり名は関数名を名指して停止する。修正バッチ48の統合裁定(E)
+// で R 方言の字句規則が実 R の名前規則どおり先頭ドットを受理するよう
+// なり、従来のパーサ段階の停止（式を解釈できません）から名前指し停止
+// へ変わった（実 R でも名前解決の段階で止まる）。
+test("smodel dot names stop by name", async () => {
 for (const n of [".checkMFClasses", ".getXlevels", ".MFclass", ".lm.fit", ".vcov.aliased"]) {
-await errMatch(`${n}(1)`, /式を解釈できません/);
+await errMatch(
+`${n}(1)`,
+new RegExp("このR関数は説明に対応していません：" + n.replace(/\./g, "\\.")),
+);
 }
 });
 // 関数として存在しない見出し名は、値として読んでも未定義で止まる
@@ -219,13 +224,22 @@ assert.deepEqual(
 "vcov.lme",
 ].sort(),
 );
-// supported はちょうど実装4関数と一致する
+// supported はちょうど実装7関数と一致する
+// （E6 前提更新：case.names／variable.names／na.contiguous は E6 で
+// 対応化。実装は functions-advanced-e6.js 側にあるため、このファイルの
+// builtins は従来の4関数のまま、集約側で7件そろうことを確認する）
 const supported = referenceAdvanced
 .filter((r) => r.status === "supported")
 .map((r) => r.name)
 .sort();
-assert.deepEqual(supported, ["na.fail", "na.omit", "na.pass", "offset"]);
-assert.deepEqual([...builtins.keys()].sort(), supported);
+// EXP2-X5 前提更新：contr.helmert／contr.sum／contr.treatment／
+// contr.SAS は対比行列を返すため未対応だったが、行列値モデルで対応化した。
+// EXP3-Y1 前提更新：contr.poly／glm.control／lm.fit／lm.wfit／
+// ls.diag／lsfit／nls.control／poly／predict.poly はリスト値モデルで
+// 対応化（実装は functions-advanced-e11.js 側）。
+assert.deepEqual(supported, ["case.names", "contr.SAS", "contr.helmert", "contr.poly", "contr.sum", "contr.treatment", "glm.control", "lm.fit", "lm.wfit", "ls.diag", "lsfit", "na.contiguous", "na.fail", "na.omit", "na.pass", "nls.control", "offset", "poly", "predict.poly", "variable.names"]);
+assert.deepEqual([...builtins.keys()].sort(), ["na.fail", "na.omit", "na.pass", "offset"]);
+for (const n of supported) assert.ok(advancedBuiltins.has(n), n);
 // 未対応項目は全件、理由が description に畳み込まれている
 for (const r of referenceAdvanced) {
 if (r.status === "unsupported")
@@ -237,7 +251,7 @@ assert.ok(r.syntax.length > 0 && r.example.length > 0, r.name);
 const unsupported = referenceAdvanced
 .filter((r) => r.status === "unsupported")
 .map((r) => r.name);
-assert.equal(unsupported.length, 192);
+assert.equal(unsupported.length, 176); // EXP2-X5：contr.* 4件の対応化で 189→185。EXP3-Y1：9件の対応化で 185→176
 const special = [
 ".checkMFClasses", ".getXlevels", ".MFclass", ".lm.fit", ".vcov.aliased",
 "[.terms", "[.formula", "SafePrediction", "terms.object",

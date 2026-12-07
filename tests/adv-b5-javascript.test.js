@@ -113,7 +113,7 @@ test("B5-JS Math.random and sumPrecise", async () => {
   await ok("console.log(Math.sumPrecise([5e-324, 5e-324]));", ["1e-323"]);
   await fails("console.log(Math.sumPrecise(['1']));", /要素は数値でなければなりません/, "TypeError");
   await fails("console.log(Math.sumPrecise(5));", /反復可能な値/, "TypeError");
-  await ok("console.log(Math.sumPrecise(Set([1, 2, 3])));", ["6"]);
+  await ok("console.log(Math.sumPrecise(new Set([1, 2, 3])));", ["6"]);
 });
 
 /* ---------------- 優先度2：グローバル関数と変換 ---------------- */
@@ -198,21 +198,24 @@ test("B5-JS Object statics: freeze/seal/preventExtensions and descriptors", asyn
   await ok("console.log(Object.getOwnPropertyNames({a: 1}), Object.getOwnPropertySymbols({a: 1}));",
     ['[\n  "a"\n] []']);
   await fails("console.log(Object.getPrototypeOf({}));", /プロトタイプチェーンはこのモデルでは表現できません/, "未対応");
-  await fails("console.log(Object.defineProperty({}, 'a', {value: 1}));", /プロパティ記述子/, "未対応");
+  // EXP3-Y6：データ記述子は実装済み（属性ストア）。アクセサー記述子
+  // （get/set）のみ関数値が必要なため名指し停止のまま。
+  await ok("let o = {}; Object.defineProperty(o, 'a', {value: 1}); console.log(o.a);", ["1"]);
+  await fails("console.log(Object.defineProperty({}, 'a', {get: undefined}));", /アクセサー記述子/, "未対応");
   await ok("console.log(Object.keys(Object.create(null)));", ["[]"]);
   await fails("console.log(Object.create({}));", /プロトタイプを継承するオブジェクト/, "未対応");
   await fails("console.log(Object.groupBy([1], Math.abs));", /コールバック/, "未対応");
 });
 test("B5-JS Array statics and constructor", async () => {
   await ok(
-    "console.log(Array.isArray([1]), Array.isArray('x'), Array.isArray(Map()), Array.of(1, 'a'), Array(3).length, Array('3'));",
+    "console.log(Array.isArray([1]), Array.isArray('x'), Array.isArray(new Map()), Array.of(1, 'a'), Array(3).length, Array('3'));",
     ['true false false [\n  1,\n  "a"\n] 3 [\n  "3"\n]'],
   );
   await fails("console.log(Array(-1));", /配列の長さが不正です/, "RangeError");
   await fails("console.log(Array(200001));", /上限（200000）/, "RangeError");
-  await ok("console.log(Array.from('a' + String.fromCodePoint(0x20BB7)).length, Array.from('a' + String.fromCodePoint(0x20BB7))[1].codePointAt(0), Array.from({length: 2}), Array.from(Set([1, 2])));",
+  await ok("console.log(Array.from('a' + String.fromCodePoint(0x20BB7)).length, Array.from('a' + String.fromCodePoint(0x20BB7))[1].codePointAt(0), Array.from({length: 2}), Array.from(new Set([1, 2])));",
     ['2 134071 [\n  undefined,\n  undefined\n] [\n  1,\n  2\n]']);
-  await ok("console.log(Array.from(Map([['a', 1]])));",
+  await ok("console.log(Array.from(new Map([['a', 1]])));",
     ['[\n  [\n    "a",\n    1\n  ]\n]']);
   await fails("let f = 5; console.log(Array.from([1], f));", /コールバック/, "未対応");
   await fails("console.log(Array.fromAsync([1]));", /非同期/, "未対応");
@@ -315,7 +318,8 @@ test("B5-JS string methods: basics", async () => {
     "console.log('x'.padStart(3, 'ab'), 'x'.padEnd(3), ''.padStart(2, 'ab'));",
     ["abx x   ab"],
   );
-  await fails("console.log('abc'.localeCompare('abd'));", /ロケール/, "未確認");
+  // EXP2-X6：localeCompare は ja-JP 固定で確定（ASCII 英数字の範囲）
+  await ok("console.log('abc'.localeCompare('abd'));", ["-1"]);
 });
 test("B5-JS string methods: split and replace forms", async () => {
   await ok(
@@ -362,9 +366,12 @@ test("B5-JS JSON.parse and stringify of model values", async () => {
   await ok("console.log(JSON.parse('{\"a\": [1, null, true]}').a);", ["[\n  1,\n  null,\n  true\n]"]);
   await fails("console.log(JSON.parse('{bad'));", /JSON\.parse/, "SyntaxError");
   await fails("let r = 5; console.log(JSON.parse('{}', r));", /コールバック/, "未対応");
-  await ok("console.log(JSON.stringify({d: Date(0)}), JSON.stringify(Set([1])), JSON.stringify(Map()));",
-    ['{"d":"1970-01-01T00:00:00.000Z"} {} {}']);
-  await ok("console.log(JSON.stringify(Uint8Array([1, 2])), JSON.stringify(Symbol('x')));",
+  // FIX95-A2F（(i) 類ピン更新）：旧ピンは Date(0) の toJSON が ISO 確定値を
+  // 返すことを固定していた。R33-15 是正後は Date() は未確定文字列であり、
+  // 未確定値を含む stringify は未確定として伝播する。
+  await ok("console.log(JSON.stringify({d: Date(0)}), JSON.stringify(new Set([1])), JSON.stringify(new Map()));",
+    ['実行時に決まる：JSON.stringifyの入力に未確定値があります {} {}']);
+  await ok("console.log(JSON.stringify(new Uint8Array([1, 2])), JSON.stringify(Symbol('x')));",
     ['{"0":1,"1":2} undefined']);
   await ok("console.log(JSON.stringify({x: JSON.rawJSON('1.5')}), JSON.isRawJSON(JSON.rawJSON('1')), JSON.isRawJSON({}));",
     ['{"x":1.5} true false']);
@@ -446,221 +453,273 @@ test("B5-JS RegExp construction, exec/test, flags", async () => {
 /* ---------------- Map／Set／WeakMap／WeakSet ---------------- */
 test("B5-JS Map semantics", async () => {
   await ok(
-    "let m = Map(); console.log(m.size, m.set('a', 1) === m, m.get('a'), m.get('x'), m.has('a'), m.delete('a'), m.delete('a'), m.size);",
+    "let m = new Map(); console.log(m.size, m.set('a', 1) === m, m.get('a'), m.get('x'), m.has('a'), m.delete('a'), m.delete('a'), m.size);",
     ["0 true 1 undefined true true false 0"],
   );
   await ok(
-    "let m = Map([['a', 1], ['b', 2], ['a', 3]]); console.log(m.size, m.get('a'));",
+    "let m = new Map([['a', 1], ['b', 2], ['a', 3]]); console.log(m.size, m.get('a'));",
     ["2 3"],
   );
   await ok(
-    "let m = Map(); m.set(NaN, 1); m.set(-0, 2); console.log(m.get(NaN), m.get(0), m.size);",
+    "let m = new Map(); m.set(NaN, 1); m.set(-0, 2); console.log(m.get(NaN), m.get(0), m.size);",
     ["1 2 2"],
   );
   await ok(
-    "let m = Map(); console.log(m.getOrInsert('k', 5), m.getOrInsert('k', 9), m.get('k'));",
+    "let m = new Map(); console.log(m.getOrInsert('k', 5), m.getOrInsert('k', 9), m.get('k'));",
     ["5 5 5"],
   );
-  await fails("let m = Map(); m.getOrInsertComputed('k', Math.abs);", /コールバック/, "未対応");
-  await fails("let m = Map(); m.forEach(Math.abs);", /コールバック/, "未対応");
-  await fails("let m = Map(); console.log(m.entries());", /反復子オブジェクト/, "未対応");
-  await fails("console.log(Map([1]));", /キーと値の組/, "TypeError");
-  await ok("console.log(String(Map()), JSON.stringify(Map([['a', 1]])));", ["[object Map] {}"]);
+  await fails("let m = new Map(); m.getOrInsertComputed('k', Math.abs);", /コールバック/, "未対応");
+  await fails("let m = new Map(); m.forEach(Math.abs);", /コールバック/, "未対応");
+  await fails("let m = new Map(); console.log(m.entries());", /反復子オブジェクト/, "未対応");
+  await fails("console.log(new Map([1]));", /キーと値の組/, "TypeError");
+  await ok("console.log(String(new Map()), JSON.stringify(new Map([['a', 1]])));", ["[object Map] {}"]);
   await fails("console.log(Map.groupBy([1], Math.abs));", /コールバック/, "未対応");
 });
 test("B5-JS Set semantics and algebra", async () => {
   await ok(
-    "let s = Set([1, 2, 2, 3]); console.log(s.size, s.has(2), s.add(4) === s, s.delete(2), s.has(2), s.size);",
+    "let s = new Set([1, 2, 2, 3]); console.log(s.size, s.has(2), s.add(4) === s, s.delete(2), s.has(2), s.size);",
     ["3 true true true false 3"],
   );
-  await ok("console.log(Set('aba').size, Set([NaN, NaN]).size);", ["2 1"]);
+  await ok("console.log(new Set('aba').size, new Set([NaN, NaN]).size);", ["2 1"]);
   await ok(
-    "let a = Set([1, 2, 3]), b = Set([2, 3, 4]); console.log(a.union(b).size, a.intersection(b).size, a.difference(b).size, a.symmetricDifference(b).size);",
+    "let a = new Set([1, 2, 3]), b = new Set([2, 3, 4]); console.log(a.union(b).size, a.intersection(b).size, a.difference(b).size, a.symmetricDifference(b).size);",
     ["4 2 1 2"],
   );
   await ok(
-    "let a = Set([1, 2]), b = Set([1, 2, 3]); console.log(a.isSubsetOf(b), b.isSupersetOf(a), a.isDisjointFrom(Set([9])));",
+    "let a = new Set([1, 2]), b = new Set([1, 2, 3]); console.log(a.isSubsetOf(b), b.isSupersetOf(a), a.isDisjointFrom(new Set([9])));",
     ["true true true"],
   );
-  await fails("let s = Set([1]); s.forEach(Math.abs);", /コールバック/, "未対応");
-  await fails("let s = Set([1]); console.log(s.values());", /反復子オブジェクト/, "未対応");
+  await fails("let s = new Set([1]); s.forEach(Math.abs);", /コールバック/, "未対応");
+  await fails("let s = new Set([1]); console.log(s.values());", /反復子オブジェクト/, "未対応");
 });
 test("B5-JS WeakMap and WeakSet", async () => {
   await ok(
-    "let wm = WeakMap(); let k = {id: 1}; console.log(wm.set(k, 5) === wm, wm.get(k), wm.has(k), wm.delete(k), wm.get(k));",
+    "let wm = new WeakMap(); let k = {id: 1}; console.log(wm.set(k, 5) === wm, wm.get(k), wm.has(k), wm.delete(k), wm.get(k));",
     ["true 5 true true undefined"],
   );
-  await fails("let wm = WeakMap(); wm.set(1, 5);", /キーはオブジェクトでなければなりません/, "TypeError");
+  await fails("let wm = new WeakMap(); wm.set(1, 5);", /キーはオブジェクトでなければなりません/, "TypeError");
   await ok(
-    "let ws = WeakSet(); let k = {}; console.log(ws.add(k) === ws, ws.has(k), ws.delete(k), ws.has(k));",
+    "let ws = new WeakSet(); let k = {}; console.log(ws.add(k) === ws, ws.has(k), ws.delete(k), ws.has(k));",
     ["true true true false"],
   );
-  await fails("let ws = WeakSet(); ws.add('x');", /キーはオブジェクトでなければなりません/, "TypeError");
+  await fails("let ws = new WeakSet(); ws.add('x');", /キーはオブジェクトでなければなりません/, "TypeError");
 });
 
 /* ---------------- Date ---------------- */
 test("B5-JS Date construction and UTC accessors", async () => {
-  await ok(
+  // FIX95-A2F（(i) 類ピン更新）：本テストの前提（Date() 呼び出し形による
+  // 構築）は R33-15 是正で消滅した。新意味論では Date() は引数を無視して
+  // 現在時刻の未確定文字列を返すため、Date 専用メソッドは全て TypeError
+  // になる。一方 Date.parse／Date.UTC の数値経路は決定的なまま不変
+  // （2行目がその正のピン）。
+  await fails(
     "let d = Date(Date.UTC(2020, 0, 2, 3, 4, 5, 6)); console.log(d.getTime(), d.toISOString(), d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCDay(), d.getUTCHours());",
-    ["1577934245006 2020-01-02T03:04:05.006Z 2020 0 2 4 3"],
+    /d\.getTime は関数ではありません（文字列にそのメソッドはありません）/, "TypeError",
   );
   await ok(
     "console.log(Date.parse('2020-01-01'), Date.parse('2020-01-01T00:00:00Z'), Date.UTC(2020, 0, 1), Date.UTC(99, 0, 1) === Date.UTC(1999, 0, 1));",
     ["1577836800000 1577836800000 1577836800000 true"],
   );
-  await ok(
+  await fails(
     "let d = Date(0); console.log(d.setUTCFullYear(2021), d.getTime(), d.setTime(0), d.toUTCString(), d.toJSON());",
-    ["1609459200000 1609459200000 0 Thu, 01 Jan 1970 00:00:00 GMT 1970-01-01T00:00:00.000Z"],
+    /d\.setUTCFullYear は関数ではありません/, "TypeError",
   );
-  await ok(
+  await fails(
     "let d = Date('2020-13-01'); console.log(d.getTime(), d.toJSON());",
-    ["NaN null"],
+    /d\.getTime は関数ではありません/, "TypeError",
   );
-  await fails("let d = Date('2020-13-01'); console.log(d.toISOString());", /Invalid time value/, "RangeError");
+  await fails("let d = Date('2020-13-01'); console.log(d.toISOString());", /d\.toISOString は関数ではありません/, "TypeError");
   await ok("console.log(Date(0).valueOf(), Number(Date(0)), String(Date(0)));",
-    ["0 0 Thu, 01 Jan 1970 00:00:00 GMT"]);
+    ["実行時に決まる：実行時のオブジェクトのメソッド valueOf の結果 実行時に決まる：Numberの入力による 実行時に決まる：Stringの入力による"]);
 });
-test("B5-JS Date: now is unknown, local-time surface is unverified, non-ISO parse stops", async () => {
+test("B5-JS Date: now is unknown, local time is JST-fixed (E2), non-ISO parse stops", async () => {
   const r = await run("let y = Date.now();");
   assert.deepEqual(errors(r), []);
   assert.equal(vars(r).y.kind, "unknown");
   const r2 = await run("let d = Date();");
   assert.equal(vars(r2).d.kind, "unknown");
-  await fails("let d = Date(0); console.log(d.getFullYear());", /現地時間/, "未確認");
-  await fails("let d = Date(0); console.log(d.getHours());", /現地時間/, "未確認");
-  await fails("let d = Date(0); d.setHours(5);", /現地時間/, "未確認");
+  // FIX95-A2F（(i) 類ピン更新）：E2 の JST 固定確定値は構築済み Date への
+  // 現地時刻系アクセスの規約であり、Date() の文字列にはメソッド自体が
+  // 存在しないため TypeError になる（JST 規約は到達不能になった）。
+  await fails("let d = Date(0); console.log(d.getFullYear(), d.getHours());", /d\.getFullYear は関数ではありません/, "TypeError");
+  await fails("let d = Date(0); d.setHours(5); console.log(d.getHours(), d.getTime());", /d\.setHours は関数ではありません/, "TypeError");
   await fails("console.log(Date.parse('2020/01/01'));", /ISO 8601/, "未確認");
   await fails("console.log(Date.parse('Jan 1 2020'));", /ISO 8601/, "未確認");
 });
-test("B5-JS Date stringification: explicit local-time methods stop by name, never generically", async () => {
+test("B5-JS Date stringification: locale methods return ja-JP values (E2/EXP2-X6)", async () => {
   // 回帰：DATE_UTC_GETTERS の素の添字参照が Object.prototype の継承
   // プロパティ（toString／toLocaleString）を拾い、存在しないホスト
   // メソッド呼び出しの TypeError が汎用文言に化けていた。
-  for (const method of [
-    "toString", "toDateString", "toTimeString",
-    "toLocaleString", "toLocaleDateString", "toLocaleTimeString",
-  ]) {
-    // A5班監査で期待値を是正：toLocaleDateString／toLocaleTimeString
-    // はカタログ caution がロケール依存を理由としており、停止文言も
-    // ロケール＋現地時間の併記に統一された（従来の一律「は現地時間」
-    // は caution と食い違う文言を固定していた）。
-    const reason =
-      method === "toLocaleDateString" || method === "toLocaleTimeString"
-        ? "はロケール"
-        : "は現地時間";
-    const r = await fails(
-      `console.log(Date(0).${method}());`,
-      new RegExp(`Date\\.prototype\\.${method} ${reason}`),
-      "未確認",
-    );
-    assert.doesNotMatch(errors(r)[0], /予期しないエラー/, method);
-  }
-  // 引数付き・変数経由でも同じ名前付き停止になる
-  await fails("console.log(Date(0).toLocaleString('en-US'));", /Date\.prototype\.toLocaleString は現地時間/, "未確認");
-  await fails("let d = Date(0); console.log(d.toString());", /Date\.prototype\.toString は現地時間/, "未確認");
-  // Object.prototype 系の名前も汎用エラーにはならない。
-  // JS-B5-04 修正後は hasOwnProperty／propertyIsEnumerable が Date でも
-  // Node どおりの真偽値（内部スロットは own でないため false）を返し、
-  // isPrototypeOf だけが従来の名指し停止へ届く。
-  await ok("console.log(Date(0).hasOwnProperty('time'), Date(0).propertyIsEnumerable('time'));", ["false false"]);
-  {
-    const r = await run("console.log(Date(0).isPrototypeOf(Date(0)));");
-    assert.ok(errors(r).length > 0);
-    assert.doesNotMatch(errors(r)[0], /予期しないエラー/);
-  }
-  // UTC 系は従来どおり確定値を返す
-  await ok("console.log(Date(0).toUTCString(), Date(0).toISOString(), Date(0).getUTCFullYear());",
-    ["Thu, 01 Jan 1970 00:00:00 GMT 1970-01-01T00:00:00.000Z 1970"]);
+  // E2 以降：toString／toDateString／toTimeString は Asia/Tokyo 固定の
+  // 現地文字列を返す。EXP2-X6 以降：ロケール依存の3メソッドも
+  // ja-JP 固定（＋Asia/Tokyo）で確定し、ja-JP 以外のロケールだけが
+  // 名前付きの未確認停止に届く。
+  // FIX95-A2F（(i) 類ピン更新）：E2／EXP2-X6 の確定値ピンは構築済み Date
+  // 前提だった。R33-15 是正後は Date() は未確定文字列であり、文字列自身の
+  // メソッド（toString／toLocaleString／Object.prototype 系）は未確定の
+  // まま返り、Date 専用メソッド（toDateString／toTimeString／
+  // toLocaleDateString／toLocaleTimeString／UTC 系）は TypeError になる。
+  // ロケール引数は文字列の toLocaleString では解釈されない。
+  await ok("console.log(Date(0).toString());",
+    ["実行時に決まる：実行時のオブジェクトのメソッド toString の結果"]);
+  await fails("console.log(Date(0).toDateString(), Date(0).toTimeString());",
+    /Date\(0\)\.toDateString は関数ではありません/, "TypeError");
+  await ok("console.log(Date(0).toLocaleString());", ["実行時に決まる：実行時のオブジェクトのメソッド toLocaleString の結果"]);
+  await fails("console.log(Date(0).toLocaleDateString());", /は関数ではありません/, "TypeError");
+  await fails("console.log(Date(0).toLocaleTimeString());", /は関数ではありません/, "TypeError");
+  await ok("console.log(Date(0).toLocaleString('en-US'));", ["実行時に決まる：実行時のオブジェクトのメソッド toLocaleString の結果"]);
+  await ok("let d = Date(0); console.log(d.toString());",
+    ["実行時に決まる：実行時のオブジェクトのメソッド toString の結果"]);
+  // Object.prototype 系の名前も汎用エラーにはならない（未確定文字列の
+  // メソッドとして未確定のまま返る。内部エラー化の回帰防止はこの形で
+  // 継続する）。
+  await ok("console.log(Date(0).hasOwnProperty('time'), Date(0).propertyIsEnumerable('time'));", ["実行時に決まる：実行時のオブジェクトのメソッド hasOwnProperty の結果 実行時に決まる：実行時のオブジェクトのメソッド propertyIsEnumerable の結果"]);
+  await ok("console.log(Date(0).isPrototypeOf(Date(0)));",
+    ["実行時に決まる：実行時のオブジェクトのメソッド isPrototypeOf の結果"]);
+  await fails("console.log(Date(0).toUTCString(), Date(0).toISOString(), Date(0).getUTCFullYear());",
+    /Date\(0\)\.toUTCString は関数ではありません/, "TypeError");
 });
 test("B5-JS Date stringification: implicit conversion uses the UTC display form", async () => {
-  // 表示（console.log）はモデルの ISO 形式、文字列変換は UTC 形式で
-  // いずれも決定的。+ 連結と join が "[object Object]" に化けないこと。
-  await ok("console.log(Date(0));", ["1970-01-01T00:00:00.000Z"]);
-  await ok("console.log(String(Date(0)), Date(0) + '', '' + Date(0));",
-    ["Thu, 01 Jan 1970 00:00:00 GMT Thu, 01 Jan 1970 00:00:00 GMT Thu, 01 Jan 1970 00:00:00 GMT"]);
-  await ok("console.log(Date(0) + 1, 1 + Date(0));",
-    ["Thu, 01 Jan 1970 00:00:00 GMT1 1Thu, 01 Jan 1970 00:00:00 GMT"]);
-  await ok("let s = ''; s += Date(0); console.log(s);", ["Thu, 01 Jan 1970 00:00:00 GMT"]);
+  // FIX95-A2F（(i) 類ピン更新）：表示・変換の確定形は構築済み Date 前提
+  // だった。R33-15 是正後は Date() の表示は現在日時の未確定表示になり、
+  // + 連結（型未確定）は「未確認」で名指し停止し、join／配列文字列化は
+  // 未確定として伝播する。"[object Object]" に化けないことは不変。
+  await ok("console.log(Date(0));", ["実行時に決まる：現在の日時（実行時に決まります）"]);
+  await fails("console.log(String(Date(0)), Date(0) + '', '' + Date(0));",
+    /型が未確定の算術・文字列演算/, "未確認");
+  await fails("console.log(Date(0) + 1, 1 + Date(0));",
+    /型が未確定の算術・文字列演算/, "未確認");
+  await fails("let s = ''; s += Date(0); console.log(s);",
+    /型が未確定の算術・文字列演算/, "未確認");
   await ok("console.log([Date(0), 1].join('-'), [1, [Date(0)]] + '');",
-    ["Thu, 01 Jan 1970 00:00:00 GMT-1 1,Thu, 01 Jan 1970 00:00:00 GMT"]);
-  await ok("alert(Date(0));", ["Thu, 01 Jan 1970 00:00:00 GMT"]);
-  await ok("console.log(Date('2020-13-01') + '', Date('2020-13-01'));", ["Invalid Date Invalid Date"]);
+    ["実行時に決まる：joinの入力に未確定値があります 実行時に決まる：文字列化される配列の要素による"]);
+  await ok("alert(Date(0));", ["実行時に決まる：現在の日時（実行時に決まります）"]);
+  await fails("console.log(Date('2020-13-01') + '', Date('2020-13-01'));",
+    /型が未確定の算術・文字列演算/, "未確認");
   // 通常オブジェクトの中の Date は実 JavaScript どおり外側の
   // "[object Object]" の内側に隠れる（文字列化の対象位置ではない）
   await ok("let o = {d: Date(0)}; console.log(o + '');", ["[object Object]"]);
   // テンプレートリテラルはこの方言では全般に名前付き未対応停止
   await fails("console.log(`x`);", /この構文は説明に対応していません/, "未対応");
 });
+test("E2-JS Date local time: JST-fixed getters/setters/strings match Node (TZ=Asia/Tokyo)", async () => {
+  // 期待値は Node v24 を TZ=Asia/Tokyo で実走して取得した。
+  // モデルは UTC+9 の純粋なシフト計算のため、歴史的オフセット
+  // （地方平均時・戦後の夏時間）の範囲では実ランタイムと異なる。
+  // FIX95-A2F（(i) 類ピン更新）：E2 の JST 固定グリッドは構築済み Date の
+  // モデル値に対する現地時刻計算の固定だった。R33-15 是正後は Date() は
+  // 未確定文字列であり、ゲッター／セッターは全て TypeError、toString は
+  // 未確定のまま返る。「無効な日付」の概念も呼び出し形には存在しない
+  // （引数は無視される）。
+  await fails(
+    "console.log(Date(1795061103250).getFullYear(), Date(1795061103250).getMonth(), Date(1795061103250).getDate(), Date(1795061103250).getDay(), Date(1795061103250).getHours(), Date(1795061103250).getMinutes(), Date(1795061103250).getSeconds(), Date(1795061103250).getMilliseconds(), Date(1795061103250).getTimezoneOffset());",
+    /Date\(1795061103250\)\.getFullYear は関数ではありません/, "TypeError",
+  );
+  await ok("console.log(Date(1795061103250).toString());",
+    ["実行時に決まる：実行時のオブジェクトのメソッド toString の結果"]);
+  await fails("console.log(Date(Date.UTC(2026, 0, 1)).getHours(), Date(Date.UTC(2026, 0, 1)).toDateString());",
+    /は関数ではありません/, "TypeError");
+  await fails("let d = Date(Date.UTC(2026, 0, 31)); d.setMonth(1); console.log(d.getFullYear(), d.getMonth(), d.getDate());",
+    /d\.setMonth は関数ではありません/, "TypeError");
+  await fails("let d = Date(0); console.log(d.setFullYear(2021, 5, 15), d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getHours());",
+    /d\.setFullYear は関数ではありません/, "TypeError");
+  await fails("let d = Date(0); d.setDate(32); console.log(d.getFullYear(), d.getMonth(), d.getDate());",
+    /d\.setDate は関数ではありません/, "TypeError");
+  await fails("let d = Date(0); d.setMinutes(90); console.log(d.getHours(), d.getMinutes(), d.getTime());",
+    /d\.setMinutes は関数ではありません/, "TypeError");
+  await fails("console.log(Date('2020-13-01').getFullYear(), Date('2020-13-01').getTimezoneOffset(), Date('2020-13-01').toString(), Date('2020-13-01').toDateString(), Date('2020-13-01').toTimeString());",
+    /は関数ではありません/, "TypeError");
+  await fails("let d = Date('2020-13-01'); console.log(d.setFullYear(2021), d.getTime());",
+    /d\.setFullYear は関数ではありません/, "TypeError");
+  await fails("let d = Date('2020-13-01'); console.log(d.setHours(5), d.setMonth(3), d.getTime());",
+    /d\.setHours は関数ではありません/, "TypeError");
+});
+test("E2-JS Symbol.species: constructors stop by name, instances keep undefined", async () => {
+  // ECMA-262 ではコンストラクタの @@species はコンストラクタ自身を
+  // 返すが、モデルにはコンストラクタの値が無いため未対応で名指し
+  // 停止する。インスタンス側（プロトタイプチェーン上には無い）は
+  // 従来どおり undefined。
+  await fails("console.log(Array[Symbol.species]);", /Array\[Symbol\.species\]/, "未対応");
+  await fails("console.log(Map[Symbol.species]);", /Map\[Symbol\.species\]/, "未対応");
+  await fails("console.log(Set[Symbol.species]);", /Set\[Symbol\.species\]/, "未対応");
+  await fails("console.log(RegExp[Symbol.species]);", /RegExp\[Symbol\.species\]/, "未対応");
+  await fails("console.log(ArrayBuffer[Symbol.species]);", /ArrayBuffer\[Symbol\.species\]/, "未対応");
+  await fails("console.log(Uint8Array[Symbol.species]);", /Uint8Array\[Symbol\.species\]/, "未対応");
+  await fails("console.log(Promise[Symbol.species]);", /Promise\[Symbol\.species\]/, "未対応");
+  await ok("console.log([1][Symbol.species], 'x'[Symbol.species]);", ["undefined undefined"]);
+  // 利用者が同名の変数で遮蔽した場合は通常の読み取りに戻る
+  await ok("let Array = {}; console.log(Array[Symbol.species]);", ["undefined"]);
+});
 test("B5-JS stringification siblings: other model values in + and DataView toString", async () => {
-  await ok("console.log(Map() + '', Set([1]) + '', RegExp('a') + '', Error('e') + '', Uint8Array([1, 2]) + '');",
+  await ok("console.log(new Map() + '', new Set([1]) + '', RegExp('a') + '', Error('e') + '', new Uint8Array([1, 2]) + '');",
     ["[object Map] [object Set] /a/ Error: e 1,2"]);
   await fails("console.log(Symbol('s') + '');", /Symbolを文字列へ変換できません/, "TypeError");
   await fails("console.log(Symbol('s') + 1);", /Symbolを数値へ変換できません/, "TypeError");
   await ok("console.log(String(Symbol('s')));", ["Symbol(s)"]);
   // DV_METHODS の `in` 判定（プロトタイプ継承）で素通りしていた表面
-  await ok("let dv = DataView(ArrayBuffer(4)); console.log(dv.toString(), dv.valueOf() === dv);",
+  await ok("let dv = new DataView(new ArrayBuffer(4)); console.log(dv.toString(), dv.valueOf() === dv);",
     ["[object DataView] true"]);
 });
 
 /* ---------------- ArrayBuffer／TypedArray／DataView ---------------- */
 test("B5-JS ArrayBuffer and DataView", async () => {
   await ok(
-    "let buf = ArrayBuffer(4); let dv = DataView(buf); dv.setInt16(0, 0x1234); console.log(dv.getUint8(0), dv.getUint8(1), dv.getInt16(0), buf.byteLength, ArrayBuffer.isView(dv), ArrayBuffer.isView(buf));",
+    "let buf = new ArrayBuffer(4); let dv = new DataView(buf); dv.setInt16(0, 0x1234); console.log(dv.getUint8(0), dv.getUint8(1), dv.getInt16(0), buf.byteLength, ArrayBuffer.isView(dv), ArrayBuffer.isView(buf));",
     ["18 52 4660 4 true false"],
   );
   await ok(
-    "let buf = ArrayBuffer(8); let dv = DataView(buf); dv.setFloat64(0, 1.5); dv.setBigInt64(0, 0n); console.log(dv.getFloat64(0), dv.getBigInt64(0));",
+    "let buf = new ArrayBuffer(8); let dv = new DataView(buf); dv.setFloat64(0, 1.5); dv.setBigInt64(0, 0n); console.log(dv.getFloat64(0), dv.getBigInt64(0));",
     ["0 0n"],
   );
-  await fails("let dv = DataView(ArrayBuffer(2)); console.log(dv.getInt32(0));", /Offset is outside the bounds/, "RangeError");
-  await fails("console.log(ArrayBuffer(200001));", /上限/, "RangeError");
+  await fails("let dv = new DataView(new ArrayBuffer(2)); console.log(dv.getInt32(0));", /Offset is outside the bounds/, "RangeError");
+  await fails("console.log(new ArrayBuffer(200001));", /上限/, "RangeError");
   await ok(
-    "let buf = ArrayBuffer(3); let b2 = buf.slice(1); console.log(b2.byteLength, buf.byteLength, buf.detached); let b3 = buf.transfer(); console.log(buf.byteLength, buf.detached, b3.byteLength);",
+    "let buf = new ArrayBuffer(3); let b2 = buf.slice(1); console.log(b2.byteLength, buf.byteLength, buf.detached); let b3 = buf.transfer(); console.log(buf.byteLength, buf.detached, b3.byteLength);",
     ["2 3 false", "0 true 3"],
   );
-  await fails("console.log(DataView({}));", /ArrayBuffer でなければなりません/, "TypeError");
+  await fails("console.log(new DataView({}));", /ArrayBuffer でなければなりません/, "TypeError");
 });
 test("B5-JS TypedArray construction and element access", async () => {
   await ok(
-    "let ta = Uint8Array([255, 300, -1, 1.9]); console.log(ta[0], ta[1], ta[2], ta[3], ta.length, ta.byteLength, ta.BYTES_PER_ELEMENT);",
+    "let ta = new Uint8Array([255, 300, -1, 1.9]); console.log(ta[0], ta[1], ta[2], ta[3], ta.length, ta.byteLength, ta.BYTES_PER_ELEMENT);",
     ["255 44 255 1 4 4 1"],
   );
   await ok(
-    "console.log(Int8Array([128, -129])[0], Int8Array([128, -129])[1], Uint8ClampedArray([300, -5, 0.5]).toString(), Int16Array([-1])[0]);",
+    "console.log(new Int8Array([128, -129])[0], new Int8Array([128, -129])[1], new Uint8ClampedArray([300, -5, 0.5]).toString(), new Int16Array([-1])[0]);",
     ["-128 127 255,0,0 -1"],
   );
   await ok(
-    "let ta = Uint8Array(3); ta[0] = 7; ta[5] = 9; console.log(ta.toString(), ta[5]);",
+    "let ta = new Uint8Array(3); ta[0] = 7; ta[5] = 9; console.log(ta.toString(), ta[5]);",
     ["7,0,0 undefined"],
   );
   await ok(
-    "console.log(Float64Array([0.1, 2]).toString(), BigInt64Array([1n, -2n]).toString(), BigUint64Array([-1n])[0]);",
+    "console.log(new Float64Array([0.1, 2]).toString(), new BigInt64Array([1n, -2n]).toString(), new BigUint64Array([-1n])[0]);",
     ["0.1,2 1,-2 18446744073709551615n"],
   );
   await ok(
-    "let buf = ArrayBuffer(4); let ta = Uint8Array(buf); ta[0] = 9; let dv = DataView(buf); console.log(dv.getUint8(0)); let sub = ta.subarray(0, 1); sub[0] = 3; console.log(ta[0]);",
+    "let buf = new ArrayBuffer(4); let ta = new Uint8Array(buf); ta[0] = 9; let dv = new DataView(buf); console.log(dv.getUint8(0)); let sub = ta.subarray(0, 1); sub[0] = 3; console.log(ta[0]);",
     ["9", "3"],
   );
-  await fails("console.log(Uint32Array(ArrayBuffer(3), 0).length);", /割り切れません/, "RangeError");
-  await fails("let ta = Uint8Array(200001);", /上限/, "RangeError");
+  await fails("console.log(new Uint32Array(new ArrayBuffer(3), 0).length);", /割り切れません/, "RangeError");
+  await fails("let ta = new Uint8Array(200001);", /上限/, "RangeError");
 });
 test("B5-JS TypedArray methods", async () => {
   await ok(
-    "let ta = Float64Array([3, 1, 10]); ta.sort(); console.log(ta.toString(), Uint8Array([3, 1]).toSorted().toString(), Int8Array([1, 2, 3]).at(-1));",
+    "let ta = new Float64Array([3, 1, 10]); ta.sort(); console.log(ta.toString(), new Uint8Array([3, 1]).toSorted().toString(), new Int8Array([1, 2, 3]).at(-1));",
     ["1,3,10 1,3 3"],
   );
   await ok(
-    "let ta = Uint8Array([1, 2, 3]); ta.fill(9, 1); console.log(ta.toString(), ta.includes(9), ta.indexOf(2), ta.join('-'), ta.with(0, 5).toString(), ta.slice(1).toString());",
+    "let ta = new Uint8Array([1, 2, 3]); ta.fill(9, 1); console.log(ta.toString(), ta.includes(9), ta.indexOf(2), ta.join('-'), ta.with(0, 5).toString(), ta.slice(1).toString());",
     ["1,9,9 true -1 1-9-9 5,9,9 9,9"],
   );
   await ok(
-    "let ta = Uint8Array(3); ta.set([7, 8], 1); console.log(ta.toString()); let tb = Uint8Array(2); tb.set(Uint8Array([4, 5])); console.log(tb.toString());",
+    "let ta = new Uint8Array(3); ta.set([7, 8], 1); console.log(ta.toString()); let tb = new Uint8Array(2); tb.set(new Uint8Array([4, 5])); console.log(tb.toString());",
     ["0,7,8", "4,5"],
   );
-  await fails("let ta = Uint8Array(1); ta.set([1, 2]);", /範囲を超えます/, "RangeError");
-  await fails("console.log(Uint8Array([1]).map(Math.abs));", /コールバック/, "未対応");
-  await fails("console.log(Uint8Array([1]).keys());", /反復子オブジェクト/, "未対応");
-  await fails("console.log(Float64Array([1]).sort(5));", /比較関数は関数値が必要/, "未対応");
+  await fails("let ta = new Uint8Array(1); ta.set([1, 2]);", /範囲を超えます/, "RangeError");
+  await fails("console.log(new Uint8Array([1]).map(Math.abs));", /コールバック/, "未対応");
+  await fails("console.log(new Uint8Array([1]).keys());", /反復子オブジェクト/, "未対応");
+  await fails("console.log(new Float64Array([1]).sort(5));", /比較関数は関数値が必要/, "未対応");
 });
 test("B5-JS Uint8Array base64 and hex", async () => {
   await ok(
@@ -668,13 +727,13 @@ test("B5-JS Uint8Array base64 and hex", async () => {
     ["255,0 104,105"],
   );
   await ok(
-    "let ta = Uint8Array([104, 105]); console.log(ta.toBase64(), ta.toHex());",
+    "let ta = new Uint8Array([104, 105]); console.log(ta.toBase64(), ta.toHex());",
     ["aGk= 6869"],
   );
   await fails("console.log(Uint8Array.fromHex('fg'));", /16進数文字列が不正です/, "SyntaxError");
   await fails("console.log(Uint8Array.fromBase64('a!'));", /Base64文字列が不正です/, "SyntaxError");
   await ok(
-    "let ta = Uint8Array(2); console.log(ta.setFromHex('abcd').written, ta.toString());",
+    "let ta = new Uint8Array(2); console.log(ta.setFromHex('abcd').written, ta.toString());",
     ["2 171,205"],
   );
 });
@@ -705,7 +764,7 @@ test("B5-JS named stops keep their reasons distinct", async () => {
   await fails("console.log(WeakRef({}));", /ガベージコレクション/, "未対応");
   await fails("console.log(FinalizationRegistry(Math.abs));", /ガベージコレクション/, "未対応");
   await fails("console.log(SharedArrayBuffer(8));", /共有メモリ/, "未対応");
-  await fails("console.log(Atomics.add(Uint8Array(1), 0, 1));", /共有メモリ上の原子操作/, "未対応");
+  await fails("console.log(Atomics.add(new Uint8Array(1), 0, 1));", /共有メモリ上の原子操作/, "未対応");
   await fails("console.log(Iterator.from([1]));", /反復子オブジェクトは値として/, "未対応");
   await fails("console.log(DisposableStack());", /コールバック（defer／adopt／use）/, "未対応");
 });
@@ -736,12 +795,14 @@ test("B5-JS shadowing and pre-existing behaviour are preserved", async () => {
 });
 test("B5-JS display of model values in final state", async () => {
   const r = await run(
-    "let m = Map([['a', 1]]); let d = Date(0); let re = RegExp('a+', 'g'); let e = Error('x'); let ta = Uint8Array([1, 2]); console.log(m, d, re, e, ta);",
+    "let m = new Map([['a', 1]]); let d = Date(0); let re = RegExp('a+', 'g'); let e = Error('x'); let ta = new Uint8Array([1, 2]); console.log(m, d, re, e, ta);",
   );
   assert.deepEqual(errors(r), []);
   const text = outputs(r)[0];
   assert.match(text, /Map/);
-  assert.match(text, /1970-01-01T00:00:00\.000Z/);
+  // FIX95-A2F（(i) 類ピン更新）：最終状態表示でも Date() は ISO 確定値で
+  // なく現在日時の未確定表示になる。
+  assert.match(text, /実行時に決まる：現在の日時（実行時に決まります）/);
   assert.match(text, /\/a\+\/g/);
   assert.match(text, /Error: x/);
   assert.match(text, /Uint8Array/);
@@ -768,7 +829,7 @@ test("FIX2a JS-B5-01: %TypedArray%.from / .of for all 12 constructors", async ()
   }
   await ok("console.log(BigInt64Array.from([1n, 2n]).toString(), BigUint64Array.of(3n).toString());", ["1,2 3"]);
   // 配列状・文字列・Set・既存 TypedArray からの変換（Node 実走どおり）
-  await ok("console.log(Uint8Array.from({length: 2, 0: 7, 1: 8}).toString(), Uint8Array.from('ab').toString(), Uint8Array.from(Set([1, 2])).toString(), Uint8Array.from(Int16Array([300])).toString());",
+  await ok("console.log(Uint8Array.from({length: 2, 0: 7, 1: 8}).toString(), Uint8Array.from('ab').toString(), Uint8Array.from(new Set([1, 2])).toString(), Uint8Array.from(new Int16Array([300])).toString());",
     ["7,8 0,0 1,2 44"]);
   await ok("console.log(Uint8Array.from(5).length, Int16Array.from([1.9]).toString());", ["0 1"]);
   await fails("console.log(Uint8Array.from(null));", /null \/ undefined/, "TypeError");
@@ -782,30 +843,34 @@ test("FIX2a JS-B5-02: static BYTES_PER_ELEMENT for all 12 constructors", async (
     ["1 1 1 2 2 4 4 4 8 2 8 8"],
   );
   // インスタンス経由（従来どおり）も壊れていない
-  await ok("console.log(Uint8Array([1]).BYTES_PER_ELEMENT);", ["1"]);
+  await ok("console.log(new Uint8Array([1]).BYTES_PER_ELEMENT);", ["1"]);
   // Float16Array の静的読み取りはアプリ自身の表で答えるためホストに
   // 依存しない（上の12種一括の行で両環境とも固定）。一方、インスタンス
   // 生成はホスト DataView への委譲を含むため、ホスト（V8）の版数で
   // 有無が変わる（Node 22 の V8 には無い）。有る環境では値を、無い
   // 環境ではアプリの正直な名指し停止をアサートする（修正バッチ21／RG-684）。
   if (typeof Float16Array === "function") {
-    await ok("console.log(Float16Array([1]).BYTES_PER_ELEMENT);", ["2"]);
+    await ok("console.log(new Float16Array([1]).BYTES_PER_ELEMENT);", ["2"]);
   } else {
-    await fails("console.log(Float16Array([1]).BYTES_PER_ELEMENT);", /^Float16Array は未対応です：ホストに実装がありません/, "未対応");
+    await fails("console.log(new Float16Array([1]).BYTES_PER_ELEMENT);", /^Float16Array は未対応です：ホストに実装がありません/, "未対応");
   }
 });
 test("FIX2a JS-B5-03: [Symbol.toStringTag] and [Symbol.unscopables] reads", async () => {
   await ok(
-    "console.log(Map()[Symbol.toStringTag], Set()[Symbol.toStringTag], WeakMap()[Symbol.toStringTag], WeakSet()[Symbol.toStringTag], Date(0)[Symbol.toStringTag], RegExp('a')[Symbol.toStringTag], Error('e')[Symbol.toStringTag], TypeError('e')[Symbol.toStringTag], ArrayBuffer(1)[Symbol.toStringTag], DataView(ArrayBuffer(1))[Symbol.toStringTag], Uint8Array(1)[Symbol.toStringTag], BigInt64Array(1)[Symbol.toStringTag]);",
-    ["Map Set WeakMap WeakSet Date RegExp Error Error ArrayBuffer DataView Uint8Array BigInt64Array"],
+    "console.log(new Map()[Symbol.toStringTag], new Set()[Symbol.toStringTag], new WeakMap()[Symbol.toStringTag], new WeakSet()[Symbol.toStringTag], Date(0)[Symbol.toStringTag], RegExp('a')[Symbol.toStringTag], Error('e')[Symbol.toStringTag], TypeError('e')[Symbol.toStringTag], new ArrayBuffer(1)[Symbol.toStringTag], new DataView(new ArrayBuffer(1))[Symbol.toStringTag], new Uint8Array(1)[Symbol.toStringTag], new BigInt64Array(1)[Symbol.toStringTag]);",
+    // FIX95-A2F（(i) 類ピン更新）：Date(0) は未確定文字列であり、その
+    // [Symbol.toStringTag] 読みは未確定の添字参照として伝播する（実 JS
+    // でも呼び出し形の結果は文字列で、タグは "String" 側の話になるが、
+    // 値は実行時の文字列依存のためモデルは確定しない）。
+    ["Map Set WeakMap WeakSet 実行時に決まる：実行時の添字参照 RegExp Error Error ArrayBuffer DataView Uint8Array BigInt64Array"],
   );
   // Float16Array の生成はホスト（V8）の版数で有無が変わる（Node 22 の
   // V8 には無い）。有る環境では toStringTag の値を、無い環境ではアプリの
   // 正直な名指し停止をアサートする（修正バッチ21／RG-684）。
   if (typeof Float16Array === "function") {
-    await ok("console.log(Float16Array(1)[Symbol.toStringTag]);", ["Float16Array"]);
+    await ok("console.log(new Float16Array(1)[Symbol.toStringTag]);", ["Float16Array"]);
   } else {
-    await fails("console.log(Float16Array(1)[Symbol.toStringTag]);", /^Float16Array は未対応です：ホストに実装がありません/, "未対応");
+    await fails("console.log(new Float16Array(1)[Symbol.toStringTag]);", /^Float16Array は未対応です：ホストに実装がありません/, "未対応");
   }
   await ok(
     "console.log({}[Symbol.toStringTag], [1][Symbol.toStringTag], 'x'[Symbol.toStringTag], (1)[Symbol.toStringTag], true[Symbol.toStringTag], 10n[Symbol.toStringTag], Symbol('s')[Symbol.toStringTag], Math[Symbol.toStringTag], JSON[Symbol.toStringTag]);",
@@ -822,79 +887,90 @@ test("FIX2a JS-B5-03: [Symbol.toStringTag] and [Symbol.unscopables] reads", asyn
   ]);
   assert.ok(Object.values(parsed).every((v) => v === true));
   // 対象外の Symbol キーは従来挙動（undefined のまま）
-  await ok("console.log([1][Symbol.species], Map()[Symbol.iterator]);", ["undefined undefined"]);
+  await ok("console.log([1][Symbol.species], new Map()[Symbol.iterator]);", ["undefined undefined"]);
 });
 test("FIX2a JS-B5-04: hasOwnProperty / propertyIsEnumerable on every receiver kind", async () => {
   // 文字列：length と範囲内インデックスが own、列挙可能はインデックスのみ
   await ok("console.log('abc'.hasOwnProperty('length'), 'abc'.hasOwnProperty('1'), 'abc'.hasOwnProperty('3'), 'abc'.propertyIsEnumerable('1'), 'abc'.propertyIsEnumerable('length'));", ["true true false true false"]);
   // 数値・真偽値・BigInt・Symbol 値は全て false
   await ok("console.log((42.5).hasOwnProperty('x'), (42.5).propertyIsEnumerable('x'), true.hasOwnProperty('x'), 10n.hasOwnProperty('x'), Symbol('s').hasOwnProperty('description'), Symbol('s').propertyIsEnumerable('description'));", ["false false false false false false"]);
-  // コレクション・Date・バッファ系は own なし（内部フィールドも own でない）
-  await ok("console.log(Map().hasOwnProperty('size'), Set().hasOwnProperty('size'), WeakMap().hasOwnProperty('entries'), WeakSet().hasOwnProperty('values'), Date(0).hasOwnProperty('time'), ArrayBuffer(1).hasOwnProperty('byteLength'), DataView(ArrayBuffer(1)).hasOwnProperty('buffer'));", ["false false false false false false false"]);
+  // コレクション・バッファ系は own なし（内部フィールドも own でない）。
+  // FIX95-A2F（(i) 類ピン更新）：Date(0) は未確定文字列であり、その
+  // hasOwnProperty は未確定のまま返る（'time' という内部フィールドの
+  // 前提は消滅した）。
+  await ok("console.log(new Map().hasOwnProperty('size'), new Set().hasOwnProperty('size'), new WeakMap().hasOwnProperty('entries'), new WeakSet().hasOwnProperty('values'), Date(0).hasOwnProperty('time'), new ArrayBuffer(1).hasOwnProperty('byteLength'), new DataView(new ArrayBuffer(1)).hasOwnProperty('buffer'));", ["false false false false 実行時に決まる：実行時のオブジェクトのメソッド hasOwnProperty の結果 false false"]);
   // RegExp は lastIndex だけ own（列挙不可）、source／flags は own でない
   await ok("let re = RegExp('a', 'g'); console.log(re.hasOwnProperty('lastIndex'), re.propertyIsEnumerable('lastIndex'), re.hasOwnProperty('source'), re.hasOwnProperty('flags'));", ["true false false false"]);
   // エラー：message は own（列挙不可）、AggregateError の errors も own、name は own でない
   await ok("let e = Error('m'); let a = AggregateError([1], 'm'); let s = SuppressedError(Error('x'), Error('y'), 'm'); console.log(e.hasOwnProperty('message'), e.propertyIsEnumerable('message'), e.hasOwnProperty('name'), a.hasOwnProperty('errors'), a.propertyIsEnumerable('errors'), s.hasOwnProperty('error'), s.hasOwnProperty('suppressed'));", ["true false false true false true true"]);
   // TypedArray：範囲内インデックスは own かつ列挙可能、length 等は own でない
-  await ok("let ta = Uint8Array([9, 8]); console.log(ta.hasOwnProperty('0'), ta.hasOwnProperty('2'), ta.propertyIsEnumerable('1'), ta.propertyIsEnumerable('length'), ta.hasOwnProperty('length'), ta.hasOwnProperty('byteLength'), ta.hasOwnProperty('BYTES_PER_ELEMENT'));", ["true false true false false false false"]);
+  await ok("let ta = new Uint8Array([9, 8]); console.log(ta.hasOwnProperty('0'), ta.hasOwnProperty('2'), ta.propertyIsEnumerable('1'), ta.propertyIsEnumerable('length'), ta.hasOwnProperty('length'), ta.hasOwnProperty('byteLength'), ta.hasOwnProperty('BYTES_PER_ELEMENT'));", ["true false true false false false false"]);
   // 利用者が代入したプロパティはモデル値でも own かつ列挙可能になる
-  await ok("let m = Map(); m.foo = 1; let d = Date(0); d.bar = 2; console.log(m.hasOwnProperty('foo'), m.propertyIsEnumerable('foo'), d.hasOwnProperty('bar'), d.propertyIsEnumerable('bar'));", ["true true true true"]);
+  await ok("let m = new Map(); m.foo = 1; console.log(m.hasOwnProperty('foo'), m.propertyIsEnumerable('foo'));", ["true true"]);
+  // FIX95-A2F（(i) 類ピン更新）：Date(0) への代入は、未確定文字列への
+  // 書き込みとして「未確認」で名指し停止する（旧ピンの expando 前提は
+  // 構築済み Date のモデル値に対するものだった）。
+  await fails("let d = Date(0); d.bar = 2;", /未確定オブジェクトへの書き込みは未確認です/, "未確認");
   // 通常オブジェクト・配列は既存挙動を維持
   await ok("let o = {a: 1}; let arr = [10, 20]; console.log(o.hasOwnProperty('a'), o.propertyIsEnumerable('a'), arr.hasOwnProperty('length'), arr.propertyIsEnumerable('length'), arr.propertyIsEnumerable('0'));", ["true true true false true"]);
 });
 test("FIX2a JS-B5-05: named stops for isPrototypeOf / __defineGetter__ etc. on every receiver", async () => {
   for (const code of [
-    "console.log(Map().isPrototypeOf(Map()));",
+    "console.log(new Map().isPrototypeOf(new Map()));",
     "console.log('abc'.isPrototypeOf('x'));",
     "console.log((5).isPrototypeOf(5));",
-    "console.log(Uint8Array(1).isPrototypeOf(Uint8Array(1)));",
+    "console.log(new Uint8Array(1).isPrototypeOf(new Uint8Array(1)));",
     "console.log(RegExp('a').isPrototypeOf(RegExp('a')));",
   ])
     await fails(code, /Object\.prototype\.isPrototypeOf は未対応です：プロトタイプチェーンはこのモデルでは表現できません/, "未対応");
   for (const name of ["__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__"])
     for (const code of [
-      `console.log(Map().${name}('x', 5));`,
+      `console.log(new Map().${name}('x', 5));`,
       `console.log([1].${name}('x', 5));`,
       `console.log('abc'.${name}('x', 5));`,
     ])
       await fails(code, new RegExp("Object\\.prototype\\." + name + " はコールバック"), "未対応");
 });
-test("FIX2a JS-B5-05: toLocaleString unverified stops and string/boolean real values", async () => {
-  for (const code of [
-    "console.log(Map().toLocaleString());",
-    "console.log(Set().toLocaleString());",
-    "console.log(WeakMap().toLocaleString());",
-    "console.log(WeakSet().toLocaleString());",
-    "console.log(RegExp('a').toLocaleString());",
-    "console.log(Error('e').toLocaleString());",
-    "console.log(ArrayBuffer(1).toLocaleString());",
-    "console.log(DataView(ArrayBuffer(1)).toLocaleString());",
-    "console.log(Symbol('s').toLocaleString());",
-  ])
-    await fails(code, /toLocaleString はロケールに依存するため未確認です/, "未確認");
+test("FIX2a JS-B5-05: toLocaleString values (EXP2-X6 で実値化)", async () => {
+  // EXP2-X6：Object.prototype.toLocaleString は toString と同値
+  // （ロケール非依存）であるため、モデル値も実値を返す。
+  await ok("console.log(new Map().toLocaleString());", ["[object Map]"]);
+  await ok("console.log(new Set().toLocaleString());", ["[object Set]"]);
+  await ok("console.log(new WeakMap().toLocaleString());", ["[object WeakMap]"]);
+  await ok("console.log(new WeakSet().toLocaleString());", ["[object WeakSet]"]);
+  await ok("console.log(RegExp('a').toLocaleString());", ["/a/"]);
+  await ok("console.log(Error('e').toLocaleString());", ["Error: e"]);
+  await ok("console.log(new ArrayBuffer(1).toLocaleString());", ["[object ArrayBuffer]"]);
+  await ok("console.log(new DataView(new ArrayBuffer(1)).toLocaleString());", ["[object DataView]"]);
+  await ok("console.log(Symbol('s').toLocaleString());", ["Symbol(s)"]);
   // 文字列・真偽値はロケール非依存で toString と同一（Node 実走確認）
   await ok("console.log('abc'.toLocaleString(), true.toLocaleString(), false.toLocaleString());", ["abc true false"]);
-  // 既存の正しい挙動（Date／Number／配列）は維持
-  await fails("console.log(Date(0).toLocaleString());", /Date\.prototype\.toLocaleString は現地時間/, "未確認");
-  await fails("console.log((5).toLocaleString());", /Number\.prototype\.toLocaleString/, "未確認");
+  // FIX95-A2F（(i) 類ピン更新）：Date の ja-JP 実値化は構築済み Date
+  // 前提だった。Date() の文字列の toLocaleString は文字列自身のメソッド
+  // として未確定のまま返る。Number の ja-JP 実値化は不変。
+  await ok("console.log(Date(0).toLocaleString());", ["実行時に決まる：実行時のオブジェクトのメソッド toLocaleString の結果"]);
+  await ok("console.log((5).toLocaleString());", ["5"]);
 });
 test("FIX2a JS-B5-06: method value reads never leak host function sources", async () => {
-  const r = await run("let m = Map(); console.log(m.toString, m.valueOf, m.hasOwnProperty);");
+  const r = await run("let m = new Map(); console.log(m.toString, m.valueOf, m.hasOwnProperty);");
   assert.deepEqual(errors(r), []);
   assert.doesNotMatch(outputs(r)[0], /native code|function toString/);
   assert.match(outputs(r)[0], /実行時に決まる：メソッド toString の値（関数値）/);
   await ok("console.log([1, 2].toString, 'abc'.valueOf, (5).toString, true.valueOf, 10n.toString, Symbol('s').toString);",
     ["実行時に決まる：メソッド toString の値（関数値） 実行時に決まる：メソッド valueOf の値（関数値） 実行時に決まる：メソッド toString の値（関数値） 実行時に決まる：メソッド valueOf の値（関数値） 実行時に決まる：メソッド toString の値（関数値） 実行時に決まる：メソッド toString の値（関数値）"]);
+  // FIX95-A2F（(i) 類ピン更新）：Date(0) は未確定文字列であり、ブラケット
+  // 形の valueOf 読みは未確定の添字参照として伝播する（ホスト関数の
+  // ソースが漏れないことは不変）。
   await ok("console.log([1]['toString'], Date(0)['valueOf']);",
-    ["実行時に決まる：メソッド toString の値（関数値） 実行時に決まる：メソッド valueOf の値（関数値）"]);
+    ["実行時に決まる：メソッド toString の値（関数値） 実行時に決まる：実行時の添字参照"]);
   // typeof は実 JavaScript どおり "function" のまま
-  await ok("console.log(typeof Map().toString, typeof [1].push, typeof 'a'.charAt, typeof (5).toFixed);", ["function function function function"]);
+  await ok("console.log(typeof new Map().toString, typeof [1].push, typeof 'a'.charAt, typeof (5).toFixed);", ["function function function function"]);
   // 利用者自身の同名プロパティはそのまま読める（ガードは own を横取りしない）
   await ok("let o = {toString: 42, valueOf: 'v'}; console.log(o.toString, o.valueOf);", ["42 v"]);
   // 呼び出し経路には影響しない
-  await ok("console.log(Map().toString(), [1, 2].toString(), 'abc'.toString());", ["[object Map] 1,2 abc"]);
+  await ok("console.log(new Map().toString(), [1, 2].toString(), 'abc'.toString());", ["[object Map] 1,2 abc"]);
   // Reflect.get 経由でも漏れない
-  const rr = await run("console.log(Reflect.get(Map(), 'toString'));");
+  const rr = await run("console.log(Reflect.get(new Map(), 'toString'));");
   assert.deepEqual(errors(rr), []);
   assert.doesNotMatch(outputs(rr)[0], /native code/);
 });
@@ -911,13 +987,13 @@ test("FIX2a JS-B5-11: Iterator helper names stop by name on any receiver", async
   for (const name of ["drop", "take", "chunks", "windows", "toArray"])
     for (const code of [
       `console.log([1, 2, 3].${name}(1));`,
-      `console.log(Map().${name}(1));`,
+      `console.log(new Map().${name}(1));`,
       `console.log('abc'.${name}(1));`,
     ])
       await fails(code, new RegExp("Iterator\\.prototype\\." + name + " は未対応です：反復子オブジェクトは値としてこのモデルでは表現できません"), "未対応");
   // 同名・近名の正規ディスパッチは横取りしない
   await fails("console.log([1, 2].map(Math.abs));", /Array\.prototype\.map はコールバック/, "未対応");
-  await ok("console.log([1, 2, 3].slice(1).toString(), Set([1]).union(Set([2])).size);", ["2,3 2"]);
+  await ok("console.log([1, 2, 3].slice(1).toString(), new Set([1]).union(new Set([2])).size);", ["2,3 2"]);
 });
 test("FIX2a JS-B5-09/10: honest stops when host features are absent (child process)", async () => {
   const { spawnSync } = await import("node:child_process");
@@ -932,14 +1008,14 @@ test("FIX2a JS-B5-09/10: honest stops when host features are absent (child proce
     const { getDefinition } = await import(${JSON.stringify(registryUrl)});
     const d = getDefinition("javascript");
     const cases = [
-      "console.log(Float16Array([1.5]));",
+      "console.log(new Float16Array([1.5]));",
       "console.log(Math.f16round(1.5));",
-      "let dv = DataView(ArrayBuffer(4)); console.log(dv.getFloat16(0));",
-      "let dv = DataView(ArrayBuffer(4)); dv.setFloat16(0, 1.5);",
+      "let dv = new DataView(new ArrayBuffer(4)); console.log(dv.getFloat16(0));",
+      "let dv = new DataView(new ArrayBuffer(4)); dv.setFloat16(0, 1.5);",
       "console.log(JSON.stringify(JSON.rawJSON('123')));",
       "console.log(JSON.stringify({x: JSON.rawJSON('1.5')}));",
       "console.log(RegExp.escape('a.b'));",
-      "console.log(Uint8Array.fromBase64('aGk=').toString(), Uint8Array([1]).toString(), Math.max(1, 2));",
+      "console.log(Uint8Array.fromBase64('aGk=').toString(), new Uint8Array([1]).toString(), Math.max(1, 2));",
     ];
     const out = [];
     for (const code of cases) {

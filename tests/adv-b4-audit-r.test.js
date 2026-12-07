@@ -12,6 +12,14 @@ import { referenceAdvanced as refP7} from "../js/types/r/reference-advanced-part
 import { referenceAdvanced as refP8} from "../js/types/r/reference-advanced-part8.js";
 import { referenceAdvanced as refP9} from "../js/types/r/reference-advanced-part9.js";
 import { referenceAdvanced as refP10} from "../js/types/r/reference-advanced-part10.js";
+// E9（パッケージ追加、2026-11-19）：part11 を監査範囲へ拡張。
+import { referenceAdvanced as refP11} from "../js/types/r/reference-advanced-part11.js";
+// EXP2-X5（E9 後回し12パッケージの項目化、2026-11-20）：part12〜part16 を監査範囲へ拡張。
+import { referenceAdvanced as refP12} from "../js/types/r/reference-advanced-part12.js";
+import { referenceAdvanced as refP13} from "../js/types/r/reference-advanced-part13.js";
+import { referenceAdvanced as refP14} from "../js/types/r/reference-advanced-part14.js";
+import { referenceAdvanced as refP15} from "../js/types/r/reference-advanced-part15.js";
+import { referenceAdvanced as refP16} from "../js/types/r/reference-advanced-part16.js";
 import { names as namesP1} from "../js/types/r/names-advanced-part1.js";
 import { names as namesP2} from "../js/types/r/names-advanced-part2.js";
 import { names as namesP3} from "../js/types/r/names-advanced-part3.js";
@@ -22,6 +30,12 @@ import { names as namesP7} from "../js/types/r/names-advanced-part7.js";
 import { names as namesP8} from "../js/types/r/names-advanced-part8.js";
 import { names as namesP9} from "../js/types/r/names-advanced-part9.js";
 import { names as namesP10} from "../js/types/r/names-advanced-part10.js";
+import { names as namesP11} from "../js/types/r/names-advanced-part11.js";
+import { names as namesP12} from "../js/types/r/names-advanced-part12.js";
+import { names as namesP13} from "../js/types/r/names-advanced-part13.js";
+import { names as namesP14} from "../js/types/r/names-advanced-part14.js";
+import { names as namesP15} from "../js/types/r/names-advanced-part15.js";
+import { names as namesP16} from "../js/types/r/names-advanced-part16.js";
 import { advancedBuiltins} from "../js/types/r/functions-advanced.js";
 import { referenceOverrides} from "../js/types/r/reference-advanced-overrides.js";
 import { templatesAdvanced} from "../js/types/r/templates-advanced.js";
@@ -71,33 +85,72 @@ const warnsOf = (p) =>
 const B4S = [
 ...refP3,...refP4,...refP5,...refP6,...refP7,...refP8,...refP9,...refP10,
 ];
-const ALL = [...refP1,...refP2,...B4S];
+// E9 分（part11）：同梱13パッケージのヘルプ索引エイリアス 674 件
+// （対応 26・未対応 648・未検証 0）。根拠は docs/audit/EXP-E9-R-PACKAGES.md。
+const E9 = [...refP11];
+// EXP2-X5 分（part12〜part16）：E9 で後回しにした12パッケージの
+// ヘルプ索引エイリアス 4,903 件（対応 26・未対応 4,877・未検証 0）。
+// 根拠は docs/audit/EXP2-X5.md。
+const X5 = [...refP12,...refP13,...refP14,...refP15,...refP16];
+const ALL = [...refP1,...refP2,...B4S,...E9,...X5];
 const byName = new Map(ALL.map((r) => [r.name, r]));
 const count = (arr, s) => arr.filter((r) => r.status === s).length;
 
 // ============================================================
 // 1. 最終マトリクス（監査裁定の確定件数）
 // ============================================================
-test("audit-r: 最終件数（項目1085・対応240・未対応845・未検証0）", () => {
-assert.equal(refP1.length, 618);
-assert.equal(count(refP1, "supported"), 129);
-assert.equal(count(refP1, "unsupported"), 489);
+test("audit-r: 最終件数（項目1086・対応334・未対応752・未検証0）", () => {
+// EXP3-Y1 前提更新（2026-11-20）：リスト／複素数値モデル（list＝名前付き
+// 要素列＋class／属性、data.frame＝等長ベクトルのリスト）の導入で
+// 64 件が対応へ移った（part1 +19／part2 +19／B4S +14／E9 +12／
+// X5 ±0）。内訳と根拠は docs/audit/EXP3-Y1.md を参照。
+// EXP2-X5 前提更新（2026-11-20）：行列値モデル（ベクトル＋dim 属性）の
+// 導入で既存 47 件が対応へ移った（part1 +20／part2 +15／B4S +11／
+// E9 +1）。内訳と根拠は docs/audit/EXP2-X5.md を参照。
+// E6 前提更新（2026-11-19）：未対応の対応化で27件が対応へ移った
+// （part1 +14／part2 +4／B4S +9）。内訳と根拠は
+// docs/audit/EXP-E6-R.md を参照。
+// CONV-R1-R 前提更新（2026-11-19）：束ね項目 Constants は収録する
+// 5定数（pi／letters／LETTERS／month.abb／month.name）が E6 で全て
+// 実装済みにもかかわらず未対応＋虚偽の理由文のまま残っていたため
+// 対応へ是正（part1 対応 +1）。根拠は docs/audit/CONV-R1-R.md。
+// CONV-R9-CATALOG 前提更新（2026-11-22）：演算子 ** は第7試行 R レーン
+// が ^ の別名として字句受理を是正したのに未対応＋陳腐化した理由文の
+// まま残っていたため対応へ是正（part1 対応 +1）。根拠は
+// docs/audit/CONV-R9-CATALOG.md。
+// バッチ97 A2 前提更新（ゲート修正で追随）：month.name の個別エントリを
+// 追加（実 R 4.3.3 の Constants 群5定数の1つ。エンジン側は従来から
+// E6 定数と同じ read フックで解決済み）ため part1 項目 +1／対応 +1。
+assert.equal(refP1.length, 619);
+assert.equal(count(refP1, "supported"), 185);
+assert.equal(count(refP1, "unsupported"), 434);
 assert.equal(count(refP1, "unverified"), 0);
 assert.equal(refP2.length, 467);
-assert.equal(count(refP2, "supported"), 111);
-assert.equal(count(refP2, "unsupported"), 356);
+assert.equal(count(refP2, "supported"), 149);
+assert.equal(count(refP2, "unsupported"), 318);
 assert.equal(count(refP2, "unverified"), 0);
-assert.equal(refP1.length + refP2.length, 1085);
-assert.equal(count(refP1, "supported") + count(refP2, "supported"), 240);
-assert.equal(count(refP1, "unsupported") + count(refP2, "unsupported"), 845);
-// B4S 分（part3〜part10）：916項目・対応129・未対応787・未検証0。
+assert.equal(refP1.length + refP2.length, 1086);
+assert.equal(count(refP1, "supported") + count(refP2, "supported"), 334);
+assert.equal(count(refP1, "unsupported") + count(refP2, "unsupported"), 752);
+// B4S 分（part3〜part10）：916項目・対応138・未対応778・未検証0。
 assert.equal(B4S.length, 916);
-assert.equal(count(B4S, "supported"), 129);
-assert.equal(count(B4S, "unsupported"), 787);
+assert.equal(count(B4S, "supported"), 163);
+assert.equal(count(B4S, "unsupported"), 753);
 assert.equal(count(B4S, "unverified"), 0);
-assert.equal(ALL.length, 2001);
-assert.equal(count(ALL, "supported"), 369);
-assert.equal(count(ALL, "unsupported"), 1632);
+// E9 分（part11）：674項目・対応27・未対応647・未検証0
+// （EXP2-X5 で class.ind が行列モデルにより対応化）。
+assert.equal(E9.length, 674);
+assert.equal(count(E9, "supported"), 39);
+assert.equal(count(E9, "unsupported"), 635);
+assert.equal(count(E9, "unverified"), 0);
+// EXP2-X5 分（part12〜part16）：4,903項目・対応26・未対応4,877・未検証0。
+assert.equal(X5.length, 4903);
+assert.equal(count(X5, "supported"), 26);
+assert.equal(count(X5, "unsupported"), 4877);
+assert.equal(count(X5, "unverified"), 0);
+assert.equal(ALL.length, 7579);
+assert.equal(count(ALL, "supported"), 562);
+assert.equal(count(ALL, "unsupported"), 7017);
 assert.equal(count(ALL, "unverified"), 0);
 // 未検証5件（format.info／grouping／.rangeNum／.unlist／
 //.standard_regexps）は全件を未対応へ裁定し、未検証は0件。
@@ -112,12 +165,35 @@ assert.equal(byName.get(n).status, "unsupported", n);
 const ENGINE_EVALUABLE = new Set([
 "*", "+", "-", "/", "^", "<-", "=", "!=", "<", "<=", "==", ">", ">=",
 "$<-", "[<-", "!", "&", "&&", "|", "||", "(",
+// EXP2-X5 前提更新：行列積・外積・クロネッカー積の3演算子はエンジンの
+// binary 評価で直接評価される（index.js、実 R 差分照合済み）。
+"%*%", "%o%", "%x%",
+// CONV-R9-CATALOG 前提更新：** は R 方言の字句変換で ^ として直接
+// 評価される（第7試行 R レーン是正、実 R 4.3.3 照合済み）。
+"**",
 ]);
+// E6 で対応化した組み込み定数8件。関数ハンドラではなく、index.js の
+// read フックが advancedConstants／advancedNAConstants で解決する
+// （get／exists 用の baseObject 表と同一定義）。到達可能性は §2 の
+// 定数検証テストで simulate 実走により積極検証する。
+const E6_CONSTANTS = new Set([
+"pi", "letters", "LETTERS", "month.abb", "month.name",
+"NA_integer_", "NA_real_", "NA_character_", "p.adjust.methods",
+// EXP3-Y1 前提更新：NA_complex_ は型付き NA 定数であり、E6 の
+// NA_real_ 等と同じく read フック（advancedNAConstants）で解決
+// されるため、同じ免除区分に置く。根拠は docs/audit/EXP3-Y1.md。
+"NA_complex_",
+]);
+// CONV-R1-R 前提更新：束ね項目 Constants は R のヘルプページ名であり
+// 関数名・データ名ではない。収録する5定数は全て read フックで解決
+// される（§2b と CONV-R1-R の回帰テストで実走検証）ため、到達可能性
+// と names の判定では定数と同じ免除区分に置く。
+const CONSTANTS_UMBRELLA = new Set(["Constants"]);
 test("audit-r: 対応項目は全件到達可能、未対応項目に到達可能なハンドラは無い", () => {
 for (const r of ALL) {
 if (r.status === "supported")
 assert.ok(
-advancedBuiltins.has(r.name) || ENGINE_EVALUABLE.has(r.name),
+advancedBuiltins.has(r.name) || ENGINE_EVALUABLE.has(r.name) || E6_CONSTANTS.has(r.name) || CONSTANTS_UMBRELLA.has(r.name),
 `対応なのに到達不能: ${r.name}`,
 );
 if (r.status === "unsupported")
@@ -141,13 +217,66 @@ assert.ok(r.description.includes(""), r.name);
 });
 
 test("audit-r: 裁定スポットチェック（倒した項目・起こした項目）", () => {
-// 対応→未対応：定数／行列／Bessel／パーサ不到達ほか
+// 対応→未対応：行列／パーサ不到達ほか
+// （E6 前提更新：定数 pi／letters／NA_real_ と Bessel besselI／besselY は
+// E6 の新証拠で対応へ反転したため、この一覧から外した。根拠は
+// docs/audit/EXP-E6-R.md。）
 for (const n of [
-"pi", "letters", "NA_real_", "matrix", "qr", "svd", "factor", "list",
-"lapply", "besselI", "besselY", "cut", "{", "**", "->", "<<-", "%||%",
+// EXP3-Y1 前提更新：qr はリスト値モデル＋dqrdc2 移植で対応へ反転
+// したため、この一覧から外した（下の Y1 一覧で対応を固定する）。
+// list は pairlist／alist との束ね項目であり、ペアリストが表せない
+// ため未対応のまま（理由文は実態に合わせて具体化済み）。
+// 第8試行前提更新：** は第7試行 R レーンが ^ の文書化された別名として
+// 字句受理を是正し（実 R 4.3.3：2**3=8、-2**2=-4）、第8試行 CATALOG が
+// ^ との等価性を全数実測して対応へ反転したため、この一覧から外した。
+// 根拠は docs/audit/CONV-R9-CATALOG.md。
+"svd", "factor", "list",
+"lapply", "cut", "{", "->", "<<-", "%||%",
 ".colSums", ".bincode", "sort_by", "anyMissing", "assignOps", "%notin%",
 ])
 assert.equal(byName.get(n).status, "unsupported", n);
+assert.equal(byName.get("**").status, "supported", "**");
+// EXP3-Y1 で未対応→対応（64件）：リスト／複素数値モデルの導入と
+// QR・スプライン・回帰補助等の純粋関数の実装による。一覧と根拠は
+// docs/audit/EXP3-Y1.md。
+for (const n of [
+"qr", "qr.default", "is.qr", "qr.coef", "qr.qty", "qr.qy", "qr.resid",
+"qr.fitted", "qr.R", "qr.Q", "qr.X", "solve.qr", "qr.solve",
+"determinant", "complex", "as.complex", "Re", "Im", "Mod", "Arg",
+"Conj", "is.complex", "NA_complex_", "as.list", "list2DF", "split",
+"unsplit", "asplit", "simplify2array", "is.pairlist", "rle",
+"inverse.rle", "attr", "attributes", "dimnames", "unclass", "inherits",
+"structure", "glm.control", "nls.control", "loess.control",
+"rpart.control", "approx", "spline", "lm.fit", "lm.wfit", "lsfit",
+"ls.diag", "cov.wt", "ksmooth", "splineDesign", "spline.des", "bs",
+"ns", "predict.bs", "predict.ns", "poly", "predict.poly", "contr.poly",
+"kde2d", "fractions", "as.fractions", "is.fractions", "splitIndices",
+])
+assert.equal(byName.get(n).status, "supported", n);
+// E6 で未対応→対応（27件）：定数8・小物11・数値移植8
+for (const n of [
+"pi", "letters", "LETTERS", "month.abb", "NA_integer_", "NA_real_",
+"NA_character_", "p.adjust.methods",
+"invisible", "flush.console", "stop", "jitter", "format.pval", "formatDL",
+"all.equal", "na.contiguous", "droplevels", "case.names", "variable.names",
+"besselJ", "besselY", "besselI", "besselK",
+"ptukey", "qtukey", "psmirnov", "qsmirnov",
+])
+assert.equal(byName.get(n).status, "supported", n);
+// EXP2-X5 で未対応→対応（44件）：行列値モデル＋純粋関数の実装による。
+// 一覧と根拠は docs/audit/EXP2-X5.md。matrix は前提更新で上の
+// 未対応一覧から外した（E6／CONV-R1 と同じ作法）。
+for (const n of [
+"matrix", "as.matrix", "array", "as.array", "t", "solve", "diag", "det",
+"backsolve", "forwardsolve", "chol", "chol2inv", "crossprod", "tcrossprod",
+"outer", "kronecker", "%x%", "%*%", "%o%", "lower.tri", "upper.tri",
+"row", "col", "norm", "aperm", "class.ind", "max.col", "isSymmetric",
+"data.matrix", "mat.or.vec", "toeplitz", "cov2cor", "embed",
+"contr.treatment", "contr.sum", "contr.helmert", "margin.table",
+"marginSums", "slice.index", "addmargins", "array2DF", "adist",
+"acf2AR", "provideDimnames",
+])
+assert.equal(byName.get(n).status, "supported", n);
 // 未対応→対応：環境アクセス8件
 for (const n of ["assign", "get", "get0", "exists", "ls", "objects", "is.data.frame", "class"])
 assert.equal(byName.get(n).status, "supported", n);
@@ -167,9 +296,31 @@ assert.ok(byName.get("zapsmall").caution.includes("mFUN"));
 });
 
 // ============================================================
+// 2b. E6 定数：裸の名前が実 R の値へ解決されることの積極検証
+// ============================================================
+test("audit-r: E6 定数（裸の名前の解決と変数シャドーイング）", async () => {
+await outIs("print(pi)", ["3.141592653589793"]);
+await outIs("print(letters[1:3])", ["c(\"a\", \"b\", \"c\")"]);
+await outIs("print(LETTERS[24:26])", ["c(\"X\", \"Y\", \"Z\")"]);
+await outIs("print(month.abb)", ["c(\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\")"]);
+// Constants 束ね項目の5定数目は month.name（項目は無いが定数として実装済み）
+await outIs("print(month.name[1])", ["c(\"January\")"]);
+await outIs("print(month.name[12])", ["c(\"December\")"]);
+await outIs("print(c(1, NA_integer_))", ["c(1, NA)"]);
+await outIs("print(c(1.5, NA_real_))", ["c(1.5, NA)"]);
+await outIs("print(c(\"a\", NA_character_))", ["c(\"a\", NA)"]);
+await outIs("print(p.adjust.methods)", ["c(\"holm\", \"hochberg\", \"hommel\", \"bonferroni\", \"BH\", \"BY\", \"fdr\", \"none\")"]);
+// 利用者変数が同名で束縛されていればそちらが優先される（実 R の規則）
+await outIs("pi <- 3; print(pi)", ["3"]);
+await outIs("letters <- 1; print(letters)", ["1"]);
+});
+
+// ============================================================
 // 3. 名前キュレーション（監査の独立検証結果）
 // ============================================================
 test("audit-r: names は507+422=929件、混入除去と復帰・追加が反映されている", () => {
+// EXP2-X5 前提更新：part12〜part16 の names 2,412 件を追加し、
+// 全体は 4,633 件（内訳は下記）。
 assert.equal(namesP1.length, 507);
 assert.equal(namesP2.length, 422);
 // B4S 拡張：part3〜part10 の names は 830 件、全体で 1,759 件。
@@ -177,8 +328,13 @@ const namesB4S = [
 ...namesP3,...namesP4,...namesP5,...namesP6,...namesP7,...namesP8,...namesP9,...namesP10,
 ];
 assert.equal(namesB4S.length, 830);
-const all = [...namesP1,...namesP2,...namesB4S];
-assert.equal(all.length, 1759);
+// E9 分（part11）：関数名 462 件。
+assert.equal(namesP11.length, 462);
+// EXP2-X5 分（part12〜part16）：関数名 2,412 件、全体で 4,633 件。
+const namesX5 = [...namesP12,...namesP13,...namesP14,...namesP15,...namesP16];
+assert.equal(namesX5.length, 2412);
+const all = [...namesP1,...namesP2,...namesB4S,...namesP11,...namesX5];
+assert.equal(all.length, 4633);
 assert.equal(new Set(all).size, all.length, "names に重複なし");
 // 除去：AsIs はクラス名、Math.POSIXlt／summary.difftime は R 4.3.3 の
 // base にメソッド実体が無く、anyMissing は関数自体が存在しない。
@@ -194,7 +350,9 @@ const nameSet = new Set(all);
 const baseNames = new Set(definition.reference.map((r) => r.name));
 const shaped = (n) => /^[A-Za-z][A-Za-z0-9._]*$/.test(n);
 for (const r of ALL)
-if (r.status === "supported" && shaped(r.name) &&!r.name.includes("%"))
+// E6 定数8件は関数名ではなくデータオブジェクトのため names の対象外
+// （このテスト冒頭の「定数等の項目はこの限りでない」の明示化）。
+if (r.status === "supported" && shaped(r.name) &&!r.name.includes("%") && !E6_CONSTANTS.has(r.name) && !CONSTANTS_UMBRELLA.has(r.name))
 assert.ok(nameSet.has(r.name) || baseNames.has(r.name), `${r.name} が names に無い`);
 });
 

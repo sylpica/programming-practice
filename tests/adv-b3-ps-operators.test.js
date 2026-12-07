@@ -106,9 +106,13 @@ test("advops bare switches of advanced cmdlets parse in advanced mode", () => {
   assert.deepEqual(run('Write-Output ("hello" | Select-String -Quiet -Pattern "ell")'), ["True"]);
 });
 
-test("advops null-conditional access stops with its own name in advanced mode", () => {
-  const e = runErr('$a = $null\nWrite-Output ($a?.Length)');
+// EXP3-Y5: ?. ／ ?[] は実装へ格上げした（短絡・連鎖伝播・未確定値の
+// 扱いの詳細は tests/exp3-y5-powershell.test.js で検証）。ここでは
+// 従来ピンだった2形が値を返すことと、代入先への使用だけが引き続き
+// null条件アクセスを名指して止まることを確認する。
+test("advops null-conditional access evaluates in advanced mode (EXP3-Y5)", () => {
+  assert.deepEqual(run('$a = $null\nWrite-Output ($a?.Length -eq $null)'), ["True"]);
+  assert.deepEqual(run('$a = @("x", "y")\nWrite-Output ($a?[1])'), ["y"]);
+  const e = runErr('$a = $null\n$a?.Length = 3');
   assert.match(e, /null条件アクセス/);
-  const e2 = runErr('$a = @(1)\nWrite-Output ($a?[0])');
-  assert.match(e2, /null条件アクセス/);
 });

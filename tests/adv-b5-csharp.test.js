@@ -61,7 +61,7 @@ test("adv-b5 String 静的: Concat / Join / Format / Compare / IsNullOr*", async
   await expectOut(`Console.WriteLine(string.Concat("a", "b")); Console.WriteLine(string.Concat(1, 2.5, true));`, ["ab", "12.5True"]);
   await expectOut(`Console.WriteLine(string.Join("-", new string[]{"a","b","c"})); Console.WriteLine(string.Join("-", new int[]{1,2,3})); Console.WriteLine(string.Join("-", new string[]{"a","b","c"}, 1, 2)); Console.WriteLine(string.Join("-", new string[0]));`, ["a-b-c", "1-2-3", "b-c", ""]);
   await expectOut(`Console.WriteLine(string.Format("{0} + {1} = {2}", 1, 2, 3)); Console.WriteLine(string.Format("{0:F2}", 3.14159)); Console.WriteLine(string.Format("{0:D5}", 42)); Console.WriteLine(string.Format("{0:X}", 255));`, ["1 + 2 = 3", "3.14", "00042", "FF"]);
-  await expectOut(`Console.WriteLine(string.Format("{0,6}|{1,-6}|", 42, "hi")); Console.WriteLine(string.Format("{{{0}}}", 7)); Console.WriteLine(string.Format("{0:P0}", 0.25)); Console.WriteLine(string.Format("{0:N0}", 1234567));`, ["    42|hi    |", "{7}", "25 %", "1,234,567"]);
+  await expectOut(`Console.WriteLine(string.Format("{0,6}|{1,-6}|", 42, "hi")); Console.WriteLine(string.Format("{{{0}}}", 7)); Console.WriteLine(string.Format("{0:P0}", 0.25)); Console.WriteLine(string.Format("{0:N0}", 1234567));`, ["    42|hi    |", "{7}", "25%", "1,234,567"]);
   await expectErr(`Console.WriteLine(string.Format("{1}", 7));`, /FormatException/);
   await expectOut(`Console.WriteLine(string.Compare("a", "B") < 0); Console.WriteLine(string.Compare("B", "a") > 0); Console.WriteLine(string.Compare("abc", "ABC", true)); Console.WriteLine(string.Compare(null, "a") < 0);`, ["True", "True", "0", "True"]);
   await expectOut(`Console.WriteLine(string.IsNullOrEmpty(null)); Console.WriteLine(string.IsNullOrEmpty("")); Console.WriteLine(string.IsNullOrWhiteSpace("  ")); Console.WriteLine(String.Equals("a", "A"));`, ["True", "True", "True", "False"]);
@@ -99,13 +99,18 @@ test("adv-b5 Parse: 整数", async () => {
   await expectErr(`Console.WriteLine(byte.Parse("-1"));`, /OverflowException/);
 });
 test("adv-b5 Parse: 浮動小数点・bool・char", async () => {
-  await expectOut(`Console.WriteLine(double.Parse("1,000.5")); Console.WriteLine(double.Parse("1.5e3")); Console.WriteLine(double.Parse("NaN")); Console.WriteLine(double.Parse("-Infinity")); Console.WriteLine(double.Parse("1e999"));`, ["1000.5", "1500", "NaN", "-Infinity", "Infinity"]);
-  await expectOut(`Console.WriteLine(float.Parse("1.5")); Console.WriteLine(float.Parse("1e100"));`, ["1.5", "Infinity"]);
+  // 無限大記号はモデルカルチャ ja-JP の "∞"（実 .NET 8.0.428 の
+  // ja-JP 実測で是正："Infinity" の綴りは Parse が受理せず、表示も
+  // "∞"。"-∞" の Parse と溢れ表示が正）。
+  await expectOut(`Console.WriteLine(double.Parse("1,000.5")); Console.WriteLine(double.Parse("1.5e3")); Console.WriteLine(double.Parse("NaN")); Console.WriteLine(double.Parse("-∞")); Console.WriteLine(double.Parse("1e999"));`, ["1000.5", "1500", "NaN", "-∞", "∞"]);
+  await expectErr(`Console.WriteLine(double.Parse("Infinity"));`, /FormatException/);
+  await expectOut(`Console.WriteLine(float.Parse("1.5")); Console.WriteLine(float.Parse("1e100"));`, ["1.5", "∞"]);
   await expectOut(`Console.WriteLine(bool.Parse("  TrUe "));`, ["True"]);
   await expectErr(`Console.WriteLine(bool.Parse("1"));`, /FormatException/);
   await expectOut(`Console.WriteLine(char.Parse("x"));`, ["x"]);
   await expectErr(`Console.WriteLine(char.Parse("xy"));`, /FormatException/);
-  await expectErr(`Console.WriteLine(decimal.Parse("1.5"));`, /未対応/);
+  // 拡張フェーズ3 ブロックY2：decimal 型を実装（EXP3-Y2.md）。
+  await expectOut(`Console.WriteLine(decimal.Parse("1.5"));`, ["1.5"]);
 });
 test("adv-b5 Convert", async () => {
   await expectOut(`Console.WriteLine(Convert.ToInt32(2.5)); Console.WriteLine(Convert.ToInt32(3.5)); Console.WriteLine(Convert.ToInt32(-2.5)); Console.WriteLine(Convert.ToInt64(9.5));`, ["2", "4", "-2", "10"]);
@@ -117,8 +122,10 @@ test("adv-b5 Convert", async () => {
   await expectOut(`Console.WriteLine(Convert.ToBase64String(new byte[]{72, 105})); Console.WriteLine(Convert.FromBase64String("SGk=")[0]);`, ["SGk=", "72"]);
   await expectErr(`Console.WriteLine(Convert.FromBase64String("!!"));`, /FormatException/);
   await expectOut(`Console.WriteLine(Convert.ToString(10, 2)); Console.WriteLine(Convert.ToString(-1, 16)); Console.WriteLine(Convert.ToInt32("ff", 16));`, ["1010", "ffffffff", "255"]);
-  await expectErr(`Console.WriteLine(Convert.ToDecimal("1.5"));`, /未対応/);
-  await expectErr(`Console.WriteLine(Convert.ChangeType("1", typeof(int)));`, /未対応|typeof/);
+  // 拡張フェーズ3 ブロックY2：Convert.ToDecimal／ChangeType と
+  // typeof を実装（EXP3-Y2.md）。
+  await expectOut(`Console.WriteLine(Convert.ToDecimal("1.5"));`, ["1.5"]);
+  await expectOut(`Console.WriteLine(Convert.ChangeType("1", typeof(int)));`, ["1"]);
 });
 
 /* ---------------- Char 静的 ---------------- */
@@ -142,7 +149,8 @@ test("adv-b5 Array 静的", async () => {
   await expectOut(`int[] src = {5, 3, 8, 1}; int[] d = new int[5]; Array.Copy(src, 1, d, 2, 2); Console.WriteLine(d[2]); Console.WriteLine(d[3]);`, ["3", "8"]);
   await expectOut(`int[] b = {1, 2, 3, 4}; Array.Copy(b, 0, b, 1, 3); Console.WriteLine(b[1]); Console.WriteLine(b[3]);`, ["1", "3"]);
   await expectErr(`int[] a = {1, 2}; Array.Resize(a, 3);`, /CS1620|ref/);
-  await expectErr(`int[] a = {1, 2}; Console.WriteLine(Array.Find(a, x => x > 1));`, /ラムダ|アロー|未対応/);
+  // 拡張フェーズ3 ブロックY2：式形式ラムダを実装（EXP3-Y2.md）。
+  await expectOut(`int[] a = {1, 2}; Console.WriteLine(Array.Find(a, x => x > 1));`, ["2"]);
 });
 test("adv-b5 Array インスタンス", async () => {
   await expectOut(`int[] a = {5, 3, 8, 1}; Console.WriteLine(a.GetLength(0)); Console.WriteLine(a.GetUpperBound(0)); Console.WriteLine(a.GetLowerBound(0)); Console.WriteLine(a.GetValue(2));`, ["4", "3", "0", "8"]);
@@ -172,8 +180,9 @@ test("adv-b5 LINQ: 変換・集合", async () => {
   await expectOut(`Console.WriteLine(string.Join(",", Enumerable.Range(2, 3))); Console.WriteLine(string.Join(",", Enumerable.Repeat("x", 2))); int[] z = new int[0]; Console.WriteLine(string.Join(",", z.DefaultIfEmpty(7)));`, ["2,3,4", "x,x", "7"]);
   await expectOut(`int[] a = {1, 2}; Console.WriteLine(Enumerable.Count(a)); Console.WriteLine(a.Skip(-1).Count()); Console.WriteLine(a.Take(0).Count());`, ["2", "2", "0"]);
   await expectErr(`Console.WriteLine(Enumerable.Range(int.MaxValue, 2).Count());`, /ArgumentOutOfRangeException/);
-  await expectErr(`int[] a = {1, 2}; Console.WriteLine(a.Where(x => x > 1).Count());`, /ラムダ|アロー/);
-  await expectErr(`int[] a = {1, 2}; Console.WriteLine(a.Select(x => x * 2).Sum());`, /ラムダ|アロー/);
+  // 拡張フェーズ3 ブロックY2：式形式ラムダを実装（EXP3-Y2.md）。
+  await expectOut(`int[] a = {1, 2}; Console.WriteLine(a.Where(x => x > 1).Count());`, ["1"]);
+  await expectOut(`int[] a = {1, 2}; Console.WriteLine(a.Select(x => x * 2).Sum());`, ["6"]);
 });
 
 /* ---------------- List / HashSet（LINQ 生成経由） ---------------- */
@@ -198,11 +207,11 @@ test("adv-b5 DateTime: Parse と成分", async () => {
   await expectOut(`Console.WriteLine(DateTime.DaysInMonth(2024, 2)); Console.WriteLine(DateTime.DaysInMonth(2023, 2));`, ["29", "28"]);
 });
 test("adv-b5 DateTime: 書式と演算", async () => {
-  await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07").ToString()); Console.WriteLine(DateTime.Parse("2024-02-29").ToShortDateString()); Console.WriteLine(DateTime.Parse("2024-02-29").ToLongDateString());`, ["02/29/2024 13:05:07", "02/29/2024", "Thursday, 29 February 2024"]);
+  await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07").ToString()); Console.WriteLine(DateTime.Parse("2024-02-29").ToShortDateString()); Console.WriteLine(DateTime.Parse("2024-02-29").ToLongDateString());`, ["2024/02/29 13:05:07", "2024/02/29", "2024年2月29日木曜日"]);
   await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07").ToString("s")); Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07").ToString("yyyy-MM-dd HH:mm")); Console.WriteLine(DateTime.Parse("2024-02-29").ToString("yyyy/MM/dd"));`, ["2024-02-29T13:05:07", "2024-02-29 13:05", "2024/02/29"]);
   await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29").AddDays(1).Day); Console.WriteLine(DateTime.Parse("2024-01-31").AddMonths(1).Day); Console.WriteLine(DateTime.Parse("2024-02-29").AddYears(1).ToString("yyyy-MM-dd"));`, ["1", "29", "2025-02-28"]);
   await expectOut(`Console.WriteLine(DateTime.Parse("2024-03-01").Subtract(DateTime.Parse("2024-02-28")).TotalDays); Console.WriteLine(DateTime.Compare(DateTime.Parse("2024-01-01"), DateTime.Parse("2024-01-02"))); Console.WriteLine(DateTime.Parse("2024-01-01").Equals(DateTime.Parse("2024-01-01")));`, ["2", "-1", "True"]);
-  await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29").Date.ToString()); Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07").TimeOfDay.ToString());`, ["02/29/2024 00:00:00", "13:05:07"]);
+  await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29").Date.ToString()); Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07").TimeOfDay.ToString());`, ["2024/02/29 0:00:00", "13:05:07"]);
   await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07.123").TimeOfDay.ToString());`, ["13:05:07.1230000"]);
   await expectErr(`Console.WriteLine(DateTime.Now);`, /未対応/);
 });
@@ -235,23 +244,30 @@ test("adv-b5 Char の ToString 等（数値・bool の ToString は棚卸し外�
 
 /* ---------------- 未対応の正直な停止（生成経路なし等） ---------------- */
 test("adv-b5 未対応: 生成経路のない型・カルチャ", async () => {
-  await expectErr(`StringBuilder sb = new StringBuilder();`, /未対応/);
+  // 拡張フェーズ2 ブロックX7：StringBuilder と List は生成経路
+  // （宣言・new）を対応化したため、未対応の固定から外して実行を
+  // 固定する（詳細は adv-x7-csharp.test.js と EXP2-X7.md）。
+  await expectOut(`StringBuilder sb = new StringBuilder("tea"); Console.WriteLine(sb.Length);`, ["3"]);
+  await expectOut(`List<int> xs = new List<int>(); xs.Add(1); Console.WriteLine(xs.Count);`, ["1"]);
   await expectErr(`Random r = new Random();`, /未対応/);
-  await expectErr(`List<int> xs = new List<int>();`, /未対応/);
   await expectErr(`DateTime d = new DateTime(2024, 1, 1);`, /未対応/);
-  await expectErr(`Console.WriteLine(CultureInfo.GetCultureInfo("en-US"));`, /未対応/);
-  await expectErr(`bool ok = long.TryParse("5", out long n);`, /\) が必要です|未対応/);
+  // 拡張フェーズ3 ブロックY2：CultureInfo（測定表5カルチャ）と
+  // DateTime.TryParse を実装（EXP3-Y2.md）。
+  await expectOut(`Console.WriteLine(CultureInfo.GetCultureInfo("en-US"));`, ["en-US"]);
+  await expectOut(`bool ok = DateTime.TryParse("2024-01-01", out DateTime n); Console.WriteLine(ok); Console.WriteLine(n.Year);`, ["True", "2024"]);
 });
 
 /* ---------------- 表示修正（C# 表示修正班） ----------------
    欠陥1〜5の回帰：__adv 値（DateTime／TimeSpan／List／HashSet）を
    ToString() 経由でなく直接 WriteLine／連結／補間したときも、C# の
-   ToString 形になること。期待値は dotnet 8.0.428 実測（不変カルチャ）：
-   DateTime 既定表示 11/17/2026 13:14:15、TimeSpan 1.12:00:00、
+   ToString 形になること。期待値は dotnet 8.0.428 実測。当初のピンは
+   不変カルチャで採取されていたが、モデルのカルチャ前提（ja-JP 固定）に
+   反するため収束判定ラウンド第2試行（CFAM）で ja-JP 実測に是正した：
+   DateTime 既定表示 2026/11/17 13:14:15、TimeSpan 1.12:00:00、
    List／HashSet はジェネリック型名。 */
 test("adv-b5 表示修正: DateTime / TimeSpan の直接 WriteLine", async () => {
-  await expectOut(`Console.WriteLine(DateTime.Parse("2026-11-17 13:14:15"));`, ["11/17/2026 13:14:15"]);
-  await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07"));`, ["02/29/2024 13:05:07"]);
+  await expectOut(`Console.WriteLine(DateTime.Parse("2026-11-17 13:14:15"));`, ["2026/11/17 13:14:15"]);
+  await expectOut(`Console.WriteLine(DateTime.Parse("2024-02-29 13:05:07"));`, ["2024/02/29 13:05:07"]);
   await expectOut(`Console.WriteLine(TimeSpan.FromDays(1.5));`, ["1.12:00:00"]);
   await expectOut(`Console.WriteLine(TimeSpan.Parse("01:30:00"));`, ["01:30:00"]);
 });
@@ -264,11 +280,11 @@ test("adv-b5 表示修正: ToList / ToHashSet の直接 WriteLine（型名）", 
   await expectOut(`int[] a = {1,2,3}; Console.WriteLine(a); char[] c = {'h','i'}; Console.WriteLine(c);`, ["System.Int32[]", "hi"]);
 });
 test("adv-b5 表示修正: 連結・補間での ToString 形", async () => {
-  await expectOut(`Console.WriteLine($"d={DateTime.Parse("2026-11-17")}");`, ["d=11/17/2026 00:00:00"]);
-  await expectOut(`Console.WriteLine("d=" + DateTime.Parse("2026-11-17"));`, ["d=11/17/2026 00:00:00"]);
-  await expectOut(`string s = "d=" + DateTime.Parse("2026-11-17"); Console.WriteLine(s);`, ["d=11/17/2026 00:00:00"]);
-  await expectOut(`string s = "d="; s += DateTime.Parse("2026-11-17"); Console.WriteLine(s);`, ["d=11/17/2026 00:00:00"]);
-  await expectOut(`Console.WriteLine(DateTime.Parse("2026-11-17") + "!");`, ["11/17/2026 00:00:00!"]);
+  await expectOut(`Console.WriteLine($"d={DateTime.Parse("2026-11-17")}");`, ["d=2026/11/17 0:00:00"]);
+  await expectOut(`Console.WriteLine("d=" + DateTime.Parse("2026-11-17"));`, ["d=2026/11/17 0:00:00"]);
+  await expectOut(`string s = "d=" + DateTime.Parse("2026-11-17"); Console.WriteLine(s);`, ["d=2026/11/17 0:00:00"]);
+  await expectOut(`string s = "d="; s += DateTime.Parse("2026-11-17"); Console.WriteLine(s);`, ["d=2026/11/17 0:00:00"]);
+  await expectOut(`Console.WriteLine(DateTime.Parse("2026-11-17") + "!");`, ["2026/11/17 0:00:00!"]);
   await expectOut(`Console.WriteLine("t=" + TimeSpan.FromDays(1.5)); Console.WriteLine($"t={TimeSpan.FromDays(1.5)}");`, ["t=1.12:00:00", "t=1.12:00:00"]);
   await expectOut(`int[] a = {1,2,3}; Console.WriteLine($"l={a.ToList()}"); Console.WriteLine("h=" + a.ToHashSet());`, ["l=System.Collections.Generic.List`1[System.Int32]", "h=System.Collections.Generic.HashSet`1[System.Int32]"]);
 });
@@ -298,14 +314,17 @@ test("adv-b5 Char.IsSurrogatePair: (char, char) 形と存在しない1引数形"
    CS-F02／CS-F09-3。期待値は ~/dotnet（SDK 8.0.428）実走で裏付けた。
    CLR 名形はエイリアス形と完全に同じ挙動になること。Decimal は
    96ビット精度を再現できないため名前付き停止のまま、TimeSpan の
-   Zero／MaxValue／MinValue も値を捏造せず名前付き停止にする。 */
+   MaxValue／MinValue も値を捏造せず名前付き停止にする。
+   （E4 で UInt64.MinValue は実値 0、TimeSpan.Zero は値として実装した。
+   詳細は adv-e4-csharp.test.js。） */
 test("adv-b5 修正2A 静的定数: CLR 型名形（CS-F02）", async () => {
   await expectOut(`Console.WriteLine(Int32.MaxValue); Console.WriteLine(Int32.MinValue); Console.WriteLine(Int16.MaxValue); Console.WriteLine(Int16.MinValue);`, ["2147483647", "-2147483648", "32767", "-32768"]);
   await expectOut(`Console.WriteLine(UInt32.MaxValue); Console.WriteLine(UInt32.MinValue); Console.WriteLine(SByte.MaxValue); Console.WriteLine(SByte.MinValue); Console.WriteLine(Byte.MaxValue); Console.WriteLine(Byte.MinValue);`, ["4294967295", "0", "127", "-128", "255", "0"]);
   await expectOut(`Console.WriteLine((int)Char.MaxValue); Console.WriteLine((int)Char.MinValue); byte n = Byte.MaxValue; Console.WriteLine(n); char c = Char.MaxValue; Console.WriteLine((int)c);`, ["65535", "0", "255", "65535"]);
   // 64ビット境界値はエイリアス形と同じく未確定値として返る。
   await expectOut(`Console.WriteLine(Int64.MaxValue);`, ["実行時に決まる：Int64.MaxValue（64ビット境界値）"]);
-  await expectErr(`Console.WriteLine(UInt64.MinValue);`, /未対応:型 UInt64 のメンバー MinValue は未対応です/);
+  // E4：UInt64.MinValue は実値 0 を返すようになった。
+  await expectOut(`Console.WriteLine(UInt64.MinValue);`, ["0"]);
 });
 test("adv-b5 修正2A 静的定数: ushort／float／double／bool（CS-F09-3）", async () => {
   await expectOut(`Console.WriteLine(UInt16.MaxValue); Console.WriteLine(UInt16.MinValue); Console.WriteLine(ushort.MaxValue); Console.WriteLine(ushort.MinValue);`, ["65535", "0", "65535", "0"]);
@@ -315,11 +334,13 @@ test("adv-b5 修正2A 静的定数: ushort／float／double／bool（CS-F09-3）
   await expectOut(`float f = float.MaxValue; Console.WriteLine(f); double d = Double.MinValue; Console.WriteLine(d); ushort u = UInt16.MaxValue; Console.WriteLine(u); string s = Boolean.TrueString; Console.WriteLine(s);`, ["3.4028235E+38", "-1.7976931348623157E+308", "65535", "True"]);
 });
 test("adv-b5 修正2A 静的定数: 名前付き停止のままのもの（CS-F09-3）", async () => {
-  await expectErr(`Console.WriteLine(TimeSpan.Zero);`, /未対応:型 TimeSpan のメンバー Zero は未対応です/);
-  await expectErr(`Console.WriteLine(TimeSpan.MaxValue);`, /未対応:型 TimeSpan のメンバー MaxValue は未対応です/);
-  await expectErr(`Console.WriteLine(TimeSpan.MinValue);`, /未対応:型 TimeSpan のメンバー MinValue は未対応です/);
-  await expectErr(`Console.WriteLine(Decimal.MaxValue);`, /未対応:型 Decimal のメンバー MaxValue は未対応です/);
-  await expectErr(`Console.WriteLine(decimal.MaxValue);`, /未対応:型 decimal のメンバー MaxValue は未対応です/);
+  // TimeSpan.Zero は E4 で実装した（adv-e4-csharp.test.js で固定）。
+  // 拡張フェーズ3 ブロックY2：TimeSpan／Decimal の最大・最小値は
+  // 正確な値で実装した（実 dotnet 8.0.428 実測。EXP3-Y2.md）。
+  await expectOut(`Console.WriteLine(TimeSpan.MaxValue);`, ["10675199.02:48:05.4775807"]);
+  await expectOut(`Console.WriteLine(TimeSpan.MinValue);`, ["-10675199.02:48:05.4775808"]);
+  await expectOut(`Console.WriteLine(Decimal.MaxValue);`, ["79228162514264337593543950335"]);
+  await expectOut(`Console.WriteLine(decimal.MaxValue);`, ["79228162514264337593543950335"]);
   // 代入形も NameError ではなく名前付き停止になる。
   await expectErr(`Console.Title = "x";`, /未対応:型 Console のメンバー Title は未対応です/);
   await expectErr(`Console.ForegroundColor = ConsoleColor.Red;`, /未対応/);
@@ -339,22 +360,21 @@ test("adv-b5 修正2A TryParse: CLR 名形はエイリアス形と同じく実�
   await expectErr(`int n; Console.WriteLine(Int32.TryParse("42", n));`, /CS1620/);
 });
 test("adv-b5 修正2A TryParse: 他型は項目名を挙げた名前付き停止", async () => {
-  await expectErr(`Console.WriteLine(Int64.TryParse("5", out long n));`, /未対応:Int64\.TryParse は未対応です（対応しているのは int と double のみ）/);
-  await expectErr(`Console.WriteLine(long.TryParse("5", out long n));`, /未対応:long\.TryParse は未対応です/);
-  await expectErr(`Console.WriteLine(Byte.TryParse("5", out byte n));`, /未対応:Byte\.TryParse は未対応です/);
-  await expectErr(`Console.WriteLine(Char.TryParse("x", out char n));`, /未対応:Char\.TryParse は未対応です/);
-  await expectErr(`Console.WriteLine(Boolean.TryParse("true", out bool n));`, /未対応:Boolean\.TryParse は未対応です/);
-  await expectErr(`Console.WriteLine(Single.TryParse("1.5", out float n));`, /未対応:Single\.TryParse は未対応です/);
-  await expectErr(`Console.WriteLine(Decimal.TryParse("1.5", out decimal n));`, /未対応:Decimal\.TryParse は未対応です/);
-  await expectErr(`Console.WriteLine(DateTime.TryParse("2024-01-01", out DateTime n));`, /未対応:DateTime\.TryParse は未対応です/);
+  // E4 で整数型・Single・Boolean・Char・TimeSpan は意味論を実装した
+  // （詳細は adv-e4-csharp.test.js）。Decimal／DateTime は拡張フェーズ3
+  // ブロックY2 で意味論を実装した（EXP3-Y2.md）。
+  await expectOut(`Console.WriteLine(Decimal.TryParse("1.5", out decimal n)); Console.WriteLine(n);`, ["True", "1.5"]);
+  await expectOut(`Console.WriteLine(DateTime.TryParse("2024-01-01", out DateTime n)); Console.WriteLine(n.Year);`, ["True", "2024"]);
 });
 
 /* ---------------- 修正2A：ref 引数の解析（CS-F09-2） ----------------
-   ref 修飾を受理してディスパッチ先（高度側の名前付き停止）へ届ける。
-   停止文言は高度側の現行文言（Array.Resize を名指す）を固定する。 */
+   ref 修飾を受理してディスパッチ先へ届ける。
+   拡張フェーズ2 ブロックX7：Array.Resize は意味論を実装したため、
+   ref 形は実行される。ref なし・in は実 C# どおり CS1620 で停止
+   する（X7 がトークン段階で検証。dotnet 8.0.428 実測）。 */
 test("adv-b5 修正2A ref 引数: Array.Resize(ref ...) が解析を通る", async () => {
-  await expectErr(`int[] a = {1, 2}; Array.Resize(ref a, 3);`, /Array\.Resize/);
-  await expectErr(`int[] a = {1, 2}; Array.Resize(in a, 3);`, /Array\.Resize/);
+  await expectOut(`int[] a = {1, 2}; Array.Resize(ref a, 3); Console.WriteLine(a.Length); Console.WriteLine(a[2]);`, ["3", "0"]);
+  await expectErr(`int[] a = {1, 2}; Array.Resize(in a, 3);`, /CS1620/);
 });
 
 /* ---------------- 修正2A：高度メソッドの戻り型推論（CS-F11） ---------------- */
@@ -411,7 +431,9 @@ test("adv-b5 CS-F13 Char.IsSurrogate: (string, int) オーバーロード", asyn
 
 /* ---------------- CS-F09-4: CultureInfo の名前付き停止 ---------------- */
 test("adv-b5 CS-F09-4 CultureInfo: 直接呼び出し形は全て名前付き停止", async () => {
-  await expectErr(`Console.WriteLine(CultureInfo.CreateSpecificCulture("ja"));`, /未対応.*CultureInfo\.CreateSpecificCulture/);
+  // 拡張フェーズ3 ブロックY2：CreateSpecificCulture は測定表の範囲で
+  // 実装した（ja→ja-JP。EXP3-Y2.md）。残り2形は名前付き停止のまま。
+  await expectOut(`Console.WriteLine(CultureInfo.CreateSpecificCulture("ja"));`, ["ja-JP"]);
   await expectErr(`Console.WriteLine(CultureInfo.GetCultures(0));`, /未対応.*CultureInfo\.GetCultures/);
   await expectErr(`Console.WriteLine(CultureInfo.GetCultureInfoByIetfLanguageTag("ja-JP"));`, /未対応.*CultureInfo\.GetCultureInfoByIetfLanguageTag/);
 });

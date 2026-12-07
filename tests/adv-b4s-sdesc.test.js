@@ -7,6 +7,7 @@ import { referenceAdvanced as refP2} from "../js/types/r/reference-advanced-part
 import { names as namesP1} from "../js/types/r/names-advanced-part1.js";
 import { names as namesP2} from "../js/types/r/names-advanced-part2.js";
 import { builtins} from "../js/types/r/functions-advanced-statsdesc.js";
+import { advancedBuiltins} from "../js/types/r/functions-advanced.js";
 import { definition} from "../js/types/r/index.js";
 
 // 高度モード B4S・R stats 記述統計・集計班（sdesc）。
@@ -24,9 +25,10 @@ const SLICE = [
 "reorder", "reshape",
 ];
 const SUPPORTED = [
+"addmargins", "cov2cor",
 "var", "cov", "cor", "quantile", "IQR", "fivenum", "mad",
 "weighted.mean", "weighted.mean.default", "complete.cases", "setNames",
-"ave",
+"ave", "cov.wt",
 ];
 
 // ============================================================
@@ -38,10 +40,12 @@ assert.deepEqual(ref4.map((r) => r.name), SLICE);
 assert.equal(new Set(ref4.map((r) => r.name)).size, 33);
 });
 
-test("sdesc data: 内訳は対応12／未対応21／未検証0", () => {
+test("sdesc data: 内訳は対応15／未対応18／未検証0", () => {
+// EXP2-X5 前提更新：addmargins／cov2cor が行列値モデルで対応化。
+// EXP3-Y1 前提更新：cov.wt がリスト値モデルで対応化。
 const count = (s) => ref4.filter((r) => r.status === s).length;
-assert.equal(count("supported"), 12);
-assert.equal(count("unsupported"), 21);
+assert.equal(count("supported"), 15);
+assert.equal(count("unsupported"), 18);
 assert.equal(count("unverified"), 0);
 assert.deepEqual(
 ref4.filter((r) => r.status === "supported").map((r) => r.name).sort(),
@@ -81,8 +85,13 @@ assert.ok(!baseItems.has(n), `基礎項目と重複: ${n}`);
 for (const r of ref4) assert.ok(!b4Items.has(r.name), r.name);
 });
 
-test("sdesc data: ハンドラは対応12件のみ", () => {
-assert.deepEqual([...builtins.keys()].sort(), [...SUPPORTED].sort());
+test("sdesc data: ハンドラは対応15件のみ", () => {
+// EXP2-X5：addmargins／cov2cor のハンドラは functions-advanced-e10.js
+// 側、EXP3-Y1：cov.wt のハンドラは functions-advanced-e11.js 側に
+// あるため、スライス内蔵分は従来の12件、追加3件は集約側で確認する
+// （E6 の smodel 前例と同じ）。
+assert.deepEqual([...builtins.keys()].sort(), [...SUPPORTED].filter((n) => !["addmargins", "cov2cor", "cov.wt"].includes(n)).sort());
+for (const n of ["addmargins", "cov2cor", "cov.wt"]) assert.ok(advancedBuiltins.has(n), n);
 });
 
 // ============================================================

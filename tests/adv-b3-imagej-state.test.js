@@ -86,9 +86,9 @@ test('List: fromArrays の長さ不一致はエラー、getValue のキー無し
   const r2 = await run('x = List.getValue("nothing");');
   assert.ok(/見つかりません/.test(errText(r2.paths[0])), errText(r2.paths[0]));
 });
-test('List.setMeasurements / setCommands は未検証で止まる', async () => {
-  await stopped('List.setMeasurements();', 'List.setMeasurements', '未検証');
-  await stopped('List.setCommands();', 'List.setCommands', '未検証');
+test('List.setMeasurements / setCommands は未対応で止まる（E2で裁定）', async () => {
+  await stopped('List.setMeasurements();', 'List.setMeasurements', '未対応');
+  await stopped('List.setCommands();', 'List.setCommands', '未対応');
 });
 
 /* ================= Table.* ================= */
@@ -436,8 +436,12 @@ test('File: saveString/openAsString/append/length の往復', async () => {
     'print(File.openAsRawString("/model/output/a.txt", 3));',
     'File.saveString("hello!", "/model/output/a.dat"); print(File.openAsRawString("/model/output/a.dat", 3));',
   ].join('\n'));
-  // .txt は打ち切られない（Functions.java の openRawString）。打ち切りは非 .txt で確認。
-  assert.deepEqual(outputs(p), ['hello', 'hello!', '6', '18', 'hello!', 'hel']);
+  // D-R9-6（収束判定ラウンド第8試行）: 以前の注記「.txt は打ち切られない」は
+  // Functions.openAsRawString の読み違いだった。原典（v1.54p）は
+  // 「if (max>len || (path.endsWith(".txt")&&!specifiedMax)) max = len;」で、
+  // .txt を全量読むのはバイト数が未指定のときだけであり、個数を指定すれば
+  // .txt でも先頭 count バイト（"hel"）を返す。新規取得した原典で是正。
+  assert.deepEqual(outputs(p), ['hello', 'hello!', '6', '18', 'hel', 'hel']);
 });
 test('File: copy/rename/delete/isFile/isDirectory/makeDirectory', async () => {
   const p = await first([
@@ -545,7 +549,7 @@ test('setKeyDown/isKeyDown と setTool', async () => {
 test('Image.title/width/height（呼び出し形式）と Image.copy', async () => {
   const p = await first('print(Image.title()); print(Image.width()); print(Image.height()); Image.copy();', twoImgModel());
   assert.deepEqual(outputs(p), ['A.tif', '64', '64']);
-  await stopped('Image.paste(0, 0);', 'Image.paste', '未検証');
+  await stopped('Image.paste(0, 0);', 'Image.paste', '未対応');
 });
 /* FIX-IJB で格上げ（期待値変更の理由）: CurveFitter.java の静的表と閉形式の
    式種（Straight Line 等）が一次情報で確定したため（監査 T1 §4.1）。
@@ -560,20 +564,22 @@ test('Fit.* は閉形式の範囲で値、対応外は未検証、showDialog は
   await stopped('x = newArray(0, 1); y = newArray(1, 2); Fit.doFit("Gaussian", x, y);', 'Fit.doFit', '未検証');
   await stopped('Fit.showDialog();', 'Fit.showDialog', '未対応');
 });
-test('実行・設定系の未対応（exec/runMacro/doCommand/debug/dump/saveSettings/newMenu）', async () => {
+test('実行・設定系の未対応（exec/runMacro/debug/dump/saveSettings/newMenu）', async () => {
   await stopped('exec("ls");', 'exec', '未対応');
   await stopped('runMacro("x.ijm");', 'runMacro', '未対応');
-  await stopped('doCommand("Quit");', 'doCommand', '未対応');
+  // EXP3-Y5: doCommand は基礎 run() と同一実行へ格上げしたため、この
+  // 一覧からは外した（未知コマンドは run() と同じ名指し停止になる。
+  // 詳細は tests/exp3-y5-imagej-ahk.test.js）。
   await stopped('debug("dump");', 'debug', '未対応');
   await stopped('dump();', 'dump', '未対応');
   await stopped('saveSettings();', 'saveSettings', '未対応');
   await stopped('restoreSettings();', 'restoreSettings', '未対応');
   await stopped('newMenu("My Menu", newArray("a"));', 'newMenu', '未対応');
 });
-test('doWand/floodFill/imageCalculator は未検証で止まる', async () => {
-  await stopped('doWand(10, 10);', 'doWand', '未検証');
-  await stopped('floodFill(10, 10);', 'floodFill', '未検証');
-  await stopped('imageCalculator("Add", "a", "b");', 'imageCalculator', '未検証');
+test('doWand/floodFill/imageCalculator は未対応で止まる（E2で裁定）', async () => {
+  await stopped('doWand(10, 10);', 'doWand', '未対応');
+  await stopped('floodFill(10, 10);', 'floodFill', '未対応');
+  await stopped('imageCalculator("Add", "a", "b");', 'imageCalculator', '未対応');
 });
 /* FIX-IJB で格上げ（期待値変更の理由）: toScaled/toUnscaled は readRef 接続で
    Calibration の換算式（原点0・invertY=false）が一次情報で確定したため

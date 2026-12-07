@@ -58,6 +58,6 @@ export const TEMPLATES = [
     id: 'tpl-csv', title: 'モデルの表データを集計', level: '応用', file: 'tpl_csv.py',
     code: 'rows = [{"month": "1", "sales": "120"}, {"month": "2", "sales": "150"}, {"month": "3", "sales": "90"}]\ntotal = 0\nfor row in rows:\n    total += int(row["sales"])\nprint("売上合計:", total)',
     expected: '売上合計: 360',
-    explain: '読み込み済みの表を、辞書のリストrowsとして明示したモデルです。salesは文字列なのでintで変換して足します。csvやioの読み込み・CSV構文解析は未対応です。'
+    explain: '読み込み済みの表を、辞書のリストrowsとして明示したモデルです。salesは文字列なのでintで変換して足します。csv モジュールで解析する形もできますが、ここでは読み込み済みの表をそのまま集計します。'
   }
 ];

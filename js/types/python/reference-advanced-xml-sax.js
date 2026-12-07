@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.SAXException.getException()",
   "description": "xml.sax のメソッド「SAXException.getException」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax",
-  "caution": "未検証です。パーサドライバ（環境依存の parser リスト）に依存するため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.html#xml.sax.SAXException.getException"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.SAXException.getMessage()",
   "description": "xml.sax のメソッド「SAXException.getMessage」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax",
-  "caution": "未検証です。パーサドライバ（環境依存の parser リスト）に依存するため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.html#xml.sax.SAXException.getMessage"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.default_parser_list",
   "description": "xml.sax のデータ「default_parser_list」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax",
-  "caution": "未検証です。パーサドライバ（環境依存の parser リスト）に依存するため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.html#xml.sax.default_parser_list"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.make_parser()",
   "description": "xml.sax の関数「make_parser」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax",
-  "caution": "未検証です。パーサドライバ（環境依存の parser リスト）に依存するため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.html#xml.sax.make_parser"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.parse()",
   "description": "xml.sax の関数「parse」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax",
-  "caution": "未検証です。パーサドライバ（環境依存の parser リスト）に依存するため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.html#xml.sax.parse"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "xml.sax.parseString()",
   "description": "xml.sax の関数「parseString」。詳細は公式ドキュメントを参照。",
   "example": "import xml.sax",
-  "caution": "未検証です。パーサドライバ（環境依存の parser リスト）に依存するため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサ／ハンドラの意味論はエンジンの値モデルに無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.sax.html#xml.sax.parseString"
  }
 ];

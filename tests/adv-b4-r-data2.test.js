@@ -31,12 +31,19 @@ test("adv-b4 r-data2: 件数（名前422・項目467・status内訳）", () => {
   // sort.int／seq.int／rep.int の3件を追加し 464→467 件。名前は
   // 実在しない anyMissing を除き、上記3件を加えて 420→422 件。
   // status は監査裁定の確定内訳（対応111・未対応356・未検証0）。
+  // E6 前提更新（2026-11-19）：定数3件（NA_integer_／NA_real_／
+  // NA_character_）と stop の対応化で対応115・未対応352へ。
+  // 根拠は docs/audit/EXP-E6-R.md。
   assert.equal(names.length, 422);
   assert.equal(new Set(names).size, 422, "名前一覧に重複なし");
   assert.equal(referenceAdvanced.length, 467);
   const count = (s) => referenceAdvanced.filter((r) => r.status === s).length;
-  assert.equal(count("supported"), 111);
-  assert.equal(count("unsupported"), 356);
+  // EXP2-X5 前提更新（2026-11-20）：行列値モデルで15件が対応化し
+  // 対応130・未対応337へ。根拠は docs/audit/EXP2-X5.md。
+  // EXP3-Y1 前提更新（2026-11-20）：リスト／複素数値モデルで19件が
+  // 対応化し対応149・未対応318へ。根拠は docs/audit/EXP3-Y1.md。
+  assert.equal(count("supported"), 149);
+  assert.equal(count("unsupported"), 318);
   assert.equal(count("unverified"), 0);
 });
 
