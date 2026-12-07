@@ -68,13 +68,13 @@
   "name": "String",
   "supported": true,
   "fields": {
-   "description": "文字列を格納する型。初期値は空文字列です。",
+   "description": "文字列を格納する型。初期値は空文字列です。同名の関数 String(number, character) は、character の先頭1文字（数値ならその文字コードの文字）を number 個繰り返した文字列を返します。",
    "returns": "型の宣言（式の戻り値ではありません）",
-   "caution": "Nullの代入はエラー94になります。",
+   "caution": "Nullの代入はエラー94になります。関数形では、character の数値は256で割った余りの文字コードとして扱われ、引数に Null を渡すと Null を返します。",
    "example": "Dim title As String",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/string-data-type.md"
   },
-  "sha256": "aa5c9fb892503ce72b013b9a0379abb7781bf4cb8a7b154712a2ab6ea64a86b4",
+  "sha256": "55a99e27f91c8daafbd18694c25ce673f4c85a07a4294d7efbac058baa25ef8b",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -374,11 +374,11 @@
   "fields": {
    "description": "成立した最初の条件のブロックを実行します。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "複数行形式のみ対応します。Nullの条件は成立しません。",
+   "caution": "複数行形式のみ対応します。条件がNullの場合はエラー94で停止します（Else側へは進みません）。",
    "example": "If n > 0 Then\n    MsgBox \"正\"\nEnd If",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/ifthenelse-statement.md"
   },
-  "sha256": "175a05278a89325b75de12b8d67e6778bb8a4c86b8677e17930b8431910aff24",
+  "sha256": "c21647b55bba3dc1afa002c0bc89a74ec090610995ec99dbc1a233170b0189d6",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -534,11 +534,11 @@
   "fields": {
    "description": "VBEのイミディエイトウィンドウへ出力します。",
    "returns": "戻り値なし（出力）",
-   "caution": "アプリでは出力欄に表示します。タブ位置やセミコロン書式は未対応です。",
+   "caution": "アプリでは出力欄に表示します。セミコロン連結・カンマ区切りと、Spc／Tab による位置指定にも対応します。",
    "example": "Debug.Print \"合計\", total",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/print-method.md"
   },
-  "sha256": "f023607ab2dfc2e7135638eda2d604162b8f761968d90801f85e1071313fcff9",
+  "sha256": "baab99e81cd61cbf8e4fa03cde6faa604308cf21faa3efdfafec9bb919655f3c",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -838,11 +838,11 @@
   "fields": {
    "description": "値を文字列へ変換します。",
    "returns": "String",
-   "caution": "Nullはエラー94です。",
+   "caution": "Nullはエラー94です。本アプリでは日付はシリアル値（数値）として保持するモデルのため、日付の値は数値の文字列表現になります。",
    "example": "Debug.Print CStr(100)",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Concepts/Getting-Started/type-conversion-functions.md"
   },
-  "sha256": "b32f50275c42b6fbb9e72fb0cb534880e91a132adb4a01f122c8edfa718fc011",
+  "sha256": "ca263d497eb23774b04fe6946635986dc4699e06ce104baec543200da035d049",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -1030,11 +1030,11 @@
   "fields": {
    "description": "実行日の値を返します。",
    "returns": "Variant/Date（現在の日付）",
-   "caution": "実行時に決まる値として表示します。日付演算は未対応です。",
+   "caution": "実行時に決まる値として表示します。日付の加減算や DateAdd／DateDiff などにも対応します。ただし本アプリでは日付はシリアル値（数値）として保持するモデルのため、日付をそのまま出力すると数値で表示されます。",
    "example": "Debug.Print Date",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/date-function.md"
   },
-  "sha256": "6ca657f431710a9995fbed34254b6dce2a1c3ec9d27461916550033f2cdd8f9a",
+  "sha256": "ce7467355e078fd00ea57267adab077796398ecd0fcb83c55737697a1153c63e",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4003,11 +4003,11 @@
   "fields": {
    "description": "平方根・三角関数など数学関数を提供する標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "sqrt の戻り値は float。複素数が必要なら cmath を使う。本アプリで確定計算できるのは math.sqrt／fabs／floor／ceil と定数（pi／e／tau／inf／nan）のみで、その他の関数（sin／cos／log／gcd／pow／factorial／trunc／isqrt 等）は未確定値になる。",
+   "caution": "sqrt の戻り値は float。複素数が必要なら cmath を使う。本アプリでも sin／cos／log／gcd／pow／factorial／trunc／isqrt 等の主な関数は確定計算できる（定数 pi／e／tau／inf／nan も使える）。CloudFormation の Lambda マクロ内では高度な標準ライブラリが読み込まれないため、基本関数と定数以外は未確定値になる。",
    "example": "def handler(event, context):\n    import math\n    print(math.sqrt(81))\n    return {\"requestId\":event[\"requestId\"],\"status\":\"success\",\"fragment\":event[\"fragment\"]}",
    "source": "https://docs.python.org/ja/3.12/library/math.html"
   },
-  "sha256": "0122bc97656ba7af90d2796c06eb585efc940badaca52b951b79f333b3f21791",
+  "sha256": "1e985939e322d8ff102f07f14dd545d5437025da59d4d81ef07c7dee5acd0d0d",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4019,11 +4019,11 @@
   "fields": {
    "description": "乱数やランダムな選択を提供する標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "再現性が必要な実験では seed() を固定する。セキュリティ用途（パスワード等）には使わず secrets モジュールを使う。この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。",
+   "caution": "再現性が必要な実験では seed() を固定する。セキュリティ用途（パスワード等）には使わず secrets モジュールを使う。この項目は未対応分類の参照専用として残している。CloudFormation の Lambda マクロ内では、このモジュールの読み込みは未対応として停止する。",
    "example": "def handler(event, context):\n    import random\n    random.seed(0)\n    print(random.choice([\"a\", \"b\", \"c\"]))\n    return {\"requestId\":event[\"requestId\"],\"status\":\"success\",\"fragment\":event[\"fragment\"]}",
    "source": "https://docs.python.org/ja/3.12/library/random.html"
   },
-  "sha256": "6fbba2e6befa22500cdbcc491d8a976af0684a88fa974c2f32d472be4d37fd1e",
+  "sha256": "c1d56b870fe2b456f60d07f201ea3df3fd950b70b0101eb206242b2119ed3de2",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4035,11 +4035,11 @@
   "fields": {
    "description": "PythonオブジェクトとJSON文字列を相互変換する標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "dumps は文字列化、dump はファイル出力。タプルはJSONでは配列になる。日付型はそのままでは変換できない。この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。",
+   "caution": "dumps は文字列化、dump はファイル出力。タプルはJSONでは配列になる。日付型はそのままでは変換できない。この項目は未対応分類の参照専用として残している。CloudFormation の Lambda マクロ内では、このモジュールの読み込みは未対応として停止する。",
    "example": "def handler(event, context):\n    import json\n    print(json.dumps({\"name\": \"タロウ\", \"age\": 20}, ensure_ascii=False))\n    return {\"requestId\":event[\"requestId\"],\"status\":\"success\",\"fragment\":event[\"fragment\"]}",
    "source": "https://docs.python.org/ja/3.12/library/json.html"
   },
-  "sha256": "195ea459b29b8f4875255a1bbb60549025ae696106c1b480a5442faecb7cdef1",
+  "sha256": "4569f8cf7730d45f334be8d8ca6d7d90d4b36181f10151e371410946504fd5d8",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4067,11 +4067,11 @@
   "fields": {
    "description": "日付と時刻を扱う標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "2024年はうるう年のため2月29日が存在する。年・月・日の順序や書式コード（%Y等）を間違えやすい。タイムゾーンが必要なら datetime.timezone を使う。この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。",
+   "caution": "2024年はうるう年のため2月29日が存在する。年・月・日の順序や書式コード（%Y等）を間違えやすい。タイムゾーンが必要なら datetime.timezone を使う。この項目は未対応分類の参照専用として残している。CloudFormation の Lambda マクロ内では、このモジュールの読み込みは未対応として停止する。",
    "example": "def handler(event, context):\n    import datetime\n    d = datetime.date(2024, 2, 29)\n    print(d.strftime(\"%Y-%m-%d\"))\n    return {\"requestId\":event[\"requestId\"],\"status\":\"success\",\"fragment\":event[\"fragment\"]}",
    "source": "https://docs.python.org/ja/3.12/library/datetime.html"
   },
-  "sha256": "e7cefee590121f4919737d4e8210db13a8f79a3bc5df6ad3552717f199ba6d81",
+  "sha256": "43214609946a3048df1eae0dcad792c6038f4cd769e85d58e09f4c6c45665f68",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4161,13 +4161,13 @@
   "name": "If",
   "supported": true,
   "fields": {
-   "description": "条件が成立したときだけブロック内のアクションを実行します。",
+   "description": "条件が成立したときだけブロック内のアクションを実行します。条件の比較演算子は公式 PAD の記法（= は等しい、<> は等しくない、> < >= <=）が使えます（このモデルでは == と != も受理します）。",
    "returns": "戻り値なし（宣言または制御文）",
    "caution": "JSONはこのアプリの学習用フロー表現で、製品のエクスポート形式ではありません。",
    "example": "{\n  \"name\": \"学習フロー\",\n  \"actions\": [\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Count\",\n      \"value\": 0\n    },\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Items\",\n      \"value\": [\n        \"A\",\n        \"B\"\n      ]\n    },\n    {\n      \"action\": \"If\",\n      \"condition\": \"%Count% > 0\"\n    },\n    {\n      \"action\": \"Display message\",\n      \"value\": \"正\"\n    },\n    {\n      \"action\": \"Else\"\n    },\n    {\n      \"action\": \"Display message\",\n      \"value\": \"0\"\n    },\n    {\n      \"action\": \"End\"\n    }\n  ]\n}",
    "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/conditionals#if"
   },
-  "sha256": "e5596e898d46a5480a1e10960e84d6f1f4b32040918a31e43eaea21626be2a22",
+  "sha256": "eab6b5dc178db7b442ac827b7276fa87c9a346185aa4a53a92635bc76ae73833",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4241,13 +4241,13 @@
   "name": "Loop condition",
   "supported": true,
   "fields": {
-   "description": "条件が成立している間、本体を繰り返します。",
+   "description": "条件が成立している間、本体を繰り返します。条件の比較演算子は公式 PAD の記法（= は等しい、<> は等しくない、> < >= <=）が使えます（このモデルでは == と != も受理します）。",
    "returns": "戻り値なし（宣言または制御文）",
    "caution": "JSONはこのアプリの学習用フロー表現で、製品のエクスポート形式ではありません。",
    "example": "{\n  \"name\": \"学習フロー\",\n  \"actions\": [\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Count\",\n      \"value\": 0\n    },\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Items\",\n      \"value\": [\n        \"A\",\n        \"B\"\n      ]\n    },\n    {\n      \"action\": \"Loop condition\",\n      \"target\": \"\",\n      \"value\": \"\",\n      \"condition\": \"%Count% < 3\"\n    },\n    {\n      \"action\": \"Increase variable\",\n      \"target\": \"Count\",\n      \"value\": 1\n    },\n    {\n      \"action\": \"End\"\n    }\n  ]\n}",
    "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/loops#while"
   },
-  "sha256": "5ae238b3eb27cecb9b8027babfdaa9be7e89bc69df27b1310977fa457f80014a",
+  "sha256": "3c307c0e6e2029c15705a226f8991fb5403815814225a04be17138215783ca9f",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -4273,13 +4273,13 @@
   "name": "Write text to file",
   "supported": true,
   "fields": {
-   "description": "テキストを指定先へ書き込み、追記または上書きします。本モデルのファイルだけを更新します。",
+   "description": "テキストを指定先へ書き込み、追記または上書きします。本モデルのファイルだけを更新します。なお実 PAD の追記には「新しい行を追加」オプション（既定で有効）があり既定では改行付きで追記されますが、本モデルでは改行なしでそのまま連結します。",
    "returns": "出力変数なし。モデルファイルの内容を更新",
    "caution": "JSONはこのアプリの学習用フロー表現で、製品のエクスポート形式ではありません。",
    "example": "{\n  \"name\": \"学習フロー\",\n  \"actions\": [\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Count\",\n      \"value\": 0\n    },\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Items\",\n      \"value\": [\n        \"A\",\n        \"B\"\n      ]\n    },\n    {\n      \"action\": \"Write text to file\",\n      \"target\": \"C:/model/result.txt\",\n      \"value\": \"完了\",\n      \"append\": false\n    }\n  ]\n}",
    "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/file#writetext"
   },
-  "sha256": "b46beb186225bf5ee2943d59a2efba0c81fb437f576a12faa18e13932150eea4",
+  "sha256": "516c9f2aea916b64bcf2e7381eb168a128051eda98cedb9f8e6a42f5108cb9f5",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5185,13 +5185,13 @@
   "name": "Value",
   "supported": true,
   "fields": {
-   "description": "明示した10進数文字列を数値へ変換します。指数表記（1e3）と百分率（10%→0.1）も変換します。入力がBlankまたは空文字列の場合はBlankを返します。",
+   "description": "明示した10進数文字列を数値へ変換します。指数表記（1e3）と百分率（10%→0.1）も変換します。en-USの書式として、桁区切りのカンマ（1,234→1234）と先頭の通貨記号（$12.34→12.34）も変換します（通貨記号と%の併用は変換できません）。真偽値はtrue→1、false→0に変換します。入力がBlankまたは空文字列の場合はBlankを返します。",
    "returns": "数値（ホストにより数値型が異なる）。入力がBlankまたは空文字列の場合はBlank",
-   "caution": "言語タグはen-USのみ対応します。地域依存書式は未対応です。",
+   "caution": "言語タグはen-USのみ対応します。en-US以外の地域依存書式は未対応です。",
    "example": "Value(Input1.Text)",
    "source": "https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-value"
   },
-  "sha256": "c8e0c2cfcd2aa8ac8079bda8a7f0e2aa7513fed9aa01ca41bd0bf62d047bcecf",
+  "sha256": "1647a73e16e4c497b6356a61fef5dbdebc0ad4cb39e650827741f567a30c71f9",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5811,11 +5811,11 @@
   "fields": {
    "description": "平方根・三角関数など数学関数を提供する標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "sqrt の戻り値は float。複素数が必要なら cmath を使う。本アプリで確定計算できるのは math.sqrt／fabs／floor／ceil と定数（pi／e／tau／inf／nan）のみで、その他の関数（sin／cos／log／gcd／pow／factorial／trunc／isqrt 等）は未確定値になる。",
+   "caution": "sqrt の戻り値は float。複素数が必要なら cmath を使う。本アプリでも sin／cos／log／gcd／pow／factorial／trunc／isqrt 等の主な関数は確定計算できる（定数 pi／e／tau／inf／nan も使える）。",
    "example": "import math\nprint(math.sqrt(81))",
    "source": "https://docs.python.org/ja/3.12/library/math.html"
   },
-  "sha256": "8a60ccf792ebbe39a69cb973a0d2ef72b1709d9f19a7cddb04c94a2836ab7527",
+  "sha256": "ac67bdff252f21561a50612e4904311e38dcdabf096b2ee4020a4eebac4f920a",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5827,11 +5827,11 @@
   "fields": {
    "description": "乱数やランダムな選択を提供する標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "再現性が必要な実験では seed() を固定する。セキュリティ用途（パスワード等）には使わず secrets モジュールを使う。この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。",
+   "caution": "再現性が必要な実験では seed() を固定する。セキュリティ用途（パスワード等）には使わず secrets モジュールを使う。この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。",
    "example": "import random\nrandom.seed(0)\nprint(random.choice([\"a\", \"b\", \"c\"]))",
    "source": "https://docs.python.org/ja/3.12/library/random.html"
   },
-  "sha256": "0b8e8413c296b6c1d45fe9d00cb7763942751d80d015e41b3bfe2f6adcae0347",
+  "sha256": "e1d18f652195ee46cff2b2d1d96dd273fd372521c92f9ce749221932da79f20e",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5843,11 +5843,11 @@
   "fields": {
    "description": "PythonオブジェクトとJSON文字列を相互変換する標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "dumps は文字列化、dump はファイル出力。タプルはJSONでは配列になる。日付型はそのままでは変換できない。この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。",
+   "caution": "dumps は文字列化、dump はファイル出力。タプルはJSONでは配列になる。日付型はそのままでは変換できない。この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。",
    "example": "import json\nprint(json.dumps({\"name\": \"タロウ\", \"age\": 20}, ensure_ascii=False))",
    "source": "https://docs.python.org/ja/3.12/library/json.html"
   },
-  "sha256": "c5fb0b49810bed65f9e23d2dad6b11c36b9c1e040e6eb0809fb7a21071ffa32d",
+  "sha256": "aeb4a804834f849d552f7758ace9bf2ba779bf746d175377b0f82a0e883f45fe",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5859,11 +5859,11 @@
   "fields": {
    "description": "OS機能（パス操作・環境変数等）への橋渡しをする標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "パス区切りや利用可能なOS機能は実行環境に依存する。パスの結合は文字列連結ではなく os.path.join / pathlib を使う。このアプリのシミュレーションでは未対応として停止する。",
+   "caution": "パス区切りや利用可能なOS機能は実行環境に依存する。パスの結合は文字列連結ではなく os.path.join / pathlib を使う。この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。",
    "example": "import os\nprint(os.path.join(\"data\", \"result.csv\"))",
    "source": "https://docs.python.org/ja/3.12/library/os.html"
   },
-  "sha256": "dfc1cc413aecc7d2c05a359b195090be7c426b4b40d53b65e8a1a03d195949a8",
+  "sha256": "1e8e3614b1bec7f8d5873bcd5aa6c6e46e7ad5657deb6b13b8a9ebf22b46ced7",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5875,11 +5875,11 @@
   "fields": {
    "description": "日付と時刻を扱う標準ライブラリ。",
    "returns": "モジュール",
-   "caution": "2024年はうるう年のため2月29日が存在する。年・月・日の順序や書式コード（%Y等）を間違えやすい。タイムゾーンが必要なら datetime.timezone を使う。この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。",
+   "caution": "2024年はうるう年のため2月29日が存在する。年・月・日の順序や書式コード（%Y等）を間違えやすい。タイムゾーンが必要なら datetime.timezone を使う。この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。",
    "example": "import datetime\nd = datetime.date(2024, 2, 29)\nprint(d.strftime(\"%Y-%m-%d\"))",
    "source": "https://docs.python.org/ja/3.12/library/datetime.html"
   },
-  "sha256": "f290c213f388b2ebae140e6acced6d44f832f1d931241f27cdc0d3225a2905a3",
+  "sha256": "8d683268328e2acb6ea90d906c7ee19c622bc3c3c73be740b64344e5ac0a6b1d",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -5923,11 +5923,11 @@
   "fields": {
    "description": "値をまとめ、共通の型へ変換したベクトルを作ります。",
    "returns": "共通の型へ変換したベクトル。引数なしはNULL",
-   "caution": "型階層：logical → numeric → characterです。このモデルは複素数・rawを扱いません。",
+   "caution": "型階層：logical → numeric → complex → characterです。このモデルはrawを扱いません。",
    "example": "x <- c(10, 20, 30)",
    "source": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/c.html"
   },
-  "sha256": "34f00811ec236dcbc720eb58310bdcd214b2563628e6ec473f4117c537d9c4b4",
+  "sha256": "e353d577d42bbce9805f9fda7b475cff6faa75526856436a885eeedaf639f719",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -6033,13 +6033,13 @@
   "name": "seq_len",
   "supported": true,
   "fields": {
-   "description": "1からnまでの整数列。0なら空ベクトルです。",
+   "description": "1からlength.outまでの整数列。0なら空ベクトルです。",
    "returns": "1から指定長までの整数ベクトル。0なら空",
    "caution": "",
    "example": "seq_len(3)",
    "source": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/seq.html"
   },
-  "sha256": "27b3cdf4415e94a6d59d7ab27b689e8de3c0d378754b57cd67ed1118ec461926",
+  "sha256": "66b73645bd5a7cf496c6843f63a30572f4fce8cf1434bbd070619ec7301fdb41",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -6067,11 +6067,11 @@
   "fields": {
    "description": "同じ行数の列を持つ表を作ります。データフレームへの演算は列ごとの要素演算として行われますが、四則演算ができるのは数値列（numeric／logical）のみで、文字列などの列を含むデータフレームへの四則演算はエラーになります。比較も列の型の組み合わせに制約があります。",
    "returns": "データフレーム",
-   "caution": "列長は整数倍ならリサイクルします。因子・行名の詳細は未対応です。",
+   "caution": "列長は整数倍ならリサイクルします。行名はデータフレーム・行列の部品から引き継ぎます（明示の row.names が優先します）。row.names への列番号の指定と因子の詳細は未対応です。",
    "example": "df <- data.frame(x = c(1,2), y = c(3,4))",
    "source": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/data.frame.html"
   },
-  "sha256": "21e038d21a881414c32bdd4f482f68da41097e9b53eb4c0fb5e5033384baa542",
+  "sha256": "77651927ee742c781a9d3f4f8c46ade2675b621419e4f114f48dae8a4f7c7c55",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -6115,11 +6115,11 @@
   "fields": {
    "description": "データフレームでは列名を、名前付きベクトルでは要素名を返します。名前がなければNULLです。",
    "returns": "文字列の名前ベクトル、名前がなければNULL",
-   "caution": "",
+   "caution": "データフレームに整数風の列名（\"1\" など）が他の列名と混在する場合、列の表示順と、[[ ]]・[ ]・[ , ] による位置参照が実 R と異なることがあります（列名による参照は実 R と一致します）。",
    "example": "df <- data.frame(x=c(1,2),y=c(3,4))\nv <- c(a = 1, b = 2)\nnames(v)",
    "source": "https://stat.ethz.ch/R-manual/R-devel/library/base/html/names.html"
   },
-  "sha256": "54146cdc3ef4fed28050e8d4fcbc372e0d1bef1ce9b8db63503b1f2900e77cc1",
+  "sha256": "d73888947500648984b95906deca83041f02fe3d2087bff3f4f346fe5f1fd496",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -7244,11 +7244,11 @@
   "fields": {
    "description": "現在のフォルダのパスを返します。",
    "returns": "Variant/String（現在のパス）",
-   "caution": "引数（ドライブ指定）は未対応です。実際のパスは推測せず、実行時に決まる値として表示します。",
+   "caution": "メモリ内ファイルモデルの現在のフォルダを返します（実行開始時は C:\\ で、ChDir／ChDrive で変わります）。引数（ドライブ指定）にも対応します。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
    "example": "x = CurDir",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/curdir-function.md"
   },
-  "sha256": "aa196b287b15d3a5b228f070c19d20c1869e145ea3cbb0ce70f8e00771241810"
+  "sha256": "33a32e27bc30fa18ef08a9298790909cc7c489ee7382bf5c49abf1b5a013714b"
  },
  {
   "kind": "vba",
@@ -7257,11 +7257,11 @@
   "fields": {
    "description": "Open文で使える次の空きファイル番号を返します。",
    "returns": "Integer（次の空きファイル番号）",
-   "caution": "引数は未対応です。ファイル入出力自体は本アプリの対象外で、番号は実行時に決まる値として表示します。",
+   "caution": "メモリ内ファイルモデルで実際に空いている番号を返します。引数（0=1〜255、1=256〜511 の範囲指定）にも対応します。意味論は Microsoft Learn の一次資料に基づきます（実 Excel での照合はしていません）。",
    "example": "x = FreeFile",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/freefile-function.md"
   },
-  "sha256": "e15b0d743593a1af8f4b3bd310aa605219419a8f89750742e6e76baebb99a854"
+  "sha256": "268ee994cb25c75f5771daf5c0f613c0f73715d0ac796caf39ed54e957b10fb6"
  },
  {
   "kind": "vba",
@@ -7387,11 +7387,11 @@
   "fields": {
    "description": "両方の式がTrueのときだけTrueを返します。数値ではビットごとのANDを行います。",
    "returns": "Boolean（論理積）または数値（ビットごとのAND）",
-   "caution": "短絡評価はされません。Nullを含む場合、FalseとのAndはFalse、数値とのAndは0、それ以外はNullが伝播します。",
+   "caution": "短絡評価はされません。Nullを含む場合、FalseとのAndはFalse、0とのAndは0、0以外の数値とのAndはNull、それ以外はNullが伝播します。",
    "example": "Debug.Print True And False",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/and-operator.md"
   },
-  "sha256": "e24639e3f20ee123375dbc9e06ca40d0dc0fa8172f5114183a90b4f1c3439dd8"
+  "sha256": "3609e42091ccbab2fb94cab9623b194f675e168782cb3f92257b15ce0f87bca1"
  },
  {
   "kind": "vba",
@@ -9151,11 +9151,11 @@
   "fields": {
    "description": "数値を10進表記の文字列に変換して返す。第2引数で小数点以下の桁数を指定する形式もある。",
    "returns": "数値の文字列",
-   "caution": "桁数を指定して整形したい場合は d2s も使える。このアプリでは第2引数の桁数指定はモデル化されず、値は ImageJ の数値表示に準じて文字列化される。",
+   "caution": "第2引数で小数点以下の桁数を指定すると、d2s と同じ整形（IJ.d2s）で文字列化される。桁数を負にすると指数表記になる。",
    "example": "s = toString(255);",
    "source": "https://imagej.net/ij/developer/macro/functions2.html#toString"
   },
-  "sha256": "a500783fd6d6a206a9567ba45035927c8c7b3977e2f3566ac61bdfe19460f5ed"
+  "sha256": "e29141a9a1ac333379fd57b16bdeffdf44d0413c130ce3c7d09050033585adb2"
  },
  {
   "kind": "imagej",
@@ -9996,11 +9996,11 @@
   "fields": {
    "description": "文字列のコピーを、全て小文字に変換して返すメソッド。",
    "returns": "str: 小文字化した新しい文字列",
-   "caution": "元の文字列は変更されない。大文字小文字を区別しない比較では、対象によって casefold() の方が適する場合がある（本アプリでは casefold は未対応）。",
+   "caution": "元の文字列は変更されない。大文字小文字を区別しない比較では、対象によって casefold() の方が適する場合がある（ß を ss に変える str.casefold も本アプリで対応している）。",
    "example": "print(\"HELLO\".lower())",
    "source": "https://docs.python.org/ja/3.12/library/stdtypes.html#str.lower"
   },
-  "sha256": "a7a69a105a95a9db3b316161e3298694bcce5e1b4dea8ea7f6c60524abe144e3"
+  "sha256": "4b3d33a0136984e919d9da1108b501fc926e296a26f3a9c53d0e2c434f2f7491"
  },
  {
   "kind": "python",
@@ -12072,11 +12072,11 @@
   "fields": {
    "description": "コレクションの要素を順に取り出し、Key（配列では1始まりの添字）とValue（要素の値）へ代入しながら本体を繰り返します。変数が1つだけのときは、値だけを受け取ります。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "実物では __Enum を持つ値（配列・Mapなど）だけが列挙でき、通常の Object は列挙できないため TypeError になります。このモデルでも列挙に対応するのは配列だけで、Object は実物どおりエラーとして停止します。繰り返し対象が未確定値の場合は未対応として停止します。",
+   "caution": "実物では __Enum を持つ値（配列・Mapなど）だけが列挙でき、通常の Object は列挙できないため TypeError になります。このモデルでも列挙に対応するのは配列と Map で、Object は実物どおりエラーとして停止します。繰り返し対象が未確定値の場合は未対応として停止します。",
    "example": "^!n:: {\ntotal := 0\nfor idx, v in [10, 20] {\n total += v\n}\nMsgBox total\n}",
    "source": "https://www.autohotkey.com/docs/v2/lib/For.htm"
   },
-  "sha256": "f8f82354de7fe886144230d9590e2fc4d9d13a6900b4dba7e460387dee14ca87"
+  "sha256": "8e9d77d9e6bb6d36eee481edfc1e7931463a2af4ad9ca14cc7853dce72af1e23"
  },
  {
   "kind": "autohotkey",
@@ -12137,11 +12137,11 @@
   "fields": {
    "description": "AutoHotkeyが用意する組み込み変数群で、多くは読み取り専用です。ただし一部は代入で設定を変更できます（A_WorkingDir・A_Clipboard・A_TitleMatchMode・A_SendMode・A_FileEncodingなど）。A_Space（空白1文字）とA_Tab（タブ1文字）は固定値です。それ以外は実行時に決まる値で、この教材では値を捏造せず「実行時に決まる値」として扱います（A_TitleMatchModeだけは例外で、現在の一致モード1／2／3を返します）。代表例：日時（A_YYYY・A_MM・A_DD・A_Hour・A_Min・A_Sec・A_MSec・A_Now・A_NowUTC・A_TickCount）、スクリプト情報（A_ScriptDir・A_ScriptName・A_ScriptFullPath・A_WorkingDir・A_AhkVersion・A_AhkPath・A_LineNumber）、環境とOS（A_UserName・A_ComputerName・A_OSVersion・A_WinDir・A_Temp・A_AppData・A_Desktop・A_ProgramFiles・A_ScreenWidth・A_ScreenHeight・A_IsAdmin・A_Clipboard）、スクリプト設定（A_TitleMatchMode・A_SendMode・A_KeyDelay・A_MouseDelay・A_DetectHiddenWindows・A_FileEncoding）などです。",
    "returns": "各変数の現在の値（A_Space・A_Tabは固定値、A_TitleMatchModeは現在の一致モード、それ以外は実行時に決まる値）",
-   "caution": "ループ専用のA_Loop*系（A_LoopField・A_LoopFileName・A_LoopReadLine・A_LoopRegNameなど）とA_ThisFuncは未対応で、読み取り時に名前を挙げて停止します。A_Indexは個別項目です。A_TitleMatchModeへの代入は、この教材のモデルではタイトル一致動作に反映されません（一致方法の変更にはSetTitleMatchModeを使ってください）。",
+   "caution": "A_LoopFieldはLoop Parseの中では使えます。その他のループ専用のA_Loop*系（A_LoopFileName・A_LoopReadLine・A_LoopRegNameなど、対応するループ自体が未対応のもの）とA_ThisFuncは未対応で、読み取り時に名前を挙げて停止します。A_Indexは個別項目です。A_TitleMatchModeへの代入は、この教材のモデルではタイトル一致動作に反映されません（一致方法の変更にはSetTitleMatchModeを使ってください）。",
    "example": "^!n:: {\nMsgBox \"a\" A_Space \"b\"\nMsgBox A_ScriptDir\n}",
    "source": "https://www.autohotkey.com/docs/v2/Variables.htm"
   },
-  "sha256": "04bb7438fb485317d29c451ce786df39c5f579c35b23fdffe7380f75bad5e632"
+  "sha256": "0439a9c9eea5dff45008c4113114b92ed1b70304e56d25373c7cbfd8e2831cf1"
  },
  {
   "kind": "autohotkey",
@@ -12150,11 +12150,11 @@
   "fields": {
    "description": "配列の要素数を返すプロパティです。配列では代入で長さを変更でき、長くすると値のない要素が増え、短くすると末尾が切り捨てられます。文字列には Length プロパティはありません（標準では存在せず、使うとエラーになります）。",
    "returns": "配列の要素数（Integer）",
-   "caution": "プロパティ名は大文字小文字を区別しません（.lengthでも同じです）。文字列の文字数は StrLen で数えますが、この教材では StrLen は未対応です。",
+   "caution": "プロパティ名は大文字小文字を区別しません（.lengthでも同じです）。文字列の文字数は StrLen でも数えられます。",
    "example": "^!n:: {\na := [10, 20, 30]\nMsgBox a.Length\n}",
    "source": "https://www.autohotkey.com/docs/v2/lib/Array.htm"
   },
-  "sha256": "83bdcc8488286ea3a04ea7d55ecf7d3c5edfc3e95ec0ae7dca72a66e4e62d3dd"
+  "sha256": "b9f26e1cac812f3e28549f567173c1822e10e1b030e2fec6589877cccb81cd06"
  },
  {
   "kind": "c",
@@ -12514,11 +12514,11 @@
   "fields": {
    "description": "std::string 型の文字列です。既定では空文字列で、+／+= で連結でき、添字で1文字ずつ読み書きできます。比較もできます。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "メソッド（.length() 等）は未実装です。C にはこの型はなく、char 配列を使います。",
+   "caution": ".length() や .substr() 等のメソッドも使えます。C にはこの型はなく、char 配列を使います。",
    "example": "#include <iostream>\n#include <cstdio>\n#include <string>\nint main() {\nstd::string s = \"ab\";\ns += \"c\";\nstd::cout << s << std::endl;\nreturn 0;\n}",
    "source": "https://en.cppreference.com/w/cpp/string/basic_string"
   },
-  "sha256": "aa02cc1ef1f75f3a30d954d17bf5fb9b457845879e0fb86f281f7dd9ce3c6745"
+  "sha256": "fe98c2152a512720c972c5e2c0818f6b68be2fb7f1406827df411f976a95f7f8"
  },
  {
   "kind": "cpp",
@@ -12735,11 +12735,11 @@
   "fields": {
    "description": "64ビット符号なし整数（System.UInt64）です。範囲は 0〜18446744073709551615。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "64ビットの大きな値は安全な精度範囲外として未確認になる場合があります。ulong.MaxValue は未確定値として返ります（定数項目を参照）。ulong.MinValue は静的メンバーの表になく未対応として停止します（実値は 0）。",
+   "caution": "64ビットの大きな値は安全な精度範囲外として未確認になる場合があります。ulong.MaxValue は未確定値として返ります（定数項目を参照）。ulong.MinValue は 0 を返します。",
    "example": "using System;\nclass Program {\n    static void Main() {\nulong n = 1;\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types"
   },
-  "sha256": "739bdb518d0191d710cbdbee268c0f1190ff7e7c1055b9a0ea3cb2c86ca4b16c"
+  "sha256": "620fb0ec7988adc7c8e17c6ac80bced6947f2f8c6210ff77c7f690338548dd9b"
  },
  {
   "kind": "csharp",
@@ -12811,13 +12811,13 @@
   "name": "キャスト",
   "supported": true,
   "fields": {
-   "description": "式の値を指定した型へ明示的に変換します。対応する型は int、long、double、float、char、bool、short、uint、ulong、ushort、byte、sbyte、string です。ただし bool へキャストできるのは bool の値だけ、string へキャストできるのは文字列と参照型だけです。",
+   "description": "式の値を指定した型へ明示的に変換します。対応する型は int、long、double、float、char、bool、short、uint、ulong、ushort、byte、sbyte、string、decimal です。ただし bool へキャストできるのは bool の値だけ、string へキャストできるのは文字列と参照型だけです。",
    "returns": "変換後の型の値",
-   "caution": "decimal へのキャストは未対応です。数値から bool／string へのキャストはできません。範囲外の変換は例外または未確認として停止します。",
+   "caution": "数値から bool／string へのキャストはできません。範囲外の変換は例外または未確認として停止します。",
    "example": "using System;\nclass Program {\n    static void Main() {\ndouble x = 1.5;\nint n = (int)x;\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/type-testing-and-cast"
   },
-  "sha256": "324e2b3dcb8236f0a4e49bb5325480cfa2925be0fe1a07491a3d7b9c4c058e2b"
+  "sha256": "3cdccea18f08bac091433f9c32ef7373ab2b4c42dbeb91aaf4aff5d2b0ecebc1"
  },
  {
   "kind": "csharp",
@@ -12878,11 +12878,11 @@
   "fields": {
    "description": "整数演算のオーバーフローを検査せず、ビット幅で折り返して計算することを明示します。C# の既定の動作でもあります。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "checked と対の指定です。実 C# では、定数式の算術オーバーフローは unchecked では折り返し（checked と既定ではコンパイルエラー CS0220）、範囲外の定数キャストも unchecked では折り返し（checked と既定ではコンパイルエラー CS0221）、キャストなしの暗黙の定数変換だけは unchecked でも CS0031 で拒否されます。このモデルでは、定数キャストは実 C# どおり（unchecked では折り返し、それ以外は CS0221 で停止）ですが、定数式の算術オーバーフローは unchecked でも停止します（モデルの制限）。",
+   "caution": "checked と対の指定です。実 C# では、定数式の算術オーバーフローは unchecked では折り返し（checked と既定ではコンパイルエラー CS0220）、範囲外の定数キャストも unchecked では折り返し（checked と既定ではコンパイルエラー CS0221）、キャストなしの暗黙の定数変換だけは unchecked でも CS0031 で拒否されます。このモデルでも、定数キャスト・定数式の算術オーバーフローはいずれも実 C# どおり（unchecked では折り返し、それ以外は CS0221／CS0220 で停止）です。",
    "example": "using System;\nclass Program {\n    static void Main() {\nint n = 2147483647;\nunchecked { n = n + 1; }\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/checked-and-unchecked"
   },
-  "sha256": "f63c473b4f2d72d270f9fa4fe45c75ac8359e6cf6a7c27ac349518f07e29e7d3"
+  "sha256": "a0c570510166e3b0a02dd3642b64f2d62a1cd6d53cdf735b8728d6fea5a1c331"
  },
  {
   "kind": "csharp",
@@ -12891,11 +12891,11 @@
   "fields": {
    "description": "配列またはオブジェクトを生成する式です。配列は要素が型の既定値で初期化されます。",
    "returns": "生成した配列またはオブジェクトへの参照",
-   "caution": "対応形式は new 型[個数]、new 型[個数,個数]（矩形配列）、new 型[個数][]（ジャグ配列）、new 型[] {…}、引数なしの new クラス名() です。引数付きコンストラクタや、多次元／ジャグ配列への new と初期化子 {…} の併用などは未対応です。",
+   "caution": "対応形式は new 型[個数]、new 型[個数,個数]（矩形配列）、new 型[個数][]（ジャグ配列）、new 型[] {…}、new クラス名() です。組み込み型の引数付きコンストラクタ（new StringBuilder(\"tea\")、new List<int>(10) など）にも対応します。未対応なのはユーザ定義 class の引数付きコンストラクタと、多次元／ジャグ配列への new と初期化子 {…} の併用などです。",
    "example": "using System;\nclass Program {\n    static void Main() {\nint[] values = new int[3];\nvalues[0] = 1;\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/new-operator"
   },
-  "sha256": "ba1f4cf45a409ace430899468b5e63aba2d6489389c8089cc32c99d11462eafc"
+  "sha256": "20ffc79192aca6c8b64d957aaf0d6a322b4a01a1bde51bd8025f33ed9c89ee01"
  },
  {
   "kind": "csharp",
@@ -12917,11 +12917,11 @@
   "fields": {
    "description": "文字列を int へ変換できるか試します。成功すると true を返し out 変数へ値を入れ、失敗すると false を返し out 変数へ 0 を入れます。",
    "returns": "bool（変換できれば true、できなければ false）",
-   "caution": "int.Parse と異なり、変換できない文字列でも例外にはなりません。対応形式は（文字列, out 変数）の2引数のみです。int.Parse／double.Parse は未実装です。",
+   "caution": "int.Parse と異なり、変換できない文字列でも例外にはなりません。対応形式は（文字列, out 変数）の2引数のみです。",
    "example": "using System;\nclass Program {\n    static void Main() {\nint n;\nbool ok = int.TryParse(\"42\", out n);\nConsole.WriteLine(n);\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/api/system.int32.tryparse"
   },
-  "sha256": "41792894cb504f1046daec4e5e752088e1794ee0623011bed75cdef08f08a726"
+  "sha256": "597b26c110e961da9ecfbe5060a3c4eb35f8619880d77ffd80afa4c29cef1a4e"
  },
  {
   "kind": "csharp",
@@ -13721,13 +13721,13 @@
   "name": "Else if",
   "supported": true,
   "fields": {
-   "description": "前のIfやElse ifの条件がすべて成立せず、この条件が成立した場合のブロックです。条件を複数段つなげられます。",
+   "description": "前のIfやElse ifの条件がすべて成立せず、この条件が成立した場合のブロックです。条件を複数段つなげられます。条件の比較演算子は If と同じく公式 PAD の記法（= ／ <> など）が使えます。",
    "returns": "戻り値なし（宣言または制御文）",
    "caution": "JSONはこのアプリの学習用フロー表現で、製品のエクスポート形式ではありません。",
    "example": "{\n  \"name\": \"学習フロー\",\n  \"actions\": [\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Count\",\n      \"value\": 0\n    },\n    {\n      \"action\": \"Set variable\",\n      \"target\": \"Items\",\n      \"value\": [\n        \"A\",\n        \"B\"\n      ]\n    },\n    {\n      \"action\": \"If\",\n      \"condition\": \"%Count% > 1\"\n    },\n    {\n      \"action\": \"Display message\",\n      \"value\": \"大きい\"\n    },\n    {\n      \"action\": \"Else if\",\n      \"condition\": \"%Count% > 0\"\n    },\n    {\n      \"action\": \"Display message\",\n      \"value\": \"正\"\n    },\n    {\n      \"action\": \"Else\"\n    },\n    {\n      \"action\": \"Display message\",\n      \"value\": \"0\"\n    },\n    {\n      \"action\": \"End\"\n    }\n  ]\n}",
    "source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/actions-reference/conditionals#elseif"
   },
-  "sha256": "eba214e2f1d4558dc9afd28545812febf79f69b2d7f985ac3803fe72e7b6d1e0"
+  "sha256": "d0fb5f009634ff3349f45b34c58e97440cff42054d7cc4bce317de8ed3a023cc"
  },
  {
   "kind": "uivision",
@@ -14022,11 +14022,11 @@
   "fields": {
    "description": "文字列のコピーを、全て小文字に変換して返すメソッド。",
    "returns": "str: 小文字化した新しい文字列",
-   "caution": "元の文字列は変更されない。大文字小文字を区別しない比較では、対象によって casefold() の方が適する場合がある（本アプリでは casefold は未対応）。",
+   "caution": "元の文字列は変更されない。大文字小文字を区別しない比較では、対象によって casefold() の方が適する場合がある（ß を ss に変える str.casefold も本アプリで対応している）。",
    "example": "def handler(event, context):\n    print(\"HELLO\".lower())\n    return {\"requestId\":event[\"requestId\"],\"status\":\"success\",\"fragment\":event[\"fragment\"]}",
    "source": "https://docs.python.org/ja/3.12/library/stdtypes.html#str.lower"
   },
-  "sha256": "6a764f8d45241e0fb7555a0bba3d124397486d632fdf33f6b77d89bbd5d6f03f"
+  "sha256": "df9b50681cc3da8175b5cd9d23fc6259ec6844887150dffa00a543d59c3c7a9f"
  },
  {
   "kind": "cloudformation",
@@ -17844,11 +17844,11 @@
   "fields": {
    "description": "文字列を指定した方法で変換して返します。conversion には vbUpperCase などの StrConv 定数を組み合わせて指定します。",
    "returns": "Variant（String）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。呼び出すと関数名を挙げて停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、StrConv 自体は本アプリでも実行できます。対応する変換は一部に限られ（大文字・小文字・全角・半角・かな変換など）、vbUnicode／vbFromUnicode や中国語変換などは呼び出すと未対応として停止します。",
    "example": "Debug.Print StrConv(\"abc\", vbUpperCase)",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/strconv-function.md"
   },
-  "sha256": "3980d67b191bda36bdfbd8cd89021fe773333d2ab5968558f0b77eb7f44a0d58"
+  "sha256": "b962a15e972002df8b8fb7a231cb8a05d07d31284baf9f5ddd8fed217b7c42fd"
  },
  {
   "kind": "vba",
@@ -17922,11 +17922,11 @@
   "fields": {
    "description": "ファイルやフォルダの属性を表す数値を返します。戻り値は vbNormal／vbReadOnly などのファイル属性定数の合計で表されます。",
    "returns": "Integer（ファイル属性定数の合計）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。ファイル属性は取得しません。呼び出すと関数名を挙げて停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、GetAttr 自体は本アプリでも実行できます。メモリ内ファイルモデル（実行開始時は空で、実ファイルには触れません）で作成したファイルの属性を返します（新規ファイルの属性は vbArchive です）。",
    "example": "x = GetAttr(\"TESTFILE\")",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/getattr-function.md"
   },
-  "sha256": "bc0feab8f6a215b23e43ed6369a14808a26783a365703400707bff823be1c7e8"
+  "sha256": "645730dbb5950c36a04c2e7cc7d32852bec7287603e0a8abb1d694973375aac5"
  },
  {
   "kind": "vba",
@@ -17935,11 +17935,11 @@
   "fields": {
    "description": "ファイルの属性を設定します。attributes には vbReadOnly などのファイル属性定数を組み合わせて指定します。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。ファイル属性は変更しません。呼び出すと未対応として停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、SetAttr 自体は本アプリでも実行できます。メモリ内ファイルモデル（実行開始時は空で、実ファイルには触れません）で作成したファイルの属性を変更します（変更できるのは読み取り専用・隠し・システム・アーカイブの各ビットです）。",
    "example": "SetAttr \"TESTFILE\", vbReadOnly",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/setattr-statement.md"
   },
-  "sha256": "57afcb1e79d3e8039cd365ef31da5bc3c15b997784212bdcf88a59a652598734"
+  "sha256": "77e4689eceb7dfc9fd72ccf98606ff0ffa78c02bad3fddebc7377cea780757e3"
  },
  {
   "kind": "vba",
@@ -17948,11 +17948,11 @@
   "fields": {
    "description": "指定したパターンやファイル属性に一致するファイルやフォルダの名前を返します。attributes には vbDirectory などのファイル属性定数を指定します。",
    "returns": "String（一致したファイル・フォルダの名前。見つからなければ空文字列）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。ファイルは検索しません。呼び出すと関数名を挙げて停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、Dir 自体は本アプリでも実行できます。メモリ内ファイルモデル（実行開始時は空で、実ファイルには触れません）の中を検索します。列挙の並びは名前順です（実際の列挙順はファイルシステム依存です）。",
    "example": "x = Dir(\"*.txt\")",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/dir-function.md"
   },
-  "sha256": "122c5e2f92be2abca8619ae554a837e1261efc60d30c6a10b66266dc44bc0272"
+  "sha256": "166a2a1fbf31da1a7ec2e4193845befe9a7bf6ffe72a56ffa9cc6a8f962d0266"
  },
  {
   "kind": "vba",
@@ -17961,11 +17961,11 @@
   "fields": {
    "description": "日付や時刻を指定した書式で表した文字列を返します。NamedFormat には vbGeneralDate などの日付書式定数を指定します。",
    "returns": "String（書式化された日付・時刻）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。呼び出すと関数名を挙げて停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、FormatDateTime 自体は本アプリでも実行できます。実際の表示形式は、実行環境の地域設定に依存します。",
    "example": "x = FormatDateTime(Date, vbLongDate)",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/formatdatetime-function.md"
   },
-  "sha256": "73ac335c4126b83481869db4cb3d84892fe6abe6947b4668337c348ec15978dd"
+  "sha256": "9c421c2aab7721137c82c138a58f777279e2fd1b3d57b753d0367c7f2aef7147"
  },
  {
   "kind": "vba",
@@ -17974,11 +17974,11 @@
   "fields": {
    "description": "変数の種類（サブタイプ）を表す数値を返します。戻り値は vbInteger／vbString などの VarType 定数で表されます。",
    "returns": "Integer（変数のサブタイプを表す定数値）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。呼び出すと関数名を挙げて停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、VarType 自体は本アプリでも実行できます。リテラル・宣言した型・変換関数の結果など、値の由来が分かる場合は実 VBA どおりのサブタイプを返します。Variant 変数に代入された数値など由来が分からない数値は、このアプリでは数値を Double として保持するモデルのため vbDouble（5）を返します（実 VBA では代入した値のサブタイプになります）。",
    "example": "x = VarType(42)",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/vartype-function.md"
   },
-  "sha256": "19583684954b4ef3f35f3abe817b0e2214cfeefa08fdb0cb4807212b3a15e064"
+  "sha256": "941ec8bc9921b318f2d6431d45b53897821b76cb12c4928dfa799a1fc1928d12"
  },
  {
   "kind": "vba",
@@ -17987,11 +17987,11 @@
   "fields": {
    "description": "日付の曜日を表す数値を返します。戻り値は vbSunday などの曜日定数で表され、firstdayofweek にも曜日定数を指定します。",
    "returns": "Variant（Integer）（曜日を表す定数値）",
-   "caution": "このアプリでは未対応です（参照専用の項目です）。呼び出すと関数名を挙げて停止します。",
+   "caution": "この項目は未対応分類の参照専用として残していますが、Weekday 自体は本アプリでも実行できます。戻り値は vbSunday、vbMonday などの曜日定数と比較して判定します。",
    "example": "x = Weekday(Date)",
    "source": "https://raw.githubusercontent.com/MicrosoftDocs/VBA-Docs/main/Language/Reference/User-Interface-Help/weekday-function.md"
   },
-  "sha256": "e9dde346598ecf5be356dd1f79b1a4816b4d5d590ba242a86535073dd2fb68ef"
+  "sha256": "59dae3e04d7b9c40a38d6d89c824bc39b110169d556b3a98120e60524c9775b0"
  },
  {
   "kind": "pseudo",
@@ -18238,13 +18238,13 @@
   "name": "未定義の値",
   "supported": true,
   "fields": {
-   "description": "値が格納されていない状態を「未定義」といい、その状態を値として表したものが「未定義の値」です。代入すると変数は未定義の状態に戻ります。「式 が 未定義である」で判定できます。",
+   "description": "値が格納されていない状態を「未定義」といい、その状態を値として表したものが「未定義の値」です。代入すると変数は未定義の状態に戻ります。「式 が 未定義である」「式 が 未定義」で判定できます。",
    "returns": "未定義の状態そのものを表します。",
    "caution": "未定義の値のまま演算するとエラーになります。",
    "example": "整数型: x\n論理型: b ← x が 未定義である\nx ← 未定義の値",
    "source": "https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf"
   },
-  "sha256": "50169baa90e205ff84ba8b1523209a2dcf06aa5f64f5f4fd5a53b8a6c81ed57f",
+  "sha256": "b1de86a232a08ae71222357f1e4cae6e63bbd684d6adb1a8f5a6b30b2d58246b",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18334,13 +18334,13 @@
   "name": "÷",
   "supported": true,
   "fields": {
-   "description": "除算です。整数どうしでは商（割り切れる部分だけの整数）になり、実数を含むときは実数除算になります。「式 の商」と書いても同じく商を求めます。",
+   "description": "除算です。整数どうしでは整数の商（割り切れる部分だけの整数）になり、実数を含むときは実数除算になります。「式 の商」と書いても同じく商を求めます。",
    "returns": "商または割算の結果（数値）。",
    "caution": "記述形式には ÷ が商か実数除算かの区別が明記されていません。本アプリでは、試験の典型的な使い方（整数は商）に合わせて、両辺が整数のときは商、実数を含むときは実数除算として裁定しています（既定の解釈）。ただし問題ごとに ÷ の意味が定義される場合はその定義に従います：問題文で「実数として計算する」と定義された問題（科目Bサンプル問題問5、令和6年度問5の注釈が実例）では、プログラム中に /* 実数として計算する */ または // 実数として計算する という注釈を含めると、そのプログラムの ÷ は全て実数除算として計算します。注釈がなければ既定の解釈のままです。「式 の商」は、注釈の有無にかかわらず常に商（0方向への切捨て）です。0で割るとエラーになります。",
    "example": "整数型: q ← 7 ÷ 2\n実数型: d ← 7.0 ÷ 2",
    "source": "https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf"
   },
-  "sha256": "037878ea1d519d8b01183c922e4cab3780240048e706e888b0318d0466812d0b",
+  "sha256": "260baed0b9fab025562bc94b7a7eb9cb1a44525e51191b6d5b6bd9bc6c05a086",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18576,11 +18576,11 @@
   "fields": {
    "description": "括弧の中の制御記述に従って繰り返します。数える繰返しと、配列の要素を順に代入する繰返しの2つの形があります。",
    "returns": "制御記述のとおりに繰り返します。",
-   "caution": "制御記述自体の文法は記述形式では定義されておらず、問題文の書き方に従います。本アプリで対応する形は「ずつ増やす」と「要素を順に代入する」の項目を見てください。",
+   "caution": "制御記述自体の文法は記述形式では定義されておらず、問題文の書き方に従います。本アプリで対応する形は「ずつ増やす」「ずつ減らす」「要素を順に代入する」の項目を見てください。",
    "example": "整数型: total ← 0\nfor (i を 1 から 3 まで 1 ずつ増やす)\n  total ← total + i\nendfor",
    "source": "https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf"
   },
-  "sha256": "37565d786be28ccd3906ca34dbd38c06da4432a5496a6a5a15cdeea3dd2c8d48",
+  "sha256": "b5a74f25ea990c98ab4d26be72214807d7c7c1d1144ad54aac91ff442aad7f8a",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18608,11 +18608,11 @@
   "fields": {
    "description": "for の制御記述の基本形です。制御変数を初期値から始め、終値を超えない範囲で増分ずつ増やしながら繰り返します。「初期値から始めて終値を超えない範囲で増分ずつ増やす」という書き方も同じ意味です。",
    "returns": "制御変数が終値を超えたら繰返しを終えます。",
-   "caution": "「ずつ減らす」は、確認した試験問題（サンプル問題・令和6年度・令和7年度）の範囲では使われておらず、本アプリでは未対応です。",
+   "caution": "逆向きに減らしていく繰返しは「ずつ減らす」の項目を見てください。",
    "example": "整数型: total ← 0\nfor (i を 1 から 10 まで 3 ずつ増やす)\n  total ← total + i\nendfor",
    "source": "https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/tbl5kb0000005r9r-att/2025r07_fe_kamoku_b_qs.pdf"
   },
-  "sha256": "107c1dcfe73c9fa796a0aff5fe97586659f1b443d8d04636d187f8152e1ba762",
+  "sha256": "c061c1eb2c2abc7bc964f20b37afb19928cf39e75969321244c3b75c59d57cf0",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18638,13 +18638,13 @@
   "name": "繰返し処理を終了する",
   "supported": true,
   "fields": {
-   "description": "今いる繰返しを途中で抜けます。「○○の行から始まる繰返し処理を終了する」と書くと、行末注釈のラベルが付いた外側の繰返しを抜けられます。",
+   "description": "今いる繰返しを途中で抜けます。「○○の行から始まる繰返し処理を終了する」と書くと（ラベル付き終了）、行末注釈のラベルが付いた外側の繰返しを抜けられます。",
    "returns": "繰返しの直後へ処理が移ります。",
    "caution": "他の言語の break にあたる文です。",
    "example": "整数型: i ← 0\nwhile (i < 10)  // α\n  i ← i + 1\n  if (i = 3)\n    αの行から始まる繰返し処理を終了する\n  endif\nendwhile",
    "source": "https://www.ipa.go.jp/shiken/syllabus/ps6vr7000000oett-att/fe_kamoku_b_sample.pdf"
   },
-  "sha256": "0a7509cd433ae20a435c6922ff6231e29111e5b63f6b3a7947b3ce9b6dd8b97e",
+  "sha256": "1c06ac60574b9333dfbb8ffd25303538dae3419043b34bed2715ea75a4292e9c",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18782,13 +18782,13 @@
   "name": "サイズ指定生成",
   "supported": true,
   "fields": {
-   "description": "同じ値で埋めた配列を、個数を指定して生成します。二次元では「{行数行 列数列の 値}」の形で書きます。",
+   "description": "同じ値で埋めた配列を、個数を指定して生成します。二次元（行列）では「{行数行 列数列の 値}」の形で書きます。",
    "returns": "指定した大きさの配列。",
    "caution": "問題文の中で大きさを表すために使われる書き方です。このアプリでは生成できる要素数に上限（合計10,000個）があり、超えると理由を表示して止まります。入れ子で生成した場合も、葉の要素の総数で数えます。",
    "example": "整数型の配列: a ← {3個の 0}\n整数型の二次元配列: m ← {2行2列の 未定義の値}",
    "source": "https://www.ipa.go.jp/shiken/syllabus/ps6vr7000000oett-att/fe_kamoku_b_sample.pdf"
   },
-  "sha256": "bb1162d5aa3711108a9231044b87cf49d8500ca747f5df4bd4feac699094fe17",
+  "sha256": "52f715c876b0171292ab0c4e963a6fa7ecd902f1b0484d9384e5c1b46636b66c",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18798,13 +18798,13 @@
   "name": "日本語の条件句",
   "supported": true,
   "fields": {
-   "description": "条件を日本語で書く形です。「が 未定義である／未定義でない」「が 式 と等しい／でない」「が 式 以上／以下／より大きい／より小さい」が使えます。記号の関係演算子と同じ意味です。",
+   "description": "条件を日本語で書く形です。「が 未定義である／未定義でない／未定義」「が 式 と等しい／でない」「が 式 以上／以下／より大きい／より小さい／未満」が使えます。記号の関係演算子と同じ意味です。「が 値」だけの形も、等しいの意味で使われます（応用情報技術者試験の実例）。",
    "returns": "成り立てば true、成り立たなければ false。",
    "caution": "本アプリで対応する句は、試験問題の実例で確認した形に限ります。",
    "example": "整数型: age ← 5\n論理型: b ← age が 3 以上",
    "source": "https://www.ipa.go.jp/shiken/syllabus/ps6vr7000000oett-att/fe_kamoku_b_sample.pdf"
   },
-  "sha256": "ff7cf8c8d535373a1f5a102f0ad3652be9d57b3253f51d241059e1abf39da6ac",
+  "sha256": "1da66db870a51c6ba98f21c8a1e6aaef43c12f04b1d8eee5cab090d0d08012a4",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18830,13 +18830,13 @@
   "name": "出力する",
   "supported": true,
   "fields": {
-   "description": "2つの式の値を、カンマで区切ってその順に出力します。試験問題で値の出力を表す文です。",
-   "returns": "出力欄に「値1, 値2」の形で記録されます。",
-   "caution": "擬似言語の記述形式自体には入出力の書き方は定められておらず、問題文で使われる文として対応しています。「X の値を出力する」のような単独の値の出力文には対応しておらず、使うと対応形式を案内して止まります。",
-   "example": "整数型: a ← 1\n整数型: b ← 2\naの値とbの値をこの順にコンマ区切りで出力する",
+   "description": "式の値を出力します。2つの式の値を続けて出力するときは「式の値と式の値をこの順にコンマ区切りで出力する」と書きます。試験問題で値の出力を表す文です。",
+   "returns": "出力欄に値が記録されます（2値の形では「値1, 値2」の形）。",
+   "caution": "擬似言語の記述形式自体には入出力の書き方は定められておらず、問題文で使われる文として対応しています。「X の値を出力する」「X を出力する」のような形や、文章で書かれた出力の指示行には対応しておらず、使うと対応形式を案内して止まります。",
+   "example": "整数型: a ← 1\n整数型: b ← 2\na を出力\naの値とbの値をこの順にコンマ区切りで出力する",
    "source": "https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/eid2eo0000007g1d-att/2024r06_fe_kamoku_b_qs.pdf"
   },
-  "sha256": "94d70958c861b7cbe6af023237db7f79aa5d016fb41d99fff13bc53ca4d01516",
+  "sha256": "580aa854d243b261107dbcdd023328a20d277e24d44c4b421463ca0b1cf2fc5d",
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
@@ -18979,5 +18979,69 @@
    "source": "https://ui.vision/rpa/docs/selenium-ide/while"
   },
   "sha256": "e9a29ad198eda6a0d95bfc254c72a1361670cac8112c467855c0b928369df874"
+ },
+ {
+  "kind": "pseudo",
+  "name": "演算子の優先順位",
+  "supported": true,
+  "fields": {
+   "description": "記述形式の「演算子と優先順位」の表で決められている計算の順序です。括弧 ( ) とメンバアクセス . が最も高く、単項の not ＋ －、乗除（mod × ÷）、加減（＋ －）、関係（≠ ≦ ≧ ＜ ＝ ＞）、論理積 and、論理和 or の順に低くなります。同じ優先順位の演算が並んだときは、左から順に計算します。演算子 mod は剰余算を、演算子 . はメンバ変数又はメソッドのアクセスを表します。",
+   "returns": "優先順位の高い演算から先に計算した結果。",
+   "caution": "× ÷ と同じ優先順位に mod があります。日本語の「かつ」は and と同じ優先順位で結びます。",
+   "example": "整数型: a ← 2 + 3 × 4\n整数型: b ← (2 + 3) × 4",
+   "source": "https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf"
+  },
+  "sha256": "72188ccf0205e4d66bb57c7f34d63c1bdf1311c2e497a3ff7e012bc275b0e8d1",
+  "description": "照合済",
+  "returns": "照合済",
+  "caution": "照合済（モデル固有の限定は実装・試験で確認）"
+ },
+ {
+  "kind": "pseudo",
+  "name": "ずつ減らす",
+  "supported": true,
+  "fields": {
+   "description": "for の制御記述の1つです。制御変数を初期値から始め、終値を下回らない範囲で増分ずつ減らしながら繰り返します。配列の要素を後ろから前へ処理するときに使われます。令和8年度 科目B 問1 では、この形が正解として使われました。",
+   "returns": "制御変数が終値を下回ったら繰返しを終えます。",
+   "caution": "以前は実例が確認できず未対応でしたが、令和8年度公開問題で実例が確認できたため対応しました。",
+   "example": "整数型: total ← 0\nfor (i を 5 から 1 まで 1 ずつ減らす)\n  total ← total + i\nendfor",
+   "source": "https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/rcu1hd0000012qj6-att/2026r08_fe_kamoku_b_qs.pdf"
+  },
+  "sha256": "e74baccdf5fb6b1081a8584bf1a1d96fea0c5cb38c81d2e19cb7701aa2cfce5b",
+  "description": "照合済",
+  "returns": "照合済",
+  "caution": "照合済（モデル固有の限定は実装・試験で確認）"
+ },
+ {
+  "kind": "pseudo",
+  "name": "かつ",
+  "supported": true,
+  "fields": {
+   "description": "2つの条件を結ぶ日本語の接続で、and と同じ論理積です。応用情報技術者試験のプログラムで、日本語の条件句どうしをつなぐために使われます。優先順位は and と同じです。",
+   "returns": "両方の条件が真なら true、それ以外は false。",
+   "caution": "左の条件が偽と決まれば、右の条件は評価しません（and と同じ短絡評価）。",
+   "example": "整数型: x ← 5\n論理型: b ← (x が 1 以上) かつ (x が 9 以下)",
+   "source": "https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf"
+  },
+  "sha256": "7a202df5370d8c0969e9acbe8fc0f6575aed3eada083aae57025ee12a2381431",
+  "description": "照合済",
+  "returns": "照合済",
+  "caution": "照合済（モデル固有の限定は実装・試験で確認）"
+ },
+ {
+  "kind": "pseudo",
+  "name": "要素のいずれかに格納されている",
+  "supported": true,
+  "fields": {
+   "description": "配列の中に、指定した値と等しい要素があるかどうかを判定する句です。「いずれかに〜格納されている」は1つでもあれば true、「いずれにも〜格納されていない」は1つもなければ true になります。令和8年度 科目B 問5 のプログラムで使われました。",
+   "returns": "判定結果（論理型）。",
+   "caution": "実例で確認した組合せはこの2形だけです。",
+   "example": "文字列型の配列: colors ← {\"Red\", \"Blue\"}\n論理型: b ← colors の要素のいずれかに \"Blue\"の値 が格納されている",
+   "source": "https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/rcu1hd0000012qj6-att/2026r08_fe_kamoku_b_qs.pdf"
+  },
+  "sha256": "fbdcff82c0c37f6c4d414defec388cdf985d948e3c93f41220980946df9f060d",
+  "description": "照合済",
+  "returns": "照合済",
+  "caution": "照合済（モデル固有の限定は実装・試験で確認）"
  }
 ]
