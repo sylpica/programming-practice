@@ -60,7 +60,7 @@ export const templatesAdvanced = [
     title: "Bufferへ数値を読み書きする",
     level: "高度",
     code: 'buf := Buffer(8)\nNumPut("Int", 123456, buf)\nNumPut("Short", -7, buf, 4)\na := NumGet(buf, 0, "Int")\nb := NumGet(buf, 4, "Short")\nMsgBox a . " / " . b',
-    intro: "Buffer をバイト列として用意し、NumPut でオフセットを指定して数値を書き込み、NumGet で読み戻します。実メモリではなく教材のモデル上で読み書きします。",
+    intro: "Buffer をバイト列として用意し、NumPut でオフセットを指定して数値を書き込み、NumGet で読み戻します。型のバイトサイズは Char／UChar＝1、Short／UShort＝2、Int／UInt／Float＝4、Int64／Double＝8 です（リファレンスの NumGet／NumPut、用語集の「Buffer」にも同じ表があります）。Int は4バイトなのでオフセット0〜3を占め、その直後のオフセット4から Short（2バイト、4〜5）を書きます。合計6バイトなので Buffer(8) で足ります。実メモリではなく教材のモデル上で読み書きします。",
     refs: ["Buffer", "NumPut", "NumGet", "MsgBox"],
     model: model(),
   },
