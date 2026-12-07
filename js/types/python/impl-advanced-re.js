@@ -6,8 +6,12 @@
 import { PyAPI } from './engine.js';
 import { registerStdlibModule, registerStdlibException } from './stdlib-registry.js';
 
-/* 例外種別名はクラス登録名 'PatternError' に統一する（type 名の表示と
- * except 照合を CPython 3.15 の PatternError に合わせるため）。 */
+/* 例外種別名はクラス登録名 're.error' に統一する。
+ * バッチ100 A2（PYI2-11 是正）：PatternError は 3.13+ の名称で、モデル
+ * 対象の CPython 3.12.3 では re.error が正本（従来は 3.15 文書基準で
+ * PatternError 表示になっていた）。re.PatternError／re.error の両
+ * クラス名は同じ種別 're.error' へ解決されるため except 照合は両名で
+ * 従来どおり一致する。 */
 
 const { NUM, BOOL, NONE, LIST, TUPLE, DICT, UNK, dictSet } = PyAPI;
 
@@ -460,7 +464,7 @@ function raisePatternError(ctx, patternStr, msg, posUnits) {
   const attrs = patternErrorAttrs(patternStr, msg, posUnits);
   const pos = attrs.pos === NONE ? null : attrs.pos.v;
   const text = pos === null ? msg : msg + ' at position ' + pos;
-  ctx.errAttrs('PatternError', text, attrs, '');
+  ctx.errAttrs('re.error', text, attrs, '');
 }
 
 /* ---------- コンパイル ---------- */
@@ -640,6 +644,23 @@ function posEndpos(ctx, args, kwargs, data) {
   if (pos === null || (endV !== undefined && endpos === null)) ctx.err('TypeError', 'pos/endpos には整数を使ってください', '');
   return [pos, endpos];
 }
+/* CONV-R8-PYENGINE 是正：キーワード引数を名前で位置引数へ束縛する。
+ * 実 CPython 3.12.3 実測：re のモジュール関数と Pattern メソッドは
+ * pattern／string／repl 等の名前つきキーワードを受け付ける（従来は
+ * 無視するか、引数不足の虚偽の TypeError になっていた）。未知の名前は
+ * TypeError、位置とキーワードの二重指定も TypeError。 */
+function bindNamedArgs(ctx, args, kwargs, names, fname) {
+  if (!kwargs) return args;
+  const out = args.slice();
+  for (const k of Object.keys(kwargs)) {
+    const i = names.indexOf(k);
+    if (i < 0) ctx.err('TypeError', fname + ' はキーワード引数「' + k + '」を受け取りません', '実 CPython でも TypeError になります');
+    if (i < out.length && out[i] !== undefined) ctx.err('TypeError', fname + ' の引数「' + k + '」が位置とキーワードの両方で渡されています', '引数はどちらか一方で渡してください');
+    while (out.length < i) out.push(undefined);
+    out[i] = kwargs[k];
+  }
+  return out;
+}
 function strArg(ctx, v, fname) {
   const s = ctx.str(v);
   if (s === null) {
@@ -652,50 +673,50 @@ const PatternDef = {
   typeName: 'Pattern',
   methods: {
     match: (ctx, self, args, kwargs) => {
+      args = bindNamedArgs(ctx, args, kwargs, ['string', 'pos', 'endpos'], 'Pattern.match()');
       const s = strArg(ctx, args[0], 'Pattern.match()');
       if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const [pos, endpos] = posEndpos(ctx, args, kwargs);
+      const [pos, endpos] = posEndpos(ctx, args, {});
       const m = execOnce(ctx, self.data, s, pos, endpos === null ? [...s].length : endpos, 'match');
       return m ? matchFromExec(ctx, self.data, args[0], m, pos, endpos === null ? [...s].length : endpos) : NONE;
     },
-    prefixmatch: (ctx, self, args, kwargs) => {
-      const s = strArg(ctx, args[0], 'Pattern.prefixmatch()');
-      if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const [pos, endpos] = posEndpos(ctx, args, kwargs);
-      const m = execOnce(ctx, self.data, s, pos, endpos === null ? [...s].length : endpos, 'match');
-      return m ? matchFromExec(ctx, self.data, args[0], m, pos, endpos === null ? [...s].length : endpos) : NONE;
-    },
+    /* prefixmatch は Python 3.15 で追加され、モデル対象の CPython 3.12.3 には存在しないため登録しない（R7-V 裁定）。 */
     search: (ctx, self, args, kwargs) => {
+      args = bindNamedArgs(ctx, args, kwargs, ['string', 'pos', 'endpos'], 'Pattern.search()');
       const s = strArg(ctx, args[0], 'Pattern.search()');
       if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const [pos, endpos] = posEndpos(ctx, args, kwargs);
+      const [pos, endpos] = posEndpos(ctx, args, {});
       const m = execOnce(ctx, self.data, s, pos, endpos === null ? [...s].length : endpos, 'search');
       return m ? matchFromExec(ctx, self.data, args[0], m, pos, endpos === null ? [...s].length : endpos) : NONE;
     },
     fullmatch: (ctx, self, args, kwargs) => {
+      args = bindNamedArgs(ctx, args, kwargs, ['string', 'pos', 'endpos'], 'Pattern.fullmatch()');
       const s = strArg(ctx, args[0], 'Pattern.fullmatch()');
       if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const [pos, endpos] = posEndpos(ctx, args, kwargs);
+      const [pos, endpos] = posEndpos(ctx, args, {});
       const m = execOnce(ctx, self.data, s, pos, endpos === null ? [...s].length : endpos, 'fullmatch');
       return m ? matchFromExec(ctx, self.data, args[0], m, pos, endpos === null ? [...s].length : endpos) : NONE;
     },
     finditer: (ctx, self, args, kwargs) => {
+      args = bindNamedArgs(ctx, args, kwargs, ['string', 'pos', 'endpos'], 'Pattern.finditer()');
       const s = strArg(ctx, args[0], 'Pattern.finditer()');
       if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const [pos, endpos] = posEndpos(ctx, args, kwargs);
+      const [pos, endpos] = posEndpos(ctx, args, {});
       return LIST(scanMatches(ctx, self.data, s, pos, endpos === null ? [...s].length : endpos));
     },
     findall: (ctx, self, args, kwargs) => {
+      args = bindNamedArgs(ctx, args, kwargs, ['string', 'pos', 'endpos'], 'Pattern.findall()');
       const s = strArg(ctx, args[0], 'Pattern.findall()');
       if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const [pos, endpos] = posEndpos(ctx, args, kwargs);
+      const [pos, endpos] = posEndpos(ctx, args, {});
       const matches = scanMatches(ctx, self.data, s, pos, endpos === null ? [...s].length : endpos);
       return LIST(matches.map((mv) => findallItem(ctx, self.data, mv.data.m)));
     },
     split: (ctx, self, args, kwargs) => {
+      args = bindNamedArgs(ctx, args, kwargs, ['string', 'maxsplit'], 'Pattern.split()');
       const s = strArg(ctx, args[0], 'Pattern.split()');
       if (s === null) return ctx.unk('文字列が実行時に決まる値');
-      const kw = kwargs || {};
+      const kw = {};
       const maxV = args.length > 1 ? args[1] : kw.maxsplit;
       const maxsplit = maxV === undefined ? 0 : ctx.int(maxV);
       if (maxsplit === null) ctx.err('TypeError', 'maxsplit には整数を使ってください', '');
@@ -732,6 +753,8 @@ function findallItem(ctx, data, jsMatch) {
   return TUPLE(items);
 }
 function splitImpl(ctx, data, s, maxsplit) {
+  /* 実 CPython 3.12.3：負の maxsplit は 0 回（分割しない）。0 は無制限。 */
+  if (maxsplit < 0) return [s];
   const matches = scanMatches(ctx, data, s, 0, [...s].length);
   const out = [];
   let last = 0;
@@ -762,6 +785,8 @@ function subCommon(ctx, data, args, kwargs, wantN) {
   const countV = args.length > 2 && args[2] !== undefined ? args[2] : kw.count;
   const count = countV === undefined ? 0 : ctx.int(countV);
   if (count === null) ctx.err('TypeError', 'count には整数を使ってください', '');
+  /* 実 CPython 3.12.3：負の count は 0 回（置換しない）。0 は無制限。 */
+  if (count < 0) return wantN ? TUPLE([s, I(0)]) : s;
   const matches = scanMatches(ctx, data, s, 0, [...s].length);
   let out = '';
   let last = 0;
@@ -787,8 +812,8 @@ function subCommon(ctx, data, args, kwargs, wantN) {
   out += s.slice(last);
   return wantN ? TUPLE([out, I(nsub)]) : out;
 }
-PatternDef.methods.sub = (ctx, self, args, kwargs) => subCommon(ctx, self.data, args, kwargs, false);
-PatternDef.methods.subn = (ctx, self, args, kwargs) => subCommon(ctx, self.data, args, kwargs, true);
+PatternDef.methods.sub = (ctx, self, args, kwargs) => subCommon(ctx, self.data, bindNamedArgs(ctx, args, kwargs, ['repl', 'string', 'count'], 'Pattern.sub()'), {}, false);
+PatternDef.methods.subn = (ctx, self, args, kwargs) => subCommon(ctx, self.data, bindNamedArgs(ctx, args, kwargs, ['repl', 'string', 'count'], 'Pattern.subn()'), {}, true);
 
 /* ---------- Match クラス ---------- */
 function lastIndexOf(data, jsMatch) {
@@ -902,6 +927,7 @@ function dataWithFlags(ctx, patV, flags, fname) {
 }
 const FUNCTIONS = {
   compile: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'flags'], 're.compile()'); kwargs = {};
     const flags = flagsArg(ctx, args, 1, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const patV = args[0];
@@ -914,6 +940,7 @@ const FUNCTIONS = {
     return makePatternNative(ctx, compilePattern(ctx, s, flags));
   },
   match: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'string', 'flags'], 're.match()'); kwargs = {};
     const flags = flagsArg(ctx, args, 2, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.match()');
@@ -923,17 +950,9 @@ const FUNCTIONS = {
     const m = execOnce(ctx, data, s, 0, [...s].length, 'match');
     return m ? matchFromExec(ctx, data, args[1], m, 0, [...s].length) : NONE;
   },
-  prefixmatch: (ctx, args, kwargs) => {
-    const flags = flagsArg(ctx, args, 2, kwargs);
-    if (flags === null) return ctx.unk('フラグが実行時に決まる値');
-    const data = dataWithFlags(ctx, args[0], flags, 're.prefixmatch()');
-    if (data === null) return ctx.unk('パターンが実行時に決まる値');
-    const s = strArg(ctx, args[1], 're.prefixmatch()');
-    if (s === null) return ctx.unk('文字列が実行時に決まる値');
-    const m = execOnce(ctx, data, s, 0, [...s].length, 'match');
-    return m ? matchFromExec(ctx, data, args[1], m, 0, [...s].length) : NONE;
-  },
+  /* prefixmatch は Python 3.15 で追加され、モデル対象の CPython 3.12.3 には存在しないため登録しない（R7-V 裁定）。 */
   search: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'string', 'flags'], 're.search()'); kwargs = {};
     const flags = flagsArg(ctx, args, 2, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.search()');
@@ -944,6 +963,7 @@ const FUNCTIONS = {
     return m ? matchFromExec(ctx, data, args[1], m, 0, [...s].length) : NONE;
   },
   fullmatch: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'string', 'flags'], 're.fullmatch()'); kwargs = {};
     const flags = flagsArg(ctx, args, 2, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.fullmatch()');
@@ -954,6 +974,7 @@ const FUNCTIONS = {
     return m ? matchFromExec(ctx, data, args[1], m, 0, [...s].length) : NONE;
   },
   finditer: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'string', 'flags'], 're.finditer()'); kwargs = {};
     const flags = flagsArg(ctx, args, 2, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.finditer()');
@@ -963,6 +984,7 @@ const FUNCTIONS = {
     return LIST(scanMatches(ctx, data, s, 0, [...s].length));
   },
   findall: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'string', 'flags'], 're.findall()'); kwargs = {};
     const flags = flagsArg(ctx, args, 2, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.findall()');
@@ -973,6 +995,7 @@ const FUNCTIONS = {
     return LIST(matches.map((mv) => findallItem(ctx, data, mv.data.m)));
   },
   split: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'string', 'maxsplit', 'flags'], 're.split()'); kwargs = {};
     const kw = kwargs || {};
     const flags = flagsArg(ctx, args, 3, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
@@ -986,6 +1009,7 @@ const FUNCTIONS = {
     return LIST(splitImpl(ctx, data, s, maxsplit));
   },
   sub: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'repl', 'string', 'count', 'flags'], 're.sub()'); kwargs = {};
     const flags = flagsArg(ctx, args, 4, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.sub()');
@@ -993,24 +1017,40 @@ const FUNCTIONS = {
     return subCommon(ctx, data, [args[1], args[2], args[3]], kwargs, false);
   },
   subn: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern', 'repl', 'string', 'count', 'flags'], 're.subn()'); kwargs = {};
     const flags = flagsArg(ctx, args, 4, kwargs);
     if (flags === null) return ctx.unk('フラグが実行時に決まる値');
     const data = dataWithFlags(ctx, args[0], flags, 're.subn()');
     if (data === null) return ctx.unk('パターンが実行時に決まる値');
     return subCommon(ctx, data, [args[1], args[2], args[3]], kwargs, true);
   },
-  escape: (ctx, args) => {
+  escape: (ctx, args, kwargs) => {
+    args = bindNamedArgs(ctx, args, kwargs, ['pattern'], 're.escape()');
     const s = strArg(ctx, args[0], 're.escape()');
     if (s === null) return ctx.unk('文字列が実行時に決まる値');
     const specials = new Set([...'()[]{}?*+-|^$\\.&~# \t\n\r\v\f']);
     return [...s].map((ch) => (specials.has(ch) ? '\\' + ch : ch)).join('');
   },
-  purge: () => NONE,
+  // CONV-R8-PYENGINE 是正：purge() は引数を一切取らない（実 CPython
+  // 3.12.3 実測：キーワード引数は TypeError）。
+  purge: (ctx, args, kwargs) => { if ((args && args.length) || (kwargs && Object.keys(kwargs).length)) ctx.err('TypeError', 're.purge() は引数を取りません', ''); return NONE; },
 };
 
-/* RegexFlag は IntFlag。本アプリではフラグを整数として扱うため、
- * RegexFlag(n) は整数 n そのものを返す最小実装とする（メンバー属性
- * re.RegexFlag.IGNORECASE 等の列挙体としての振る舞いは未検証）。 */
+/* RegexFlag は IntFlag。CONV-R8-PYENGINE 裁定（引き継ぎ裁定 (1)）：
+ * 実 CPython 3.12.3 実測で、フラグの機能面（compile／search／演算／
+ * Pattern.flags が int であること等）は整数モデルのままで全て一致する
+ * 一方、表示（repr が re.IGNORECASE 等になる）・型同一性（isinstance が
+ * RegexFlag に対して真になる）・.name／.value は、エンジン全体の数値
+ * 経路に IntFlag 値型を新設しないと再現できず、波及リスクが大きいため
+ * 整数モデルの簡略化として残す（裁定の記録は収束R8報告書）。ただし
+ * 黙って誤る表面だけは是正する：__members__ の欠落、RegexFlag['名前']
+ * が GenericAlias を返していた点（実物はメンバー参照で、未知の名前は
+ * KeyError）、定数 TEMPLATE／T の欠落。 */
+// CONV-R8-PYENGINE 是正：__members__ の並びは実 CPython 3.12.3 の定義順
+// （本体→別名の順で NOFLAG, ASCII, A, IGNORECASE, I, LOCALE, L, UNICODE,
+// U, MULTILINE, M, DOTALL, S, VERBOSE, X, TEMPLATE, T, DEBUG）。
+// 値そのものは整数モデルのまま（裁定 (a)）。
+const REGEX_FLAG_MEMBERS = { NOFLAG: 0, ASCII: 256, A: 256, IGNORECASE: 2, I: 2, LOCALE: 4, L: 4, UNICODE: 32, U: 32, MULTILINE: 8, M: 8, DOTALL: 16, S: 16, VERBOSE: 64, X: 64, TEMPLATE: 1, T: 1, DEBUG: 128 };
 const RegexFlagDef = {
   typeName: 'RegexFlag',
   construct: (ctx, args) => {
@@ -1018,10 +1058,18 @@ const RegexFlagDef = {
     if (n === null) { if (ctx.isUnk(args[0])) return ctx.unk('フラグが実行時に決まる値'); ctx.err('TypeError', 'RegexFlag() の引数には整数を使ってください', ''); }
     return I(n);
   },
+  classGetitem: (ctx, self, key) => {
+    if (typeof key !== 'string') return ctx.NOT_HANDLED;
+    if (Object.hasOwn(REGEX_FLAG_MEMBERS, key)) return I(REGEX_FLAG_MEMBERS[key]);
+    ctx.err('KeyError', "'" + key + "'", '');
+    return I(0);
+  },
   classAttrs: {
     NOFLAG: I(0), ASCII: I(256), A: I(256), UNICODE: I(32), U: I(32),
     LOCALE: I(4), L: I(4), IGNORECASE: I(2), I: I(2), MULTILINE: I(8), M: I(8),
     DOTALL: I(16), S: I(16), VERBOSE: I(64), X: I(64), DEBUG: I(128),
+    TEMPLATE: I(1), T: I(1),
+    __members__: () => { const d = DICT(); for (const [k, v] of Object.entries(REGEX_FLAG_MEMBERS)) dictSet(d, k, I(v)); return d; },
   },
   repr: (ctx, self) => String(self && self.v !== undefined ? self.v : 0),
 };
@@ -1030,14 +1078,14 @@ registerStdlibModule('re', {
   data: {
     ASCII: I(256), A: I(256), UNICODE: I(32), U: I(32), LOCALE: I(4), L: I(4),
     IGNORECASE: I(2), I: I(2), MULTILINE: I(8), M: I(8), DOTALL: I(16), S: I(16),
-    VERBOSE: I(64), X: I(64), DEBUG: I(128), NOFLAG: I(0),
+    VERBOSE: I(64), X: I(64), DEBUG: I(128), NOFLAG: I(0), TEMPLATE: I(1), T: I(1),
   },
   functions: FUNCTIONS,
   classes: {
     Pattern: PatternDef,
     Match: MatchDef,
     RegexFlag: RegexFlagDef,
-    PatternError: { exc: 'PatternError', excParents: ['ValueError'] },
-    error: { exc: 'PatternError', excParents: ['ValueError'] },
+    PatternError: { exc: 're.error', excParents: ['Exception'] },
+    error: { exc: 're.error', excParents: ['Exception'] },
   },
 });

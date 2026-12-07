@@ -14,6 +14,9 @@ import {
   isAhkMap,
   isAhkBuffer,
   isMatchInfo,
+  isEngineErrorValue,
+  isEngineErrorMark,
+  AHK_CATCH_CLASS_NAMES,
   ADVANCED_STEP_KINDS,
   advancedState,
 } from "./semantics-advanced.js";
@@ -27,6 +30,7 @@ import {
   baseBinary,
   callName,
   atLineStart,
+  derivedUnknown,
 } from "../../core/script.js";
 import { rows, sourceFailure } from "../../core/data.js";
 import { formatModelValue as formatValue, isUnknown, unknown, LIMITS } from "../../core/contract.js";
@@ -157,7 +161,7 @@ const reference = rows([
     "for Key, Value in Collection { … }",
     "コレクションの要素を順に取り出し、Key（配列では1始まりの添字）とValue（要素の値）へ代入しながら本体を繰り返します。変数が1つだけのときは、値だけを受け取ります。",
     "total := 0\nfor idx, v in [10, 20] {\n total += v\n}\nMsgBox total",
-    "実物では __Enum を持つ値（配列・Mapなど）だけが列挙でき、通常の Object は列挙できないため TypeError になります。このモデルでも列挙に対応するのは配列だけで、Object は実物どおりエラーとして停止します。繰り返し対象が未確定値の場合は未対応として停止します。",
+    "実物では __Enum を持つ値（配列・Mapなど）だけが列挙でき、通常の Object は列挙できないため TypeError になります。このモデルでも列挙に対応するのは配列と Map で、Object は実物どおりエラーとして停止します。繰り返し対象が未確定値の場合は未対応として停止します。",
   ],
   [
     "break",
@@ -197,7 +201,7 @@ const reference = rows([
     "A_Space / A_Tab / A_ScriptDir / A_Now ほか",
     "AutoHotkeyが用意する組み込み変数群で、多くは読み取り専用です。ただし一部は代入で設定を変更できます（A_WorkingDir・A_Clipboard・A_TitleMatchMode・A_SendMode・A_FileEncodingなど）。A_Space（空白1文字）とA_Tab（タブ1文字）は固定値です。それ以外は実行時に決まる値で、この教材では値を捏造せず「実行時に決まる値」として扱います（A_TitleMatchModeだけは例外で、現在の一致モード1／2／3を返します）。代表例：日時（A_YYYY・A_MM・A_DD・A_Hour・A_Min・A_Sec・A_MSec・A_Now・A_NowUTC・A_TickCount）、スクリプト情報（A_ScriptDir・A_ScriptName・A_ScriptFullPath・A_WorkingDir・A_AhkVersion・A_AhkPath・A_LineNumber）、環境とOS（A_UserName・A_ComputerName・A_OSVersion・A_WinDir・A_Temp・A_AppData・A_Desktop・A_ProgramFiles・A_ScreenWidth・A_ScreenHeight・A_IsAdmin・A_Clipboard）、スクリプト設定（A_TitleMatchMode・A_SendMode・A_KeyDelay・A_MouseDelay・A_DetectHiddenWindows・A_FileEncoding）などです。",
     'MsgBox "a" A_Space "b"\nMsgBox A_ScriptDir',
-    "ループ専用のA_Loop*系（A_LoopField・A_LoopFileName・A_LoopReadLine・A_LoopRegNameなど）とA_ThisFuncは未対応で、読み取り時に名前を挙げて停止します。A_Indexは個別項目です。A_TitleMatchModeへの代入は、この教材のモデルではタイトル一致動作に反映されません（一致方法の変更にはSetTitleMatchModeを使ってください）。",
+    "A_LoopFieldはLoop Parseの中では使えます。その他のループ専用のA_Loop*系（A_LoopFileName・A_LoopReadLine・A_LoopRegNameなど、対応するループ自体が未対応のもの）とA_ThisFuncは未対応で、読み取り時に名前を挙げて停止します。A_Indexは個別項目です。A_TitleMatchModeへの代入は、この教材のモデルではタイトル一致動作に反映されません（一致方法の変更にはSetTitleMatchModeを使ってください）。",
   ],
   [
     "Length",
@@ -205,7 +209,7 @@ const reference = rows([
     "対象.Length",
     "配列の要素数を返すプロパティです。配列では代入で長さを変更でき、長くすると値のない要素が増え、短くすると末尾が切り捨てられます。文字列には Length プロパティはありません（標準では存在せず、使うとエラーになります）。",
     'a := [10, 20, 30]\nMsgBox a.Length',
-    "プロパティ名は大文字小文字を区別しません（.lengthでも同じです）。文字列の文字数は StrLen で数えますが、この教材では StrLen は未対応です。",
+    "プロパティ名は大文字小文字を区別しません（.lengthでも同じです）。文字列の文字数は StrLen でも数えられます。",
   ],
   [
     "while",
@@ -453,6 +457,149 @@ function prescanAHK(source) {
         "複合代入演算子 **=（AutoHotkeyに **= という代入演算子はありません。累乗は x := x ** 3 の形で書きます）",
         t.line,
       );
+    // バッチ53（R9-SR-02）：`<>` は v1 の不等号で v2 では削除された。
+    // `%/%`・`%%`・`%in%` は R の演算子で AutoHotkey には存在しない。
+    // 共有コアの優先順位表（ahkPrec）からは除去済みだが、パーサの
+    // 汎用エラーに化ける前に演算子そのものを名指して止める。
+    if (t.k === "op" && t.v === "<>")
+      unsupported(
+        "演算子 <>（AutoHotkey v2 に <> はありません。不等号は != を使います）",
+        t.line,
+      );
+    if (t.k === "op" && (t.v === "%/%" || t.v === "%%" || t.v === "%in%"))
+      unsupported(
+        `演算子 ${t.v}（AutoHotkey v2 に ${t.v} という演算子はありません）`,
+        t.line,
+      );
+    // バッチ67（UC-SMALL-REST-R24-01 の部分是正）：%式% デリファレンス
+    // （動的参照）は AutoHotkey v2 の正式な演算子（公式 Variables.htm
+    // の演算子表で最優先順位）だが、この方言では未実装で、従来は共有
+    // パーサの汎用エラー（「式を解釈できません：%」）に化けていた。
+    // 前置位置（直前の有意トークンが被演算子の末尾でない）にある %
+    // と、識別子へ空白なく隣接する部分名形（MyArray%A_Index%）に限り
+    // 構文名を名指して止める。二項位置の %（7 % 2 等）は従来どおり
+    // 意味論側の「% 演算子はありません」が担当するため対象にしない。
+    // 動的参照そのものの実装は共有パーサへの演算子追加を要するため
+    // 本バッチでは行わず、候補として保持する（LANE-REPORT 参照）。
+    if (t.k === "op" && t.v === "%") {
+      const p = prevSig(i);
+      const operandEnd =
+        p &&
+        (p.k === "id" || p.k === "number" || p.k === "string" ||
+          p.v === ")" || p.v === "]");
+      const partialName =
+        p && p.k === "id" && t.start === p.end &&
+        tokens[i + 1]?.k === "id" && tokens[i + 1].start === t.end &&
+        tokens[i + 2]?.v === "%";
+      if (!operandEnd || partialName)
+        unsupported(
+          "デリファレンス（%式%）による動的参照（変数・プロパティの名前を式の値で組み立てる参照は未対応です）",
+          t.line,
+        );
+    }
+    // CONV-R7-SMALL 是正：??= も AutoHotkey v2 公式の代入演算子表に
+    // 存在しない（代入演算子は := += -= *= /= //= .= |= &= ^= >>= <<=
+    // >>>= のみ。第6試行で公式ドキュメント原典を再取得して確認）。
+    // バッチ48は「??= は正式な代入演算子」という誤った前提で共有
+    // パーサ／評価器へ実装していたため、その実装は撤回し、**= と
+    // 同じく演算子そのものを名指して止める。or-maybe 演算子 ?? 自体は
+    // 正式な演算子であり、共有パーサ／評価器の実装が正（左辺は変数
+    // でなければならないという規則もパーサ側で強制する）。
+    // なお lexAHK は ??= を単一トークン化しない（? が2つと = が
+    // 隣接したトークン列になる）ため、オフセットの連続性で判定する。
+    if (
+      t.v === "?" &&
+      tokens[i + 1]?.v === "?" &&
+      tokens[i + 2]?.v === "=" &&
+      t.end === tokens[i + 1].start &&
+      tokens[i + 1].end === tokens[i + 2].start
+    )
+      unsupported(
+        "複合代入演算子 ??=（AutoHotkey v2 に ??= という代入演算子はありません。未設定の変数に既定値を入れるには x := x ?? 既定値 の形で書きます）",
+        t.line,
+      );
+    // CONV-R9-SMALL-REST：&&= と ||= も AutoHotkey v2 の複合代入表に
+    // 存在しない（**=／??= と同じ家族）。従来は共有パーサが末尾の
+    // = だけを責める汎用文面になっていたため、**= の先例どおり
+    // 演算子を名指して止める。lexAHK は &&= を && と = の隣接
+    // トークンに割るため、オフセットの連続性で判定する（&&／|| の
+    // 直後に空白なく = が続く正当な v2 の式は存在しない）。
+    if (
+      t.k === "op" &&
+      (t.v === "&&" || t.v === "||") &&
+      tokens[i + 1]?.v === "=" &&
+      t.end === tokens[i + 1].start
+    )
+      unsupported(
+        `複合代入演算子 ${t.v}=（AutoHotkey v2 に ${t.v}= という代入演算子はありません）`,
+        t.line,
+      );
+    // CONV-R9-SMALL-REST：二項の >>>（符号なし右シフト）は v2 の
+    // 正式な演算子だが、ビット演算はこの方言では未対応で、<<／>>
+    // は意味論側で「64ビットのビット演算」と名指して止まる。>>> は
+    // lexAHK が >> と > の連続トークンに割るため共有パーサの汎用
+    // エラー（「代入の区切りが必要です」等）に化けていたので、
+    // オフセットの連続性で >>> の場合に限り同じく名指しで止める。
+    // >>>= は >>= と = に割れる（複合代入側の名指しが働く）ため
+    // 対象にならない。
+    if (
+      t.k === "op" &&
+      t.v === ">>" &&
+      tokens[i + 1]?.v === ">" &&
+      t.end === tokens[i + 1].start
+    )
+      unsupported(
+        "ビット演算子 >>>（AutoHotkeyの64ビットのビット演算は未対応です）",
+        t.line,
+      );
+    // CONV-R8-SMALL-REST：前置の ++／-- は AutoHotkey v2 の正式な構文
+    // だが、この方言では未実装で、従来は汎用の式エラーになっていた。
+    // 後置形（変数++／変数--）は実装済みのため、前置位置にある場合に
+    // 限って名指しで止める。前置位置の判定：直前が生の改行・ブロック
+    // 開始・文頭、または直前の有意トークンが被演算子の末尾でないこと。
+    // 被演算子直後の ++／-- は後置形なので対象にしない（文字列トークン
+    // の中身が "++" の場合も k で除外する）。
+    if (t.k === "op" && (t.v === "++" || t.v === "--")) {
+      const prevRaw = tokens[i - 1];
+      const stmtStart =
+        !prevRaw || prevRaw.k === "nl" || prevRaw.v === "{" || prevRaw.v === "}";
+      const p = prevSig(i);
+      const operandEnd =
+        p &&
+        (p.k === "id" || p.k === "number" || p.k === "string" ||
+          p.v === ")" || p.v === "]");
+      if (stmtStart || !operandEnd)
+        unsupported(
+          t.v === "++"
+            ? "前置インクリメント ++（++変数 の形は未対応です。変数++ の後置形は使えます）"
+            : "前置デクリメント --（--変数 の形は未対応です。変数-- の後置形は使えます）",
+          t.line,
+        );
+    }
+    // CONV-R6-SMALL：アロー関数（=>）は AutoHotkey v2 の正式な構文
+    // だが、この方言では未実装。従来は共有パーサの段階で虚偽原因に
+    // 化けていたため、RG-08 の方針どおり構文名を名指して止める。
+    // or-maybe 演算子（??）は同批で名指し停止にしていたが、バッチ48の
+    // 統合裁定(D) で共有パーサ／評価器側に実装したため、ここの停止は
+    // 外した（意味論：左辺の変数が未設定なら右辺）。??= は第6試行の
+    // 原典再照合で「v2 に存在しない」ことが判明したため、上で名指し
+    // 停止に戻している。
+    if (t.v === "=>") unsupported("アロー関数（=>）", t.line);
+    // CONV-R6-SMALL：maybe 演算子（var?）も未実装。被演算子の直後で
+    // 閉じ括弧・カンマ・閉じ波括弧が続く位置（呼び出し引数・配列・
+    // オブジェクト内）に限れば三項演算子の ? と混同しないため、
+    // その位置だけ名指しで止める。文末形は継続行の三項と区別が
+    // つかないため対象外（従来どおりの式エラーになる）。
+    if (
+      t.v === "?" &&
+      tokens[i + 1] &&
+      [")", "]", "}", ","].includes(tokens[i + 1].v) &&
+      tokens[i - 1] &&
+      (tokens[i - 1].k === "id" || tokens[i - 1].k === "number" ||
+        tokens[i - 1].k === "string" ||
+        tokens[i - 1].v === ")" || tokens[i - 1].v === "]")
+    )
+      unsupported("? 演算子（maybe）", t.line);
     const prev = tokens[i - 1];
     const atStmtStart = !prev || prev.k === "nl" || prev.v === "{" || prev.v === "}";
     if (t.k !== "id") continue;
@@ -602,12 +749,118 @@ function rewriteFor(code) {
 // RG-08 (R9-N8): the concatenation assignment `.=` is rewritten to its
 // explicit form, instead of failing on the "=" token.
 function rewriteDotAssign(code) {
-  const m = code.match(
-    /^(\s*)([\p{ID_Start}_][\p{ID_Continue}_]*(?:[ \t]*\.[ \t]*[\p{ID_Start}_][\p{ID_Continue}_]*|[ \t]*\[[^\]\n]*\])*)\s*\.=\s*(.+)$/u,
-  );
-  if (!m) return code;
-  const target = m[2].replace(/[ \t]*\.[ \t]*/g, ".").replace(/[ \t]+\[/g, "[");
-  return `${m[1]}${target} := ${target} . ${m[3]}`;
+  // バッチ53（R9-SR-14）：`.=` は式演算子であり、文頭だけでなく
+  // カンマ多文・括弧式の中でも使える。従来は行頭の文形だけを
+  // 書き換えていたため式位置では構文エラーになっていた。文字列
+  // リテラルの外側にある `.=` を走査し、代入先（識別子チェーン）を
+  // 遡って `対象 := 対象 . (右辺)` へ書き換える。右辺の範囲は
+  // 括弧深さ 0 のカンマ／閉じ括弧／行末までとする。
+  let result = code;
+  for (let guard = 0; guard < 20; guard++) {
+    let pos = -1,
+      inString = null;
+    for (let i = 0; i + 1 < result.length; i++) {
+      const c = result[i];
+      if (inString) {
+        if (c === "`") i++;
+        else if (c === inString) {
+          if (result[i + 1] === inString) i++;
+          else inString = null;
+        }
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        inString = c;
+        continue;
+      }
+      if (c === "." && result[i + 1] === "=") {
+        pos = i;
+        break;
+      }
+    }
+    if (pos < 0) return result;
+    let start = pos;
+    {
+      let j = pos - 1;
+      const skipWs = () => {
+        while (j >= 0 && (result[j] === " " || result[j] === "\t")) j--;
+      };
+      skipWs();
+      let scanning = true;
+      while (scanning) {
+        if (j >= 0 && result[j] === "]") {
+          let depth = 0;
+          while (j >= 0) {
+            if (result[j] === "]") depth++;
+            else if (result[j] === "[") {
+              depth--;
+              if (depth === 0) {
+                j--;
+                break;
+              }
+            }
+            j--;
+          }
+          skipWs();
+          continue;
+        }
+        if (j >= 0 && /[\p{ID_Continue}_]/u.test(result[j])) {
+          while (j >= 0 && /[\p{ID_Continue}_]/u.test(result[j])) j--;
+          skipWs();
+          if (j >= 0 && result[j] === ".") {
+            j--;
+            skipWs();
+            continue;
+          }
+          break;
+        }
+        scanning = false;
+      }
+      start = j + 1;
+    }
+    const target = result
+      .slice(start, pos)
+      .trim()
+      .replace(/[ \t]*\.[ \t]*/g, ".")
+      .replace(/[ \t]+\[/g, "[");
+    if (!target) return result;
+    let end = result.length,
+      depth = 0;
+    inString = null;
+    for (let i = pos + 2; i < result.length; i++) {
+      const c = result[i];
+      if (inString) {
+        if (c === "`") i++;
+        else if (c === inString) {
+          if (result[i + 1] === inString) i++;
+          else inString = null;
+        }
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        inString = c;
+        continue;
+      }
+      if (c === "(" || c === "[" || c === "{") depth++;
+      else if (c === ")" || c === "]" || c === "}") {
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+        depth--;
+      } else if (c === "," && depth === 0) {
+        end = i;
+        break;
+      }
+    }
+    const rhs = result.slice(pos + 2, end).trim();
+    if (!rhs) return result;
+    result =
+      result.slice(0, start) +
+      `${target} := ${target} . (${rhs})` +
+      result.slice(end);
+  }
+  return result;
 }
 const AHK_STMT_KEYWORDS = new Set([
   "if", "else", "while", "loop", "for", "return", "break", "continue",
@@ -661,6 +914,18 @@ const AHK_BUILTIN_RUNTIME = new Set([
   "a_timesincethishotkey", "a_titlematchmode", "a_titlematchmodespeed",
   "a_traymenu", "a_username", "a_wday", "a_windelay", "a_windir",
   "a_workingdir", "a_yday", "a_yweek", "a_year", "a_yyyy",
+]);
+// XPATH 是正（第7試行）：時計・暦・アイドル時間の組み込み変数は、1回の
+// 実行中でも読み取りごとに変わりうる。名前を id とする原子のままでは
+// 「A_TickCount = A_TickCount」が恒真になるなど、2回の読み取りが
+// 同一視されて実現可能な分岐が消えるため、読み取りごとに一意化する。
+// 静的な組み込み変数（パス・設定値等）は従来どおり名前の原子のまま。
+const AHK_BUILTIN_VOLATILE = new Set([
+  "a_dd", "a_ddd", "a_dddd", "a_hour", "a_mday", "a_min", "a_mm",
+  "a_mmm", "a_mmmm", "a_mon", "a_msec", "a_now", "a_nowutc", "a_sec",
+  "a_tickcount", "a_timeidle", "a_timeidlekeyboard", "a_timeidlemouse",
+  "a_timeidlephysical", "a_timesincepriorhotkey", "a_timesincethishotkey",
+  "a_wday", "a_yday", "a_yweek", "a_year", "a_yyyy",
 ]);
 const AHK_COMMAND_NAMES = new Set([
   "msgbox", "send", "sendtext", "winactivate", "winclose", "click",
@@ -757,11 +1022,10 @@ function rewriteStatements(code) {
 // ADV-B2：高度差分の文（Loop Parse／Try／Catch／Finally／Switch／Throw）を
 // 基礎パーサが扱えるマーカー呼び出しへ書き換える。基礎が既に受理している
 // 構文には触れない（対象は prescan が従来「未対応として停止」していた文だけ）。
-const AHK_ERROR_CLASS_NAMES = new Set([
-  "any", "error", "typeerror", "valueerror", "indexerror", "keyerror",
-  "membererror", "oserror", "zerodivisionerror", "targeterror", "unseterror",
-  "unsetitemerror", "methoderror", "propertyerror", "timeouterror",
-]);
+// Catch のクラス名集合は semantics-advanced.js の AHK_CATCH_CLASS_NAMES
+// （全24件）を正本とし、runTry 側の一致判定と機械的に一致させる
+// （バッチ71 SMALL-REST-R28-01：従来この位置にあった15件の独自集合＋
+// 型名の正規表現7件では number／regexmatchinfo が欠けていた）。
 // 文字列リテラルの中身を空白化し、長さと位置を保つマスク（maskAhkStrings は
 // リテラルを1文字に潰すため、位置対応が必要な走査には使えない）。
 function maskAligned(text) {
@@ -835,11 +1099,10 @@ function parseCatchParams(text) {
     varName = asMatch[2];
     classParts = [...parts.slice(0, -1), ...(asMatch[1] ? [asMatch[1]] : [])];
   } else if (parts.length === 1) {
-    if (AHK_ERROR_CLASS_NAMES.has(parts[0].toLowerCase())) classParts = [parts[0]];
-    else if (/^(string|integer|float|array|map|buffer|object)$/i.test(parts[0]))
-      // 組み込みの型名はクラス指定として扱う（従来は変数名と誤認され、
-      // "Any" として何でも受けていた）。
-      classParts = [parts[0]];
+    // 単独識別子がクラス名かどうかは正本集合 AHK_CATCH_CLASS_NAMES で
+    // 判定する（Error 系クラス・組み込み型名・Any の全24件。従来の
+    // 独自集合＋正規表現では number／regexmatchinfo が変数名に化けた）。
+    if (AHK_CATCH_CLASS_NAMES.has(parts[0].toLowerCase())) classParts = [parts[0]];
     else {
       // クラス名でない単独の識別子は変数名として扱う。この形も受ける
       // のは Error のみ（クラス指定なしと同じ）。
@@ -1249,6 +1512,7 @@ function phaseB(source) {
 // It mirrors the shared tokenizer's token boundaries closely enough for
 // those passes; the authoritative parse still happens in ScriptParser.
 function lexAHK(source) {
+  source = source.replace(/\r\n|\r/g, "\n");
   const tokens = [];
   let i = 0,
     line = 1;
@@ -1262,7 +1526,15 @@ function lexAHK(source) {
       i++;
       continue;
     }
-    if (c === " " || c === "\t" || c === "\r" || c === "\x0B" || c === "\x0C") {
+    // CONV-R10-XPLAT-06：単独 CR も改行トークンにする（CRLF は1つ）。
+    if (c === "\r") {
+      tokens.push({ v: "\n", k: "nl", line, start: i, end: i + 1 });
+      line++;
+      i++;
+      if (source[i] === "\n") i++;
+      continue;
+    }
+    if (c === " " || c === "\t" || c === "\x0B" || c === "\x0C") {
       i++;
       continue;
     }
@@ -1270,17 +1542,17 @@ function lexAHK(source) {
     // /* は行頭のときだけコメント）。それ以外は通常のトークンとして扱う。
     if (
       c === ";" &&
-      (i === 0 || source[i - 1] === "\n" || source[i - 1] === " " || source[i - 1] === "\t")
+      (i === 0 || source[i - 1] === "\n" || source[i - 1] === "\r" || source[i - 1] === " " || source[i - 1] === "\t")
     ) {
-      while (i < source.length && source[i] !== "\n") i++;
+      while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
       continue;
     }
     if (c === "/" && source[i + 1] === "*" && atLineStart(source, i)) {
       let end = source.indexOf("*/", i + 2);
       let stop = end < 0 ? source.length : end + 2;
-      if (source.slice(i, stop).includes("\n"))
+      if (/\r|\n/.test(source.slice(i, stop)))
         tokens.push({ v: "\n", k: "nl", line, start: i, end: i + 1 });
-      line += source.slice(i, stop).split("\n").length - 1;
+      line += source.slice(i, stop).split(/\r\n|\r|\n/).length - 1;
       i = stop;
       continue;
     }
@@ -1303,7 +1575,7 @@ function lexAHK(source) {
           i++;
           break;
         }
-        if (ch === "\n") {
+        if (ch === "\n" || ch === "\r") {
           line++;
           i++;
           break;
@@ -1414,8 +1686,45 @@ function phaseC(source) {
   out += source.slice(lastEnd);
   return out;
 }
+// バッチ53（R9-SR-17）：CR のみの改行（旧 Mac 形式）も行区切りとして
+// 扱う。文字列リテラルの中身は改行コードも含めて保持するため、
+// 引用符の外側にある \r（\r\n の一部でないもの）だけを \n へ正規化する。
+function normalizeLineEndings(source) {
+  let out = "",
+    inString = null;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (inString) {
+      out += c;
+      if (c === "`" && i + 1 < source.length) {
+        out += source[++i];
+        continue;
+      }
+      if (c === inString) {
+        if (source[i + 1] === inString) {
+          out += source[++i];
+          continue;
+        }
+        inString = null;
+      }
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      inString = c;
+      out += c;
+      continue;
+    }
+    if (c === "\r") {
+      if (source[i + 1] === "\n") continue; // \r\n は \n 側で処理
+      out += "\n";
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
 function prepareAHK(source) {
-  const normalized = phaseA(source);
+  const normalized = phaseA(normalizeLineEndings(source));
   prescanAHK(normalized);
   // ADV-B2：Try／Catch の Else 行のマーカー化は全体走査でのみ判定できる
   // ため、prescan の後に全体パスを通す（高度無効時は無変換で基礎と一致）。
@@ -1598,7 +1907,11 @@ function parseProgram(source) {
   return nodes;
 }
 function parseAHK(code, event) {
-  let lines = code.split("\n"),
+  // CONV-R10-XPLAT-06：行分割は CR／CRLF でも行う。従来は "\n" だけ
+  // で割っていたため、CR を含む行ではホットキーの正規表現（. は \r に
+  // マッチしない）が外れ、ホットキー行全体が通常の式として解釈されて
+  // 「式を解釈できません：^」になっていた。
+  let lines = code.split(/\r\n|\r|\n/),
     masked = lines.map((l) =>
       /^\s*#Requires\s+AutoHotkey\s+v2/i.test(l) ? "" : l,
     ),
@@ -1772,7 +2085,7 @@ export const definition = {
     description:
       "AutoHotkey v2の起動部分とイベント本体を分離し、モデルのアクティブウィンドウ・送信キー・マウスを更新します。",
     support:
-      "ホットキーの単一イベント、単純ホットストリング、代入、If、Loop（Until 節・For を含む）、While、掲載関数、IsSet／IsSetRef、組み込み変数 A_*（値は実行時に決まるものとして扱い、A_Space・A_Tab は固定値）に対応。キーワード・プロパティ名は大文字小文字を区別しません。配列の添字は1始まり、真偽結果は 1／0 で表示します。空白による暗黙の連結と省略引数にも対応します。整数は安全整数範囲内のモデル。整数除算 //・64ビットのビット演算は未対応として停止します。#HotIf、タイマー、複雑なSend記法、CoordMode変更、ユーザ関数定義、Try／Catch、Switch、クラス定義、ラベル／Goto、Loop Files／Parse／Read 等は未対応として停止します。",
+      "ホットキーの単一イベント、単純ホットストリング、代入、If、Loop（Until 節・For を含む）、While、掲載関数、IsSet／IsSetRef、組み込み変数 A_*（値は実行時に決まるものとして扱い、A_Space・A_Tab は固定値）に対応。キーワード・プロパティ名は大文字小文字を区別しません。配列の添字は1始まり、真偽結果は 1／0 で表示します。空白による暗黙の連結と省略引数にも対応します。整数は安全整数範囲内のモデル。整数除算 //・64ビットのビット演算は未対応として停止します。#HotIf、タイマー、複雑なSend記法、CoordMode変更、ユーザ関数定義、クラス定義、ラベル／Goto、Loop Files／Read 等は未対応として停止します。",
     sources: [
       {
         title: "AutoHotkey公式 v2ドキュメント",
@@ -1785,9 +2098,78 @@ export const definition = {
     ],
   },
   scan(code) {
-    let found = scanScript(code, reference, "ahk");
-    if (/::/.test(code))
-      found.unshift(code.trim().includes("::btw") ? "Hotstring" : "Hotkey");
+    // バッチ53（R9-SR-15）：従来は基礎 reference 26 件だけを大小区別で
+    // 走査していたため高度 405 項目が一切検出されず、小文字の関数名も
+    // 拾えなかった。AutoHotkey は識別子を大文字小文字区別しないため、
+    // 有効カタログ（高度適用時は __catalogReference、無ければ基礎）を
+    // lexAHK トークン列に対して大小無視で照合する。
+    const refs = definition.__catalogReference || reference;
+    let found = [];
+    let tokens = [];
+    try {
+      tokens = lexAHK(code).filter((t) => t.k !== "eof");
+    } catch {
+      tokens = [];
+    }
+    const sig = tokens.filter((t) => t.k !== "nl");
+    for (const r of refs) {
+      const parts = r.name
+        .replace(/\(\)$/, "")
+        .split(/[. ]+/)
+        .filter(Boolean)
+        .map((p) => p.toLowerCase());
+      if (!parts.length) continue;
+      for (let i = 0; i < sig.length; i++) {
+        if (sig[i].k !== "id" || sig[i].v.toLowerCase() !== parts[0]) continue;
+        let j = i,
+          ok = true;
+        for (let p = 1; p < parts.length; p++) {
+          // ドット形は "." トークンを挟み、空白形（Loop Parse 等）は
+          // 隣接する識別子として並ぶ。
+          if (sig[j + 1]?.v === ".") j++;
+          j++;
+          if (sig[j]?.k !== "id" || sig[j].v.toLowerCase() !== parts[p]) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) {
+          if (!found.includes(r.name)) found.push(r.name);
+          break;
+        }
+      }
+    }
+    // ホットキー／ホットストリングの判定は "::" のハードコード一致では
+    // なく、行単位のトークン形状で行う（文字列リテラル内の :: には
+    // 反応しない）。ホットストリングは行頭の ":"／"::" で始まり
+    // 置換元を "::" で閉じる形、ホットキーはキー指定の直後に "::"。
+    {
+      let line = [];
+      const flush = () => {
+        if (!line.length) return;
+        const vs = line.map((t) => t.v);
+        const startsColon = vs[0] === ":" || vs[0] === "::";
+        if (startsColon && vs.slice(1).includes("::")) {
+          if (!found.includes("Hotstring")) found.unshift("Hotstring");
+        } else {
+          const idx = vs.indexOf("::");
+          if (
+            idx > 0 &&
+            line
+              .slice(0, idx)
+              .every((t) => t.k === "id" || t.k === "number" || t.k === "op")
+          ) {
+            if (!found.includes("Hotkey")) found.unshift("Hotkey");
+          }
+        }
+        line = [];
+      };
+      for (const t of tokens) {
+        if (t.k === "nl") flush();
+        else line.push(t);
+      }
+      flush();
+    }
     // R22: built-in variables A_* have no reference item of their own
     // (except A_Index), so scanScript can never surface them. Resolve
     // every implemented A_* name in the code to the A_Index item or
@@ -1795,6 +2177,12 @@ export const definition = {
     // bundling. The 21 names in AHK_BUILTIN_UNSUPPORTED stop by name
     // at run time and are deliberately not resolved, and neither are
     // names that are not built-ins at all.
+    // CAT-R10-06 是正（バッチ53）：組み込み例外クラスは Error 束ね項目
+    // （inventoryNames に13サブクラス）として収載したため、サブクラス名が
+    // コードに現れたら Error 項目へ解決する（A_* 束ねと同じ方式）。
+    for (const m of code.matchAll(/\b(?:TypeError|ValueError|IndexError|KeyError|MemberError|OSError|ZeroDivisionError|TargetError|UnsetError|MethodError|PropertyError|TimeoutError|UnsetItemError)\b/g)) {
+      if (!found.includes("Error")) found.push("Error");
+    }
     for (const m of code.matchAll(/\bA_[A-Za-z0-9_]+\b/gi)) {
       const lower = m[0].toLowerCase();
       if (lower === "a_index") {
@@ -1884,15 +2272,80 @@ export const definition = {
       // 表示の各境界でだけ素の数値へ戻す。
       const isFloatVal = (v) =>
         !!v && typeof v === "object" && v.__ahkFloat === true && typeof v.v === "number";
+      // FIX58-AHK（SMALL-REST-R15-01）：値モデルの内部表現名は学習者
+      // コードのプロパティではない。内省関数側（HasProp／
+      // ObjHasOwnProp）には内部キー除外が是正済みだったが、直接
+      // プロパティアクセス（読み・書き）の汎用経路には除外が無く、
+      // Map の entries 実配列や Buffer のバイト配列が漏れ、
+      // __ahkType の上書きで Type が化け、entries の上書きで Map の
+      // 実体そのものが壊れていた。内部名の判定は対象の種別が実際に
+      // 持つ内部キーに限る（他種別の内部名は従来どおり「プロパティ
+      // がありません」）。読みでは内部キーそのものを実キーとして
+      // 返さず、利用者が同名の固有プロパティを分離キーへ書いた場合
+      // だけそれを返す。書きでは内部キーを上書きせず、分離キー
+      // （内部キーと大小だけが違うキー。Clone・内省の除外規則にも
+      // 内部キーとして扱われない）へ通常の固有プロパティとして書く。
+      const ahkInternalKey = (target, lname) => {
+        if (!target || typeof target !== "object" || Array.isArray(target)) return null;
+        // バッチ66（SMALL-REST-R23-01）：出自マーカー __ahkErrMark は
+        // __ahkType とは別の実キーである。従来は __ahk* 一律で
+        // "__ahkType" をセンチネルとして返していたため、ahkOwnKeyFor が
+        // マーカー実物（大小が一致する実キー）を「利用者の分離キー」と
+        // 誤認し、直接読み（ドット・添字・大小変形）でマーカー参照を
+        // 窃取できた（__ahkType の直接読みは遮断されるのと非対称）。
+        // 実キーをそのまま返すことで、読みでは実物が除外され、書きでは
+        // 分離キーへ逃がされる、__ahkType と対称な扱いになる。
+        if (lname === "__ahkerrmark") return "__ahkErrMark";
+        if (lname.startsWith("__ahk")) return "__ahkType";
+        if (isAhkMap(target) && lname === "entries") return "entries";
+        if (isAhkBuffer(target) && lname === "bytes") return "bytes";
+        if (isMatchInfo(target) && lname === "__groups") return "__groups";
+        return null;
+      };
+      const ahkOwnKeyFor = (target, name) => {
+        // 内部名に対する利用者固有プロパティの実キー（内部キー以外で
+        // 大小を区別しない一致）を探す。無ければ undefined。
+        const lname = name.toLowerCase();
+        const internal = ahkInternalKey(target, lname);
+        if (!internal) return undefined;
+        return Object.keys(target).find(
+          (k) => k !== internal && k.toLowerCase() === lname,
+        );
+      };
+      const ahkSeparatedKey = (target, name) => {
+        const existing = ahkOwnKeyFor(target, name);
+        if (existing !== undefined) return existing;
+        const internal = ahkInternalKey(target, name.toLowerCase());
+        if (name !== internal) return name;
+        // 内部キーと完全一致する名前は、最初の英字の大小を反転した
+        // 分離キーへ書く（例：entries → Entries、__ahkType → __AhkType）。
+        const i = name.search(/[a-zA-Z]/);
+        return name.slice(0, i) + (name[i] === name[i].toLowerCase() ? name[i].toUpperCase() : name[i].toLowerCase()) + name.slice(i + 1);
+      };
       const floatVal = (n) => ({ __ahkFloat: true, v: n });
       const unf = (v) => (isFloatVal(v) ? v.v : v);
       function ahkFloatText(n) {
         if (Number.isInteger(n) && Math.abs(n) < 1e16) return n.toFixed(1);
         return String(n);
       }
-      function ahkStringOf(v) {
+      function ahkStringOf(v, node, api) {
         if (isFloatVal(v)) return ahkFloatText(v.v);
         if (v === null || v === undefined) return "";
+        // バッチ68（SMALL-REST-R25-01）：文字列化の規律を共有ヘルパへ
+        // 一元化する。公式 String.htm ではオブジェクトの文字列変換は
+        // ToString メソッドを呼び、無ければ MethodError で停止する。
+        // バッチ67のガードは連結・Format の2箇所のみで、本ヘルパ（と
+        // 別名 H.str）を使う経路（文字列関数群の引数・Loop Parse の
+        // 対象・Send／SendText・WinTitle 解決・名前引数等）は JS の
+        // String() へ落ち、"[object Object]"（配列は "1,2"）の誤値を
+        // 返していた。String() ハンドラ・連結・Format と同一文面・
+        // 同一分類でここで止める。未確定値は変換対象ではなく、伝播は
+        // 従来どおり呼び出し側の規律に委ねる（対象外）。
+        if (typeof v === "object" && !isUnknown(v)) {
+          if (api)
+            api.fail("この値には ToString メソッドがないため文字列に変換できません", node, "MethodError");
+          throw new PracticeError("この値には ToString メソッドがないため文字列に変換できません", node?.line || 1, "MethodError");
+        }
         return String(v);
       }
       function numeric(value, node, api) {
@@ -1935,6 +2388,17 @@ export const definition = {
       function ahkDisplay(v) {
         if (isFloatVal(v)) return ahkFloatText(v.v);
         if (typeof v === "boolean") return v ? 1 : 0;
+        // バッチ66（SMALL-REST-R23-01）：出自マーカー値そのものが
+        // 変数等に保持された場合でも、その内部構造
+        // （{ "__engineErrorMark": 1 }）を表示に出さない。参照同一性
+        // （isEngineErrorMark）で判定し、経路上の複写で参照が切れた
+        // 場合に備え、単一キーかつ内部値そのままの形も内部表現として
+        // 扱う（AHK の true は 1 として保持されるため、利用者が書いた
+        // 同名リテラルは JS の true にはならず誤って隠れない）。
+        if (advancedState.enabled && (isEngineErrorMark(v) ||
+            (v && typeof v === "object" && !Array.isArray(v) &&
+             v.__engineErrorMark === true && Object.keys(v).length === 1)))
+          return {};
         // ADV-B2：高度値（Map／Buffer／マッチオブジェクト）の内部表現
         // （__ahkType や entries 等の実装都合のキー）を学習者向け表示に
         // 漏らさない。中身が読める形に直してから整形する。
@@ -1954,9 +2418,32 @@ export const definition = {
           out.Count = v.Count;
           return out;
         }
+        // バッチ65（SMALL-REST-R22-03）：Error 値にも表示変換の専用
+        // 分岐を持たせる。従来は専用分岐がなく汎用分岐が内部キー
+        // （__ahkType／出自マーカー __ahkErrMark）ごと整形し、代入
+        // トレースと最終状態表示に内部キーが漏出していた（Map／
+        // Buffer／Match には専用分岐があり漏れない非対称）。公開
+        // プロパティ（Message／What／Extra／Line と利用者が追加
+        // した固有プロパティ）だけを表示する。
+        if (advancedState.enabled && isEngineErrorValue(v)) {
+          const out = {};
+          for (const [k, x] of Object.entries(v)) {
+            if (k === "__ahkType" || k === "__ahkErrMark") continue;
+            out[k] = ahkDisplay(x);
+          }
+          return out;
+        }
         if (Array.isArray(v)) return v.map(ahkDisplay);
         if (v && typeof v === "object" && !isUnknown(v) && v.kind === undefined && !v.__class)
-          return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ahkDisplay(x)]));
+          // バッチ66（BROWSER-R23-01）：汎用分岐でも完全一致の内部キー
+          // （__ahkType／__ahkErrMark）は表示から除く。利用者がリテラルで
+          // 同名キーを書いた平文オブジェクトでも、そのキーは内省・直接
+          // 読みの表面では内部キーとして不可視であり、表示だけが残ると
+          // 表面間で非対称になる。大小が異なる分離キー（__AhkType 等の
+          // 利用者プロパティ）は完全一致しないため従来どおり表示される。
+          return Object.fromEntries(Object.entries(v)
+            .filter(([k]) => k !== "__ahkType" && k !== "__ahkErrMark")
+            .map(([k, x]) => [k, ahkDisplay(x)]));
         return v;
       }
       const fmt = (v) => formatValue(ahkDisplay(v));
@@ -2033,7 +2520,7 @@ export const definition = {
               continue;
             }
             if (i >= LIMITS.iterations) {
-              api.note(st, n, "ループ上限で説明を停止しました", "limit");
+              api.limit(st, n, "ループ上限で説明を停止しました");
               st.halt = true;
               done.push(st);
               continue;
@@ -2056,7 +2543,7 @@ export const definition = {
               out.signal = null;
               let uv = api.read(n.untilCond, out);
               if (isUnknown(uv) && i >= 2) {
-                api.note(out, n, "2回より多く続く可能性があります。後続状態は未確定です", "limit");
+                api.limit(out, n, "2回より多く続く可能性があります。後続状態は未確定です");
                 out.halt = true;
                 done.push(out);
                 continue;
@@ -2071,8 +2558,10 @@ export const definition = {
           }
           active = next;
           if (done.length + active.length > LIMITS.paths) {
+            // XPATH-R10-1 是正（バッチ53）：切り捨てを無言にしない。
             done = done.slice(0, LIMITS.paths);
             active = active.slice(0, Math.max(0, LIMITS.paths - done.length));
+            api.markTruncated("パス数の上限");
           }
         }
         return done;
@@ -2086,17 +2575,24 @@ export const definition = {
           unsupported("未確定または配列でない繰り返し対象", n.line);
         // R7-103（修正バッチ13）：実 AutoHotkey v2 の for は __Enum を
         // 持つ値だけを列挙でき、通常の Object は TypeError になる
-        // （公式 For.htm）。このモデルで列挙できるのは配列だけとし、
-        // Object・文字列・数値などは実物どおりエラーで停止する。
-        if (!Array.isArray(coll))
+        // （公式 For.htm）。
+        // バッチ53（R9-SR-14）：Map は公式に __Enum を持つ列挙可能な
+        // オブジェクト（公式 Map.htm）であり、従来は配列以外を一律に
+        // 「__Enum を持たない」と虚偽の原因で止めていた。Map は
+        // キーと値の組を挿入順に列挙する。Object・文字列・数値などは
+        // 従来どおり実物どおりエラーで停止する。
+        let entries;
+        if (Array.isArray(coll)) entries = coll.map((v, i) => [i + 1, v]);
+        else if (advancedState.enabled && isAhkMap(coll))
+          entries = coll.entries.map(([k, v]) => [k, v]);
+        else
           api.fail("この値は列挙できません（for で列挙できるのは __Enum を持つ値だけで、通常の Object は列挙できません）", n, "TypeError");
-        const entries = coll.map((v, i) => [i + 1, v]);
         let active = [s];
         let done = [];
         for (let i = 0; i < entries.length; i++) {
           if (i >= LIMITS.iterations) {
             for (let st of active) {
-              api.note(st, n, "ループ上限で説明を停止しました", "limit");
+              api.limit(st, n, "ループ上限で説明を停止しました");
               st.halt = true;
               done.push(st);
             }
@@ -2140,16 +2636,21 @@ export const definition = {
           }
           active = next;
           if (done.length + active.length > LIMITS.paths) {
+            // XPATH-R10-1 是正（バッチ53）：切り捨てを無言にしない。
             done = done.slice(0, LIMITS.paths);
             active = active.slice(0, Math.max(0, LIMITS.paths - done.length));
+            api.markTruncated("パス数の上限");
           }
         }
         return done.concat(active);
       }
       // ADV-B2：高度差分ハンドラへ渡す基礎ヘルパー一式。
-      const mkAdvH = (api) => ({
+      const mkAdvH = (api, node) => ({
         num: (v, node) => numeric(v, node, api),
-        str: ahkStringOf,
+        // バッチ68（SMALL-REST-R25-01）：H.str は ahkStringOf の別名で
+        // あり、文字列化ガード（MethodError）も一元化の対象。委譲元の
+        // 文ノードを束ね、停止の行帰属を委譲先でも保つ。
+        str: (v) => ahkStringOf(v, node, api),
         unf,
         isFloat: isFloatVal,
         float: floatVal,
@@ -2161,6 +2662,14 @@ export const definition = {
       const semantics = {
         dialect: "ahk",
         logicalOperands: true,
+        // CONV-R9-SMALL-REST 是正：共有コアの var 読み取りは
+        // semantics.constants が無い方言へ JS の既定表
+        // {true, false, null} を適用する。AutoHotkey v2 の null は
+        // リテラルではなく通常の変数名（未設定なら読み取りエラー、
+        // ?? の未設定判定の対象）なので、既定表の null が JS の
+        // null 値として漏れていた。AHK の定数は true／false のみで、
+        // 読み取りは下の read フックが 1／0 として処理する。
+        constants: { true: 1, false: 0 },
         // RG-04 の差し替え口：共有実行器の表示も方言フォーマッタ
         // （ahkDisplay 経由）を通す。高度値の内部表現（__ahkType 等）が
         // トレースや最終状態の表示に漏れるのを防ぐ（基礎値の表示は
@@ -2197,9 +2706,13 @@ export const definition = {
             return null;
           }
           // RG-55: logical NOT yields 1/0, never a JS boolean.
-          if (a.k === "unary" && a.op === "!") {
+          // CONV-R8-SMALL-REST 是正：単語形 not も同じ規則（公式ドキュメント：
+          // NOT は ! と同義で 1／0 を返す）。従来は ! だけが横取りされ、
+          // not は共有評価器の JS 真偽値（true／false）がそのまま残って
+          // いた（(not 0) . "x" が "truex" になる等の学習者可視の誤値）。
+          if (a.k === "unary" && (a.op === "!" || a.op === "not")) {
             const value = api.read(a.arg, s);
-            if (isUnknown(value)) return {handled:true,value:{...unknown("!" + formatValue(value)),op:"!",a:value}};
+            if (isUnknown(value)) return {handled:true,value:{...unknown((a.op === "not" ? "not " : "!") + formatValue(value)),op:a.op,a:value}};
             // R7-41（修正バッチ13）：真偽判定は条件式と同じ規則を使う
             // （数値文字列は数値として解釈され、"0"／"0.0" は偽）。
             // 文字列 "0" を厳密比較だけで真と扱うと if と食い違う。
@@ -2220,7 +2733,7 @@ export const definition = {
               let target = api.read(a.target, s),
                 idxRaw = api.read(a.indexes[0], s);
               if (isUnknown(target) || isUnknown(idxRaw))
-                return { handled: true, value: unknown("実行時の添字による") };
+                return { handled: true, value: derivedUnknown("実行時の添字による", target, idxRaw) };
               if (Array.isArray(target)) {
                 let pos = ahkArrayPos(target.length, ahkIndex(idxRaw, a), a, api);
                 let v = target[pos - 1];
@@ -2229,18 +2742,60 @@ export const definition = {
               // ADV-B2 ゲート：Map の添字読みの高度委譲は高度有効時のみ。
               // 未適用時は基礎どおり後段の汎用オブジェクト扱いへ落ちる。
               if (advancedState.enabled && isAhkMap(target)) {
-                const v = advancedIndexRead({ target, idx: idxRaw, node: a, api, H: mkAdvH(api) });
+                const v = advancedIndexRead({ target, idx: idxRaw, node: a, api, H: mkAdvH(api, a) });
                 return { handled: true, value: typeof v === "boolean" ? (v ? 1 : 0) : v };
               }
+              // バッチ59（SMALL-REST-R16-02）：Float はプリミティブで
+              // プロパティを持たない。添字読みにもメンバー読み
+              // （バッチ53）と同ガードが無く、タグ付き内部表現の
+              // キー（v／__ahkFloat）が漏れていた。
+              if (isFloatVal(target))
+                api.fail("プロパティがありません：" + idxRaw, a);
               if (typeof target === "string") unsupported("文字列への添字アクセス", a.line);
+              // バッチ69（SMALL-REST-R26-01・キー変換の一般形）：Float
+              // キーはプリミティブな数値であり、その文字列表記
+              // （ahkFloatText）がプロパティ名になる。タグ付き内部表現
+              // のまま共有コアへ落とすと JS 変換で "[object Object]"
+              // へ潰れ、異なる Float 同士が同一キーに衝突していた。
+              // 文字列キーと同じ経路へ寄せる。
+              if (isFloatVal(idxRaw)) idxRaw = ahkFloatText(idxRaw.v);
               if (target && typeof target === "object" && typeof idxRaw === "string") {
-                let key = Object.keys(target).find(
-                  (k) => k.toLowerCase() === idxRaw.toLowerCase(),
-                );
+                // FIX58-AHK（SMALL-REST-R15-01）：添字形の文字列
+                // アクセスもドット形と対称に内部名を遮断する。
+                let key = ahkInternalKey(target, idxRaw.toLowerCase())
+                  ? ahkOwnKeyFor(target, idxRaw)
+                  : Object.keys(target).find(
+                      (k) => k.toLowerCase() === idxRaw.toLowerCase(),
+                    );
                 if (key === undefined) api.fail("プロパティがありません：" + idxRaw, a);
                 let v = target[key];
                 return { handled: true, value: typeof v === "boolean" ? (v ? 1 : 0) : v };
               }
+              // バッチ68（SMALL-REST-R25-01・キー変換）：平文オブジェ
+              // クトの添字キーはプロパティ名（文字列）であり、オブ
+              // ジェクト値をキーに使うには文字列化が要る。公式の変換
+              // 規則（String.htm）では ToString の無い値は MethodError
+              // であり、JS のキー変換で "[object Object]" へ潰すと
+              // 異なるオブジェクト同士が同一キーに衝突し参照同一性が
+              // 失われる。Map のオブジェクトキー（参照同一性で動作）
+              // とは扱いが異なることを、文字列化境界と同じ文面・分類
+              // で明示して止める。配列添字（ahkIndex の TypeError）は
+              // 対象外で従来どおり。Map はオブジェクトキーを参照同一性
+              // で扱う正当な経路（高度委譲で処理済み）のため対象外。
+              // バッチ69（SMALL-REST-R26-01）：バッチ68は Buffer／
+              // RegExMatchInfo を対象外として除外していたため、この2型
+              // では同じ変換が共有コアの汎用添字読みで JS のキー変換
+              // として黙って実行され、"[object Object]" キーの読み戻し
+              // と分類のずれた IndexError が残存した。対象型で分岐せず、
+              // 汎用プロパティストアへ落ちる全ての対象型（平文オブジェ
+              // クト・Buffer・RegExMatchInfo・Error 値）にガードを届か
+              // せる。
+              if (
+                target && typeof target === "object" &&
+                !isAhkMap(target) &&
+                idxRaw !== null && typeof idxRaw === "object" && !isFloatVal(idxRaw)
+              )
+                api.fail("この値には ToString メソッドがないため文字列に変換できません", a, "MethodError");
               return null;
             }
             return null;
@@ -2252,6 +2807,11 @@ export const definition = {
             if (isUnknown(target))
               return { handled: true, value: unknown(`${target.source}.${a.name}`, `${target.id}.${a.name}`) };
             if (target == null) return null;
+            // バッチ53（R9-SR-01）：Float はプリミティブでありプロパティ
+            // を持たない。内部のタグ付き表現（{__ahkFloat, v}）のキー
+            // （v／__ahkFloat 等）を学習者コードへ漏らしてはならない。
+            if (isFloatVal(target))
+              api.fail("プロパティがありません：" + a.name, a);
             let lname = a.name.toLowerCase();
             if (lname === "length") {
               if (Array.isArray(target)) return { handled: true, value: target.length };
@@ -2260,11 +2820,30 @@ export const definition = {
               // した場合だけの拡張例）。下の文字列プロパティなしエラーへ
               // 落とす。
             }
-            if (Array.isArray(target)) api.fail("プロパティがありません：" + a.name, a);
-            if (typeof target === "object") {
+            if (Array.isArray(target)) {
+              // バッチ56（UC-SR-R13-01・公式ドキュメントで決着）：Array は
+              // Object の派生であり、ad hoc な固有プロパティを持てる
+              // （公式 Objects.htm／ArrayObj.htm）。要素（数値キー）と
+              // Length（上で処理済み）はプロパティではないため除き、
+              // 利用者が追加した固有プロパティだけを読む。従来は名前を
+              // 問わず一律に「プロパティがありません」で停止していた。
               let key = Object.keys(target).find(
-                (k) => k.toLowerCase() === lname,
+                (k) => !/^\d+$/.test(k) && k.toLowerCase() === lname,
               );
+              if (key !== undefined) {
+                let v = target[key];
+                return { handled: true, value: typeof v === "boolean" ? (v ? 1 : 0) : v };
+              }
+              api.fail("プロパティがありません：" + a.name, a);
+            }
+            if (typeof target === "object") {
+              // FIX58-AHK（SMALL-REST-R15-01）：内部名は実キーとして
+              // 返さない（利用者の分離キー固有プロパティだけが対象）。
+              let key = ahkInternalKey(target, lname)
+                ? ahkOwnKeyFor(target, a.name)
+                : Object.keys(target).find(
+                    (k) => k.toLowerCase() === lname,
+                  );
               if (key !== undefined) {
                 let v = target[key];
                 return { handled: true, value: typeof v === "boolean" ? (v ? 1 : 0) : v };
@@ -2300,7 +2879,12 @@ export const definition = {
             if (lname === "a_titlematchmode")
               return { handled: true, value: s.model.titleMatchMode ?? 2 };
             if (AHK_BUILTIN_RUNTIME.has(lname))
-              return { handled: true, value: unknown(a.name) };
+              return {
+                handled: true,
+                value: AHK_BUILTIN_VOLATILE.has(lname)
+                  ? api.freshUnknown(a.name, s)
+                  : unknown(a.name),
+              };
           }
           return null;
         },
@@ -2341,15 +2925,45 @@ export const definition = {
             // ADV-B2 ゲート：Map の添字書きの高度委譲は高度有効時のみ。
             // 未適用時は基礎どおり後段の汎用オブジェクト扱いへ落ちる。
             if (advancedState.enabled && isAhkMap(target))
-              return advancedIndexWrite({ target, idx: idxRaw, value: v, H: mkAdvH(api) });
+              return advancedIndexWrite({ target, idx: idxRaw, value: v, H: mkAdvH(api, a) });
+            // バッチ59（SMALL-REST-R16-02）：Float への添字書きも
+            // メンバー読みと同じく停止する（タグ付き内部表現の
+            // キーを書き換えて数値そのものや型を壊していた）。
+            if (isFloatVal(target))
+              api.fail("プロパティがありません：" + idxRaw, a);
+            // バッチ69（SMALL-REST-R26-01）：読み側と対称に、Float
+            // キーはその文字列表記をプロパティ名として文字列キーの
+            // 経路へ寄せる（タグ付き表現のまま共有コアへ落とすと
+            // "[object Object]" キーが作られていた）。
+            if (isFloatVal(idxRaw)) idxRaw = ahkFloatText(idxRaw.v);
             if (target && typeof target === "object" && typeof idxRaw === "string") {
-              let key =
-                Object.keys(target).find(
-                  (k) => k.toLowerCase() === idxRaw.toLowerCase(),
-                ) ?? idxRaw;
+              // FIX58-AHK（SMALL-REST-R15-01）：内部名への書きは
+              // 内部キーを上書きせず分離キーへ書く。
+              let key = ahkInternalKey(target, idxRaw.toLowerCase())
+                ? ahkSeparatedKey(target, idxRaw)
+                : Object.keys(target).find(
+                    (k) => k.toLowerCase() === idxRaw.toLowerCase(),
+                  ) ?? idxRaw;
               target[key] = v;
               return true;
             }
+            // バッチ68（SMALL-REST-R25-01・キー変換）：読み側と同じく、
+            // 平文オブジェクトへのオブジェクトキー書き込みは文字列化
+            // して衝突させる現行挙動（共有コアの JS キー変換）を許さず、
+            // MethodError で止める（根拠は読み側のコメント参照）。
+            // バッチ69（SMALL-REST-R26-01）：読み側と対称に、対象型の
+            // 除外（Buffer／RegExMatchInfo）を外す。除外先では書き込み
+            // が共有コアの x[key] = v へ落ち、"[object Object]" プロパ
+            // ティを黙って作っていた（文字列キーで読み戻せ、異なるオ
+            // ブジェクト同士が衝突し、Buffer では後続の整数添字読み
+            // まで壊れた）。Map のみ、参照同一性の正当な経路（高度委
+            // 譲で処理済み）として対象外を維持する。
+            if (
+              target && typeof target === "object" &&
+              !isAhkMap(target) &&
+              idxRaw !== null && typeof idxRaw === "object" && !isFloatVal(idxRaw)
+            )
+              api.fail("この値には ToString メソッドがないため文字列に変換できません", a, "MethodError");
             return false;
           }
           // RG-48: property assignment resolves names case-insensitively.
@@ -2357,6 +2971,13 @@ export const definition = {
             let target = api.read(a.target, s);
             if (isUnknown(target)) return false;
             let lname = a.name.toLowerCase();
+            // バッチ59（SMALL-REST-R16-02）：Float へのメンバー書き
+            // もメンバー読み（バッチ53）と同じく停止する。従来は
+            // タグ付き内部表現が通常オブジェクトとして書き換わり、
+            // 数値そのものの改変・Type の破壊・最終状態への内部
+            // オブジェクト露出が起きていた。
+            if (isFloatVal(target))
+              api.fail("プロパティがありません：" + a.name, node);
             if (Array.isArray(target)) {
               if (lname === "length") {
                 if (typeof v !== "number" || !Number.isInteger(v) || v < 0)
@@ -2367,7 +2988,16 @@ export const definition = {
                 target.length = v;
                 return true;
               }
-              api.fail("プロパティがありません：" + a.name, node);
+              // バッチ56（UC-SR-R13-01）：Array への任意プロパティ代入は
+              // 公式仕様で許される（Object 派生の ad hoc プロパティ）。
+              // 要素とは別のストアとして、名前の大文字小文字を区別せず
+              // 固有プロパティへ保存する。
+              let key =
+                Object.keys(target).find(
+                  (k) => !/^\d+$/.test(k) && k.toLowerCase() === lname,
+                ) ?? a.name;
+              target[key] = v;
+              return true;
             }
             // ADV-B2：Map.CaseSense の代入は公式仕様どおりに扱う
             // （Map が空でないときの代入は例外。値域は On／Off／Locale
@@ -2378,19 +3008,36 @@ export const definition = {
                 api.fail("CaseSense は Map が空のときだけ変更できます", node, "Error");
               const raw = typeof v === "string" ? v.trim().toLowerCase() : v;
               let canonical = null;
-              if (raw === "on" || raw === 1 || raw === true) canonical = "On";
-              else if (raw === "off" || raw === 0 || raw === false) canonical = "Off";
+              if (raw === "on" || raw === "true" || raw === 1 || raw === true) canonical = "On";
+              else if (raw === "off" || raw === "false" || raw === 0 || raw === false) canonical = "Off";
               else if (raw === "locale") canonical = "Locale";
+              // バッチ70（UC-SMALL-REST-R27-01 を欠陥として是正）：
+              // 数値の真偽は公式 Concepts.htm の Boolean 定義（0 は偽、
+              // それ以外は真）で全 CaseSense 位置と統一する。従来は
+              // Integer 2・Float・数値文字列 "1" がここだけ ValueError
+              // になっていた（文字列 "1" は raw が文字列のまま数値 1 と
+              // 一致しなかった分を含む）。
+              else {
+                const num = typeof v === "number" ? v
+                  : isFloatVal(v) ? v.v
+                  : typeof v === "string" ? ahkNumericValue(v.trim())
+                  : null;
+                if (num !== null && num !== undefined) canonical = num !== 0 ? "On" : "Off";
+              }
               if (canonical === null)
                 api.fail("CaseSense には On／Off／Locale を指定してください", node, "ValueError");
               target.CaseSense = canonical;
               return true;
             }
             if (target && typeof target === "object") {
-              let key =
-                Object.keys(target).find(
-                  (k) => k.toLowerCase() === lname,
-                ) ?? a.name;
+              // FIX58-AHK（SMALL-REST-R15-01）：内部名への書きは
+              // 型マーカー等の内部キーを上書きせず、分離キーへ通常の
+              // 固有プロパティとして書く（Type や実体の不変を保つ）。
+              let key = ahkInternalKey(target, lname)
+                ? ahkSeparatedKey(target, a.name)
+                : Object.keys(target).find(
+                    (k) => k.toLowerCase() === lname,
+                  ) ?? a.name;
               target[key] = v;
               return true;
             }
@@ -2403,7 +3050,7 @@ export const definition = {
           // の semantics-advanced.js ハンドラへの委譲は高度有効時のみ。
           // 未適用時は専用ノード自体が生成されず、基礎経路と一致する。
           if (advancedState.enabled && ADVANCED_STEP_KINDS.has(n.k))
-            return advancedStep({ s, api, H: mkAdvH(api) }, n);
+            return advancedStep({ s, api, H: mkAdvH(api, n) }, n);
           // RG-33: Loop…Until nodes are executed here; RG-08 for loops
           // likewise; all other nodes fall through to the shared
           // executor.
@@ -2482,6 +3129,27 @@ export const definition = {
             : { previous, next };
         },
         binary(op, a, b, node, s, api) {
+          // CONV-R8-SMALL-REST 是正：AutoHotkey v2 に二項の % 演算子はない
+          // （公式の演算子表にある % は %式% のデリファレンスのみで、剰余は
+          // Mod() 関数）。従来は二項 % が共有評価器の JS 剰余として無言で
+          // 計算されていたため、演算子を名指して止める。未確定値の伝播より
+          // 前に判定し、不正な演算子を未確定式へ吸収させない
+          // （CONV-R5-XPARSE の単項演算子是正と同じ方針）。
+          if (op === "%")
+            api.fail("未対応：AutoHotkeyに % 演算子はありません（剰余は Mod() を使います）", node, "未対応");
+          // CONV-R9-SMALL-REST 是正：=== も AutoHotkey v2 の演算子表に
+          // 存在しない（大文字小文字を区別する等価比較は ==、区別しない
+          // 比較は =）。従来は共有評価器の JS 厳密等価として無言で
+          // 計算されていたため、% と同じく未確定値の伝播より前に
+          // 演算子を名指して止める。
+          if (op === "===")
+            api.fail("未対応：AutoHotkeyに === 演算子はありません（大文字小文字を区別する比較は == を使います）", node, "未対応");
+          // バッチ53（R9-SR-02）：prescan を経ない経路でも、v2 に無い
+          // 演算子が共有評価器で計算されることがないよう二重に止める。
+          if (op === "<>")
+            api.fail("未対応：AutoHotkeyに <> 演算子はありません（不等号は != を使います）", node, "未対応");
+          if (op === "%/%" || op === "%%" || op === "%in%")
+            api.fail(`未対応：AutoHotkeyに ${op} 演算子はありません`, node, "未対応");
           if (isUnknown(a) || isUnknown(b)) {
             // RG-13: the learner-facing label of an indeterminate
             // concatenation is ".", never the internal ".concat" token.
@@ -2500,6 +3168,18 @@ export const definition = {
           // 演算子表）。従来は `*` の単独名指しで未対応停止していた。
           if (op === "**") {
             a = numeric(a, node, api); b = numeric(b, node, api);
+            // CONV-R9-SMALL-REST 是正：公式ドキュメント（** 演算子）は
+            // 0 の 0 乗を「結果は未定義で例外」、負の基数に非整数の指数を
+            // 使うことを「例外」と明記する（0 の負の指数も 0 除算として
+            // 例外になる）。従来は JS の累乗で 0**0 が 1 を返し、残りも
+            // 「未確認」の範囲外停止に化けていたため、文書化された例外
+            // として原因を名指して止める。
+            if (a === 0 && b === 0)
+              api.fail("0 の 0 乗は定義されていません", node);
+            if (a === 0 && b < 0)
+              api.fail("0 を負の数で累乗できません（0 による除算と同じです）", node);
+            if (a < 0 && !Number.isInteger(b))
+              api.fail("負の数を整数でない数で累乗できません", node);
             const result = numeric(a ** b, node, api);
             return floatIn || !Number.isInteger(result) ? floatVal(result) : result;
           }
@@ -2520,11 +3200,21 @@ export const definition = {
             return value;
           }
           if (op === "." || op === ".concat") {
-            const la = fa ? ahkFloatText(a) : ahkStringOf(a);
-            const lb = fb ? ahkFloatText(b) : ahkStringOf(b);
+            // バッチ67（SMALL-REST-R24-01）：連結の文字列化は String()
+            // ハンドラと同じ規律に揃える。公式 String.htm ではオブジェ
+            // クトの文字列変換は ToString メソッドを呼び、無ければ
+            // MethodError で停止する。従来は ahkStringOf が JS の
+            // String() へ落ち、"[object Object]"（配列は "1,2"）という
+            // JS 内部表現の誤値を返していた。Float は unf 済みで数値に
+            // なっているため、ここに残るオブジェクトは全て変換不可。
+            for (const v of [a, b])
+              if (v !== null && typeof v === "object")
+                api.fail("この値には ToString メソッドがないため文字列に変換できません", node, "MethodError");
+            const la = fa ? ahkFloatText(a) : ahkStringOf(a, node, api);
+            const lb = fb ? ahkFloatText(b) : ahkStringOf(b, node, api);
             // P-N1（値サイズ上限）：共有コアの concatGuard と同じ上限を
             // ここでも守る（超えたら実体を作らず未確定値へ倒す）。
-            if (la.length + lb.length > 200000) return unknown("とても長い文字列");
+            if (la.length + lb.length > 200000) return derivedUnknown("とても長い文字列", la, lb);
             return la + lb;
           }
           if (["=", "==", "!=", "!=="].includes(op)) {
@@ -2552,6 +3242,20 @@ export const definition = {
                 const ns = numIsFloat ? ahkFloatText(num) : String(num);
                 equal = ["=", "!="].includes(op) ? fold(str) === fold(ns) : str === ns;
               }
+            } else if (
+              (a !== null && typeof a === "object") ||
+              (b !== null && typeof b === "object")
+            ) {
+              // バッチ68（SMALL-REST-R25-02）：公式 Concepts.htm は
+              // 「Two object references compare equal only if they refer
+              // to the same object」と定める。オブジェクトが関与する
+              // 比較は参照同一性でのみ判定し、文字列・数値とは同一
+              // オブジェクトではあり得ないため常に不一致とする。従来は
+              // JS の緩い等値へ落ち、{a:1} = "[object Object]"、
+              // [1,2] = "1,2"、[] = "" 等が真になっていた。Float は
+              // unf 済みで数値化されているため、ここに残るオブジェ
+              // クトは全て実オブジェクトである。
+              equal = a === b;
             } else {
               equal = a == b;
             }
@@ -2571,6 +3275,14 @@ export const definition = {
           // internal spelling.
           if (n === "__ahkuntil__")
             api.fail("この構文は説明に対応していません：Until 節（対応する Loop がありません）", node, "未対応");
+          // CONV-R8-SMALL-REST：Try に付随しない Catch／Else／Finally 節も
+          // Until と同じく節の名前で止める（従来は名前のない汎用文面だった）。
+          if (n === "__ahkcatch__")
+            api.fail("この構文は説明に対応していません：Catch 節（対応する Try がありません）", node, "未対応");
+          if (n === "__ahkelse__")
+            api.fail("この構文は説明に対応していません：Else 節（対応する Try がありません）", node, "未対応");
+          if (n === "__ahkfinally__")
+            api.fail("この構文は説明に対応していません：Finally 節（対応する Try がありません）", node, "未対応");
           if (n.startsWith("__ahk"))
             api.fail("この構文は説明に対応していません", node, "未対応");
           // RG-08 (R13-N5): IsSet/IsSetRef inspect the argument without
@@ -2634,7 +3346,9 @@ export const definition = {
                 const v = s.vars[varKey];
                 const kind = Array.isArray(v)
                   ? "配列"
-                  : isUnknown(v)
+                  : isFloatVal(v)
+                    ? "数値"
+                    : isUnknown(v)
                     ? "未確定値"
                     : typeof v === "number"
                       ? "数値"
@@ -2690,7 +3404,7 @@ export const definition = {
           // 対象にする（公式 WinTitle の規則）。
           function titleMatches(w, title) {
             let mode = s.model.titleMatchMode || 2;
-            const text = ahkStringOf(title);
+            const text = ahkStringOf(title, node, api);
             return mode === 1
               ? w.title.startsWith(text)
               : mode === 3
@@ -2714,11 +3428,11 @@ export const definition = {
                 w.exists !== false &&
                 titleMatches(w, title) &&
                 (!winText ||
-                  String(w.text).toLowerCase().includes(String(winText).toLowerCase())) &&
+                  String(w.text).toLowerCase().includes(ahkStringOf(winText, node, api).toLowerCase())) &&
                 (!excludeTitle ||
-                  !String(w.title).toLowerCase().includes(String(excludeTitle).toLowerCase())) &&
+                  !String(w.title).toLowerCase().includes(ahkStringOf(excludeTitle, node, api).toLowerCase())) &&
                 (!excludeText ||
-                  !String(w.text).toLowerCase().includes(String(excludeText).toLowerCase())),
+                  !String(w.text).toLowerCase().includes(ahkStringOf(excludeText, node, api).toLowerCase())),
             );
           }
           function window(title) {
@@ -2765,7 +3479,13 @@ export const definition = {
               return null;
             }
             case "winclose": {
-              let w = findWindows(vals)[0];
+              // バッチ53（R9-SR-10）：公式 WinClose.htm の署名は
+              // WinClose(WinTitle, WinText, SecondsToWait, ExcludeTitle,
+              // ExcludeText) で、第3引数は SecondsToWait。findWindows の
+              // [Title, Text, ExcludeTitle, ExcludeText] へは第3引数を
+              // 除いて渡す（従来は1つずれて SecondsToWait が
+              // ExcludeTitle として誤解釈されていた）。
+              let w = findWindows([vals[0], vals[1], vals[3], vals[4]])[0];
               if (!w)
                 api.fail("対象ウィンドウがありません", node, "TargetError");
               s.ahkLastFound = w.id;
@@ -2801,10 +3521,10 @@ export const definition = {
               s.model.keys ??= [];
               s.model.keys.push({ windowId: w.id, mode: name, value: text });
               if (isUnknown(text)) {
-                w.text = unknown("送信する文字による");
+                w.text = derivedUnknown("送信する文字による", text);
                 return null;
               }
-              text = ahkStringOf(text);
+              text = ahkStringOf(text, node, api);
               // NX-N22: the note quotes the text as written. Keep a
               // display copy before "{Enter}" is expanded to a real
               // newline for the model state, and show any literal
@@ -2835,7 +3555,7 @@ export const definition = {
                 : isUnknown(w.text)
                   ? w.text
                   : String(w.text || "").length + text.length > 200000
-                    ? unknown("とても長い文字列")
+                    ? derivedUnknown("とても長い文字列", w.text, text)
                     : String(w.text || "") + text;
               w.selectionAll = false;
               api.note(
@@ -2891,7 +3611,7 @@ export const definition = {
                 line: node.line,
               });
               api.note(s, node, "メッセージを表示します");
-              return unknown("MsgBoxのボタン");
+              return api.freshUnknown("MsgBoxのボタン", s);
             default: {
               // ADV-B2 ゲート：高度差分の関数／メソッドの semantics-
               // advanced.js ハンドラ表への委譲は高度有効時のみ。未適用時
@@ -2899,7 +3619,7 @@ export const definition = {
               // 名前も同様に停止する。
               if (advancedState.enabled) {
                 const adv = dispatchAdvancedCall({
-                  name, args, node, s, api, vals, H: mkAdvH(api),
+                  name, args, node, s, api, vals, H: mkAdvH(api, node),
                 });
                 if (adv?.handled) return adv.value;
               }
@@ -2978,7 +3698,13 @@ export const definition = {
               ["マウス", formatValue(p.model.mouse)],
               [
                 "イベント終了前のローカル変数（終了時に破棄）",
-                formatValue(p.model.lastEventLocals || {}),
+                // バッチ66（BROWSER-R23-01）：このダンプ経路だけが
+                // ahkDisplay を経由せず生の formatValue で整形して
+                // いたため、Error 値の内部キー（__ahkType／
+                // __ahkErrMark）が最終状態に漏出していた。他の表示
+                // 経路（代入トレース・整形済み最終状態）と同じ fmt
+                // （ahkDisplay 経由）を通す。
+                fmt(p.model.lastEventLocals || {}),
               ],
             ],
           },

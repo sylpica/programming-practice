@@ -758,7 +758,7 @@ export const REFERENCE = [
   "returns": "モジュール",
   "example": "import math\nprint(math.sqrt(81))",
   "expected": "9.0",
-  "pitfalls": "sqrt の戻り値は float。複素数が必要なら cmath を使う。本アプリで確定計算できるのは math.sqrt／fabs／floor／ceil と定数（pi／e／tau／inf／nan）のみで、その他の関数（sin／cos／log／gcd／pow／factorial／trunc／isqrt 等）は未確定値になる。",
+  "pitfalls": "sqrt の戻り値は float。複素数が必要なら cmath を使う。本アプリでも sin／cos／log／gcd／pow／factorial／trunc／isqrt 等の主な関数は確定計算できる（定数 pi／e／tau／inf／nan も使える）。",
   "related": [
    "random",
    "abs",
@@ -1279,7 +1279,7 @@ export const REFERENCE = [
   "returns": "str: 小文字化した新しい文字列",
   "example": "print(\"HELLO\".lower())",
   "expected": "hello",
-  "pitfalls": "元の文字列は変更されない。大文字小文字を区別しない比較では、対象によって casefold() の方が適する場合がある（本アプリでは casefold は未対応）。",
+  "pitfalls": "元の文字列は変更されない。大文字小文字を区別しない比較では、対象によって casefold() の方が適する場合がある（ß を ss に変える str.casefold も本アプリで対応している）。",
   "related": [
    "str.upper",
    "str",

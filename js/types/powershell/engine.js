@@ -36,7 +36,7 @@ import {
   reservedDeviceName,
 } from "../shell/model.js";
 import { parsePS, PSParser } from "./parser.js";
-import { toLearnerError } from "../../core/script.js";
+import { toLearnerError, derivedUnknown } from "../../core/script.js";
 import {
   VALUE_LENGTH_LIMIT,
   truncateDisplayText,
@@ -67,6 +67,13 @@ const hashKey = (v, k) =>
       ? k
       : undefined;
 const isObject = (v) => v?.kind === "ps-object";
+/* EXP3-Y5: 基礎コマンドレットのうち、スクリプトブロックを取る
+ * 名前付きパラメータ（command() の束縛で未評価のまま渡す対象）。
+ * 高度コマンドレット側はレジストリ項目の blocks 宣言を使う。 */
+const BLOCK_PARAMETERS = {
+  "where-object": ["filterscript"],
+  "foreach-object": ["process"],
+};
 const enumerate = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 const scalar = (values) =>
   values.length === 0 ? null : values.length === 1 ? values[0] : values;
@@ -127,7 +134,10 @@ function psFiniteSafe(v, seen = new Map()) {
   for (const [k, x] of Object.entries(v)) out[k] = psFiniteSafe(x, seen);
   return out;
 }
-export function psFormat(v) {
+export function psFormat(v, seen = new Set()) {
+  // 既存の .map(psFormat) 呼び出しは第2引数へ index を渡すため、Set で
+  // なければ新規の祖先集合として扱う（各要素は独立に整形するのが従来形）。
+  if (!(seen instanceof Set)) seen = new Set();
   if (isUnknown(v)) return formatValue(v);
   if (v == null) return "$null";
   if (typeof v === "boolean") return v ? "True" : "False";
@@ -135,7 +145,16 @@ export function psFormat(v) {
   // R24-N14: バージョンオブジェクトは、その文字列表記（"7.4"）で表示する。
   if (isObject(v) && v.displayText !== undefined)
     return truncateDisplayText(String(v.displayText));
+  // バッチ53統合裁定：循環構造（$h["self"]=$h 等）は表示整形が無限再帰し、
+  // V8 のスタック上限 RangeError になっていた。従来は汎用変換（R25-N3 の
+  // 契約）で受けていたが、XPLAT-08 がスタック上限を資源上限文言へ変換する
+  // ようになったため、循環はここで検出してホスト例外として投げ、汎用変換に
+  // 落とす（資源上限の誤診を防ぐ）。seen は経路上の祖先だけを保持し、
+  // 循環でない繰り返し参照は従来どおり展開する。
+  if ((isObject(v) || Array.isArray(v)) && seen.has(v))
+    throw new TypeError("cyclic value cannot be formatted");
   if (isObject(v)) {
+    seen.add(v);
     // R25-N16: 入れ子オブジェクトを平らに展開すると、入れ子側の
     // プロパティ行と親自身の同名プロパティ行が同一文字列で二重に並ぶ
     // ことがある（PathInfo では Drive.Provider の展開行と PathInfo 自身の
@@ -146,7 +165,8 @@ export function psFormat(v) {
     // 継続行等）は重複判定の対象にしない。
     const lines = (
       v.psType === "Hashtable" ? [...v.entries] : Object.entries(v.properties)
-    ).flatMap(([k, x]) => `${k} : ${psFormat(x)}`.split("\n"));
+    ).flatMap(([k, x]) => `${k} : ${psFormat(x, seen)}`.split("\n"));
+    seen.delete(v);
     return truncateDisplayText(
       lines
         .filter(
@@ -158,9 +178,31 @@ export function psFormat(v) {
   }
   // P-N2: 表示専用の整形では、長い文字列・大きな配列の表示を省略記法
   // つきで切り詰める（状態スナップショットの肥大防止。値は変えない）。
-  if (Array.isArray(v))
-    return truncateDisplayText("@(" + v.map(psFormat).join(", ") + ")");
+  if (Array.isArray(v)) {
+    seen.add(v);
+    const body = v.map((x) => psFormat(x, seen)).join(", ");
+    seen.delete(v);
+    return truncateDisplayText("@(" + body + ")");
+  }
   return truncateDisplayText(String(v));
+}
+// FIX54-PS-02（SMALL-PS-R11-02）: 循環を含む値の「表示」は統合 §3.2
+// 裁定どおり psFormat の TypeError を汎用エラーへ落とす（パイプライン
+// 出力等の表示経路は psFormat をそのまま使う）。一方、代入・パイプ
+// ラインの trace ナレーション、最終状態スナップショット、エラー文面
+// への値の引用は表示経路ではない。これらが TypeError を伝播させると、
+// 循環値の生成そのもの・循環を含まないメンバー参照・無関係な後続文
+// まで実行全体（パス0件）が全損する（実 PowerShell では生成・参照は
+// 正常に動作する）。表示でない文脈では本関数で受け、循環を含む旨の
+// プレースホルダへ置き換える。循環でない値は従来どおり完全展開する。
+function psFormatSafe(v) {
+  try {
+    return psFormat(v);
+  } catch (e) {
+    if (e instanceof TypeError && /cyclic/.test(e.message))
+      return "（循環参照を含む値）";
+    throw e;
+  }
 }
 function truth(v) {
   if (isUnknown(v)) return v;
@@ -183,7 +225,7 @@ function numeric(v, node) {
     if (hex) return (hex[1] === "-" ? -1 : 1) * parseInt(hex[2], 16);
     if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(t)) return Number(t);
   }
-  fail("数値へ変換できません：" + psFormat(v), node.line, "RuntimeException");
+  fail("数値へ変換できません：" + psFormatSafe(v), node.line, "RuntimeException");
 }
 // P-N1: 値の「総内容量」の見積もり。状態スナップショットの転送
 // （structuredClone）では、同じ文字列への参照でも要素ごとに複製される
@@ -216,7 +258,7 @@ function text(v, node) {
   if (typeof v === "number") return numberText(v, node);
   if (typeof v === "boolean") return v ? "True" : "False";
   if (Array.isArray(v)) {
-    if (v.some(isUnknown)) return unknown("配列を展開した文字列");
+    if (v.some(isUnknown)) return derivedUnknown("配列を展開した文字列", v);
     // P-N1: 配列の文字列化も、連結前に累積長を見積もる（同じ大きな要素を
     // 多数含む配列で実体が爆発しないようにする）。
     let total = 0,
@@ -225,7 +267,7 @@ function text(v, node) {
       const part = text(x, node);
       if (isUnknown(part)) return part;
       total += part.length + 1;
-      if (total > VALUE_LENGTH_LIMIT) return unknown("とても長い文字列");
+      if (total > VALUE_LENGTH_LIMIT) return derivedUnknown("とても長い文字列", v);
       parts.push(part);
     }
     return parts.join(" ");
@@ -1022,7 +1064,7 @@ export function simulatePowerShell(source, model, limits) {
           total > VALUE_LENGTH_LIMIT ||
           contentSize(a) + contentSize(b) > VALUE_LENGTH_LIMIT
         )
-          return unknown("とても長い配列");
+          return derivedUnknown("とても長い配列", a, b);
         return [...a, ...(Array.isArray(b) ? b : [b])];
       }
       if (op === "+" && typeof a === "string") {
@@ -1032,7 +1074,7 @@ export function simulatePowerShell(source, model, limits) {
         // 結果は Python 系統と同じく未確定値へ倒す。
         if (a.length + tb.length > VALUE_LENGTH_LIMIT)
           return {
-            ...unknown("とても長い文字列"),
+            ...derivedUnknown("とても長い文字列", a, tb),
             valueType: "string",
             compound: true,
           };
@@ -1193,13 +1235,31 @@ export function simulatePowerShell(source, model, limits) {
           // 込めるため、累積長が上限を超えたら実体を作らず未確定値へ倒す。
           if (result.length > VALUE_LENGTH_LIMIT)
             return {
-              ...unknown("とても長い文字列"),
+              ...derivedUnknown("とても長い文字列", result),
               valueType: "string",
               compound: true,
             };
           const c = a.value[i];
           if (c === "`") {
             const e = a.value[++i];
+            // CONV-R8-SMALL-PS: `e（ESC）と `u{...}（Unicode エスケープ）が
+            // 表に無く、どちらも文字そのものへ化けていた（"`u{41}" が
+            // "A" にならず "u{41}" と表示される等）。本体 tokenizer の
+            // GetEscapeSequence／ScanUnicodeEscape（v7.4.6）に合わせる:
+            // `u は {16進1〜6桁} が必須で、不正な形は構文エラー。
+            if (e === "u") {
+              const m = a.value.slice(i + 1).match(/^\{([0-9A-Fa-f]{1,6})\}/),
+                cp = m ? parseInt(m[1], 16) : NaN;
+              if (!m || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff))
+                fail(
+                  "不正なUnicodeエスケープです：`u{16進数} の形で指定します",
+                  a.line,
+                  "SyntaxError",
+                );
+              result += String.fromCodePoint(cp);
+              i += 1 + m[0].length;
+              continue;
+            }
             result +=
               {
                 n: "\n",
@@ -1208,6 +1268,7 @@ export function simulatePowerShell(source, model, limits) {
                 0: "\0",
                 a: "\x07",
                 b: "\b",
+                e: "\x1b",
                 f: "\f",
                 v: "\v",
               }[e] ??
@@ -1254,6 +1315,30 @@ export function simulatePowerShell(source, model, limits) {
               .slice(i)
               .match(/^\$(?:\{([^}]+)\}|([\p{L}_][\p{L}\p{N}_]*|\?|\$|\^))/u);
             if (m) {
+              // CONV-R5-SMALL: 補間内のスコープ／ドライブ修飾子つき変数
+              // （$env:PATH、${env:PATH}）も名指しで止める。従来は修飾子
+              // の前半だけが空に化けて「:PATH」が文字列に残る等、無言で
+              // 壊れた文字列になっていた。
+              const qualified =
+                m[1] && m[1].includes(":")
+                  ? "${" + m[1] + "}"
+                  : m[2] &&
+                      a.value[i + m[0].length] === ":" &&
+                      /[\p{L}_]/u.test(a.value[i + m[0].length + 1] ?? "")
+                    ? "$" +
+                      m[2] +
+                      ":" +
+                      a.value
+                        .slice(i + m[0].length + 1)
+                        .match(/^[\p{L}\p{N}_]*/u)[0]
+                    : null;
+              if (qualified)
+                fail(
+                  "未対応：スコープ／ドライブ修飾子つき変数（" +
+                    qualified +
+                    "）はモデルで未対応です",
+                  a.line,
+                );
               const v = text(get(s, m[1] || m[2]), a);
               if (isUnknown(v)) {
                 unknownParts.push(v);
@@ -1308,6 +1393,15 @@ export function simulatePowerShell(source, model, limits) {
         );
       }
       if (a.k === "assign-expr") {
+        // EXP3-Y5: ??= は左辺が $null のときだけ右辺を評価する
+        // （短絡）。$null でなければ右辺を評価せず現在の値が式の値。
+        // 未確定値なら $null かどうか確定できないため未確認で止める。
+        if (a.op === "??=") {
+          const cur = read(a.target, s, api);
+          if (isUnknown(cur))
+            fail("未確認：??= の代入先の現在値が未確定です", a.line, "未確認");
+          if (cur !== null && cur !== undefined) return cur;
+        }
         // R29-N13: 括弧内・条件内の代入式。代入した値そのものが式の値。
         let v = only(a.value, s, api, a);
         if (v === undefined) v = null;
@@ -1320,7 +1414,7 @@ export function simulatePowerShell(source, model, limits) {
             "未対応の型変換：[" + a.castTypes.join("][") + "]",
             a.line,
           );
-        if (a.op !== "=")
+        if (a.op !== "=" && a.op !== "??=")
           v = binary(
             a.op[0],
             read(a.target, s, api),
@@ -1358,7 +1452,7 @@ export function simulatePowerShell(source, model, limits) {
             );
           const isDbl =
             castDbl ||
-            (a.op === "="
+            (a.op === "=" || a.op === "??="
               ? rhs
                 ? exprIsDouble(rhs, s)
                 : !!s.ps.lastDbl
@@ -1471,25 +1565,70 @@ export function simulatePowerShell(source, model, limits) {
             "引数変換エラー：値を " +
               attrFullName +
               " へ変換できません：" +
-              psFormat(v),
+              psFormatSafe(v),
             a.line,
             "ParameterBindingException",
           );
         }
         fail("未対応の型変換：[" + a.type + "]", a.line);
       }
-      if (a.k === "member")
-        return property(read(a.target, s, api), memberKey(a, s, api), a);
+      if (a.k === "member") {
+        const targetValue = read(a.target, s, api);
+        // EXP3-Y5: null条件アクセス（?.）。対象が $null ならメンバー
+        // 名の式も評価せず $null を返す。対象が未確定値なら $null か
+        // どうか確定できないため、名前式は評価せず結果を未確定値と
+        // して扱う。連鎖の後続リンクも cond のため、$null は連鎖
+        // 全体へ伝播する（パーサ側で後続リンクへも cond を付ける）。
+        if (a.cond) {
+          if (targetValue === null || targetValue === undefined) return null;
+          if (isUnknown(targetValue))
+            return derivedUnknown("null条件アクセスの対象", targetValue);
+        }
+        return property(targetValue, memberKey(a, s, api), a);
+      }
+      if (a.k === "methodcall") {
+        // 統合バッチ44（F5-PS 裁定）：メソッド呼び出しは実行段階で裁定する。
+        // ?. 連鎖（cond）はメンバーアクセスと同じく $null で短絡し、
+        // 対象が未確定値なら未確定値を返す。受け手が $null（未定義変数の
+        // 読みも $null になる）なら $null 固有の実行時エラー。それ以外は
+        // 従来の「未対応：.NETメソッド呼び出し」停止（文面は不変）。
+        // 引数は呼び出し自体が未対応のため評価しない。
+        const m = a.member;
+        const targetValue = read(m.target, s, api);
+        if (m.cond) {
+          if (targetValue === null || targetValue === undefined) return null;
+          if (isUnknown(targetValue))
+            return derivedUnknown("null条件アクセスの対象", targetValue);
+        }
+        if (targetValue === null || targetValue === undefined)
+          fail(
+            "$null の値に対してメソッドを呼び出すことはできません",
+            a.line,
+            "RuntimeException",
+          );
+        if (isUnknown(targetValue))
+          fail(
+            "未確認：メソッド呼び出しの対象が確定していません",
+            a.line,
+            "未確認",
+          );
+        fail("未対応：.NETメソッド呼び出し " + memberKey(m, s, api), a.line);
+      }
       if (a.k === "ternary") {
         // R28-N7: 三項演算子。選ばれた側だけを評価する（実物どおりの
         // 短絡）。条件が未確定値の場合は捏造せず未確定値として返す。
-        const tv = truth(read(a.test, s, api));
-        if (isUnknown(tv)) return { ...unknown("三項演算子の条件") };
+        const testVal = read(a.test, s, api);
+        const tv = truth(testVal);
+        if (isUnknown(tv)) return { ...derivedUnknown("三項演算子の条件", testVal, a.then, a.else) };
         return tv ? read(a.then, s, api) : read(a.else, s, api);
       }
       if (a.k === "index") {
-        const v = read(a.target, s, api),
-          i = read(a.index, s, api);
+        const v = read(a.target, s, api);
+        // EXP3-Y5: null条件添字（?[]）。対象が $null なら添字式も
+        // 評価せず $null を返す（通常の添字は $null 対象でエラーに
+        // なる点が異なる）。未確定値の対象は従来どおり未確認で止める。
+        if (a.cond && (v === null || v === undefined)) return null;
+        const i = read(a.index, s, api);
         if (isUnknown(v) || isUnknown(i))
           fail("未確認：添字が確定していません", a.line, "未確認");
         if (isObject(v) && v.psType === "Hashtable")
@@ -1585,7 +1724,12 @@ export function simulatePowerShell(source, model, limits) {
         // 右辺を評価する（短絡）。型演算子は右辺ノード（型名）を必要と
         // するため、値へ潰す前にここで委譲する。
         if (a.op === "??") {
-          if (isUnknown(x)) return unknown("?? の左辺（実行時に決まる値）");
+          // XPATH 是正（収束判定ラウンド第8試行）：結果の同一性は左辺と
+          // 右辺ノードから導く。素の unknown は source を id に流用する
+          // ため、異なる左辺どうし（$a ?? 0 と $b ?? 0）が条件精緻化で
+          // 同一視され、実現可能なパスが消えていた（第7試行
+          // XPATH-R8-1 と同根。三項演算子の既存是正と同じ形）。
+          if (isUnknown(x)) return { ...derivedUnknown("?? の左辺（実行時に決まる値）", x, a.b) };
           if (x !== null && x !== undefined) return x;
           return read(a.b, s, api);
         }
@@ -1720,8 +1864,24 @@ export function simulatePowerShell(source, model, limits) {
           c.name,
         name = canonical.toLowerCase(),
         args = c.args.map((a) => (a.k === "block" ? a : read(a, s, api))),
+        // EXP3-Y5: スクリプトブロック型の名前付きパラメータは、位置
+        // 引数と同じく未評価のまま渡す。従来は名前付きブロックが
+        // 一律に read で評価され「未対応：PowerShell式 block」で
+        // 止まっていたため、Where-Object -FilterScript／
+        // ForEach-Object -Process／Measure-Command -Expression／
+        // Invoke-Command -ScriptBlock の正規形が全て到達不能だった。
+        // 対象はブロック引数を取ることが確定しているパラメータ
+        // （基礎側は下の表、高度側はレジストリの blocks 宣言）だけに
+        // 限り、それ以外は従来どおり評価して正直に止める。
         params = Object.fromEntries(
-          Object.entries(c.params).map(([k, v]) => [k, read(v, s, api)]),
+          Object.entries(c.params).map(([k, v]) => [
+            k,
+            v.k === "block" &&
+            ((advancedActive() && BLOCK_PARAMETERS[name]?.includes(k)) ||
+              advancedCmdlet(canonical)?.blocks?.includes(k))
+              ? v
+              : read(v, s, api),
+          ]),
         );
       const p = (name, pos, def) =>
         Object.hasOwn(params, name) ? params[name] : (args[pos] ?? def);
@@ -1816,6 +1976,11 @@ export function simulatePowerShell(source, model, limits) {
           vars: s.vars,
           signal: s.ps.signal,
           functions: s.ps.functions,
+          // CONV-R2-SMALL: Write-Error は呼び出し側関数の $? を偽にしない
+          // （about_Automatic_Variables の関数例）。呼び出し時点の errSeq
+          // をフレームに保存し、正常復帰時に戻すことで、関数内のエラーは
+          // 関数内の $? にだけ効き、呼び出し側の窓には入らない。
+          errSeq: s.ps.errSeq ?? 0,
           // R28-N3: 小数の由来の記録も呼び出しフレームと一緒に保つ
           // （引数名と外側の変数名が重なっても由来が漏れないように）。
           dbl: s.ps.dbl,
@@ -2044,7 +2209,7 @@ export function simulatePowerShell(source, model, limits) {
                       "パラメータの値が検証属性 ValidateRange に一致しません：$" +
                         param.name +
                         " の値 " +
-                        psFormat(el) +
+                        psFormatSafe(el) +
                         " は範囲外です（範囲：" +
                         val.min +
                         " ～ " +
@@ -2073,7 +2238,7 @@ export function simulatePowerShell(source, model, limits) {
                       "パラメータの値が検証属性 ValidatePattern に一致しません：$" +
                         param.name +
                         " の値 " +
-                        psFormat(el) +
+                        psFormatSafe(el) +
                         " はパターンに一致しません",
                       c.line,
                       "ParameterBindingValidationException",
@@ -2147,6 +2312,9 @@ export function simulatePowerShell(source, model, limits) {
               : r.values.map(() => false);
           const frame = r.s.ps.calls.pop();
           r.s.vars = frame.vars;
+          // CONV-R2-SMALL: 関数内の Write-Error は呼び出し側の $? の窓に
+          // 入らない（フレームに保存した呼び出し時点の errSeq へ戻す）。
+          if (frame.errSeq !== undefined) r.s.ps.errSeq = frame.errSeq;
           r.s.ps.signal = frame.signal;
           r.s.ps.functions = frame.functions;
           if (frame.dbl !== undefined) r.s.ps.dbl = frame.dbl;
@@ -2206,11 +2374,20 @@ export function simulatePowerShell(source, model, limits) {
             return r;
           });
         };
+        // EXP3-Y5（Invoke-Expression 格上げ）: 文字列をその場で解析
+        // して現在のスコープで実行するための委譲口。解析は基礎の
+        // 文字列展開（$()）と同じ parsePS を使い、実行は execBlock
+        // （＝現在のスコープでの capture）に委ねる。文字列内の構文
+        // エラーは解析エラーとしてそのまま停止する（実物では実行時
+        // の ParseException に相当）。
+        const execSource = (source, st, opt = {}) =>
+          execBlock({ body: parsePS(String(source), c.line) }, st, opt);
         return advKnown.run({
           c, s, api, input, hasInput, args, params, p, fail, text,
           enumerate, scalar, object, hash, isUnknown, unknown,
           fsEntry, listFiles, writeFile, makeDirectory, removeEntry,
           copyEntry, windowsPath, resolvedPath, inputValue, execBlock,
+          execSource,
         });
       }
       if (name === "write-output") {
@@ -2224,7 +2401,7 @@ export function simulatePowerShell(source, model, limits) {
         if (Object.hasOwn(params, "inputobject") && args.length > 0)
           fail(
             "Write-Outputには束縛できない追加の引数があります：" +
-              psFormat(args.at(-1)),
+              psFormatSafe(args.at(-1)),
             c.line,
             "ParameterBindingException",
           );
@@ -2310,6 +2487,7 @@ export function simulatePowerShell(source, model, limits) {
         s.ps.pipes.at(-1).resultDbl = [];
         for (let i = 0; i < input.length; i++) {
           const next = [];
+          let failed = false;
           for (const st of states) {
             const f = st.ps.pipes.at(-1);
             st.ps.items.push(f.items[i]);
@@ -2318,6 +2496,18 @@ export function simulatePowerShell(source, model, limits) {
             for (const r of capture(block.body, st, api)) {
               r.s.ps.items.pop();
               r.s.ps.itemDbl?.pop();
+              // CONV-R3-SMALL: ブロック内の終了性エラーは、結果として
+              // 扱わずその状態をそのまま伝播させる。結果として扱うと、
+              // ブロック内パイプラインが例外時に残すフレーム
+              // （resultDbl を持たない）を at(-1) で読んでホスト例外に
+              // なり、本物のエラーが虚偽の文面に化ける。実 PowerShell
+              // でも process ブロックの終了性エラーでパイプラインは
+              // 止まるため、残りの項目も処理しない。
+              if (r.s.error) {
+                next.push(r.s);
+                failed = true;
+                continue;
+              }
               if (name === "foreach-object") {
                 const frame = r.s.ps.pipes.at(-1);
                 frame.result.push(...r.values);
@@ -2343,6 +2533,7 @@ export function simulatePowerShell(source, model, limits) {
             }
           }
           states = cap(next, c, api);
+          if (failed) break;
         }
         return states.map((st) => ({
           s: st,
@@ -2371,7 +2562,7 @@ export function simulatePowerShell(source, model, limits) {
               "Select-Object -" +
                 key +
                 " の値を System.Int32 へ変換できません：" +
-                psFormat(v),
+                psFormatSafe(v),
               c.line,
               "ParameterBindingException",
             );
@@ -2667,6 +2858,12 @@ export function simulatePowerShell(source, model, limits) {
           const e = /[*?[]/.test(str)
             ? matchEntries(s, str, c.line)[0]
             : fsEntry(s, str, c.line);
+          // XPATH-R10-9 是正（バッチ53）：現在フォルダが未確定（引数なし
+          // Set-Location で $HOME へ移動した等）で項目自体が未確定値の
+          // 場合、存在は未確定であり真偽を捏造しない（従来は !!e で
+          // 常に True、-PathType Leaf では常に False に化けていた）。
+          if (isUnknown(e))
+            return unknown("実行時のパスの存在", e.id + ":exists");
           return (
             !!e &&
             (kind === "any" ||
@@ -2932,6 +3129,11 @@ export function simulatePowerShell(source, model, limits) {
       if (name === "remove-item") {
         const rawPath = p("path", 0, null),
           recurse = !!p("recurse", 100, false);
+        // FIX53-PS-16: -Path は必須で $null／欠落は拒否する
+        // （従来は文字列 "null" のパスへ誤変換し、C:\Practice\null を
+        // 削除対象として探していた。Remove-Item の Learn 仕様）。
+        if (rawPath === null || rawPath === undefined)
+          fail("Remove-Itemには-Pathが必要です", c.line, "ParameterBindingException");
         // R7-200 兄弟スイープ: -Path の配列・ワイルドカード（文字
         // クラスを含む）も要素ごとに展開する。
         const singles =
@@ -2939,6 +3141,8 @@ export function simulatePowerShell(source, model, limits) {
             ? [rawPath]
             : expandPathValues(rawPath);
         for (const single of singles) {
+          if (single === null || single === undefined)
+            fail("Remove-Itemには-Pathが必要です", c.line, "ParameterBindingException");
           if (typeof single === "string" && /[*?[]/.test(single)) {
             const matched = matchEntries(s, single, c.line);
             if (isUnknown(matched))
@@ -2950,6 +3154,13 @@ export function simulatePowerShell(source, model, limits) {
         return [{ s, values: [] }];
       }
       if (name === "rename-item") {
+        // FIX53-PS-16: 引数欠落は Rename-Item 固有の必須エラーにする
+        // （従来は $null をパス化し「コピー／移動元がありません」と
+        // 誤原因を表示していた）。
+        if (p("path", 0, null) === null || p("path", 0, null) === undefined)
+          fail("Rename-Itemには-Pathが必要です", c.line, "ParameterBindingException");
+        if (p("newname", 1, null) === null || p("newname", 1, null) === undefined)
+          fail("Rename-Itemには-NewNameが必要です", c.line, "ParameterBindingException");
         const from = windowsPath(p("path", 0, null), s.model.cwd, c.line),
           leaf = text(p("newname", 1, null), c);
         if (isUnknown(leaf) || /[\\/:*?]/.test(leaf))
@@ -3080,8 +3291,32 @@ export function simulatePowerShell(source, model, limits) {
       }
       fail("未対応のコマンド：" + c.name, c.line);
     }
+    // CONV-R8-SMALL-PS: 制御文の条件等の評価が $? をどう確定するかは、
+    // PowerShell 本体（v7.4.6）Compiler.cs の CaptureStatementResults の
+    // 規則に従う。条件（if／while／do／for の test）は、コマンド呼び出しを
+    // 含む場合のみ評価後に $? を真へ確定し（条件中のコマンドが非終了性
+    // エラーを書いても真になる）、含まない純粋な式の条件は $? に触らない。
+    // 代入・列挙文脈（for の init／update、foreach のコレクション、switch
+    // の対象）は、コマンドを含む場合はそのパイプラインの成否が自然に
+    // 残り、含まない場合は $? に触らない。コマンド探索はスクリプト
+    // ブロックリテラルと関数定義の内部へは降りない（本体の
+    // searchNestedScriptBlocks: false と同じ。どちらも条件評価では
+    // 実行されない）。従来は条件評価が pipeline() の窓をそのまま通る
+    // ため、コマンドを実行しない制御文が $? を一律に真へ戻していた。
+    const condHasCommand = (node) => {
+      if (!node || typeof node !== "object") return false;
+      if (node.k === "command") return true;
+      if (node.k === "block" || node.k === "function") return false;
+      return Object.values(node).some((v) =>
+        Array.isArray(v) ? v.some(condHasCommand) : condHasCommand(v),
+      );
+    };
     function pipeline(p, s, api) {
       api.check();
+      // CONV-R2-SMALL: このパイプラインの $? 判定の窓を開く。出口で
+      // errSeq が開始時点と変わっていなければ成功、変わっていれば
+      // （入れ子の実行を含む）失敗として success を確定する。
+      (s.ps.errBases ??= []).push(s.ps.errSeq ?? 0);
       const pure = new Set([
         "write-output",
         "get-childitem",
@@ -3170,11 +3405,76 @@ export function simulatePowerShell(source, model, limits) {
             // 状態へ残す（代入文・return が境界を跨いで参照する）。
             v.s.ps.lastDbl =
               v.values.length === 1 ? !!(v.valuesDbl?.[0]) : false;
-            v.s.ps.success = true;
+            // CONV-R2-SMALL: $? はステージ完了では一律に真へ戻さない。
+            // パイプライン全体（入れ子を含む）の窓で pipeline() の出口が
+            // 判定する（Write-Error の立てた偽がここで潰れていた）。
             next.push(v);
           }
         }
         states = cap(next, p, api);
+      }
+      // EXP3-Y5: 成功ストリームのリダイレクト（> ／ >>）。パーサが
+      // 高度モードのパイプライン末尾でのみ付ける。意味論は Out-File
+      // （パラメータなし）／ Out-File -Append と同一: 値を Out-File
+      // と同じ整形で仮想FSへ書き出し、出力は後段（表示・代入・条件）
+      // へ流さない。オブジェクト値の整形は表示ホスト依存のため
+      // Out-File と同じく未検証として停止する。一次情報: Microsoft
+      // Learn about_Redirection。
+      if (p.redirect) {
+        const rd = p.redirect;
+        for (const r of states) {
+          const targetValue = read(rd.target, r.s, api);
+          if (isUnknown(targetValue))
+            fail("未確認：リダイレクト先のパスが未確定です", rd.line, "未確認");
+          const pathStr = text(targetValue, rd);
+          if (isUnknown(pathStr))
+            fail("未確認：リダイレクト先のパスが未確定です", rd.line, "未確認");
+          const lines = r.values.map((v) => {
+            if (v === null || v === undefined) return "";
+            if (isUnknown(v))
+              fail(
+                "未確認：リダイレクトする出力の値が未確定です",
+                rd.line,
+                "未確認",
+              );
+            if (isObject(v) || Array.isArray(v))
+              fail(
+                "未検証：リダイレクトのオブジェクト整形は表示ホストに依存するため停止します",
+                rd.line,
+              );
+            return text(v, rd);
+          });
+          writeFile(
+            r.s,
+            pathStr,
+            lines.map((l) => l + "\r\n").join(""),
+            rd.line,
+            rd.append,
+          );
+          api.note(
+            r.s,
+            { line: rd.line, refs: ["Out-File"] },
+            "出力をファイル " +
+              pathStr +
+              " へ" +
+              (rd.append ? "追加します" : "書き出します"),
+          );
+          r.values = [];
+          if (Object.hasOwn(r, "expressionValue")) r.expressionValue = null;
+        }
+      }
+      // CONV-R2-SMALL: パイプラインの窓で $? を確定する。窓の中で
+      // 非終了性エラー（Write-Error）が1件でも書かれていれば偽、
+      // なければ真。終了性エラーは例外で抜けるためここには来ない
+      // （exec 側の catch が success=false と停止を担う）。
+      // CONV-R3-SMALL: 関数／スクリプトブロックの中で起きた終了性
+      // エラーは内側の exec が捕捉して s.error に載せた状態が戻るため、
+      // errSeq が進まずこの窓だけでは成功扱いに上書きされてしまう。
+      // s.error が立っている状態は失敗が確定しているので成功にしない。
+      for (const st of states) {
+        const base = st.s.ps.errBases?.pop();
+        if (base !== undefined)
+          st.s.ps.success = !st.s.error && (st.s.ps.errSeq ?? 0) === base;
       }
       return states;
     }
@@ -3182,11 +3482,27 @@ export function simulatePowerShell(source, model, limits) {
       let active = [s],
         done = [],
         iterations = 0;
-      if (n.init) active = exec([n.init], active, api);
+      if (n.init) {
+        // CONV-R8-SMALL-PS: for の初期化は代入文脈。コマンドを含まない
+        // 初期化（$i = 0 等）は $? に触らない。
+        const befores = new Map(active.map((st) => [st, st.ps.success])),
+          initHasCmd = condHasCommand(n.init);
+        active = exec([n.init], active, api);
+        if (!initHasCmd)
+          for (const st of active)
+            if (befores.has(st) && !st.error && !st.halt)
+              st.ps.success = befores.get(st);
+      }
       if (n.k === "foreach") {
         const evaluated = [];
-        for (const st of active)
+        for (const st of active) {
+          // CONV-R8-SMALL-PS: foreach のコレクションは列挙文脈。コマンドを
+          // 含まないコレクション式は $? に触らない。
+          const before = st.ps.success,
+            collHasCmd = condHasCommand(n.collection);
           for (const r of pipeline(n.collection, st, api)) {
+            if (!collHasCmd && !r.s.error && !r.s.halt)
+              r.s.ps.success = before;
             // RG-164（SH-P6 の裁定を是正）: foreach 文が指定するコレクションが
             // $null のときは 0 要素として扱い、本体を1回も実行しない
             // （PowerShell 言語仕様 §8.4.4「$null は 0 要素のコレクション
@@ -3226,6 +3542,7 @@ export function simulatePowerShell(source, model, limits) {
             r.s.ps.loops.push({ items, index: 0, scalarDbl });
             evaluated.push(r.s);
           }
+        }
         active = evaluated;
       } else for (const st of active) st.ps.loops.push({ index: 0 });
       while (active.length) {
@@ -3242,7 +3559,13 @@ export function simulatePowerShell(source, model, limits) {
           else if (n.k === "do" && f.index === 0)
             choices = [{ s: st, yes: true }];
           else {
-            const result = pipeline(n.test, st, api);
+            // CONV-R8-SMALL-PS: ループ条件も if と同じ条件文脈の規則。
+            const before = st.ps.success,
+              testHasCmd = condHasCommand(n.test),
+              result = pipeline(n.test, st, api);
+            for (const r of result)
+              if (!r.s.error && !r.s.halt)
+                r.s.ps.success = testHasCmd ? true : before;
             choices = result.flatMap((r) =>
               api.choose(r.s, truth(scalar(r.values)), n),
             );
@@ -3293,7 +3616,16 @@ export function simulatePowerShell(source, model, limits) {
               } else if (out.halt || out.ps.signal === "return") done.push(out);
               else {
                 out.ps.signal = null;
-                next.push(...(n.update ? exec([n.update], [out], api) : [out]));
+                if (n.update) {
+                  // CONV-R8-SMALL-PS: for の更新は代入文脈。コマンドを
+                  // 含まない更新（$i++ 等）は $? に触らない。
+                  const before = out.ps.success,
+                    ups = exec([n.update], [out], api);
+                  if (!condHasCommand(n.update))
+                    for (const u of ups)
+                      if (!u.error && !u.halt) u.ps.success = before;
+                  next.push(...ups);
+                } else next.push(out);
               }
             }
           }
@@ -3320,6 +3652,9 @@ export function simulatePowerShell(source, model, limits) {
       if (n.k === "pipeline") {
         // SH-P5（同根）：++／-- の単独文はパイプラインへ出力しないため、
         // 「最後に評価したパイプライン」を書き換えない。
+        // CONV-R6-SMALL で一次情報（about_Assignment_Operators）を再確認
+        // 済み：単純な文では前置形でも値は返らず、括弧で囲んだ場合に
+        // のみ返る。現行の前置・後置とも抑制が正しい。
         const prevPipeline = s.ps.lastPipeline;
         return pipeline(n.pipe, s, api).map((r) => {
           if (n.suppress) r.s.ps.lastPipeline = prevPipeline;
@@ -3331,7 +3666,7 @@ export function simulatePowerShell(source, model, limits) {
               ? "変数を増減します"
               : "パイプラインの値：" +
                   (r.values.length
-                    ? r.values.map(psFormat).join(" / ")
+                    ? r.values.map(psFormatSafe).join(" / ")
                     : "（出力なし）"),
           );
           return r.s;
@@ -3341,6 +3676,23 @@ export function simulatePowerShell(source, model, limits) {
         // SH-P5: 代入はパイプラインへ何も出力しないため、右辺の評価が
         // 「最後に評価したパイプライン」を書き換えないよう戻す。
         const prevPipeline = s.ps.lastPipeline;
+        // EXP3-Y5: ??= は左辺が $null のときだけ右辺を評価する
+        // （短絡）。左辺が $null でなければ右辺のパイプライン自体を
+        // 実行しない。左辺が未確定値なら $null かどうか確定できない
+        // ため未確認で止める。
+        if (n.op === "??=") {
+          const cur = read(n.target, s, api);
+          if (isUnknown(cur))
+            fail("未確認：??= の代入先の現在値が未確定です", n.line, "未確認");
+          if (cur !== null && cur !== undefined) {
+            api.note(
+              s,
+              n,
+              "左辺が $null ではないため、??= の右辺は評価されません",
+            );
+            return [s];
+          }
+        }
         return pipeline(n.value, s, api).map((r) => {
           r.s.ps.lastPipeline = prevPipeline;
           let v = Object.hasOwn(r, "expressionValue")
@@ -3356,7 +3708,7 @@ export function simulatePowerShell(source, model, limits) {
               "未対応の型変換：[" + n.castTypes.join("][") + "]",
               n.line,
             );
-          if (n.op !== "=")
+          if (n.op !== "=" && n.op !== "??=")
             v = binary(
               n.op[0],
               read(n.target, r.s, api),
@@ -3411,7 +3763,7 @@ export function simulatePowerShell(source, model, limits) {
               );
             const isDbl =
               castDbl ||
-              (n.op === "="
+              (n.op === "=" || n.op === "??="
                 ? valueNode
                   ? exprIsDouble(valueNode, r.s)
                   : // R29-N2: コマンド（関数呼び出し）結果の由来は
@@ -3424,16 +3776,22 @@ export function simulatePowerShell(source, model, limits) {
             if (isDbl) (r.s.ps.dbl ??= {})[n.target.name.toLowerCase()] = true;
             else if (r.s.ps.dbl) delete r.s.ps.dbl[n.target.name.toLowerCase()];
           }
-          api.note(r.s, n, "代入します：" + psFormat(v));
+          api.note(r.s, n, "代入します：" + psFormatSafe(v));
           return r.s;
         });
       }
       if (n.k === "if") {
         n = { ...n, refs: ["if"] };
         const out = [];
-        for (const r of pipeline(n.test, s, api))
+        // CONV-R8-SMALL-PS: 条件の $? 確定規則（本体 Compiler.cs）。
+        const before = s.ps.success,
+          testHasCmd = condHasCommand(n.test);
+        for (const r of pipeline(n.test, s, api)) {
+          if (!r.s.error && !r.s.halt)
+            r.s.ps.success = testHasCmd ? true : before;
           for (const branch of api.choose(r.s, truth(scalar(r.values)), n))
             out.push(...exec(branch.yes ? n.body : n.other, [branch.s], api));
+        }
         return cap(out, n, api);
       }
       if (["for", "foreach", "while", "do"].includes(n.k))
@@ -3442,7 +3800,14 @@ export function simulatePowerShell(source, model, limits) {
         n = { ...n, refs: ["switch"] };
         api.note(s, n, "switchの条件を順に判定します");
         const output = [];
+        // CONV-R8-SMALL-PS: switch の対象は代入文脈（本体 Compiler.cs は
+        // AssignmentWithoutResultPreservation で捕捉）。コマンドを含まない
+        // 対象式は $? に触らない。
+        const before = s.ps.success,
+          testHasCmd = condHasCommand(n.test);
         for (const r of pipeline(n.test, s, api)) {
+          if (!testHasCmd && !r.s.error && !r.s.halt)
+            r.s.ps.success = before;
           r.s.ps.switches.push({
             items: r.values,
             itemDbl: r.valuesDbl ?? r.values.map(() => false),
@@ -3626,6 +3991,13 @@ export function simulatePowerShell(source, model, limits) {
           pipes: [],
           lastPipeline: [],
           success: true,
+          // CONV-R2-SMALL: $? の成功・失敗は「最後のパイプラインの実行中
+          // （入れ子のパイプラインを含む）に非終了性エラーが書かれたか」
+          // で決まる（about_Automatic_Variables の $? の規則）。errSeq は
+          // 非終了性エラー（Write-Error）の通し番号、errBases は実行中の
+          // パイプラインが開始時点の errSeq を積むスタック。
+          errSeq: 0,
+          errBases: [],
           signal: null,
         };
       },
@@ -3635,7 +4007,7 @@ export function simulatePowerShell(source, model, limits) {
           title: "変数",
           entries: Object.entries(s.vars).map(([k, v]) => [
             "$" + k,
-            psFormat(v),
+            psFormatSafe(v),
           ]),
         },
         {
@@ -3644,7 +4016,7 @@ export function simulatePowerShell(source, model, limits) {
             [
               "値",
               s.ps.lastPipeline.length
-                ? s.ps.lastPipeline.map(psFormat).join("\n\n")
+                ? s.ps.lastPipeline.map(psFormatSafe).join("\n\n")
                 : "（出力なし）",
             ],
           ],

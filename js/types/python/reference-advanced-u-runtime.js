@@ -1,7 +1,8 @@
 /* 高度モード B7 Uチーム：未対応モジュールのリファレンス差分（u-runtime、全299件）。
  * 形式は高度モード契約（advanced-interface.md 第4章）の正規形。全件 status 'unsupported'。
  * example は原則省略（捏造防止のため公式例のみ許容する方針で、本群では入れない）。
- * 生成器：work/adv-b7-tools/gen-ref-unsupported.py */
+ * 生成器：work/adv-b7-tools/gen-ref-unsupported.py
+ * E10（2026-11-19）：282件中15件を対応化（__future__／atexit。報告書 docs/audit/EXP-E10-PYTHON-U.md）。 */
 export const referenceAdvanced = [
  {
   "name": "test.support.ALWAYS_EQ",
@@ -1735,135 +1736,150 @@ export const referenceAdvanced = [
   "name": "__future__._Feature",
   "category": "標準ライブラリ",
   "syntax": "__future__._Feature",
-  "description": "__future__._Feature は __future__ のクラスです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の各機能を表すクラス。",
+  "example": "import __future__\nprint(__future__._Feature)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__._Feature.compiler_flag",
   "category": "標準ライブラリ",
   "syntax": "__future__._Feature.compiler_flag",
-  "description": "__future__._Feature.compiler_flag は __future__ の属性です。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "_Feature の属性 compiler_flag（コンパイラフラグ値）。",
+  "example": "import __future__\nprint(__future__.division.compiler_flag)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__._Feature.getMandatoryRelease",
   "category": "標準ライブラリ",
   "syntax": "__future__._Feature.getMandatoryRelease(...)",
-  "description": "__future__._Feature.getMandatoryRelease は __future__ のメソッドです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "_Feature のメソッド。その機能が必須になったバージョンを返す（未定の場合は None）。",
+  "example": "import __future__\nprint(__future__.annotations.getMandatoryRelease())",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__._Feature.getOptionalRelease",
   "category": "標準ライブラリ",
   "syntax": "__future__._Feature.getOptionalRelease(...)",
-  "description": "__future__._Feature.getOptionalRelease は __future__ のメソッドです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "_Feature のメソッド。その機能が任意で有効化できるようになったバージョンを返す。",
+  "example": "import __future__\nprint(__future__.division.getOptionalRelease())",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.absolute_import",
   "category": "標準ライブラリ",
   "syntax": "__future__.absolute_import",
-  "description": "__future__.absolute_import は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ absolute_import（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.absolute_import)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.annotations",
   "category": "標準ライブラリ",
   "syntax": "__future__.annotations",
-  "description": "__future__.annotations は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ annotations（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.annotations)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.division",
   "category": "標準ライブラリ",
   "syntax": "__future__.division",
-  "description": "__future__.division は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ division（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.division)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.generator_stop",
   "category": "標準ライブラリ",
   "syntax": "__future__.generator_stop",
-  "description": "__future__.generator_stop は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ generator_stop（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.generator_stop)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.generators",
   "category": "標準ライブラリ",
   "syntax": "__future__.generators",
-  "description": "__future__.generators は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ generators（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.generators)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.nested_scopes",
   "category": "標準ライブラリ",
   "syntax": "__future__.nested_scopes",
-  "description": "__future__.nested_scopes は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ nested_scopes（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.nested_scopes)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.print_function",
   "category": "標準ライブラリ",
   "syntax": "__future__.print_function",
-  "description": "__future__.print_function は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ print_function（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.print_function)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.unicode_literals",
   "category": "標準ライブラリ",
   "syntax": "__future__.unicode_literals",
-  "description": "__future__.unicode_literals は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ unicode_literals（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.unicode_literals)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "__future__.with_statement",
   "category": "標準ライブラリ",
   "syntax": "__future__.with_statement",
-  "description": "__future__.with_statement は __future__ のデータです。",
-  "caution": "本アプリの高度モードでは未対応です。言語機能の有効化フラグを扱うコンパイラ向けモジュールのため。言語機能の有効化フラグであり、関数ではありません。",
-  "status": "unsupported",
+  "description": "__future__ の機能フラグ with_statement（_Feature オブジェクト）。",
+  "example": "import __future__\nprint(__future__.with_statement)",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/__future__.html"
  },
  {
   "name": "atexit.register",
   "category": "標準ライブラリ",
   "syntax": "atexit.register(...)",
-  "description": "atexit.register は atexit の関数です。",
-  "caution": "本アプリの高度モードでは未対応です。インタプリタ終了時の処理登録を扱い、実行環境のライフサイクルに依存するため。",
-  "status": "unsupported",
+  "description": "インタプリタ終了時に呼ぶ関数を登録し、その関数を返す。",
+  "example": "import atexit\ndef cb():\n    pass\nprint(atexit.register(cb) is cb)",
+  "caution": "登録と解除の記録だけを行います。本アプリにはプロセス終了の概念が無いため、登録したコールバックが実行されることはありません。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/atexit.html"
  },
  {
   "name": "atexit.unregister",
   "category": "標準ライブラリ",
   "syntax": "atexit.unregister(...)",
-  "description": "atexit.unregister は atexit の関数です。",
-  "caution": "本アプリの高度モードでは未対応です。インタプリタ終了時の処理登録を扱い、実行環境のライフサイクルに依存するため。",
-  "status": "unsupported",
+  "description": "登録済みのコールバックを取り消す。",
+  "example": "import atexit\ndef cb():\n    pass\natexit.register(cb)\nprint(atexit.unregister(cb))",
+  "caution": "登録の記録だけを行います。登録したコールバックが実行されることはありません（プロセス終了の概念が無いため）。",
+  "status": "supported",
   "source": "https://docs.python.org/3/library/atexit.html"
  },
  {
@@ -1952,7 +1968,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "pickletools.dis(...)",
   "description": "pickletools.dis は pickletools の関数です。",
-  "caution": "本アプリの高度モードでは未対応です。pickle データの解析・最適化を行う開発支援ツールであるため。",
+  "caution": "本アプリの高度モードでは未対応です。pickle バイト列の逆アセンブル表示は、オペコード表と注釈書式の全数照合が前提で、表示形式まで含めた検証ができていないためです。データの復元には pickle.loads を使ってください。",
   "status": "unsupported",
   "source": "https://docs.python.org/3/library/pickletools.html"
  },
@@ -1961,7 +1977,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "pickletools.genops(...)",
   "description": "pickletools.genops は pickletools の関数です。",
-  "caution": "本アプリの高度モードでは未対応です。pickle データの解析・最適化を行う開発支援ツールであるため。",
+  "caution": "本アプリの高度モードでは未対応です。pickle バイト列のオペコード列挙は、オペコード表の全数照合が前提で、検証ができていないためです。データの復元には pickle.loads を使ってください。",
   "status": "unsupported",
   "source": "https://docs.python.org/3/library/pickletools.html"
  },
@@ -1970,7 +1986,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "pickletools.optimize(...)",
   "description": "pickletools.optimize は pickletools の関数です。",
-  "caution": "本アプリの高度モードでは未対応です。pickle データの解析・最適化を行う開発支援ツールであるため。",
+  "caution": "本アプリの高度モードでは未対応です。pickle バイト列の最適化は生成側（dumps）と対の機能で、dumps 自体が未対応（同一性メモの問題）のためです。",
   "status": "unsupported",
   "source": "https://docs.python.org/3/library/pickletools.html"
  },

@@ -1120,10 +1120,10 @@ export const referenceAdvanced = [
   "name": "flush.console",
   "category": "入出力",
   "syntax": "flush.console()",
-  "description": "コンソールへの出力をフラッシュ（即時表示）します。戻り値は不可視の NULL です。【未対応の理由】コンソール出力のフラッシュという副作用のみの関数で、戻り値も不可視 NULL（不可視性は値モデルに無い）であり、忠実に再現できないため",
+  "description": "コンソールへの出力をフラッシュ（即時表示）します。戻り値は不可視の NULL です。本エンジンには出力バッファが無いため、何もせず NULL を返します。",
   "example": "flush.console()",
   "caution": "GUI 等のフロントエンドで意味を持ちます。",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "formatOL",

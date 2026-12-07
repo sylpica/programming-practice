@@ -31,7 +31,9 @@ const WDL_REFERENCE_URL =
   "https://learn.microsoft.com/en-us/azure/logic-apps/workflow-definition-language-functions-reference";
 
 // ワークフローの実行時ランタイム依存で未対応とする21件（棚卸しの
-// 「未対応候補」と一致）。理由は全件共通の本質（実行時ランタイム依存）。
+// 「未対応候補」と一致）。本質は全件共通（実行時ランタイム依存）だが、
+// 理由文は CONV-R3-SMALL で項目ごとの依存先を名指しする形に是正した
+// （RUNTIME_REASONS）。
 export const UNSUPPORTED_FUNCTIONS = [
   "action",
   "actions",
@@ -60,24 +62,51 @@ const UNSUPPORTED_SET = new Set(
 );
 const RUNTIME_REASON =
   "ワークフローの実行時ランタイム（トリガー／アクションの入出力など）に依存するため、この学習モデルでは対応していません";
+// CONV-R3-SMALL: 未対応21件の理由は、項目ごとに依存先を名指しする
+// （第1試行の観察＝全件が単一の共通文面で項目固有でなかったことへの
+// 是正）。依存先は各項目のリファレンス説明（Learn の定義そのもの）
+// から導いたもので、状態（未対応）は動かしていない。
+const RUNTIME_REASONS = {
+  action: "現在のアクションの入出力（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  actions: "指定したアクションの実行結果（入出力。ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  body: "指定したアクションの出力（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  formdatamultivalues: "トリガー／アクションの入出力に含まれるフォームデータ（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  formdatavalue: "トリガー／アクションの入出力に含まれるフォームデータ（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  item: "繰返し処理の現在項目（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  items: "指定した繰返しアクションの現在の項目（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  iterationindexes: "Until ループの現在のインデックス（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  listcallbackurl: "ワークフローの実行時ランタイムで発行されるコールバック URL に依存するため、この学習モデルでは対応していません",
+  multipartbody: "トリガー／アクションの入出力に含まれる multipart 本体（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  outputs: "指定したアクションの出力（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  parameters: "ワークフロー定義のパラメーター（ワークフローの実行時ランタイムで解決される値）に依存するため、この学習モデルでは対応していません",
+  result: "スコープ内のアクションの実行結果（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  trigger: "ワークフローを起動したトリガーの入出力（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  triggerbody: "トリガーの出力（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  triggerformdatamultivalues: "トリガーの入出力に含まれるフォームデータ（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  triggerformdatavalue: "トリガーの入出力に含まれるフォームデータ（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  triggermultipartbody: "トリガーの入出力に含まれる multipart 本体（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  triggeroutputs: "トリガーの出力（ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  variables: "ワークフロー変数の値（ワークフローの実行時ランタイムの変数ストアでのみ決まる）に依存するため、この学習モデルでは対応していません",
+  workflow: "ワークフロー自体の情報（ID・名前・実行情報。ワークフローの実行時ランタイムでのみ決まる）に依存するため、この学習モデルでは対応していません",
+};
 
 // reference は rows 形式（name/category/syntax/description/example/
 // caution/supported）。未対応21件は supported=false（rows の第7要素）。
 const reference = rows([
   // ---- 文字列 ----
   ["chunk", "文字列", "chunk(value, length)", "文字列または配列を、指定した長さごとの断片（チャンク）の配列に分割します。", "chunk('abcdef', 2)", "文字列では文字数、配列では要素数で区切ります。"],
-  ["concat", "文字列", "concat(value1, value2, ...)", "文字列同士、または配列同士をつなげます。文字列と配列を混ぜることはできません。", "concat('Hello', ' ', 'WDL')", "引数が全て配列のときは配列の連結、それ以外は文字列の連結になります。"],
+  ["concat", "文字列", "concat(string1, string2, ...)", "2つ以上の文字列をつなげます（Learn の定義どおり文字列専用です）。", "concat('Hello', ' ', 'WDL')", "配列の連結には使えません（配列の結合は union）。引数は2つ以上必要です。"],
   ["endsWith", "文字列", "endsWith(text, suffix)", "文字列が指定した接尾辞で終わるかを調べます。", "endsWith('report.txt', '.txt')", "大文字と小文字は区別しません。"],
   ["formatNumber", "文字列", "formatNumber(number, format [, locale])", "数値を書式文字列で整形します。このモデルでは 0・#・小数点・桁区切り・% のカスタム書式と、C（通貨、en-US／ja-JP のみ）に対応します。", "formatNumber(1234.5, '#,##0.00')", "対応外の書式・ロケールは名前を挙げて停止します。"],
   ["guid", "文字列", "guid([format])", "GUID を生成します。書式は D（既定）／N／B／P／X です。", "guid('N')", "このモデルでは実物の乱数生成ではなく、モデルの guidSeed から決定的に生成します（同じモデル・同じ呼出し順では同じ値になります）。実運用の GUID とは性質が異なります。"],
   ["indexOf", "文字列", "indexOf(text, substring)", "部分文字列が最初に現れる位置（0始まり）を返します。見つからなければ -1 です。", "indexOf('hello', 'l')", "大文字と小文字は区別しません。"],
   ["isFloat", "文字列", "isFloat(string [, locale])", "文字列を浮動小数点数として解釈できるかを調べます。", "isFloat('1.5')", "ロケールは en-US／ja-JP のみ対応します。整数の形の文字列も浮動小数点数として解釈できるため true になります。"],
-  ["isInt", "文字列", "isInt(string [, locale])", "文字列を整数として解釈できるかを調べます。", "isInt('42')", "ロケールは en-US／ja-JP のみ対応します。"],
+  ["isInt", "文字列", "isInt(string)", "文字列を整数として解釈できるかを調べます。", "isInt('42')", "引数は1つだけです（isFloat と違って locale 引数はありません）。"],
   ["lastIndexOf", "文字列", "lastIndexOf(text, substring)", "部分文字列が最後に現れる位置（0始まり）を返します。見つからなければ -1 です。", "lastIndexOf('hello', 'l')", "大文字と小文字は区別しません。"],
   ["length", "文字列", "length(stringOrArray)", "文字列の文字数、または配列の要素数を返します。", "length('hello')", "文字列は UTF-16 コード単位の数（.NET の String.Length と同じ数え方）です。"],
   ["nthIndexOf", "文字列", "nthIndexOf(text, substring, occurrence)", "部分文字列が occurrence 回目（1始まり）に現れる位置を返します。見つからなければ -1 です。", "nthIndexOf('hello', 'l', 2)", "大文字と小文字は区別しません。occurrence に負の数を指定すると末尾から数えます。"],
   ["replace", "文字列", "replace(text, oldString, newString)", "文字列中の oldString を全て newString に置き換えます。", "replace('a-b-a', 'a', 'x')", "検索は大文字と小文字を区別します（WDL の仕様）。"],
-  ["slice", "文字列", "slice(value, startIndex [, endIndex])", "文字列または配列の、開始位置から終了位置の直前までを取り出します。", "slice('abcdef', 1, 4)", "負の位置は末尾から数えます。開始位置が長さを超えた場合は空を返し、範囲外の位置は端に丸めます。"],
+  ["slice", "文字列", "slice(string, startIndex [, endIndex])", "文字列の、開始位置から終了位置の直前までを取り出します（Learn の定義どおり文字列専用です）。", "slice('abcdef', 1, 4)", "負の位置は末尾から数えます。開始位置が長さを超えた場合は空を返し、範囲外の位置は端に丸めます。配列には使えません。"],
   ["split", "文字列", "split(text, delimiter)", "区切り文字列で分割した配列を返します。", "split('a,b,c', ',')", ""],
   ["startsWith", "文字列", "startsWith(text, prefix)", "文字列が指定した接頭辞で始まるかを調べます。", "startsWith('report.txt', 'report')", "大文字と小文字は区別しません。"],
   ["substring", "文字列", "substring(text, startIndex [, length])", "開始位置（0始まり）から指定した文字数を取り出します。length を省略すると開始位置から末尾までを取り出します。", "substring('abcdef', 2, 3)", "開始位置と長さの合計が文字列の長さを超える指定は名前を挙げて停止します。"],
@@ -89,15 +118,15 @@ const reference = rows([
   ["contains", "コレクション", "contains(collection, value)", "コレクション・文字列・オブジェクトに対象が含まれるかを調べます。文字列では部分文字列、オブジェクトではキーの有無を調べます。", "contains(createArray(1, 2, 3), 2)", "検索は大文字と小文字を区別します（WDL の仕様）。"],
   ["empty", "コレクション", "empty(collection)", "値が空（null、空文字列、空の配列、空のオブジェクト）かを調べます。", "empty(createArray())", "数値や真偽値はコレクションではないため、名前を挙げて停止します。"],
   ["first", "コレクション", "first(collectionOrString)", "配列の最初の要素、または文字列の最初の文字を返します。空の場合は null を返します。", "first(createArray(3, 1, 2))", ""],
-  ["intersection", "コレクション", "intersection(array1, array2, ...)", "全ての配列に共通する要素だけの配列を返します（重複は除きます）。", "intersection(createArray(1, 2, 3), createArray(2, 3, 4))", ""],
-  ["item", "コレクション", "item()", "繰返し処理の中で現在処理中の項目を返します。", "item()", RUNTIME_REASON, false],
+  ["intersection", "コレクション", "intersection(collection1, collection2, ...)", "全ての引数に共通する要素だけを返します（重複は除きます）。引数は配列同士、またはオブジェクト同士（Learn の「Array or Object, but not both」）で、オブジェクト同士では全てに共通する項目（名前と値が一致するプロパティ）だけのオブジェクトを返します。", "intersection(createArray(1, 2, 3), createArray(2, 3, 4))", "配列とオブジェクトを混ぜるとエラーで停止します。"],
+  ["item", "コレクション", "item()", "繰返し処理の中で現在処理中の項目を返します。", "item()", RUNTIME_REASONS.item, false],
   ["join", "コレクション", "join(array, delimiter)", "配列の要素を区切り文字列でつないだ文字列を返します。", "join(createArray('a', 'b'), '-')", ""],
   ["last", "コレクション", "last(collectionOrString)", "配列の最後の要素、または文字列の最後の文字を返します。空の場合は null を返します。", "last(createArray(3, 1, 2))", ""],
   ["reverse", "コレクション", "reverse(array)", "配列の要素の順序を逆にした新しい配列を返します（元の配列は変更しません）。", "reverse(createArray(1, 2, 3))", ""],
   ["skip", "コレクション", "skip(array, count)", "配列の先頭から指定した個数を除いた新しい配列を返します。", "skip(createArray(1, 2, 3), 1)", ""],
   ["sort", "コレクション", "sort(array [, sortByProperty])", "配列を昇順に並べ替えた新しい配列を返します。オブジェクトの配列では並べ替えに使うプロパティ名を指定できます。", "sort(createArray(3, 1, 2))", "数値と文字列が混在する配列は名前を挙げて停止します。"],
   ["take", "コレクション", "take(collectionOrString, count)", "配列または文字列の先頭から指定した個数を取り出します。", "take(createArray(1, 2, 3), 2)", ""],
-  ["union", "コレクション", "union(array1, array2, ...)", "全ての配列の要素を合わせた配列を返します（重複は除きます）。", "union(createArray(1, 2), createArray(2, 3))", ""],
+  ["union", "コレクション", "union(collection1, collection2, ...)", "全ての引数の要素を合わせます（重複は除きます）。引数は配列同士、またはオブジェクト同士（Learn の「Array or Object, but not both」）で、オブジェクト同士では全てのプロパティを合わせたオブジェクトを返し、同じ名前の項目は最後のものが残ります。", "union(createArray(1, 2), createArray(2, 3))", "配列とオブジェクトを混ぜるとエラーで停止します。"],
   // ---- 論理比較 ----
   ["and", "論理比較", "and(expression1, expression2, ...)", "全ての条件が true のとき true を返します。", "and(equals(1, 1), greater(3, 2))", "false が確定した時点で残りの引数は評価しません。"],
   ["equals", "論理比較", "equals(value1, value2)", "2つの値が等しいかを調べます。型が違う場合は変換して比較し、文字列は大文字と小文字を区別しません。", "equals(1, '1')", "型まで厳密に比べたい場合は strongEquals を使います。"],
@@ -122,7 +151,7 @@ const reference = rows([
   ["dataUriToBinary", "変換", "dataUriToBinary(dataUri)", "data URI をバイナリ値に戻します。", "dataUriToBinary('data:text/plain;base64,aGVsbG8=')", ""],
   ["dataUriToString", "変換", "dataUriToString(dataUri)", "data URI を文字列に戻します。", "dataUriToString('data:text/plain;charset=utf-8;base64,aGVsbG8=')", ""],
   ["decimal", "変換", "decimal(value)", "値を10進数に変換します。", "decimal('1.25')", "このモデルでは JavaScript の数値で表すため、10進数の厳密な精度は保証しません。"],
-  ["decodeBase64", "変換", "decodeBase64(base64String)", "base64ToString の別名です。Base64 文字列を復号した文字列を返します。", "decodeBase64('aGVsbG8=')", ""],
+  ["decodeBase64", "変換", "decodeBase64(base64String)", "base64ToString の別名です。Base64 文字列を復号した文字列を返します。", "decodeBase64('aGVsbG8=')", "この関数は非推奨（deprecated）です。代わりに parse() を使います（Learn の注記）。"],
   ["decodeDataUri", "変換", "decodeDataUri(dataUri)", "dataUriToBinary の別名です。data URI をバイナリ値に戻します。", "decodeDataUri('data:text/plain;charset=utf-8;base64,aGVsbG8=')", ""],
   ["decodeUriComponent", "変換", "decodeUriComponent(encodedString)", "uriComponentToString の別名です。URI 符号化された文字列を戻します。", "decodeUriComponent('a%20b')", ""],
   ["encodeBase64", "変換", "encodeBase64(string)", "base64 の別名です。文字列を Base64 で符号化します。", "encodeBase64('hello')", ""],
@@ -160,11 +189,11 @@ const reference = rows([
   ["dayOfMonth", "日時", "dayOfMonth(timestamp)", "タイムスタンプの日（1〜31）を返します。", "dayOfMonth('2026-01-15T09:00:00Z')", ""],
   ["dayOfWeek", "日時", "dayOfWeek(timestamp)", "タイムスタンプの曜日を数値で返します（日曜日=0〜土曜日=6）。", "dayOfWeek('2026-01-15T09:00:00Z')", ""],
   ["dayOfYear", "日時", "dayOfYear(timestamp)", "タイムスタンプの年内通算日（1始まり）を返します。", "dayOfYear('2026-02-01T09:00:00Z')", ""],
-  ["formatDateTime", "日時", "formatDateTime(timestamp [, format [, locale]])", "タイムスタンプを指定した書式で整形します。書式を省略すると ISO 8601（UTC）になります。", "formatDateTime('2026-01-15T09:00:00Z', 'yyyy/MM/dd HH:mm')", "対応する書式トークンは yyyy・MM・dd・HH・mm・ss・fff・tt などです。T は .NET 書式では指定子ではなくリテラル文字で、そのまま出力します（Learn の例 'yyyy-MM-ddTHH:mm:ss' → '2018-03-15T12:00:00'）。引用符で囲んだ部分と \ でエスケープした文字もリテラルとして扱います。対応外のトークン（曜日名・月名など）は名前を挙げて停止します。ロケールは en-US／ja-JP のみ対応します。"],
-  ["formatTimeSpan", "日時", "formatTimeSpan(timespan [, format])", "TimeSpan 文字列を整形します。書式を省略すると .NET の標準形にそろえます。", "formatTimeSpan('1.02:03:04')", "書式トークンは d・hh・mm・ss・fff に対応します。"],
+  ["formatDateTime", "日時", "formatDateTime(timestamp [, format [, locale]])", "タイムスタンプを指定した書式で整形します。書式を省略すると ISO 8601（UTC）になります。", "formatDateTime('2026-01-15T09:00:00Z', 'yyyy/MM/dd HH:mm')", "対応する書式トークンは yyyy・MM・dd・HH・mm・ss・fff・tt などです。T は .NET 書式では指定子ではなくリテラル文字で、そのまま出力します（Learn の例 'yyyy-MM-ddTHH:mm:ss' → '2018-03-15T12:00:00'）。引用符で囲んだ部分と \\ でエスケープした文字もリテラルとして扱います。対応外のトークン（曜日名・月名など）は名前を挙げて停止します。ロケールは en-US／ja-JP のみ対応します。"],
+  ["formatTimeSpan", "日時", "formatTimeSpan(timespan, format [, locale])", "TimeSpan 文字列を整形します。書式（format）は Learn の定義どおり必須で、第3引数にロケールを指定できます（このモデルではロケールで出力は変わりません）。", "formatTimeSpan('1.02:03:04', 'c')", "書式には .NET の標準書式 c・t・T・g・G と、カスタム書式トークン d・hh・mm・ss・fff が使えます。"],
   ["getFutureTime", "日時", "getFutureTime(interval, timeUnit [, format])", "基準時刻から指定した間隔だけ未来のタイムスタンプを返します。", "getFutureTime(3, 'Day', 'yyyy-MM-dd')", "このモデルの「現在」は実時刻ではなく、モデルの基準時刻（baseTime）です。"],
   ["getPastTime", "日時", "getPastTime(interval, timeUnit [, format])", "基準時刻から指定した間隔だけ過去のタイムスタンプを返します。", "getPastTime(3, 'Day', 'yyyy-MM-dd')", "このモデルの「現在」は実時刻ではなく、モデルの基準時刻（baseTime）です。"],
-  ["parseDateTime", "日時", "parseDateTime(timestamp [, locale [, format]])", "文字列をタイムスタンプとして解釈し、ISO 8601（UTC）で返します。書式を指定した場合はその書式どおりに読み、UTC として解釈します。", "parseDateTime('2026/01/15 09:00', 'ja-JP', 'yyyy/MM/dd HH:mm')", "ロケールは en-US／ja-JP／en-GB のみ対応します。書式のリテラル（T・引用符で囲んだ部分・\ エスケープ）の扱いは formatDateTime と同じです。"],
+  ["parseDateTime", "日時", "parseDateTime(timestamp [, locale [, format]])", "文字列をタイムスタンプとして解釈し、ISO 8601（UTC）で返します。書式を指定した場合はその書式どおりに読み、UTC として解釈します。", "parseDateTime('2026/01/15 09:00', 'ja-JP', 'yyyy/MM/dd HH:mm')", "ロケールは en-US／ja-JP／en-GB のみ対応します。書式のリテラル（T・引用符で囲んだ部分・\\ エスケープ）の扱いは formatDateTime と同じです。"],
   ["startOfDay", "日時", "startOfDay(timestamp [, format])", "その日の開始（00:00:00）を返します。", "startOfDay('2026-01-15T09:30:00Z', 'yyyy-MM-dd HH:mm:ss')", ""],
   ["startOfHour", "日時", "startOfHour(timestamp [, format])", "その時間の開始（分・秒が0）を返します。", "startOfHour('2026-01-15T09:30:45Z', 'HH:mm:ss')", ""],
   ["startOfMonth", "日時", "startOfMonth(timestamp [, format])", "その月の開始（1日 00:00:00）を返します。", "startOfMonth('2026-01-15T09:30:00Z', 'yyyy-MM-dd')", ""],
@@ -172,32 +201,32 @@ const reference = rows([
   ["ticks", "日時", "ticks(timestamp)", "タイムスタンプの .NET ticks（0001-01-01 からの100ナノ秒単位）を返します。", "ticks('2026-01-15T09:00:00Z')", "現代の日付では ticks が JavaScript の安全な整数範囲を超えるため、このモデルでは BigInt として正確に返します（表示は整数のままです）。"],
   ["utcNow", "日時", "utcNow([format])", "現在の UTC 日時を返します。", "utcNow('yyyy-MM-dd')", "このモデルでは実時刻を装わず、モデルの基準時刻（baseTime）を返します。基準時刻はモデルで編集できます。"],
   // ---- ワークフロー（全件未対応：実行時ランタイム依存） ----
-  ["action", "ワークフロー", "action(name)", "名前で指定したアクション全体（入出力）を返します。", "action('Get_items')", RUNTIME_REASON, false],
-  ["actions", "ワークフロー", "actions(name)", "スコープ内のアクションの入出力を返します。", "actions('Scope')", RUNTIME_REASON, false],
-  ["body", "ワークフロー", "body(name)", "アクションの出力の body 部分を返します。", "body('Get_items')", RUNTIME_REASON, false],
-  ["formDataMultiValues", "ワークフロー", "formDataMultiValues(name, key)", "トリガー／アクションのフォームデータから、キーの値を全て返します。", "formDataMultiValues('trigger', 'key')", RUNTIME_REASON, false],
-  ["formDataValue", "ワークフロー", "formDataValue(name, key)", "トリガー／アクションのフォームデータから、キーの最初の値を返します。", "formDataValue('trigger', 'key')", RUNTIME_REASON, false],
-  ["items", "ワークフロー", "items(name)", "繰返し（For each）の対象コレクションを返します。", "items('For_each')", RUNTIME_REASON, false],
-  ["iterationIndexes", "ワークフロー", "iterationIndexes(name)", "並行繰返しの現在のインデックスを返します。", "iterationIndexes('For_each')", RUNTIME_REASON, false],
-  ["listCallbackUrl", "ワークフロー", "listCallbackUrl()", "ワークフローのコールバック URL を返します。", "listCallbackUrl()", RUNTIME_REASON, false],
-  ["multipartBody", "ワークフロー", "multipartBody(name, index)", "トリガー／アクションの multipart 本体のパートを返します。", "multipartBody('trigger', 0)", RUNTIME_REASON, false],
-  ["outputs", "ワークフロー", "outputs(name)", "アクションの出力全体を返します。", "outputs('Get_items')", RUNTIME_REASON, false],
-  ["parameters", "ワークフロー", "parameters(name)", "ワークフロー定義のパラメーターの値を返します。", "parameters('endpoint')", RUNTIME_REASON, false],
-  ["result", "ワークフロー", "result(name)", "スコープ内の全アクションの実行結果を返します。", "result('Scope')", RUNTIME_REASON, false],
-  ["trigger", "ワークフロー", "trigger()", "トリガー全体（入出力）を返します。", "trigger()", RUNTIME_REASON, false],
-  ["triggerBody", "ワークフロー", "triggerBody()", "トリガーの出力の body 部分を返します。", "triggerBody()", RUNTIME_REASON, false],
-  ["triggerFormDataMultiValues", "ワークフロー", "triggerFormDataMultiValues(key)", "トリガーのフォームデータから、キーの値を全て返します。", "triggerFormDataMultiValues('key')", RUNTIME_REASON, false],
-  ["triggerFormDataValue", "ワークフロー", "triggerFormDataValue(key)", "トリガーのフォームデータから、キーの最初の値を返します。", "triggerFormDataValue('key')", RUNTIME_REASON, false],
-  ["triggerMultipartBody", "ワークフロー", "triggerMultipartBody(index)", "トリガーの multipart 本体のパートを返します。", "triggerMultipartBody(0)", RUNTIME_REASON, false],
-  ["triggerOutputs", "ワークフロー", "triggerOutputs()", "トリガーの出力全体を返します。", "triggerOutputs()", RUNTIME_REASON, false],
-  ["variables", "ワークフロー", "variables(name)", "ワークフロー変数の値を返します。", "variables('count')", RUNTIME_REASON, false],
-  ["workflow", "ワークフロー", "workflow()", "ワークフロー自体の情報（ID、名前、実行情報など）を返します。", "workflow()", RUNTIME_REASON, false],
+  ["action", "ワークフロー", "action()", "現在のアクション全体（入出力）を返します。名前でアクションを指定する場合は actions を使います。", "action()", RUNTIME_REASONS.action, false],
+  ["actions", "ワークフロー", "actions(name)", "名前で指定したアクションの入出力（配列）を返します。", "actions('Get_items')", RUNTIME_REASONS.actions, false],
+  ["body", "ワークフロー", "body(name)", "アクションの出力の body 部分を返します。", "body('Get_items')", RUNTIME_REASONS.body, false],
+  ["formDataMultiValues", "ワークフロー", "formDataMultiValues(name, key)", "トリガー／アクションのフォームデータから、キーの値を全て返します。", "formDataMultiValues('trigger', 'key')", RUNTIME_REASONS.formdatamultivalues, false],
+  ["formDataValue", "ワークフロー", "formDataValue(name, key)", "トリガー／アクションのフォームデータから、キーの最初の値を返します。", "formDataValue('trigger', 'key')", RUNTIME_REASONS.formdatavalue, false],
+  ["items", "ワークフロー", "items(name)", "指定した For each ループの「現在の項目」を返します。", "items('For_each')", RUNTIME_REASONS.items, false],
+  ["iterationIndexes", "ワークフロー", "iterationIndexes(name)", "Until ループの現在のインデックスを返します（Until 専用で、For each には使いません）。", "iterationIndexes('Until_Max_Increment')", RUNTIME_REASONS.iterationindexes, false],
+  ["listCallbackUrl", "ワークフロー", "listCallbackUrl()", "ワークフローのコールバック URL を返します。", "listCallbackUrl()", RUNTIME_REASONS.listcallbackurl, false],
+  ["multipartBody", "ワークフロー", "multipartBody(name, index)", "トリガー／アクションの multipart 本体のパートを返します。", "multipartBody('trigger', 0)", RUNTIME_REASONS.multipartbody, false],
+  ["outputs", "ワークフロー", "outputs(name)", "アクションの出力全体を返します。", "outputs('Get_items')", RUNTIME_REASONS.outputs, false],
+  ["parameters", "ワークフロー", "parameters(name)", "ワークフロー定義のパラメーターの値を返します。", "parameters('endpoint')", RUNTIME_REASONS.parameters, false],
+  ["result", "ワークフロー", "result(name)", "スコープ内の全アクションの実行結果を返します。", "result('Scope')", RUNTIME_REASONS.result, false],
+  ["trigger", "ワークフロー", "trigger()", "トリガー全体（入出力）を返します。", "trigger()", RUNTIME_REASONS.trigger, false],
+  ["triggerBody", "ワークフロー", "triggerBody()", "トリガーの出力の body 部分を返します。", "triggerBody()", RUNTIME_REASONS.triggerbody, false],
+  ["triggerFormDataMultiValues", "ワークフロー", "triggerFormDataMultiValues(key)", "トリガーのフォームデータから、キーの値を全て返します。", "triggerFormDataMultiValues('key')", RUNTIME_REASONS.triggerformdatamultivalues, false],
+  ["triggerFormDataValue", "ワークフロー", "triggerFormDataValue(key)", "トリガーのフォームデータから、キーの最初の値を返します。", "triggerFormDataValue('key')", RUNTIME_REASONS.triggerformdatavalue, false],
+  ["triggerMultipartBody", "ワークフロー", "triggerMultipartBody(index)", "トリガーの multipart 本体のパートを返します。", "triggerMultipartBody(0)", RUNTIME_REASONS.triggermultipartbody, false],
+  ["triggerOutputs", "ワークフロー", "triggerOutputs()", "トリガーの出力全体を返します。", "triggerOutputs()", RUNTIME_REASONS.triggeroutputs, false],
+  ["variables", "ワークフロー", "variables(name)", "ワークフロー変数の値を返します。", "variables('count')", RUNTIME_REASONS.variables, false],
+  ["workflow", "ワークフロー", "workflow()", "ワークフロー自体の情報（ID、名前、実行情報など）を返します。", "workflow()", RUNTIME_REASONS.workflow, false],
   // ---- URI解析 ----
   ["uriHost", "URI解析", "uriHost(uri)", "URI のホスト部分を返します。", "uriHost('https://example.com:8080/path?q=1')", "絶対 URI でなければ名前を挙げて停止します。"],
   ["uriPath", "URI解析", "uriPath(uri)", "URI のパス部分（先頭の / を含む）を返します。", "uriPath('https://example.com/path/to?q=1')", ""],
   ["uriPathAndQuery", "URI解析", "uriPathAndQuery(uri)", "URI のパスとクエリを合わせた部分を返します。", "uriPathAndQuery('https://example.com/path?q=1')", ""],
   ["uriPort", "URI解析", "uriPort(uri)", "URI のポート番号を返します。明示されていない場合はスキームの既定ポート（http=80、https=443）です。", "uriPort('https://example.com/path')", ""],
-  ["uriQuery", "URI解析", "uriQuery(uri)", "URI のクエリ部分を返します（先頭の ? は含みません）。クエリが無ければ空文字列です。", "uriQuery('https://example.com/path?q=1&r=2')", ""],
+  ["uriQuery", "URI解析", "uriQuery(uri)", "URI のクエリ部分を返します（先頭の ? を含みます）。クエリが無ければ空文字列です。", "uriQuery('https://example.com/path?q=1&r=2')", ""],
   ["uriScheme", "URI解析", "uriScheme(uri)", "URI のスキーム（https など）を返します。", "uriScheme('https://example.com/path')", ""],
   // ---- JSON・XML操作 ----
   ["addProperty", "JSON・XML操作", "addProperty(object, propertyName, value)", "JSON オブジェクトにプロパティを追加した新しいオブジェクトを返します（元のオブジェクトは変更しません）。", "addProperty(json('{\"a\": 1}'), 'b', 2)", "同名のプロパティが既にある場合は名前を挙げて停止します（上書きしたい場合は setProperty を使います）。"],
@@ -206,7 +235,7 @@ const reference = rows([
   ["decodeXmlValue", "JSON・XML操作", "decodeXmlValue(value)", "XML の実体参照（&amp; など）を元の文字に戻します。", "decodeXmlValue('a &amp; b')", ""],
   ["encodeXmlName", "JSON・XML操作", "encodeXmlName(name)", "XML の要素名・属性名として使えない文字を _xHHHH_ 形式に符号化します。", "encodeXmlName('a b')", ""],
   ["encodeXmlValue", "JSON・XML操作", "encodeXmlValue(value)", "XML の値として使えるよう、& < > \" ' を実体参照に符号化します。", "encodeXmlValue('a & b')", ""],
-  ["mergeObjects", "JSON・XML操作", "mergeObjects(object1, object2, ...)", "複数の JSON オブジェクトを統合した新しいオブジェクトを返します。プロパティ名は大文字小文字を区別せずに対応付け、入れ子のオブジェクトは再帰的に統合し、配列は位置ごとに統合します（同名のスカラーは後ろが優先）。", "mergeObjects(json('{\"a\": 1}'), json('{\"b\": 2}'))", ""],
+  ["mergeObjects", "JSON・XML操作", "mergeObjects(object1, object2)", "2つの JSON オブジェクトを統合した新しいオブジェクトを返します。プロパティ名は大文字小文字を区別せずに対応付け、入れ子のオブジェクトは再帰的に統合し、配列は位置ごとに統合します（同名のスカラーは後ろが優先）。", "mergeObjects(json('{\"a\": 1}'), json('{\"b\": 2}'))", "引数は2つだけです（Learn の定義）。"],
   ["removeProperty", "JSON・XML操作", "removeProperty(object, propertyName)", "JSON オブジェクトからプロパティを取り除いた新しいオブジェクトを返します（元のオブジェクトは変更しません）。", "removeProperty(json('{\"a\": 1, \"b\": 2}'), 'a')", "指定したプロパティが無い場合は、元のオブジェクトをそのまま返します。"],
   ["setProperty", "JSON・XML操作", "setProperty(object, propertyName, value)", "JSON オブジェクトのプロパティを設定（追加または上書き）した新しいオブジェクトを返します（元のオブジェクトは変更しません）。", "setProperty(json('{\"a\": 1}'), 'a', 9)", ""],
   ["xpath", "JSON・XML操作", "xpath(xmlText, xpathExpression)", "XML 文字列に対して XPath の部分集合を評価します。要素は XML 文字列の配列、属性（/@名前）と text() は文字列の配列、count(...) は個数を返します。", "xpath('<root><a>1</a><a>2</a></root>', '/root/a')", "対応する XPath は、要素名の並び、//（子孫）、[n]（n番目）、[@属性='値']、/@属性、/text()、count(...) のみです。対応外の軸・関数は名前を挙げて停止します。"],
@@ -218,11 +247,11 @@ const reference = rows([
 const referenceDetails = {};
 {
   const returnsByName = {
-    chunk: "断片の配列", concat: "連結した文字列または配列", endsWith: "真偽値",
+    chunk: "断片の配列", concat: "連結した文字列", endsWith: "真偽値",
     formatNumber: "整形した文字列", guid: "GUID文字列", indexOf: "位置（整数）。なければ -1",
     isFloat: "真偽値", isInt: "真偽値", lastIndexOf: "位置（整数）。なければ -1",
     length: "長さ（整数）", nthIndexOf: "位置（整数）。なければ -1", replace: "置換後の文字列",
-    slice: "取り出した文字列または配列", split: "文字列の配列", startsWith: "真偽値",
+    slice: "取り出した文字列", split: "文字列の配列", startsWith: "真偽値",
     substring: "部分文字列", toLower: "文字列", toUpper: "文字列", trim: "文字列",
     trimByteOrderMark: "文字列またはバイナリ値（null の場合は空文字列）", contains: "真偽値", empty: "真偽値",
     first: "最初の要素。空なら null", intersection: "共通要素の配列", item: "現在処理中の項目",
@@ -252,9 +281,9 @@ const referenceDetails = {};
     parseDateTime: "タイムスタンプ文字列（ISO 8601）", startOfDay: "タイムスタンプ文字列",
     startOfHour: "タイムスタンプ文字列", startOfMonth: "タイムスタンプ文字列",
     subtractFromTime: "タイムスタンプ文字列", ticks: "ticks（BigInt）", utcNow: "タイムスタンプ文字列",
-    action: "アクション全体", actions: "アクションの入出力", body: "出力の body",
+    action: "現在のアクションの入出力", actions: "アクションの入出力", body: "出力の body",
     formDataMultiValues: "フォームデータの値の配列", formDataValue: "フォームデータの値",
-    items: "繰返しの対象コレクション", iterationIndexes: "インデックス",
+    items: "現在の項目", iterationIndexes: "Until ループの現在のインデックス",
     listCallbackUrl: "コールバック URL文字列", multipartBody: "multipart のパート",
     outputs: "アクションの出力全体", parameters: "パラメーターの値", result: "実行結果の配列",
     trigger: "トリガー全体", triggerBody: "トリガー出力の body",
@@ -269,10 +298,14 @@ const referenceDetails = {};
     removeProperty: "プロパティを取り除いたオブジェクト", setProperty: "プロパティを設定したオブジェクト",
     xpath: "ノードまたは値の配列（count の場合は整数）",
   };
+  // CONV-R10-XFUNC-FX（WDL-07）：Learn 側のアンカーは非推奨関数で
+  // -deprecated が付く（decodeBase64／parse）。通常の小文字化では
+  // 存在しないアンカーになるため、この2件だけ例外対応する。
+  const anchorExceptions = { decodeBase64: "decodebase64-deprecated", parse: "parse-deprecated" };
   for (const r of reference)
     referenceDetails[r.name] = {
       returns: returnsByName[r.name] || "値",
-      source: `${WDL_REFERENCE_URL}#${r.name.toLowerCase()}`,
+      source: `${WDL_REFERENCE_URL}#${anchorExceptions[r.name] || r.name.toLowerCase()}`,
     };
 }
 
@@ -380,13 +413,24 @@ function compareValues(a, b, fname, line) {
 // ---------------------------------------------------------------------
 // 字句解析・構文解析（式だけの文法）
 // ---------------------------------------------------------------------
-function tokenize(source) {
+function tokenize(source, startLine = 1) {
   const out = [];
-  let i = 0, line = 1;
+  let i = 0, line = startLine;
+  // XP-R10-15(1)：括弧・添字の内側では改行は式の区切りではない。
+  // 深さを数え、内側の改行はトークン化せず行番号だけ進める。
+  let depth = 0;
   while (i < source.length) {
     const c = source[i];
-    if (c === "\n") { out.push({ v: "\n", line }); line++; i++; continue; }
-    if (c === " " || c === "\t" || c === "\r") { i++; continue; }
+    if (c === "\n" || c === "\r") {
+      // XP-R10-01：CR／CRLF も行境界として数える（従来は \r を無言で
+      // 読み飛ばし、行番号が崩れていた）。
+      i++;
+      if (c === "\r" && source[i] === "\n") i++;
+      if (depth === 0) out.push({ v: "\n", line });
+      line++;
+      continue;
+    }
+    if (c === " " || c === "\t") { i++; continue; }
     if (c === "'") {
       // 文字列リテラル：'' は引用符のエスケープ。@{ } 補間と @@ は
       // 評価時に処理するため、生の内容をそのまま保持する。補間
@@ -427,6 +471,13 @@ function tokenize(source) {
       throw new PracticeError("WDL の文字列は単一引用符（'...'）で書きます。二重引用符は JSON 文字列の中だけで使います", line, "SyntaxError");
     if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(source[i + 1] || ""))) {
       const m = source.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+      // XP-R10-15(4)：1e／1.2.3／0x10 のような不正リテラルは、断片化して
+      // 「) が必要です」という虚偽原因にせず、リテラル自体を名指す。
+      const after = source[i + m[0].length] || "";
+      if (/[\w.]/.test(after)) {
+        const bad = source.slice(i).match(/^[\w.]+/)[0];
+        throw new PracticeError(`数値リテラルの書き方が不正です：${bad}`, line, "SyntaxError");
+      }
       out.push({ v: m[0], k: "number", line });
       i += m[0].length;
       continue;
@@ -439,7 +490,20 @@ function tokenize(source) {
     }
     const two = source.slice(i, i + 2);
     if (["==", "!=", "<=", ">=", "&&", "||"].includes(two)) { out.push({ v: two, line }); i += 2; continue; }
-    if ("+-*/%<>!(),.[];@{}:".includes(c)) { out.push({ v: c, line }); i++; continue; }
+    if ("+-*/%<>!(),.[];@{}:?".includes(c)) {
+      if ("([{".includes(c)) depth++;
+      if (")]}".includes(c)) depth = Math.max(0, depth - 1);
+      out.push({ v: c, line });
+      i++;
+      continue;
+    }
+    // XP-R10-17：不可視文字は生で出すと空に見えるためコードポイントで名指す。
+    if (/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2060\u3000\u00AD\uFEFF\u200B-\u200D]/.test(c))
+      throw new PracticeError(
+        `この文字は WDL の式では使えません：${"U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}（不可視文字）`,
+        line,
+        "SyntaxError",
+      );
     throw new PracticeError(`この文字は WDL の式では使えません：${c}`, line, "SyntaxError");
   }
   out.push({ v: "<eof>", line });
@@ -485,9 +549,10 @@ function splitInterpolation(raw, line) {
 const PRECEDENCE = { "||": 1, "&&": 2, "==": 3, "!=": 3, "<": 4, ">": 4, "<=": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "%": 6 };
 class ExpressionParser {
   constructor(source, baseLine = 1) {
-    this.ts = tokenize(source);
+    this.ts = tokenize(source, baseLine);
     this.i = 0;
     this.baseLine = baseLine;
+    this.exprDepth = 0;
   }
   peek() { return this.ts[this.i]; }
   take(v) {
@@ -509,6 +574,19 @@ class ExpressionParser {
     return exprs;
   }
   parseExpression(min = 0) {
+    // CONV-R10-XPLAT-08：構文解析の深さ上限。従来は上限が無く、深い
+    // 入れ子や長い演算連鎖で V8 の RangeError が汎用文言に潰れていた。
+    // 優先順位登り法のため平坦な連鎖では深さはほぼ増えず、括弧・
+    // 呼び出し・単項演算子の入れ子だけが深さに効く。
+    if (++this.exprDepth > 1000)
+      throw new PracticeError("式の入れ子が深すぎます", this.peek()?.line || this.baseLine);
+    try {
+      return this.parseExpressionBody(min);
+    } finally {
+      this.exprDepth--;
+    }
+  }
+  parseExpressionBody(min = 0) {
     let t = this.take();
     if (!t || t.v === "<eof>") throw new PracticeError("式を解釈できません（式が途中で終わっています）", this.baseLine, "SyntaxError");
     let a;
@@ -516,7 +594,13 @@ class ExpressionParser {
     if (t.k === "number") a = { ...meta, k: "literal", value: Number(t.v), raw: t.v };
     else if (t.k === "string") a = { ...meta, k: "stringLiteral", parts: splitInterpolation(t.v, t.line) };
     else if (t.v === "(") { a = this.parseExpression(0); this.take(")"); }
-    else if (t.v === "-" || t.v === "+" || t.v === "!") a = { ...meta, k: "unary", op: t.v, arg: this.parseExpression(7) };
+    else if (t.v === "-" || t.v === "+" || t.v === "!") {
+      this.depth++;
+      if (this.depth > 1000)
+        throw new PracticeError("式の入れ子が深すぎます", t.line, "SyntaxError");
+      a = { ...meta, k: "unary", op: t.v, arg: this.parseExpression(7) };
+      this.depth--;
+    }
     else if (t.v === "[") throw new PracticeError("WDL の式に配列リテラルはありません。配列は createArray() などで作ります", t.line, "SyntaxError");
     else if (t.v === "{") throw new PracticeError("WDL の式にオブジェクトリテラルはありません。オブジェクトは json() などで作ります", t.line, "SyntaxError");
     else if (t.k === "id") {
@@ -542,6 +626,23 @@ class ExpressionParser {
     for (;;) {
       const op = this.peek();
       if (!op) break;
+      // CONV-R10-XFUNC-FX（WDL-02）：公式の安全参照 ?['prop']／?.prop。
+      // 対象が null のときはエラーにせず null を返す（null-ignore）。
+      if (op.v === "?" && (this.ts[this.i + 1]?.v === "." || this.ts[this.i + 1]?.v === "[")) {
+        this.take("?");
+        if (this.peek()?.v === ".") {
+          this.take(".");
+          const prop = this.take();
+          if (prop?.k !== "id") throw new PracticeError("メンバー参照にはプロパティ名が必要です", op.line, "SyntaxError");
+          a = { k: "member", target: a, name: prop.v, safe: true, line: op.line };
+        } else {
+          this.take("[");
+          const index = this.parseExpression(0);
+          this.take("]");
+          a = { k: "index", target: a, index, safe: true, line: op.line };
+        }
+        continue;
+      }
       if (op.v === ".") {
         this.take(".");
         const prop = this.take();
@@ -575,6 +676,10 @@ function parseSingleExpression(source, line) {
 // 式の書き方）を剥がしてから式として読む。
 function parseProgram(code) {
   const trimmed = code.trim();
+  // XP-R10-15(2)：trim で先頭の改行を削ると行番号がずれる。削った
+  // 改行の数を baseLine として数え直す。
+  const lead = code.match(/^\s*/)[0];
+  const baseLine = 1 + (lead.match(/\r\n|\r|\n/g) || []).length;
   if (trimmed.startsWith("@{")) {
     // 全体が @{式} の形かを確認する（対応する } が末尾にある場合のみ）。
     let depth = 0, inStr = false, end = -1;
@@ -589,10 +694,10 @@ function parseProgram(code) {
       else if (ch === "}") { depth--; if (depth === 0) { end = j; break; } }
     }
     if (end === trimmed.length - 1)
-      return [parseSingleExpression(trimmed.slice(2, end), 1)];
+      return [parseSingleExpression(trimmed.slice(2, end), baseLine)];
   }
   const body = trimmed.startsWith("@") ? trimmed.slice(1) : code;
-  return new ExpressionParser(body).parseProgram();
+  return new ExpressionParser(body, trimmed.startsWith("@") ? baseLine : 1).parseProgram();
 }
 function collectCallNames(node, out = new Set()) {
   if (!node || typeof node !== "object") return out;
@@ -631,7 +736,7 @@ function checkFormatRun(format, i, fname, line) {
 // .NET のカスタム日時書式では、T は書式指定子ではなくリテラル
 // 文字である（Learn の formatDateTime 例が
 // 'yyyy-MM-ddTHH:mm:ss' で '2018-03-15T12:00:00' を返す）。
-// また '...'／"..." で囲んだ部分と、\ でエスケープした1文字も
+// また '...'／"..." で囲んだ部分と、\\ でエスケープした1文字も
 // リテラルとして扱う（Learn の parseDateTime 例の 'HH\h' など）。
 // 位置 i がリテラルの開始なら { text, next } を、そうでなければ
 // null を返す。
@@ -1154,6 +1259,30 @@ function deterministicGuid(state) {
   return bytes;
 }
 const guidHex = (bytes) => bytes.map((b) => b.toString(16).padStart(2, "0")).join("");
+// .NET TimeSpan の標準書式文字列（c／t／T／g／G）。
+// c: [-][d.]hh:mm:ss[.fffffff]、t: [-][d:]h:mm:ss、
+// T: [-][d.]hh:mm:ss、g: t に小数部（末尾0を除く）を付けたもの、
+// G: [-]d:hh:mm:ss.fffffff（日数・小数部は常に出力）。
+function standardTimespan(ms, kind) {
+  const sign = ms < 0 ? "-" : "";
+  const abs = Math.abs(ms);
+  const days = Math.floor(abs / 86400000);
+  const rem = abs - days * 86400000;
+  const hours = Math.floor(rem / 3600000);
+  const mins = Math.floor((rem % 3600000) / 60000);
+  const secs = Math.floor((rem % 60000) / 1000);
+  const fracMs = abs % 1000;
+  const frac7 = String(Math.round(fracMs * 10000)).padStart(7, "0");
+  if (kind === "c")
+    return sign + (days ? days + "." : "") + pad(hours) + ":" + pad(mins) + ":" + pad(secs) + (fracMs ? "." + frac7 : "");
+  if (kind === "T")
+    return sign + (days ? days + "." : "") + pad(hours) + ":" + pad(mins) + ":" + pad(secs);
+  if (kind === "t")
+    return sign + (days ? days + ":" : "") + hours + ":" + pad(mins) + ":" + pad(secs);
+  if (kind === "g")
+    return sign + (days ? days + ":" : "") + hours + ":" + pad(mins) + ":" + pad(secs) + (fracMs ? "." + frac7.replace(/0+$/, "") : "");
+  return sign + days + ":" + pad(hours) + ":" + pad(mins) + ":" + pad(secs) + "." + frac7;
+}
 function parseDataUri(value, fname, line) {
   const m = /^data:([^,]*?)(;base64)?,([\s\S]*)$/.exec(value);
   if (!m) throw new PracticeError(`${fname}：data URI として解釈できません：${value}`, line);
@@ -1170,11 +1299,12 @@ const EAGER = {
     if (Array.isArray(v)) { const out = []; for (let i = 0; i < v.length; i += n) out.push(v.slice(i, i + n)); return out; }
     throw new PracticeError("chunk：文字列または配列が必要です", ctx.line);
   } },
-  concat: { min: 1, max: Infinity, run(args, ctx) {
-    if (args.some((a) => Array.isArray(a))) {
-      if (!args.every((a) => Array.isArray(a))) throw new PracticeError("concat：文字列と配列を混ぜることはできません", ctx.line);
-      return args.flat();
-    }
+  concat: { min: 2, max: Infinity, run(args, ctx) {
+    // CONV-R10-XFUNC-FX（WDL-05）：Learn（#concat）は文字列専用で
+    // 「At least two strings to combine」。配列の連結と1引数の受理は
+    // 公式仕様に無いため、名前を挙げて停止する。
+    if (args.some((a) => Array.isArray(a)))
+      throw new PracticeError("concat：配列は連結できません（文字列専用です。配列の結合には union を使います）", ctx.line);
     return args.map((a) => toDisplayString(a, "concat")).join("");
   } },
   endsWith: { min: 2, max: 2, run: ([t, s], ctx) => reqStr(t, "endsWith", ctx.line).toLowerCase().endsWith(reqStr(s, "endsWith", ctx.line).toLowerCase()) },
@@ -1204,8 +1334,10 @@ const EAGER = {
     // カンマの位置は問わず取り除いてから判定する。
     return typeof v === "string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v.trim().replace(/,/g, ""));
   } },
-  isInt: { min: 1, max: 2, run([v, locale], ctx) {
-    checkLocale(locale, "isInt", ctx.line);
+  isInt: { min: 1, max: 1, run([v], ctx) {
+    // CONV-R10-XFUNC-FX（WDL-05）：Learn（#isint）の書式は
+    // isInt('<string>') の1引数だけであり、isFloat と違って locale
+    // 引数は存在しない。非実在の第2引数は引数数エラーで停止する。
     return typeof v === "string" && /^[+-]?\d+$/.test(v.trim());
   } },
   lastIndexOf: { min: 2, max: 2, run([t, s], ctx) {
@@ -1242,7 +1374,10 @@ const EAGER = {
     return text.split(target).join(repl);
   } },
   slice: { min: 2, max: 3, run([v, start, end], ctx) {
-    if (typeof v !== "string" && !Array.isArray(v)) throw new PracticeError("slice：文字列または配列が必要です", ctx.line);
+    // CONV-R10-XFUNC-FX（WDL-05）：Learn（#slice）は文字列専用。
+    // 配列の受理は公式仕様に無いため、名前を挙げて停止する。
+    if (Array.isArray(v)) throw new PracticeError("slice：配列には使えません（文字列専用です）", ctx.line);
+    if (typeof v !== "string") throw new PracticeError("slice：文字列が必要です", ctx.line);
     const len = v.length;
     // Learn の明記どおり、範囲外の位置はエラーにせず、開始位置が
     // 長さを超えたら空を返し、終了位置は末尾までに丸める。
@@ -1299,6 +1434,24 @@ const EAGER = {
     throw new PracticeError("first：配列または文字列が必要です", ctx.line);
   } },
   intersection: { min: 2, max: Infinity, run(args, ctx) {
+    // CONV-R10-XFUNC-FX（WDL-03）：Learn（#intersection）のパラメータ型は
+    // 「Array or Object, but not both」。オブジェクト同士では、全ての
+    // オブジェクトに共通する項目（名前と値が一致するプロパティ）だけの
+    // オブジェクトを返す。配列とオブジェクトの混在は名前を挙げて停止。
+    if (args.some(isPlainObject)) {
+      if (!args.every(isPlainObject))
+        throw new PracticeError("intersection：配列とオブジェクトを混ぜることはできません", ctx.line);
+      const [first, ...rest] = args;
+      const out = {};
+      for (const [k, v] of Object.entries(first)) {
+        const inAll = rest.every((o) => {
+          const key = Object.hasOwn(o, k) ? k : Object.keys(o).find((x) => x.toLowerCase() === k.toLowerCase());
+          return key !== undefined && looseEqual(o[key], v);
+        });
+        if (inAll) out[k] = v;
+      }
+      return out;
+    }
     const arrays = args.map((a) => reqArr(a, "intersection", ctx.line));
     return arrays[0].filter((x, i) => arrays[0].findIndex((y) => looseEqual(y, x)) === i && arrays.slice(1).every((a) => a.some((y) => looseEqual(y, x))));
   } },
@@ -1339,6 +1492,17 @@ const EAGER = {
     throw new PracticeError("take：配列または文字列が必要です", ctx.line);
   } },
   union: { min: 2, max: Infinity, run(args, ctx) {
+    // CONV-R10-XFUNC-FX（WDL-03）：Learn（#union）のパラメータ型は
+    // 「Array or Object, but not both」。オブジェクト同士では全ての
+    // プロパティを合わせたオブジェクトを返し、同じ名前の項目は
+    // 最後のものが残る（Learn 明記）。混在は名前を挙げて停止。
+    if (args.some(isPlainObject)) {
+      if (!args.every(isPlainObject))
+        throw new PracticeError("union：配列とオブジェクトを混ぜることはできません", ctx.line);
+      const out = {};
+      for (const o of args) for (const [k, v] of Object.entries(o)) out[k] = v;
+      return out;
+    }
     const out = [];
     for (const a of args) for (const x of reqArr(a, "union", ctx.line)) if (!out.some((y) => looseEqual(y, x))) out.push(x);
     return out;
@@ -1511,9 +1675,17 @@ const EAGER = {
     const ms = parseTimestamp(t, "formatDateTime", ctx.line);
     return f === undefined ? formatInstant(ms, undefined, "formatDateTime", ctx.line, zoneSuffixOf(t)) : formatInstant(ms, reqStr(f, "formatDateTime", ctx.line), "formatDateTime", ctx.line);
   } },
-  formatTimeSpan: { min: 1, max: 2, run([v, f], ctx) {
+  formatTimeSpan: { min: 2, max: 3, run([v, f, locale], ctx) {
+    // CONV-R10-XFUNC-FX（WDL-04）：Learn（#formattimespan）の書式は
+    // formatTimeSpan('<timeSpan>', '<format>', '<locale>'?) で、
+    // <format> は必須（Required: Yes）、<locale> は任意の第3引数。
+    // 従来は format を省略可能と誤記・受理し、locale を拒否していた。
+    // locale はこのモデルでは出力に影響しないため受理だけ行う。
     const ms = parseTimespan(v, "formatTimeSpan", ctx.line);
-    if (f === undefined) return timespanString(ms);
+    const format = reqStr(f, "formatTimeSpan", ctx.line);
+    if (locale !== undefined) reqStr(locale, "formatTimeSpan", ctx.line);
+    if (/^[ctTgG]$/.test(format)) return standardTimespan(ms, format);
+    f = format;
     const totalSec = Math.abs(ms) / 1000;
     const days = Math.floor(totalSec / 86400), hours = Math.floor(totalSec / 3600) % 24, mins = Math.floor(totalSec / 60) % 60, secs = Math.floor(totalSec) % 60;
     // .NET のカスタム TimeSpan 書式では、%d のように % を前置して
@@ -1561,7 +1733,7 @@ const EAGER = {
     if (def === undefined) throw new PracticeError(`uriPort：スキーム「${u.protocol.replace(":", "")}」の既定ポートが分かりません`, ctx.line);
     return def;
   } },
-  uriQuery: { min: 1, max: 1, run: ([v], ctx) => parseUri(v, "uriQuery", ctx.line).search.replace(/^\?/, "") },
+  uriQuery: { min: 1, max: 1, run: ([v], ctx) => parseUri(v, "uriQuery", ctx.line).search },
   uriScheme: { min: 1, max: 1, run: ([v], ctx) => parseUri(v, "uriScheme", ctx.line).protocol.replace(/:$/, "") },
   // JSON・XML操作
   addProperty: { min: 3, max: 3, run([o, name, value], ctx) {
@@ -1578,7 +1750,10 @@ const EAGER = {
     if (Object.hasOwn(copy, key)) delete copy[key];
     return copy;
   } },
-  mergeObjects: { min: 2, max: Infinity, run(args, ctx) {
+  mergeObjects: { min: 2, max: 2, run(args, ctx) {
+    // CONV-R10-XFUNC-FX（WDL-05）：Learn（#mergeobjects）の書式は
+    // mergeObjects(<object1>, <object2>) の2引数（"Merge two JSON
+    // objects"）。3引数以上は引数数エラーで停止する。
     // Learn の明記どおり、プロパティ名は大文字小文字を区別せずに
     // 対応付け、入れ子のオブジェクトは再帰的に統合し、配列は
     // 位置ごとに統合する。スカラーは後ろの値が優先する。
@@ -1671,8 +1846,11 @@ function evaluate(node, state) {
     }
     case "member": {
       const target = evaluate(node.target, state);
-      if (target === null || target === undefined)
+      if (target === null || target === undefined) {
+        // 安全参照（?）は null-ignore：対象が null なら null を返す。
+        if (node.safe) return null;
         throw new PracticeError(`メンバー参照：対象が null のため「${node.name}」を参照できません`, node.line);
+      }
       if (isPlainObject(target)) {
         if (Object.hasOwn(target, node.name)) return target[node.name];
         const key = Object.keys(target).find((k) => k.toLowerCase() === node.name.toLowerCase());
@@ -1682,6 +1860,7 @@ function evaluate(node, state) {
     }
     case "index": {
       const target = evaluate(node.target, state), index = evaluate(node.index, state);
+      if ((target === null || target === undefined) && node.safe) return null;
       if (Array.isArray(target)) {
         const n = reqInt(index, "添字", node.line);
         if (n < 0 || n >= target.length) throw new PracticeError(`添字：位置 ${n} は配列の範囲外です（要素数 ${target.length}）`, node.line);
@@ -1710,7 +1889,7 @@ function evaluateCall(node, state) {
   if (!canonical)
     throw new PracticeError(`関数は対応していません：${node.name}`, node.line, "未対応");
   if (UNSUPPORTED_SET.has(lower))
-    throw new PracticeError(`${canonical} は${RUNTIME_REASON}`, node.line, "未対応");
+    throw new PracticeError(`${canonical} は${RUNTIME_REASONS[lower] ?? RUNTIME_REASON}`, node.line, "未対応");
   // 遅延評価の関数（選ばれなかった側・確定した残りを評価しない）。
   if (lower === "if") {
     if (node.args.length !== 3)
@@ -1860,9 +2039,9 @@ export const definition = {
   },
   semantics: {
     description:
-      "Power Automate（クラウド）と Azure Logic Apps が使うワークフロー定義言語（WDL）の式関数を評価します。既存の Power Automate（デスクトップ）種別とは別種別で、デスクトップフローのアクションは扱いません。式は関数呼び出し・文字列リテラル（@{式} 補間と @@ エスケープを含む）・数値・true/false/null・括弧・式文法の演算子で構成され、配列とオブジェクトは createArray()／json() 等の関数で作ります。",
+      "Power Automate（クラウド）と Azure Logic Apps が使うワークフロー定義言語（WDL）の式関数を評価します。既存の Power Automate（デスクトップ）種別とは別種別で、デスクトップフローのアクションは扱いません。式は関数呼び出し・文字列リテラル（@{式} 補間と @@ エスケープを含む）・数値・true/false/null・括弧・メンバー参照／添字（公式の安全参照 ?['...']／?.名前 を含む）で構成され、配列とオブジェクトは createArray()／json() 等の関数で作ります。なお WDL の公式文法に中置演算子はありませんが、この学習モデルでは学習用拡張として + - * / % == != < > <= >= && || ! の中置演算子も評価します（実務の WDL では add()／equals()／and() などの関数で書きます）。",
     support:
-      "対応は棚卸し全137件のうち116件です。ワークフローの実行時ランタイム依存の21件（trigger、outputs、variables など）は未対応で、呼び出すと関数名と理由を挙げて停止します。utcNow 等の時刻系は実時刻ではなくモデルの基準時刻（baseTime）を使う決定的モデルで、rand／guid もモデルのシードから決定的に生成します（実物の乱数・一意性とは性質が異なります）。タイムゾーン変換は Windows のタイムゾーン ID の代表例と IANA 名に対応し、日時書式は .NET トークンの部分集合のみ対応します。xpath は XPath の部分集合のみ対応します。",
+      "対応は全137件のうち116件です。ワークフローの実行時ランタイム依存の21件（trigger、outputs、variables など）は未対応で、呼び出すと関数名と理由を挙げて停止します。utcNow 等の時刻系は実時刻ではなくモデルの基準時刻（baseTime）を使う決定的モデルで、rand／guid もモデルのシードから決定的に生成します（実物の乱数・一意性とは性質が異なります）。タイムゾーン変換は Windows のタイムゾーン ID の代表例と IANA 名に対応し、日時書式は .NET トークンの部分集合のみ対応します。xpath は XPath の部分集合のみ対応します。",
     sources: [
       {
         title: "Microsoft Learn ワークフロー定義言語 関数リファレンス",
@@ -1894,6 +2073,14 @@ export const definition = {
       return sourceFailure(new PracticeError("モデルrandSeedは数値で指定してください", 1, "モデルエラー"));
     if (typeof merged.guidSeed !== "string" && typeof merged.guidSeed !== "number")
       return sourceFailure(new PracticeError("モデルguidSeedは文字列または数値で指定してください", 1, "モデルエラー"));
+    // バッチ107（DUI-R35-01 横展開）：共通契約 LIMITS.source
+    // （100,000字）の検査が本種別にも無く、有効なまま 100,000字超の
+    // 入力が通常実行されていた（棚卸し実測）。他経路と同型に実行
+    // 入口で適用する。
+    if (typeof code === "string" && code.length > LIMITS.source)
+      return sourceFailure(
+        new PracticeError("コードは100000文字以内にしてください", 1, "limit"),
+      );
     let exprs;
     try {
       exprs = parseProgram(String(code));
