@@ -4,11 +4,18 @@ import {
   parseExpression,
   PracticeError,
   toLearnerError,
+  derivedUnknown,
 } from "../../core/script.js";
 import { rows, sourceFailure } from "../../core/data.js";
 import { actionProgram, interpolate, resolveVarKey, uiCondition } from "../../core/actions.js";
 import { createActionEditor } from "../../core/action-editor.js";
 import { formatModelValue as formatValue, isUnknown, unknown, LIMITS } from "../../core/contract.js";
+// 修正バッチ98（F22-DISP-UV）：マクロのスロットへ直接置かれた素の
+// オブジェクト（未確定オブジェクトと配列を除く）の判定。文字列
+// スロットでは String() 化して "[object Object]" にせず、オブジェ
+// クトは指定できない旨を名指して止めるために使う。
+const isPlainObjectValue = (v) =>
+  !!v && typeof v === "object" && !Array.isArray(v) && !isUnknown(v);
 import { advancedActionHandlers, advancedStops } from "./advanced-engine.js";
 // 高度コマンド名の解決は製品仕様どおり大文字小文字を区別しない
 // （高度テーブルに対してのみ。基礎コマンドの照合は従来どおり）。
@@ -415,9 +422,50 @@ export const definition = {
               tag: "span",
               text: unknown("実行時のページ内容", "remote"),
             },
+            // CONV-R5-XFUNC: リファレンス例（assertChecked／select／csvRead 等）が
+            // そのまま実行できるよう、テスト用の要素とCSVを既定モデルに含める。
+            "id=agree": { tag: "input", checked: false },
+            "id=fruits": {
+              tag: "select",
+              multiple: true,
+              value: "",
+              options: [
+                { label: "りんご", value: "apple" },
+                { label: "バナナ", value: "banana" },
+                { label: "みかん", value: "orange" },
+              ],
+            },
+            "id=lang": {
+              tag: "select",
+              value: "",
+              options: [
+                { label: "日本語", value: "ja" },
+                { label: "英語", value: "en" },
+              ],
+            },
+            "id=canvas": { tag: "canvas" },
+            "id=item": { tag: "div", text: "アイテム" },
+            "id=box": { tag: "div", text: "ボックス" },
+            "id=editor": { tag: "div", text: "", contentEditable: true },
+            "id=alertBtn": {
+              tag: "button",
+              text: "通知",
+              onClick: { alert: "送信しました" },
+            },
+            "id=confirmBtn": {
+              tag: "button",
+              text: "確認",
+              onClick: { confirm: "送信しますか？" },
+            },
+            "id=promptBtn": {
+              tag: "button",
+              text: "入力",
+              onClick: { prompt: "名前を入力してください" },
+            },
           },
         },
       },
+      csvs: { "data.csv": "田中,30\n佐藤,25\n" },
       clicks: [],
     },
   },
@@ -487,6 +535,16 @@ export const definition = {
     try {
       // R31-N13: モデル形状は入口で検証し、項目名を名指して停止する。
       validateUiModel(model);
+      // バッチ107（DUI-R35-01 横展開）：共通契約 LIMITS.source
+      // （100,000字）の検査が JSON アクション形式の本種別にも無く、
+      // 有効なまま 100,000字超の入力が通常実行されていた（棚卸し
+      // 実測）。他経路と同型に実行入口で適用する。
+      if (typeof code === "string" && code.length > LIMITS.source)
+        throw new PracticeError(
+          "コードは100000文字以内にしてください",
+          1,
+          "limit",
+        );
       let { nodes } = actionProgram(code, {
         key: "Commands",
         command: "Command",
@@ -524,6 +582,22 @@ export const definition = {
               endWhile: "end",
               while: "while",
               times: "loop",
+              // バッチ67（SMALL-REST-R24-02）：公式リファレンスに載る
+              // 現行コマンド if_v2／while_v2 はこのモデルでは未対応だが、
+              // 従来は通常コマンド扱いに落ち、後続の end が「対応する
+              // 開始アクションがありません」というブロック不一致の
+              // 虚偽原因で止まっていた。ブロック開始として構造だけを
+              // 読み取り（unsupported-block）、実行段では未知コマンドと
+              // 同じ経路でコマンド名を挙げて「説明に対応していません」
+              // と正直に止める。
+              if_v2: "unsupported-block",
+              while_v2: "unsupported-block",
+              // バッチ68（SMALL-REST-R25-03）：elseIf_v2／else_v2 は
+              // 分岐の途中行でありブロック開始ではないため、ここでは
+              // 通常コマンド扱いのままにする（開始位置の単独形は従来
+              // どおり構造エラーになる）。if 本体の直下で分岐決定行に
+              // なる場合の名指し停止は、実行段（step の action-if）が
+              // 担当する。
             }[n] || "action"
           );
         },
@@ -645,27 +719,64 @@ export const definition = {
           const arg0 = args.length ? evaluated[0] : undefined;
           if (name === "Number") {
             let v = arg0;
+            // XPATH-R10-8 是正（バッチ53）：変換前の値の id を流用すると
+            // Number(ans) と ans 自身への条件が同一の原子として衝突する。
             return isUnknown(v)
-              ? unknown("数値変換する値による", v.id)
+              ? derivedUnknown("数値変換する値による", v)
               : Number(v);
           }
           if (name === "String") {
             let v = arg0;
             return isUnknown(v) ? v : String(v);
           }
-          api.fail("このスクリプト関数は未対応です：" + name, node);
+          // CONV-R8-XFUNC-FX: while 条件の ${名前} は一時識別子
+          // （__while_N）に置換されて評価されるため、未対応の関数名と
+          // して文面に出る場合は学習者の書いた ${名前} に戻す（内部名を
+          // 文面に出さない）。__condition_N は uiCondition 側で書き戻す。
+          let whileVar = whileVars.get(name);
+          api.fail(
+            "このスクリプト関数は未対応です：" +
+              (whileVar ? "${" + whileVar.key + "}" : name),
+            node,
+          );
         },
         step(n, s, api) {
           if (n.k === "action-if") {
             assertExprVocabulary(n.test, api, n);
             let value = uiCondition(n.test, s, api, { caseInsensitive: true }),
               done = [];
+            // バッチ68（SMALL-REST-R25-03）：elseIf_v2／else_v2 は
+            // classify の是正表（if_v2／while_v2）に含まれず通常コマン
+            // ド扱いのため、if 本体の直下にある場合は分岐決定行として
+            // 働く。条件が成立すれば本体の実行中に未知コマンドとして
+            // 名前を挙げて止まるが、不成立の場合は本体ごと黙って飛ば
+            // され、条件が評価も報告もされず誤分岐していた。不成立の
+            // 経路では、分岐決定行の位置でコマンド名を挙げて正直に
+            // 止める（if_v2／while_v2 と同じ文面）。本体の奥やスキップ
+            // 中の分岐内にある未知コマンドの不報告は従来どおり変え
+            // ない（直下の決定行だけが対象）。
+            // バッチ71（SMALL-REST-R28-03）：決定行の検出も実行段の
+            // コマンド名照合と同じく大文字小文字を区別しない。従来は
+            // 正確な綴り（elseIf_v2／else_v2）でしか検出できず、
+            // ElseIf_V2 等の変形表記は if 偽経路で黙って飛ばされた
+            // （真経路では全表記が名前を挙げて止まるのと非対称だった）。
+            const branchMarker = (n.body || []).find(
+              (m) =>
+                m.k === "action" &&
+                (String(m.action ?? "").toLowerCase() === "elseif_v2" ||
+                  String(m.action ?? "").toLowerCase() === "else_v2"),
+            );
             for (let r of api.choose(s, value, n)) {
               api.note(
                 r.s,
                 n,
                 r.yes ? "条件が成立します" : "条件が成立しません",
               );
+              if (!r.yes && branchMarker)
+                api.fail(
+                  "このコマンドは説明に対応していません：" + branchMarker.action,
+                  branchMarker,
+                );
               done.push(...api.run(r.yes ? n.body : n.otherwise, [r.s]));
             }
             return done;
@@ -682,6 +793,11 @@ export const definition = {
                 whileVars.set(id, { key: key.trim(), asString });
                 return id;
               };
+              // バッチ53（R9-SR-22）：while 条件にも if 等と同じ
+              // storedVars の未対応名指し検査を行う。従来は while だけ
+              // 検査が抜けており「未定義の名前」という虚偽原因に
+              // なっていた。
+              assertExprVocabulary(String(n.item.Target), api, n);
               let test = String(n.item.Target)
                 .replace(/(["'])\$\{([^}]+)\}\1/g, (_, q, name) =>
                   registerWhileVar(name, true),
@@ -698,6 +814,14 @@ export const definition = {
               // 高度モード forEach: Target は配列変数の名前（${} なし）、
               // Value は反復変数の名前。公式ドキュメント（foreach）どおり
               // 変数そのものを対象にするため補間はしない。
+              // 修正バッチ99（F23-UV-1a 同根）：Target／Value に素の
+              // オブジェクトが置かれた形は、String() 化して
+              // "[object Object]" を変数名として引いたり作ったり
+              // せず、オブジェクトは指定できない旨を名指す。
+              if (isPlainObjectValue(n.item.Target))
+                api.fail("forEach：Targetにオブジェクトは指定できません（文字列で指定してください）", n);
+              if (isPlainObjectValue(n.item.Value))
+                api.fail("forEach：Valueにオブジェクトは指定できません（文字列で指定してください）", n);
               const arrName = String(n.item.Target ?? "")
                 .trim()
                 .replace(/^\$\{/, "")
@@ -705,6 +829,12 @@ export const definition = {
                 .trim();
               const iterName = String(n.item.Value ?? "").trim();
               if (!iterName) api.fail("forEach：反復変数の名前が空です", n);
+              // 修正バッチ98（F22-UV-02）：配列名（Target）が空／空白の
+              // ときは、接頭辞すらない空名で「変数がありません：」と
+              // 表示せず、未指定である真因を名指す（UV-1 家族の未
+              // ガードサイト）。
+              if (!arrName)
+                api.fail("forEach：Targetが必要です：配列変数の名前が指定されていません", n);
               if (iterName.toUpperCase() === "!TIMES")
                 api.fail(
                   "!times は読み取り専用の組み込み変数のため保存できません",
@@ -727,7 +857,7 @@ export const definition = {
                 if (!current.length) break;
                 if (idx >= LIMITS.iterations) {
                   for (let st of current) {
-                    api.note(st, n, "ループ上限で説明を停止しました", "limit");
+                    api.limit(st, n, "ループ上限で説明を停止しました");
                     st.halt = true;
                     done.push(st);
                   }
@@ -806,14 +936,21 @@ export const definition = {
                           "repeatIfの条件が成立しないためループを終了します",
                         );
                         done.push(r.s);
-                      } else if (iter >= LIMITS.iterations) {
+                      } else if (r.uncertain && iter >= 2) {
+                        // XPATH-R10-1 是正（バッチ53）：未確定条件の継続は
+                        // 共有基盤の loop() と同じく代表パス（0〜2回）で
+                        // 打ち切り、告知する（従来は上限がなく101回まで
+                        // 展開していた）。
                         api.note(
                           r.s,
                           n,
-                          "ループ上限で説明を停止しました",
+                          "2回より多く続く可能性があります。後続状態は未確定です",
                           "limit",
                         );
                         r.s.halt = true;
+                        done.push(r.s);
+                      } else if (iter >= LIMITS.iterations) {
+                        api.limit(r.s, n, "ループ上限で説明を停止しました");
                         done.push(r.s);
                       } else next.push(r.s);
                     }
@@ -859,6 +996,18 @@ export const definition = {
           function element(optional = false) {
             if (isUnknown(target))
               api.fail("未確定ロケーターの要素は説明できません", n);
+            // 修正バッチ99（F23-UV-1a）：Target に素のオブジェクトが
+            // 置かれた形は、要素照合のキーへ String() 化して
+            // "[object Object]" を要素名として表示せず、オブジェ
+            // クトは指定できない旨を名指して止める（必須要素の
+            // 照合経路。任意要素（#LNF）経路は従来どおり）。
+            if (!optional && isPlainObjectValue(target))
+              api.fail(`${n.action}：Targetにオブジェクトは指定できません（文字列で指定してください）`, n);
+            // FIX95-UV（R33-23）：Target が空のときは「要素が無い」のでは
+            // なく Target 自体が未指定であることが真の原因。空名で
+            // 「モデルに要素がありません：」と表示せず、不足を名指しする。
+            if (!optional && String(target).trim() === "")
+              api.fail("Targetが必要です：対象要素のロケーターが指定されていません", n);
             let e = s.model.pages?.[s.model.url]?.elements?.[target];
             if (!e && !optional) api.fail("モデルに要素がありません：" + target, n);
             return e;
@@ -903,9 +1052,29 @@ export const definition = {
             const protectKeys =
               advancedByLower.get(String(n.action).toLowerCase()) ===
               "sendKeys";
-            const rawValue = String(n.item.Value ?? "");
+            // 修正バッチ97（F21-DISP-UV）：Value スロットへ未確定
+            // オブジェクトを直接置く形で String() 化すると
+            // "[object Object]" に化けて未確定検査（requireKnown 等）に
+            // 到達しない。未確定オブジェクトはオブジェクトのまま
+            // interpolate へ渡す（interpolate は非文字列をそのまま
+            // 返し、未確定は各ハンドラの未確認停止へ届く）。数値・
+            // 真値・配列等の文字列化は従来どおり。
+            // 修正バッチ98（F22-DISP-UV）：素のオブジェクト（{a:1} 等、
+            // 未確定ではない通常オブジェクト）を直接置く形も同根で
+            // "[object Object]" に化けていたため、配列でないオブジェ
+            // クトはオブジェクトのまま渡し、各ハンドラ側のオブジェ
+            // クト検査（文字列スロットでは指定不可を名指す停止）へ
+            // 届ける。公式のマクロ形式では Target／Value は文字列で
+            // あり、オブジェクトは形式外入力である。
+            const rawValue =
+              isUnknown(n.item.Value) ||
+              (n.item.Value !== null &&
+                typeof n.item.Value === "object" &&
+                !Array.isArray(n.item.Value))
+                ? n.item.Value
+                : String(n.item.Value ?? "");
             value = interpolate(
-              protectKeys
+              protectKeys && typeof rawValue === "string"
                 ? rawValue.replace(/\$\{(KEY_[A-Z0-9_]+)\}/g, "$1")
                 : rawValue,
               s,
@@ -916,6 +1085,17 @@ export const definition = {
             switch (n.action) {
               case "open":
                 if (isUnknown(target)) api.fail("URLが未確定です", n);
+                // 修正バッチ99（F23-UV-1a 付随形）：URL に素の
+                // オブジェクトが置かれた形も、ページ照合のキーへ
+                // String() 化して "[object Object]" をページ名と
+                // して表示せず、名指して止める。
+                if (isPlainObjectValue(target))
+                  api.fail("open：URLにオブジェクトは指定できません（文字列で指定してください）", n);
+                // 修正バッチ96（F20-UV-1）：Target が空のときはページが
+                // 無いのではなく URL 自体が未指定であることが真の原因。
+                // 空名で「モデルにページがありません：」と表示しない。
+                if (String(target).trim() === "")
+                  api.fail("Targetが必要です：開くページのURLが指定されていません", n);
                 if (!s.model.pages?.[target])
                   api.fail("モデルにページがありません：" + target, n);
                 s.model.url = target;
@@ -923,6 +1103,16 @@ export const definition = {
                 api.note(s, n, "モデルページを開きます：" + target);
                 break;
               case "type": {
+                // 修正バッチ97（F21-DISP-UV）：入力値が未確定なら要素へ
+                // 書き込まず未確認で止める（"[object Object]" を入力
+                // したことにする成功扱いはしない）。
+                if (isUnknown(value))
+                  api.fail("未確認：typeの入力値が確定していません", n);
+                // 修正バッチ98（F22-DISP-UV）：素のオブジェクトが入力値
+                // に置かれた形も、文字列化して要素へ書き込む成功扱いは
+                // せず、オブジェクトは指定できない旨を名指して止める。
+                if (isPlainObjectValue(value))
+                  api.fail("type：入力値にオブジェクトは指定できません（文字列で指定してください）", n);
                 let e = element();
                 if (!["input", "textarea"].includes(e.tag))
                   api.fail("入力できない要素です", n);
@@ -1003,7 +1193,10 @@ export const definition = {
                       text: String(e.onClick.prompt),
                       answer:
                         s.model.promptAnswer ??
-                        unknown("プロンプトへの入力", "prompt"),
+                        // XPATH-R7-1：prompt は実行ごとの独立した入力イベント。
+                        // 固定 id だと2回目以降の回答が1回目の仮定に相関して
+                        // パス列挙から取りこぼすため、発生順の新鮮な id にする。
+                        api.freshUnknown("プロンプトへの入力", s),
                     };
                     delete s.model.promptAnswer;
                   }
@@ -1025,6 +1218,17 @@ export const definition = {
                 break;
               }
               case "store":
+                // 修正バッチ97（F21-DISP-UV）：保存先変数名（Value）が
+                // 未確定なら、その名前の変数を作らず未確認で止める。
+                if (isUnknown(value))
+                  api.fail("未確認：storeの保存先変数名が確定していません", n);
+                // 修正バッチ99（F23-UV-1b）：保存先変数名に素の
+                // オブジェクトが置かれた形も、"[object Object]"
+                // という名前の変数を作らず（虚偽の状態生成）、
+                // オブジェクトは指定できない旨を名指して止める
+                // （storeText／storeValue の是正と同形）。
+                if (isPlainObjectValue(value))
+                  api.fail("store：保存先変数名にオブジェクトは指定できません（文字列で指定してください）", n);
                 assertWritableVar(value);
                 // 高度モード: !csvLine への store は csvsave 用の行へ
                 // 追記する（公式内部変数の意味論）。"NULL" の保存は行の
@@ -1059,6 +1263,15 @@ export const definition = {
                 break;
               case "storeText":
               case "storeValue": {
+                // 修正バッチ97（F21-DISP-UV）：保存先変数名（Value）が
+                // 未確定なら、その名前の変数を作らず未確認で止める。
+                if (isUnknown(value))
+                  api.fail(`未確認：${n.action}の保存先変数名が確定していません`, n);
+                // 修正バッチ98（F22-DISP-UV）：素のオブジェクトが保存先
+                // 変数名に置かれた形も、"[object Object]" という名前の
+                // 変数を作らず、オブジェクトは指定できない旨を名指す。
+                if (isPlainObjectValue(value))
+                  api.fail(`${n.action}：保存先変数名にオブジェクトは指定できません（文字列で指定してください）`, n);
                 assertWritableVar(value);
                 const e = element(true);
                 const stored = !e ? "#LNF" : n.action === "storeValue" ? (e.value ?? "") : ["input", "select", "textarea"].includes(e.tag?.toLowerCase()) ? "" : (e.text ?? "");
@@ -1089,11 +1302,22 @@ export const definition = {
                 api.note(s, n, "ログへ出力します：" + formatValue(target));
                 break;
               case "executeScript_Sandbox": {
+                // 修正バッチ97（F21-DISP-UV）：保存先変数名（Value）が
+                // 未確定なら、その名前の変数を作らず未確認で止める。
+                if (isUnknown(value))
+                  api.fail("未確認：executeScript_Sandboxの保存先変数名が確定していません", n);
+                // 修正バッチ99（F23-UV-1b 同根）：保存先変数名に素の
+                // オブジェクトが置かれた形も、"[object Object]" と
+                // いう名前の変数を作らず名指して止める。
+                if (isPlainObjectValue(value))
+                  api.fail("executeScript_Sandbox：保存先変数名にオブジェクトは指定できません（文字列で指定してください）", n);
                 assertWritableVar(value);
                 let expr = String(n.item.Target).trim();
-                if (!/^return\s/.test(expr))
+                // バッチ53（R9-SR-21）：return(1); のように空白なしの
+                // return も正当な ReturnStatement として受理する。
+                if (!/^return\b/.test(expr))
                   api.fail("return 式 のみ対応しています", n);
-                expr = expr.replace(/^return\s+/, "").replace(/;\s*$/, "");
+                expr = expr.replace(/^return\s*/, "").replace(/;\s*$/, "");
                 assertExprVocabulary(expr, api, n);
                 setVarCI(
                   s.vars,
@@ -1125,6 +1349,13 @@ export const definition = {
                 let actual = element().text;
                 if (isUnknown(actual) || isUnknown(value))
                   api.fail("assertTextの結果は実行時に決まるため未確認です", n);
+                // 修正バッチ99（F23-UV-1a 同根）：期待パターンに素の
+                // オブジェクトが置かれた形は、String() 化した
+                // "[object Object]" をパターンとして照合せず、
+                // オブジェクトは指定できない旨を名指す（高度側
+                // checkPattern の是正と同形）。
+                if (isPlainObjectValue(value))
+                  api.fail("assertText：期待パターンにオブジェクトは指定できません（文字列で指定してください）", n);
                 // RA-61: 期待値は「完全一致」ではなくパターンとして
                 // 照合する（公式 assertText／verifyText ページ）。glob
                 // 形式（* は任意の文字列、? は任意の1文字）を基本とし、

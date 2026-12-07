@@ -8,7 +8,6 @@
 //   ここに同規則の実装を持つ）
 import {
   isUnknown,
-  unknown,
   formatModelValue as formatValue,
 } from "../../core/contract.js";
 import { uiCondition } from "../../core/actions.js";
@@ -49,6 +48,14 @@ const failUnknown = (ctx, name, what) =>
 const requireKnown = (ctx, name, what, v) => {
   if (isUnknown(v)) failUnknown(ctx, name, what);
 };
+// 修正バッチ98（F22-DISP-UV）：スロットへ直接置かれた素のオブジェ
+// クト（未確定オブジェクトと配列を除く）は、公式形式では文字列で
+// あるべきスロットへの形式外入力。String() 化して "[object Object]"
+// を表示・照合へ使わず、オブジェクトは指定できない旨を名指す。
+const isPlainObjectValue = (v) =>
+  !!v && typeof v === "object" && !Array.isArray(v) && !isUnknown(v);
+const failPlainObject = (ctx, name, what) =>
+  ctx.api.fail(`${name}：${what}にオブジェクトは指定できません（文字列で指定してください）`, ctx.n);
 const unconfirmedAssert = (ctx, name) =>
   ctx.api.fail(`${name}の結果は実行時に決まるため未確認です`, ctx.n);
 const unconfirmedVerify = (ctx, name) =>
@@ -75,7 +82,8 @@ function recordDialog(ctx, e) {
   if (oc.confirm !== undefined)
     return { type: "confirm", text: String(oc.confirm), answer: true };
   if (oc.prompt !== undefined) {
-    const answer = ctx.s.model.promptAnswer ?? unknown("プロンプトへの入力", "prompt");
+    // XPATH-R7-1：prompt の回答は実行ごとに独立した未確定値（固定 id は使わない）。
+    const answer = ctx.s.model.promptAnswer ?? ctx.api.freshUnknown("プロンプトへの入力", ctx.s);
     delete ctx.s.model.promptAnswer;
     return { type: "prompt", text: String(oc.prompt), answer };
   }
@@ -127,6 +135,15 @@ function checkPattern(ctx, name, actual, pattern, isVerify) {
     if (isVerify) return unconfirmedVerify(ctx, name);
     return unconfirmedAssert(ctx, name);
   }
+  // 修正バッチ98（F22-DISP-UV）：期待パターンに素のオブジェクトが
+  // 置かれた形は、文字列化した "[object Object]" と照合して確定
+  // 不一致にせず、オブジェクトは指定できない旨を名指す（assertValue
+  // ／verifyValue を含む checkPattern 共通経路）。
+  if (isPlainObjectValue(pattern)) {
+    if (isVerify)
+      return soft(ctx, `${name}：期待パターンにオブジェクトは指定できません（文字列で指定してください）`);
+    return failPlainObject(ctx, name, "期待パターン");
+  }
   const ok = textMatches(String(actual), String(pattern), ctx);
   if (ok) {
     ctx.api.note(ctx.s, ctx.n, `${name}：値がパターンと一致します`);
@@ -154,6 +171,14 @@ function checkBool(ctx, name, actual, expected, isVerify) {
 function dialogCheck(ctx, name, type, isVerify) {
   const expected =
     ctx.value !== "" && ctx.value !== undefined ? ctx.value : ctx.target;
+  // 修正バッチ99（F23-UV-1a 同根）：期待パターンに素のオブジェクトが
+  // 置かれた形は、String() 化した "[object Object]" をパターンとして
+  // 照合せず、オブジェクトは指定できない旨を名指す（checkPattern と同形）。
+  if (isPlainObjectValue(expected)) {
+    if (isVerify)
+      return soft(ctx, `${name}：期待パターンにオブジェクトは指定できません（文字列で指定してください）`);
+    return failPlainObject(ctx, name, "期待パターン");
+  }
   const dialog = ctx.s.model.dialog;
   if (!dialog) {
     if (isVerify) return soft(ctx, `${name}：ダイアログが表示されていません`);
@@ -185,8 +210,29 @@ function dialogCheck(ctx, name, type, isVerify) {
   }
 }
 function varCheck(ctx, name, isVerify) {
+  // 修正バッチ97（F21-DISP-UV）：Target が未確定オブジェクトのときは
+  // 文字列化して名指さず、未確認として止める／知らせる。
+  if (isUnknown(ctx.target)) {
+    if (isVerify) return unconfirmedVerify(ctx, name);
+    return unconfirmedAssert(ctx, name);
+  }
+  // 修正バッチ99（F23-UV-1a）：Target に素のオブジェクトが置かれた
+  // 形は、変数名へ String() 化して "[object Object]" を名指さず、
+  // オブジェクトは指定できない旨を名指す（verify は soft で知らせる）。
+  if (isPlainObjectValue(ctx.target)) {
+    if (isVerify)
+      return soft(ctx, `${name}：Targetにオブジェクトは指定できません（文字列で指定してください）`);
+    return failPlainObject(ctx, name, "Target");
+  }
   const raw = String(ctx.n.item.Target ?? "").trim();
   const varName = raw.replace(/^\$\{/, "").replace(/\}$/, "").trim();
+  // 修正バッチ97（F21-UV-1）：変数名が未指定（空）のときは、空名で
+  // 「変数がありません：」と表示せず、未指定である真因を名指す
+  // （UV-1〜4 と同型の是正）。
+  if (!varName) {
+    if (isVerify) return soft(ctx, `${name}：Targetが必要です：変数名が指定されていません`);
+    return ctx.api.fail(`${name}：Targetが必要です：変数名が指定されていません`, ctx.n);
+  }
   const actual = ctx.getVar(varName);
   if (actual === undefined) {
     if (isVerify) return soft(ctx, `${name}：変数がありません：${varName}`);
@@ -225,6 +271,17 @@ function findOption(ctx, name, e, spec) {
   // 観察事項3: 選択肢の照合対象が未確定なら、"[object Object]" を
   // 名指して照合失敗にせず、未確認で止める（select 系全般）。
   requireKnown(ctx, name, "選択肢", spec);
+  // 修正バッチ98（F22-DISP-UV）：素のオブジェクトが選択肢に置かれた
+  // 形も、文字列化した "[object Object]" を「見つかりません」の対象
+  // にせず、オブジェクトは指定できない旨を名指す（select 系全般の
+  // 共通経路）。
+  if (isPlainObjectValue(spec)) failPlainObject(ctx, name, "選択肢");
+  // 修正バッチ96（F20-UV-2）：Value が空のときは選択肢が見つからない
+  // のではなく、選択肢自体が未指定であることが真の原因。空名で
+  // 「選択肢が見つかりません：」と表示せず、不足を名指しする
+  // （select／addSelection／removeSelection の共通経路）。
+  if (String(spec ?? "").trim() === "")
+    ctx.api.fail(`${name}：Valueが必要です：選択肢が指定されていません`, ctx.n);
   const options = e.options;
   if (!Array.isArray(options) || !options.length)
     ctx.api.fail(`${name}：モデルに選択肢（options）がありません`, ctx.n);
@@ -252,12 +309,21 @@ function findOption(ctx, name, e, spec) {
     ctx.api.fail(`${name}：選択肢が見つかりません：${String(spec)}`, ctx.n);
   return found;
 }
+// バッチ53（R9-SR-23）：選択状態と要素の value は同期させる
+// （value は選択中の先頭の選択肢の値、未選択なら空文字）。
+// addSelection／removeSelection が selected だけを変えて value を
+// 残すと、storeValue が実際の選択と食い違う。
+function syncSelectValue(e) {
+  if (!Array.isArray(e.options)) return;
+  const sel = e.options.find((o) => o.selected);
+  e.value = sel ? sel.value ?? sel.label ?? "" : "";
+}
 function doSelect(ctx, name, additive) {
   const e = ctx.element();
   const found = findOption(ctx, name, e, ctx.value);
   if (!additive) for (const o of e.options) o.selected = false;
   found.selected = true;
-  if (!additive) e.value = found.value ?? found.label ?? "";
+  syncSelectValue(e);
   ctx.api.note(
     ctx.s,
     ctx.n,
@@ -377,7 +443,10 @@ function storedVarsRefError(expr) {
 function evalReturnExpr(ctx, name) {
   const raw = String(ctx.n.item.Target ?? "").trim();
   let expr = raw.replace(/;\s*$/, "");
-  if (/^return\b/.test(expr)) expr = expr.replace(/^return\s+/, "");
+  // バッチ53（R9-SR-21）：return(1); のように空白なしの return も
+  // 正当な ReturnStatement。\s+ 必須だと剥がれず、関数呼び出し
+  // 「return」に化けて虚偽原因になっていた。
+  if (/^return\b/.test(expr)) expr = expr.replace(/^return\s*/, "");
   else if (hasStatementSemicolon(expr))
     ctx.api.fail(`${name}：return 式の部分集合のみ対応しています`, ctx.n);
   if (!expr) ctx.api.fail(`${name}：式が空です`, ctx.n);
@@ -399,8 +468,15 @@ function storeScriptResult(ctx, name) {
   // B1G-08: 保存先変数名（Value の解決値）が未確定なら未確認で止める
   // （storeEval／executeScript 共通）。
   requireKnown(ctx, name, "保存先", ctx.value);
+  // 修正バッチ99（F23-UV-1b 同根）：保存先に素のオブジェクトが置か
+  // れた形も、"[object Object]" という名前の変数を作らず名指す。
+  if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, name, "保存先");
   const result = evalReturnExpr(ctx, name);
-  const varName = String(ctx.n.item.Value ?? "").trim();
+  // バッチ53（R9-SR-20）：保存先は変数展開済みの ctx.value を使う。
+  // 従来は生の ctx.n.item.Value を読み直していたため、Value が
+  // ${変数} のときに "${...}" という名前の変数が作られていた
+  // （store 等の同系コマンドは展開済みを使う）。
+  const varName = String(ctx.value ?? "").trim();
   if (varName) {
     ctx.assertWritableVar(varName);
     ctx.setVar(varName, result);
@@ -441,6 +517,17 @@ function resizeImpl(ctx, name) {
 function waitPresentImpl(ctx, name, needVisible) {
   if (isUnknown(ctx.target))
     ctx.api.fail(`${name}：ロケーターが未確定です`, ctx.n);
+  // 修正バッチ99（F23-UV-1a）：Target に素のオブジェクトが置かれた
+  // 形は、見つからない要素として "[object Object]" を名指さず、
+  // オブジェクトは指定できない旨を名指して止める。
+  if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, name, "Target");
+  // 修正バッチ96（F20-UV-4）：Target が空のときは要素が見つからない
+  // のではなくロケーター自体が未指定であることが真の原因。任意要素
+  // 参照（element(true)）は空 Target を素通しするため、ここで名指し
+  // する（waitForElementPresent／waitForElementToLoad／waitForVisible
+  // の共通経路）。
+  if (String(ctx.target ?? "").trim() === "")
+    ctx.api.fail(`${name}：Targetが必要です：対象要素のロケーターが指定されていません`, ctx.n);
   const e = ctx.element(true);
   if (!e)
     ctx.api.fail(
@@ -464,6 +551,7 @@ export const advancedActionHandlers = {
     const e = ctx.element();
     const found = findOption(ctx, "removeSelection", e, ctx.value);
     found.selected = false;
+    syncSelectValue(e);
     ctx.api.note(ctx.s, ctx.n, `${ctx.target} で「${formatValue(found.label ?? found.value ?? "")}」の選択を解除します`);
   },
   answerOnNextPrompt: (ctx) => {
@@ -519,6 +607,10 @@ export const advancedActionHandlers = {
   clickAndWait: (ctx) => doClick(ctx, "（ページの読み込み完了を待ちます）"),
   clickAt: (ctx) => {
     requireKnown(ctx, "clickAt", "座標", ctx.value);
+    // 修正バッチ99（F23-UV-1a）：座標に素のオブジェクトが置かれた
+    // 形は、String() 化して手順テキストへ "[object Object]" を
+    // 出さず、オブジェクトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "clickAt", "座標");
     const coord = String(ctx.value ?? "").trim();
     doClick(ctx, coord ? `（要素内の位置 ${coord} をクリック）` : "");
   },
@@ -531,7 +623,17 @@ export const advancedActionHandlers = {
     const name = "csvRead";
     // 観察事項3: ファイル名が未確定なら "[object Object]" を名指さない。
     requireKnown(ctx, name, "ファイル名", ctx.target);
+    // 修正バッチ99（F23-UV-1a）：ファイル名に素のオブジェクトが置か
+    // れた形も、CSV 照合のキーへ String() 化して名指さず、オブジェ
+    // クトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, name, "ファイル名");
     const file = String(ctx.target);
+    // 修正バッチ96（F20-UV-3）：ファイル名が空のときは CSV が無いの
+    // ではなくファイル名自体が未指定であることが真の原因。保存側
+    // （csvsave 等）の空名ガードと揃え、空名で「モデルにCSVが
+    // ありません：」と表示しない。
+    if (!file.trim())
+      ctx.api.fail(`${name}：Targetが必要です：読み取るCSVファイル名が指定されていません`, ctx.n);
     const text = csvsOf(ctx)[file];
     if (text === undefined) {
       ctx.setVar("!csvReadStatus", "Error");
@@ -561,7 +663,16 @@ export const advancedActionHandlers = {
     // 観察事項3＋B1G-08: ファイル名・保存先変数名が未確定なら未確認で止める。
     requireKnown(ctx, name, "ファイル名", ctx.target);
     requireKnown(ctx, name, "保存先", ctx.value);
+    // 修正バッチ99（F23-UV-1a）：ファイル名／保存先に素のオブジェ
+    // クトが置かれた形も String() 化して名指したり変数を作ったり
+    // せず、オブジェクトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, name, "ファイル名");
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, name, "保存先");
     const file = String(ctx.target);
+    // 修正バッチ96（F20-UV-3 同根）：csvReadArray も空のファイル名を
+    // 「モデルにCSVがありません：」と表示せず、未指定を名指しする。
+    if (!file.trim())
+      ctx.api.fail(`${name}：Targetが必要です：読み取るCSVファイル名が指定されていません`, ctx.n);
     const varName = String(ctx.value ?? "").trim();
     if (!varName) ctx.api.fail(`${name}：保存先の変数名が空です`, ctx.n);
     ctx.assertWritableVar(varName);
@@ -578,6 +689,9 @@ export const advancedActionHandlers = {
     // B1G-07: ファイル名が未確定なら "[object Object]" という名前の
     // CSV を作らず、未確認で止める。書き込む値の未確定セルも同様。
     requireKnown(ctx, name, "ファイル名", ctx.target);
+    // 修正バッチ99（F23-UV-1a）：ファイル名に素のオブジェクトが置か
+    // れた形も、"[object Object]" という名前の CSV を作らず名指す。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, name, "ファイル名");
     const file = String(ctx.target);
     // LANE-A1: 空のファイル名は csvsaveArray と同じく名指しで止める
     // （従来は "" という名前の CSV が黙って作られていた）。
@@ -599,9 +713,23 @@ export const advancedActionHandlers = {
     const name = "csvsaveArray";
     // B1G-07: ファイル名（Value）が未確定なら未確認で止める。
     requireKnown(ctx, name, "ファイル名", ctx.value);
+    // 修正バッチ97（F21-DISP-UV 群単位確認）：変数名（Target）が
+    // 未確定なら、文字列化して名指さず未確認で止める。
+    requireKnown(ctx, name, "変数名", ctx.target);
+    // 修正バッチ99（F23-UV-1a）：変数名／ファイル名に素のオブジェ
+    // クトが置かれた形も String() 化して名指したり作ったりせず、
+    // オブジェクトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, name, "変数名");
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, name, "ファイル名");
     const varName = String(ctx.n.item.Target ?? "").trim().replace(/^\$\{/, "").replace(/\}$/, "");
     const file = String(ctx.value ?? "").trim();
     if (!file) ctx.api.fail(`${name}：保存先のCSVファイル名が空です`, ctx.n);
+    // 修正バッチ98（F22-UV-01）：変数名（Target）が空／空白のときは、
+    // 空名で「変数がありません：」と表示せず、未指定である真因を
+    // 名指す（UV-1 家族の未ガードサイト。csvReadArray の保存先空
+    // ガードと同型）。
+    if (!varName)
+      ctx.api.fail(`${name}：Targetが必要です：変数名が指定されていません`, ctx.n);
     const arr = ctx.getVar(varName);
     if (arr === undefined)
       ctx.api.fail(`${name}：変数がありません：${varName}`, ctx.n);
@@ -617,7 +745,15 @@ export const advancedActionHandlers = {
     // 観察事項3: 移動先ロケーターが未確定なら "[object Object]" を
     // 名指さず、未確認で止める。
     requireKnown(ctx, "dragAndDropToObject", "移動先ロケーター", ctx.value);
+    // 修正バッチ99（F23-UV-1a）：移動先ロケーターに素のオブジェ
+    // クトが置かれた形も、要素照合のキーへ String() 化して名指さ
+    // ず、オブジェクトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "dragAndDropToObject", "移動先ロケーター");
     ctx.element();
+    // FIX95-UV（R33-23）：移動先ロケーターが空のときは要素不在では
+    // なく未指定が原因。空名で表示せず不足を名指しする。
+    if (String(ctx.value ?? "").trim() === "")
+      ctx.api.fail("Targetが必要です：移動先ロケーター（Value）が指定されていません", ctx.n);
     const dest = elementByLocator(ctx, ctx.value);
     if (!dest)
       ctx.api.fail("モデルに要素がありません：" + ctx.value, ctx.n);
@@ -626,7 +762,16 @@ export const advancedActionHandlers = {
   editContent: (ctx) => {
     // B1G-06: 書き込む値が未確定なら要素へ書き込まず未確認で止める。
     requireKnown(ctx, "editContent", "値", ctx.value);
+    // 修正バッチ99（F23-UV-1a 同根）：書き込む値に素のオブジェ
+    // クトが置かれた形も、String() 化して要素へ書き込まず、
+    // オブジェクトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "editContent", "値");
     const e = ctx.element();
+    // バッチ53（R9-SR-24）：自リファレンスの注意書きどおり、対象は
+    // contentEditable な要素だけ。通常要素の text を無条件に
+    // 書き換えてはならない。
+    if (e.contentEditable !== true)
+      ctx.api.fail(`editContent：${ctx.target} は contentEditable な要素ではありません`, ctx.n);
     e.text = String(ctx.value ?? "");
     ctx.api.note(ctx.s, ctx.n, `${ctx.target} の内容を編集します`);
   },
@@ -652,7 +797,19 @@ export const advancedActionHandlers = {
     ctx.api.note(ctx.s, ctx.n, `${ms}ミリ秒待機します（モデルでは実際の時間は待ちません）`);
   },
   prompt: (ctx) => {
-    const raw = String(ctx.n.item.Target ?? "");
+    // 修正バッチ97 フィニッシャー（F21-DISP-UV 残存）: 質問文（Target）が
+    // 未確定なら未確認で止める。生の item.Target を String() 化すると
+    // "[object Object]" が dialog.text へ漏出するため、展開済みの
+    // ctx.target（未確定オブジェクトはオブジェクトのまま届く）を
+    // requireKnown に通してから使う（B 本体と同根の直し方）。
+    requireKnown(ctx, "prompt", "質問文", ctx.target);
+    // 修正バッチ99（F23-UV-1a／1b）：質問文／保存先に素のオブジェ
+    // クトが置かれた形は、String() 化してダイアログ文や変数キー
+    // （"[object Object]"）へ漏らさず、オブジェクトは指定でき
+    // ない旨を名指して止める。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, "prompt", "質問文");
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "prompt", "保存先");
+    const raw = String(ctx.target ?? "");
     const at = raw.lastIndexOf("@");
     const question = at >= 0 ? raw.slice(0, at) : raw;
     const def = at >= 0 ? raw.slice(at + 1) : undefined;
@@ -670,7 +827,10 @@ export const advancedActionHandlers = {
       answer = ctx.s.model.promptAnswer;
       delete ctx.s.model.promptAnswer;
     } else {
-      answer = unknown("プロンプトへの入力", "prompt");
+      // XPATH-R7-1：prompt は実行ごとの独立した入力イベント。固定 id では
+      // 2回目以降の回答への条件が1回目の仮定に相関し、実現可能なパスが
+      // 列挙から消えるため、発生順の新鮮な id（api.freshUnknown）にする。
+      answer = ctx.api.freshUnknown("プロンプトへの入力", ctx.s);
     }
     ctx.setVar(varName, answer);
     ctx.s.model.dialog = { type: "prompt", text: question, answer };
@@ -687,6 +847,10 @@ export const advancedActionHandlers = {
   sendKeys: (ctx) => {
     // B1G-06: 送る値が未確定なら要素へ書き込まず未確認で止める。
     requireKnown(ctx, "sendKeys", "値", ctx.value);
+    // 修正バッチ99（F23-UV-1b 同根）：送る値に素のオブジェクトが
+    // 置かれた形も、String() 化して要素へ追記せず、オブジェクト
+    // は指定できない旨を名指して止める。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "sendKeys", "値");
     const e = ctx.element();
     const raw = String(ctx.value ?? "");
     const keys = [...raw.matchAll(/\$\{KEY_([A-Z0-9_]+)\}/g)].map((m) => m[1]);
@@ -718,6 +882,9 @@ export const advancedActionHandlers = {
     // 未確認で止める（#LNF の確定保存もしない）。
     requireKnown(ctx, name, "ロケーター", ctx.target);
     requireKnown(ctx, name, "保存先", ctx.value);
+    // 修正バッチ99（F23-UV-1b 同根）：保存先に素のオブジェクトが
+    // 置かれた形も、"[object Object]" という名前の変数を作らず名指す。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, name, "保存先");
     const rawTarget = String(ctx.target ?? "");
     const at = rawTarget.lastIndexOf("@");
     if (at < 0)
@@ -735,6 +902,18 @@ export const advancedActionHandlers = {
       return;
     }
     let v;
+    // バッチ53（R9-SR-24）：公式ドキュメントおよび自リファレンスの
+    // 注意書きどおり、入力欄（input 等）の値の取得には使えない。
+    // storeValue と同じ値を返して注意書きと矛盾させない。
+    if (
+      attr === "value" &&
+      ["input", "textarea", "select"].includes(String(e.tag ?? "").toLowerCase())
+    ) {
+      ctx.setVar(varName, "#LNF");
+      ctx.markSoftFail();
+      ctx.api.note(ctx.s, ctx.n, `${varName} に #LNF を保存します（入力欄の値は storeAttribute では取得できません。storeValue を使います）`);
+      return;
+    }
     if (attr === "value") v = e.value ?? "";
     else if (attr === "text" || attr === "textContent") v = e.text ?? "";
     else if (e[attr] !== undefined) v = e[attr];
@@ -752,6 +931,9 @@ export const advancedActionHandlers = {
   storeChecked: (ctx) => {
     // B1G-08: 保存先変数名が未確定なら未確認で止める。
     requireKnown(ctx, "storeChecked", "保存先", ctx.value);
+    // 修正バッチ99（F23-UV-1b 同根）：保存先に素のオブジェクトが
+    // 置かれた形も、"[object Object]" という名前の変数を作らず名指す。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "storeChecked", "保存先");
     const varName = String(ctx.value ?? "").trim();
     if (!varName) ctx.api.fail("storeChecked：保存先の変数名が空です", ctx.n);
     ctx.assertWritableVar(varName);
@@ -771,8 +953,15 @@ export const advancedActionHandlers = {
     // B1G-08: 保存先変数名が未確定なら未確認で止める。Value が使われる
     // 場合は Value を、空でフォールバックする場合は Target を検査する。
     requireKnown(ctx, "storeTitle", "保存先", ctx.value);
+    // 修正バッチ99（F23-UV-1b 同根）：保存先（Value、空なら Target
+    // へのフォールバック）に素のオブジェクトが置かれた形も、
+    // "[object Object]" という名前の変数を作らず名指す。
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "storeTitle", "保存先");
     const valueName = String(ctx.value ?? "").trim();
-    if (!valueName) requireKnown(ctx, "storeTitle", "保存先", ctx.target);
+    if (!valueName) {
+      requireKnown(ctx, "storeTitle", "保存先", ctx.target);
+      if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, "storeTitle", "保存先");
+    }
     const varName = valueName || String(ctx.target ?? "").trim();
     if (!varName) ctx.api.fail("storeTitle：保存先の変数名が空です", ctx.n);
     ctx.assertWritableVar(varName);
@@ -785,6 +974,11 @@ export const advancedActionHandlers = {
     // 保存先変数名が未確定なら変数を作らず、いずれも未確認で止める。
     requireKnown(ctx, "storeXpathCount", "ロケーター", ctx.target);
     requireKnown(ctx, "storeXpathCount", "保存先", ctx.value);
+    // 修正バッチ99（F23-UV-1b 同根）：ロケーター／保存先に素の
+    // オブジェクトが置かれた形も、String() 化して照合したり
+    // "[object Object]" という名前の変数を作ったりせず名指す。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, "storeXpathCount", "ロケーター");
+    if (isPlainObjectValue(ctx.value)) failPlainObject(ctx, "storeXpathCount", "保存先");
     const varName = String(ctx.value ?? "").trim();
     if (!varName) ctx.api.fail("storeXpathCount：保存先の変数名が空です", ctx.n);
     ctx.assertWritableVar(varName);
@@ -796,6 +990,10 @@ export const advancedActionHandlers = {
     // 観察事項3: メッセージが未確定なら "[object Object]" をエラー文に
     // せず、未確認で止める。
     requireKnown(ctx, "ThrowError", "メッセージ", ctx.target);
+    // 修正バッチ99（F23-UV-1a）：メッセージに素のオブジェクトが置か
+    // れた形も、エラー文そのものへ String() 化して漏らさず、オブ
+    // ジェクトは指定できない旨を名指す。
+    if (isPlainObjectValue(ctx.target)) failPlainObject(ctx, "ThrowError", "メッセージ");
     ctx.api.fail(String(ctx.target || "ThrowErrorで指定されたエラーです"), ctx.n);
   },
   waitForElementPresent: (ctx) => waitPresentImpl(ctx, "waitForElementPresent", false),
