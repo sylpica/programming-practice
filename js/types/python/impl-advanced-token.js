@@ -1,17 +1,18 @@
-/* 高度モード B7 G8：token モジュール（全75件）。
- * 一次情報：CPython 本家 Lib/token.py（3.15 系 main ブランチ）と
- * 公式ドキュメント 3.15（library/token）、ローカル CPython 3.12.3 実走。
- * 版差異：3.12 では ASYNC=57／AWAIT=56 が残り TYPE_IGNORE 以降が繰り下がって
- * いたが、3.13 以降は ASYNC／AWAIT が token.py から外れ、3.14 で
- * TSTRING_START=62／TSTRING_MIDDLE=63／TSTRING_END=64 が追加された。
- * 本実装はドキュメント正本である 3.15 の値を採用する（報告書に明記）。 */
+/* 高度モード B7 G8：token モジュール。
+ * 一次情報：CPython 本家 Lib/token.py と公式ドキュメント（library/token）。
+ * 版差異：3.13 以降は ASYNC／AWAIT が token.py から外れ、3.14 で
+ * TSTRING_START／TSTRING_MIDDLE／TSTRING_END が追加されたため、番号表は
+ * 版ごとに異なる。当初はドキュメント正本の 3.15 の値を採用していたが、
+ * CONV-R2-PYREF（収束判定ラウンド）でプラットフォーム裁定（Linux／
+ * CPython 3.12.3 固定。pickle.DEFAULT_PROTOCOL の是正先例と同じ）に従い、
+ * 3.12.3 の番号表へ是正した。TSTRING 系は 3.12.3 に存在しない。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
 import { I, DICT } from './impl-advanced-g8-common.js';
 
 const { dictSet } = PyAPI;
 
-/* 3.15 のトークン番号（Lib/token.py の生成値そのまま） */
+/* CPython 3.12.3 のトークン番号（Lib/token.py の生成値そのまま） */
 export const TOKEN_VALUES = {
   ENDMARKER: 0, NAME: 1, NUMBER: 2, STRING: 3, NEWLINE: 4, INDENT: 5, DEDENT: 6,
   LPAR: 7, RPAR: 8, LSQB: 9, RSQB: 10, COLON: 11, COMMA: 12, SEMI: 13, PLUS: 14,
@@ -23,11 +24,11 @@ export const TOKEN_VALUES = {
   CIRCUMFLEXEQUAL: 43, LEFTSHIFTEQUAL: 44, RIGHTSHIFTEQUAL: 45,
   DOUBLESTAREQUAL: 46, DOUBLESLASH: 47, DOUBLESLASHEQUAL: 48, AT: 49, ATEQUAL: 50,
   RARROW: 51, ELLIPSIS: 52, COLONEQUAL: 53, EXCLAMATION: 54, OP: 55,
-  TYPE_IGNORE: 56, TYPE_COMMENT: 57, SOFT_KEYWORD: 58, FSTRING_START: 59,
-  FSTRING_MIDDLE: 60, FSTRING_END: 61, TSTRING_START: 62, TSTRING_MIDDLE: 63,
-  TSTRING_END: 64, COMMENT: 65, NL: 66, ERRORTOKEN: 67, ENCODING: 68,
+  AWAIT: 56, ASYNC: 57, TYPE_IGNORE: 58, TYPE_COMMENT: 59, SOFT_KEYWORD: 60,
+  FSTRING_START: 61, FSTRING_MIDDLE: 62, FSTRING_END: 63, COMMENT: 64, NL: 65,
+  ERRORTOKEN: 66, ENCODING: 67,
 };
-const N_TOKENS = 69;
+const N_TOKENS = 68;
 const NT_OFFSET = 256;
 
 const EXACT_PAIRS = [
@@ -49,12 +50,24 @@ function buildDict(entries) {
 const constants = {};
 for (const [name, value] of Object.entries(TOKEN_VALUES)) constants[name] = I(value);
 constants.N_TOKENS = I(N_TOKENS);
+/* PYENGINE-R16-07 是正（同根）：NT_OFFSET もモジュール定数として実在
+ * する（実 CPython 3.12.3 実測：token.NT_OFFSET == 256。従来は
+ * tok_name のエントリにしか無く、属性として引けなかった）。 */
+constants.NT_OFFSET = I(NT_OFFSET);
 constants.EXACT_TOKEN_TYPES = buildDict(EXACT_PAIRS.map(([s, n]) => [s, I(n)]));
 /* tok_name は token.py の生成規則どおり：整数のモジュール定数すべて
  * （N_TOKENS 自身と NT_OFFSET を含む）を値→名前で引く辞書。 */
 const tokNameEntries = Object.entries(TOKEN_VALUES).map(([name, value]) => [I(value), name]);
 tokNameEntries.push([I(N_TOKENS), 'N_TOKENS'], [I(NT_OFFSET), 'NT_OFFSET']);
 constants.tok_name = buildDict(tokNameEntries);
+/* PYENGINE-R16-07 是正：tokenize モジュールは実 CPython では token の
+ * 定数を全て再エクスポートする（Lib/tokenize.py が token の公開名を
+ * 取り込む。実 3.12.3 実測：tokenize.NAME=1, NUMBER=2, STRING=3, OP=55,
+ * NEWLINE=4, INDENT=5, DEDENT=6, ENDMARKER=0, ENCODING=67, COMMENT=64,
+ * NL=65, ERRORTOKEN=66, NT_OFFSET=256, N_TOKENS, tok_name,
+ * EXACT_TOKEN_TYPES が全て存在する）。tokenize 側の登録でも同じ
+ * constants を共有する。 */
+export { constants as TOKEN_CONSTANTS };
 
 function intArg(ctx, v, fname) {
   const n = ctx.num(v);

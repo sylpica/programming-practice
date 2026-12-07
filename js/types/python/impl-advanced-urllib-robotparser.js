@@ -67,7 +67,7 @@ registerStdlibModule('urllib.robotparser', {
           return BOOL(best.allow);
         },
         crawl_delay: (ctx, self, args) => { const e = matchEntry(self.data, ctx.str(args[0]) ?? '*'); if (!e || e.delay === null) return NONE; return e.delay % 1 === 0 ? PyAPI.NUM(e.delay, false) : PyAPI.NUM(e.delay, true); },
-        request_rate: (ctx, self, args) => { const e = matchEntry(self.data, ctx.str(args[0]) ?? '*'); if (!e || !e.reqRate) return NONE; return ctx.native('urllib.robotparser.RequestRate', { requests: e.reqRate[0], seconds: e.reqRate[1] }); },
+        request_rate: (ctx, self, args) => { ctx.err('未対応', 'urllib.robotparser.RobotFileParser.request_rate は本アプリの高度モードでは未対応です（外部の robots.txt の取得・解析状態が前提のため）', ''); },
         site_maps: (ctx, self) => self.data.sitemaps.length ? LIST(self.data.sitemaps.slice()) : NONE,
       },
       repr: (ctx, self) => '<RobotFileParser object at ' + (self.data.url || '') + '>',

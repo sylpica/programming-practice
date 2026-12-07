@@ -29,6 +29,13 @@ function makeQueueClass(qual, kind) {
   return {
     typeName: qual.split('.').pop(),
     construct(ctx, args, kwargs) {
+      // CONV-R8-PYENGINE 是正：maxsize の二重指定と未知のキーワードは
+      // 実 CPython 3.12.3 どおり TypeError（従来は kwargs が位置引数を
+      // 無言で上書きし、未知の名前も飲んでいた）。
+      if (kwargs) for (const k of Object.keys(kwargs)) {
+        if (k !== 'maxsize') ctx.err('TypeError', qual.split('.').pop() + '() にキーワード引数「' + k + '」はありません', '');
+      }
+      if (kwargs && 'maxsize' in kwargs && args.length >= 1) ctx.err('TypeError', qual.split('.').pop() + '() の引数「maxsize」が位置とキーワードの両方で渡されています', '');
       let maxsize = 0;
       if (args.length >= 1) maxsize = ctx.int(args[0]) ?? 0;
       if (kwargs && 'maxsize' in kwargs) maxsize = ctx.int(kwargs.maxsize) ?? 0;
@@ -92,6 +99,16 @@ const PriorityDef = makeQueueClass('queue.PriorityQueue', 'priority');
 const SimpleDef = makeQueueClass('queue.SimpleQueue', 'fifo');
 // SimpleQueue には task_done/join/qsize 等が無い（put/get/empty のみ＋qsize はある）
 delete SimpleDef.methods.task_done; delete SimpleDef.methods.join; delete SimpleDef.methods.shutdown;
+/* 統合裁定 C-11（修正バッチ47）：SimpleQueue には full／maxsize／
+ * unfinished_tasks／is_shutdown も実 CPython 3.12.3 に存在せず、引数も
+ * 取らない（実走：SimpleQueue(5) は TypeError）。共有定義から落とす。 */
+delete SimpleDef.methods.full;
+delete SimpleDef.attrs.maxsize; delete SimpleDef.attrs.unfinished_tasks; delete SimpleDef.attrs.is_shutdown;
+SimpleDef.construct = (ctx, args, kwargs) => {
+  if (args && args.length) ctx.err('TypeError', 'SimpleQueue() takes no positional arguments', '');
+  if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'SimpleQueue() takes no keyword arguments', '');
+  return ctx.native('queue.SimpleQueue', { items: [], maxsize: 0, unfinished: 0, shutdown: false, kind: 'fifo' });
+};
 registerStdlibModule('queue', {
   classes: {
     Queue: QueueDef, LifoQueue: LifoDef, PriorityQueue: PriorityDef, SimpleQueue: SimpleDef,

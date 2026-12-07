@@ -2,7 +2,7 @@
  * 一次情報：Python 公式ドキュメント 3.15（library/fnmatch）と CPython 3.12.3
  * 実走。translate は CPython 3.12 の fnmatch.translate を忠実に移植した。
  * fnmatch の normcase は POSIX では恒等（本実装の前提プラットフォーム）。
- * filterfalse は Python 3.14 で追加された関数（ドキュメントで裏付け）。 */
+ * filterfalse は Python 3.14 で追加されモデル対象の 3.12.3 には存在しないため実装しない（R7-V 裁定）。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
 
@@ -149,21 +149,7 @@ const FUNCTIONS = {
     }
     return LIST(out);
   },
-  filterfalse: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'filterfalse'); arity(ctx, args, 2, 2, 'filterfalse');
-    const items = ctx.iterable(args[0]);
-    if (items === null) ctx.err('TypeError', 'fnmatch.filterfalse() の第1引数にはリストなどの「並び」を使ってください', '');
-    const pat = strArg(ctx, args[1], 'filterfalse');
-    if (pat === null) return ctx.unk('パターンが実行時に決まる値');
-    const re = compilePat(pat);
-    const out = [];
-    for (const it of items) {
-      const s = ctx.str(it);
-      if (s === null) { if (ctx.isUnk(it)) return ctx.unk('要素が実行時に決まる値'); ctx.err('TypeError', 'fnmatch.filterfalse() の要素には文字列を使ってください', ''); }
-      if (!re.test(s)) out.push(it);
-    }
-    return LIST(out);
-  },
+  /* filterfalse は Python 3.14 で追加され、モデル対象の CPython 3.12.3 には存在しないため登録しない（R7-V 裁定）。 */
 };
 
 registerStdlibModule('fnmatch', { functions: FUNCTIONS });

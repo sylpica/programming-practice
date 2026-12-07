@@ -125,8 +125,14 @@ function sliceIndices(s, len) {
 }
 function sliceParts(ctx, key) {
   const s = key.__slice;
+  /* G02-R28-01 是正（バッチ71）：slice の境界はエンジン値の None
+   * （NONE）で渡るため、JS の null と同じく「省略」として扱う。
+   * 従来は NONE を indexInt へ渡し、実 CPython が受理する
+   * slice(3, None, -1) 等に虚偽 TypeError を出していた。
+   * 未確定の境界は null を返し、呼び出し側で未確定に倒す */
+  if (isUnk(s.start) || isUnk(s.stop) || isUnk(s.step)) return null;
   const conv = (v) => {
-    if (v === null || v === undefined) return null;
+    if (v === null || v === undefined || isNone(v)) return null;
     const i = indexInt(ctx, v);
     return i;
   };
@@ -142,6 +148,7 @@ function setitemImpl(ctx, args, kwargs) {
   if (isList(obj)) {
     if (key && key.__slice) {
       const parts = sliceParts(ctx, key);
+      if (parts === null) return ctx.unk('operator.setitem の結果');
       if (parts.step === 0) ctx.err('ValueError', 'slice step cannot be zero', '');
       const cur = makeCursor(ctx, val);
       if (cur.state === 'noniter') ctx.err('TypeError', "'" + ctx.typeName(val) + "' object is not iterable", '');
@@ -171,7 +178,7 @@ function setitemImpl(ctx, args, kwargs) {
   }
   if (isDict(obj)) {
     if (dictKeyId(key) === null) ctx.err('TypeError', "unhashable type: '" + ctx.typeName(key) + "'", '');
-    dictSet(obj, key, val);
+    ctx.dictSetEq(obj, key, val);
     return NONE;
   }
   if (typeof obj === 'string' || isTuple(obj) || isSet(obj) || isNum(obj) || isBool(obj) || isNone(obj) || (obj && obj.__range)) noAssign();
@@ -190,12 +197,52 @@ function delitemImpl(ctx, args, kwargs) {
   noKw(ctx, '_operator.delitem', kwargs);
   if (args.length !== 2) ctx.err('TypeError', 'delitem expected 2 arguments, got ' + args.length, '');
   const [obj, key] = args;
+  /* バッチ99 A1（CP0-2／F23-G05-04）：担体 dict（スナップショット／中継）
+   * への delitem は成否を実評価する。従来は素 UNK へ落ちて削除も
+   * KeyError 世界も提示されず、成功世界が無言で落ちていた（04c）／
+   * 削除が無言で無効化されていた（04d） */
+  if (isUnk(obj) && obj.__cwDicts && !isUnk(key)) {
+    /* 候補世界担体：いずれかの世界でキーが存在すれば成否分岐で提示し、
+     * 存在世界では各世界 dict から等価削除する（del 文と同じ二値モデル） */
+    let anyHit = false;
+    for (const wd of obj.__cwDicts.dicts) { const rs = ctx.dictKeyRelScan ? ctx.dictKeyRelScan(wd, key) : null; if (rs && (rs.hit || rs.maybe)) { anyHit = true; break; } if ([...wd.__dict.values()].some((e) => isUnk(e.k))) { anyHit = true; break; } }
+    if (!anyHit) ctx.keyErr(key);
+    const fr = ctx.keyErrFork98 ? ctx.keyErrFork98('opdelcw', key, 'operator.delitem の結果') : null;
+    if (fr !== null && fr !== undefined) { for (const wd of obj.__cwDicts.dicts) { if (ctx.dictDeleteEq) ctx.dictDeleteEq(wd, key); } return NONE; }
+    return ctx.unk('operator.delitem の結果');
+  }
+  if (isUnk(obj) && (obj.__unkDictSnapshot || obj.__relayDict) && !isUnk(key) && ctx.dictKeyRelScan) {
+    const dd = obj.__unkDictSnapshot || obj.__relayDict;
+    const rs = ctx.dictKeyRelScan(dd, key);
+    const anyIndet = [...dd.__dict.values()].some((e) => isUnk(e.k));
+    if (rs && rs.hit) { if (ctx.dictDeleteEq) ctx.dictDeleteEq(dd, key); return NONE; }
+    if (rs && (rs.maybe || anyIndet)) {
+      const fr = ctx.keyErrFork98 ? ctx.keyErrFork98('opdel', key, 'operator.delitem の結果') : null;
+      if (fr !== null && fr !== undefined) {
+        if (obj.__unkDictSnapshot) {
+          /* 未確定エントリがちょうど1つだけの形では、そのエントリが
+           * 削除対象そのものなので実削除する（04d：成功世界の len が
+           * 正しく 0 になる）。複数ある形は対象を特定できないため
+           * 変更曖昧として記録し、消費側を未確定に倒す */
+          const indetEs = [...dd.__dict.values()].filter((e) => isUnk(e.k));
+          if (indetEs.length === 1 && dd.__dict.size === 1) { for (const [id, e] of dd.__dict) if (e === indetEs[0]) dd.__dict.delete(id); }
+          else (dd.__mutAmb96Keys = dd.__mutAmb96Keys || []).push(key);
+        }
+        else if (ctx.dictDeleteEq) ctx.dictDeleteEq(dd, key);
+        return NONE;
+      }
+      return ctx.unk('operator.delitem の結果');
+    }
+    if (rs) ctx.keyErr(key);
+    return ctx.unk('operator.delitem の結果');
+  }
   if (isUnk(obj) || isUnk(key)) return ctx.unk('operator.delitem の結果');
   const tn = ctx.typeName(obj);
   const noDel = () => ctx.err('TypeError', "'" + tn + "' object doesn't support item deletion", '');
   if (isList(obj)) {
     if (key && key.__slice) {
       const parts = sliceParts(ctx, key);
+      if (parts === null) return ctx.unk('operator.delitem の結果');
       if (parts.step === 0) ctx.err('ValueError', 'slice step cannot be zero', '');
       const arr = obj.__list;
       const idxs = sliceIndices(parts, arr.length).sort((a, b) => b - a);
@@ -210,9 +257,36 @@ function delitemImpl(ctx, args, kwargs) {
     return NONE;
   }
   if (isDict(obj)) {
+    /* PYENGINE-R21-03 是正（バッチ64）：setitem／ior と同じくエンジンの
+     * 等価キー削除（dictDeleteEq）へ委譲する。従来はキー ID の同一性
+     * だけで判定し、トークン無しカスタムキーで虚偽 KeyError だった。 */
+    if (dictKeyId(key) === null) ctx.err('TypeError', "unhashable type: '" + ctx.typeName(key) + "'", '');
+    if (ctx.dictDeleteEq) {
+      if (!ctx.dictDeleteEq(obj, key)) {
+        /* バッチ99 A1（F23-G05-04c）：未確定キーを含む実 dict では、削除の
+         * 成否自体が世界依存でありうる。等価削除が引けなくても、未確定
+         * エントリが存在すれば成否分岐で提示する（従来は全世界 KeyError
+         * として成功世界が落ちていた） */
+        const entries = [...obj.__dict.values()];
+        const indetEs = entries.filter((e) => isUnk(e.k));
+        let hitE = null, maybeE = null;
+        if (ctx.elemRel98) for (const e of entries) { const rr = ctx.elemRel98(key, e.k); if (rr === 'same') { if (!hitE) hitE = e; } else if (rr === 'indet') { if (!maybeE) maybeE = e; } }
+        if (hitE && !maybeE) { for (const [id, e] of obj.__dict) if (e === hitE) obj.__dict.delete(id); return NONE; }
+        if (maybeE) {
+          const fr = ctx.keyErrFork98 ? ctx.keyErrFork98('opdelrd', key, 'operator.delitem の結果') : null;
+          if (fr !== null && fr !== undefined) {
+            const tgt = hitE || (indetEs.length === 1 ? indetEs[0] : maybeE);
+            if (tgt && (hitE || indetEs.length === 1)) { for (const [id, e] of obj.__dict) if (e === tgt) obj.__dict.delete(id); }
+            return NONE;
+          }
+          return ctx.unk('operator.delitem の結果');
+        }
+        ctx.keyErr(key);
+      }
+      return NONE;
+    }
     const id = dictKeyId(key);
-    if (id === null) ctx.err('TypeError', "unhashable type: '" + ctx.typeName(key) + "'", '');
-    if (!obj.__dict.has(id)) ctx.err('KeyError', ctx.repr(key), '');
+    if (!obj.__dict.has(id)) ctx.keyErr(key);
     obj.__dict.delete(id);
     return NONE;
   }
@@ -285,7 +359,7 @@ function isetImpl(name, mode) {
       return a;
     }
     if (name === 'ior' && isDict(a) && isDict(b)) {
-      for (const [, entry] of b.__dict) dictSet(a, entry.k, entry.v);
+      for (const [, entry] of b.__dict) ctx.dictSetEq(a, entry.k, entry.v);
       return a;
     }
     const op = { iand: '&', ior: '|', isub: '-', ixor: '^' }[name];
@@ -388,6 +462,9 @@ function countOfImpl(ctx, args, kwargs) {
     const e = ctx.eq(r.value, args[1]);
     if (e === null) return ctx.unk('operator.countOf の結果');
     if (e) n++;
+    /* バッチ93（F18-HASH-08 是正）：未確定を深部に含む要素対は三値
+     * 判定で見る（従来は静的等値の False へ潰れ確定0だった） */
+    else if (ctx.elemRelDet && ctx.hasIndetDeep && (ctx.hasIndetDeep(r.value) || ctx.hasIndetDeep(args[1]))) { const rr = ctx.elemRelDet(r.value, args[1]); if (rr === 'same') n++; else if (rr === 'indet') return ctx.unk('operator.countOf の結果'); } /* バッチ94（F19-CFN-01 是正）：ゲートを素 UNK から未確定一般へ広げる（相関針 (x, 1) は素 UNK ゲートでは届かなかった。countOf も同根のため同時是正） */
   }
   return NUM(n, false);
 }
@@ -406,6 +483,9 @@ function indexOfImpl(ctx, args, kwargs) {
     const e = ctx.eq(r.value, args[1]);
     if (e === null) return ctx.unk('operator.indexOf の結果');
     if (e) return NUM(i, false);
+    /* バッチ93（F18-HASH-08 是正）：未確定を深部に含む要素対は三値
+     * 判定で見る（従来は静的等値の False へ潰れ常時 ValueError だった） */
+    else if (ctx.elemRelDet && ctx.hasIndetDeep && (ctx.hasIndetDeep(r.value) || ctx.hasIndetDeep(args[1]))) { const rr = ctx.elemRelDet(r.value, args[1]); if (rr === 'same') return NUM(i, false); if (rr === 'indet') return ctx.unk('operator.indexOf の結果'); } /* バッチ94（F19-CFN-01 是正）：同上 */
     i++;
   }
   ctx.err('ValueError', 'sequence.index(x): x not in sequence', '');

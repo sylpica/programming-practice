@@ -12,7 +12,7 @@ import {
 class TomlErr extends Error {
   constructor(msg, pos) { super(msg); this.msg = msg; this.pos = pos; }
 }
-function parseToml(ctx, text) {
+function parseToml(ctx, text, parseFloatFn) {
   let pos = 0;
   const n = text.length;
   const fail = (msg, at) => { throw new TomlErr(msg, at === undefined ? pos : at); };
@@ -126,6 +126,44 @@ function parseToml(ctx, text) {
     fail('Invalid escape sequence', i);
     return ['', 2];
   }
+  /* PYI2-07：TOML 日時 → datetime 値（date／time／datetime、オフセット
+   * 付きは datetime.timezone を tz に持つ datetime）。 */
+  function tomlDatetimeValue(tok, failFn) {
+    const isLeap = (y) => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+    const mdays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const fracUs = (frac) => frac ? Math.round(Number('0.' + frac) * 1e6) : 0;
+    let mm = /^(\d{4})-(\d{2})-(\d{2})[Tt ](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})?$/.exec(tok);
+    if (mm) {
+      const [y, mo, d, h, mi, s] = [+mm[1], +mm[2], +mm[3], +mm[4], +mm[5], +mm[6]];
+      if (mo < 1 || mo > 12 || d < 1 || d > mdays[mo - 1] + (mo === 2 && isLeap(y) ? 1 : 0)) failFn('Invalid date or datetime');
+      if (h > 23 || mi > 59 || s > 59) failFn('Invalid date or datetime');
+      let tz = null;
+      if (mm[8]) {
+        if (mm[8] === 'Z' || mm[8] === 'z') tz = ctx.native('datetime.timezone', { off: { d: 0, s: 0, us: 0 }, name: null });
+        else {
+          const sign = mm[8][0] === '-' ? -1 : 1;
+          const oh = +mm[8].slice(1, 3), om = +mm[8].slice(4, 6);
+          if (oh > 23 || om > 59) failFn('Invalid date or datetime');
+          tz = ctx.native('datetime.timezone', { off: { d: 0, s: sign * (oh * 3600 + om * 60), us: 0 }, name: null });
+        }
+      }
+      return ctx.native('datetime.datetime', { y, m: mo, d, h, mi, s, us: fracUs(mm[7]), tz, fold: 0 });
+    }
+    mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tok);
+    if (mm) {
+      const [y, mo, d] = [+mm[1], +mm[2], +mm[3]];
+      if (mo < 1 || mo > 12 || d < 1 || d > mdays[mo - 1] + (mo === 2 && isLeap(y) ? 1 : 0)) failFn('Invalid date or datetime');
+      return ctx.native('datetime.date', { y, m: mo, d });
+    }
+    mm = /^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$/.exec(tok);
+    if (mm) {
+      const [h, mi, s] = [+mm[1], +mm[2], +mm[3]];
+      if (h > 23 || mi > 59 || s > 59) failFn('Invalid time');
+      return ctx.native('datetime.time', { h, mi, s, us: fracUs(mm[4]), tz: null, fold: 0 });
+    }
+    failFn('Invalid date or datetime');
+    return UNK('TOML の日時値');
+  }
   const RE_DATETIME = /^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})?/;
   const RE_DATE = /^\d{4}-\d{2}-\d{2}/;
   const RE_TIME = /^\d{2}:\d{2}:\d{2}(\.\d+)?/;
@@ -145,8 +183,11 @@ function parseToml(ctx, text) {
     let m = RE_DATETIME.exec(rest) || RE_DATE.exec(rest) || RE_TIME.exec(rest);
     if (m) {
       pos += m[0].length;
-      ctx.diag('tomllib：日時値は対応する datetime 実装が自群に無いため未確定値として扱います');
-      return { kind: 'val', v: UNK('TOML の日時値（未検証）') };
+      /* バッチ100 A2（PYI2-07 是正）：日時値を実 datetime 値として構築
+       * する（従来はプレースホルダ文字列になっていた）。値域外は実
+       * CPython の tomllib どおり TOMLDecodeError（Invalid date or
+       * datetime／Invalid time）。 */
+      return { kind: 'val', v: tomlDatetimeValue(m[0], fail) };
     }
     // 真偽値
     if (rest.startsWith('true') && !/[A-Za-z0-9_-]/.test(rest[4] || '')) { pos += 4; return { kind: 'val', v: BOOL(true) }; }
@@ -156,6 +197,7 @@ function parseToml(ctx, text) {
     if (m) {
       pos += m[0].length;
       const val = m[1] === 'nan' ? NaN : (m[0].startsWith('-') ? -Infinity : Infinity);
+      if (parseFloatFn) return { kind: 'val', v: ctx.call(parseFloatFn, [m[0]]) };
       return { kind: 'val', v: F(val) };
     }
     m = /^[+-]?0x[0-9a-fA-F](_?[0-9a-fA-F])*/.exec(rest);
@@ -168,7 +210,12 @@ function parseToml(ctx, text) {
     if (m) {
       const tok = m[0];
       pos += tok.length;
-      if (/[.eE]/.test(tok)) return { kind: 'val', v: F(Number(tok.replace(/_/g, ''))) };
+      if (/[.eE]/.test(tok)) {
+        /* 実 CPython 3.12.3：parse_float は浮動小数点リテラル文字列へ
+         * 適用される（B9-18 是正：従来は無言で無視していた）。 */
+        if (parseFloatFn) return { kind: 'val', v: ctx.call(parseFloatFn, [tok]) };
+        return { kind: 'val', v: F(Number(tok.replace(/_/g, ''))) };
+      }
       return intVal(Number(tok.replace(/_/g, '')));
     }
     fail('Invalid value');
@@ -307,12 +354,15 @@ registerStdlibModule('tomllib', {
       let text = args[0];
       if (typeof text !== 'string') {
         const a = bytesArr(text);
-        if (a !== null) text = new TextDecoder('utf-8').decode(new Uint8Array(a));
+        /* 実 CPython 3.12.3：loads の第1引数は str 限定で bytes は
+         * TypeError（B9-18 是正：従来は無言で受理していた）。 */
+        if (a !== null) { ctx.err('TypeError', "a bytes-like object is required, not 'str'", ''); return UNK(''); }
         else if (ctx.isUnk(text)) return unkRet(ctx, 'tomllib.loads の入力');
         else { ctx.err('TypeError', 'loads() argument must be str', ''); return UNK(''); }
       }
+      const parseFloatFn = (kwargs && 'parse_float' in kwargs) ? kwargs.parse_float : null;
       try {
-        return parseToml(ctx, text);
+        return parseToml(ctx, text, parseFloatFn);
       } catch (e) {
         if (e instanceof TomlErr) {
           let line = 1, lastNl = -1;

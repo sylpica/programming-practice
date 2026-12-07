@@ -9,12 +9,17 @@
  *   （cache_from_source/source_from_cache/resolve_name）、
  *   importlib.machinery.ModuleSpec のデータ形、importlib.import_module の
  *   レジストリ済みモジュールへの接続は実装する。
- * - importlib のローダ／ファインダ ABC は参照＋形のみで未検証。
+ * - importlib のローダ／ファインダ ABC は参照＋形のみで未検証だったが、
+ *   X1（拡張フェーズ2）で名前付き未対応に決着（エンジンの import 機構に
+ *   接続されていないため）。importlib.util.decode_source と
+ *   importlib.util.MAGIC_NUMBER は X1 で実装した。bdb のディスパッチ系、
+ *   pstats.Stats の集計表示系、tracemalloc の照合系、timeit.Timer.print_exc、
+ *   pdb.set_default_backend（3.12.3 に存在しないため未検証のまま）も X1 で決着。
  * - 例外は対応付けする（bdb.BdbQuit、importlib.metadata の
  *   PackageNotFoundError 等）。
  * 一次情報：公式ドキュメント 3.15、CPython 3.12.3 実走。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, STDLIB_MODULES } from './stdlib-registry.js';
+import { registerStdlibModule, STDLIB_MODULES, registerRunStateReset } from './stdlib-registry.js';
 const { NUM, BOOL, NONE, LIST, TUPLE, DICT } = PyAPI;
 
 function unsupportedFn(mod, name, reason) {
@@ -30,6 +35,11 @@ function unsupportedClass(mod, name, reason) {
 /* ================= bdb ================= */
 const bpState = { list: [], byNumber: [] };
 let bpNextNumber = 1;
+/* F2 是正：ブレークポイント番号は実行ごとに初期化する。
+ * CONV-R3-PYENGINE 是正：登録表（bpState）も実行ごとに空へ戻す。番号だけ戻すと
+ * 前の実行・別パスで作られたブレークポイントが bpbynumber／get_all_breaks に
+ * 残り続け、番号と byNumber の対応もずれる（F2 と同根の未登録状態）。 */
+registerRunStateReset(() => { bpNextNumber = 1; bpState.list = []; bpState.byNumber = []; });
 const BreakpointDef = {
   typeName: 'Breakpoint',
   construct(ctx, args, kwargs) {
@@ -66,7 +76,12 @@ const BreakpointDef = {
   },
   classAttrs: {
     bplist: (ctx) => { const d = DICT(); return d; },
-    bpbynumber: (ctx) => LIST(bpState.byNumber.filter(Boolean)),
+    /* CAT-R10-05 是正（バッチ53）：実 CPython 3.12.3 の bpbynumber は
+       番号1始まりのため index 0 が None のリスト（初期状態で [None]）。
+       従来は filter(Boolean) で詰めてしまい []（長さ0）という誤った
+       具体値を返していた。実物の形（先頭 None＋削除済みは None のまま）
+       をそのまま返す。 */
+    bpbynumber: (ctx) => LIST([NONE, ...bpState.byNumber.map((b) => b || NONE)]),
   },
   repr(ctx, self) { return BreakpointDef.methods.bpformat(ctx, self); },
 };
@@ -110,10 +125,10 @@ const BdbDef = {
     },
     canonic(ctx, self, args) { return args[0]; },
     reset(ctx, self) { return NONE; },
-    run: unverifiedFn('bdb.Bdb', 'run', 'コード実行のトレース'),
-    runctx: unverifiedFn('bdb.Bdb', 'runctx', 'コード実行のトレース'),
-    runeval: unverifiedFn('bdb.Bdb', 'runeval', 'コード実行のトレース'),
-    runcall: unverifiedFn('bdb.Bdb', 'runcall', 'コード実行のトレース'),
+    run: unsupportedFn('bdb.Bdb', 'run', 'コード実行のトレース'),
+    runctx: unsupportedFn('bdb.Bdb', 'runctx', 'コード実行のトレース'),
+    runeval: unsupportedFn('bdb.Bdb', 'runeval', 'コード実行のトレース'),
+    runcall: unsupportedFn('bdb.Bdb', 'runcall', 'コード実行のトレース'),
     set_trace: unsupportedFn('bdb.Bdb', 'set_trace', '実行中フレームへの割り込み'),
     set_step: unsupportedFn('bdb.Bdb', 'set_step', '実行トレース'),
     set_next: unsupportedFn('bdb.Bdb', 'set_next', '実行トレース'),
@@ -121,33 +136,33 @@ const BdbDef = {
     set_continue: unsupportedFn('bdb.Bdb', 'set_continue', '実行トレース'),
     set_until: unsupportedFn('bdb.Bdb', 'set_until', '実行トレース'),
     set_quit: unsupportedFn('bdb.Bdb', 'set_quit', '実行トレース'),
-    trace_dispatch: unverifiedFn('bdb.Bdb', 'trace_dispatch', 'フレームイベントのディスパッチ'),
-    dispatch_call: unverifiedFn('bdb.Bdb', 'dispatch_call', 'フレームイベント'),
-    dispatch_line: unverifiedFn('bdb.Bdb', 'dispatch_line', 'フレームイベント'),
-    dispatch_return: unverifiedFn('bdb.Bdb', 'dispatch_return', 'フレームイベント'),
-    dispatch_exception: unverifiedFn('bdb.Bdb', 'dispatch_exception', 'フレームイベント'),
-    user_call: unverifiedFn('bdb.Bdb', 'user_call', 'デバッガフック'),
-    user_line: unverifiedFn('bdb.Bdb', 'user_line', 'デバッガフック'),
-    user_return: unverifiedFn('bdb.Bdb', 'user_return', 'デバッガフック'),
-    user_exception: unverifiedFn('bdb.Bdb', 'user_exception', 'デバッガフック'),
-    stop_here: unverifiedFn('bdb.Bdb', 'stop_here', 'フレーム判定'),
-    break_here: unverifiedFn('bdb.Bdb', 'break_here', 'フレーム判定'),
-    break_anywhere: unverifiedFn('bdb.Bdb', 'break_anywhere', 'フレーム判定'),
-    do_clear: unverifiedFn('bdb.Bdb', 'do_clear', '対話コマンド'),
-    format_stack_entry: unverifiedFn('bdb.Bdb', 'format_stack_entry', 'フレーム情報'),
-    get_stack: unverifiedFn('bdb.Bdb', 'get_stack', 'フレーム情報'),
-    is_skipped_module: unverifiedFn('bdb.Bdb', 'is_skipped_module', 'モジュール内省'),
+    trace_dispatch: unsupportedFn('bdb.Bdb', 'trace_dispatch', 'フレームイベントのディスパッチ'),
+    dispatch_call: unsupportedFn('bdb.Bdb', 'dispatch_call', 'フレームイベント'),
+    dispatch_line: unsupportedFn('bdb.Bdb', 'dispatch_line', 'フレームイベント'),
+    dispatch_return: unsupportedFn('bdb.Bdb', 'dispatch_return', 'フレームイベント'),
+    dispatch_exception: unsupportedFn('bdb.Bdb', 'dispatch_exception', 'フレームイベント'),
+    user_call: unsupportedFn('bdb.Bdb', 'user_call', 'デバッガフック'),
+    user_line: unsupportedFn('bdb.Bdb', 'user_line', 'デバッガフック'),
+    user_return: unsupportedFn('bdb.Bdb', 'user_return', 'デバッガフック'),
+    user_exception: unsupportedFn('bdb.Bdb', 'user_exception', 'デバッガフック'),
+    stop_here: unsupportedFn('bdb.Bdb', 'stop_here', 'フレーム判定'),
+    break_here: unsupportedFn('bdb.Bdb', 'break_here', 'フレーム判定'),
+    break_anywhere: unsupportedFn('bdb.Bdb', 'break_anywhere', 'フレーム判定'),
+    do_clear: unsupportedFn('bdb.Bdb', 'do_clear', '対話コマンド'),
+    format_stack_entry: unsupportedFn('bdb.Bdb', 'format_stack_entry', 'フレーム情報'),
+    get_stack: unsupportedFn('bdb.Bdb', 'get_stack', 'フレーム情報'),
+    is_skipped_module: unsupportedFn('bdb.Bdb', 'is_skipped_module', 'モジュール内省'),
     start_trace: unsupportedFn('bdb.Bdb', 'start_trace', '実行トレース'),
     stop_trace: unsupportedFn('bdb.Bdb', 'stop_trace', '実行トレース'),
-    disable_current_event: unverifiedFn('bdb.Bdb', 'disable_current_event', 'フレームイベント'),
-    restart_events: unverifiedFn('bdb.Bdb', 'restart_events', 'フレームイベント'),
+    disable_current_event: unsupportedFn('bdb.Bdb', 'disable_current_event', 'フレームイベント'),
+    restart_events: unsupportedFn('bdb.Bdb', 'restart_events', 'フレームイベント'),
   },
 };
 registerStdlibModule('bdb', {
   functions: {
     set_trace: unsupportedFn('bdb', 'set_trace', '実行中フレームへの割り込み'),
-    checkfuncname: unverifiedFn('bdb', 'checkfuncname', 'フレーム内省'),
-    effective: unverifiedFn('bdb', 'effective', 'フレーム内省'),
+    checkfuncname: unsupportedFn('bdb', 'checkfuncname', 'フレーム内省'),
+    effective: unsupportedFn('bdb', 'effective', 'フレーム内省'),
   },
   classes: {
     Bdb: BdbDef, Breakpoint: BreakpointDef,
@@ -165,8 +180,8 @@ registerStdlibModule('pdb', {
     runeval: unsupportedFn('pdb', 'runeval', '対話デバッガでの実行'),
     runcall: unsupportedFn('pdb', 'runcall', '対話デバッガでの実行'),
     set_trace_async: unsupportedFn('pdb', 'set_trace_async', '対話デバッガの起動'),
-    get_default_backend: (ctx) => 'pdb',
-    set_default_backend: unverifiedFn('pdb', 'set_default_backend', 'デバッガバックエンド切替'),
+    get_default_backend: unsupportedFn('pdb', 'get_default_backend', 'CPython 3.12.3 の pdb には存在しない（バックエンド切替は 3.13 以降）'),
+    set_default_backend: unsupportedFn('pdb', 'set_default_backend', 'CPython 3.12.3 の pdb には存在しない（バックエンド切替は 3.13 以降）'),
   },
   classes: { Pdb: unsupportedClass('pdb', 'Pdb', '対話デバッガ') },
 });
@@ -181,7 +196,16 @@ registerStdlibModule('profile', {
 });
 const SortKeyDef = {
   typeName: 'SortKey',
-  construct(ctx, args) { return ctx.native('pstats.SortKey', { value: args.length ? ctx.str(args[0]) : '' }); },
+  // CONV-R6-PYREF 是正：実 CPython 3.12.3 の pstats.SortKey は enum.StrEnum。
+  // 従来の手書き定義は str が repr 形式に流れ、文字列との等価・辞書キーの
+  // 互換も無く、不正な値の生成が無言で通っていた。makeEnum の strenum と
+  // 同じ意味論に揃える（str は値そのもの、eq は文字列とも比較、hash は
+  // 文字列と同じ ID 空間、生成はメンバ値のみ受理し他は ValueError）。
+  construct(ctx, args) {
+    const v = args.length ? ctx.str(args[0]) : '';
+    if (!SORTKEY_VALUES.includes(v)) ctx.err('ValueError', "'" + v + "' is not a valid SortKey", '');
+    return ctx.native('pstats.SortKey', { value: v });
+  },
   attrs: { value: (ctx, self) => self.data.value, name: (ctx, self) => (self.data.value || '').toUpperCase() },
   classAttrs: {
     CALLS: (ctx) => ctx.native('pstats.SortKey', { value: 'calls' }),
@@ -194,10 +218,15 @@ const SortKeyDef = {
     STDNAME: (ctx) => ctx.native('pstats.SortKey', { value: 'stdname' }),
     TIME: (ctx) => ctx.native('pstats.SortKey', { value: 'time' }),
   },
-  eq(ctx, self, other) { return !!(other && other.__native === 'pstats.SortKey' && other.data.value === self.data.value); },
-  hash(ctx, self) { return 'sortkey:' + self.data.value; },
+  str(ctx, self) { return self.data.value; },
+  eq(ctx, self, other) {
+    if (typeof other === 'string') return other === self.data.value;
+    return !!(other && other.__native === 'pstats.SortKey' && other.data.value === self.data.value);
+  },
+  hash(ctx, self) { return 's:' + self.data.value; },
   repr(ctx, self) { return '<SortKey.' + (self.data.value || '').toUpperCase() + ': ' + "'" + self.data.value + "'>"; },
 };
+const SORTKEY_VALUES = ['calls', 'cumulative', 'filename', 'line', 'name', 'nfl', 'pcalls', 'stdname', 'time'];
 registerStdlibModule('pstats', {
   classes: {
     SortKey: SortKeyDef,
@@ -209,15 +238,15 @@ registerStdlibModule('pstats', {
         return ctx.native('pstats.Stats', { stats: {} });
       },
       methods: {
-        sort_stats: unverifiedFn('pstats.Stats', 'sort_stats', '統計データ不在'),
-        print_stats: unverifiedFn('pstats.Stats', 'print_stats', '統計データ不在'),
-        print_callers: unverifiedFn('pstats.Stats', 'print_callers', '統計データ不在'),
-        print_callees: unverifiedFn('pstats.Stats', 'print_callees', '統計データ不在'),
-        add: unverifiedFn('pstats.Stats', 'add', '統計データ不在'),
+        sort_stats: unsupportedFn('pstats.Stats', 'sort_stats', 'プロファイル統計データの生成元が無い'),
+        print_stats: unsupportedFn('pstats.Stats', 'print_stats', 'プロファイル統計データの生成元が無い'),
+        print_callers: unsupportedFn('pstats.Stats', 'print_callers', 'プロファイル統計データの生成元が無い'),
+        print_callees: unsupportedFn('pstats.Stats', 'print_callees', 'プロファイル統計データの生成元が無い'),
+        add: unsupportedFn('pstats.Stats', 'add', 'プロファイル統計データの生成元が無い'),
         dump_stats: unsupportedFn('pstats.Stats', 'dump_stats', 'ファイル出力前提'),
-        strip_dirs(ctx, self) { return self; },
-        reverse_order(ctx, self) { return self; },
-        get_stats_profile: unverifiedFn('pstats.Stats', 'get_stats_profile', '統計データ不在'),
+        strip_dirs(ctx, self) { ctx.err('未対応', 'pstats.Stats.strip_dirs は本アプリの高度モードでは未対応です（プロファイル統計データの生成元が無いため）', ''); },
+        reverse_order(ctx, self) { ctx.err('未対応', 'pstats.Stats.reverse_order は本アプリの高度モードでは未対応です（プロファイル統計データの生成元が無いため）', ''); },
+        get_stats_profile: unsupportedFn('pstats.Stats', 'get_stats_profile', 'プロファイル統計データの生成元が無い'),
       },
     },
   },
@@ -323,8 +352,8 @@ registerStdlibModule('tracemalloc', {
           const stat = ctx.native('tracemalloc.Statistic', { size, count: traces.length, traceback: traces.length ? traces[0].data.traceback : NONE });
           return LIST([stat]);
         },
-        filter_traces(ctx, self, args) { ctx.diag('Snapshot.filter_traces は未検証です'); return ctx.unk('filter_traces の結果'); },
-        compare_to: unverifiedFn('tracemalloc.Snapshot', 'compare_to', 'スナップショット比較'),
+        filter_traces: unsupportedFn('tracemalloc.Snapshot', 'filter_traces', 'フレーム照合によるトレース絞り込みのモデルが無い'),
+        compare_to: unsupportedFn('tracemalloc.Snapshot', 'compare_to', 'スナップショット間の集計比較のモデルが無い'),
         dump: unsupportedFn('tracemalloc.Snapshot', 'dump', 'ファイル出力前提'),
         load: unsupportedFn('tracemalloc.Snapshot', 'load', 'ファイル入力前提'),
       },
@@ -343,7 +372,7 @@ const TimerDef = {
     timeit: unverifiedFn('timeit.Timer', 'timeit', '計測値が環境依存'),
     repeat: unverifiedFn('timeit.Timer', 'repeat', '計測値が環境依存'),
     autorange: unverifiedFn('timeit.Timer', 'autorange', '計測値が環境依存'),
-    print_exc: unverifiedFn('timeit.Timer', 'print_exc', '例外の整形表示'),
+    print_exc: unsupportedFn('timeit.Timer', 'print_exc', '例外の整形表示（トレースバックと標準エラー出力が前提）'),
   },
 };
 registerStdlibModule('timeit', {
@@ -376,13 +405,13 @@ registerStdlibModule('importlib', {
       return ctx.unk('モジュール「' + name + '」の内容');
     },
     invalidate_caches(ctx) { return NONE; },
-    reload: unverifiedFn('importlib', 'reload', 'モジュールの再読み込み'),
-    __import__: unverifiedFn('importlib', '__import__', 'インポート機構そのもの'),
+    reload: unsupportedFn('importlib', 'reload', 'モジュールの再読み込み（エンジンのモジュール表は再実行できない）'),
+    __import__: unsupportedFn('importlib', '__import__', 'インポート機構そのもの（組み込み import 文を使ってください）'),
   },
 });
 function abcClass(name, methods) {
   const m = {};
-  for (const mm of methods || []) m[mm] = unverifiedFn('importlib.abc.' + name, mm, 'ローダ／ファインダの抽象基底クラス');
+  for (const mm of methods || []) m[mm] = unsupportedFn('importlib.abc.' + name, mm, 'ローダ／ファインダの抽象基底クラス（エンジンの import 機構に接続されていない）');
   return { typeName: name, methods: m };
 }
 registerStdlibModule('importlib.abc', {
@@ -491,6 +520,10 @@ function cacheFromSource(ctx, path) {
   return dir + '__pycache__/' + stem + '.cpython-312.pyc';
 }
 registerStdlibModule('importlib.util', {
+  constants: {
+    // CPython 3.12.3 実測: importlib.util.MAGIC_NUMBER == b'\xcb\r\r\n'
+    MAGIC_NUMBER: PyAPI.BYTESV([0xcb, 0x0d, 0x0d, 0x0a]),
+  },
   functions: {
     cache_from_source(ctx, args, kwargs) {
       const path = ctx.str(args[0]);
@@ -518,13 +551,49 @@ registerStdlibModule('importlib.util', {
       const rest = name.slice(level);
       return rest ? base + '.' + rest : base;
     },
-    find_spec: unverifiedFn('importlib.util', 'find_spec', 'インポート機構の探索'),
-    module_from_spec: unverifiedFn('importlib.util', 'module_from_spec', 'インポート機構'),
-    spec_from_loader: unverifiedFn('importlib.util', 'spec_from_loader', 'インポート機構'),
-    spec_from_file_location: unverifiedFn('importlib.util', 'spec_from_file_location', 'ファイル前提'),
-    decode_source: unverifiedFn('importlib.util', 'decode_source', 'バイト列のデコード'),
-    source_hash: unverifiedFn('importlib.util', 'source_hash', 'バイト列のハッシュ'),
-    _incompatible_extension_module_restrictions: unverifiedFn('importlib.util', '_incompatible_extension_module_restrictions', '拡張モジュール検査'),
+    find_spec: unsupportedFn('importlib.util', 'find_spec', 'インポート機構の探索'),
+    module_from_spec: unsupportedFn('importlib.util', 'module_from_spec', 'インポート機構'),
+    spec_from_loader: unsupportedFn('importlib.util', 'spec_from_loader', 'インポート機構'),
+    spec_from_file_location: unsupportedFn('importlib.util', 'spec_from_file_location', 'ファイル前提'),
+    decode_source(ctx, args) {
+      // tokenize.detect_encoding 相当: BOM／coding クッキーから符号化を決め、全体を復号する。
+      const v = args[0];
+      if (!PyAPI.isBytesLike(v)) ctx.err('TypeError', "a bytes-like object is required, not '" + ctx.typeName(v) + "'", '');
+      const bytes = PyAPI.bytesOf(v);
+      let enc = 'utf-8';
+      const errCb = (kind, msg, fix) => ctx.err(kind, msg, fix || '');
+      if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+        enc = 'utf-8-sig';
+      } else {
+        // 先頭2行を utf-8 として読み、coding クッキーを探す（読めなければ SyntaxError）
+        const nl1 = bytes.indexOf(0x0a);
+        const line1 = nl1 < 0 ? bytes : bytes.slice(0, nl1 + 1);
+        let first = '';
+        try { first = PyAPI.decodeBytesToStr(line1, 'utf-8', 'strict', errCb); }
+        catch (e) { ctx.err('SyntaxError', 'invalid or missing encoding declaration', ''); }
+        let cookie = /^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)/.exec(first);
+        if (!cookie && nl1 >= 0) {
+          const rest = bytes.slice(nl1 + 1);
+          const nl2 = rest.indexOf(0x0a);
+          const line2 = nl2 < 0 ? rest : rest.slice(0, nl2 + 1);
+          let second = '';
+          try { second = PyAPI.decodeBytesToStr(line2, 'utf-8', 'strict', errCb); }
+          catch (e) { ctx.err('SyntaxError', 'invalid or missing encoding declaration', ''); }
+          cookie = /^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)/.exec(second);
+        }
+        if (cookie) enc = cookie[1];
+      }
+      let resolved;
+      try { resolved = PyAPI.resolveEncoding(enc, errCb); }
+      catch (e) {
+        // tokenize.find_cookie は未知の符号化名を SyntaxError にする（CPython 3.12.3 実測）
+        if (e && e.kind === 'LookupError') ctx.err('SyntaxError', 'unknown encoding: ' + enc, '');
+        throw e;
+      }
+      return PyAPI.decodeBytesToStr(bytes, resolved, 'strict', errCb);
+    },
+    source_hash: unsupportedFn('importlib.util', 'source_hash', 'バイト列のハッシュ'),
+    _incompatible_extension_module_restrictions: unsupportedFn('importlib.util', '_incompatible_extension_module_restrictions', '拡張モジュール検査'),
   },
   classes: { LazyLoader: abcClass('LazyLoader', ['factory']) },
 });

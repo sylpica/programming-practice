@@ -10,9 +10,17 @@
  * - assertRaises/assertWarns は呼び出し可能オブジェクトを渡す形を実装し、
  *   with 形式（コンテキストマネージャ）はエンジンの with がネイティブ
  *   オブジェクトに対応しないため未検証とする。
+ * X1（拡張フェーズ2）決着：未検証だった項目は全件決着した。run／debug／
+ *   subTest／収集系（TestLoader・TextTestRunner・FunctionTestCase・
+ *   IsolatedAsyncioTestCase）は実行基盤が無いため名前付き未対応、
+ *   assertRaises 系の with 形式も名前付き未対応（呼び出し可能形式は実装済み）、
+ *   assertWarns 系は警告の捕捉機構が無いため未対応、assertLogs 系は
+ *   ログ捕捉機構が無いため未対応。addClassCleanup／doClassCleanups は
+ *   サブクラス専用で到達不能のため未対応（基底では CPython でも
+ *   AttributeError になることを実測）。
  * 一次情報：公式ドキュメント 3.15 library/unittest、CPython 3.12.3 実走。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule } from './stdlib-registry.js';
+import { registerStdlibModule, registerRunStateReset } from './stdlib-registry.js';
 const { NUM, BOOL, NONE, LIST, TUPLE, DICT } = PyAPI;
 
 function eqOf(ctx, a, b) { const e = ctx.eq(a, b); return e === true || (e && e.v === true); }
@@ -42,16 +50,16 @@ const TestCaseDef = {
     shortDescription(ctx, self) { return NONE; },
     countTestCases(ctx, self) { return NUM(1, false); },
     defaultTestResult(ctx, self) { return ctx.native('unittest.TestResult', freshResult()); },
-    run(ctx, self, args) { ctx.diag('unittest.TestCase.run はユーザー定義サブクラスのテストメソッド実行を伴うため、エンジンでは意味論を確定できません（未検証）'); return ctx.unk('run の結果'); },
-    debug(ctx, self) { ctx.diag('unittest.TestCase.debug は未検証です'); return ctx.unk('debug の結果'); },
-    subTest(ctx, self, args) { ctx.diag('unittest.TestCase.subTest はコンテキストマネージャ形式のためエンジンでは未検証です'); return ctx.unk('subTest の結果'); },
+    run(ctx, self, args) { ctx.err('未対応', 'unittest.TestCase.run はユーザー定義サブクラスのテストメソッドの収集・実行基盤が無いため未対応です', ''); },
+    debug(ctx, self) { ctx.err('未対応', 'unittest.TestCase.debug はテストメソッドの実行基盤が無いため未対応です', ''); },
+    subTest(ctx, self, args) { ctx.err('未対応', 'unittest.TestCase.subTest はコンテキストマネージャ形式で、エンジンの with 文はネイティブオブジェクトの __enter__/__exit__ を呼ばないため未対応です', ''); },
     addCleanup(ctx, self, args, kwargs) { self.data.cleanups.push({ fn: args[0], args: args.slice(1), kwargs }); return NONE; },
     doCleanups(ctx, self) {
       while (self.data.cleanups.length) { const c = self.data.cleanups.pop(); try { ctx.call(c.fn, c.args); } catch (e) { throw e; } }
       return NONE;
     },
     addTypeEqualityFunc(ctx, self, args) { return NONE; },
-    enterContext(ctx, self, args) { ctx.diag('enterContext はコンテキストマネージャ形式のため未検証です'); return ctx.unk('enterContext の結果'); },
+    enterContext(ctx, self, args) { ctx.err('未対応', 'unittest.TestCase.enterContext はコンテキストマネージャの登録基盤が無いため未対応です', ''); },
     // ---- 等価 ----
     assertEqual(ctx, self, args, kwargs) {
       const [a, b] = args; const msg = args.length > 2 ? args[2] : kwargs.msg;
@@ -103,10 +111,14 @@ const TestCaseDef = {
       if (isInstanceApprox(ctx, args[0], args[1])) failWith(ctx, self, ctx.repr(args[0]) + ' is an instance of ' + classRepr(ctx, args[1]), kwargs.msg);
       return NONE;
     },
-    assertIsSubclass(ctx, self, args, kwargs) { ctx.diag('assertIsSubclass はクラス階層の内省が必要でエンジンでは未検証です'); return ctx.unk('assertIsSubclass の結果'); },
-    assertNotIsSubclass(ctx, self, args, kwargs) { ctx.diag('assertNotIsSubclass は未検証です'); return ctx.unk('assertNotIsSubclass の結果'); },
-    assertHasAttr(ctx, self, args, kwargs) { ctx.diag('assertHasAttr は任意オブジェクトの属性内省が必要でエンジンでは未検証です'); return ctx.unk('assertHasAttr の結果'); },
-    assertNotHasAttr(ctx, self, args, kwargs) { ctx.diag('assertNotHasAttr は未検証です'); return ctx.unk('assertNotHasAttr の結果'); },
+    /* assertIsSubclass／assertNotIsSubclass／assertHasAttr／assertNotHasAttr は
+     * 3.14 で追加されたメソッドで、実 CPython 3.12.3 には存在しない（項目は
+     * 未対応）。未確定値を返すと「検証が通った」ように見えるため、項目どおり
+     * 未対応として停止する（統合裁定 CONV-R8-PYREF-B）。 */
+    assertIsSubclass(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertIsSubclass は 3.12.3 には存在しないメソッド（3.14 で追加）のため本アプリの高度モードでは未対応です', ''); },
+    assertNotIsSubclass(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertNotIsSubclass は 3.12.3 には存在しないメソッド（3.14 で追加）のため本アプリの高度モードでは未対応です', ''); },
+    assertHasAttr(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertHasAttr は 3.12.3 には存在しないメソッド（3.14 で追加）のため本アプリの高度モードでは未対応です', ''); },
+    assertNotHasAttr(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertNotHasAttr は 3.12.3 には存在しないメソッド（3.14 で追加）のため本アプリの高度モードでは未対応です', ''); },
     // ---- 比較 ----
     assertGreater(ctx, self, args, kwargs) { if (!cmpTrue(ctx, '>', args[0], args[1])) failWith(ctx, self, ctx.repr(args[0]) + ' not greater than ' + ctx.repr(args[1]), args.length > 2 ? args[2] : kwargs.msg); return NONE; },
     assertGreaterEqual(ctx, self, args, kwargs) { if (!cmpTrue(ctx, '>=', args[0], args[1])) failWith(ctx, self, ctx.repr(args[0]) + ' not greater than or equal to ' + ctx.repr(args[1]), args.length > 2 ? args[2] : kwargs.msg); return NONE; },
@@ -143,12 +155,24 @@ const TestCaseDef = {
       return NONE;
     },
     assertListEqual(ctx, self, args, kwargs) {
+      /* 実 CPython 3.12.3：型限定アサーションは相手の型違いを無言で合格
+       * させず AssertionError にする（B9-10 是正）。 */
+      if (!PyAPI.isList(args[0])) failWith(ctx, self, 'First sequence is not a list: ' + ctx.repr(args[0]), kwargs.msg);
+      if (!PyAPI.isList(args[1])) failWith(ctx, self, 'Second sequence is not a list: ' + ctx.repr(args[1]), kwargs.msg);
       const a = seqItems(ctx, args[0]), b = seqItems(ctx, args[1]);
       if (!a || !b || a.length !== b.length || !a.every((x, i) => eqOf(ctx, x, b[i]))) failWith(ctx, self, ctx.repr(args[0]) + ' != ' + ctx.repr(args[1]), kwargs.msg);
       return NONE;
     },
-    assertTupleEqual(ctx, self, args, kwargs) { return TestCaseDef.methods.assertListEqual(ctx, self, args, kwargs); },
+    assertTupleEqual(ctx, self, args, kwargs) {
+      if (!PyAPI.isTuple(args[0])) failWith(ctx, self, 'First sequence is not a tuple: ' + ctx.repr(args[0]), kwargs.msg);
+      if (!PyAPI.isTuple(args[1])) failWith(ctx, self, 'Second sequence is not a tuple: ' + ctx.repr(args[1]), kwargs.msg);
+      const a = seqItems(ctx, args[0]), b = seqItems(ctx, args[1]);
+      if (!a || !b || a.length !== b.length || !a.every((x, i) => eqOf(ctx, x, b[i]))) failWith(ctx, self, ctx.repr(args[0]) + ' != ' + ctx.repr(args[1]), kwargs.msg);
+      return NONE;
+    },
     assertSetEqual(ctx, self, args, kwargs) {
+      if (!PyAPI.isSet(args[0])) failWith(ctx, self, "first argument does not support set difference: '" + ctx.typeName(args[0]) + "' object has no attribute 'difference'", kwargs.msg);
+      if (!PyAPI.isSet(args[1])) failWith(ctx, self, "second argument does not support set difference: '" + ctx.typeName(args[1]) + "' object has no attribute 'difference'", kwargs.msg);
       const a = seqItems(ctx, args[0]) || [], b = seqItems(ctx, args[1]) || [];
       const same = a.length === b.length && a.every((x) => b.some((y) => eqOf(ctx, x, y)));
       if (!same) failWith(ctx, self, 'Items in the first set but not the second:\n' + ctx.repr(args[0]) + ' != ' + ctx.repr(args[1]), kwargs.msg);
@@ -209,7 +233,7 @@ const TestCaseDef = {
     },
     // ---- 例外・警告（呼び出し可能形式） ----
     assertRaises(ctx, self, args, kwargs) {
-      if (args.length < 2) { ctx.diag('assertRaises のコンテキストマネージャ形式はエンジンでは未検証です'); return ctx.unk('assertRaises の結果'); }
+      if (args.length < 2) { ctx.err('未対応', 'assertRaises のコンテキストマネージャ形式は、エンジンの with 文がネイティブオブジェクトの __enter__/__exit__ を呼ばないため未対応です（呼び出し可能形式は使えます）', ''); }
       const excClass = args[0]; const fn = args[1];
       try { ctx.call(fn, args.slice(2)); }
       catch (e) {
@@ -220,7 +244,7 @@ const TestCaseDef = {
       return NONE;
     },
     assertRaisesRegex(ctx, self, args, kwargs) {
-      if (args.length < 3) { ctx.diag('assertRaisesRegex のコンテキストマネージャ形式は未検証です'); return ctx.unk('assertRaisesRegex の結果'); }
+      if (args.length < 3) { ctx.err('未対応', 'assertRaisesRegex のコンテキストマネージャ形式は、エンジンの with 文がネイティブオブジェクトの __enter__/__exit__ を呼ばないため未対応です（呼び出し可能形式は使えます）', ''); }
       const excClass = args[0]; const pat = ctx.strOf(args[1]); const fn = args[2];
       try { ctx.call(fn, args.slice(3)); }
       catch (e) {
@@ -234,21 +258,28 @@ const TestCaseDef = {
       failWith(ctx, self, excNameOf(ctx, excClass) + ' not raised', kwargs.msg);
       return NONE;
     },
-    assertWarns(ctx, self, args, kwargs) { ctx.diag('assertWarns は warnings の捕捉が必要で、呼び出し可能形式でもエンジンでは未検証です'); return ctx.unk('assertWarns の結果'); },
-    assertWarnsRegex(ctx, self, args, kwargs) { ctx.diag('assertWarnsRegex は未検証です'); return ctx.unk('assertWarnsRegex の結果'); },
-    assertLogs(ctx, self, args, kwargs) { ctx.diag('assertLogs はコンテキストマネージャ形式のため未検証です'); return ctx.unk('assertLogs の結果'); },
-    assertNoLogs(ctx, self, args, kwargs) { ctx.diag('assertNoLogs は未検証です'); return ctx.unk('assertNoLogs の結果'); },
+    assertWarns(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertWarns は警告の捕捉機構が無いため未対応です', ''); },
+    assertWarnsRegex(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertWarnsRegex は警告の捕捉機構が無いため未対応です', ''); },
+    assertLogs(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertLogs はログの捕捉機構が無いため未対応です', ''); },
+    assertNoLogs(ctx, self, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.assertNoLogs はログの捕捉機構が無いため未対応です', ''); },
   },
   classMethods: {
     setUpClass(ctx, args) { return NONE; },
     tearDownClass(ctx, args) { return NONE; },
-    addClassCleanup(ctx, args) { return NONE; },
-    doClassCleanups(ctx, args) { return NONE; },
-    enterClassContext(ctx, args) { return ctx.unk('enterClassContext の結果'); },
+    addClassCleanup(ctx, args, kwargs) { ctx.err('未対応', 'unittest.TestCase.addClassCleanup は TestCase のサブクラス上でのみ意味を持ちますが、標準ライブラリクラスの継承はエンジンが対応していないため未対応です（基底 TestCase 上では CPython でも _class_cleanups が無く AttributeError になります）', ''); },
+    doClassCleanups(ctx, args) { ctx.err('未対応', 'unittest.TestCase.doClassCleanups は TestCase のサブクラス上でのみ意味を持ちますが、標準ライブラリクラスの継承はエンジンが対応していないため未対応です', ''); },
+    enterClassContext(ctx, args) { ctx.err('未対応', 'unittest.TestCase.enterClassContext はコンテキストマネージャの登録基盤が無いため未対応です', ''); },
   },
   attrs: {
     longMessage: (ctx, self) => BOOL(self.data.longMessage),
     maxDiff: (ctx, self) => NUM(self.data.maxDiff, false),
+    failureException: (ctx, self) => ctx.err('未対応', 'unittest.TestCase.failureException は例外クラス（AssertionError）を値として返す基盤が無いため未対応です', ''),
+  },
+  /* クラス経路の既定値（CONV-R8-PYREF-A 是正）：実 CPython 3.12.3 では
+   * unittest.TestCase.longMessage=True／maxDiff=640 がクラス属性として実在する。 */
+  classAttrs: {
+    longMessage: BOOL(true),
+    maxDiff: NUM(640, false),
   },
 };
 function roundTo(x, places) { const f = Math.pow(10, places); return Math.round(x * f) / f; }
@@ -332,7 +363,9 @@ const TestResultDef = {
     addDuration(ctx, self, args) { self.data.durations.push(TUPLE([args[0], args[1]])); return NONE; },
     wasSuccessful(ctx, self) { return BOOL(self.data.failures.length === 0 && self.data.errors.length === 0); },
     stop(ctx, self) { self.data.shouldStop = true; return NONE; },
-    getDescription(ctx, self, args) { return ctx.strOf(args[0]); },
+    /* getDescription は置かない：実 CPython 3.12.3 の TestResult には
+     * 存在しない（統合裁定 C-11、修正バッチ47）。TextTestResult 側には
+     * 実在するため TextTestResultDef 側に置く。 */
   },
   attrs: {
     testsRun: (ctx, self) => NUM(self.data.testsRun, false),
@@ -360,45 +393,60 @@ const TestSuiteDef = {
     addTest(ctx, self, args) { self.data.tests.push(args[0]); return NONE; },
     addTests(ctx, self, args) { const items = ctx.iterable(args[0]) || []; for (const t of items) self.data.tests.push(t); return NONE; },
     countTestCases(ctx, self) { return NUM(self.data.tests.reduce((s, x) => s + countOf(ctx, x), 0), false); },
-    run(ctx, self, args) { ctx.diag('unittest.TestSuite.run はテスト実行を伴うため未検証です'); return ctx.unk('run の結果'); },
-    debug(ctx, self) { ctx.diag('unittest.TestSuite.debug は未検証です'); return ctx.unk('debug の結果'); },
+    run(ctx, self, args) { ctx.err('未対応', 'unittest.TestSuite.run はテスト実行基盤が無いため未対応です', ''); },
+    debug(ctx, self) { ctx.err('未対応', 'unittest.TestSuite.debug はテスト実行基盤が無いため未対応です', ''); },
   },
   iter(ctx, self) { return self.data.tests; },
 };
-const TextTestResultDef = { typeName: 'TextTestResult', parents: ['unittest.TestResult'], construct(ctx, args) { const d = freshResult(); d.stream = args[0]; d.verbosity = args.length > 2 ? ctx.int(args[2]) ?? 1 : 1; return ctx.native('unittest.TextTestResult', d); }, methods: { ...TestResultDef.methods }, attrs: { ...TestResultDef.attrs } };
+const TextTestResultDef = {
+  typeName: 'TextTestResult', parents: ['unittest.TestResult'],
+  construct(ctx, args) { const d = freshResult(); d.stream = args[0]; d.verbosity = args.length > 2 ? ctx.int(args[2]) ?? 1 : 1; return ctx.native('unittest.TextTestResult', d); },
+  methods: {
+    ...TestResultDef.methods,
+    /* getDescription は TextTestResult 側にだけ置く。実 CPython 3.12.3 では
+     * unittest/runner.py の TextTestResult が定義し、基底 TestResult には
+     * 存在しない。修正バッチ47（統合裁定 C-11）で TestResult 側から除去した
+     * 際、こちらへの移設が漏れ、実在する属性が虚偽の AttributeError で
+     * 停止する回帰になっていた（第5試行 CATALOG の C-11 再照合で検出）。
+     * 本モデルの shortDescription は常に None のため、実物の分岐
+     * （doc_first_line があれば併記）は発動せず str(test) が実物一致。 */
+    getDescription(ctx, self, args) { return ctx.strOf(args[0]); },
+  },
+  attrs: { ...TestResultDef.attrs },
+};
 const TextTestRunnerDef = {
   typeName: 'TextTestRunner',
   construct(ctx, args, kwargs) {
-    return ctx.native('unittest.TextTestRunner', { verbosity: kwargs.verbosity !== undefined ? ctx.int(kwargs.verbosity) : 1 });
+    ctx.err('未対応', 'unittest.TextTestRunner はテスト実行基盤が無いため未対応です', '');
   },
   methods: {
     _makeResult(ctx, self) { return ctx.native('unittest.TextTestResult', freshResult()); },
-    run(ctx, self, args) { ctx.diag('unittest.TextTestRunner.run はテスト実行を伴うため未検証です'); return ctx.unk('run の結果'); },
+    run(ctx, self, args) { ctx.err('未対応', 'unittest.TextTestRunner.run はテスト実行基盤が無いため未対応です', ''); },
   },
 };
 const TestLoaderDef = {
   typeName: 'TestLoader',
-  construct(ctx) { return ctx.native('unittest.TestLoader', {}); },
+  construct(ctx) { ctx.err('未対応', 'unittest.TestLoader はテストの収集・実行基盤が無いため未対応です', ''); },
   methods: {
-    getTestCaseNames(ctx, self, args) { ctx.diag('getTestCaseNames はクラス内省が必要で、ネイティブ TestCase 以外は未検証です'); return LIST([]); },
-    loadTestsFromTestCase(ctx, self, args) { ctx.diag('loadTestsFromTestCase はユーザー定義クラスのメソッド収集が必要で未検証です'); return ctx.unk('loadTestsFromTestCase の結果'); },
-    loadTestsFromModule(ctx, self, args) { ctx.diag('loadTestsFromModule は未検証です'); return ctx.unk('loadTestsFromModule の結果'); },
-    loadTestsFromName(ctx, self, args) { ctx.diag('loadTestsFromName は未検証です'); return ctx.unk('loadTestsFromName の結果'); },
-    loadTestsFromNames(ctx, self, args) { ctx.diag('loadTestsFromNames は未検証です'); return ctx.unk('loadTestsFromNames の結果'); },
+    getTestCaseNames(ctx, self, args) { ctx.err('未対応', 'unittest.TestLoader.getTestCaseNames はクラス内省（メソッド収集）ができないため未対応です', ''); },
+    loadTestsFromTestCase(ctx, self, args) { ctx.err('未対応', 'unittest.TestLoader.loadTestsFromTestCase はユーザー定義クラスのメソッド収集ができないため未対応です', ''); },
+    loadTestsFromModule(ctx, self, args) { ctx.err('未対応', 'unittest.TestLoader.loadTestsFromModule はモジュール内省ができないため未対応です', ''); },
+    loadTestsFromName(ctx, self, args) { ctx.err('未対応', 'unittest.TestLoader.loadTestsFromName は名前解決と内省ができないため未対応です', ''); },
+    loadTestsFromNames(ctx, self, args) { ctx.err('未対応', 'unittest.TestLoader.loadTestsFromNames は名前解決と内省ができないため未対応です', ''); },
     discover(ctx, self, args) { ctx.err('未対応', 'unittest.TestLoader.discover はファイルシステム探索前提のため本アプリの高度モードでは未対応です', ''); return NONE; },
   },
   attrs: {
     testMethodPrefix: (ctx, self) => 'test', suiteClass: (ctx, self) => ctx.ncls('unittest.TestSuite'),
-    errors: (ctx, self) => LIST([]), testNamePatterns: (ctx, self) => NONE, sortTestMethodsUsing: (ctx, self) => NONE,
+    errors: (ctx, self) => LIST([]), testNamePatterns: (ctx, self) => NONE, sortTestMethodsUsing: (ctx, self) => ctx.err('未対応', 'unittest.TestLoader.sortTestMethodsUsing は比較関数を値として返す基盤が無いため未対応です', ''),
   },
   classAttrs: { testMethodPrefix: 'test' },
 };
 const FunctionTestCaseDef = {
   typeName: 'FunctionTestCase',
-  construct(ctx, args) { return ctx.native('unittest.FunctionTestCase', { fn: args[0] }); },
+  construct(ctx, args) { ctx.err('未対応', 'unittest.FunctionTestCase はテスト実行基盤が無いため未対応です', ''); },
   methods: {
     countTestCases(ctx, self) { return NUM(1, false); },
-    run(ctx, self, args) { ctx.diag('FunctionTestCase.run は未検証です'); return ctx.unk('run の結果'); },
+    run(ctx, self, args) { ctx.err('未対応', 'unittest.FunctionTestCase.run はテスト実行基盤が無いため未対応です', ''); },
     id(ctx, self) { return 'unittest.case.FunctionTestCase'; },
   },
 };
@@ -426,6 +474,8 @@ const ExpectedFailureCallableDef = {
   call(ctx, self, args) { return ctx.call(self.data.fn, args); },
 };
 let resultRegistry = [];
+/* F2 是正：結果オブジェクトの登録表は実行ごとに初期化する */
+registerRunStateReset(() => { resultRegistry = []; });
 registerStdlibModule('unittest', {
   functions: {
     main(ctx, args, kwargs) { ctx.err('未対応', 'unittest.main はコマンドライン引数とテスト探索前提のため本アプリの高度モードでは未対応です', ''); return NONE; },
@@ -435,29 +485,34 @@ registerStdlibModule('unittest', {
     expectedFailure(ctx, args) { const d = decoratorNative(ctx, 'expectedFailure', false, ''); return args.length ? DecoratorDef.call(ctx, d, args) : d; },
     registerResult(ctx, args) { resultRegistry.push(args[0]); return NONE; },
     removeResult(ctx, args) { const before = resultRegistry.length; resultRegistry = resultRegistry.filter((r) => r !== args[0]); return BOOL(resultRegistry.length !== before); },
-    installHandler(ctx) { ctx.diag('installHandler はシグナル処理のため未検証です'); return NONE; },
+    installHandler(ctx) { ctx.err('未対応', 'unittest.installHandler はシグナル処理が前提のため未対応です', ''); },
     removeHandler(ctx, args) {
-      if (!args.length) { ctx.diag('removeHandler は未検証です'); return NONE; }
-      return args[0]; // デコレータとして使われた場合は関数をそのまま返す
+      ctx.err('未対応', 'unittest.removeHandler はシグナル処理が前提のため未対応です', '');
     },
     addModuleCleanup(ctx, args) { return NONE; },
     doModuleCleanups(ctx) { return NONE; },
-    enterModuleContext(ctx, args) { ctx.diag('enterModuleContext は未検証です'); return ctx.unk('enterModuleContext の結果'); },
-    setUpModule(ctx) { return NONE; },
-    tearDownModule(ctx) { return NONE; },
+    enterModuleContext(ctx, args) { ctx.err('未対応', 'unittest.enterModuleContext はモジュールフィクスチャの基盤が無いため未対応です', ''); },
+    setUpModule(ctx) { ctx.err('未対応', 'unittest.setUpModule はモデル対象の CPython 3.12.3 の unittest モジュールには存在しないため未対応です', ''); },
+    tearDownModule(ctx) { ctx.err('未対応', 'unittest.tearDownModule はモデル対象の CPython 3.12.3 の unittest モジュールには存在しないため未対応です', ''); },
   },
   data: {},
   classes: {
     TestCase: TestCaseDef, TestResult: TestResultDef, TestSuite: TestSuiteDef,
     TextTestResult: TextTestResultDef, TextTestRunner: TextTestRunnerDef, TestLoader: TestLoaderDef,
     FunctionTestCase: FunctionTestCaseDef,
-    IsolatedAsyncioTestCase: { typeName: 'IsolatedAsyncioTestCase', parents: ['unittest.TestCase'] },
+    IsolatedAsyncioTestCase: { typeName: 'IsolatedAsyncioTestCase', parents: ['unittest.TestCase'], construct(ctx) { ctx.err('未対応', 'unittest.IsolatedAsyncioTestCase は非同期テスト実行基盤が無いため未対応です', ''); } },
     SkipTest: { typeName: 'SkipTest', exc: 'unittest.SkipTest', excParents: ['Exception'] },
-    _Decorator: DecoratorDef, _SkippedCallable: SkippedCallableDef, _ExpectedFailureCallable: ExpectedFailureCallableDef,
+    /* _Decorator／_SkippedCallable／_ExpectedFailureCallable はモジュール
+     * 属性として公開しない：実 CPython 3.12.3 の unittest モジュールには
+     * 存在しない（unittest.case 側の内部クラス）。型定義だけを
+     * registerStdlibClass で残す（統合裁定 C-11、修正バッチ47）。 */
   },
 });
+registerStdlibClass('unittest._Decorator', DecoratorDef);
+registerStdlibClass('unittest._SkippedCallable', SkippedCallableDef);
+registerStdlibClass('unittest._ExpectedFailureCallable', ExpectedFailureCallableDef);
 // defaultTestLoader はインスタンス値として別途登録（data はエンジン値が必要）
-import { STDLIB_MODULES } from './stdlib-registry.js';
+import { STDLIB_MODULES, registerStdlibClass } from './stdlib-registry.js';
 {
   const def = STDLIB_MODULES.get('unittest');
   // ネイティブ値の手組み（ctx 無しで作れる形）

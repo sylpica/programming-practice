@@ -205,7 +205,7 @@ export const referenceAdvanced = [
  {
   "name": "compile",
   "category": "組み込み関数",
-  "syntax": "compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1, *, feature_version=None)",
+  "syntax": "compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1)",
   "description": "文字列や AST を、exec()／eval() で実行できるコードオブジェクトにコンパイルする関数。",
   "example": "compile(\"1 + 1\", \"<string>\", \"eval\")",
   "caution": "動的コード実行は、このアプリの実行経路モデルと両立しないため未対応。呼び出すと「未対応」として停止する。",
@@ -252,7 +252,7 @@ export const referenceAdvanced = [
   "syntax": "__import__(name, globals=None, locals=None, fromlist=(), level=0)",
   "description": "import 文が内部で使う、モジュールを読み込む関数。",
   "example": "__import__(\"math\")",
-  "caution": "モジュールの実ロードはブラウザ内シミュレーションでは再現できないため未対応。呼び出すと「未対応」として停止する（import 文自体も、math 以外は従来どおり未対応）。",
+  "caution": "モジュールの実ロードはブラウザ内シミュレーションでは再現できないため未対応。呼び出すと「未対応」として停止する（import 文自体は、対応範囲のモジュールでは通常どおり使えます）。",
   "status": "unsupported",
   "returns": "モジュールオブジェクト",
   "source": "https://docs.python.org/3/library/functions.html#__import__"
@@ -296,7 +296,7 @@ export const referenceAdvanced = [
   "syntax": "copyright",
   "description": "site モジュールが追加する定数。Python の著作権表示の文字列（対話的インタプリタで表示される）。",
   "example": "print(copyright)",
-  "caution": "値の文面は Python の版によって変わり確定できないため、このアプリでは「未検証」とし、エンジンでは従来どおり未定義名（NameError）として停止する側に倒している。",
+  "caution": "対話シェル向けの表示テキストで、意味論を確定する対象ではありません。このアプリでは名前自体が未定義で、使うと NameError として停止します。",
   "status": "unverified",
   "returns": "str: 著作権表示の文字列",
   "source": "https://docs.python.org/3/library/constants.html#copyright"
@@ -307,7 +307,7 @@ export const referenceAdvanced = [
   "syntax": "credits",
   "description": "site モジュールが追加する定数。Python への貢献者表示の文字列。",
   "example": "print(credits)",
-  "caution": "値の文面は Python の版によって変わり確定できないため、このアプリでは「未検証」とし、エンジンでは従来どおり未定義名（NameError）として停止する側に倒している。",
+  "caution": "対話シェル向けの表示テキストで、意味論を確定する対象ではありません。このアプリでは名前自体が未定義で、使うと NameError として停止します。",
   "status": "unverified",
   "returns": "str: 貢献者表示の文字列",
   "source": "https://docs.python.org/3/library/constants.html#credits"
@@ -318,7 +318,7 @@ export const referenceAdvanced = [
   "syntax": "license",
   "description": "site モジュールが追加する定数。Python のライセンス表示の文字列。",
   "example": "print(license)",
-  "caution": "値の文面は Python の版によって変わり確定できないため、このアプリでは「未検証」とし、エンジンでは従来どおり未定義名（NameError）として停止する側に倒している。",
+  "caution": "対話シェル向けの表示テキストで、意味論を確定する対象ではありません。このアプリでは名前自体が未定義で、使うと NameError として停止します。",
   "status": "unverified",
   "returns": "str: ライセンス表示の文字列",
   "source": "https://docs.python.org/3/library/constants.html#license"
@@ -340,7 +340,7 @@ export const referenceAdvanced = [
   "syntax": "exit()",
   "description": "site モジュールが追加する定数。quit と同じく、対話的インタプリタを終了させるためのオブジェクト。",
   "example": "exit()",
-  "caution": "インタプリタ終了のための定数で、ブラウザ内シミュレーションでは意味を持たないため未対応。このアプリでは名前自体が未定義で、使うと NameError として停止する。プログラムの終了には通常 sys.exit() を使う（このアプリでは未対応）。",
+  "caution": "インタプリタ終了のための定数で、ブラウザ内シミュレーションでは意味を持たないため未対応。このアプリでは名前自体が未定義で、使うと NameError として停止する。プログラムの終了には通常 sys.exit() を使う（本アプリでも対応しており、SystemExit として停止します）。",
   "status": "unsupported",
   "returns": "（インタプリタを終了させる。値は返らない）",
   "source": "https://docs.python.org/3/library/constants.html#exit"
@@ -373,8 +373,8 @@ export const referenceAdvanced = [
   "syntax": "raise WindowsError(\"メッセージ\")",
   "description": "OSError のエイリアス（別名）。Windows でのみ存在する名前で、それ以外のプラットフォームでは定義されない。",
   "example": "raise WindowsError(\"x\")",
-  "caution": "Windows 専用のエイリアスのため、このアプリでは「未検証」とし、エンジンの例外階層には登録していない（使うと未定義名として停止する）。Windows 以外の実 CPython でも NameError になる。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）では実 CPython と同じく存在しない名前です（使うと NameError になります）。",
+  "status": "supported",
   "returns": "例外クラス（OSError と同一）",
   "source": "https://docs.python.org/3/library/exceptions.html#WindowsError"
  }
@@ -385,9 +385,9 @@ export const referenceOverrides = [
   "name": "open",
   "category": "組み込み関数",
   "syntax": "open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None)",
-  "description": "ファイルを開き、読み書きに使うファイルオブジェクトを返す関数（高度モードでの上書き項目：このアプリでは未対応）。",
+  "description": "ファイルを開き、読み書きに使うファイルオブジェクトを返す関数（このアプリでは未対応）。",
   "example": "open(\"memo.txt\")",
-  "caution": "実ファイルを開く操作はブラウザ内シミュレーション（実ファイル操作なし）では再現できないため、このアプリでは未対応として停止する。基礎モードの項目は参照用で、実行はできない。",
+  "caution": "実ファイルを開く操作はブラウザ内シミュレーション（実ファイル操作なし）では再現できないため、このアプリでは未対応として停止する。",
   "status": "unsupported",
   "returns": "ファイルオブジェクト",
   "source": "https://docs.python.org/3/library/functions.html#open"

@@ -4,9 +4,9 @@
 * ところを、本アプリの値モデルに合わせて置き換えた裁定。リファレンス caution
 * にも明記）。パース・書式規則は CPython 3.12.3 実走どおり。
 * Sniffer の判定ヒューリスティクスは再現範囲を確定できないため未検証。 */
-import { registerStdlibModule } from './stdlib-registry.js';
+import { registerStdlibModule, registerRunStateReset } from './stdlib-registry.js';
 import {
-  I, F, BOOL, NONE, LIST, TUPLE, ITER, UNK, unkRet, unverifiedFn, onlyKw, kwBool, kwVal,
+  I, F, BOOL, NONE, LIST, TUPLE, ITER, UNK, unkRet, unverifiedFn, unsupportedFn, onlyKw, kwBool, kwVal,
   floatReprOf, makeDictFrom,
 } from './impl-advanced-g7-common.js';
 
@@ -17,8 +17,12 @@ const UNIX = { ...EXCEL, quoting: 1, lineterminator: '\n' };
 const PARAM_KEYS = ['delimiter', 'doublequote', 'escapechar', 'quotechar', 'quoting', 'skipinitialspace', 'lineterminator', 'strict'];
 
 const DIALECT_Q = 'csv.Dialect';
-export function makeDialectVal(params, name) {
-  return { __native: DIALECT_Q, mod: 'csv', data: { params: { ...params }, name: name || '' } };
+export function makeDialectVal(params, name, classMade) {
+  /* classMade: 方言クラスのコンストラクタから作られた値（csv.excel() の
+   * 戻り等）。実 CPython では get_dialect の戻りと reader／writer の
+   * dialect は _csv.Dialect インスタンス（strict を持つ）だが、
+   * csv.excel() 等のインスタンスは strict を持たないため区別する。 */
+  return { __native: DIALECT_Q, mod: 'csv', data: { params: { ...params }, name: name || '', classMade: !!classMade } };
 }
 const CLASS_PARAMS = { 'csv.excel': EXCEL, 'csv.excel_tab': EXCEL_TAB, 'csv.unix_dialect': UNIX };
 const dialectRegistry = new Map([
@@ -27,6 +31,14 @@ const dialectRegistry = new Map([
   ['unix', makeDialectVal(UNIX, 'unix')],
 ]);
 let fieldSizeLimit = 131072;
+/* F2 是正：方言登録表とフィールド上限は実行ごとに初期値へ戻す */
+registerRunStateReset(() => {
+  dialectRegistry.clear();
+  dialectRegistry.set('excel', makeDialectVal(EXCEL, 'excel'));
+  dialectRegistry.set('excel-tab', makeDialectVal(EXCEL_TAB, 'excel-tab'));
+  dialectRegistry.set('unix', makeDialectVal(UNIX, 'unix'));
+  fieldSizeLimit = 131072;
+});
 
 function charOrNone(ctx, v, name) {
   if (ctx.isNone(v)) return null;
@@ -265,7 +277,15 @@ function dialectAttrs(paramsFn) {
     quoting: (ctx, self) => I(paramsFn(self).quoting),
     skipinitialspace: (ctx, self) => BOOL(paramsFn(self).skipinitialspace),
     lineterminator: (ctx, self) => paramsFn(self).lineterminator,
-    strict: (ctx, self) => BOOL(paramsFn(self).strict),
+    /* strict は _csv.Dialect インスタンス相当の値（reader／writer の
+     * dialect、get_dialect の戻り）には実在するが、方言クラスの
+     * コンストラクタから作られた値（csv.excel() の戻り等、classMade）
+     * には存在しない（実 CPython 3.12.3 実走確認。クラス属性側は
+     * 修正バッチ47で是正済み。CONV-R8-PYREF-B で値側も是正）。 */
+    strict: (ctx, self) => {
+      if (self.data && self.data.classMade) ctx.err('AttributeError', "'Dialect' object has no attribute 'strict'", '');
+      return BOOL(paramsFn(self).strict);
+    },
   };
 }
 const DIALECT_DEF = {
@@ -273,10 +293,23 @@ const DIALECT_DEF = {
   construct: (ctx, args, kwargs) => {
     const params = resolveDialect(ctx, dialectKwarg(ctx, args, kwargs, 0), kwargs, 'csv.Dialect');
     if (params === null) return unkRet(ctx, 'csv.Dialect の引数');
-    return makeDialectVal(params);
+    return makeDialectVal(params, '', true);
   },
   repr: (ctx, self) => "<class 'csv.Dialect'>",
   attrs: dialectAttrs((self) => self.data.params),
+  /* クラス経路の既定値（CONV-R8-PYREF-A 是正）：実 CPython 3.12.3 の
+   * csv.Dialect クラス属性はこの7件で、いずれも None（実測）。
+   * strict はクラス属性として置かない（定義済み方言クラスにも存在せず、
+   * dialect 値にのみ実在。統合裁定 C-11／修正バッチ47 と同じ）。 */
+  classAttrs: {
+    delimiter: NONE,
+    doublequote: NONE,
+    escapechar: NONE,
+    lineterminator: NONE,
+    quotechar: NONE,
+    quoting: NONE,
+    skipinitialspace: NONE,
+  },
 };
 function presetDialectDef(params, qualname) {
   return {
@@ -284,7 +317,7 @@ function presetDialectDef(params, qualname) {
     construct: (ctx, args, kwargs) => {
       const p = resolveDialect(ctx, makeDialectVal(params), kwargs, qualname);
       if (p === null) return unkRet(ctx, qualname + ' の引数');
-      return makeDialectVal(p, qualname.split('.')[1]);
+      return makeDialectVal(p, qualname.split('.')[1], true);
     },
     classAttrs: {
       delimiter: params.delimiter,
@@ -294,7 +327,10 @@ function presetDialectDef(params, qualname) {
       quoting: I(params.quoting),
       skipinitialspace: BOOL(params.skipinitialspace),
       lineterminator: params.lineterminator,
-      strict: BOOL(params.strict),
+      /* strict はクラス属性として置かない：実 CPython 3.12.3 の
+       * csv.excel 等の定義済み方言クラスには存在しない（reader／writer の
+       * dialect 値には実在するため dialectAttrs 側は残す）。
+       * 統合裁定 C-11（修正バッチ47）。 */
     },
     attrs: dialectAttrs((self) => self.data.params),
   };
@@ -347,9 +383,28 @@ const READER_DEF = {
 };
 function sinkList(ctx, v, fname) {
   if (ctx.isList(v)) return v;
+  // CONV-R2-PYREF：io.StringIO も書き込み先として受理する（実 CPython 3.12.3 の
+  // 標準形。従来はリスト代用のみで、StringIO を渡す例が成立しなかった）。
+  if (v && v.__native === 'io.StringIO') return v;
   if (ctx.isUnk(v)) return null;
-  ctx.err('TypeError', fname + ' の書き込み先にはリストを渡してください（本アプリでの代用。行文字列が追加されます）', '');
+  ctx.err('TypeError', fname + ' の書き込み先には io.StringIO などのファイルオブジェクトを渡してください（本アプリではリストも代用として受理し、行文字列が追加されます）', '');
   return null;
+}
+function sinkPush(sink, line) {
+  if (sink && sink.__list) { sink.__list.push(line); return; }
+  if (sink && sink.__native === 'io.StringIO') {
+    const d = sink.data;
+    let w = line;
+    if (d.newline && d.newline !== '\n') w = w.replace(/\n/g, d.newline);
+    const cps = [...d.text];
+    const wlen = [...w].length;
+    let text = d.text;
+    if (d.pos > cps.length) text = text + '\x00'.repeat(d.pos - cps.length);
+    const before = [...text].slice(0, d.pos).join('');
+    const after = [...text].slice(d.pos + wlen).join('');
+    d.text = before + w + after;
+    d.pos += wlen;
+  }
 }
 function makeWriter(ctx, args, kwargs, fname) {
   const sink = sinkList(ctx, args[0], fname);
@@ -368,7 +423,7 @@ const WRITER_DEF = {
       if (items === null) { if (ctx.isUnk(rowV)) return unkRet(ctx, 'writerow の行'); ctx.err('TypeError', 'writerow() argument must be an iterable', ''); return UNK(''); }
       const line = formatCsvRow(ctx, items, self.data.params);
       if (line === null) return unkRet(ctx, 'writerow の値');
-      self.data.sink.__list.push(line);
+      sinkPush(self.data.sink, line);
       return I([...line].length);
     },
     writerows: (ctx, self, args) => {
@@ -379,7 +434,7 @@ const WRITER_DEF = {
         if (items === null) return unkRet(ctx, 'writerows の行');
         const line = formatCsvRow(ctx, items, self.data.params);
         if (line === null) return unkRet(ctx, 'writerows の値');
-        self.data.sink.__list.push(line);
+        sinkPush(self.data.sink, line);
       }
       return NONE;
     },
@@ -446,12 +501,14 @@ const DWRITER_DEF = {
     const extrasaction = 'extrasaction' in kwargs && typeof kwargs.extrasaction === 'string' ? kwargs.extrasaction : 'raise';
     return { __native: DWRITER_Q, mod: 'csv', data: { sink, params, fieldnames, restval, extrasaction } };
   },
-  attrs: { dialect: (ctx, self) => makeDialectVal(self.data.params) },
+  /* dialect 属性は置かない：実 CPython 3.12.3 の csv.DictWriter に
+   * dialect は存在しない（DictReader と csv.writer には存在する）。
+   * CONV-R8-PYREF-B で是正。 */
   methods: {
     writeheader: (ctx, self, args) => {
       const line = formatCsvRow(ctx, self.data.fieldnames, self.data.params);
       if (line === null) return unkRet(ctx, 'writeheader');
-      self.data.sink.__list.push(line);
+      sinkPush(self.data.sink, line);
       return I([...line].length);
     },
     writerow: (ctx, self, args) => {
@@ -471,7 +528,7 @@ const DWRITER_DEF = {
       }
       const line = formatCsvRow(ctx, values, self.data.params);
       if (line === null) return unkRet(ctx, 'writerow の値');
-      self.data.sink.__list.push(line);
+      sinkPush(self.data.sink, line);
       return I([...line].length);
     },
     writerows: (ctx, self, args) => {

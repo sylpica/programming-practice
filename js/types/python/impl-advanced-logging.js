@@ -12,7 +12,7 @@
  *   扱わない（asctime の絶対値は環境依存のため検証対象にしない）。
  * 一次情報：公式ドキュメント 3.15 library/logging、CPython 3.12.3 実走。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule } from './stdlib-registry.js';
+import { registerStdlibModule, registerRunStateReset } from './stdlib-registry.js';
 const { NUM, BOOL, NONE, LIST, TUPLE, DICT } = PyAPI;
 
 export const LEVELS = { CRITICAL: 50, FATAL: 50, ERROR: 40, WARNING: 30, WARN: 30, INFO: 20, DEBUG: 10, NOTSET: 0 };
@@ -21,6 +21,17 @@ let globalDisable = 0;
 const loggerRegistry = new Map();
 let logRecordFactory = null;
 let loggerClassRef = null;
+/* F2 是正：ロガー登録表・レベル名・無効化レベル等は実行ごとに初期値へ戻す
+ * （getLogger().setLevel や addLevelName、disable の変更がパス間で漏れないように） */
+const LEVEL_NAMES_INITIAL = [...levelNames.entries()];
+registerRunStateReset(() => {
+  loggerRegistry.clear();
+  globalDisable = 0;
+  logRecordFactory = null;
+  loggerClassRef = null;
+  levelNames.clear();
+  for (const [k, v] of LEVEL_NAMES_INITIAL) levelNames.set(k, v);
+});
 
 function levelOf(ctx, v) {
   if (ctx.isNum(v) || ctx.isBool(v)) return ctx.num(v) ?? 0;
@@ -98,8 +109,12 @@ const LogRecordDef = {
     threadName: (ctx, self) => self.data.rec.threadName, processName: (ctx, self) => self.data.rec.processName,
     filename: (ctx, self) => { const p = self.data.rec.pathname; return p.split('/').pop(); },
     module: (ctx, self) => { const p = self.data.rec.pathname.split('/').pop() || ''; return p.replace(/\.[^.]*$/, ''); },
-    message: (ctx, self) => formatMsg(ctx, self.data.rec.msg, self.data.rec.args),
-    asctime: (ctx, self) => NONE,
+    /* message／asctime は Formatter.format がレコードへ書き込む属性で、
+     * 生成直後の LogRecord には存在しない（実 CPython 3.12.3 実走確認）。
+     * format 済みの値だけを返し、未 format では AttributeError に倒す
+     * （CONV-R8-PYREF-B）。 */
+    message: (ctx, self) => { if (self.data.fmtMessage === undefined) ctx.err('AttributeError', "'LogRecord' object has no attribute 'message'", ''); return self.data.fmtMessage; },
+    asctime: (ctx, self) => { if (self.data.fmtAsctime === undefined) ctx.err('AttributeError', "'LogRecord' object has no attribute 'asctime'", ''); return self.data.fmtAsctime; },
   },
 };
 function formatTimeImpl(ctx, rec, datefmt) {
@@ -132,6 +147,9 @@ const FormatterDef = {
         created: String(rec.created), msecs: String(rec.msecs), relativeCreated: String(rec.relativeCreated),
         threadName: rec.threadName, processName: rec.processName, msg: typeof rec.msg === 'string' ? rec.msg : ctx.strOf(rec.msg),
       };
+      /* 実 CPython の Formatter.format は record.message／record.asctime を
+       * レコード自体へ書き込む。後段の属性参照がそれを引けるよう記録する。 */
+      if (recVal && recVal.data && recVal.data.rec) { recVal.data.fmtMessage = fields.message; recVal.data.fmtAsctime = fields.asctime; }
       if (self.data.defaults && ctx.isDict(self.data.defaults)) {
         for (const [k, v] of self.data.defaults.__dict) fields[typeof k === 'string' ? k : ctx.strOf(k)] = ctx.strOf(v);
       }
@@ -267,6 +285,11 @@ const StreamHandlerDef = {
     terminator: (ctx, self) => self.data.terminator,
     stream: (ctx, self) => self.data.stream || NONE,
   },
+  /* クラス経路の既定値（CONV-R8-PYREF-A 是正）：実 CPython 3.12.3 では
+   * logging.StreamHandler.terminator はクラス属性 '\\n' として実在する。 */
+  classAttrs: {
+    terminator: '\n',
+  },
 };
 const NullHandlerDef = {
   typeName: 'NullHandler', parents: ['logging.Handler'],
@@ -287,11 +310,8 @@ const BufferingFormatterDef = {
       if (self.data.linefmt) return FormatterDef.methods.format(ctx, self.data.linefmt, args);
       return '';
     },
-    flush(ctx, self) {
-      const out = self.data.records.map((r) => formatMsg(ctx, r.data.rec.msg, r.data.rec.args)).join('\n');
-      self.data.records = [];
-      return out;
-    },
+    /* flush は置かない：実 CPython 3.12.3 の BufferingFormatter には
+     * 存在しない（統合裁定 C-11 で実走確認、修正バッチ47）。 */
   },
 };
 function effectiveLevel(data) {
@@ -349,9 +369,19 @@ function loggerNative(ctx, name) {
 const LoggerDef = {
   typeName: 'Logger',
   construct(ctx, args, kwargs) {
-    const name = args.length ? ctx.str(args[0]) : 'root';
+    // CONV-R8-PYENGINE 是正：Logger(name=..., level=...) の名前つきを
+    // 実 CPython 3.12.3 どおり束縛する。従来は kwargs を丸ごと無視して
+    // いたため、Logger(name='x').name が 'root' になっていた（実測：
+    // 二重指定・未知のキーワードは TypeError）。
+    if (kwargs) for (const k of Object.keys(kwargs)) {
+      if (k !== 'name' && k !== 'level') ctx.err('TypeError', 'Logger() にキーワード引数「' + k + '」はありません', '');
+    }
+    if (kwargs && 'name' in kwargs && args.length >= 1) ctx.err('TypeError', 'Logger() の引数「name」が位置とキーワードの両方で渡されています', '');
+    if (kwargs && 'level' in kwargs && args.length >= 2) ctx.err('TypeError', 'Logger() の引数「level」が位置とキーワードの両方で渡されています', '');
+    const name = args.length ? ctx.str(args[0]) : (kwargs && 'name' in kwargs ? ctx.str(kwargs.name) : 'root');
     const nat = loggerNative(ctx, name || 'root');
     if (args.length > 1) nat.data.level = levelOf(ctx, args[1]);
+    else if (kwargs && 'level' in kwargs) nat.data.level = levelOf(ctx, kwargs.level);
     return nat;
   },
   methods: {
@@ -376,7 +406,7 @@ const LoggerDef = {
       const newName = self.data.name === 'root' ? suffix : self.data.name + '.' + suffix;
       return loggerNative(ctx, newName);
     },
-    getChildren(ctx, self) { return ctx.V.SET([]); },
+    getChildren(ctx, self) { ctx.err('未対応', 'logging.Logger.getChildren は本アプリの高度モードでは未対応です（ロガー登録表の親子関係は再現していないため）', ''); },
     hasHandlers(ctx, self) {
       let d = self.data;
       while (d) { if (d.handlers.length) return BOOL(true); if (!d.propagate) break; d = d.parentData; }
@@ -401,14 +431,17 @@ const LoggerDef = {
     critical(ctx, self, args) { return doLog(ctx, self.data, 50, args[0], args.slice(1), {}); },
     fatal(ctx, self, args) { return doLog(ctx, self.data, 50, args[0], args.slice(1), {}); },
     exception(ctx, self, args) { return doLog(ctx, self.data, 40, args[0], args.slice(1), {}); },
-    findCaller(ctx, self, args) { ctx.diag('findCaller はスタックフレーム検査のためエンジンでは確定できません（未検証）'); return TUPLE(['(unknown file)', NUM(0, false), '(unknown function)', NONE]); },
+    findCaller(ctx, self, args) { ctx.err('未対応', 'logging.Logger.findCaller は本アプリの高度モードでは未対応です（スタックフレーム検査は再現できないため）', ''); },
   },
   attrs: {
     name: (ctx, self) => self.data.name, level: (ctx, self) => NUM(self.data.level, false),
     parent: (ctx, self) => self.data.parentData ? self.data.parentData.selfRef : NONE,
     propagate: (ctx, self) => BOOL(self.data.propagate), disabled: (ctx, self) => BOOL(self.data.disabled),
     handlers: (ctx, self) => LIST(self.data.handlers),
-    manager: (ctx, self) => NONE,
+    /* CAT-R10-05 是正（バッチ53）：項目は unsupported。実 CPython 3.12.3 では
+       Manager オブジェクトが返るのに None という誤った具体値を返していた。
+       RG-730(c)(iii) の原則どおり名指し未対応停止へ統一する。 */
+    manager: (ctx) => { ctx.err('未対応', 'logging.Logger.manager は本アプリの高度モードでは未対応です（ロガー登録表は再現できないため）', ''); },
   },
 };
 const AdapterDef = {
@@ -440,7 +473,11 @@ const AdapterDef = {
   },
   attrs: {
     logger: (ctx, self) => self.data.logger, extra: (ctx, self) => self.data.extra,
-    manager: (ctx, self) => NONE, name: (ctx, self) => self.data.logger.data.name,
+    /* CAT-R10-05 是正（バッチ53）：LoggerAdapter.manager の項目は unsupported。
+       実物は Manager オブジェクトであり None は誤った具体値のため、
+       Logger.manager と同じく名指し未対応停止へ統一する。 */
+    manager: (ctx) => { ctx.err('未対応', 'logging.LoggerAdapter.manager は本アプリの高度モードでは未対応です（ロガー登録表は再現できないため）', ''); },
+    name: (ctx, self) => self.data.logger.data.name,
   },
 };
 function rootLogger(ctx) { return loggerNative(ctx, 'root'); }
@@ -537,8 +574,8 @@ registerStdlibModule('logging', {
     getLoggerClass(ctx) { return loggerClassRef || ctx.ncls('logging.Logger'); },
     setLoggerClass(ctx, args) { loggerClassRef = args[0]; return NONE; },
     captureWarnings(ctx, args) { ctx.diag('captureWarnings は warnings モジュールとの連携のためエンジンでは未検証です'); return NONE; },
-    getHandlerByName(ctx, args) { return NONE; },
-    getHandlerNames(ctx) { return ctx.V.SET([]); },
+    getHandlerByName(ctx, args) { ctx.err('未対応', 'logging.getHandlerByName は本アプリの高度モードでは未対応です（ハンドラ登録表は再現していないため）', ''); },
+    getHandlerNames(ctx) { ctx.err('未対応', 'logging.getHandlerNames は本アプリの高度モードでは未対応です（ハンドラ登録表は再現していないため）', ''); },
   },
   classes: {
     Logger: LoggerDef, LoggerAdapter: AdapterDef, LogRecord: LogRecordDef, Formatter: FormatterDef,

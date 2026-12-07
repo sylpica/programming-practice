@@ -6,7 +6,7 @@
  * タプルとしての振る舞いまで含めた再現・照合ができないため未検証。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
-import { unsupportedFn, unverifiedClass } from './impl-advanced-g11-common.js';
+import { unsupportedFn, unsupportedClass, unverifiedClass } from './impl-advanced-g11-common.js';
 
 const ENV_REASON = 'モジュール探索（sys.path とインポータ）に依存し、実行環境によって結果が変わる';
 

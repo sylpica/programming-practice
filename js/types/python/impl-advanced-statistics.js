@@ -6,7 +6,8 @@
  * 厳密な二進有理数として BigInt で蓄積し、結果を CPython と一致させる。
  * Decimal 入力は decimal 実装（他群）との連携が必要なため未検証に倒す。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, NOT_HANDLED } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, NOT_HANDLED } from './stdlib-registry.js';
+import { ntAssignArgs } from './impl-advanced-g8-common.js';
 import { floatToRatio, fracToFloat, normFrac, makeFrac, isFrac } from './impl-advanced-g1.js';
 import { createMtState, seedStateFromValue, gaussFromState, mtRandom, randbelowBig } from './impl-advanced-g1-random.js';
 
@@ -433,6 +434,18 @@ function medianImpl(ctx, args, which) {
   if (which === 'low') return sorted[n / 2 - 1];
   if (which === 'high') return sorted[n / 2];
   const a = sorted[n / 2 - 1], b = sorted[n / 2];
+  /* バッチ100 A2（PYI2-01 是正）：偶数件の median は (a + b) / 2 を計算
+   * するため、非数値の中央2要素では実 CPython どおり TypeError に
+   * なる。従来は toFloat への落下で 0.0 を虚偽受理していた。
+   * str 同士・list 同士は + が通るため / の段階の文言、それ以外は
+   * + の段階の文言（実 3.12.3 実測）。median_low／high は要素を返す
+   * だけなので非数値でも従来どおり受理する。 */
+  if (kindOf(ctx, a) === null || kindOf(ctx, b) === null) {
+    const ta = ctx.typeName(a), tb = ctx.typeName(b);
+    if (typeof a === 'string' && typeof b === 'string') ctx.err('TypeError', "unsupported operand type(s) for /: 'str' and 'int'", '');
+    if (PyAPI.isList(a) && PyAPI.isList(b)) ctx.err('TypeError', "unsupported operand type(s) for /: 'list' and 'int'", '');
+    ctx.err('TypeError', "unsupported operand type(s) for +: '" + ta + "' and '" + tb + "'", '');
+  }
   const ea = exactRatio(ctx, a), eb = exactRatio(ctx, b);
   if (!ea || !eb || ea.special !== undefined || eb.special !== undefined) {
     const fa = toFloat(ctx, a), fb = toFloat(ctx, b);
@@ -441,6 +454,19 @@ function medianImpl(ctx, args, which) {
   let T = coerceKinds([kindOf(ctx, a), kindOf(ctx, b)]) || 'float';
   if (T === 'int') T = 'float'; // (a + b) / 2 は真除算なので int 同士でも float
   return convertRat(ctx, rDiv(rAdd(ea.r, eb.r), [2n, 1n]), T);
+}
+/* ctx.compare はエンジンの BOOL 値（または UNK）を返すため、生の戻り値を
+ * === true で判定してはならない（バッチ100 A2F 是正：従来の sortValues は
+ * 非数値の比較が常に「小さいでも等しいでもない」扱いになり、実質ソートが
+ * 効かず median(['b','a','c']) がソート前の中央要素 'a' を返していた。
+ * 実 CPython 3.12.3 はソート後の中央 'b'）。決まれば true/false、比較結果が
+ * 未確定なら null を返す。 */
+function cmpBool(ctx, op, a, b) {
+  const r = ctx.compare(op, a, b);
+  if (r === true || r === false) return r;
+  if (!r || ctx.isUnk(r)) return null;
+  if (r.__bool) return !!r.v;
+  return null;
 }
 function sortValues(ctx, items) {
   const arr = items.slice();
@@ -452,23 +478,28 @@ function sortValues(ctx, items) {
     withR.sort((a, b) => rCmp(a.r.r, b.r.r));
     return withR.map((x) => x.v);
   }
+  let undetermined = false;
   arr.sort((a, b) => {
-    const c = ctx.compare('<', a, b);
-    if (c === true) return -1;
-    const e = ctx.compare('==', a, b);
-    if (e === true) return 0;
-    return 1;
+    if (undetermined) return 0;
+    const lt = cmpBool(ctx, '<', a, b);
+    if (lt === null) { undetermined = true; return 0; }
+    if (lt) return -1;
+    const eq = cmpBool(ctx, '==', a, b);
+    if (eq === null) { undetermined = true; return 0; }
+    return eq ? 0 : 1;
   });
+  if (undetermined) { ctx.diag('並び順が確定しない値を含むため未検証です'); return null; }
   return arr;
 }
 function compareValues(ctx, a, b) {
   const ea = exactRatio(ctx, a), eb = exactRatio(ctx, b);
   if (ea && eb && ea.special === undefined && eb.special === undefined) return rCmp(ea.r, eb.r);
-  const c = ctx.compare('<', a, b);
-  if (c === true) return -1;
-  const e = ctx.compare('==', a, b);
-  if (e === true) return 0;
-  return 1;
+  const lt = cmpBool(ctx, '<', a, b);
+  if (lt === null) return null;
+  if (lt) return -1;
+  const eq = cmpBool(ctx, '==', a, b);
+  if (eq === null) return null;
+  return eq ? 0 : 1;
 }
 function countValues(ctx, items) {
   const out = [];
@@ -755,24 +786,116 @@ const NormalDistDef = {
     return NOT_HANDLED;
   },
 };
+const LR_FIELDS = ['slope', 'intercept'];
+function lrVals(self) { return self.data.vals ? self.data.vals : [F(self.data.slope), F(self.data.intercept)]; }
+function makeLR(ctx, vals) {
+  const s = ctx.num(vals[0]), ic = ctx.num(vals[1]);
+  if (s === null || s === undefined || ic === null || ic === undefined) ctx.err('TypeError', 'LinearRegression のフィールドには数値を使ってください', '');
+  return ctx.native('statistics.LinearRegression', { slope: s, intercept: ic, vals: [vals[0], vals[1]] });
+}
 const LinearRegressionDef = {
   typeName: 'LinearRegression',
-  attrs: {
-    slope: (ctx, self) => F(self.data.slope),
-    intercept: (ctx, self) => F(self.data.intercept),
+  /* PYREF-B-R15-03 是正（付随）：実 CPython では statistics.LinearRegression
+   * はモジュール属性として実在する namedtuple で直接構築もできる（従来は
+   * 名指しの未対応停止だった） */
+  construct: (ctx, args, kwargs) => {
+    // PYREF-B-R16-02 是正：不足時の文面は不足フィールドから動的に作る
+    // （従来は 'missing 2' 固定で、LinearRegression(1) でも 2 と誤報
+    // していた。実 3.12.3 実測：missing 1 required positional
+    // argument: 'intercept'）。
+    const values = ntAssignArgs(ctx, 'LinearRegression', LR_FIELDS, args, kwargs);
+    return makeLR(ctx, values);
   },
-  repr: (ctx, self) => 'LinearRegression(slope=' + ctx.repr(F(self.data.slope)) + ', intercept=' + ctx.repr(F(self.data.intercept)) + ')',
-  eq: (ctx, self, other) => (other && other.__native === 'statistics.LinearRegression')
-    ? (self.data.slope === other.data.slope && self.data.intercept === other.data.intercept) : null,
+  attrs: {
+    slope: (ctx, self) => lrVals(self)[0],
+    intercept: (ctx, self) => lrVals(self)[1],
+  },
+  /* PYREF-B-R15-06／07／08／09 是正：LinearRegression は namedtuple であり、
+   * count／index・包含・順序比較・reversed()・連結・反復の tuple 表面と
+   * namedtuple API（_fields／_asdict／_replace／_make／_field_defaults）、
+   * tuple の親を持つ（実 CPython 3.12.3 実測。TokenInfo 等と同根の残存） */
+  methods: {
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      let n = 0;
+      for (const v of lrVals(self)) if (ctx.eq(v, args[0]) === true) n++;
+      return I(n);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const vals = lrVals(self), len = 2;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(vals[i], args[0]) === true) return I(i);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+    },
+    _replace: (ctx, self, args, kwargs) => {
+      if (args.length) ctx.err('TypeError', '_replace() は位置引数を受け取りません', '');
+      const vals = lrVals(self);
+      for (const k of Object.keys(kwargs || {})) {
+        const i = LR_FIELDS.indexOf(k);
+        if (i < 0) ctx.err('ValueError', "Got unexpected field names: ['" + k + "']", '');
+        vals[i] = kwargs[k];
+      }
+      return makeLR(ctx, vals);
+    },
+    _asdict: (ctx, self) => { const d = PyAPI.DICT(); LR_FIELDS.forEach((f, i) => PyAPI.dictSet(d, f, lrVals(self)[i])); return d; },
+  },
+  classMethods: {
+    _make: (ctx, args) => {
+      const items = ctx.iterable(args[0]);
+      if (!items || items.length !== 2) ctx.err('TypeError', 'Expected 2 arguments, got ' + (items ? items.length : 0), '');
+      return makeLR(ctx, items.slice());
+    },
+  },
+  classAttrs: {
+    _fields: () => TUPLE(LR_FIELDS.slice()),
+    _field_defaults: () => PyAPI.DICT(),
+    __match_args__: () => TUPLE(LR_FIELDS.slice()),
+  },
+  binop: (ctx, self, op, other, reflected) => {
+    const mine = lrVals(self);
+    const tupOf = (v) => (v && v.__native === 'statistics.LinearRegression') ? lrVals(v) : PyAPI.tupleValsOf(v);
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(mine) : mine.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...mine);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
+  },
+  contains: (ctx, self, item) => lrVals(self).some((v) => ctx.eq(v, item) === true),
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, lrVals(self), op, (other && other.__native === 'statistics.LinearRegression') ? TUPLE(lrVals(other)) : other),
+  tupleLike: true,
+  builtinParents: ['tuple'],
+  repr: (ctx, self) => 'LinearRegression(slope=' + ctx.repr(lrVals(self)[0]) + ', intercept=' + ctx.repr(lrVals(self)[1]) + ')',
+  eq: (ctx, self, other) => {
+    const ov = (other && other.__native === 'statistics.LinearRegression') ? lrVals(other) : PyAPI.tupleValsOf(other);
+    if (!ov || ov.length !== 2) return null;
+    const mine = lrVals(self);
+    for (let i = 0; i < 2; i++) { const e = ctx.eq(mine[i], ov[i]); if (e !== true) return e; }
+    return true;
+  },
   hash: (ctx, self) => 'lr:' + self.data.slope + ':' + self.data.intercept,
   len: () => 2,
-  iter: (ctx, self) => [F(self.data.slope), F(self.data.intercept)],
+  iter: (ctx, self) => lrVals(self),
   getitem: (ctx, self, key) => {
+    if (key && key.__slice) return NOT_HANDLED;
     const i = ctx.int(key);
-    if (i === 0) return F(self.data.slope);
-    if (i === 1 || i === -1) return F(self.data.intercept);
-    if (i === -2) return F(self.data.slope);
-    return NOT_HANDLED;
+    if (i === null || i === undefined) return NOT_HANDLED;
+    let j = i; if (j < 0) j += 2;
+    if (j < 0 || j >= 2) ctx.err('IndexError', 'tuple index out of range', '');
+    return lrVals(self)[j];
   },
 };
 /* ---------- kde / kde_random（CPython 3.13 ソースの移植） ---------- */
@@ -911,8 +1034,12 @@ registerStdlibModule('statistics', {
   classes: {
     NormalDist: NormalDistDef,
     LinearRegression: LinearRegressionDef,
-    _kde_function: KdeFuncDef,
-    _kde_random: KdeFuncDef,
     StatisticsError: { typeName: 'StatisticsError', exc: SE, excParents: ['ValueError'] },
   },
 });
+/* _kde_function／_kde_random はモジュール属性として公開しない：モデル
+ * 対象の CPython 3.12.3 の statistics には存在しない（KDE 自体が 3.13
+ * 追加）。kde 系の戻り値の型として registerStdlibClass だけに残す
+ * （統合裁定 C-11、修正バッチ47）。 */
+registerStdlibClass('statistics._kde_function', KdeFuncDef);
+registerStdlibClass('statistics._kde_random', KdeFuncDef);

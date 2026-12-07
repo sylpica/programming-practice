@@ -67,7 +67,25 @@ function iterFailedDeep(it) {
  * 戻り値：{ state:'ok', next() } | { state:'unknown' } | { state:'noniter' }
  * next() は { value } | { done:true } | { unk:true } を返す。 */
 export function makeCursor(ctx, v) {
+  /* XFUNC-CFN-R30-06 是正（バッチ73）：要素列注記つきの中継未確定値
+   * （list(s) 等）は、要素の多重集合が確定しているためカーソルで
+   * 消費できる。従来は未確定として即座に落ち、itertools の消費者
+   * （chain／islice／product 等）が中継を捕捉できなかった。要素列は
+   * 参照のまま辿る（実 CPython のリスト反復と同じく後続の変異を
+   * 反映する） */
+  if (isUnk(v) && Array.isArray(v.__relayElems)) {
+    const elems = v.__relayElems;
+    let i = 0;
+    return { state: 'ok', next() { return i < elems.length ? { value: elems[i++] } : { done: true }; } };
+  }
   if (isUnk(v)) return { state: 'unknown' };
+  /* PYENGINE-R20-02 是正（バッチ63）：ユーザー定義イテレータは
+   * ctx.iterable の実体化（drain）を通さず、遅延 ITER のカーソルにする
+   * （islice 等の部分消費で __next__ が必要分だけ呼ばれる）。 */
+  if (!isIterV(v) && v && (v.__instance || v.__ucls) && typeof ctx.lazyIter === 'function') {
+    const lz = ctx.lazyIter(v);
+    if (lz) v = lz;
+  }
   if (isIterV(v)) {
     const it = v;
     return {
@@ -226,6 +244,15 @@ export function getattrOf(ctx, obj, name) {
     if (name === 'count' || name === 'index') return { value: METHODREF(obj, name) };
     return { missing: true };
   }
+  if (obj && obj.__complex) {
+    /* バッチ100 A2（PYI2-09 是正）：複素数の real／imag は確定値。
+     * 従来は分岐が無く unknown に落ち、attrgetter がプレースホルダを
+     * 返していた。 */
+    if (name === 'real') return { value: NUM(obj.__complex.re, true) };
+    if (name === 'imag') return { value: NUM(obj.__complex.im, true) };
+    if (name === 'conjugate') return { value: METHODREF(obj, name) };
+    return { missing: true };
+  }
   if (isNone(obj)) return { missing: true };
   return { unknown: true };
 }
@@ -236,19 +263,24 @@ export function getitemOf(ctx, obj, key) {
   if (isUnk(obj) || isUnk(key)) return { unknown: true };
   const tn = ctx.typeName(obj);
   const idxErr = (kind, msg) => ctx.err(kind, msg, '');
-  if (key && key.__slice) {
+  if (key && key.__slice && !isDict(obj)) {
     // スライスキー（operator.getitem／itemgetter 用）。list／tuple／str のみ確定させる
-    if (isDict(obj)) idxErr('TypeError', "unhashable type: 'slice'");
+    // dict に対しては slice オブジェクト自体がハッシュ可能なキーなので、
+    // 下の dict 経路へ落とす（実 CPython：d[slice(1,2)] はキー引き）
     if (isList(obj) || isTuple(obj) || typeof obj === 'string') {
       const raw = key.__slice;
       if (isUnk(raw.start) || isUnk(raw.stop) || isUnk(raw.step)) return { unknown: true };
-      const conv = (v) => (v === null || v === undefined ? null : indexInt(ctx, v));
+      /* G02-R28-01 是正（バッチ71）：境界の None はエンジン値 NONE で
+       * 渡るため「省略」として扱う（従来は indexInt へ渡って虚偽
+       * TypeError になっていた） */
+      const omitted = (v) => v === null || v === undefined || isNone(v);
+      const conv = (v) => (omitted(v) ? null : indexInt(ctx, v));
       const start = conv(raw.start);
       const stop = conv(raw.stop);
       const step = conv(raw.step);
-      if (start === null && raw.start !== null && raw.start !== undefined) return { unknown: true };
-      if (stop === null && raw.stop !== null && raw.stop !== undefined) return { unknown: true };
-      if (step === null && raw.step !== null && raw.step !== undefined) return { unknown: true };
+      if (start === null && !omitted(raw.start)) return { unknown: true };
+      if (stop === null && !omitted(raw.stop)) return { unknown: true };
+      if (step === null && !omitted(raw.step)) return { unknown: true };
       const st = step === null ? 1 : step;
       if (st === 0) idxErr('ValueError', 'slice step cannot be zero');
       const arr = isList(obj) ? obj.__list : isTuple(obj) ? obj.__tuple : Array.from(obj);
@@ -302,8 +334,8 @@ export function getitemOf(ctx, obj, key) {
   }
   if (isDict(obj)) {
     if (dictKeyId(key) === null) idxErr('TypeError', "unhashable type: '" + ctx.typeName(key) + "'");
-    const v = PyAPI.dictGet(obj, key);
-    if (v === undefined) idxErr('KeyError', ctx.repr(key));
+    const v = typeof ctx.dictGetEq === 'function' ? ctx.dictGetEq(obj, key) : PyAPI.dictGet(obj, key);
+    if (v === undefined) ctx.keyErr(key); /* バッチ106 A2：e.args 復元のためキー値を載せる */
     return { value: v };
   }
   if (isSet(obj)) idxErr('TypeError', "'set' object is not subscriptable");

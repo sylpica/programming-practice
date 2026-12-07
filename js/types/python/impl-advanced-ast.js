@@ -10,7 +10,7 @@
  * 無いため、その入力では未確定として正直に返す）。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
-import { I, BOOL, NONE, LIST, TUPLE, UNK, cleandocImpl, unverifiedFn } from './impl-advanced-g8-common.js';
+import { I, BOOL, NONE, LIST, TUPLE, UNK, cleandocImpl, unverifiedFn, unsupportedFn } from './impl-advanced-g8-common.js';
 
 /* ノードクラスのフィールド表：{クラス名: [fields, attrs有無]}
  * attrs は位置属性（lineno, col_offset, end_lineno, end_col_offset）の有無。 */
@@ -58,8 +58,10 @@ const NODE_TABLE = {
   "GtE": [[], false],
   "If": [["test", "body", "orelse"], true],
   "IfExp": [["test", "body", "orelse"], true],
-  "Import": [["names", "is_lazy"], true],
-  "ImportFrom": [["module", "names", "level", "is_lazy"], true],
+  // CONV-R2-PYREF：is_lazy は 3.15（PEP 810）のフィールドで CPython 3.12.3 には
+  // 無い（実走：Import._fields=('names',)、ImportFrom._fields=('module','names','level')）。
+  "Import": [["names"], true],
+  "ImportFrom": [["module", "names", "level"], true],
   "In": [[], false],
   "Interactive": [["body"], false],
   "Invert": [[], false],
@@ -131,6 +133,36 @@ const NODE_TABLE = {
   "Interpolation": [["value", "str", "conversion", "format_spec"], true],
 };
 const POS_ATTRS = ['lineno', 'col_offset', 'end_lineno', 'end_col_offset'];
+/* クラス既定値 None を持つフィールド（実 CPython 3.12.3 で全クラス全数実測：
+ * クラス参照でも未設定のインスタンスでも None が返る。CONV-R8-CATALOG 是正で、
+ * CONV-R7-PYREF 是正の type_comment 特例をこの表へ一般化した）。
+ * end_lineno／end_col_offset のクラス既定値は END_DEFAULT_CLASSES のクラスのみ
+ * （lineno／col_offset にクラス既定値は無い。Match 系・TypeVar 等は _attributes を
+ * 持っても既定値を持たないため含めない——いずれも実測どおり）。 */
+const NONE_DEFAULT_FIELDS = {
+  AnnAssign: ['value'], Assert: ['msg'], Assign: ['type_comment'],
+  AsyncFor: ['type_comment'], AsyncFunctionDef: ['returns', 'type_comment'],
+  AsyncWith: ['type_comment'], Constant: ['kind'], ExceptHandler: ['type', 'name'],
+  For: ['type_comment'], FormattedValue: ['format_spec'],
+  FunctionDef: ['returns', 'type_comment'], ImportFrom: ['module', 'level'],
+  MatchAs: ['pattern', 'name'], MatchMapping: ['rest'], MatchStar: ['name'],
+  Raise: ['exc', 'cause'], Return: ['value'], Slice: ['lower', 'upper', 'step'],
+  TypeVar: ['bound'], With: ['type_comment'], Yield: ['value'],
+  alias: ['asname'], arg: ['annotation', 'type_comment'],
+  arguments: ['vararg', 'kwarg'], keyword: ['arg'], match_case: ['guard'],
+  withitem: ['optional_vars'],
+};
+const END_DEFAULT_CLASSES = new Set([
+  'AnnAssign', 'Assert', 'Assign', 'AsyncFor', 'AsyncFunctionDef', 'AsyncWith',
+  'Attribute', 'AugAssign', 'Await', 'BinOp', 'BoolOp', 'Break', 'Call',
+  'ClassDef', 'Compare', 'Constant', 'Continue', 'Delete', 'Dict', 'DictComp',
+  'ExceptHandler', 'Expr', 'For', 'FormattedValue', 'FunctionDef',
+  'GeneratorExp', 'Global', 'If', 'IfExp', 'Import', 'ImportFrom', 'JoinedStr',
+  'Lambda', 'List', 'ListComp', 'Match', 'Name', 'NamedExpr', 'Nonlocal',
+  'Pass', 'Raise', 'Return', 'Set', 'SetComp', 'Slice', 'Starred', 'Subscript',
+  'Try', 'TryStar', 'Tuple', 'TypeAlias', 'UnaryOp', 'While', 'With', 'Yield',
+  'YieldFrom', 'alias', 'arg', 'keyword',
+]);
 
 function nodeClassOf(v) {
   if (!v || !v.__native || !v.__native.startsWith('ast.')) return null;
@@ -141,6 +173,7 @@ function isNode(v) { return nodeClassOf(v) !== null; }
 
 function makeNodeDef(clsName) {
   const [fields, hasAttrs] = NODE_TABLE[clsName];
+  const noneDefaults = NONE_DEFAULT_FIELDS[clsName] || [];
   const attrs = {};
   const getStored = (store) => (ctx, self) => {
     if (Object.prototype.hasOwnProperty.call(self.data[store], currentName)) return self.data[store][currentName];
@@ -152,6 +185,10 @@ function makeNodeDef(clsName) {
     currentName = f;
     attrs[f] = ((store, name) => (ctx, self) => {
       if (Object.prototype.hasOwnProperty.call(self.data[store], name)) return self.data[store][name];
+      /* クラス既定値 None を持つフィールドは未設定でも AttributeError にせず
+       * None を返す（実 CPython 3.12.3 で全数実測。type_comment は
+       * CONV-R7-PYREF 是正、他は CONV-R8-CATALOG 是正で一般化）。 */
+      if (noneDefaults.includes(name)) return NONE;
       ctx.err('AttributeError', "'" + clsName + "' object has no attribute '" + name + "'", '');
       return UNK();
     })('fields', f);
@@ -160,6 +197,11 @@ function makeNodeDef(clsName) {
     for (const a of POS_ATTRS) {
       attrs[a] = ((name) => (ctx, self) => {
         if (Object.prototype.hasOwnProperty.call(self.data.attrs, name)) return self.data.attrs[name];
+        /* end_lineno／end_col_offset は END_DEFAULT_CLASSES ではクラス既定値
+         * None を持つ（実測。CONV-R8-CATALOG 是正）。lineno／col_offset と、
+         * 既定値を持たないクラス（Match 系・TypeVar 等）は従来どおり
+         * AttributeError。 */
+        if ((name === 'end_lineno' || name === 'end_col_offset') && END_DEFAULT_CLASSES.has(clsName)) return NONE;
         ctx.err('AttributeError', "'" + clsName + "' object has no attribute '" + name + "'", '');
         return UNK();
       })(a);
@@ -204,6 +246,12 @@ function makeNodeDef(clsName) {
     classAttrs: {
       _fields: () => TUPLE(fields.slice()),
       _attributes: () => TUPLE(hasAttrs ? POS_ATTRS.slice() : []),
+      // クラス既定値 None を持つフィールドはクラス参照でも None を返す
+      // （実測。type_comment は CONV-R7-PYREF 是正、他は CONV-R8-CATALOG 是正）
+      ...Object.fromEntries(noneDefaults.map((f) => [f, () => NONE])),
+      ...(hasAttrs && END_DEFAULT_CLASSES.has(clsName)
+        ? { end_lineno: () => NONE, end_col_offset: () => NONE }
+        : {}),
     },
     repr: () => '<ast.' + clsName + ' object>',
   };
@@ -231,12 +279,11 @@ classes.NodeTransformer = {
     generic_visit: unverifiedFn('ast.NodeTransformer.generic_visit', visitorReason),
   },
 };
-/* AST 基底クラス固有：_field_types は 3.13 以降の属性で、クラスごとの
- * フィールド型対応表はローカル 3.12 では採取できないため未検証として倒す。 */
-classes.AST.classAttrs._field_types = (ctx) => {
-  ctx.diag('ast.AST._field_types：3.13 以降で追加された属性で、フィールド型の対応表は一次情報で確定できないため未検証です');
-  return ctx.unk('ast.AST._field_types（未検証）');
-};
+/* AST 基底クラス固有：_field_types は 3.13 以降の属性で、実 CPython 3.12.3
+ * には存在しない。項目（対応）の注意書きも「アクセスすると AttributeError
+ * になります」と明記しているため、登録自体を置かず AttributeError で倒す
+ * （未確定値を返す旧登録は注意書きと実挙動が食い違っていた。
+ * CONV-R8-PYREF-B で是正）。 */
 
 /* ---------- 木操作（CPython の Lib/ast.py の移植） ---------- */
 function fieldsOf(node) { return NODE_TABLE[nodeClassOf(node)][0]; }
@@ -364,8 +411,30 @@ function lexLiteral(ctx, src) {
   }
   return toks;
 }
+/* バッチ100 A2（PYI1-05 是正）：bytes リテラルのバイト列化。
+ * 従来は {bytes:true} の印だけで未確定に倒していた。エスケープは
+ * バイト値として解釈し（\x・8進・単純エスケープ）、生文字はその
+ * コードをそのままバイトにする（CPython の bytes リテラル意味論）。 */
+function decodeBytesBody(tok) {
+  const body = tok.body;
+  const out = [];
+  if (!tok.raw) { for (const c of body) out.push(c.charCodeAt(0) & 0xff); return { bytesArr: out }; }
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch !== '\\') { out.push(ch.charCodeAt(0) & 0xff); continue; }
+    const c = body[++i];
+    if (c === undefined) { out.push(0x5c); break; }
+    const simple = { n: 10, t: 9, r: 13, '\\': 92, "'": 39, '"': 34, a: 7, b: 8, f: 12, v: 11 };
+    if (c === '\n') continue;
+    if (c in simple) { out.push(simple[c]); continue; }
+    if (c === 'x') { out.push(parseInt(body.substr(i + 1, 2), 16) & 0xff); i += 2; continue; }
+    if (c >= '0' && c <= '7') { let oct = c; while (i + 1 < body.length && /[0-7]/.test(body[i + 1]) && oct.length < 3) oct += body[++i]; out.push(parseInt(oct, 8) & 0xff); continue; }
+    out.push(0x5c, c.charCodeAt(0) & 0xff);
+  }
+  return { bytesArr: out };
+}
 function decodeStringBody(ctx, tok) {
-  if (tok.prefix.includes('b')) return { bytes: true };
+  if (tok.prefix.includes('b')) return decodeBytesBody(tok);
   if (!tok.raw) return { value: tok.body };
   const body = tok.body;
   let out = '';
@@ -429,15 +498,18 @@ function literalEvalImpl(ctx, src) {
     }
     if (tok.t === 'str') {
       let combined = '';
-      let anyBytes = false;
+      let bytesParts = null;
+      let anyStr = false;
       let unv = null;
       while (peek() && peek().t === 'str') {
         const d = decodeStringBody(ctx, toks[pos]); pos++;
-        if (d.bytes) anyBytes = true;
+        if (d.bytesArr) { (bytesParts ??= []).push(...d.bytesArr); }
         else if (d.unverifiable) unv = d.unverifiable;
-        else combined += d.value;
+        else { anyStr = true; combined += d.value; }
       }
-      if (anyBytes) return { unrepresentable: 'bytes リテラル' };
+      /* PYI1-05：bytes と str の暗黙連結は実 CPython では SyntaxError */
+      if (bytesParts && anyStr) ctx.err('SyntaxError', 'cannot mix bytes and nonbytes literals', '');
+      if (bytesParts) return { value: { __bytes: bytesParts } };
       if (unv) return { unrepresentable: unv };
       return { value: combined };
     }
@@ -621,10 +693,16 @@ const FUNCTIONS = {
     return r.value;
   },
   parse: unverifiedFn('ast.parse', 'エンジンのパーサは独自形式で CPython の AST を公開しない'),
-  unparse: unverifiedFn('ast.unparse', 'CPython の AST からソースへの変換は、エンジンが CPython の AST を保持していない'),
+  /* バッチ100 A2（PYI1-06 是正）：unparse は従来プレースホルダ文字列を
+   * 返していた。CPython の AST を保持しない以上ソース復元はできない
+   * ため、名指しの未対応として停止する（安全側）。 */
+  unparse: unsupportedFn('ast.unparse', 'CPython の AST からソースへの変換は、エンジンが CPython の AST を保持していないため'),
   dump: (ctx, args, kwargs) => {
     if (args.length !== 1) ctx.err('TypeError', 'ast.dump() の引数の数が合いません', '');
-    if (!requireNode(ctx, args[0], 'ast.dump')) return ctx.unk('ast.dump の結果');
+    /* PYI1-06：手組みノードへの dump は下の実装で実値を返す。ノードとして
+     * 確定しない入力（ast.parse の結果等）はプレースホルダを返さず
+     * 名指しの未対応として停止する。 */
+    if (!requireNode(ctx, args[0], 'ast.dump')) ctx.err('未対応', 'ast.dump は本アプリの高度モードでは未対応です（引数が AST ノードとして確定していないため。ast.parse の結果はエンジンが CPython の AST として保持していない）', '');
     const annotate = !('annotate_fields' in (kwargs || {})) || ctx.truthy(kwargs.annotate_fields) !== false;
     const incAttr = ('include_attributes' in (kwargs || {})) && ctx.truthy(kwargs.include_attributes) === true;
     let indentStr = null;

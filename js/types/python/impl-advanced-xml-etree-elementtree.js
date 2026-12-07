@@ -17,6 +17,23 @@ function attribMap(ctx, v) {
   return m;
 }
 function escText(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+/* スライス疑似オブジェクト（lo/hi/step は PyNum か None）を実 CPython の
+ * slice 意味論で値配列へ適用する（B9-05 是正：PyNum をそのまま
+ * Array.prototype.slice へ渡すと空列になり step も無視されていた）。 */
+function sliceValues(ctx, arr, key) {
+  const iv = (b) => (b === null || b === undefined || ctx.isNone(b)) ? null : ctx.int(b);
+  const stepRaw = iv(key.step);
+  const step = stepRaw === null ? 1 : stepRaw;
+  if (step === 0) ctx.err('ValueError', 'slice step cannot be zero', '');
+  const len = arr.length;
+  const adj = (v, def, lowB, highB) => { if (v === null) return def; if (v < 0) { v += len; if (v < lowB) v = lowB; } else if (v > highB) v = highB; return v; };
+  const start = step > 0 ? adj(iv(key.lo), 0, 0, len) : adj(iv(key.lo), len - 1, -1, len - 1);
+  const stop = step > 0 ? adj(iv(key.hi), len, 0, len) : adj(iv(key.hi), -1, -1, len - 1);
+  const out = [];
+  if (step > 0) for (let k = start; k < stop; k += step) out.push(arr[k]);
+  else for (let k = start; k > stop; k += step) out.push(arr[k]);
+  return out;
+}
 function escAttr(s) { return escText(s).replace(/"/g, '&quot;'); }
 export function elemToString(d, nsMap) {
   if (typeof d.tag === 'string' && d.tag.startsWith('<!--')) return '<!--' + (d.text || '') + '-->';
@@ -144,6 +161,8 @@ function findAllIn(ctx, rootEl, path) {
 }
 const ElementDef = {
   typeName: 'Element',
+  // CONV-R2-PYREF：この4属性は CPython では getset 記述子（クラス経由でも記述子が返る）
+  descAttrs: ['tag', 'attrib', 'text', 'tail'],
   construct: (ctx, args, kwargs) => {
     const tag = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].__native ? args[0].data.tag : ctx.strOf(args[0]));
     const attrib = attribMap(ctx, args.length > 1 ? args[1] : (kwargs && kwargs.attrib));
@@ -170,7 +189,7 @@ const ElementDef = {
     ctx.err('AttributeError', "'xml.etree.ElementTree.Element' object has no attribute '" + name + "'", '');
   },
   methods: {
-    append: (ctx, self, args) => { self.data.children.push(args[0]); return NONE; },
+    append: (ctx, self, args) => { const v = args[0]; if (!v || v.__native !== 'xml.etree.ElementTree.Element') ctx.err('TypeError', 'append() argument 1 must be xml.etree.ElementTree.Element, not ' + ctx.typeName(v), ''); self.data.children.push(v); return NONE; },
     extend: (ctx, self, args) => { const items = ctx.iterable(args[0]); if (items) self.data.children.push(...items); return NONE; },
     insert: (ctx, self, args) => { self.data.children.splice(ctx.num(args[0]), 0, args[1]); return NONE; },
     remove: (ctx, self, args) => { const i = self.data.children.indexOf(args[0]); if (i < 0) ctx.err('ValueError', 'list.remove(x): x not in list', ''); self.data.children.splice(i, 1); return NONE; },
@@ -188,7 +207,7 @@ const ElementDef = {
     makeelement: (ctx, self, args) => { const d = elemData(ctx.str(args[0]), attribMap(ctx, args[1])); const s2 = ctx.native('xml.etree.ElementTree.Element', d); d.__selfRef = s2; return s2; },
   },
   getitem: (ctx, self, key) => {
-    if (key && key.__slice) { const a = self.data.children.slice(key.lo ?? undefined, key.hi ?? undefined); return LIST(a); }
+    if (key && key.__slice) { return LIST(sliceValues(ctx, self.data.children, key)); }
     const n = ctx.num(key); if (n === null) return ctx.NOT_HANDLED;
     let i = n; if (i < 0) i += self.data.children.length;
     if (i < 0 || i >= self.data.children.length) ctx.err('IndexError', 'list index out of range', '');
@@ -244,9 +263,9 @@ const TreeBuilderDef = {
     data: (ctx, self, args) => { const s = ctx.str(args[0]) ?? ''; const top = self.data.stack[self.data.stack.length - 1]; if (top) { if (top.data.children.length) { const last = top.data.children[top.data.children.length - 1]; last.data.tail = (last.data.tail || '') + s; } else top.data.text = (top.data.text || '') + s; } return NONE; },
     comment: (ctx, self, args) => { const c = mkComment(ctx, ctx.str(args[0]) ?? ''); const top = self.data.stack[self.data.stack.length - 1]; if (top) top.data.children.push(c); return c; },
     pi: (ctx, self, args) => { const p = mkPI(ctx, ctx.str(args[0]) ?? '', ctx.str(args[1]) ?? ''); const top = self.data.stack[self.data.stack.length - 1]; if (top) top.data.children.push(p); return p; },
-    doctype: (ctx, self, args) => NONE,
-    start_ns: (ctx, self, args) => NONE,
-    end_ns: (ctx, self, args) => NONE,
+    // doctype／start_ns／end_ns はデフォルトの TreeBuilder には存在しないプロトコルメソッド
+    // （実 CPython 3.12.3 で hasattr=False・呼び出しは AttributeError を実測）。無言スタブを置くと
+    // 未対応分類（PY-REF D5）と矛盾するため定義しない。
     close: (ctx, self) => self.data.root ?? NONE,
   },
 };
@@ -289,16 +308,25 @@ registerStdlibModule('xml.etree.ElementTree', {
     Comment: (ctx, args) => mkComment(ctx, ctx.str(args[0]) ?? ''),
     ProcessingInstruction: (ctx, args) => mkPI(ctx, ctx.str(args[0]) ?? '', args.length > 1 ? ctx.str(args[1]) ?? '' : ''),
     tostring: (ctx, args, kwargs) => {
-      const el = args[0]; const enc = (kwargs && kwargs.encoding) || (args.length > 1 ? ctx.str(args[1]) : null);
-      if (enc === 'unicode') return elemToString(el.data);
-      ctx.diag('tostring: 既定の戻り値は bytes で、このエンジンでは表せないため未検証として扱います（encoding="unicode" で文字列になります）');
-      return ctx.unk('tostring の結果（bytes）');
+      const el = args[0]; const enc = (kwargs && kwargs.encoding !== undefined) ? kwargs.encoding : (args.length > 1 ? args[1] : null);
+      const encName = typeof enc === 'string' ? enc : null;
+      if (encName === 'unicode') return elemToString(el.data);
+      // X1：既定（encoding=None）は us-ascii＋数値文字参照（CPython 3.12.3 実測）
+      const errCb = (kind, msg, fix) => ctx.err(kind, msg, fix || '');
+      const encoding = encName || 'us-ascii';
+      let prefix = '';
+      if (kwargs && kwargs.xml_declaration) prefix = "<?xml version='1.0' encoding='" + encoding + "'?>\n";
+      const head = prefix ? PyAPI.encodeStrToBytes(prefix, encName || 'ascii', 'xmlcharrefreplace', errCb) : [];
+      const body = PyAPI.encodeStrToBytes(elemToString(el.data), encName || 'ascii', encName ? 'strict' : 'xmlcharrefreplace', errCb);
+      return PyAPI.BYTESV([...head, ...body]);
     },
     tostringlist: (ctx, args, kwargs) => {
-      const el = args[0]; const enc = (kwargs && kwargs.encoding) || null;
-      if (enc === 'unicode') return LIST([elemToString(el.data)]);
-      ctx.diag('tostringlist: 既定の戻り値は bytes のリストで表せないため未検証として扱います');
-      return ctx.unk('tostringlist の結果（bytes のリスト）');
+      const el = args[0]; const enc = (kwargs && kwargs.encoding !== undefined) ? kwargs.encoding : (args.length > 1 ? args[1] : null);
+      const encName = typeof enc === 'string' ? enc : null;
+      if (encName === 'unicode') return LIST([elemToString(el.data)]);
+      const errCb = (kind, msg, fix) => ctx.err(kind, msg, fix || '');
+      const body = PyAPI.encodeStrToBytes(elemToString(el.data), encName || 'ascii', encName ? 'strict' : 'xmlcharrefreplace', errCb);
+      return LIST([PyAPI.BYTESV(body)]);
     },
     iselement: (ctx, args) => BOOL(!!(args[0] && args[0].__native === 'xml.etree.ElementTree.Element')),
     indent: (ctx, args, kwargs) => {

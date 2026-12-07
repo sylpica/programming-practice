@@ -8,7 +8,7 @@
 import { PyAPI } from './engine.js';
 import { I, BOOL, NONE, TUPLE, unsupportedFn, unverifiedFn } from './impl-advanced-g8-common.js';
 import { registerStdlibModule, registerStdlibClass } from './stdlib-registry.js';
-import { TOKEN_VALUES } from './impl-advanced-token.js';
+import { TOKEN_VALUES, TOKEN_CONSTANTS } from './impl-advanced-token.js';
 
 const { NUM, UNK } = PyAPI;
 
@@ -18,12 +18,82 @@ function makeTokenInfo(ctx, type, string, start, end, line) {
 function tokenInfoFields(self) {
   return [self.data.type, self.data.string, self.data.start, self.data.end, self.data.line];
 }
+const TOKEN_INFO_FIELDS = ['type', 'string', 'start', 'end', 'line'];
 const tokenInfoDef = {
   typeName: 'TokenInfo',
   construct: (ctx, args, kwargs) => {
     if (args.length !== 5) ctx.err('TypeError', 'TokenInfo() の引数の数が合いません', '');
     return makeTokenInfo(ctx, args[0], args[1], args[2], args[3], args[4]);
   },
+  /* PYENGINE-R14-02／PYREF-B-R14-01〜04 是正：TokenInfo は namedtuple で
+   * あり、count／index・_replace／_make／_asdict・連結／反復／包含／
+   * 順序比較／reversed()・bool インデックスの tuple 表面を持つ（実
+   * CPython 3.12.3 実測。バッチ56で是正した TestResults／Match 等の
+   * 共有方式に揃える）。スライスは従来どおり名指しの未対応停止のまま。 */
+  methods: {
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      let n = 0;
+      for (const v of tokenInfoFields(self)) if (ctx.eq(v, args[0]) === true) n++;
+      return NUM(n, false);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const vals = tokenInfoFields(self), len = 5;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(vals[i], args[0]) === true) return NUM(i, false);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+    },
+    _replace: (ctx, self, args, kwargs) => {
+      if (args.length) ctx.err('TypeError', '_replace() は位置引数を受け取りません', '');
+      const vals = tokenInfoFields(self);
+      for (const k of Object.keys(kwargs || {})) {
+        const i = TOKEN_INFO_FIELDS.indexOf(k);
+        if (i < 0) ctx.err('ValueError', "Got unexpected field names: ['" + k + "']", '');
+        vals[i] = kwargs[k];
+      }
+      return makeTokenInfo(ctx, vals[0], vals[1], vals[2], vals[3], vals[4]);
+    },
+    _asdict: (ctx, self) => { const d = PyAPI.DICT(); TOKEN_INFO_FIELDS.forEach((f, i) => PyAPI.dictSet(d, f, tokenInfoFields(self)[i])); return d; },
+  },
+  classMethods: {
+    _make: (ctx, args) => {
+      const items = ctx.iterable(args[0]);
+      if (!items || items.length !== 5) ctx.err('TypeError', 'Expected 5 arguments, got ' + (items ? items.length : 0), '');
+      return makeTokenInfo(ctx, items[0], items[1], items[2], items[3], items[4]);
+    },
+  },
+  classAttrs: {
+    _fields: () => TUPLE(TOKEN_INFO_FIELDS.slice()),
+    _field_defaults: () => PyAPI.DICT(),
+    __match_args__: () => TUPLE(TOKEN_INFO_FIELDS.slice()),
+  },
+  binop: (ctx, self, op, other, reflected) => {
+    const mine = tokenInfoFields(self);
+    const tupOf = (v) => (v && v.__native === 'tokenize.TokenInfo') ? tokenInfoFields(v) : PyAPI.tupleValsOf(v);
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(mine) : mine.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...mine);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
+  },
+  contains: (ctx, self, item) => tokenInfoFields(self).some((v) => ctx.eq(v, item) === true),
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, tokenInfoFields(self), op, (other && other.__native === 'tokenize.TokenInfo') ? TUPLE(tokenInfoFields(other)) : other),
+  tupleLike: true,
+  builtinParents: ['tuple'],
   attrs: {
     type: (ctx, self) => self.data.type,
     string: (ctx, self) => self.data.string,
@@ -60,8 +130,11 @@ const tokenInfoDef = {
   len: () => 5,
   iter: (ctx, self) => tokenInfoFields(self),
   getitem: (ctx, self, key) => {
-    if (ctx.isNum(key)) {
-      let idx = ctx.int(key);
+    // PYREF-B-R14-03 是正：bool インデックスも実物どおり数値として受理する
+    if (key && key.__slice) return ctx.NOT_HANDLED;
+    const n = ctx.int(key);
+    if (n !== null && n !== undefined) {
+      let idx = n;
       if (idx < 0) idx += 5;
       if (idx < 0 || idx >= 5) ctx.err('IndexError', 'tuple index out of range', '');
       return tokenInfoFields(self)[idx];
@@ -181,9 +254,79 @@ function untokenizeImpl(ctx, args, kwargs) {
 }
 
 registerStdlibModule('tokenize', {
+  /* PYENGINE-R16-07 是正：token モジュールの定数群（トークン番号・
+   * N_TOKENS・NT_OFFSET・tok_name・EXACT_TOKEN_TYPES）を実物どおり
+   * 再エクスポートする（従来は constants 自体が無く全て AttributeError
+   * になっていた）。 */
+  constants: TOKEN_CONSTANTS,
   functions: {
     untokenize: untokenizeImpl,
-    detect_encoding: unverifiedFn('tokenize.detect_encoding', 'エンコーディング宣言の検出はバイト列の読み取りが前提で、エンジンでは再現できない'),
+    detect_encoding(ctx, args) {
+      // X1：CPython 3.12.3 の tokenize.detect_encoding を移植（BOM／クッキー／
+      // 空行・コメント行の規則、未知の符号化名は SyntaxError）。
+      const readline = args[0];
+      const readOrStop = () => {
+        let v;
+        try { v = ctx.call(readline, []); }
+        catch (e) { if (e && e.kind === 'StopIteration') return []; throw e; }
+        if (ctx.isUnk(v)) return null;
+        if (!PyAPI.isBytesLike(v)) ctx.err('TypeError', "readline() should return bytes, not '" + ctx.typeName(v) + "'", '');
+        return PyAPI.bytesOf(v);
+      };
+      const normalName = (orig) => {
+        const enc = orig.slice(0, 12).toLowerCase().replace(/_/g, '-');
+        if (enc === 'utf-8' || enc.startsWith('utf-8-')) return 'utf-8';
+        if (enc === 'latin-1' || enc === 'iso-8859-1' || enc === 'iso-latin-1' ||
+            enc.startsWith('latin-1-') || enc.startsWith('iso-8859-1-') || enc.startsWith('iso-latin-1-')) return 'iso-8859-1';
+        return orig;
+      };
+      const findCookie = (lineBytes, bomFound) => {
+        let lineStr;
+        try {
+          lineStr = PyAPI.decodeBytesToStr(lineBytes, 'utf-8', 'strict', () => { throw { __cookieFail: true }; });
+        } catch (e) {
+          if (e && e.__cookieFail) ctx.err('SyntaxError', 'invalid or missing encoding declaration', '');
+          throw e;
+        }
+        const m = /^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)/.exec(lineStr);
+        if (!m) return null;
+        const enc = normalName(m[1]);
+        let known = true;
+        try { PyAPI.resolveEncoding(enc, (kind) => { throw { __encKind: kind }; }); }
+        catch (e) {
+          if (e && e.__encKind === 'LookupError') ctx.err('SyntaxError', 'unknown encoding: ' + enc, '');
+          else if (e && e.__encKind === '未対応') known = true;
+          else throw e;
+        }
+        if (bomFound) {
+          if (enc !== 'utf-8') ctx.err('SyntaxError', 'encoding problem: utf-8', '');
+          return 'utf-8-sig';
+        }
+        return enc;
+      };
+      const isBlank = (b) => {
+        let i = 0;
+        while (i < b.length && (b[i] === 0x20 || b[i] === 0x09 || b[i] === 0x0c)) i++;
+        return i >= b.length || b[i] === 0x23 || b[i] === 0x0d || b[i] === 0x0a;
+      };
+      let first = readOrStop();
+      if (first === null) return ctx.unk('detect_encoding の結果');
+      let bomFound = false;
+      let def = 'utf-8';
+      if (first.length >= 3 && first[0] === 0xef && first[1] === 0xbb && first[2] === 0xbf) {
+        bomFound = true; first = first.slice(3); def = 'utf-8-sig';
+      }
+      if (first.length === 0) return TUPLE([def, PyAPI.LIST([])]);
+      const enc1 = findCookie(first, bomFound);
+      if (enc1) return TUPLE([enc1, PyAPI.LIST([PyAPI.BYTESV(first)])]);
+      if (!isBlank(first)) return TUPLE([def, PyAPI.LIST([PyAPI.BYTESV(first)])]);
+      let second = readOrStop();
+      if (second === null) return ctx.unk('detect_encoding の結果');
+      if (second.length === 0) return TUPLE([def, PyAPI.LIST([PyAPI.BYTESV(first)])]);
+      const enc2 = findCookie(second, false);
+      if (enc2) return TUPLE([enc2, PyAPI.LIST([PyAPI.BYTESV(first), PyAPI.BYTESV(second)])]);
+      return TUPLE([def, PyAPI.LIST([PyAPI.BYTESV(first), PyAPI.BYTESV(second)])]);
+    },
     generate_tokens: unverifiedFn('tokenize.generate_tokens', 'エンジンの字句解析器は公開されていない'),
     tokenize: unverifiedFn('tokenize.tokenize', 'エンジンの字句解析器は公開されていない'),
     open: unsupportedFn('tokenize.open', 'ファイルを開く処理はファイル前提で、エンジンでは再現できない'),

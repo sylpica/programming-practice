@@ -13,6 +13,8 @@ function splitAddr(s) {
 }
 const AddressDef = {
   typeName: 'Address',
+  // CONV-R2-PYREF：この4属性は CPython では property（クラス経由でも記述子が返る）
+  descAttrs: ['display_name', 'username', 'domain', 'addr_spec'],
   construct: (ctx, args, kwargs) => {
     let display = '', username = '', domain = '';
     if (kwargs && (kwargs.username !== undefined || kwargs.domain !== undefined)) { display = kwargs.display_name ? ctx.str(kwargs.display_name) ?? '' : ''; username = kwargs.username ? ctx.str(kwargs.username) ?? '' : ''; domain = kwargs.domain ? ctx.str(kwargs.domain) ?? '' : ''; }
@@ -33,17 +35,26 @@ const AddressDef = {
 };
 const GroupDef = {
   typeName: 'Group',
+  // CONV-R2-PYREF：この2属性は CPython では property（クラス経由でも記述子が返る）
+  descAttrs: ['display_name', 'addresses'],
   construct: (ctx, args, kwargs) => {
-    let display = '', addresses = [];
-    if (kwargs) { display = kwargs.display_name ? ctx.str(kwargs.display_name) ?? '' : ''; addresses = kwargs.addresses ? (ctx.listOf(kwargs.addresses) || []) : []; }
-    else if (args.length) { display = ctx.str(args[0]) ?? ''; if (args.length > 1) addresses = ctx.listOf(args[1]) || []; }
+    // PYENGINE-R11-15 是正：Group の display_name の既定値は実 CPython では
+    // None（Group(display_name=None, addresses=None)）。引数なし・None 指定
+    // では None を保持し、明示 '' や文字列はそのまま保持する。
+    let display = NONE, addresses = [];
+    // バッチ53統合裁定（PYREF-A §4 申し送り）：kwargs が空オブジェクトでも
+    // 真扱いされ位置引数が無視される不具合を是正（実 CPython では
+    // Group('Team', ()).display_name == 'Team'）。位置引数を先に適用し、
+    // キーワード引数が実際に渡された場合のみ上書きする。
+    if (args.length) { display = ctx.isNone(args[0]) ? NONE : (ctx.str(args[0]) ?? ''); if (args.length > 1) addresses = ctx.listOf(args[1]) || []; }
+    if (kwargs) { if (kwargs.display_name !== undefined) display = ctx.isNone(kwargs.display_name) ? NONE : (ctx.str(kwargs.display_name) ?? ''); if (kwargs.addresses !== undefined) addresses = ctx.listOf(kwargs.addresses) || []; }
     return ctx.native('email.headerregistry.Group', { display, addresses });
   },
   attrs: {
     display_name: (ctx, self) => self.data.display,
     addresses: (ctx, self) => TUPLE(self.data.addresses.slice()),
   },
-  str: (ctx, self) => self.data.display + ': ' + self.data.addresses.map((a) => ctx.strOf(a)).join(', ') + ';',
+  str: (ctx, self) => { const dn = ctx.isNone(self.data.display) ? 'None' : self.data.display; const addrs = self.data.addresses.map((a) => ctx.strOf(a)).join(', '); return addrs ? dn + ': ' + addrs + ';' : dn + ':;'; },
   repr: (ctx, self) => 'Group(display_name=' + ctx.repr(self.data.display) + ', addresses=[' + self.data.addresses.map((a) => ctx.repr(a)).join(', ') + '])',
   eq: (ctx, self, other) => (other && other.__native === 'email.headerregistry.Group') ? self.data.display === other.data.display : false,
   hash: () => null,

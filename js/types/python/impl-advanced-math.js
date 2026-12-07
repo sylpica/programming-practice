@@ -1,7 +1,7 @@
 /* 高度モード B7 パイロット：math モジュール全67件の意味論実装。
- * 一次情報：Python 公式ドキュメント 3.15（library/math）と CPython 3.12.3 実走
- * （fmax／fmin／signbit／isnormal／issubnormal は 3.15 で追加されたため
- * 公式ドキュメントの記述に基づく。実走照合は監査台帳に記録）。
+ * 一次情報：Python 公式ドキュメント（library/math）と CPython 3.12.3 実走。
+ * fma（3.13 追加）と fmax／fmin／signbit／isnormal／issubnormal（3.15 追加）は
+ * モデル対象の 3.12.3 には存在しないため実装しない（収束判定ラウンド第6試行 R7-V 裁定）。
  * 戻り値の型規則：原則 float。floor／ceil／trunc／gcd／lcm／factorial／
  * comb／perm／isqrt は int。frexp は (float, int)、modf は (float, float)。 */
 import { PyAPI } from './engine.js';
@@ -9,6 +9,10 @@ import { registerStdlibModule } from './stdlib-registry.js';
 import { getattrOf, callWithKwargs, isUnk } from './impl-advanced-g5-common.js';
 
 const { NUM, BOOL, TUPLE, UNK } = PyAPI;
+/* バッチ105 A2（G01-N3 是正）：正確な巨大整数を返す（PyAPI.EXACT が
+ * 安全範囲では通常の NUM へ正規化する） */
+const EXACTI = (big) => (PyAPI.EXACT ? PyAPI.EXACT(big) : UNK(BIGDESC));
+const exactBigOf = (v) => (v && v.__exact ? BigInt(v.__exact) : null);
 const F = (v) => NUM(v, true);
 const I = (v) => NUM(v, false);
 const BIGDESC = 'とても大きな整数・この説明では正確に計算しません';
@@ -37,13 +41,26 @@ function intArg(ctx, v, fname) {
   ctx.err('TypeError', 'math.' + fname + '() の引数には整数を使ってください（' + ctx.typeName(v) + ' が渡されました）', '');
   return 0;
 }
+/* バッチ107 A2（横展開）：gcd／lcm／comb／perm 用の BigInt 引数解釈。
+ * intArg は double を返すため、正確整数（__exact）の低位が落ちて誤値に
+ * なっていた（例：math.gcd(2**70+1, 2**70-1) が 2**70 を返した）。
+ * 整数値の double はそれ自体が正確な整数なので BigInt 化できる */
+function intBigArg(ctx, v, fname) {
+  if (ctx.isUnk(v)) return null;
+  const eb = exactBigOf(v);
+  if (eb !== null) return eb;
+  if (ctx.isNum(v) && !v.f) return BigInt(Math.trunc(v.v));
+  if (ctx.isBool(v)) return v.v ? 1n : 0n;
+  ctx.err('TypeError', 'math.' + fname + '() の引数には整数を使ってください（' + ctx.typeName(v) + ' が渡されました）', '');
+  return 0n;
+}
 function seqArg(ctx, v, fname) {
   const items = ctx.iterable(v);
   if (items === null) ctx.err('TypeError', 'math.' + fname + '() の引数にはリストなどの「並び」を使ってください', '');
   return items;
 }
 
-/* ---- 浮動小数点のビット操作（nextafter／ulp／signbit 用） ---- */
+/* ---- 浮動小数点のビット操作（nextafter／ulp 用） ---- */
 const _dv = new DataView(new ArrayBuffer(8));
 const f2b = (x) => { _dv.setFloat64(0, x); return _dv.getBigUint64(0); };
 const b2f = (b) => { _dv.setBigUint64(0, b); return _dv.getFloat64(0); };
@@ -229,6 +246,15 @@ function gammaPartsDD2(X) {
 }
 function gammaDD(x) {
   // x != 0, 負の整数でない double の Γ(x) を double で返す。
+  /* バッチ100 A2（PYI2-12 部分是正）：Γ(1/2)＝√π と Γ(-1/2)＝-2√π は
+   * DD 定数から直接返す（Stirling 経路では最終桁が libm とずれていた）。
+   * その他の入力の 1 ulp 差は、glibc libm 自体が正確丸めでない値
+   * （例：Γ(171) や Γ(5/2) は真値の最近接 double と libm が 1 ulp
+   * 異なる）を含むため複製不能であり、残差として報告書に記録する。 */
+  /* Γ(1/2) は CPython（libm）が sqrt(π の double) として返す値
+   * （真の √π の最近接 double より 1 ulp 下）に合わせる */
+  if (x === 0.5) return Math.sqrt(Math.PI);
+  if (x === -0.5) return ddToDouble(ddMulD(DD_SQRT_PI, -2));
   if (x < 0) {
     // 反射公式：Γ(x) = π / (sin(πx) Γ(1-x))
     const s = ddSinPi(x);
@@ -245,7 +271,7 @@ function lgammaNegDD(x) {
   return ddSub(ddSub(ddLog(DD_PI), ddLog(absS)), lgammaDD(1 - x));
 }
 
-/* ---- 正確な浮動小数点和（fsum／sumprod／fma 用：BigInt で厳密に足す） ---- */
+/* ---- 正確な浮動小数点和（fsum／sumprod 用：BigInt で厳密に足す） ---- */
 function exactParts(x) {
   // x（有限の double）を [BigInt 仮数, 指数] に分解する（x = m * 2^e）
   const b = f2b(x);
@@ -373,17 +399,19 @@ function unaryInt(name, jsFn, dunder) {
     noKwargs(ctx, kwargs, name); arity(ctx, args, 1, 1, name);
     // A6監査PYF-01：対応項目 object.__trunc__／__floor__／__ceil__ の宣言どおり、
     // インスタンスが対応ダンダーを定義していれば先に呼び出す（CPython の
-    // math.floor／ceil／trunc は引数のダンダーへ委譲する）。戻り値が整数で
-    // なければ TypeError（CPython は Integral でない戻り値を拒否する）。
+    // math.floor／ceil／trunc は引数のダンダーへ委譲する）。
+    /* PYENGINE-R20-06 是正（バッチ63）：3.12.3 実測では trunc／floor／
+     * ceil はダンダーの戻り値を型検証せずそのまま返す（__trunc__ が
+     * 'TRC' を返せば math.trunc は 'TRC'）。従来の「整数でなければ
+     * TypeError」は虚偽拒否だったため撤去し、戻り値をそのまま返す
+     * （int() 経由の __trunc__ 検証は別経路で従来どおり）。 */
     const v = args[0];
     if (v && v.__instance) {
       const m = getattrOf(ctx, v, dunder);
       if (m.value !== undefined) {
         const r = callWithKwargs(ctx, m.value, [], {});
         if (isUnk(r)) return UNK('math.' + name + ' の結果');
-        if (ctx.isNum(r) && !r.f) return SAFE(r.v) ? I(r.v) : UNK(BIGDESC);
-        if (ctx.isBool(r)) return I(r.v ? 1 : 0);
-        ctx.err('TypeError', dunder + '() が整数でない値を返しました（' + ctx.typeName(r) + '）', '');
+        return r;
       }
     }
     const x = numArg(ctx, args[0], name);
@@ -446,6 +474,14 @@ const FUNCTIONS = {
     if (Number.isNaN(x)) return F(NaN);
     if (x === Infinity) return F(Infinity);
     if (x === -Infinity || x === 0 || (x < 0 && Number.isInteger(x))) ctx.err('ValueError', 'math domain error', '');
+    /* バッチ101 A2a（F25B-06 実測）：lgamma(1)＝lgamma(2)＝0 は厳密値。
+     * Stirling 経路では -1.32349775066011e-19 の残差が出るため直接返す
+     * （真値・CPython の双方と一致する）。lgamma(0.5) は是正しない：
+     * アプリ値 0.5723649429247001 が真値の正しい丸めであり、CPython
+     * （glibc libm）値 0.5723649429247004 の方が真値から 3 ulp ずれて
+     * いることを高精度検算（mpmath 50桁）で確認したため、値をそのまま
+     * 保持する。詳細は fix101-a2a-report.md の実測表を参照。 */
+    if (x === 1 || x === 2) return F(0);
     return F(ddToDouble(x > 0 ? lgammaDD(x) : lgammaNegDD(x)));
   },
   floor: unaryInt('floor', Math.floor, '__floor__'),
@@ -543,58 +579,59 @@ const FUNCTIONS = {
     if (n < 0) ctx.err('ValueError', 'factorial() not defined for negative values', '');
     let r = 1n;
     for (let k = 2n; k <= BigInt(n); k++) r *= k;
-    return SAFE(Number(r)) && BigInt(Number(r)) === r ? I(Number(r)) : UNK(BIGDESC);
+    return EXACTI(r);
   },
   gcd: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'gcd');
     let g = 0n;
-    for (const a of args) { const iv = intArg(ctx, a, 'gcd'); if (iv === null) return UNK(BIGDESC); let x = BigInt(Math.abs(iv)); let y = g; while (y !== 0n) { const t = x % y; x = y; y = t; } g = x; }
-    return SAFE(Number(g)) ? I(Number(g)) : UNK(BIGDESC);
+    for (const a of args) { const bv = intBigArg(ctx, a, 'gcd'); if (bv === null) return UNK(BIGDESC); let x = bv < 0n ? -bv : bv; let y = g; while (y !== 0n) { const t = x % y; x = y; y = t; } g = x; }
+    return EXACTI(g);
   },
   lcm: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'lcm');
     let l = 1n;
     for (const a of args) {
-      const iv = intArg(ctx, a, 'lcm'); if (iv === null) return UNK(BIGDESC);
-      const x = BigInt(Math.abs(iv));
+      const bv = intBigArg(ctx, a, 'lcm'); if (bv === null) return UNK(BIGDESC);
+      const x = bv < 0n ? -bv : bv;
       if (x === 0n || l === 0n) { l = 0n; continue; }
       let p = l, q = x; while (q !== 0n) { const t = p % q; p = q; q = t; }
       l = (l / p) * x;
     }
-    return SAFE(Number(l)) && BigInt(Number(l)) === l ? I(Number(l)) : UNK(BIGDESC);
+    return EXACTI(l);
   },
   comb: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'comb'); arity(ctx, args, 2, 2, 'comb');
-    const n = intArg(ctx, args[0], 'comb'), k = intArg(ctx, args[1], 'comb');
+    const n = intBigArg(ctx, args[0], 'comb'), k = intBigArg(ctx, args[1], 'comb');
     if (n === null || k === null) return UNK(BIGDESC);
-    if (n < 0 || k < 0) ctx.err('ValueError', 'comb() not defined for negative values', '');
+    if (n < 0n || k < 0n) ctx.err('ValueError', 'comb() not defined for negative values', '');
     if (k > n) return I(0);
-    const kk = Math.min(k, n - k);
+    const kk = k < n - k ? k : n - k;
     let r = 1n;
-    for (let i = 0; i < kk; i++) r = (r * BigInt(n - i)) / BigInt(i + 1);
-    return SAFE(Number(r)) && BigInt(Number(r)) === r ? I(Number(r)) : UNK(BIGDESC);
+    for (let i = 0n; i < kk; i++) r = (r * (n - i)) / (i + 1n);
+    return EXACTI(r);
   },
   perm: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'perm'); arity(ctx, args, 1, 2, 'perm');
-    const n = intArg(ctx, args[0], 'perm');
-    const k = args.length === 2 ? intArg(ctx, args[1], 'perm') : n;
+    const n = intBigArg(ctx, args[0], 'perm');
+    const k = args.length === 2 ? intBigArg(ctx, args[1], 'perm') : n;
     if (n === null || k === null) return UNK(BIGDESC);
-    if (n < 0 || k < 0) ctx.err('ValueError', 'perm() not defined for negative values', '');
+    if (n < 0n || k < 0n) ctx.err('ValueError', 'perm() not defined for negative values', '');
     if (k > n) return I(0);
     let r = 1n;
-    for (let i = 0; i < k; i++) r *= BigInt(n - i);
-    return SAFE(Number(r)) && BigInt(Number(r)) === r ? I(Number(r)) : UNK(BIGDESC);
+    for (let i = 0n; i < k; i++) r *= n - i;
+    return EXACTI(r);
   },
   isqrt: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'isqrt'); arity(ctx, args, 1, 1, 'isqrt');
     const n = intArg(ctx, args[0], 'isqrt');
     if (n === null) return UNK(BIGDESC);
     if (n < 0) ctx.err('ValueError', 'isqrt() argument must be nonnegative', '');
-    const N = BigInt(n);
-    let r = BigInt(Math.floor(Math.sqrt(n)));
+    /* バッチ105 A2：引数が正確整数（__exact）の場合はその正確値で計算する */
+    const N = exactBigOf(args[0]) !== null ? exactBigOf(args[0]) : BigInt(n);
+    let r = BigInt(Math.floor(Math.sqrt(Number(N))));
     while ((r + 1n) * (r + 1n) <= N) r += 1n;
     while (r * r > N) r -= 1n;
-    return I(Number(r));
+    return EXACTI(r);
   },
   isfinite: (ctx, args, kwargs) => { noKwargs(ctx, kwargs, 'isfinite'); arity(ctx, args, 1, 1, 'isfinite'); return BOOL(Number.isFinite(numArg(ctx, args[0], 'isfinite'))); },
   isinf: (ctx, args, kwargs) => { noKwargs(ctx, kwargs, 'isinf'); arity(ctx, args, 1, 1, 'isinf'); const x = numArg(ctx, args[0], 'isinf'); return BOOL(x === Infinity || x === -Infinity); },
@@ -716,51 +753,7 @@ const FUNCTIONS = {
     if (ef >= 1) return F(b2f(BigInt(ef) << 52n));
     return F(b2f(1n << BigInt(expField - 1))); // 結果が非正規化数になる場合
   },
-  fma: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'fma'); arity(ctx, args, 3, 3, 'fma');
-    const x = numArg(ctx, args[0], 'fma'), y = numArg(ctx, args[1], 'fma'), z = numArg(ctx, args[2], 'fma');
-    if (Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(z)) return F(NaN);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) {
-      const p = x * y;
-      if (Number.isNaN(p)) return F(NaN);
-      return F(p + z);
-    }
-    if (!Number.isFinite(z)) return F(z);
-    const [mx, ex] = exactParts(x), [my, ey] = exactParts(y), [mz, ez] = exactParts(z);
-    const r = exactSumToFloat([[mx * my, ex + ey], [mz, ez]]);
-    if (r.overflow) ctx.err('OverflowError', 'math range error', '');
-    return F(r.v);
-  },
-  /* 3.15 で追加（公式ドキュメントの記述に基づく実装） */
-  fmax: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'fmax'); arity(ctx, args, 2, 2, 'fmax');
-    const x = numArg(ctx, args[0], 'fmax'), y = numArg(ctx, args[1], 'fmax');
-    if (Number.isNaN(x)) return F(y);
-    if (Number.isNaN(y)) return F(x);
-    return F(Math.max(x, y));
-  },
-  fmin: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'fmin'); arity(ctx, args, 2, 2, 'fmin');
-    const x = numArg(ctx, args[0], 'fmin'), y = numArg(ctx, args[1], 'fmin');
-    if (Number.isNaN(x)) return F(y);
-    if (Number.isNaN(y)) return F(x);
-    return F(Math.min(x, y));
-  },
-  signbit: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'signbit'); arity(ctx, args, 1, 1, 'signbit');
-    const x = numArg(ctx, args[0], 'signbit');
-    return BOOL((f2b(x) >> 63n) === 1n);
-  },
-  isnormal: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'isnormal'); arity(ctx, args, 1, 1, 'isnormal');
-    const x = numArg(ctx, args[0], 'isnormal');
-    return BOOL(Number.isFinite(x) && x !== 0 && Math.abs(x) >= MIN_NORMAL);
-  },
-  issubnormal: (ctx, args, kwargs) => {
-    noKwargs(ctx, kwargs, 'issubnormal'); arity(ctx, args, 1, 1, 'issubnormal');
-    const x = numArg(ctx, args[0], 'issubnormal');
-    return BOOL(Number.isFinite(x) && x !== 0 && Math.abs(x) < MIN_NORMAL);
-  },
+  /* fma（3.13 追加）／fmax／fmin／signbit／isnormal／issubnormal（3.15 追加）はモデル対象の CPython 3.12.3 には存在しないため登録しない（R7-V 裁定）。 */
 };
 
 function frexpRaw(x) {

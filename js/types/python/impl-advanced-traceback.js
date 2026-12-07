@@ -9,7 +9,7 @@
  * 標準エラー出力への書き込みで、エンジンにその出力路が無いため
  * 未検証に倒す。 */
 import { PyAPI } from './engine.js';
-import { I, BOOL, NONE, LIST, DICT, unverifiedFn, unverifiedMethod } from './impl-advanced-g8-common.js';
+import { I, BOOL, NONE, LIST, DICT, unverifiedFn, unverifiedMethod, unsupportedFn, unsupportedMethod } from './impl-advanced-g8-common.js';
 import { registerStdlibModule, registerStdlibClass } from './stdlib-registry.js';
 
 const { dictSet } = PyAPI;
@@ -41,7 +41,10 @@ const frameSummaryDef = {
   typeName: 'FrameSummary',
   construct: (ctx, args, kwargs) => {
     if (args.length < 3) ctx.err('TypeError', 'FrameSummary() の引数が不足しています', '');
-    return makeFrameSummary(ctx, args[0], args[1], args[2], args.length > 3 ? args[3] : NONE,
+    // CONV-R2-PYREF：CPython 3.12.3 では line／colno 等はキーワード専用で、
+    // 4つ目を位置引数で渡すと TypeError（実走確認）。従来は位置でも受理していた。
+    if (args.length > 3) ctx.err('TypeError', 'FrameSummary() の4つ目以降の引数（line など）はキーワードで渡してください', '');
+    return makeFrameSummary(ctx, args[0], args[1], args[2], 'line' in kwargs ? kwargs.line : NONE,
       'colno' in kwargs ? kwargs.colno : NONE, 'end_lineno' in kwargs ? kwargs.end_lineno : NONE,
       'end_colno' in kwargs ? kwargs.end_colno : NONE);
   },
@@ -55,17 +58,36 @@ const frameSummaryDef = {
     end_colno: (ctx, self) => self.data.endColno,
   },
   repr: (ctx, self) => frameRepr(self),
+  /* PYREF-B-R14-06 是正：FrameSummary は tuple のサブクラスではないが
+   * __iter__／__getitem__／__len__／__eq__ を持つ系列型であり、tuple との
+   * 等価比較（両方向）・包含・bool インデックス・reversed() が実物で
+   * 成立する（実 CPython 3.12.3 実測）。従来は tuple との eq が黙って
+   * False、包含・bool 添字・reversed() が虚偽 TypeError だった。
+   * スライスは従来どおり名指しの未対応停止のまま。 */
   eq: (ctx, self, other) => {
-    const o = frameFromValue(ctx, other);
-    if (!o) return null;
-    return ['filename', 'lineno', 'name', 'line'].every((k) => ctx.eq(self.data[k], o.data[k]) === true);
+    const mine = [self.data.filename, self.data.lineno, self.data.name, PyAPI.isNone(self.data.line) ? '' : self.data.line];
+    let ov = null;
+    if (other && other.__native === 'traceback.FrameSummary') ov = [other.data.filename, other.data.lineno, other.data.name, PyAPI.isNone(other.data.line) ? '' : other.data.line];
+    else ov = PyAPI.tupleValsOf(other);
+    if (!ov) return null;
+    if (ov.length !== 4) return false;
+    for (let i = 0; i < 4; i++) { const e = ctx.eq(mine[i], ov[i]); if (e !== true) return e; }
+    return true;
   },
+  contains: (ctx, self, item) => [self.data.filename, self.data.lineno, self.data.name, PyAPI.isNone(self.data.line) ? '' : self.data.line].some((v) => ctx.eq(v, item) === true),
+  tupleLike: true,
+  // CONV-R5-PYENGINE：実 CPython の FrameSummary は __eq__ を持ち
+  // __hash__ が None のため unhashable（3.12.3 実走で TypeError を確認）。
+  hash: () => null,
   len: () => 4,
   iter: (ctx, self) => [self.data.filename, self.data.lineno, self.data.name, PyAPI.isNone(self.data.line) ? '' : self.data.line],
   getitem: (ctx, self, key) => {
-    if (ctx.isNum(key)) {
+    // PYREF-B-R14-06 是正：bool インデックスも実物どおり数値として受理する
+    if (key && key.__slice) return ctx.NOT_HANDLED;
+    const n = ctx.int(key);
+    if (n !== null && n !== undefined) {
       const vals = [self.data.filename, self.data.lineno, self.data.name, PyAPI.isNone(self.data.line) ? '' : self.data.line];
-      let idx = ctx.int(key);
+      let idx = n;
       if (idx < 0) idx += 4;
       if (idx < 0 || idx >= 4) ctx.err('IndexError', 'tuple index out of range', '');
       return vals[idx];
@@ -193,7 +215,9 @@ const tracebackExceptionDef = {
     offset: unverifiedFn('traceback.TracebackException.offset', REASON_POS),
     end_offset: unverifiedFn('traceback.TracebackException.end_offset', REASON_POS),
     text: unverifiedFn('traceback.TracebackException.text', REASON_POS),
-    msg: unverifiedFn('traceback.TracebackException.msg', REASON_POS),
+    /* msg は 3.13 以降の属性で項目は未対応。未検証として未確定値を返すと
+     * 項目表示と食い違うため、未対応として停止する（CONV-R8-PYREF-B）。 */
+    msg: unsupportedFn('traceback.TracebackException.msg', 'トレースバックオブジェクトのモデルが無いため'),
   },
   methods: {
     format: (ctx, self, args, kwargs) => LIST(formatExcLines(ctx, self)),
@@ -247,7 +271,28 @@ const FUNCTIONS = {
   extract_stack: unverifiedFn('traceback.extract_stack', 'フレームオブジェクトはエンジンに存在しない'),
   format_tb: unverifiedFn('traceback.format_tb', 'トレースバックオブジェクトはエンジンに存在しない'),
   format_stack: unverifiedFn('traceback.format_stack', 'フレームオブジェクトはエンジンに存在しない'),
-  format_exc: unverifiedFn('traceback.format_exc', 'エンジンは直近の例外のトレースバックを保持していない'),
+  /* バッチ100 A2（PYI2-08 是正）：format_exc は従来プレースホルダを
+   * 返していた。処理中の例外はエンジンが stdlib ctx へ公開しておらず
+   * （sys.exc_info も未検証）、例外が無い文脈での正答
+   * 'NoneType: None\n' と except 節内での実トレースバックを impl 側
+   * から区別できない。虚偽の確定文字列を返さないため、print_exc と
+   * 同じく未検証（未確定）へ倒す。明示引数を取る format_exception／
+   * format_exception_only は従来どおり実文字列を返す。 */
+  /* バッチ105 A2（G01-PYI2-08 是正）：エンジンが処理中の例外を
+   * ctx.currentExc105 で公開するようになったため、format_exc を実装する。
+   * 例外が無い文脈では実物どおり 'NoneType: None\n'。例外がある文脈では
+   * 最終行（型名：メッセージ）が決定的に再現できる。フレームのファイル名は
+   * エンジンが保持しないため、実物が対話実行（<string>）で使う表記に寄せ、
+   * 行番号は送出行を使う。メッセージ未知の例外では未確定へ倒す */
+  format_exc: (ctx, args, kwargs) => {
+    const lim = args && args.length ? ctx.int(args[0]) : null;
+    if (lim !== null && lim !== undefined && lim <= 0) return '';
+    const cur = typeof ctx.currentExc105 === 'function' ? ctx.currentExc105() : null;
+    if (!cur) return 'NoneType: None\n';
+    if (cur.excStr == null) return ctx.unk('traceback.format_exc の結果（例外のメッセージが未確定）');
+    const last = cur.excStr ? cur.kind + ': ' + cur.excStr : cur.kind;
+    return 'Traceback (most recent call last):\n  File "<string>", line ' + (cur.line || 1) + ', in <module>\n' + last + '\n';
+  },
   walk_stack: unverifiedFn('traceback.walk_stack', 'フレームオブジェクトはエンジンに存在しない'),
   walk_tb: unverifiedFn('traceback.walk_tb', 'トレースバックオブジェクトはエンジンに存在しない'),
   clear_frames: unverifiedFn('traceback.clear_frames', 'トレースバックオブジェクトはエンジンに存在しない'),

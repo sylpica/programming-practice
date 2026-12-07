@@ -16,6 +16,34 @@ export function noKwargs(ctx, kwargs, fname) {
 export function arity(ctx, args, min, max, fname) {
   if (args.length < min || args.length > max) ctx.err('TypeError', fname + '() の引数の数が合いません（' + args.length + '個渡されました）', 'リファレンスで使い方を確認してください');
 }
+/* PYREF-B-R16-01／02 是正：namedtuple の __new__ の引数割当を実
+ * CPython 3.12.3 の文面どおりに行う共有ヘルパ。位置引数はフィールド順、
+ * キーワードは名前で割り当て、過多・未知キーワード・重複・不足は
+ * namedtuple の生成コードと同一の TypeError 文面で停止する（従来は
+ * 不足分を ''／b''／0 で埋めて値を捏造したり、不足件数を固定文面で
+ * 誤報したりしていた）。clsName は文面に使う表示名で、Bytes 版でも
+ * 文字列版のクラス名を使う実物の癖は呼び出し側で寄せる。 */
+export function ntAssignArgs(ctx, clsName, fieldNames, args, kwargs) {
+  const values = new Array(fieldNames.length).fill(undefined);
+  if (args.length > fieldNames.length)
+    ctx.err('TypeError', clsName + '.__new__() takes ' + (fieldNames.length + 1) + ' positional arguments but ' + (args.length + 1) + ' were given', '');
+  args.forEach((v, i) => { values[i] = v; });
+  for (const k of Object.keys(kwargs || {})) {
+    const i = fieldNames.indexOf(k);
+    if (i < 0) ctx.err('TypeError', clsName + ".__new__() got an unexpected keyword argument '" + k + "'", '');
+    if (values[i] !== undefined) ctx.err('TypeError', clsName + ".__new__() got multiple values for argument '" + k + "'", '');
+    values[i] = kwargs[k];
+  }
+  const missing = fieldNames.filter((_, i) => values[i] === undefined);
+  if (missing.length) {
+    const quoted = missing.map((f) => "'" + f + "'");
+    const list = quoted.length === 1 ? quoted[0]
+      : quoted.length === 2 ? quoted[0] + ' and ' + quoted[1]
+      : quoted.slice(0, -1).join(', ') + ', and ' + quoted[quoted.length - 1];
+    ctx.err('TypeError', clsName + '.__new__() missing ' + missing.length + ' required positional argument' + (missing.length > 1 ? 's' : '') + ': ' + list, '');
+  }
+  return values;
+}
 /* 未対応の関数：理由を述べて例外として停止する（F-03 の正直な停止）。 */
 export function unsupportedFn(fname, reason) {
   return (ctx) => { ctx.err('未対応', fname + ' は本アプリの高度モードでは未対応です（' + reason + '）', ''); return UNK(fname); };

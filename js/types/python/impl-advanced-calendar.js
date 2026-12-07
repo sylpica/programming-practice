@@ -2,9 +2,9 @@
  * 一次情報：公式ドキュメント 3.15 library/calendar、CPython 3.12.3 実走、
  * および CPython 同梱 calendar.py のアルゴリズム（整形規則の正本）。
  * 曜日・月名は C ロケール（英語）。Locale 系はロケール依存のため未検証。
- * iter 系はエンジン都合でリストとして実体化する（報告書に記録）。 */
+ * iter 系はエンジン都合でリストとして実体化する。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, makeNative, NOT_HANDLED } from './stdlib-registry.js';
+import { registerStdlibModule, makeNative, NOT_HANDLED, registerRunStateReset } from './stdlib-registry.js';
 import {
   I, BOOL, NONE, LIST, TUPLE, isLeap, daysInMonth, toOrdinal, weekdayOf,
   intArg, strArg, noKwargs, DAY_NAMES, DAY_ABBR, MONTH_NAMES, MONTH_ABBR,
@@ -12,6 +12,15 @@ import {
 
 const CALQ = 'calendar.Calendar';
 const unverified = (ctx, what, why) => { ctx.diag('未検証：' + what + ' は ' + why + ' ため、この説明では値を確定できません'); return ctx.unk(what + '（未検証）'); };
+// バッチ50統合裁定（第7試行 XDATA 申し送りの対是正）：実 CPython では
+// calendar の各メソッドは仮引数名でのキーワード指定を受け付けるが、
+// kwargs を宣言していないメソッドはキーワードを黙って落とし、必須引数が
+// 「不明」として虚偽の TypeError になっていた（例：prweek(wk, width=2)、
+// monthdays2calendar(year=…, month=…)。CPython 3.12.3 の inspect.signature
+// と実走で全メソッド分を確認）。位置引数があればそれを優先する（本
+// ファイルの formatmonth 等の既存の解決順序と同一）。
+const kwArg = (args, kwargs, i, name) => args.length > i ? args[i] : (kwargs ? kwargs[name] : undefined);
+const kwInt = (ctx, args, kwargs, i, name, label) => intArg(ctx, kwArg(args, kwargs, i, name), label || name);
 
 /* ---------- Day／Month（IntEnum） ---------- */
 const DAY_MEMBERS = DAY_NAMES.map((nm, i) => makeNative('calendar.Day', { v: i, name: nm.toUpperCase() }));
@@ -66,7 +75,7 @@ const monthDef = enumDef('calendar.Month', MONTH_MEMBERS, 'Month');
 
 /* ---------- 暦ヘルパ ---------- */
 function monthrangeCalc(ctx, year, month) {
-  if (month < 1 || month > 12) ctx.err('calendar.IllegalMonthError', 'bad month number ' + month + '; must be 1-12', '');
+  if (month < 1 || month > 12) ctx.errAttrs('calendar.IllegalMonthError', 'bad month number ' + month + '; must be 1-12', { month: I(month) }, '');
   return { day1: weekdayOf(year, month, 1), ndays: daysInMonth(year, month) };
 }
 function iterMonthDays(fwd, year, month, ctx) {
@@ -141,32 +150,32 @@ const calendarDef = {
   },
   methods: {
     getfirstweekday: (ctx, self) => I(((self.data.fwd % 7) + 7) % 7),
-    setfirstweekday: (ctx, self, args) => { self.data.fwd = intArg(ctx, args[0], 'setfirstweekday() の引数'); return NONE; },
+    setfirstweekday: (ctx, self, args, kwargs) => { self.data.fwd = intArg(ctx, kwArg(args, kwargs, 0, 'firstweekday'), 'setfirstweekday() の引数'); return NONE; },
     iterweekdays: (ctx, self) => {
       const f = ((self.data.fwd % 7) + 7) % 7;
       const out = [];
       for (let i = 0; i < 7; i++) out.push((f + i) % 7);
       return ints(out);
     },
-    itermonthdays: (ctx, self, args) => ints(iterMonthDays(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx)),
-    itermonthdays2: (ctx, self, args) => {
+    itermonthdays: (ctx, self, args, kwargs) => ints(iterMonthDays(((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx)),
+    itermonthdays2: (ctx, self, args, kwargs) => {
       const f = ((self.data.fwd % 7) + 7) % 7;
-      const days = iterMonthDays(f, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx);
+      const days = iterMonthDays(f, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx);
       return tuples(days.map((d, i) => [d, (f + i) % 7]));
     },
-    itermonthdays3: (ctx, self, args) => tuples(iterMonthDays3(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx)),
-    itermonthdays4: (ctx, self, args) => {
+    itermonthdays3: (ctx, self, args, kwargs) => tuples(iterMonthDays3(((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx)),
+    itermonthdays4: (ctx, self, args, kwargs) => {
       const f = ((self.data.fwd % 7) + 7) % 7;
-      const days = iterMonthDays3(f, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx);
+      const days = iterMonthDays3(f, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx);
       return tuples(days.map(([y, m, d], i) => [y, m, d, (f + i) % 7]));
     },
-    itermonthdates: (ctx, self, args) => LIST(iterMonthDays3(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx).map(([y, m, d]) => makeDateVal(ctx, y, m, d))),
-    monthdatescalendar: (ctx, self, args) => monthDatesCal(ctx, ((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month')),
-    monthdayscalendar: (ctx, self, args) => monthDaysCal(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx),
-    monthdays2calendar: (ctx, self, args) => monthDays2Cal(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), ctx),
-    yeardatescalendar: (ctx, self, args) => yearCal(ctx, ((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), args.length > 1 ? intArg(ctx, args[1], 'width') : 3, 'dates'),
-    yeardayscalendar: (ctx, self, args) => yearCal(ctx, ((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), args.length > 1 ? intArg(ctx, args[1], 'width') : 3, 'days'),
-    yeardays2calendar: (ctx, self, args) => yearCal(ctx, ((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'year'), args.length > 1 ? intArg(ctx, args[1], 'width') : 3, 'days2'),
+    itermonthdates: (ctx, self, args, kwargs) => LIST(iterMonthDays3(((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx).map(([y, m, d]) => makeDateVal(ctx, y, m, d))),
+    monthdatescalendar: (ctx, self, args, kwargs) => monthDatesCal(ctx, ((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month')),
+    monthdayscalendar: (ctx, self, args, kwargs) => monthDaysCal(((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx),
+    monthdays2calendar: (ctx, self, args, kwargs) => monthDays2Cal(((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), kwInt(ctx, args, kwargs, 1, 'month'), ctx),
+    yeardatescalendar: (ctx, self, args, kwargs) => yearCal(ctx, ((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), args.length > 1 ? intArg(ctx, args[1], 'width') : (kwargs.width !== undefined ? intArg(ctx, kwargs.width, 'width') : 3), 'dates'),
+    yeardayscalendar: (ctx, self, args, kwargs) => yearCal(ctx, ((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), args.length > 1 ? intArg(ctx, args[1], 'width') : (kwargs.width !== undefined ? intArg(ctx, kwargs.width, 'width') : 3), 'days'),
+    yeardays2calendar: (ctx, self, args, kwargs) => yearCal(ctx, ((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'year'), args.length > 1 ? intArg(ctx, args[1], 'width') : (kwargs.width !== undefined ? intArg(ctx, kwargs.width, 'width') : 3), 'days2'),
   },
   repr: (ctx, self) => '<calendar.Calendar object>',
 };
@@ -186,25 +195,34 @@ function textFormatDay(day, width) {
 function textFormatWeek(weekPairs, width) {
   return weekPairs.map(([d]) => textFormatDay(d, width)).join(' ');
 }
-function textFormatWeekday(fwd, day, width) {
-  const names = width >= 9 ? DAY_NAMES : DAY_ABBR;
-  return pyCenter(names[day].slice(0, width), width);
+// 収束R5 PY-REF是正：JS 配列の範囲外参照は undefined を返し、月名に文字列
+// 'undefined' が混入していた（実 CPython は list 添字で IndexError）。
+// Python のリスト添字意味論（負数添字可・範囲外は IndexError）を再現する。
+function pyListIndex(ctx, arr, idx) {
+  let i = idx;
+  if (i < 0) i += arr.length;
+  if (i < 0 || i >= arr.length) ctx.err('IndexError', 'list index out of range', '');
+  return arr[i];
 }
-function textFormatWeekheader(fwd, width) {
+function textFormatWeekday(ctx, fwd, day, width) {
+  const names = width >= 9 ? DAY_NAMES : DAY_ABBR;
+  return pyCenter(pyListIndex(ctx, names, day).slice(0, width), width);
+}
+function textFormatWeekheader(ctx, fwd, width) {
   const out = [];
-  for (let i = 0; i < 7; i++) out.push(textFormatWeekday(fwd, (fwd + i) % 7, width));
+  for (let i = 0; i < 7; i++) out.push(textFormatWeekday(ctx, fwd, (fwd + i) % 7, width));
   return out.join(' ');
 }
-function textFormatMonthname(year, month, width, withyear) {
-  let s = MONTH_NAMES[month];
+function textFormatMonthname(ctx, year, month, width, withyear) {
+  let s = pyListIndex(ctx, MONTH_NAMES, month);
   if (withyear) s = s + ' ' + year;
   return pyCenter(s, width);
 }
 function textFormatMonth(ctx, fwd, year, month, w, l) {
   w = Math.max(2, w); l = Math.max(1, l);
-  let s = rstrip(textFormatMonthname(year, month, 7 * (w + 1) - 1, true));
+  let s = rstrip(textFormatMonthname(ctx, year, month, 7 * (w + 1) - 1, true));
   s += '\n'.repeat(l);
-  s += rstrip(textFormatWeekheader(fwd, w));
+  s += rstrip(textFormatWeekheader(ctx, fwd, w));
   s += '\n'.repeat(l);
   const days = iterMonthDays(fwd, year, month, ctx);
   const pairs = days.map((d, i) => [d, (fwd + i) % 7]);
@@ -223,7 +241,7 @@ function textFormatYear(ctx, fwd, year, w, l, c, m) {
   const v = [];
   v.push(rstrip(pyCenter(String(year), colwidth * m + c * (m - 1))));
   v.push('\n'.repeat(l));
-  const header = textFormatWeekheader(fwd, w);
+  const header = textFormatWeekheader(ctx, fwd, w);
   // yeardays2calendar(year, m) 相当の行構造
   for (let rowIx = 0; rowIx * m < 12; rowIx++) {
     const monthNums = [];
@@ -234,7 +252,7 @@ function textFormatYear(ctx, fwd, year, w, l, c, m) {
       return chunk7(pairs);
     });
     v.push('\n'.repeat(l));
-    v.push(rstrip(formatstring(monthNums.map((mn) => textFormatMonthname(year, mn, colwidth, false)), colwidth, c)));
+    v.push(rstrip(formatstring(monthNums.map((mn) => textFormatMonthname(ctx, year, mn, colwidth, false)), colwidth, c)));
     v.push('\n'.repeat(l));
     v.push(rstrip(formatstring(monthNums.map(() => header), colwidth, c)));
     v.push('\n'.repeat(l));
@@ -254,33 +272,51 @@ const textCalendarDef = {
   attrs: calendarDef.attrs,
   methods: {
     ...calendarDef.methods,
-    formatday: (ctx, self, args) => textFormatDay(intArg(ctx, args[0], 'day'), intArg(ctx, args[2], 'width')),
-    formatweek: (ctx, self, args) => {
-      const items = ctx.listOf(args[0]);
+    formatday: (ctx, self, args, kwargs) => textFormatDay(kwInt(ctx, args, kwargs, 0, 'day'), kwInt(ctx, args, kwargs, 2, 'width')),
+    formatweek: (ctx, self, args, kwargs) => {
+      const items = ctx.listOf(kwArg(args, kwargs, 0, 'theweek'));
       if (!items) ctx.err('TypeError', 'formatweek() には (day, weekday) のリストを使ってください', '');
       const pairs = items.map((t) => { const p = ctx.listOf(t); return [ctx.int(p[0]), ctx.int(p[1])]; });
-      return textFormatWeek(pairs, intArg(ctx, args[1], 'width'));
+      return textFormatWeek(pairs, kwInt(ctx, args, kwargs, 1, 'width'));
     },
-    formatweekday: (ctx, self, args) => textFormatWeekday(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'day'), intArg(ctx, args[1], 'width')),
-    formatweekheader: (ctx, self, args) => textFormatWeekheader(((self.data.fwd % 7) + 7) % 7, intArg(ctx, args[0], 'width')),
+    formatweekday: (ctx, self, args, kwargs) => textFormatWeekday(ctx, ((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'day'), kwInt(ctx, args, kwargs, 1, 'width')),
+    formatweekheader: (ctx, self, args, kwargs) => textFormatWeekheader(ctx, ((self.data.fwd % 7) + 7) % 7, kwInt(ctx, args, kwargs, 0, 'width')),
     formatmonthname: (ctx, self, args, kwargs) => {
       const withyear = kwargs.withyear !== undefined ? ctx.truthy(kwargs.withyear) : (args.length > 3 ? ctx.truthy(args[3]) : true);
-      return textFormatMonthname(intArg(ctx, args[0], 'year'), intArg(ctx, args[1], 'month'), intArg(ctx, args[2], 'width'), withyear);
+      return textFormatMonthname(ctx, kwInt(ctx, args, kwargs, 0, 'theyear', 'year'), kwInt(ctx, args, kwargs, 1, 'themonth', 'month'), kwInt(ctx, args, kwargs, 2, 'width'), withyear);
     },
     formatmonth: (ctx, self, args, kwargs) => {
-      const y = intArg(ctx, args[0], 'year'), mo = intArg(ctx, args[1], 'month');
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year'), mo = kwInt(ctx, args, kwargs, 1, 'themonth', 'month');
       const w = args.length > 2 ? intArg(ctx, args[2], 'w') : (kwargs.w !== undefined ? intArg(ctx, kwargs.w, 'w') : 0);
       const l = args.length > 3 ? intArg(ctx, args[3], 'l') : (kwargs.l !== undefined ? intArg(ctx, kwargs.l, 'l') : 0);
       return textFormatMonth(ctx, ((self.data.fwd % 7) + 7) % 7, y, mo, w, l);
     },
     formatyear: (ctx, self, args, kwargs) => {
-      const y = intArg(ctx, args[0], 'year');
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year');
       const g = (i, k, def) => args.length > i ? intArg(ctx, args[i], k) : (kwargs[k] !== undefined ? intArg(ctx, kwargs[k], k) : def);
       return textFormatYear(ctx, ((self.data.fwd % 7) + 7) % 7, y, g(1, 'w', 2), g(2, 'l', 1), g(3, 'c', 6), g(4, 'm', 3));
     },
-    prmonth: (ctx) => unverified(ctx, 'TextCalendar.prmonth()', '標準出力への表示はエンジンから再現できない'),
-    prweek: (ctx) => unverified(ctx, 'TextCalendar.prweek()', '標準出力への表示はエンジンから再現できない'),
-    pryear: (ctx) => unverified(ctx, 'TextCalendar.pryear()', '標準出力への表示はエンジンから再現できない'),
+    prmonth: (ctx, self, args, kwargs) => {
+      // X1：print(self.formatmonth(...), end='') を ctx.emit で再現
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year'), mo = kwInt(ctx, args, kwargs, 1, 'themonth', 'month');
+      const w = args.length > 2 ? intArg(ctx, args[2], 'w') : (kwargs.w !== undefined ? intArg(ctx, kwargs.w, 'w') : 0);
+      const l = args.length > 3 ? intArg(ctx, args[3], 'l') : (kwargs.l !== undefined ? intArg(ctx, kwargs.l, 'l') : 0);
+      ctx.emit(textFormatMonth(ctx, ((self.data.fwd % 7) + 7) % 7, y, mo, w, l));
+      return NONE;
+    },
+    prweek: (ctx, self, args, kwargs) => {
+      const items = ctx.listOf(kwArg(args, kwargs, 0, 'theweek'));
+      if (!items) ctx.err('TypeError', 'prweek() には (day, weekday) のリストを使ってください', '');
+      const pairs = items.map((t) => { const pp = ctx.listOf(t); return [ctx.int(pp[0]), ctx.int(pp[1])]; });
+      ctx.emit(textFormatWeek(pairs, kwInt(ctx, args, kwargs, 1, 'width')));
+      return NONE;
+    },
+    pryear: (ctx, self, args, kwargs) => {
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year');
+      const g = (i, k, def) => args.length > i ? intArg(ctx, args[i], k) : (kwargs[k] !== undefined ? intArg(ctx, kwargs[k], k) : def);
+      ctx.emit(textFormatYear(ctx, ((self.data.fwd % 7) + 7) % 7, y, g(1, 'w', 0), g(2, 'l', 0), g(3, 'c', 6), g(4, 'm', 3)));
+      return NONE;
+    },
   },
   repr: () => '<calendar.TextCalendar object>',
 };
@@ -295,7 +331,7 @@ function htmlFormatMonth(ctx, fwd, year, month, withyear) {
   const v = [];
   v.push('<table border="0" cellpadding="0" cellspacing="0" class="month">');
   v.push('\n');
-  const title = withyear ? MONTH_NAMES[month] + ' ' + year : MONTH_NAMES[month];
+  const title = withyear ? pyListIndex(ctx, MONTH_NAMES, month) + ' ' + year : pyListIndex(ctx, MONTH_NAMES, month);
   v.push('<tr><th colspan="7" class="month">' + title + '</th></tr>');
   v.push('\n');
   let hdr = '';
@@ -347,32 +383,55 @@ const htmlCalendarDef = {
   methods: {
     ...calendarDef.methods,
     formatmonthname: (ctx, self, args, kwargs) => {
-      const y = intArg(ctx, args[0], 'year'), mo = intArg(ctx, args[1], 'month');
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year'), mo = kwInt(ctx, args, kwargs, 1, 'themonth', 'month');
       const withyear = kwargs.withyear !== undefined ? ctx.truthy(kwargs.withyear) : (args.length > 2 ? ctx.truthy(args[2]) : true);
-      const title = withyear ? MONTH_NAMES[mo] + ' ' + y : MONTH_NAMES[mo];
+      const title = withyear ? pyListIndex(ctx, MONTH_NAMES, mo) + ' ' + y : pyListIndex(ctx, MONTH_NAMES, mo);
       return '<tr><th colspan="7" class="month">' + title + '</th></tr>';
     },
     formatmonth: (ctx, self, args, kwargs) => {
-      const y = intArg(ctx, args[0], 'year'), mo = intArg(ctx, args[1], 'month');
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year'), mo = kwInt(ctx, args, kwargs, 1, 'themonth', 'month');
       const withyear = kwargs.withyear !== undefined ? ctx.truthy(kwargs.withyear) : (args.length > 2 ? ctx.truthy(args[2]) : true);
       return htmlFormatMonth(ctx, ((self.data.fwd % 7) + 7) % 7, y, mo, withyear);
     },
     formatyear: (ctx, self, args, kwargs) => {
-      const y = intArg(ctx, args[0], 'year');
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year');
       const width = args.length > 1 ? intArg(ctx, args[1], 'width') : (kwargs.width !== undefined ? intArg(ctx, kwargs.width, 'width') : 3);
       return htmlFormatYear(ctx, ((self.data.fwd % 7) + 7) % 7, y, width);
     },
-    formatyearpage: (ctx) => unverified(ctx, 'HTMLCalendar.formatyearpage()', '戻り値が bytes で既定エンコーディングが環境依存のため'),
+    formatyearpage: (ctx, self, args, kwargs) => {
+      // X1：bytes 値モデルで再現。encoding 既定は sys.getdefaultencoding() = 'utf-8'
+      const y = kwInt(ctx, args, kwargs, 0, 'theyear', 'year');
+      const width = args.length > 1 ? intArg(ctx, args[1], 'width') : (kwargs.width !== undefined ? intArg(ctx, kwargs.width, 'width') : 3);
+      const css = args.length > 2 ? args[2] : (kwargs.css !== undefined ? kwargs.css : 'calendar.css');
+      let enc = args.length > 3 ? args[3] : (kwargs.encoding !== undefined ? kwargs.encoding : NONE);
+      if (ctx.isNone(enc)) enc = 'utf-8';
+      if (typeof enc !== 'string') ctx.err('TypeError', 'encoding には文字列を使ってください', '');
+      const errCb = (kind, msg, fix) => ctx.err(kind, msg, fix || '');
+      const resolved = PyAPI.resolveEncoding(enc, errCb);
+      const v = [];
+      v.push('<?xml version="1.0" encoding="' + enc + '"?>\n');
+      v.push('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">\n');
+      v.push('<html>\n');
+      v.push('<head>\n');
+      v.push('<meta http-equiv="Content-Type" content="text/html; charset=' + enc + '" />\n');
+      if (!ctx.isNone(css)) v.push('<link rel="stylesheet" type="text/css" href="' + ctx.strOf(css) + '" />\n');
+      v.push('<title>Calendar for ' + y + '</title>\n');
+      v.push('</head>\n');
+      v.push('<body>\n');
+      v.push(htmlFormatYear(ctx, ((self.data.fwd % 7) + 7) % 7, y, width));
+      v.push('</body>\n');
+      v.push('</html>\n');
+      return PyAPI.BYTESV(PyAPI.encodeStrToBytes(v.join(''), resolved, 'xmlcharrefreplace', errCb));
+    },
   },
   repr: () => '<calendar.HTMLCalendar object>',
 };
 
 /* ---------- Locale 系（ロケール依存→未検証） ---------- */
 function localeConstruct(kind) {
-  return (ctx, args, kwargs) => {
-    const fwd = args.length ? intArg(ctx, args[0], 'firstweekday') : 0;
-    return ctx.native(kind, { fwd });
-  };
+  // X1：ロケール名（月名・曜日名）は OS ロケールの表に依存し、エンジンは
+  // その表を持たないため、生成自体を名前付き未対応に倒す。
+  return (ctx) => ctx.err('未対応', kind + ' は OS ロケールの月名・曜日名を使うため、この説明では対応していません', '');
 }
 const localeTextDef = {
   typeName: 'LocaleTextCalendar',
@@ -405,6 +464,8 @@ const localeHtmlDef = {
 
 /* ---------- モジュール関数（既定 TextCalendar の状態） ---------- */
 const defaultState = { fwd: 0 };
+/* F2 是正：モジュール状態は実行ごとに初期値へ戻す（パス間で漏らさない） */
+registerRunStateReset(() => { defaultState.fwd = 0; });
 const FUNCTIONS = {
   isleap: (ctx, args, kwargs) => { noKwargs(ctx, kwargs, 'isleap'); return BOOL(isLeap(intArg(ctx, args[0], 'isleap() の引数'))); },
   leapdays: (ctx, args, kwargs) => {
@@ -441,19 +502,29 @@ const FUNCTIONS = {
     const g = (i, k, def) => args.length > i ? intArg(ctx, args[i], k) : (kwargs[k] !== undefined ? intArg(ctx, kwargs[k], k) : def);
     return textFormatYear(ctx, defaultState.fwd, y, g(1, 'w', 2), g(2, 'l', 1), g(3, 'c', 6), g(4, 'm', 3));
   },
-  prmonth: (ctx) => unverified(ctx, 'calendar.prmonth()', '標準出力への表示はエンジンから再現できない'),
-  prcal: (ctx) => unverified(ctx, 'calendar.prcal()', '標準出力への表示はエンジンから再現できない'),
+  prmonth: (ctx, args, kwargs) => {
+    const y = intArg(ctx, args[0], 'year'), m = intArg(ctx, args[1], 'month');
+    const w = args.length > 2 ? intArg(ctx, args[2], 'w') : 0, l = args.length > 3 ? intArg(ctx, args[3], 'l') : 0;
+    ctx.emit(textFormatMonth(ctx, defaultState.fwd, y, m, w, l));
+    return NONE;
+  },
+  prcal: (ctx, args, kwargs) => {
+    const y = intArg(ctx, args[0], 'year');
+    const g = (i, k, def) => args.length > i ? intArg(ctx, args[i], k) : (kwargs[k] !== undefined ? intArg(ctx, kwargs[k], k) : def);
+    ctx.emit(textFormatYear(ctx, defaultState.fwd, y, g(1, 'w', 0), g(2, 'l', 0), g(3, 'c', 6), g(4, 'm', 3)));
+    return NONE;
+  },
   firstweekday: (ctx, args, kwargs) => { noKwargs(ctx, kwargs, 'firstweekday'); return I(defaultState.fwd); },
   setfirstweekday: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'setfirstweekday');
     const wd = intArg(ctx, args[0], 'setfirstweekday() の引数');
-    if (wd < 0 || wd > 6) ctx.err('calendar.IllegalWeekdayError', 'bad weekday number ' + wd + '; must be 0 (Monday) to 6 (Sunday)', '');
+    if (wd < 0 || wd > 6) ctx.errAttrs('calendar.IllegalWeekdayError', 'bad weekday number ' + wd + '; must be 0 (Monday) to 6 (Sunday)', { weekday: I(wd) }, '');
     defaultState.fwd = wd;
     return NONE;
   },
   weekheader: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'weekheader');
-    return textFormatWeekheader(defaultState.fwd, intArg(ctx, args[0], 'weekheader() の引数'));
+    return textFormatWeekheader(ctx, defaultState.fwd, intArg(ctx, args[0], 'weekheader() の引数'));
   },
   timegm: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'timegm');

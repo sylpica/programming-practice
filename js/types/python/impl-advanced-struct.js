@@ -1,11 +1,12 @@
 /* 高度モード B7 G7: struct モジュール。
 * 書式解析（@ のネイティブサイズ・アライメント、標準モードでは n/N/P が
 * bad char）・pack/unpack/unpack_from/iter_unpack/calcsize を CPython 3.12.3
-* 実走と照合して実装。pack は g7.bytes を返す。pack_into は書き込み可能な
-* バッファ（bytearray）がエンジンに無いため未検証。 */
+* 実走と照合して実装。pack は bytes を返す。pack_into は X1 で対応化
+* （エンジンの bytearray／memoryview へ書き込む）。 */
 import { registerStdlibModule } from './stdlib-registry.js';
+import { PyAPI } from './engine.js';
 import {
-  I, F, BOOL, TUPLE, ITER, UNK, makeBytesVal, bytesArr, unkRet, unverifiedFn, onlyKw,
+  I, F, BOOL, TUPLE, ITER, UNK, NONE, makeBytesVal, bytesArr, unkRet, unverifiedFn, onlyKw,
 } from './impl-advanced-g7-common.js';
 
 const errS = (ctx, msg) => ctx.err('struct.error', msg, '');
@@ -271,9 +272,41 @@ const STRUCT_CLASS_DEF = {
       for (let off = 0; off < buf.length; off += parsed.size) tuples.push(doUnpack(ctx, parsed, buf, off));
       return ITER(tuples, 'tuple_iterator');
     },
-    pack_into: unverifiedFn('struct.Struct.pack_into', '書き込み可能なバッファ（bytearray）がエンジンに無い'),
+    pack_into: (ctx, self, args) => doPackInto(ctx, structParsed(ctx, self), args),
   },
 };
+
+/* X1：pack_into の書き込み先（bytearray／書き込み可能な memoryview）。
+ * CPython 3.12.3 実測：bytes や読み取り専用 view は TypeError、容量不足は
+ * struct.error、負のオフセットは末尾から数える。 */
+function writableBuf(ctx, v) {
+  if (PyAPI.isBytearray(v)) { const d = PyAPI.bytearrayData(v); return { data: d, off: 0, len: d.length }; }
+  if (PyAPI.isMemview(v)) {
+    const mv = PyAPI.memviewData(v);
+    if (mv.released) { ctx.err('ValueError', '解放済み（release 済み）の memoryview は使えません', ''); return null; }
+    if (mv.readonly) { ctx.err('TypeError', 'argument must be read-write bytes-like object, not memoryview', ''); return null; }
+    if (mv.detached) { ctx.err('未対応', 'ステップ付きスライスで作った memoryview への pack_into はこの説明では対応していません', ''); return null; }
+    return { data: mv.buf.data, off: mv.off, len: mv.len };
+  }
+  if (ctx.isUnk(v)) return null;
+  ctx.err('TypeError', 'argument must be read-write bytes-like object, not ' + ctx.typeName(v), '');
+  return null;
+}
+function doPackInto(ctx, parsed, args) {
+  const wb = writableBuf(ctx, args[0]);
+  if (wb === null) return unkRet(ctx, 'struct.pack_into の書き込み先');
+  let offset = ctx.int(args[1]);
+  if (offset === null) return unkRet(ctx, 'offset');
+  const packed = doPack(ctx, parsed, args.slice(2));
+  if (packed === null) return unkRet(ctx, 'struct.pack_into の入力');
+  const start = offset < 0 ? wb.len + offset : offset;
+  if (start < 0 || start + parsed.size > wb.len) {
+    if (offset < 0) errS(ctx, 'no space to pack ' + parsed.size + ' bytes at offset ' + offset);
+    errS(ctx, 'pack_into requires a buffer of at least ' + (offset + parsed.size) + ' bytes for packing ' + parsed.size + ' bytes at offset ' + offset + ' (actual buffer size is ' + wb.len + ')');
+  }
+  for (let i = 0; i < packed.length; i++) wb.data[wb.off + start + i] = packed[i];
+  return NONE;
+}
 
 function modulePack(ctx, args, kwargs) {
   onlyKw(ctx, kwargs, [], 'struct.pack');
@@ -317,7 +350,11 @@ registerStdlibModule('struct', {
       for (let off = 0; off < buf.length; off += parsed.size) tuples.push(doUnpack(ctx, parsed, buf, off));
       return ITER(tuples, 'tuple_iterator');
     },
-    pack_into: unverifiedFn('struct.pack_into', '書き込み可能なバッファ（bytearray）がエンジンに無い'),
+    pack_into: (ctx, args, kwargs) => {
+      onlyKw(ctx, kwargs, [], 'struct.pack_into');
+      const parsed = parseFormat(ctx, args[0]);
+      return doPackInto(ctx, parsed, args.slice(1));
+    },
   },
   classes: {
     Struct: STRUCT_CLASS_DEF,

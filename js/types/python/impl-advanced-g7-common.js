@@ -135,7 +135,7 @@ return r.str;
 },
 });
 
-export function makeBytesVal(arr) { return { __native: BYTES_Q, mod: 'g7', data: { arr: Array.from(arr)}};}
+export function makeBytesVal(arr) { return { __bytes: Array.from(arr) }; }
 export function isBytesVal(v) { return!!v && v.__native === BYTES_Q;}
 // 高度A7班是正: エンジン本体の bytes／bytearray（{__bytes}／{__bytearray}）
 // も受け付ける。従来は G7 独自形だけを認識せず、b'hello' のような
@@ -146,6 +146,12 @@ export function bytesArr(v) {
 if (isBytesVal(v)) return v.data.arr;
 if (v && typeof v === 'object' && Array.isArray(v.__bytes)) return [...v.__bytes];
 if (v && typeof v === 'object' && Array.isArray(v.__bytearray)) return [...v.__bytearray];
+// D-R10-16：memoryview も bytes-like object として受理する（struct／
+// base64／binascii／hashlib が虚偽 TypeError で拒否していた）。
+if (v && typeof v === 'object' && v.__memview && v.__memview.buf && Array.isArray(v.__memview.buf.data)) {
+  if (v.__memview.released) return null;
+  return v.__memview.buf.data.slice(v.__memview.off, v.__memview.off + v.__memview.len);
+}
 return null;
 }
 

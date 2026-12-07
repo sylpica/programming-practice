@@ -3,7 +3,7 @@
 import { PyAPI } from './engine.js';
 import { nativeClassDef } from './stdlib-registry.js';
 
-export const { NUM, BOOL, NONE, LIST, TUPLE, DICT, SET, ITER, UNK, ELLIPSIS, NOTIMPLEMENTED } = PyAPI;
+export const { NUM, BOOL, NONE, LIST, TUPLE, DICT, SET, ITER, UNK, ELLIPSIS, NOTIMPLEMENTED, VIEW } = PyAPI;
 export const { isNum, isBool, isNone, isList, isTuple, isDict, isSet, isUnk, isFunc, dictGet, dictSet, dictKeyId } = PyAPI;
 export const I = (v) => NUM(v, false);
 export const F = (v) => NUM(v, true);
@@ -51,13 +51,24 @@ export function dictFromPairs(pairs) {
   for (const [k, v] of pairs) dictSet(d, k, v);
   return d;
 }
-/* キーの探索：ハッシュ ID が決まればそれで、決まらなければ等価走査 */
+/* キーの探索：ハッシュ ID が決まればそれで、決まらなければ等価走査。
+ * PYENGINE-R21-02 是正（バッチ64）：同一性 ID（'i:'）同士は「値が違う」
+ * ことの証明にならない（トークン無しカスタムキーはオブジェクトごとに
+ * 別 ID になる）ため、同一性 ID が絡む場合は ID 不一致で打ち切らず、
+ * エンジンの等価キー判定（ctx.eqKey＝__eq__/__hash__ 委譲）へ落とす。
+ * 従来は pop／del／move_to_end 等の削除経路がこの打ち切りで虚偽
+ * KeyError／無言未削除になっていた（格納・検索は dictSetEq／dictGetEq
+ * 委譲で是正済みだった）。 */
 export function findKey(ctx, pairs, key) {
   const id = dictKeyId(key);
+  const eqK = (a, b) => (ctx && ctx.eqKey ? ctx.eqKey(a, b) : ctx.eq(a, b));
   for (let i = 0; i < pairs.length; i++) {
     const kid = dictKeyId(pairs[i][0]);
-    if (id !== null && kid !== null) { if (id === kid) return i; continue; }
-    if (ctx.eq(pairs[i][0], key) === true) return i;
+    if (id !== null && kid !== null) {
+      if (id === kid) return i;
+      if (!id.startsWith('i:') && !kid.startsWith('i:')) continue;
+    }
+    if (eqK(pairs[i][0], key) === true) return i;
   }
   return -1;
 }
@@ -119,9 +130,15 @@ export function sliceIndices(ctx, key, len) {
     if (lo < 0) lo = Math.max(0, lo + len); if (lo > len) lo = len;
     if (hi < 0) hi = Math.max(0, hi + len); if (hi > len) hi = len;
   } else {
-    lo = iv(key.lo, len - 1); hi = iv(key.hi, -1);
+    lo = iv(key.lo, len - 1);
+    // PYREF-B-R12-02 是正：負ステップで stop が省略された場合の既定値 -1 は
+    // 「先頭より前」を指す番兵であり、負の添字として len を加えてはならない
+    // （従来は len-1 に化けて namedtuple 等の [::-1] が無言で () になっていた。
+    // 実 CPython 3.12.3 実測）。明示された負の stop は従来どおり添字変換する。
+    const hiOmitted = key.hi === null || key.hi === undefined || isNone(key.hi);
+    hi = iv(key.hi, -1);
     if (lo < 0) lo = lo + len < 0 ? -1 : lo + len; if (lo >= len) lo = len - 1;
-    if (hi < 0) hi = hi + len < -1 ? -1 : hi + len; if (hi >= len) hi = len - 1;
+    if (!hiOmitted) { if (hi < 0) hi = hi + len < -1 ? -1 : hi + len; if (hi >= len) hi = len - 1; }
   }
   const idx = [];
   if (step > 0) for (let k = lo; k < hi; k += step) idx.push(k);

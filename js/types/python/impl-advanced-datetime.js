@@ -4,7 +4,7 @@
  * 時刻源・ローカル TZ に依存する項目（today／now／naive な timestamp 等）は
  * 未検証として正直に停止する（ctx.unk＋diag）。%a 等の名前は C ロケール。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, makeNative, NOT_HANDLED } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, makeNative, NOT_HANDLED } from './stdlib-registry.js';
 import {
   I, F, BOOL, NONE, TUPLE, LIST, isLeap, daysInMonth, toOrdinal, fromOrdinal, MAXORDINAL,
   weekdayOf, ydayOf, isoCalendar, weeksInIsoYear, ordinalFromIso, tdNormalize, tdTotalUs,
@@ -156,6 +156,8 @@ function timedeltaConstruct(ctx, args, kwargs) {
 }
 const timedeltaDef = {
   typeName: 'timedelta',
+  // CONV-R2-PYREF：getset 記述子（クラス経由でも記述子が返る）
+  descAttrs: ['days', 'seconds', 'microseconds'],
   construct: timedeltaConstruct,
   attrs: {
     days: (ctx, self) => I(self.data.d),
@@ -285,6 +287,8 @@ function parseIsoDate(ctx, s, fname) {
 }
 const dateDef = {
   typeName: 'date',
+  // CONV-R2-PYREF：getset 記述子（クラス経由でも記述子が返る）
+  descAttrs: ['year', 'month', 'day'],
   construct: dateConstruct,
   attrs: {
     year: (ctx, self) => I(self.data.y),
@@ -394,7 +398,10 @@ const dateDef = {
   },
 };
 
-/* IsoCalendarDate（isocalendar の戻り値。タプル互換の名前付きタプル） */
+/* IsoCalendarDate（isocalendar の戻り値。実 CPython 3.12.3 では tuple の
+ * サブクラスで year／week／weekday 属性を持つ。namedtuple ではないため
+ * _fields 等は実物にも無い） */
+function isoCalVals(self) { return [I(self.data.y), I(self.data.w), I(self.data.wd)]; }
 const isoCalDef = {
   typeName: 'IsoCalendarDate',
   attrs: {
@@ -402,9 +409,54 @@ const isoCalDef = {
     week: (ctx, self) => I(self.data.w),
     weekday: (ctx, self) => I(self.data.wd),
   },
+  /* PYENGINE-R15-01／PYREF-B-R15-04／05／09 是正：IsoCalendarDate は tuple
+   * のサブクラスであり、count／index・包含・順序比較・reversed()・連結・
+   * 反復の tuple 表面と isinstance／issubclass の tuple 親を持つ（実
+   * CPython 3.12.3 実測。バッチ57で是正した TokenInfo 等と同根の残存）。 */
+  methods: {
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      let n = 0;
+      for (const v of isoCalVals(self)) if (ctx.eq(v, args[0]) === true) n++;
+      return I(n);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const vals = isoCalVals(self), len = 3;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(vals[i], args[0]) === true) return I(i);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+    },
+  },
+  binop: (ctx, self, op, other, reflected) => {
+    const mine = isoCalVals(self);
+    const tupOf = (v) => (v && v.__native === 'datetime.IsoCalendarDate') ? isoCalVals(v) : PyAPI.tupleValsOf(v);
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(mine) : mine.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...mine);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
+  },
+  contains: (ctx, self, item) => isoCalVals(self).some((v) => ctx.eq(v, item) === true),
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, isoCalVals(self), op, (other && other.__native === 'datetime.IsoCalendarDate') ? TUPLE(isoCalVals(other)) : other),
+  tupleLike: true,
+  builtinParents: ['tuple'],
   repr: (ctx, self) => 'datetime.IsoCalendarDate(year=' + self.data.y + ', week=' + self.data.w + ', weekday=' + self.data.wd + ')',
   eq: (ctx, self, other) => {
-    const t = ctx.listOf(other);
+    const t = PyAPI.tupleValsOf(other);
     if (t && t.length === 3) return ctx.num(t[0]) === self.data.y && ctx.num(t[1]) === self.data.w && ctx.num(t[2]) === self.data.wd;
     if (isN(other, 'datetime.IsoCalendarDate')) return self.data.y === other.data.y && self.data.w === other.data.w && self.data.wd === other.data.wd;
     return false;
@@ -476,6 +528,8 @@ function tzFromOffsetSec(ctx, sec) {
 }
 const timeDef = {
   typeName: 'time',
+  // CONV-R2-PYREF：getset 記述子（クラス経由でも記述子が返る）
+  descAttrs: ['hour', 'minute', 'second', 'microsecond', 'fold', 'tzinfo'],
   construct: timeConstruct,
   attrs: {
     hour: (ctx, self) => I(self.data.h),
@@ -646,6 +700,8 @@ function dtIso(ctx, self, sep, timespec) {
 }
 const datetimeDef = {
   typeName: 'datetime',
+  // CONV-R2-PYREF：getset 記述子（クラス経由でも記述子が返る）
+  descAttrs: ['year', 'month', 'day', 'hour', 'minute', 'second', 'microsecond', 'fold', 'tzinfo'],
   parents: ['datetime.date'],
   construct: datetimeConstruct,
   attrs: {
@@ -898,7 +954,10 @@ function dtFromWall(ctx, self, wallKey) {
 }
 function datetimeDstUs(ctx, self) {
   const tz = self.data.tz;
-  if (isN(tz, TZQ)) return 0n;
+  // CONV-R2-PYREF：datetime.timezone（固定オフセット）は DST を持たないため
+  // 実 CPython 3.12.3 では dst() は None を返す（0:00:00 ではない）。
+  // null を返すと呼び出し側で dst()→None、timetuple の isdst→-1 になる。
+  if (isN(tz, TZQ)) return null;
   if (isN(tz, 'datetime.tzinfo')) ctx.err('NotImplementedError', 'a tzinfo subclass must implement dst()', '');
   return 'unk';
 }
@@ -991,6 +1050,10 @@ registerStdlibModule('datetime', {
     time: timeDef,
     timezone: timezoneDef,
     tzinfo: tzinfoDef,
-    IsoCalendarDate: isoCalDef,
+    /* IsoCalendarDate はモジュール属性として公開しない：実 CPython
+     * 3.12.3 の datetime には存在しない（isocalendar() の戻り値の型名
+     * に過ぎない）。型定義は registerStdlibClass 側に残す
+     * （統合裁定 C-11、修正バッチ47）。 */
   },
 });
+registerStdlibClass('datetime.IsoCalendarDate', isoCalDef);

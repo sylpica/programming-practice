@@ -3,12 +3,12 @@
  * 整数定数（21件）と LZMAError は対応。FILTER_LZMA1 は
  * 4611686018427387905 で JS の安全整数（2^53-1）を超え、エンジンの
  * 数値では正確に表せないため未検証。圧縮・展開は bytes 入出力で
- * 未検証、is_check_supported はビルド依存で未検証、ファイル系は未対応。 */
+ * 未検証、is_check_supported は E1 でモデルビルドの実測に固定、ファイル系は未対応。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
 import { UNK, I, unsupportedFn, unverifiedFn, unsupportedClass, unverifiedClass, excDef } from './impl-advanced-g11-common.js';
 
-const BYTES_REASON = 'bytes を入出力とし、エンジンに bytes の値表現が無い';
+const BYTES_REASON = 'LZMA の圧縮・展開は辞書式圧縮の実装依存のバイト列であり、本エンジンでは忠実な再実装の検証ができない';
 const FILE_REASON = '実ファイルを対象とし、エンジンに実ファイルシステムが無い';
 
 registerStdlibModule('lzma', {
@@ -23,14 +23,19 @@ registerStdlibModule('lzma', {
     PRESET_DEFAULT: I(6), PRESET_EXTREME: I(2147483648),
   },
   functions: {
-    compress: unverifiedFn('lzma.compress()', BYTES_REASON),
-    decompress: unverifiedFn('lzma.decompress()', BYTES_REASON),
-    is_check_supported: unverifiedFn('lzma.is_check_supported()', '戻り値が CPython のビルド（liblzma の構成）に依存する'),
+    compress: unsupportedFn('lzma.compress()', BYTES_REASON),
+    decompress: unsupportedFn('lzma.decompress()', BYTES_REASON),
+    is_check_supported: (ctx, args, kwargs) => {
+      if (args.length !== 1) ctx.err('TypeError', '_lzma.is_check_supported() takes exactly one argument (' + args.length + ' given)', '');
+      const a = args[0];
+      if (!a || !a.__num || a.f) { ctx.err('TypeError', "'str' object cannot be interpreted as an integer", ''); return UNK(''); }
+      return PyAPI.BOOL([0, 1, 4, 10].includes(a.v));
+    },
     open: unsupportedFn('lzma.open()', FILE_REASON),
   },
   classes: {
-    LZMACompressor: unverifiedClass('LZMACompressor', 'lzma.LZMACompressor', BYTES_REASON),
-    LZMADecompressor: unverifiedClass('LZMADecompressor', 'lzma.LZMADecompressor', BYTES_REASON),
+    LZMACompressor: unsupportedClass('LZMACompressor', 'lzma.LZMACompressor', BYTES_REASON),
+    LZMADecompressor: unsupportedClass('LZMADecompressor', 'lzma.LZMADecompressor', BYTES_REASON),
     LZMAFile: unsupportedClass('LZMAFile', 'lzma.LZMAFile', FILE_REASON),
     LZMAError: excDef('LZMAError', 'lzma.LZMAError', ['Exception']),
   },

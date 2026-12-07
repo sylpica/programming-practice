@@ -3,11 +3,17 @@
  * （JS Map：ContextVar の限定名 → 値）として再現する。Context は値の写像の
  * スナップショットを持ち、run は現在文脈を差し替えてコールバックを実行する。
  * Token の再利用・別変数のトークンの reset は CPython どおりエラーにする。 */
-import { registerStdlibModule, makeNative } from './stdlib-registry.js';
+import { registerStdlibModule, makeNative, registerRunStateReset } from './stdlib-registry.js';
 import { NONE, BOOL, LIST, TUPLE, isNone, arity, noKwargs } from './impl-advanced-g4-common.js';
 
 let CURRENT = new Map(); /* ContextVar 限定名 -> 値 */
 let varSeq = 0;
+/* F2 是正：現在コンテキストと変数連番は実行ごとに初期化する
+ * （限定名の連番が実行間で増え続けること自体も状態の蓄積であるため）。
+ * ALL_VARS（生成された ContextVar の全登録）も同時に空にする：
+ * 連番を戻すと過去の実行の変数とキーが衝突し、Context.items() 等が
+ * 他実行の変数を数えてしまうため、3者は一体で初期化する。 */
+registerRunStateReset(() => { CURRENT = new Map(); varSeq = 0; ALL_VARS.length = 0; });
 
 function varKey(self) { return self.data.key; }
 
@@ -76,8 +82,13 @@ regCls('contextvars.Token.MISSING', { typeName: 'Token.MISSING', repr: () => '<T
 
 const ContextDef = {
   typeName: 'Context',
-  construct: (ctx, args) => {
+  construct: (ctx, args, kwargs) => {
     arity(ctx, args, 0, 0, 'Context');
+    // CONV-R8-PYENGINE 是正：Context() はキーワード引数も一切取らない
+    // （実 CPython 3.12.3 実測：Context(k=1) は TypeError「Context()
+    // does not accept any arguments」。従来は construct が kwargs を
+    // 受け取らず、呼び出し側の検証も無く無言で飲んでいた）。
+    if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'Context() は引数を取りません', '');
     return ctx.native('contextvars.Context', { map: new Map() });
   },
   methods: {
@@ -127,7 +138,7 @@ const ContextDef = {
     /* CPython の Context[var] は変数の既定値を使わず、未設定なら KeyError（実走で確認） */
     if (!key || key.__native !== 'contextvars.ContextVar') ctx.err('TypeError', 'Context の添字には ContextVar を使ってください', '');
     if (self.data.map.has(key.data.key)) return self.data.map.get(key.data.key);
-    ctx.err('KeyError', ctx.repr(key), '');
+    ctx.keyErr(key);
   },
   len: (ctx, self) => self.data.map.size,
   contains: (ctx, self, item) => !!(item && item.__native === 'contextvars.ContextVar' && self.data.map.has(item.data.key)),

@@ -38,7 +38,7 @@
  {
   "kind": "cmd",
   "name": "変数展開",
-  "description": "%NAME%は論理コマンドの読み取り時に展開します。遅延展開が有効なとき、!NAME!は各実行時に展開します。%ERRORLEVEL%・%CD%・%RANDOM%・%DATE%・%TIME%はcmdが用意する動的変数で、詳しくは「動的変数」の項目を見てください。",
+  "description": "%NAME%は論理コマンドの読み取り時に展開します。遅延展開が有効なとき、!NAME!は各実行時に展開します。部分文字列（%NAME:~0,3%の形。負の数は末尾から数えます）と置換（%NAME:検索=置換%の形。大文字小文字を区別せず全て置き換えます）の修飾も使え、!NAME!でも同じ修飾が使えます。%ERRORLEVEL%・%CD%・%RANDOM%・%DATE%・%TIME%はcmdが用意する動的変数で、詳しくは「動的変数」の項目を見てください。",
   "returns": "展開後の文字列",
   "caution": "バッチ・コマンド拡張有効の部分モデルです。実ファイル・外部プロセスには接続しません。",
   "example": "set NAME=Alice\necho %NAME%",
@@ -900,7 +900,7 @@
   "name": "論理演算子",
   "description": "真偽値を組み合わせます。-andは両方が真のとき真、-orは少なくとも一方が真のとき真です。-notと!は同じ意味で、真偽を反転します。",
   "returns": "構文に従って変数・制御・成功ストリームを更新",
-  "caution": "未対応の形式は名称・行を示して停止します。",
+  "caution": "未対応の形式は名称・行を示して停止します。モデルでは -and が -or／-xor より強く結合します（実 PowerShell では -and／-or／-xor は同格で左結合です）。",
   "example": "$true -and $false\n$true -or $false\n-not $true\n!$false",
   "source": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logical_operators?view=powershell-7.4",
   "officialSource": "https://github.com/PowerShell/PowerShell-Docs/blob/ebaa235784a688ec72ab642186c4c17460fb438b/reference/7.4/Microsoft.PowerShell.Core/About/about_Logical_Operators.md"

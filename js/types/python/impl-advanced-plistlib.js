@@ -13,10 +13,10 @@ registerStdlibClass('plistlib.PlistFormat', {
   hash: (ctx, self) => self.data.value + 7919,
 });
 import {
-  I, F, BOOL, UNK, LIST, makeBytesVal, isBytesVal, bytesArr, unkRet, unsupportedFn, unverifiedFn,
+  I, F, BOOL, NONE, UNK, LIST, makeBytesVal, isBytesVal, bytesArr, unkRet, unsupportedFn, unverifiedFn,
   makeDictFrom, kwBool, kwVal, encodeStrToBytes,
 } from './impl-advanced-g7-common.js';
-import { b64EncodeArr, b64DecodeStr } from './impl-advanced-binascii.js';
+import { b64EncodeArr, b64DecodeStr, B64_ALPHA } from './impl-advanced-binascii.js';
 
 const UID_Q = 'plistlib.UID';
 const FMT_Q = 'plistlib.PlistFormat';
@@ -103,43 +103,122 @@ function xmlUnescape(s) {
     return String.fromCodePoint(parseInt(body.slice(1), 10));
   });
 }
+/* バッチ100 A2（PYI2-04 是正）：従来の手書きパーサは閉じタグ名を
+ * 照合せず、壊れた XML（タグ不一致・未閉じ）を虚偽受理していた。
+ * 実 CPython 3.12.3（expat）の規則で検証する：タグ不一致は
+ * 「mismatched tag: line L, column C」、未閉じは「no element found」、
+ * ルート後の余分は「junk after document element」を ExpatError で返す。
+ * column は expat と同じく行内 0 始まりのバイト位置（閉じタグは
+ * タグ名の先頭位置）。 */
 function parseXmlTree(text) {
-  const tokens = text.match(/<[^>]*>|[^<]+/g) || [];
+  const tokens = [];
+  {
+    const re = /<[^>]*>|[^<]+/g;
+    let m;
+    while ((m = re.exec(text)) !== null) tokens.push({ s: m[0], idx: m.index });
+  }
+  const lineCol = (idx) => {
+    const before = text.slice(0, idx);
+    const line = before.split('\n').length;
+    const col = idx - (before.lastIndexOf('\n') + 1);
+    return [line, col];
+  };
   let i = 0;
+  let error = null;
   function parseElement() {
-    while (i < tokens.length && !tokens[i].startsWith('<')) i++;
-    // tokens[i] は開始タグ
+    while (i < tokens.length && !tokens[i].s.startsWith('<')) i++;
+    if (i >= tokens.length) return null;
     const tagToken = tokens[i++];
-    const m = /^<\s*([A-Za-z0-9_.-]+)/.exec(tagToken);
+    const m = /^<\s*([A-Za-z0-9_.-]+)/.exec(tagToken.s);
     if (!m) return null;
     const tag = m[1];
-    if (tagToken.endsWith('/>')) return { tag, children: [], text: '' };
+    if (tagToken.s.endsWith('/>')) return { tag, children: [], text: '' };
     let textContent = '';
     const children = [];
     while (i < tokens.length) {
       const t = tokens[i];
-      if (t.startsWith('</')) { i++; return { tag, children, text: textContent }; }
-      if (t.startsWith('<')) { const child = parseElement(); if (child) children.push(child); continue; }
-      textContent += t;
+      if (t.s.startsWith('</')) {
+        const cm = /^<\/\s*([A-Za-z0-9_.-]+)/.exec(t.s);
+        if (cm && cm[1] !== tag) {
+          const [line, col] = lineCol(t.idx + 2);
+          error = 'mismatched tag: line ' + line + ', column ' + col;
+          return null;
+        }
+        i++;
+        return { tag, children, text: textContent };
+      }
+      if (t.s.startsWith('<')) {
+        if (t.s.startsWith('<!') || t.s.startsWith('<?')) { i++; continue; }
+        const child = parseElement();
+        if (error) return null;
+        if (child) children.push(child);
+        continue;
+      }
+      textContent += t.s;
       i++;
     }
-    return { tag, children, text: textContent };
+    const [line, col] = lineCol(text.length);
+    error = 'no element found: line ' + line + ', column ' + col;
+    return null;
   }
   while (i < tokens.length) {
     const t = tokens[i];
-    if (t.startsWith('<plist')) { i++; break; }
+    if (t.s.startsWith('<plist') && !t.s.startsWith('</')) { i++; break; }
     i++;
   }
-  if (i >= tokens.length) return null;
-  return parseElement();
+  if (i >= tokens.length) return { el: null, error: null };
+  /* <plist> の子要素を </plist> まで読む */
+  let root = null;
+  let plistClosed = false;
+  while (i < tokens.length) {
+    const t = tokens[i];
+    if (t.s.startsWith('</')) {
+      const cm = /^<\/\s*([A-Za-z0-9_.-]+)/.exec(t.s);
+      if (cm && cm[1] === 'plist') { i++; plistClosed = true; break; }
+      if (cm) { const [line, col] = lineCol(t.idx + 2); return { el: null, error: 'mismatched tag: line ' + line + ', column ' + col }; }
+      i++;
+      continue;
+    }
+    if (t.s.startsWith('<') && !t.s.startsWith('<!') && !t.s.startsWith('<?')) {
+      if (root === null) {
+        root = parseElement();
+        if (error) return { el: null, error };
+      } else {
+        const extra = parseElement();
+        if (error) return { el: null, error };
+        void extra;
+      }
+      continue;
+    }
+    i++;
+  }
+  if (error) return { el: null, error };
+  if (!plistClosed) {
+    const [line, col] = lineCol(text.length);
+    return { el: null, error: 'no element found: line ' + line + ', column ' + col };
+  }
+  /* ルート要素の後ろの余分（空白以外）は junk */
+  for (; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t.s.startsWith('<') || t.s.trim() !== '') {
+      const [line, col] = lineCol(t.idx);
+      return { el: null, error: 'junk after document element: line ' + line + ', column ' + col };
+    }
+  }
+  return { el: root, error: null };
 }
 function elementToValue(ctx, el) {
   switch (el.tag) {
     case 'dict': {
+      /* バッチ100 A2（PYI2-04）：key の位置に別要素が来たら ValueError
+       * 「unexpected element」、末尾の key に対応値が無ければ
+       * 「missing value for key ...」（実 3.12.3 実測。従来は無言で
+       * 読み飛ばしていた）。行番号は要素に保持していないため 1 とする。 */
       const entries = [];
-      for (let j = 0; j + 1 < el.children.length; j += 2) {
+      for (let j = 0; j < el.children.length; j += 2) {
         const keyEl = el.children[j];
-        if (keyEl.tag !== 'key') continue;
+        if (keyEl.tag !== 'key') ctx.err('ValueError', 'unexpected element at line 1', '');
+        if (j + 1 >= el.children.length) ctx.err('ValueError', "missing value for key '" + xmlUnescape(keyEl.text) + "' at line 1", '');
         entries.push([xmlUnescape(keyEl.text), elementToValue(ctx, el.children[j + 1])]);
       }
       return makeDictFrom(entries);
@@ -161,13 +240,14 @@ function elementToValue(ctx, el) {
     }
     case 'true': return BOOL(true);
     case 'false': return BOOL(false);
-    case 'data': return makeBytesVal(b64DecodeStr(el.text.replace(/\s+/g, ''), false, (m) => ctx.err('plistlib.InvalidFileException', m, '')));
+    case 'data': return makeBytesVal(b64DecodeStr(ctx, el.text.replace(/\s+/g, ''), B64_ALPHA));
     case 'date':
       ctx.diag('plistlib.loads：日付値は対応する datetime 実装が自群に無いため未確定値として扱います');
       return UNK('plist の日付値（未検証）');
     default:
-      ctx.err('plistlib.InvalidFileException', 'Invalid file', '');
-      return UNK('');
+      /* 実 CPython 3.12.3 の plistlib は未知要素を None として返す
+       * （<foo/> を含む plist の loads が None になることを実測）。 */
+      return NONE;
   }
 }
 
@@ -200,9 +280,10 @@ registerStdlibModule('plistlib', {
         return UNK('バイナリ plist（未検証）');
       }
       const text = new TextDecoder('utf-8').decode(new Uint8Array(a));
-      const rootEl = parseXmlTree(text);
-      if (!rootEl) { ctx.err('plistlib.InvalidFileException', 'Invalid file', ''); return UNK(''); }
-      return elementToValue(ctx, rootEl);
+      const parsed = parseXmlTree(text);
+      if (parsed.error) { ctx.err('xml.parsers.expat.ExpatError', parsed.error, ''); return UNK(''); }
+      if (!parsed.el) { ctx.err('plistlib.InvalidFileException', 'Invalid file', ''); return UNK(''); }
+      return elementToValue(ctx, parsed.el);
     },
     dumps: (ctx, args, kwargs) => {
       const fmt = kwVal(kwargs, 'fmt') !== undefined ? kwVal(kwargs, 'fmt') : (args[1] !== undefined ? args[1] : FMT_XML);

@@ -42,11 +42,12 @@ function tplSubst(ctx, self, args, kwargs, safe) {
   const mapping = args.length ? args[0] : null;
   const kw = kwargs || {};
   const getVal = (name) => {
+    /* 実 CPython 3.12.3：キーワード引数が mapping に優先する（B9-16 是正） */
+    if (name in kw) return kw[name];
     if (mapping && ctx.isDict(mapping)) {
       const v = dictLookup(ctx, mapping, name);
       if (v !== undefined) return v;
     }
-    if (name in kw) return kw[name];
     return undefined;
   };
   const src = d.template;
@@ -64,7 +65,7 @@ function tplSubst(ctx, self, args, kwargs, safe) {
       const v = getVal(name);
       if (v === undefined) {
         if (safe) { out += m[0]; continue; }
-        ctx.err('KeyError', ctx.repr(name), '');
+        ctx.keyErr(name);
       }
       out += ctx.strOf(v);
       continue;
@@ -382,7 +383,7 @@ function getField(ctx, fieldName, argsArr, kwargs) {
     if (idx >= argsArr.length) ctx.err('IndexError', 'Replacement index ' + idx + ' out of range for positional args tuple', '');
     obj = argsArr[idx]; used = idx;
   } else {
-    if (!(first in kwargs)) ctx.err('KeyError', ctx.repr(first), '');
+    if (!(first in kwargs)) ctx.keyErr(first);
     obj = kwargs[first]; used = first;
   }
   while (rest) {
@@ -438,7 +439,7 @@ function getItemGeneric(ctx, obj, key) {
   }
   if (ctx.isDict(obj)) {
     const v = PyAPI.dictGet(obj, key);
-    if (v === undefined) ctx.err('KeyError', ctx.repr(key), '');
+    if (v === undefined) ctx.keyErr(key);
     return v;
   }
   ctx.err('TypeError', ctx.typeName(obj) + ' は [ ] で要素を取り出せません', '');
@@ -518,7 +519,7 @@ const FormatterDef = {
       }
       const ks = ctx.str(key);
       if (ks !== null) {
-        if (!(ks in kw)) ctx.err('KeyError', ctx.repr(ks), '');
+        if (!(ks in kw)) ctx.keyErr(ks);
         return kw[ks];
       }
       return key;

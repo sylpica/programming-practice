@@ -412,7 +412,7 @@ function makeAddrDef(ver, isIface) {
     is_unspecified: (ctx, self) => BOOL(self.data.val === 0n),
   };
   if (ver === 4) {
-    attrs.ipv6_mapped = (ctx, self) => ctx.native(Q6A, { ver: 6, val: self.data.val | (0xffffn << 32n), scope: null });
+    // ipv6_mapped は Python 3.13 で追加され、モデル対象の CPython 3.12.3 には存在しないため登録しない（R7-V 裁定）
   } else {
     attrs.is_site_local = (ctx, self) => BOOL(inNet(self.data.val, rawV6('fec0::'), 10, 128));
     attrs.scope_id = (ctx, self) => (self.data.scope ? self.data.scope : NONE);

@@ -1,17 +1,23 @@
 /* 高度モード B7 G1（数理・統計系）：cmath／fractions／numbers の意味論実装。
  * 一次情報：Python 公式ドキュメント 3.15（library/cmath, fractions, numbers）と
  * CPython 3.12.3 実走（監査台帳は docs/audit/b7-g1-report.md）。
- * cmath はエンジンに複素数値型が無いため、実数定数（pi/e/tau/inf/nan）のみ
- * 束ね値で対応し、複素数を必要とする全項目は未対応（diag＋未確定値で正直に停止）。 */
+ * cmath は当初「エンジンに複素数値型が無い」前提で未対応だったが、E3
+ * （2026-11-19）の実測でエンジン核（B6）が複素数値モデルを持つことが
+ * 判明したため、CPython 3.12 の cmathmodule.c を転記して全関数を実装した
+ * （監査台帳は docs/audit/EXP-E3-PYTHON-NONU.md）。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule, NOT_HANDLED } from './stdlib-registry.js';
+import { attachRegister } from './impl-advanced-abc.js';
 
 const { NUM, BOOL, NONE, TUPLE, UNK } = PyAPI;
 const F = (v) => NUM(v, true);
 const I = (v) => NUM(v, false);
 const BIGDESC = 'とても大きな整数・この説明では正確に計算しません';
 const SAFE_BIG = (b) => b <= 9007199254740991n && b >= -9007199254740991n;
-export const intVal = (b) => (SAFE_BIG(b) ? I(Number(b)) : UNK(BIGDESC));
+/* バッチ107 A2（横展開）：Fraction の分子・分母等の整数戻り値は、安全範囲
+ * 外でも UNK へ倒さず EXACT 構築子へ載せる（PyAPI.EXACT が安全範囲では
+ * 通常の NUM へ正規化し、桁数上限超過時は BIG へ倒す） */
+export const intVal = (b) => (PyAPI.EXACT ? PyAPI.EXACT(b) : UNK(BIGDESC));
 
 /* ---------- BigInt 有理数ユーティリティ（群内共通） ---------- */
 export function bigGcd(a, b) {
@@ -113,21 +119,496 @@ export function floatHash(x) {
 }
 
 /* ================= cmath =================
- * エンジンに複素数値型が存在しないため、複素数を返す／受け取る項目は
- * すべて未対応。実数の定数だけを束ね値として正確に解決する。 */
-const CMATH_FUNCS = ['acos', 'acosh', 'asin', 'asinh', 'atan', 'atanh', 'cos', 'cosh',
-  'exp', 'isclose', 'isfinite', 'isinf', 'isnan', 'log', 'log10', 'phase', 'polar',
-  'rect', 'sin', 'sinh', 'sqrt', 'tan', 'tanh'];
-const cmathFunctions = {};
-for (const name of CMATH_FUNCS) {
-  cmathFunctions[name] = (ctx) => {
-    ctx.diag('cmath.' + name + ' は複素数を扱いますが、本エンジンには複素数値型がないため未対応です（値は確定しません）');
-    return ctx.unk('複素数（未対応）');
+ * E3（2026-11-19）：エンジン核（B6）が複素数値モデル {__complex:{re,im}} を
+ * 持つため、CPython 3.12 の Modules/cmathmodule.c のアルゴリズムと特殊値表
+ * （7×7）を忠実に転記して全関数を実装する。実 CPython 3.12.3（Linux）との
+ * 差分照合では、特殊値（inf/nan・符号付きゼロ）と例外はビット完全一致、
+ * 有限値は基盤 libm 差（JS Math と glibc）で最終桁がずれる入力が一部ある
+ * （実測の完全一致率は関数ごとに 79–97%、乖離の大半は 1ulp 以内。詳細と
+ * 監査結果は docs/audit/EXP-E3-PYTHON-NONU.md）。
+ * 値の内部表現は [re, im] の素の数値ペア。例外は {__cxExc} を throw し、
+ * 呼び出し側ラッパが CPython のメッセージ（math domain error 等）で
+ * ctx.err に変換する。 */
+const CXV2 = (re, im) => ({ __complex: { re, im } });
+const CX_INF = Infinity, CX_NAN = NaN, CX_PI = Math.PI;
+const CX_P = CX_PI, CX_P14 = CX_PI / 4, CX_P12 = CX_PI / 2, CX_P34 = 3 * CX_PI / 4;
+const cxIsNan = Number.isNaN;
+const cxIsInf = (v) => v === CX_INF || v === -CX_INF;
+const cxIsFin = (v) => !cxIsNan(v) && !cxIsInf(v);
+const cxCopysign = (a, b) => {
+  const s = b === 0 ? (1 / b === -CX_INF ? -1 : 1) : (b < 0 ? -1 : 1);
+  return Math.abs(a) * s;
+};
+const cxVE = () => { throw { __cxExc: 'ValueError' }; };
+const cxOE = () => { throw { __cxExc: 'OverflowError' }; };
+const CX_DBL_MAX = Number.MAX_VALUE, CX_DBL_MIN = 2.2250738585072014e-308;
+const CX_LARGE = CX_DBL_MAX / 4, CX_LOG_LARGE = Math.log(CX_DBL_MAX / 4);
+const CX_SQRT_LARGE = Math.sqrt(CX_DBL_MAX / 4), CX_SQRT_DBL_MIN = Math.sqrt(CX_DBL_MIN);
+const CX_LN2 = Math.LN2, CX_LN10 = Math.LN10, CX_E = Math.E;
+const cxLdexp = (x, n) => x * 2 ** n;
+/* special_type: 0 NINF, 1 NEG, 2 NZERO, 3 PZERO, 4 POS, 5 PINF, 6 NAN */
+const cxSt = (v) => cxIsNan(v) ? 6 : v === CX_INF ? 5 : v === -CX_INF ? 0 : v === 0 ? (1 / v === -CX_INF ? 2 : 3) : v > 0 ? 4 : 1;
+const CX_U = null; /* 到達不能セル */
+const INF = CX_INF, NAN = CX_NAN, P = CX_P, P14 = CX_P14, P12 = CX_P12, P34 = CX_P34, U = CX_U;
+const cxAcosT = [
+  [[P34, INF], [P, INF], [P, INF], [P, -INF], [P, -INF], [P34, -INF], [NAN, INF]],
+  [[P12, INF], U, U, U, U, [P12, -INF], [NAN, NAN]],
+  [[P12, INF], U, [P12, 0], [P12, -0], U, [P12, -INF], [P12, NAN]],
+  [[P12, INF], U, [P12, 0], [P12, -0], U, [P12, -INF], [P12, NAN]],
+  [[P12, INF], U, U, U, U, [P12, -INF], [NAN, NAN]],
+  [[P14, INF], [0, INF], [0, INF], [0, -INF], [0, -INF], [P14, -INF], [NAN, INF]],
+  [[NAN, INF], [NAN, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [NAN, -INF], [NAN, NAN]],
+];
+const cxAcoshT = [
+  [[INF, -P34], [INF, -P], [INF, -P], [INF, P], [INF, P], [INF, P34], [INF, NAN]],
+  [[INF, -P12], U, U, U, U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, [0, -P12], [0, P12], U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, [0, -P12], [0, P12], U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, U, U, U, [INF, P12], [NAN, NAN]],
+  [[INF, -P14], [INF, -0], [INF, -0], [INF, 0], [INF, 0], [INF, P14], [INF, NAN]],
+  [[INF, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [INF, NAN], [NAN, NAN]],
+];
+const cxAsinhT = [
+  [[-INF, -P14], [-INF, -0], [-INF, -0], [-INF, 0], [-INF, 0], [-INF, P14], [-INF, NAN]],
+  [[-INF, -P12], U, U, U, U, [-INF, P12], [NAN, NAN]],
+  [[-INF, -P12], U, [-0, -0], [-0, 0], U, [-INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, [0, -0], [0, 0], U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, U, U, U, [INF, P12], [NAN, NAN]],
+  [[INF, -P14], [INF, -0], [INF, -0], [INF, 0], [INF, 0], [INF, P14], [INF, NAN]],
+  [[INF, NAN], [NAN, NAN], [NAN, -0], [NAN, 0], [NAN, NAN], [INF, NAN], [NAN, NAN]],
+];
+const cxAtanhT = [
+  [[-0, -P12], [-0, -P12], [-0, -P12], [-0, P12], [-0, P12], [-0, P12], [-0, NAN]],
+  [[-0, -P12], U, U, U, U, [-0, P12], [NAN, NAN]],
+  [[-0, -P12], U, [-0, -0], [-0, 0], U, [-0, P12], [-0, NAN]],
+  [[0, -P12], U, [0, -0], [0, 0], U, [0, P12], [0, NAN]],
+  [[0, -P12], U, U, U, U, [0, P12], [NAN, NAN]],
+  [[0, -P12], [0, -P12], [0, -P12], [0, P12], [0, P12], [0, P12], [0, NAN]],
+  [[0, -P12], [NAN, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [0, P12], [NAN, NAN]],
+];
+const cxCoshT = [
+  [[INF, NAN], U, [INF, 0], [INF, -0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, 0], U, [1, 0], [1, -0], U, [NAN, 0], [NAN, 0]],
+  [[NAN, 0], U, [1, -0], [1, 0], U, [NAN, 0], [NAN, 0]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[INF, NAN], U, [INF, -0], [INF, 0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], [NAN, NAN], [NAN, 0], [NAN, 0], [NAN, NAN], [NAN, NAN], [NAN, NAN]],
+];
+const cxExpT = [
+  [[0, 0], U, [0, -0], [0, 0], U, [0, 0], [0, 0]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, NAN], U, [1, -0], [1, 0], U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, NAN], U, [1, -0], [1, 0], U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[INF, NAN], U, [INF, -0], [INF, 0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], [NAN, NAN], [NAN, -0], [NAN, 0], [NAN, NAN], [NAN, NAN], [NAN, NAN]],
+];
+const cxLogT = [
+  [[INF, -P34], [INF, -P], [INF, -P], [INF, P], [INF, P], [INF, P34], [INF, NAN]],
+  [[INF, -P12], U, U, U, U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, [-INF, -P], [-INF, P], U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, [-INF, -0], [-INF, 0], U, [INF, P12], [NAN, NAN]],
+  [[INF, -P12], U, U, U, U, [INF, P12], [NAN, NAN]],
+  [[INF, -P14], [INF, -0], [INF, -0], [INF, 0], [INF, 0], [INF, P14], [INF, NAN]],
+  [[INF, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [INF, NAN], [NAN, NAN]],
+];
+const cxSinhT = [
+  [[INF, NAN], U, [-INF, -0], [-INF, 0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[0, NAN], U, [-0, -0], [-0, 0], U, [0, NAN], [0, NAN]],
+  [[0, NAN], U, [0, -0], [0, 0], U, [0, NAN], [0, NAN]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[INF, NAN], U, [INF, -0], [INF, 0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], [NAN, NAN], [NAN, -0], [NAN, 0], [NAN, NAN], [NAN, NAN], [NAN, NAN]],
+];
+const cxSqrtT = [
+  [[INF, -INF], [0, -INF], [0, -INF], [0, INF], [0, INF], [INF, INF], [NAN, INF]],
+  [[INF, -INF], U, U, U, U, [INF, INF], [NAN, NAN]],
+  [[INF, -INF], U, [0, -0], [0, 0], U, [INF, INF], [NAN, NAN]],
+  [[INF, -INF], U, [0, -0], [0, 0], U, [INF, INF], [NAN, NAN]],
+  [[INF, -INF], U, U, U, U, [INF, INF], [NAN, NAN]],
+  [[INF, -INF], [INF, -0], [INF, -0], [INF, 0], [INF, 0], [INF, INF], [INF, NAN]],
+  [[INF, -INF], [NAN, NAN], [NAN, NAN], [NAN, NAN], [NAN, NAN], [INF, INF], [NAN, NAN]],
+];
+const cxTanhT = [
+  [[-1, 0], U, [-1, -0], [-1, 0], U, [-1, 0], [-1, 0]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, NAN], U, [-0, -0], [-0, 0], U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, NAN], U, [0, -0], [0, 0], U, [NAN, NAN], [NAN, NAN]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[1, 0], U, [1, -0], [1, 0], U, [1, 0], [1, 0]],
+  [[NAN, NAN], [NAN, NAN], [NAN, -0], [NAN, 0], [NAN, NAN], [NAN, NAN], [NAN, NAN]],
+];
+const cxRectT = [
+  [[INF, NAN], U, [-INF, 0], [-INF, -0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[0, 0], U, [-0, 0], [-0, -0], U, [0, 0], [0, 0]],
+  [[0, 0], U, [0, -0], [0, 0], U, [0, 0], [0, 0]],
+  [[NAN, NAN], U, U, U, U, [NAN, NAN], [NAN, NAN]],
+  [[INF, NAN], U, [INF, -0], [INF, 0], U, [INF, NAN], [INF, NAN]],
+  [[NAN, NAN], [NAN, NAN], [NAN, 0], [NAN, 0], [NAN, NAN], [NAN, NAN], [NAN, NAN]],
+];
+const cxSpecial = (table, z) => {
+  const cell = table[cxSt(z[0])][cxSt(z[1])];
+  if (cell === null) throw new Error('U cell reached');
+  return [cell[0], cell[1]];
+};
+const cxNonfinite = (z) => !cxIsFin(z[0]) || !cxIsFin(z[1]);
+function cxSqrt(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) return cxSpecial(cxSqrtT, z);
+  if (x === 0 && y === 0) return [0, y];
+  let ax = Math.abs(x); const ay = Math.abs(y);
+  let s;
+  if (ax < CX_DBL_MIN && ay < CX_DBL_MIN) {
+    ax = cxLdexp(ax, 53);
+    s = cxLdexp(Math.sqrt(ax + Math.hypot(ax, cxLdexp(ay, 53))), -27);
+  } else {
+    ax /= 8;
+    s = 2 * Math.sqrt(ax + Math.hypot(ax, ay / 8));
+  }
+  const d = ay / (2 * s);
+  if (x >= 0) return [s, cxCopysign(d, y)];
+  return [d, cxCopysign(s, y)];
+}
+function cxLogRaw(z) { /* [result, edom] */
+  const [x, y] = z;
+  if (cxNonfinite(z)) return [cxSpecial(cxLogT, z), false];
+  const ax = Math.abs(x), ay = Math.abs(y);
+  let re;
+  if (ax > CX_LARGE || ay > CX_LARGE) {
+    re = Math.log(Math.hypot(ax / 2, ay / 2)) + CX_LN2;
+  } else if (ax < CX_DBL_MIN && ay < CX_DBL_MIN) {
+    if (ax > 0 || ay > 0) {
+      re = Math.log(Math.hypot(cxLdexp(ax, 53), cxLdexp(ay, 53))) - 53 * CX_LN2;
+    } else {
+      return [[-CX_INF, Math.atan2(y, x)], true];
+    }
+  } else {
+    const h = Math.hypot(ax, ay);
+    if (0.71 <= h && h <= 1.73) {
+      const am = Math.max(ax, ay), an = Math.min(ax, ay);
+      re = Math.log1p((am - 1) * (am + 1) + an * an) / 2;
+    } else re = Math.log(h);
+  }
+  return [[re, Math.atan2(y, x)], false];
+}
+function cxLog(z) { const [r, edom] = cxLogRaw(z); if (edom) cxVE(); return r; }
+function cxLog10(z) { const [r, edom] = cxLogRaw(z); if (edom) cxVE(); return [r[0] / CX_LN10, r[1] / CX_LN10]; }
+function cxQuot([a, b], [c, d]) {
+  if (c === 0 && d === 0) cxVE();
+  if (Math.abs(c) >= Math.abs(d)) {
+    const ratio = d / c, denom = c + d * ratio;
+    return [(a + b * ratio) / denom, (b - a * ratio) / denom];
+  }
+  const ratio = c / d, denom = c * ratio + d;
+  return [(a * ratio + b) / denom, (b * ratio - a) / denom];
+}
+function cxLogBase(z, base) {
+  const [lz] = cxLogRaw(z);
+  const [lb, edomB] = cxLogRaw(base);
+  if (edomB) cxVE();
+  return cxQuot(lz, lb);
+}
+function cxExp(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) {
+    let r;
+    if (cxIsInf(x) && cxIsFin(y) && y !== 0) {
+      r = x > 0 ? [cxCopysign(CX_INF, Math.cos(y)), cxCopysign(CX_INF, Math.sin(y))]
+                : [cxCopysign(0, Math.cos(y)), cxCopysign(0, Math.sin(y))];
+    } else r = cxSpecial(cxExpT, z);
+    if (cxIsInf(y) && (cxIsFin(x) || (cxIsInf(x) && x > 0))) cxVE();
+    return r;
+  }
+  let l, r;
+  if (x > CX_LOG_LARGE) { l = Math.exp(x - 1); r = [l * Math.cos(y) * CX_E, l * Math.sin(y) * CX_E]; }
+  else { l = Math.exp(x); r = [l * Math.cos(y), l * Math.sin(y)]; }
+  if (cxIsInf(r[0]) || cxIsInf(r[1])) cxOE();
+  return r;
+}
+function cxSinh(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) {
+    let r;
+    if (cxIsInf(x) && cxIsFin(y) && y !== 0) {
+      r = x > 0 ? [cxCopysign(CX_INF, Math.cos(y)), cxCopysign(CX_INF, Math.sin(y))]
+                : [-cxCopysign(CX_INF, Math.cos(y)), cxCopysign(CX_INF, Math.sin(y))];
+    } else r = cxSpecial(cxSinhT, z);
+    if (cxIsInf(y) && !cxIsNan(x)) cxVE();
+    return r;
+  }
+  let r;
+  if (Math.abs(x) > CX_LOG_LARGE) {
+    const xm1 = x - cxCopysign(1, x);
+    r = [Math.cos(y) * Math.sinh(xm1) * CX_E, Math.sin(y) * Math.cosh(xm1) * CX_E];
+  } else r = [Math.cos(y) * Math.sinh(x), Math.sin(y) * Math.cosh(x)];
+  if (cxIsInf(r[0]) || cxIsInf(r[1])) cxOE();
+  return r;
+}
+function cxCosh(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) {
+    let r;
+    if (cxIsInf(x) && cxIsFin(y) && y !== 0) {
+      r = x > 0 ? [cxCopysign(CX_INF, Math.cos(y)), cxCopysign(CX_INF, Math.sin(y))]
+                : [cxCopysign(CX_INF, Math.cos(y)), -cxCopysign(CX_INF, Math.sin(y))];
+    } else r = cxSpecial(cxCoshT, z);
+    if (cxIsInf(y) && !cxIsNan(x)) cxVE();
+    return r;
+  }
+  let r;
+  if (Math.abs(x) > CX_LOG_LARGE) {
+    const xm1 = x - cxCopysign(1, x);
+    r = [Math.cos(y) * Math.cosh(xm1) * CX_E, Math.sin(y) * Math.sinh(xm1) * CX_E];
+  } else r = [Math.cos(y) * Math.cosh(x), Math.sin(y) * Math.sinh(x)];
+  if (cxIsInf(r[0]) || cxIsInf(r[1])) cxOE();
+  return r;
+}
+function cxSin(z) { const s = cxSinh([-z[1], z[0]]); return [s[1], -s[0]]; }
+function cxCos(z) { return cxCosh([-z[1], z[0]]); }
+function cxTanh(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) {
+    let r;
+    if (cxIsInf(x) && cxIsFin(y) && y !== 0) {
+      r = [x > 0 ? 1 : -1, cxCopysign(0, 2 * Math.sin(y) * Math.cos(y))];
+    } else r = cxSpecial(cxTanhT, z);
+    if (cxIsInf(y) && cxIsFin(x)) cxVE();
+    return r;
+  }
+  if (Math.abs(x) > CX_LOG_LARGE) {
+    return [cxCopysign(1, x), 4 * Math.sin(y) * Math.cos(y) * Math.exp(-2 * Math.abs(x))];
+  }
+  const tx = Math.tanh(x), ty = Math.tan(y), cx1 = 1 / Math.cosh(x);
+  const txty = tx * ty, denom = 1 + txty * txty;
+  return [tx * (1 + ty * ty) / denom, ((ty / denom) * cx1) * cx1];
+}
+function cxTan(z) { const s = cxTanh([-z[1], z[0]]); return [s[1], -s[0]]; }
+function cxAsinh(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) return cxSpecial(cxAsinhT, z);
+  if (Math.abs(x) > CX_LARGE || Math.abs(y) > CX_LARGE) {
+    const v = Math.log(Math.hypot(x / 2, y / 2)) + CX_LN2 * 2;
+    const re = y >= 0 ? cxCopysign(v, x) : -cxCopysign(v, -x);
+    return [re, Math.atan2(y, Math.abs(x))];
+  }
+  const s1 = cxSqrt([1 + y, -x]), s2 = cxSqrt([1 - y, x]);
+  return [Math.asinh(s1[0] * s2[1] - s2[0] * s1[1]),
+          Math.atan2(y, s1[0] * s2[0] - s1[1] * s2[1])];
+}
+function cxAsin(z) { const s = cxAsinh([-z[1], z[0]]); return [s[1], -s[0]]; }
+function cxAcos(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) return cxSpecial(cxAcosT, z);
+  if (Math.abs(x) > CX_LARGE || Math.abs(y) > CX_LARGE) {
+    const v = Math.log(Math.hypot(x / 2, y / 2)) + CX_LN2 * 2;
+    return [Math.atan2(Math.abs(y), x), x < 0 ? -cxCopysign(v, y) : cxCopysign(v, -y)];
+  }
+  const s1 = cxSqrt([1 - x, -y]), s2 = cxSqrt([1 + x, y]);
+  return [2 * Math.atan2(s1[0], s2[0]), Math.asinh(s2[0] * s1[1] - s2[1] * s1[0])];
+}
+function cxAcosh(z) {
+  const [x, y] = z;
+  if (cxNonfinite(z)) return cxSpecial(cxAcoshT, z);
+  if (Math.abs(x) > CX_LARGE || Math.abs(y) > CX_LARGE) {
+    return [Math.log(Math.hypot(x / 2, y / 2)) + CX_LN2 * 2, Math.atan2(y, x)];
+  }
+  const s1 = cxSqrt([x - 1, y]), s2 = cxSqrt([x + 1, y]);
+  return [Math.asinh(s1[0] * s2[0] + s1[1] * s2[1]), 2 * Math.atan2(s1[1], s2[0])];
+}
+function cxAtanh(z) {
+  let [x, y] = z;
+  if (cxNonfinite(z)) return cxSpecial(cxAtanhT, z);
+  if (x < 0) { const r = cxAtanh([-x, -y]); return [-r[0], -r[1]]; }
+  const ay = Math.abs(y);
+  if (x > CX_SQRT_LARGE || ay > CX_SQRT_LARGE) {
+    const h = Math.hypot(x / 2, y / 2);
+    return [x / 4 / h / h, -cxCopysign(CX_P12, -y)];
+  }
+  if (x === 1 && ay < CX_SQRT_DBL_MIN) {
+    if (ay === 0) cxVE();
+    return [-Math.log(Math.sqrt(ay) / Math.sqrt(Math.hypot(ay, 2))),
+            cxCopysign(Math.atan2(2, -ay) / 2, y)];
+  }
+  return [Math.log1p(4 * x / ((1 - x) * (1 - x) + ay * ay)) / 4,
+          -Math.atan2(-2 * y, (1 - x) * (1 + x) - ay * ay) / 2];
+}
+function cxAtan(z) { const s = cxAtanh([-z[1], z[0]]); return [s[1], -s[0]]; }
+function cxPhase([x, y]) {
+  /* CPython 3.12/glibc の癖：両成分有限・y≠0 で atan2 の結果が ±0 に潰れる
+   * 場合、libm の ERANGE（アンダーフロー）が伝播して OverflowError になる。 */
+  const phi = Math.atan2(y, x);
+  if (cxIsFin(x) && cxIsFin(y) && y !== 0 && phi === 0) cxOE();
+  return phi;
+}
+function cxPolar(z) {
+  const [x, y] = z;
+  let r;
+  if (cxNonfinite(z)) r = (cxIsInf(x) || cxIsInf(y)) ? CX_INF : CX_NAN;
+  else {
+    r = Math.hypot(x, y);
+    if (!cxIsFin(r)) cxOE();
+  }
+  return [r, Math.atan2(y, x)];
+}
+function cxRect(r, phi) {
+  if (!cxIsFin(r) || !cxIsFin(phi)) {
+    let z;
+    if (cxIsInf(r) && cxIsFin(phi) && phi !== 0) {
+      z = r > 0 ? [cxCopysign(CX_INF, Math.cos(phi)), cxCopysign(CX_INF, Math.sin(phi))]
+                : [-cxCopysign(CX_INF, Math.cos(phi)), -cxCopysign(CX_INF, Math.sin(phi))];
+    } else z = cxSpecial(cxRectT, [r, phi]);
+    if (r !== 0 && !cxIsNan(r) && cxIsInf(phi)) cxVE();
+    return z;
+  }
+  if (phi === 0) return [r, r * phi];
+  return [r * Math.cos(phi), r * Math.sin(phi)];
+}
+function cxIsclose(a, b, relTol, absTol) {
+  if (a[0] === b[0] && a[1] === b[1]) return true;
+  if (cxIsInf(a[0]) || cxIsInf(a[1]) || cxIsInf(b[0]) || cxIsInf(b[1])) return false;
+  const diff = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const aa = Math.hypot(a[0], a[1]), ab = Math.hypot(b[0], b[1]);
+  return diff <= relTol * ab || diff <= relTol * aa || diff <= absTol;
+}
+const cxIsfiniteK = (z) => cxIsFin(z[0]) && cxIsFin(z[1]);
+const cxIsinfK = (z) => cxIsInf(z[0]) || cxIsInf(z[1]);
+const cxIsnanK = (z) => cxIsNan(z[0]) || cxIsNan(z[1]);
+/* cmath の引数変換（CPython の PyComplex_AsCComplex／PyFloat_AsDouble 相当）。
+ * 変換できるのは複素数・int・float・bool・Fraction。Decimal と
+ * __complex__/__float__ を持つ自作インスタンスの変換は、G1 の既存方針
+ * （Decimal→Fraction と同じく連携が必要なため未検証）に合わせて
+ * diag＋未確定値で正直に止める。それ以外は CPython どおり TypeError。 */
+function cxArgOf(ctx, v) {
+  if (ctx.isUnk(v)) return v;
+  if (v && v.__complex) return [v.__complex.re, v.__complex.im];
+  if (ctx.isBool(v)) return [v.v ? 1 : 0, 0];
+  if (ctx.isNum(v)) return [v.v, 0];
+  if (isFrac(v)) return [fracToFloat(v.data.n, v.data.d), 0];
+  if (v && v.__native === 'decimal.Decimal') {
+    ctx.diag('Decimal から複素数への変換は decimal 実装との連携が必要なため未検証です');
+    return ctx.unk('複素数の値（Decimal 由来・未検証）');
+  }
+  if (v && v.__instance) {
+    ctx.diag('自作クラスの __complex__/__float__ による変換は未検証です');
+    return ctx.unk('複素数の値（インスタンス由来・未検証）');
+  }
+  ctx.err('TypeError', 'must be real number, not ' + ctx.typeName(v), '');
+}
+function cxFloatOf(ctx, v) {
+  if (ctx.isUnk(v)) return v;
+  if (ctx.isBool(v)) return v.v ? 1 : 0;
+  if (ctx.isNum(v)) return v.v;
+  if (isFrac(v)) return fracToFloat(v.data.n, v.data.d);
+  if (v && v.__native === 'decimal.Decimal') {
+    ctx.diag('Decimal から float への変換は decimal 実装との連携が必要なため未検証です');
+    return ctx.unk('float の値（Decimal 由来・未検証）');
+  }
+  if (v && v.__instance) {
+    ctx.diag('自作クラスの __float__/__index__ による変換は未検証です');
+    return ctx.unk('float の値（インスタンス由来・未検証）');
+  }
+  ctx.err('TypeError', 'must be real number, not ' + ctx.typeName(v), '');
+}
+function cxRun(ctx, fn) {
+  try { return fn(); }
+  catch (e) {
+    if (e && e.__cxExc) {
+      ctx.err(e.__cxExc, e.__cxExc === 'ValueError' ? 'math domain error' : 'math range error', '');
+    }
+    throw e;
+  }
+}
+function cxUnary(name, kernel, wrap) {
+  return (ctx, args, kwargs) => {
+    if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'cmath.' + name + '() takes no keyword arguments', '');
+    if (args.length !== 1) ctx.err('TypeError', 'cmath.' + name + '() takes exactly one argument (' + args.length + ' given)', '');
+    const z = cxArgOf(ctx, args[0]);
+    if (ctx.isUnk(z)) return z;
+    return cxRun(ctx, () => wrap(kernel(z)));
   };
 }
+const cxWrapCx = (r) => CXV2(r[0], r[1]);
+const cmathFunctions = {
+  acos: cxUnary('acos', cxAcos, cxWrapCx),
+  acosh: cxUnary('acosh', cxAcosh, cxWrapCx),
+  asin: cxUnary('asin', cxAsin, cxWrapCx),
+  asinh: cxUnary('asinh', cxAsinh, cxWrapCx),
+  atan: cxUnary('atan', cxAtan, cxWrapCx),
+  atanh: cxUnary('atanh', cxAtanh, cxWrapCx),
+  cos: cxUnary('cos', cxCos, cxWrapCx),
+  cosh: cxUnary('cosh', cxCosh, cxWrapCx),
+  exp: cxUnary('exp', cxExp, cxWrapCx),
+  sin: cxUnary('sin', cxSin, cxWrapCx),
+  sinh: cxUnary('sinh', cxSinh, cxWrapCx),
+  sqrt: cxUnary('sqrt', cxSqrt, cxWrapCx),
+  tan: cxUnary('tan', cxTan, cxWrapCx),
+  tanh: cxUnary('tanh', cxTanh, cxWrapCx),
+  log10: cxUnary('log10', cxLog10, cxWrapCx),
+  phase: cxUnary('phase', cxPhase, (r) => F(r)),
+  polar: cxUnary('polar', cxPolar, (r) => TUPLE([F(r[0]), F(r[1])])),
+  isfinite: cxUnary('isfinite', cxIsfiniteK, (r) => BOOL(r)),
+  isinf: cxUnary('isinf', cxIsinfK, (r) => BOOL(r)),
+  isnan: cxUnary('isnan', cxIsnanK, (r) => BOOL(r)),
+  log: (ctx, args, kwargs) => {
+    if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'cmath.log() takes no keyword arguments', '');
+    if (args.length === 0) ctx.err('TypeError', 'log expected at least 1 argument, got 0', '');
+    if (args.length > 2) ctx.err('TypeError', 'log expected at most 2 arguments, got ' + args.length, '');
+    const z = cxArgOf(ctx, args[0]);
+    if (ctx.isUnk(z)) return z;
+    if (args.length === 2) {
+      const b = cxArgOf(ctx, args[1]);
+      if (ctx.isUnk(b)) return b;
+      return cxRun(ctx, () => cxWrapCx(cxLogBase(z, b)));
+    }
+    return cxRun(ctx, () => cxWrapCx(cxLog(z)));
+  },
+  rect: (ctx, args, kwargs) => {
+    if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'cmath.rect() takes no keyword arguments', '');
+    if (args.length !== 2) ctx.err('TypeError', 'rect expected 2 arguments, got ' + args.length, '');
+    const r = cxFloatOf(ctx, args[0]);
+    if (ctx.isUnk(r)) return r;
+    const phi = cxFloatOf(ctx, args[1]);
+    if (ctx.isUnk(phi)) return phi;
+    return cxRun(ctx, () => cxWrapCx(cxRect(r, phi)));
+  },
+  isclose: (ctx, args, kwargs) => {
+    if (args.length > 2) ctx.err('TypeError', 'isclose() takes exactly 2 positional arguments (' + args.length + ' given)', '');
+    const kw = kwargs || {};
+    let aV = args.length >= 1 ? args[0] : undefined;
+    let bV = args.length >= 2 ? args[1] : undefined;
+    let relV = 1e-9, absV = 0;
+    let relGiven = false, absGiven = false;
+    for (const k of Object.keys(kw)) {
+      if (k === 'a' || k === 'b') {
+        const pos = k === 'a' ? 1 : 2;
+        if ((k === 'a' && args.length >= 1) || (k === 'b' && args.length >= 2)) {
+          ctx.err('TypeError', "argument for isclose() given by name ('" + k + "') and position (" + pos + ')', '');
+        }
+        if (k === 'a') aV = kw[k]; else bV = kw[k];
+      } else if (k === 'rel_tol') { relV = kw[k]; relGiven = true; }
+      else if (k === 'abs_tol') { absV = kw[k]; absGiven = true; }
+      else ctx.err('TypeError', "'" + k + "' is an invalid keyword argument for isclose()", '');
+    }
+    if (aV === undefined) ctx.err('TypeError', "isclose() missing required argument 'a' (pos 1)", '');
+    if (bV === undefined) ctx.err('TypeError', "isclose() missing required argument 'b' (pos 2)", '');
+    const a = cxArgOf(ctx, aV);
+    if (ctx.isUnk(a)) return a;
+    const b = cxArgOf(ctx, bV);
+    if (ctx.isUnk(b)) return b;
+    let rel = 1e-9, abs = 0;
+    if (relGiven) { const t = cxFloatOf(ctx, relV); if (ctx.isUnk(t)) return t; rel = t; }
+    if (absGiven) { const t = cxFloatOf(ctx, absV); if (ctx.isUnk(t)) return t; abs = t; }
+    if (rel < 0 || abs < 0) ctx.err('ValueError', 'tolerances must be non-negative', '');
+    return BOOL(cxIsclose(a, b, rel, abs));
+  },
+};
 registerStdlibModule('cmath', {
   constants: {
     pi: F(Math.PI), e: F(Math.E), tau: F(2 * Math.PI), inf: F(Infinity), nan: F(NaN),
+    infj: CXV2(0, Infinity), nanj: CXV2(0, NaN),
   },
   functions: cmathFunctions,
 });
@@ -145,7 +626,12 @@ function asRational(ctx, v) {
   if (isFrac(v)) return { n: v.data.n, d: v.data.d };
   if (ctx.isBool(v)) return { n: v.v ? 1n : 0n, d: 1n };
   if (ctx.isNum(v) && !v.f) {
-    if (!Number.isSafeInteger(v.v)) return null;
+    /* バッチ107 A2（FREF1-R36-02 是正）：実 CPython は任意精度の整数を
+     * 受け付ける。正確整数（__exact）はその正確値で、整数値の double は
+     * それ自体が正確な整数なので BigInt 化して受け付ける（従来は
+     * isSafeInteger 境界で 2^53 以上を虚偽 TypeError にしていた） */
+    if (v.__exact) return { n: BigInt(v.__exact), d: 1n };
+    if (!Number.isInteger(v.v)) return null;
     return { n: BigInt(v.v), d: 1n };
   }
   return null;
@@ -193,6 +679,12 @@ function floatRatioOrErr(ctx, x) {
   return floatToRatio(x);
 }
 function constructFraction(ctx, args, kwargs) {
+  // CONV-R8-PYENGINE 是正：正規のキーワードは numerator／denominator
+  // だけ（実 CPython 3.12.3 実測：Fraction(string='1/2') 等は TypeError。
+  // 従来は未知のキーワードを無言で飲み、無言で 0 になっていた）。
+  if (kwargs) for (const k of Object.keys(kwargs)) {
+    if (k !== 'numerator' && k !== 'denominator') ctx.err('TypeError', 'Fraction() にキーワード引数「' + k + '」はありません', '');
+  }
   const hasKwN = kwargs && 'numerator' in kwargs;
   const hasKwD = kwargs && 'denominator' in kwargs;
   if (args.length > 2) ctx.err('TypeError', 'Fraction() は引数を最大で2つまでしか取りません（' + args.length + '個渡されました）', '');
@@ -370,8 +862,17 @@ function formatGeneral(ctx, self, spec) {
 }
 const FractionDef = {
   typeName: 'Fraction',
+  /* PYENGINE-TYPE-R31-01 是正（バッチ74）：実 CPython 3.12.3 実測では
+   * Fraction.__class__（＝type(Fraction)）は abc.ABCMeta（numbers の ABCを
+   * 継承するため）。type() の一般形（metaClassOfClassValue）が読む */
+  abcMeta: true,
   parents: ['numbers.Rational'],
   construct: constructFraction,
+  // CONV-R8-PYENGINE 是正：float()／int() 変換（エンジンの toFloat／toInt
+  // フックが欠落し、float(Fraction) が「変換できません」の TypeError に
+  // なっていた。int() は実 CPython どおり 0 方向への切り捨て）
+  toFloat: (ctx, self) => F(fracToFloat(self.data.n, self.data.d)),
+  toInt: (ctx, self) => intVal(self.data.n / self.data.d),
   attrs: {
     numerator: (ctx, self) => intVal(self.data.n),
     denominator: (ctx, self) => intVal(self.data.d),
@@ -452,8 +953,16 @@ const FractionDef = {
       const r = asRational(ctx, v);
       if (r) return makeFrac(ctx, r.n, r.d);
       if (v && v.__native === 'decimal.Decimal') {
-        ctx.diag('Decimal から Fraction への変換は decimal 実装との連携が必要なため未検証です');
-        return ctx.unk('Fraction の値（Decimal 由来・未検証）');
+        // X1：decimal の内部表現 {s, k, d, e} から厳密に変換する
+        // （CPython は as_integer_ratio 経由。エラー文言も実測どおり）
+        const dd = v.data;
+        if (dd.k === 'i') ctx.err('OverflowError', 'cannot convert Infinity to integer ratio', '');
+        if (dd.k !== 'f') ctx.err('ValueError', 'cannot convert NaN to integer ratio', '');
+        let num, den;
+        if (dd.e >= 0) { num = BigInt(dd.d) * (10n ** BigInt(dd.e)); den = 1n; }
+        else { num = BigInt(dd.d); den = 10n ** BigInt(-dd.e); }
+        if (dd.s) num = -num;
+        return makeFrac(ctx, num, den);
       }
       ctx.err('TypeError', 'Fraction.from_decimal() only takes Decimals, not ' + ctx.repr(v) + ' (' + ctx.typeName(v) + ')', '');
     },
@@ -466,8 +975,16 @@ const FractionDef = {
       if (r) return makeFrac(ctx, r.n, r.d);
       if (ctx.isNum(v) && v.f) { const [n, d] = floatRatioOrErr(ctx, v.v); return makeFrac(ctx, n, d); }
       if (v && v.__native === 'decimal.Decimal') {
-        ctx.diag('Decimal から Fraction への変換は decimal 実装との連携が必要なため未検証です');
-        return ctx.unk('Fraction の値（Decimal 由来・未検証）');
+        // X1：decimal の内部表現 {s, k, d, e} から厳密に変換する
+        // （CPython は as_integer_ratio 経由。エラー文言も実測どおり）
+        const dd = v.data;
+        if (dd.k === 'i') ctx.err('OverflowError', 'cannot convert Infinity to integer ratio', '');
+        if (dd.k !== 'f') ctx.err('ValueError', 'cannot convert NaN to integer ratio', '');
+        let num, den;
+        if (dd.e >= 0) { num = BigInt(dd.d) * (10n ** BigInt(dd.e)); den = 1n; }
+        else { num = BigInt(dd.d); den = 10n ** BigInt(-dd.e); }
+        if (dd.s) num = -num;
+        return makeFrac(ctx, num, den);
       }
       ctx.err('TypeError', 'Fraction.from_number() only takes numbers with as_integer_ratio, not ' + ctx.repr(v) + ' (' + ctx.typeName(v) + ')', '');
     },
@@ -503,6 +1020,23 @@ const FractionDef = {
   hash: (ctx, self) => 'rat:' + rationalHash(self.data.n, self.data.d).toString(),
   compare: (ctx, self, op, other) => {
     let cmp = null;
+    // D-R10-18：Decimal との順序比較（厳密な有理数化して比較する）。
+    if (other && other.__native === 'decimal.Decimal') {
+      const dd = other.data;
+      // PYENGINE-R11-07 是正：NaN／sNaN との順序比較は実 CPython 3.12.3 では
+      // decimal.InvalidOperation を送出する（Decimal 左辺経路の sig と同じ
+      // 既定トラップ挙動。従来は黙って False を返していた）。等価比較は
+      // eq フック側で False のまま（実物どおり）。
+      if (dd.k === 'n' || dd.k === 's') { ctx.err('decimal.InvalidOperation', "[<class 'decimal.InvalidOperation'>]", ''); return false; }
+      if (dd.k === 'i') cmp = dd.s ? 1 : -1;
+      else {
+        let dn = BigInt(dd.d || '0'); if (dd.s) dn = -dn; let ddn = 1n;
+        if (dd.e >= 0) dn *= 10n ** BigInt(dd.e); else ddn = 10n ** BigInt(-dd.e);
+        const lhs = self.data.n * ddn, rhs = dn * self.data.d;
+        cmp = lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
+      }
+      return op === '<' ? cmp < 0 : op === '<=' ? cmp <= 0 : op === '>' ? cmp > 0 : cmp >= 0;
+    }
     const r = asRational(ctx, other);
     if (r) {
       const lhs = self.data.n * r.d, rhs = r.n * self.data.d;
@@ -606,6 +1140,7 @@ const ABSTRACT_MSGS = {
 function abstractDef(name, parents, extra) {
   return Object.assign({
     typeName: name,
+    abcMeta: true, // UC-PYENGINE-R29-03 是正（バッチ72）：numbers の ABC も type() は ABCMeta
     parents,
     construct: (ctx) => ctx.err('TypeError', ABSTRACT_MSGS[name], ''),
   }, extra || {});
@@ -618,6 +1153,10 @@ function abstractDef(name, parents, extra) {
  * 組み込み型を直接列挙する（CPython 3.12.3 実走の isinstance 行列と一致）：
  *   int／bool → Number／Complex／Real／Rational／Integral すべて True
  *   float     → Number／Complex／Real のみ True
+ *   complex   → Number／Complex のみ True
+ * 収束R5 PY-REF是正：当初 complex 自身が Number／Complex の builtinTypes から
+ * 漏れており、isinstance(1+2j, numbers.Complex) が False になっていた
+ * （caution の「判定できない」という開示とも矛盾する無言の誤値）。
  * Decimal は _pydecimal.py で Number にだけ登録される（Number.register(Decimal)。
  * Real には登録しないことが numbers.py／_pydecimal.py のコメントで明示）。
  * ネイティブ値である Decimal の接続は decimal 側の parents で行う（R4 報告書）。 */
@@ -625,11 +1164,12 @@ registerStdlibModule('numbers', {
   classes: {
     Number: {
       typeName: 'Number',
-      builtinTypes: ['int', 'float', 'bool'],
+      abcMeta: true, // UC-PYENGINE-R29-03 是正（バッチ72）
+      builtinTypes: ['int', 'float', 'complex', 'bool'],
       construct: (ctx) => ctx.native('numbers.Number', {}),
     },
     Complex: abstractDef('Complex', ['numbers.Number'], {
-      builtinTypes: ['int', 'float', 'bool'],
+      builtinTypes: ['int', 'float', 'complex', 'bool'],
       classAttrs: {
         real: (ctx) => ctx.unk('property オブジェクト'),
         imag: (ctx) => ctx.unk('property オブジェクト'),
@@ -653,3 +1193,8 @@ registerStdlibModule('numbers', {
     }),
   },
 });
+/* PYENGINE-TYPE-R29-01 是正（バッチ72）：numbers の ABC にも ABCMeta.register
+ * を付け足す。従来は collections.abc 側にだけ付いており、numbers 側は
+ * AttributeError になる非対称があった（実 CPython 3.12.3 では全ての ABC が
+ * register を持つ）。 */
+for (const n of ['Number', 'Complex', 'Real', 'Rational', 'Integral']) attachRegister('numbers.' + n);

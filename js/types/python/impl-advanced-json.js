@@ -1,7 +1,9 @@
 /* 高度モード B7 G7: json モジュール。
 * dumps/loads を CPython 3.12.3 実走の意味論（エラー文面・pos・lineno/colno、
 * キー強制変換、NaN/Infinity、ensure_ascii、indent、separators、sort_keys、
-* default/parse_* フック）どおりに実装。dump/load はファイル前提のため未対応。
+* default/parse_* フック）どおりに実装。dump/load は当初ファイル前提のため
+* 未対応としたが、Y4（拡張フェーズ3）でファイルオブジェクトへのメソッド
+* 呼び出し経由で dumps／loads の中核を再利用し対応化した。
 * JSONDecodeError の属性（msg/doc/pos/lineno/colno）は例外属性チャンネル
 * （ctx.errAttrs）で配線済み（B7 R2）。 */
 import { registerStdlibModule } from './stdlib-registry.js';
@@ -329,7 +331,18 @@ const ENCODER_Q = 'json.JSONEncoder';
 function decoderOptsFrom(ctx, self) { return self ? self.data.opts : {}; }
 function makeDecoderVal(opts) { return { __native: DECODER_Q, mod: 'json', data: { opts } }; }
 function makeEncoderVal(opts) { return { __native: ENCODER_Q, mod: 'json', data: { opts } }; }
+/* CONV-R8-PYENGINE 是正：JSONDecoder／JSONEncoder のキーワード引数名を
+ * 実 CPython 3.12.3 どおり検証する。従来は未知の名前を無言で読み飛ばして
+ * いた（json.loads('1', zzz=1) が受理されていた。実物は TypeError）。 */
+const DECODER_KWARGS = ['object_hook', 'parse_float', 'parse_int', 'parse_constant', 'strict', 'object_pairs_hook'];
+const ENCODER_KWARGS = ['skipkeys', 'ensure_ascii', 'check_circular', 'allow_nan', 'sort_keys', 'indent', 'separators', 'default'];
+function checkJsonKwargs(ctx, kwargs, allowed, owner) {
+  for (const k of Object.keys(kwargs || {})) {
+    if (!allowed.includes(k)) ctx.err('TypeError', owner + ' はキーワード引数「' + k + '」を受け取りません', '実 CPython でも TypeError になります');
+  }
+}
 function readDecoderKwargs(ctx, kwargs, args) {
+  checkJsonKwargs(ctx, kwargs, DECODER_KWARGS, 'JSONDecoder');
   const get = (name, idx) => (name in kwargs ? kwargs[name] : (args && args.length > idx ? args[idx] : undefined));
   return {
     objectHook: get('object_hook', 0), parseFloat: get('parse_float', 1),
@@ -339,6 +352,7 @@ function readDecoderKwargs(ctx, kwargs, args) {
   };
 }
 function readEncoderKwargs(ctx, kwargs, args) {
+  checkJsonKwargs(ctx, kwargs, ENCODER_KWARGS, 'JSONEncoder');
   const get = (name, idx) => (name in kwargs ? kwargs[name] : (args && args.length > idx ? args[idx] : undefined));
   return {
     skipkeys: !!ctx.truthy(get('skipkeys', 0) || BOOL(false)),
@@ -354,7 +368,9 @@ function readEncoderKwargs(ctx, kwargs, args) {
 
 const DECODER_DEF = {
   typeName: 'JSONDecoder',
-  construct: (ctx, args, kwargs) => makeDecoderVal(readDecoderKwargs(ctx, kwargs, args)),
+  // CONV-R8-PYENGINE 是正：__init__ はキーワード専用（実 CPython 3.12.3
+  // 実測：位置引数を渡すと TypeError）。
+  construct: (ctx, args, kwargs) => { if (args.length) ctx.err('TypeError', 'JSONDecoder() は位置引数を受け取りません（キーワード引数で指定してください）', ''); return makeDecoderVal(readDecoderKwargs(ctx, kwargs, [])); },
   repr: (ctx, self) => '<json.decoder.JSONDecoder object>',
   methods: {
     decode: (ctx, self, args) => {
@@ -374,7 +390,7 @@ const DECODER_DEF = {
 };
 const ENCODER_DEF = {
   typeName: 'JSONEncoder',
-  construct: (ctx, args, kwargs) => makeEncoderVal(readEncoderKwargs(ctx, kwargs, args)),
+  construct: (ctx, args, kwargs) => { if (args.length) ctx.err('TypeError', 'JSONEncoder() は位置引数を受け取りません（キーワード引数で指定してください）', ''); return makeEncoderVal(readEncoderKwargs(ctx, kwargs, [])); },
   repr: (ctx, self) => '<json.encoder.JSONEncoder object>',
   methods: {
     encode: (ctx, self, args) => dumpsImpl(ctx, args[0], self.data.opts),
@@ -392,21 +408,56 @@ const ENCODER_DEF = {
 
 registerStdlibModule('json', {
   functions: {
+    // CONV-R8-PYENGINE 是正：dumps の obj／loads の s は名前つきでも渡せる
+    // （実 CPython 3.12.3 実測。従来は名前つきだと対象が「不明」に落ちて
+    // 虚偽の TypeError になっていた）。位置との二重指定は TypeError。
+    // loads の cls は正規の引数名として受理する（値の利用はモデル外）。
     dumps: (ctx, args, kwargs) => {
-      const o = readEncoderKwargs(ctx, kwargs, []);
-      o.defaultFn = 'default' in kwargs ? kwargs.default : undefined;
-      o.indent = 'indent' in kwargs ? kwargs.indent : undefined;
-      o.separators = 'separators' in kwargs ? kwargs.separators : undefined;
-      return dumpsImpl(ctx, args[0], o);
+      let obj = args[0];
+      if ('obj' in kwargs) { if (args.length) ctx.err('TypeError', 'json.dumps() の引数「obj」が位置とキーワードの両方で渡されています', ''); obj = kwargs.obj; }
+      const rest = { ...kwargs }; delete rest.obj;
+      const o = readEncoderKwargs(ctx, rest, []);
+      o.defaultFn = 'default' in rest ? rest.default : undefined;
+      o.indent = 'indent' in rest ? rest.indent : undefined;
+      o.separators = 'separators' in rest ? rest.separators : undefined;
+      return dumpsImpl(ctx, obj, o);
     },
     loads: (ctx, args, kwargs) => {
-      const doc = docFromInput(ctx, args[0], 'json.loads');
+      let input = args[0];
+      if ('s' in kwargs) { if (args.length) ctx.err('TypeError', 'json.loads() の引数「s」が位置とキーワードの両方で渡されています', ''); input = kwargs.s; }
+      const rest = { ...kwargs }; delete rest.s; delete rest.cls;
+      const doc = docFromInput(ctx, input, 'json.loads');
       if (doc === null) return unkRet(ctx, 'json.loads の入力');
-      const o = readDecoderKwargs(ctx, kwargs, []);
+      const o = readDecoderKwargs(ctx, rest, []);
       return loadsImpl(ctx, doc, o);
     },
-    dump: unsupportedFn('json.dump', 'ファイルオブジェクトへの書き込みを前提とするため'),
-    load: unsupportedFn('json.load', 'ファイルオブジェクトからの読み込みを前提とするため'),
+    // Y4（拡張フェーズ3）で対応化：ファイルオブジェクトへのメソッド呼び出し
+    // （__method＋callKw、shutil.copyfileobj の先例）で dumps／loads の中核を
+    // そのまま再利用できる。書き込み先は StringIO／BytesIO／仮想 FS ファイル。
+    dump: (ctx, args, kwargs) => {
+      let obj = args[0], fp = args[1];
+      if ('obj' in kwargs) { if (args.length) ctx.err('TypeError', 'json.dump() の引数「obj」が位置とキーワードの両方で渡されています', ''); obj = kwargs.obj; }
+      if ('fp' in kwargs) { if (args.length > 1) ctx.err('TypeError', 'json.dump() の引数「fp」が位置とキーワードの両方で渡されています', ''); fp = kwargs.fp; }
+      const rest = { ...kwargs }; delete rest.obj; delete rest.fp;
+      const o = readEncoderKwargs(ctx, rest, []);
+      o.defaultFn = 'default' in rest ? rest.default : undefined;
+      o.indent = 'indent' in rest ? rest.indent : undefined;
+      o.separators = 'separators' in rest ? rest.separators : undefined;
+      const s = dumpsImpl(ctx, obj, o);
+      if (typeof s !== 'string') return s;
+      ctx.callKw({ __method: true, obj: fp, name: 'write' }, [s], {});
+      return NONE;
+    },
+    load: (ctx, args, kwargs) => {
+      let fp = args[0];
+      if ('fp' in kwargs) { if (args.length) ctx.err('TypeError', 'json.load() の引数「fp」が位置とキーワードの両方で渡されています', ''); fp = kwargs.fp; }
+      const rest = { ...kwargs }; delete rest.fp; delete rest.cls;
+      const content = ctx.callKw({ __method: true, obj: fp, name: 'read' }, [], {});
+      const doc = docFromInput(ctx, content, 'json.load');
+      if (doc === null) return unkRet(ctx, 'json.load の入力');
+      const o = readDecoderKwargs(ctx, rest, []);
+      return loadsImpl(ctx, doc, o);
+    },
   },
   classes: {
     JSONDecoder: DECODER_DEF,

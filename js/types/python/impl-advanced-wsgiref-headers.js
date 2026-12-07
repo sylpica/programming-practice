@@ -130,6 +130,14 @@ function headersDef() {
       self.data.pairs.push([key, value]);
       return true;
     },
+    /* 実 CPython 3.12.3：Headers.__delitem__ は大文字小文字を区別せず
+     * 全件削除し、無くても例外にしない（B9-22 是正：従来は delitem 自体が
+     * 欠落し del が TypeError になっていた）。 */
+    delitem: (ctx, self, key) => {
+      if (typeof key !== 'string') ctx.err('AttributeError', "'" + ctx.typeName(key) + "' object has no attribute 'lower'", '');
+      const ln = key.toLowerCase();
+      self.data.pairs = self.data.pairs.filter(([k]) => typeof k !== 'string' || k.toLowerCase() !== ln);
+    },
     contains: (ctx, self, item) => {
       if (isUnk(item)) return null;
       if (typeof item !== 'string') ctx.err('AttributeError', "'" + ctx.typeName(item) + "' object has no attribute 'lower'", '');

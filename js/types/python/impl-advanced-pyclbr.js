@@ -12,9 +12,21 @@ const { dictSet } = PyAPI;
 const classDef = {
   typeName: 'Class',
   construct: (ctx, args, kwargs) => {
-    if (args.length < 5) ctx.err('TypeError', 'Class() の引数が不足しています', '');
-    const [module, name, superArg, file, lineno] = args;
-    const parent = args.length > 5 ? args[5] : NONE;
+    /* 実 CPython 3.12.3 の引数名は super_（super ではない。B9-15 是正）。
+     * キーワード引数を位置へ束縛し、未知のキーワードは TypeError。 */
+    const names = ['module', 'name', 'super_', 'file', 'lineno', 'parent'];
+    const bound = args.slice();
+    for (const k of Object.keys(kwargs || {})) {
+      if (k === 'end_lineno') continue;
+      const i = names.indexOf(k);
+      if (i < 0) ctx.err('TypeError', "Class() got an unexpected keyword argument '" + k + "'", '');
+      if (i < bound.length && bound[i] !== undefined) ctx.err('TypeError', "Class() got multiple values for argument '" + k + "'", '');
+      while (bound.length < i) bound.push(undefined);
+      bound[i] = kwargs[k];
+    }
+    if (bound.length < 5 || bound.slice(0, 5).some((v) => v === undefined)) ctx.err('TypeError', 'Class() の引数が不足しています', '');
+    const [module, name, superArg, file, lineno] = bound;
+    const parent = bound.length > 5 && bound[5] !== undefined ? bound[5] : NONE;
     const endLineno = 'end_lineno' in kwargs ? kwargs.end_lineno : NONE;
     return ctx.native('pyclbr.Class', {
       module, name,

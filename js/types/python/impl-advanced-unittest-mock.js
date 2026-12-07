@@ -19,7 +19,7 @@
  *   できないため未検証に倒す。
  * 一次情報：公式ドキュメント 3.15 library/unittest.mock、CPython 3.12.3 実走。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, STDLIB_CLASSES } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, STDLIB_CLASSES } from './stdlib-registry.js';
 const { NUM, BOOL, NONE, LIST, TUPLE, DICT } = PyAPI;
 
 function callNative(ctx, argsArr, kwargsObj, path) {
@@ -237,7 +237,8 @@ const MockMethods = {
     self.data.children.set(name, other);
     return NONE;
   },
-  mock_add_spec(ctx, self, args) { ctx.diag('mock_add_spec は内省が必要で未検証です'); return NONE; },
+  mock_add_spec(ctx, self, args) { ctx.err('未対応', 'unittest.mock.Mock.mock_add_spec は spec の内省ができないため未対応です', ''); },
+  _get_child_mock(ctx, self, args) { ctx.err('未対応', 'unittest.mock.Mock._get_child_mock は子モック生成の内部モデルが無いため未対応です', ''); },
 };
 const MockAttrs = {
   called: (ctx, self) => BOOL(self.data.calls.length > 0),
@@ -249,6 +250,19 @@ const MockAttrs = {
   return_value: (ctx, self) => getReturnValue(ctx, self),
   side_effect: (ctx, self) => self.data.sideEffect !== undefined ? self.data.sideEffect : NONE,
 };
+/* バッチ100 A2（PYI2-10 是正）：実 CPython 3.12.3 の Mock は、アサー
+ * ションと紛らわしい未知属性（assert* 系の綴り揺れ接頭辞と
+ * not_called／called_once／called_with／called_once_with）を子モック
+ * 化せず AttributeError にする。spec で許可された名前と、代入済みの
+ * 属性（バッグ）は対象外。 */
+const ASSERT_DENY = new Set(['not_called', 'called_once', 'called_with', 'called_once_with']);
+const ASSERT_PREFIXES = ['assert', 'assret', 'asert', 'aseert', 'assrt'];
+function assertNameGuard(ctx, self, name) {
+  if (self.data.specNames && self.data.specNames.has(name)) return;
+  if (ASSERT_DENY.has(name) || ASSERT_PREFIXES.some((p) => name.startsWith(p))) {
+    ctx.err('AttributeError', "'" + name + "' is not a valid assertion. Use a spec for the mock if '" + name + "' is meant to be an attribute.", '');
+  }
+}
 function mockDef(qual, callable) {
   const def = {
     typeName: qual.split('.').pop(),
@@ -256,6 +270,8 @@ function mockDef(qual, callable) {
       const data = freshMockData(ctx, qual);
       if (kwargs && kwargs.return_value !== undefined) data.returnValue = kwargs.return_value;
       if (kwargs && kwargs.side_effect !== undefined) data.sideEffect = kwargs.side_effect;
+      const specItems = kwargs && kwargs.spec !== undefined ? ctx.listOf(kwargs.spec) : null;
+      if (specItems) data.specNames = new Set(specItems.filter((x) => typeof x === 'string'));
       return ctx.native(qual, data);
     },
     methods: { ...MockMethods },
@@ -263,10 +279,14 @@ function mockDef(qual, callable) {
     // 配線する：(1) 属性読み取り経路は基盤の attrFallback、(2) メソッド
     // 呼び出し構文（m.foo(...)）の経路は def.attrs を引くため dynAttrs。
     // どちらも「属性バッグ（代入値）→子モック生成」の順で解決する。
-    attrs: dynAttrs({ ...MockAttrs }, MockMethods, (ctx, self, name) =>
-      (self.__attrsBag && self.__attrsBag.has(name)) ? self.__attrsBag.get(name) : getChildMock(ctx, self, name)),
+    attrs: dynAttrs({ ...MockAttrs }, MockMethods, (ctx, self, name) => {
+      if (self.__attrsBag && self.__attrsBag.has(name)) return self.__attrsBag.get(name);
+      assertNameGuard(ctx, self, name); /* PYI2-10 */
+      return getChildMock(ctx, self, name);
+    }),
     attrFallback(ctx, self, name) {
       if (name.startsWith('__')) return undefined;
+      assertNameGuard(ctx, self, name); /* PYI2-10 */
       return getChildMock(ctx, self, name);
     },
     // R6：属性代入の書き戻し（return_value 等の attrs ゲッター優先対策）。
@@ -303,6 +323,9 @@ const DefaultDef = { typeName: '_DefaultSentinel', repr: () => 'DEFAULT' };
 function unverifiedMock(name) {
   return (ctx) => { ctx.diag('unittest.mock.' + name + ' はエンジンでは意味論を確定できません（未検証）'); return ctx.unk(name + ' の結果'); };
 }
+function unsupportedMock(name, reason) {
+  return (ctx) => ctx.err('未対応', 'unittest.mock.' + name + ' は' + reason + 'ため未対応です', '');
+}
 const PatchDef = {
   typeName: '_patch',
   construct(ctx, args, kwargs) { return ctx.native('unittest.mock._patch', { target: args[0] }); },
@@ -320,10 +343,10 @@ registerStdlibModule('unittest.mock', {
   },
   data: { call: callFactory, sentinel: { __native: 'unittest.mock._Sentinel', mod: 'unittest.mock', data: {} } },
   functions: {
-    patch(ctx, args, kwargs) { return ctx.native('unittest.mock._patch', { target: args[0] }); },
-    create_autospec: unverifiedMock('create_autospec'),
-    mock_open: unverifiedMock('mock_open'),
-    seal: unverifiedMock('seal'),
+    patch(ctx, args, kwargs) { ctx.err('未対応', 'unittest.mock.patch はモジュール／オブジェクトの名前空間の差し替えをエンジンが行えないため未対応です', ''); },
+    create_autospec: unsupportedMock('create_autospec', 'シグネチャの内省が前提である'),
+    mock_open: unsupportedMock('mock_open', '組み込み open の差し替えが前提である'),
+    seal: unsupportedMock('seal', 'モックの属性固定のモデルが無い'),
   },
   classes: {
     Mock: mockDef('unittest.mock.Mock', true),
@@ -331,8 +354,12 @@ registerStdlibModule('unittest.mock', {
     NonCallableMock: mockDef('unittest.mock.NonCallableMock', false),
     NonCallableMagicMock: mockDef('unittest.mock.NonCallableMagicMock', false),
     PropertyMock: { typeName: 'PropertyMock', parents: ['unittest.mock.Mock'] },
-    AsyncMock: { typeName: 'AsyncMock' },
-    ThreadingMock: { typeName: 'ThreadingMock' },
-    _Call: CallDef, _ANY: AnyDef, _Sentinel: SentinelDef, _DefaultSentinel: DefaultDef, _patch: PatchDef,
+    AsyncMock: { typeName: 'AsyncMock', construct(ctx) { ctx.err('未対応', 'unittest.mock.AsyncMock は非同期モックの呼び出し記録基盤が無いため未対応です', ''); } },
+    ThreadingMock: { typeName: 'ThreadingMock', construct(ctx) { ctx.err('未対応', 'unittest.mock.ThreadingMock はスレッドが前提のため未対応です', ''); } },
+    _Call: CallDef, _ANY: AnyDef, _Sentinel: SentinelDef, _patch: PatchDef,
+    /* _DefaultSentinel はモジュール属性として公開しない：実 CPython
+     * 3.12.3 の unittest.mock には存在しない。DEFAULT 値の型として
+     * registerStdlibClass だけに残す（統合裁定 C-11、修正バッチ47）。 */
   },
 });
+registerStdlibClass('unittest.mock._DefaultSentinel', DefaultDef);

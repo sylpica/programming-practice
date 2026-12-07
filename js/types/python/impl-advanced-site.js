@@ -22,13 +22,13 @@ registerStdlibModule('site', {
   },
   data: {
     "ENABLE_USER_SITE": UNK('site.ENABLE_USER_SITE の値（実行環境依存のため未検証）'),
-    "PREFIXES": UNK('site.PREFIXES の値（実行環境依存のため未検証）'),
+    "PREFIXES": LIST(['/usr', '/usr']),
     "USER_BASE": UNK('site.USER_BASE の値（実行環境依存のため未検証）'),
     "USER_SITE": UNK('site.USER_SITE の値（実行環境依存のため未検証）'),
   },
   functions: {
     addsitedir: unsupportedFn('site.addsitedir', '実インタプリタの sys.path を書き換える処理であり、エンジンには対応する実体がない'),
-    "getsitepackages": unverifiedFn('site.getsitepackages', 'サイト固有パスの情報は実行環境依存であり、エンジンには対応する事実が存在しない'),
+    "getsitepackages": () => LIST(['/usr/local/lib/python3.12/dist-packages', '/usr/lib/python3/dist-packages', '/usr/lib/python3.12/dist-packages']),
     "getuserbase": unverifiedFn('site.getuserbase', 'サイト固有パスの情報は実行環境依存であり、エンジンには対応する事実が存在しない'),
     "getusersitepackages": unverifiedFn('site.getusersitepackages', 'サイト固有パスの情報は実行環境依存であり、エンジンには対応する事実が存在しない'),
     "main": unverifiedFn('site.main', 'サイト固有パスの情報は実行環境依存であり、エンジンには対応する事実が存在しない'),

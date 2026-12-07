@@ -6,24 +6,19 @@
  * - 解析失敗は CPython では usage を stderr に出し SystemExit(2) で終了する。
  *   エンジンでは SystemExit 例外として送出し、例外メッセージに
  *   「<prog>: error: <詳細>」と終了コード 2 を含める形に裁定する。
- * - FileType は実ファイルを開くため未対応（生成時点で名指し停止）。
- * - Namespace の動的属性は基盤に動的属性フックが無いため、dest が判明した
- *   時点で Namespace クラス定義の attrs へ登録する方式で実現する
- *   （基盤要請としても報告書に挙げる）。
+ * - FileType は仮想 FS 上の open として実装する（X8。'-' の標準入出力
+ *   はモデルに無いため名前付き停止）。
+ * - Namespace の動的属性は、dest をインスタンス保持値から attrFallback で
+ *   解決する方式で実現する（CONV-R9-PYREF-B で C-14 是正。従来の共有クラス
+ *   定義への登録方式は実行跨ぎの残留を起こしていた）。
  * 一次情報：公式ドキュメント 3.15 library/argparse、CPython 3.12.3 実走。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule, STDLIB_CLASSES } from './stdlib-registry.js';
-const { NUM, BOOL, NONE, LIST, TUPLE } = PyAPI;
+import * as V from './impl-advanced-vfs.js';
+const { NUM, BOOL, NONE, LIST, TUPLE, DICT } = PyAPI;
 const SUPPRESS = '==SUPPRESS==';
 
-function ensureNsAttr(dest) {
-  const def = STDLIB_CLASSES.get('argparse.Namespace');
-  if (def && def.attrs && !(dest in def.attrs)) {
-    def.attrs[dest] = (ctx, self) => (dest in self.data.values ? self.data.values[dest] : NONE);
-  }
-}
 function makeNamespace(ctx, values) {
-  for (const k of Object.keys(values)) ensureNsAttr(k);
   return ctx.native('argparse.Namespace', { values: { ...values } });
 }
 const NamespaceDef = {
@@ -34,6 +29,26 @@ const NamespaceDef = {
     return makeNamespace(ctx, values);
   },
   attrs: {},
+  /* CONV-R9-PYREF-B 是正（C-14）：dest の解決はインスタンスの保持値だけから行う。
+     従来は dest が判明するたびに共有クラス定義の attrs へゲッタを登録していた
+     ため、登録が実行を跨いで残留し、別パーサ・別実行の Namespace にまで dest が
+     None で実在するように見えた（実 CPython 3.12.3 では未登録 dest は
+     AttributeError）。attrFallback でインスタンス単位に解決する。 */
+  attrFallback: (ctx, self, name) => (name in self.data.values ? self.data.values[name] : undefined),
+  /* PYENGINE-R16-11 是正：Namespace への動的属性代入・削除は実 CPython
+   * どおり __dict__（保持値）自体へ反映する（従来はエンジン側の属性
+   * バッグへ分離され、repr／vars()／__dict__ に現れなかった）。 */
+  setattr: (ctx, self, name, v) => { self.data.values[name] = v; },
+  delattr: (ctx, self, name) => {
+    if (!(name in self.data.values)) ctx.err('AttributeError', 'Namespace オブジェクトには属性「' + name + '」がありません', '');
+    delete self.data.values[name];
+  },
+  /* PYENGINE-R16-11 是正：__dict__／vars() は保持値の辞書そのもの。 */
+  dictOf: (ctx, self) => {
+    const d = DICT();
+    for (const k of Object.keys(self.data.values)) PyAPI.dictSet(d, k, self.data.values[k]);
+    return d;
+  },
   eq(ctx, self, other) {
     if (!other || other.__native !== 'argparse.Namespace') return false;
     const a = self.data.values, b = other.data.values;
@@ -85,7 +100,7 @@ function usageOf(data) {
 }
 function fail(ctx, data, msg) {
   ctx.diag(usageOf(data).trim());
-  ctx.err('SystemExit', data.prog + ': error: ' + msg + ' (exit code 2)', '');
+  ctx.errAttrs('SystemExit', data.prog + ': error: ' + msg + ' (exit code 2)', { code: NUM(2, false) }, '');
 }
 function convertValue(ctx, data, action, raw) {
   let v = raw;
@@ -138,11 +153,11 @@ function applyAction(ctx, data, ns, action, values) {
     }
     case 'help':
       ctx.diag(helpText(data));
-      ctx.err('SystemExit', '0', '');
+      ctx.errAttrs('SystemExit', '0', { code: NUM(0, false) }, '');
       break;
     case 'version':
       ctx.diag(action.versionStr || '');
-      ctx.err('SystemExit', '0', '');
+      ctx.errAttrs('SystemExit', '0', { code: NUM(0, false) }, '');
       break;
     default: ns[dest] = values[0]; break;
   }
@@ -160,10 +175,14 @@ function helpText(data) {
 function parseWith(ctx, data, argv, knownOnly) {
   const ns = {};
   // defaults
+  /* バッチ100 A2（PYI1-02 是正）：dest を共有する複数アクションの
+   * default は実 CPython 3.12.3 どおり先勝ち（hasattr 判定で未設定の
+   * ときだけ入れる）。従来は後勝ちで上書きしていた。set_defaults は
+   * その後に全面適用され CPython どおり優先される。 */
   for (const a of data.actions) {
     if (a.isSubparsers) { if (a.dest && a.dest !== SUPPRESS) ns[a.dest] = NONE; continue; }
     const d = defaultFor(a);
-    if (d !== SUPPRESS && a.dest) ns[a.dest] = d;
+    if (d !== SUPPRESS && a.dest && !(a.dest in ns)) ns[a.dest] = d;
   }
   for (const k of Object.keys(data.defaults)) ns[k] = data.defaults[k];
   const seen = new Set(); const seenMutex = new Map();
@@ -318,7 +337,7 @@ function parseWith(ctx, data, argv, knownOnly) {
   return [ns, extras];
 }
 
-function makeAction(ctx, parserData, names, kwargs, groupId) {
+function makeAction(ctx, parserData, names, kwargs, groupId, containerVal) {
   const optionStrings = names.filter((n) => n.startsWith('-'));
   const isPositional = optionStrings.length === 0;
   let dest = kwargs.dest !== undefined ? ctx.str(kwargs.dest) : null;
@@ -344,6 +363,10 @@ function makeAction(ctx, parserData, names, kwargs, groupId) {
     metavar: kwargs.metavar !== undefined ? ctx.str(kwargs.metavar) : undefined,
     versionStr: kwargs.version !== undefined ? ctx.str(kwargs.version) : undefined,
     mutexGroup: groupId,
+    /* container: 実 CPython では _ActionsContainer._add_action が所有者
+     * （引数グループ）をインスタンス属性として書き込む。直接生成した
+     * Action には存在しない（CONV-R8-PYREF-B で実測是正）。 */
+    containerVal: containerVal || null,
   };
   if (a.action === 'boolean_optional') {
     // --foo / --no-foo の両形を登録する
@@ -352,7 +375,6 @@ function makeAction(ctx, parserData, names, kwargs, groupId) {
     a.optionStrings = expanded;
   }
   parserData.actions.push(a);
-  ensureNsAttr(dest);
   return ctx.native('argparse.Action', { actionData: a });
 }
 const ActionDef = {
@@ -378,10 +400,14 @@ const ActionDef = {
     required: (ctx, self) => BOOL(!!self.data.actionData.required),
     help: (ctx, self) => self.data.actionData.help !== undefined ? self.data.actionData.help : NONE,
     metavar: (ctx, self) => self.data.actionData.metavar !== undefined ? self.data.actionData.metavar : NONE,
-    container: (ctx, self) => NONE,
+    container: (ctx, self) => {
+      const c = self.data.actionData.containerVal;
+      if (!c) ctx.err('AttributeError', "'Action' object has no attribute 'container'", '');
+      return c;
+    },
   },
   methods: {
-    format_usage(ctx, self) { return (self.data.actionData.optionStrings || []).join('/'); },
+    format_usage(ctx, self) { ctx.err('未対応', 'argparse.Action.format_usage は本アプリの高度モードでは未対応です（Action の書式化は ArgumentParser 側の再現範囲に含まれないため）', ''); },
   },
   call(ctx, self, args) {
     // Action.__call__：parser, namespace, values, option_string を受け取る低水準 API。
@@ -391,7 +417,7 @@ const ActionDef = {
       const a = self.data.actionData;
       const vals = ctx.listOf(values) || [values];
       const tmp = {}; applyAction(ctx, { prog: 'prog', actions: [], subcommands: {}, defaults: {}, mutexGroups: [] }, tmp, a, vals);
-      for (const k of Object.keys(tmp)) { nsVal.data.values[k] = tmp[k]; ensureNsAttr(k); }
+      for (const k of Object.keys(tmp)) { nsVal.data.values[k] = tmp[k]; }
     }
     return NONE;
   },
@@ -404,7 +430,7 @@ const ArgumentGroupDef = {
   methods: {
     add_argument(ctx, self, args, kwargs) {
       const names = args.map((a) => ctx.str(a)).filter((x) => x !== null);
-      return makeAction(ctx, self.data.parserData, names, kwargs, self.data.groupId);
+      return makeAction(ctx, self.data.parserData, names, kwargs, self.data.groupId, self);
     },
     add_mutually_exclusive_group(ctx, self, args, kwargs) {
       return makeMutex(ctx, self.data.parserData, kwargs);
@@ -425,7 +451,7 @@ const MutexDef = {
     add_argument(ctx, self, args, kwargs) {
       const names = args.map((a) => ctx.str(a)).filter((x) => x !== null);
       const before = self.data.parserData.actions.length;
-      const r = makeAction(ctx, self.data.parserData, names, kwargs, self.data.groupId);
+      const r = makeAction(ctx, self.data.parserData, names, kwargs, self.data.groupId, self);
       const g = self.data.parserData.mutexGroups[self.data.groupId];
       if (g) g.actions.push(self.data.parserData.actions[before]);
       return r;
@@ -466,7 +492,12 @@ const ParserDef = {
     add_argument(ctx, self, args, kwargs) {
       const names = args.map((a) => ctx.str(a)).filter((x) => x !== null);
       if (!names.length) ctx.err('TypeError', 'add_argument() に名前がありません', '');
-      return makeAction(ctx, self.data.parserData, names, kwargs, undefined);
+      /* 実 CPython では parser 直下のアクションの container はパーサの
+       * 既定引数グループ。同一パーサでは同一オブジェクトになるよう
+       * parserData に保持する。 */
+      const pd = self.data.parserData;
+      if (!pd.defaultGroupVal) pd.defaultGroupVal = groupNative(ctx, 'argparse._ArgumentGroup', pd, undefined);
+      return makeAction(ctx, pd, names, kwargs, undefined, pd.defaultGroupVal);
     },
     add_argument_group(ctx, self, args, kwargs) { return groupNative(ctx, 'argparse._ArgumentGroup', self.data.parserData, undefined); },
     add_mutually_exclusive_group(ctx, self, args, kwargs) { return makeMutex(ctx, self.data.parserData, kwargs); },
@@ -490,7 +521,7 @@ const ParserDef = {
       const [ns] = parseWith(ctx, self.data.parserData, argv, false);
       // namespace 引数への書き込み
       if (args.length > 1 && args[1] && args[1].__native === 'argparse.Namespace') {
-        for (const k of Object.keys(ns)) { args[1].data.values[k] = ns[k]; ensureNsAttr(k); }
+        for (const k of Object.keys(ns)) { args[1].data.values[k] = ns[k]; }
         return args[1];
       }
       return makeNamespace(ctx, ns);
@@ -510,14 +541,17 @@ const ParserDef = {
     error(ctx, self, args) { fail(ctx, self.data.parserData, args.length ? ctx.str(args[0]) || '' : ''); return NONE; },
     exit(ctx, self, args) {
       const status = args.length ? (ctx.num(args[0]) ?? 0) : 0;
-      ctx.err('SystemExit', String(status), '');
+      // 実物の parser.exit は sys.exit(status) で、SystemExit.code は引数そのもの
+      ctx.errAttrs('SystemExit', String(status), { code: args.length ? args[0] : NUM(0, false) }, '');
       return NONE;
     },
     get_default(ctx, self, args) {
       const dest = ctx.str(args[0]);
+      /* バッチ100 A2（PYI1-02）：get_default は実 CPython どおり
+       * set_defaults の値を優先し、なければ先頭アクションの default。 */
+      if (dest in self.data.parserData.defaults) return self.data.parserData.defaults[dest];
       const a = self.data.parserData.actions.find((x) => x.dest === dest);
       if (a) { const d = defaultFor(a); return d === SUPPRESS ? NONE : d; }
-      if (dest in self.data.parserData.defaults) return self.data.parserData.defaults[dest];
       return NONE;
     },
     set_defaults(ctx, self, args, kwargs) { for (const k of Object.keys(kwargs || {})) self.data.parserData.defaults[k] = kwargs[k]; return NONE; },
@@ -538,7 +572,58 @@ registerStdlibModule('argparse', {
     BooleanOptionalAction: { typeName: 'BooleanOptionalAction', parents: ['argparse.Action'] },
     FileType: {
       typeName: 'FileType',
-      construct(ctx) { ctx.err('未対応', 'argparse.FileType は実ファイルを開くため本アプリの高度モードでは未対応です', ''); return NONE; },
+      /* 構築時は実物どおり mode を検証しない（検証は呼び出し時の open で
+       * 行われる）。呼び出しは仮想 FS（impl-advanced-vfs.js）上の open
+       * として実装し、開けない場合は実物どおり ArgumentTypeError にする。
+       * '-'（標準入出力）はモデルに無いため名前付き停止にする（X8）。 */
+      construct(ctx, args, kwargs) {
+        let mode = 'r', bufsize = -1, encoding = null, errors = null;
+        if (args.length >= 1) mode = args[0];
+        if (args.length >= 2) bufsize = args[1];
+        if (args.length >= 3) encoding = args[2];
+        if (args.length >= 4) errors = args[3];
+        if (kwargs) {
+          if (kwargs.mode !== undefined) mode = kwargs.mode;
+          if (kwargs.bufsize !== undefined) bufsize = kwargs.bufsize;
+          if (kwargs.encoding !== undefined) encoding = kwargs.encoding;
+          if (kwargs.errors !== undefined) errors = kwargs.errors;
+        }
+        return ctx.native('argparse.FileType', { mode, bufsize, encoding, errors });
+      },
+      call: (ctx, self, args) => {
+        const string = args[0];
+        if (typeof string !== 'string') { ctx.err('TypeError', "expected str, not '" + ctx.typeName(string) + "'", ''); return NONE; }
+        if (string === '-') { ctx.err('未対応', 'argparse.FileType の "-"（標準入出力）は本アプリの高度モードでは未対応です（モデルに標準入出力のファイルが無いため）', ''); return NONE; }
+        const d = self.data;
+        const parsed = V.parseFileMode(ctx, d.mode);
+        if (!parsed) return NONE;
+        let flags;
+        if (parsed.base[0] === 'r') flags = parsed.acc === 'rw' ? V.O_RDWR : V.O_RDONLY;
+        else if (parsed.base[0] === 'w') flags = (parsed.acc === 'rw' ? V.O_RDWR : V.O_WRONLY) | V.O_CREAT | V.O_TRUNC;
+        else if (parsed.base[0] === 'x') flags = (parsed.acc === 'rw' ? V.O_RDWR : V.O_WRONLY) | V.O_CREAT | V.O_EXCL;
+        else flags = (parsed.acc === 'rw' ? V.O_RDWR : V.O_WRONLY) | V.O_CREAT | V.O_APPEND;
+        const st = V.vfsState(ctx);
+        let fd;
+        try {
+          fd = V.openPath(ctx, st, string, flags, 0o666);
+        } catch (e) {
+          if (e && typeof e.kind === 'string' && ['FileNotFoundError', 'FileExistsError', 'NotADirectoryError', 'IsADirectoryError', 'PermissionError', 'OSError', 'BlockingIOError'].includes(e.kind)) {
+            ctx.err('argparse.ArgumentTypeError', "can't open '" + string + "': " + e.message, '');
+            return NONE;
+          }
+          throw e;
+        }
+        const entry = st.fds.get(fd);
+        if (entry.node && entry.node.kind === 'dir') { st.fds.delete(fd); ctx.err('argparse.ArgumentTypeError', "can't open '" + string + "': [Errno 21] Is a directory: '" + string + "'", ''); return NONE; }
+        return V.makeFileValue(ctx, V.qualnameFor(parsed), {
+          st, entry, fd, binary: parsed.binary, modeStr: V.modeStrFor(parsed, d.mode), acc: parsed.acc, append: parsed.append,
+          nameVal: string, closefd: true,
+          encoding: parsed.binary ? null : (typeof d.encoding === 'string' ? d.encoding : 'utf-8'),
+          errors: typeof d.errors === 'string' ? d.errors : 'strict',
+          newlineMode: null,
+        });
+      },
+      repr: (ctx, self) => 'FileType(' + ctx.repr(self.data.mode) + ')',
     },
     ArgumentDefaultsHelpFormatter: formatterDef('ArgumentDefaultsHelpFormatter'),
     MetavarTypeHelpFormatter: formatterDef('MetavarTypeHelpFormatter'),

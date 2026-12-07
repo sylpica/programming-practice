@@ -265,34 +265,43 @@ export function hexOf(arr) { return arr.map((b) => b.toString(16).padStart(2, '0
 const hashObjDef = (displayName) => ({
   typeName: displayName,
   methods: {
-    update: (ctx, self, args) => {
+    update: (ctx, self, args, kwargs) => {
+      // D-R10-10：update はキーワード引数を一切取らない（実 CPython 実測）。
+      if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', 'HASH.update() takes no keyword arguments', '');
       if (args.length !== 1) ctx.err('TypeError', 'update() takes exactly one argument (' + args.length + ' given)', '');
       const a = bytesArr(args[0]);
       if (a === null) { if (ctx.isUnk(args[0])) return NONE; ctx.err('TypeError', 'object supporting the buffer API required', ''); }
       self.data.buf.push(...a);
       return NONE;
     },
-    digest: (ctx, self, args) => {
+    digest: (ctx, self, args, kwargs) => {
       const info = HASH_INFO[self.data.algo];
       if (info.shake) {
-        if (args.length !== 1) ctx.err('TypeError', 'digest() requires the output length for shake algorithms', '');
-        const n = ctx.int(args[0]); if (n === null) { return ctx.unk('shake digest'); }
+        // D-R10-12：shake の digest／hexdigest は length= キーワードも受理。
+        let lenArg = args[0];
+        if (kwargs) for (const k of Object.keys(kwargs)) { if (k !== 'length') ctx.err('TypeError', "digest() got an unexpected keyword argument '" + k + "'", ''); if (args.length) ctx.err('TypeError', "digest() got multiple values for argument 'length'", ''); lenArg = kwargs[k]; }
+        if (lenArg === undefined) ctx.err('TypeError', 'digest() requires the output length for shake algorithms', '');
+        const n = ctx.int(lenArg); if (n === null) { return ctx.unk('shake digest'); }
         return makeBytesVal(shakeBytes(self.data.buf, info.shake, n));
       }
+      if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', "digest() got an unexpected keyword argument '" + Object.keys(kwargs)[0] + "'", '');
       if (args.length) ctx.err('TypeError', 'digest() takes no arguments for this algorithm', '');
       return makeBytesVal(hashDigestArr(self.data.algo, self.data.buf, self.data.opt));
     },
-    hexdigest: (ctx, self, args) => {
+    hexdigest: (ctx, self, args, kwargs) => {
       const info = HASH_INFO[self.data.algo];
       if (info.shake) {
-        if (args.length !== 1) ctx.err('TypeError', 'hexdigest() requires the output length for shake algorithms', '');
-        const n = ctx.int(args[0]); if (n === null) return ctx.unk('shake hexdigest');
+        let lenArg = args[0];
+        if (kwargs) for (const k of Object.keys(kwargs)) { if (k !== 'length') ctx.err('TypeError', "hexdigest() got an unexpected keyword argument '" + k + "'", ''); if (args.length) ctx.err('TypeError', "hexdigest() got multiple values for argument 'length'", ''); lenArg = kwargs[k]; }
+        if (lenArg === undefined) ctx.err('TypeError', 'hexdigest() requires the output length for shake algorithms', '');
+        const n = ctx.int(lenArg); if (n === null) return ctx.unk('shake hexdigest');
         return hexOf(shakeBytes(self.data.buf, info.shake, n));
       }
+      if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', "hexdigest() got an unexpected keyword argument '" + Object.keys(kwargs)[0] + "'", '');
       if (args.length) ctx.err('TypeError', 'hexdigest() takes no arguments for this algorithm', '');
       return hexOf(hashDigestArr(self.data.algo, self.data.buf, self.data.opt));
     },
-    copy: (ctx, self) => ctx.native(self.__native || self.data.qual, { algo: self.data.algo, buf: [...self.data.buf], opt: self.data.opt, qual: self.data.qual }),
+    copy: (ctx, self, args, kwargs) => { if (kwargs && Object.keys(kwargs).length) ctx.err('TypeError', "copy() got an unexpected keyword argument '" + Object.keys(kwargs)[0] + "'", ''); return ctx.native(self.__native || self.data.qual, { algo: self.data.algo, buf: [...self.data.buf], opt: self.data.opt, qual: self.data.qual }); },
   },
   attrs: {
     name: (ctx, self) => self.data.algo,
@@ -407,7 +416,14 @@ function dataArg(ctx, args, kwargs, fname) {
 }
 function ctorFor(algo) {
   return (ctx, args, kwargs) => {
-    onlyKw(ctx, kwargs, ['data', 'string', 'usedforsecurity'], 'hashlib.' + algo);
+    // バッチ51裁定（CONV-R9-PYREF-A 申し送り）：実 CPython 3.12.3 実測
+    // では、OpenSSL 系コンストラクタは data= を一切受理しない
+    // （TypeError: 'data' is an invalid keyword argument for
+    // openssl_<algo>()）。受理するのは旧名 string= と usedforsecurity=
+    // のみ。dataArg の data 読取りは new() 経由（位置引数化される）
+    // のためだけに残る。
+    if (kwargs && 'data' in kwargs) ctx.err('TypeError', "'data' is an invalid keyword argument for openssl_" + algo + '()', '');
+    onlyKw(ctx, kwargs, ['string', 'usedforsecurity'], 'hashlib.' + algo);
     const d = dataArg(ctx, args, kwargs, 'hashlib.' + algo);
     if (d === null) return unkRet(ctx, 'hashlib.' + algo + ' の初期データ');
     return makeHashObj(ctx, algo, d);
@@ -417,7 +433,11 @@ function blakeCtor(kind) {
   const algo = kind === 'b' ? 'blake2b' : 'blake2s';
   const maxDigest = kind === 'b' ? 64 : 32, maxKey = kind === 'b' ? 64 : 32, saltLen = kind === 'b' ? 16 : 8, personLen = kind === 'b' ? 16 : 8;
   return (ctx, args, kwargs) => {
-    onlyKw(ctx, kwargs, ['data', 'string', 'digest_size', 'key', 'salt', 'person', 'fanout', 'depth', 'leaf_size', 'node_offset', 'node_depth', 'inner_size', 'last_node', 'usedforsecurity'], 'hashlib.' + algo);
+    // バッチ51裁定：blake2 系も data=／string= を受理しない（実測
+    // TypeError: 'data' is an invalid keyword argument for blake2b()）。
+    if (kwargs && 'data' in kwargs) ctx.err('TypeError', "'data' is an invalid keyword argument for " + algo + '()', '');
+    if (kwargs && 'string' in kwargs) ctx.err('TypeError', "'string' is an invalid keyword argument for " + algo + '()', '');
+    onlyKw(ctx, kwargs, ['digest_size', 'key', 'salt', 'person', 'fanout', 'depth', 'leaf_size', 'node_offset', 'node_depth', 'inner_size', 'last_node', 'usedforsecurity'], 'hashlib.' + algo);
     const d = dataArg(ctx, args, kwargs, 'hashlib.' + algo);
     if (d === null) return unkRet(ctx, 'hashlib.' + algo + ' の初期データ');
     const opt = {};
@@ -440,16 +460,31 @@ const functions = {
   shake_128: ctorFor('shake_128'), shake_256: ctorFor('shake_256'),
   blake2b: blakeCtor('b'), blake2s: blakeCtor('s'),
   new: (ctx, args, kwargs) => {
-    onlyKw(ctx, kwargs, ['data', 'string', 'usedforsecurity'], 'hashlib.new');
+    // D-R10-12：実署名は (name, data=b'', **kwargs)。name= も可で、残りの
+    // キーワードは委譲先コンストラクタの受理範囲に従う（digest_size 等を
+    // ここで拒否しない）。string= は委譲先で位置引数の data と衝突するため
+    // 実物どおり TypeError。
+    if (kwargs && 'string' in kwargs) ctx.err('TypeError', "argument for new() given by name ('string') and position (2)", '');
+    let nameV = args[0];
+    if (nameV === undefined && kwargs && 'name' in kwargs) { nameV = kwargs.name; kwargs = { ...kwargs }; delete kwargs.name; args = [nameV]; }
     if (args.length < 1) ctx.err('TypeError', 'new() missing required argument: name', '');
-    const nameV = args[0];
     if (typeof nameV !== 'string') { if (ctx.isUnk(nameV)) return unkRet(ctx, 'hashlib.new の名前'); ctx.err('TypeError', 'name must be a string', ''); }
     const norm = nameV.toLowerCase().replace(/-/g, '_').replace(/^sha3_/ , 'sha3_');
     const alias = { sha3_224: 'sha3_224', 'sha_256': 'sha256', sha_224: 'sha224', sha_384: 'sha384', sha_512: 'sha512', sha_1: 'sha1' }[norm] || norm;
     const rest = args.slice(1);
-    if (alias === 'blake2b') return functions.blake2b(ctx, rest, kwargs);
-    if (alias === 'blake2s') return functions.blake2s(ctx, rest, kwargs);
-    if (HASH_INFO[alias]) return ctorFor(alias)(ctx, rest, kwargs);
+    // バッチ51裁定：hashlib.new 自身は data= を受理する（実測 OK）が、
+    // 実物では new が data を位置引数として束縛してから各コンスト
+    // ラクタへ渡す。直接コンストラクタが data= を拒否するようになった
+    // ため、委譲前に位置引数へ変換する（string= は委譲先の受理範囲に
+    // そのまま従う）。
+    const kw2 = { ...(kwargs || {}) };
+    if ('data' in kw2) {
+      if (rest.length) ctx.err('TypeError', "new() got multiple values for argument 'data'", '');
+      rest.push(kw2.data); delete kw2.data;
+    }
+    if (alias === 'blake2b') return functions.blake2b(ctx, rest, kw2);
+    if (alias === 'blake2s') return functions.blake2s(ctx, rest, kw2);
+    if (HASH_INFO[alias]) return ctorFor(alias)(ctx, rest, kw2);
     if (['ripemd160', 'sm3'].includes(alias)) { ctx.diag('hashlib.new: ' + alias + ' は OpenSSL 依存アルゴリズムのため本アプリでは未検証です'); return ctx.unk('hashlib.new の結果（未検証）'); }
     ctx.err('ValueError', 'unsupported hash type ' + nameV, '');
     return UNK('');
@@ -494,7 +529,53 @@ const functions = {
     if (n > 1048576) { ctx.diag('hashlib.scrypt: 大きな n の計算は本アプリでは未検証です'); return ctx.unk('scrypt の結果'); }
     return makeBytesVal(scryptBytes(pw, salt, n, r, p, dklen));
   },
-  file_digest: unsupportedFn('hashlib.file_digest', 'ファイルオブジェクトを前提とするため'),
+  /* file_digest（X8）：readinto を持つファイルオブジェクト（仮想 FS の
+   * ファイル等）から読み込みながらハッシュを計算する。readinto が無い
+   * オブジェクトは実物どおり ValueError、ハッシュオブジェクト自体を
+   * digest に渡すと TypeError。 */
+  /* file_digest（X8）：実物（Lib/hashlib.py）の手順に合わせる。digest の
+   * 解決が先。getbuffer があればゼロコピーパス。次に readinto と
+   * readable() の両方を満たさなければ ValueError。テキストモードの
+   * ファイルは readinto が AttributeError になるため ValueError に落ちる。 */
+  file_digest: (ctx, args, kwargs) => {
+    const fileobj = args[0], digest = args[1];
+    let digestobj;
+    if (typeof digest === 'string') digestobj = functions.new(ctx, [digest], {});
+    else if (isHashObj(digest)) { ctx.err('TypeError', "'digest' must be a string or a callable, not a hash object", ''); return NONE; }
+    else digestobj = ctx.callKw(digest, [], {});
+    const notFile = () => { ctx.err('ValueError', "'fileobj' is not a file-like object in binary reading mode.", ''); return NONE; };
+    if (!fileobj || typeof fileobj !== 'object') return notFile();
+    try {
+      const gb = ctx.callKw({ __method: true, obj: fileobj, name: 'getbuffer' }, [], {});
+      ctx.callKw({ __method: true, obj: digestobj, name: 'update' }, [gb], {});
+      return digestobj;
+    } catch (e) { if (!(e && e.kind === 'AttributeError')) throw e; }
+    let readable;
+    try {
+      readable = ctx.callKw({ __method: true, obj: fileobj, name: 'readable' }, [], {});
+    } catch (e) {
+      if (e && e.kind === 'AttributeError') return notFile();
+      throw e;
+    }
+    if (readable === false || readable === NONE || readable === 0) return notFile();
+    const buf = { __bytearray: new Array(262144).fill(0) };
+    let first = true;
+    for (;;) {
+      let n;
+      try {
+        n = ctx.callKw({ __method: true, obj: fileobj, name: 'readinto' }, [buf], {});
+      } catch (e) {
+        if (first && e && e.kind === 'AttributeError') return notFile();
+        throw e;
+      }
+      first = false;
+      const cnt = ctx.int(n);
+      if (cnt === null) { ctx.err('ValueError', 'readinto() returned None', ''); return NONE; }
+      if (cnt === 0) break;
+      ctx.callKw({ __method: true, obj: digestobj, name: 'update' }, [makeBytesVal(buf.__bytearray.slice(0, cnt))], {});
+    }
+    return digestobj;
+  },
 };
 
 registerStdlibModule('hashlib', {

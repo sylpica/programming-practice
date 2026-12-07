@@ -417,7 +417,7 @@ export const referenceAdvanced = [
   "syntax": "__slots__ = (\"x\", \"y\")（クラス直下）",
   "description": "クラスに定義すると、インスタンスが持てる属性を制限し、__dict__ を持たない軽いインスタンスになる。",
   "example": "class C:\n    __slots__ = (\"x\",)\nprint(C.__slots__)",
-  "caution": "本シミュレータでは読み取りはできるが、スロットによる属性の制限（列挙外の属性への代入エラー）やメモリ節約は再現しない。",
+  "caution": "本シミュレータでは、スロットによる属性の制限（列挙外の属性への代入は AttributeError になります）と、インスタンスが __dict__ を持たない点を再現します。メモリ節約そのものは再現しません。",
   "status": "supported",
   "returns": "タプル等：許可する属性名の並び（読み取りはできる）",
   "source": "https://docs.python.org/ja/3.12/reference/datamodel.html"
@@ -1253,8 +1253,8 @@ export const referenceAdvanced = [
   "syntax": "def __annotate__(format): ...（コンパイラが生成する）",
   "description": "注釈を必要になるまで評価しないための関数（PEP 649、Python 3.14+）。__annotations__ の読み取り時に呼ばれる。",
   "example": "def f(x: int):\n    pass\nprint(f.__annotate__)",
-  "caution": "Python 3.14 以降の仕様であり、検証環境（CPython 3.12.3）では動作を確認できないため未検証とした。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.14 で追加、PEP 649）。",
+  "status": "unsupported",
   "returns": "dict: 注釈の辞書",
   "source": "https://docs.python.org/ja/3.12/reference/datamodel.html"
  },
@@ -1451,7 +1451,7 @@ export const referenceAdvanced = [
   "syntax": "sentinel値.__name__",
   "description": "sentinel 値の名前。sentinel('MISSING') のように作成時に渡した名前が保持される。",
   "example": "MISSING = sentinel(\"MISSING\")\nprint(MISSING.__name__)",
-  "caution": "sentinel 値そのものの生成は sentinel の項目（P1 班）を参照。本項目は統合時にコーディネーターが確認する。",
+  "caution": "sentinel は Python 3.15 で追加された組み込み関数で、モデル対象の CPython 3.12.3 には存在しない。",
   "status": "supported",
   "returns": "str: sentinel の名前",
   "source": "https://docs.python.org/ja/3.12/library/constants.html"
@@ -1462,7 +1462,7 @@ export const referenceAdvanced = [
   "syntax": "sentinel値.__module__",
   "description": "sentinel 値が定義されたモジュール名。pickle での再取得などに使われる。",
   "example": "MISSING = sentinel(\"MISSING\")\nprint(MISSING.__module__)",
-  "caution": "sentinel 値そのものの生成は sentinel の項目（P1 班）を参照。本項目は統合時にコーディネーターが確認する。",
+  "caution": "sentinel は Python 3.15 で追加された組み込み関数で、モデル対象の CPython 3.12.3 には存在しない。",
   "status": "supported",
   "returns": "str: モジュール名（通常は定義したモジュールの __name__）",
   "source": "https://docs.python.org/ja/3.12/library/constants.html"

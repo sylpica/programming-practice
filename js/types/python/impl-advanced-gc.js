@@ -9,13 +9,13 @@ function unsupportedFn(fname, reason) { return (ctx) => { ctx.err('未対応', f
 function unverifiedFn(fname, reason) { return (ctx) => { ctx.diag(fname + '：' + reason + 'のため未検証です。結果を確定しません'); return ctx.unk(fname + ' の結果（未検証）'); }; }
 registerStdlibModule('gc', {
   data: {
-    "DEBUG_COLLECTABLE": UNK('gc.DEBUG_COLLECTABLE の値（エンジンに GC の実体がないため未検証）'),
-    "DEBUG_LEAK": UNK('gc.DEBUG_LEAK の値（エンジンに GC の実体がないため未検証）'),
-    "DEBUG_SAVEALL": UNK('gc.DEBUG_SAVEALL の値（エンジンに GC の実体がないため未検証）'),
-    "DEBUG_STATS": UNK('gc.DEBUG_STATS の値（エンジンに GC の実体がないため未検証）'),
-    "DEBUG_UNCOLLECTABLE": UNK('gc.DEBUG_UNCOLLECTABLE の値（エンジンに GC の実体がないため未検証）'),
-    "callbacks": UNK('gc.callbacks の値（エンジンに GC の実体がないため未検証）'),
-    "garbage": UNK('gc.garbage の値（エンジンに GC の実体がないため未検証）'),
+    "DEBUG_COLLECTABLE": I(2),
+    "DEBUG_LEAK": I(38),
+    "DEBUG_SAVEALL": I(32),
+    "DEBUG_STATS": I(1),
+    "DEBUG_UNCOLLECTABLE": I(4),
+    "callbacks": LIST([]),
+    "garbage": LIST([]),
   },
   functions: {
     "collect": unsupportedFn('gc.collect', 'エンジンには CPython のガベージコレクタの実体がない'),

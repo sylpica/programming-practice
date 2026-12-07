@@ -92,7 +92,7 @@ registerStdlibClass(BYTES_Q, {
     return op === '<' ? c < 0 : op === '<=' ? c <= 0 : op === '>' ? c > 0 : c >= 0;
   },
 });
-export function makeBytesVal(arr) { return { __native: BYTES_Q, mod: 'g13', data: { arr: Array.from(arr) } }; }
+export function makeBytesVal(arr) { return { __bytes: Array.from(arr) }; }
 export function isBytesVal(v) { return !!v && v.__native === BYTES_Q; }
 // 高度A7班是正: 本共通基盤の冒頭コメント「エンジンに bytes 型は無い」は
 // 統合ビルドでは誤り（B6 が {__bytes} 形の bytes を実装済み）。G7 と

@@ -26,17 +26,22 @@ for (const r of reference) {
     // caution は「未対応」を含み「未確認」を含まない、にも適合させる）。
     if (r.name === "str.format") {
       r.caution += "str.format 自体は本アプリでも実行できる（この項目は未対応分類の参照専用として残している）。";
-    } else if (["random", "json", "datetime"].includes(r.name)) {
-      // 同根スイープ（修正バッチ18、A6班の申し送り裁定）：この3項目はモジュール
-      // 概説項目で、簡易モードでは読み込み自体が未対応として停止するが、高度
-      // モードでは標準ライブラリ実装（ブロックB7）により読み込み・主な機能が
+    } else if (["random", "json", "datetime", "os"].includes(r.name)) {
+      // 同根スイープ（修正バッチ18、A6班の申し送り裁定）：この4項目はモジュール
+      // 概説項目で、標準ライブラリ実装（ブロックB7）により読み込み・主な機能が
       // 実行できる（実測：random は seed 固定で例が期待値どおり、json.dumps／
-      // loads、datetime.date／timedelta が動作）。無条件の停止を主張する追記は
-      // 高度モードの実挙動と矛盾するため、モード別の実態を併記する。分類
-      // （supported=false・参照専用）は CONV-A6-01 と同じく残置する。
-      // open／os／numpy.array／pandas.DataFrame は両モードとも実際に停止する
+      // loads、datetime.date／timedelta が動作。os はバッチ53で追加：項目自身の
+      // 使用例 os.path.join が正常終了し、os.* の個別項目も多数が対応済みの
+      // ため、無条件の停止主張は実挙動と矛盾していた＝PYREFA-01）。無条件の
+      // 停止を主張する追記は実挙動と矛盾するため、実行できる実態を併記する。
+      // 分類（supported=false・参照専用）は CONV-A6-01 と同じく残置する。
+      // open／numpy.array／pandas.DataFrame は実際に停止する
       // ため従来の追記を維持する。
-      r.caution += "この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。";
+      // バッチ53 CAT-R10-08 是正：os も同根（os.path.join／os.getcwd 等が
+      // 実行でき、項目自身の例文も完走する）ため本分岐へ移す。
+      // バッチ52で簡易／高度モードを廃止し単一モード化したため、追記の
+      // モード別対比は取り除いた（中身は従来の高度モードの全範囲）。
+      r.caution += "この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。";
     } else {
       r.caution += "このアプリのシミュレーションでは未対応として停止する。";
     }
@@ -784,7 +789,7 @@ export function normalize(raw, code, def = definition) {
     }));
     let actual = (r.dynCalls || []).map((x) => x.name.replace(/\(\)$/, ""));
     for (let t of trace) {
-      let line = (code.split("\n")[t.line - 1] || "").trim();
+      let line = (code.split(/\r\n|\r|\n/)[t.line - 1] || "").trim();
       t.refs = [
         ...new Set([...(refsByLine.get(t.line) || []), ...def.scan(line)]),
       ].filter(

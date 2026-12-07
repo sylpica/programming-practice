@@ -1,10 +1,10 @@
 /* 高度モード B7 G10：email.utils（CPython 3.12.3 実走照合）。
  * parsedate/formatdate/parseaddr 等の純粋関数を実装。
- * parsedate_to_datetime／format_datetime は datetime 型（別ブロック所管）との
- * 受け渡し API が基盤に無いため未検証、localtime／make_msgid は時刻・乱数
- * 依存のため未検証（リファレンス側裁定・報告書の基盤要請参照）。 */
+ * X1（拡張フェーズ2）：PyAPI／nativeClassDef 経由で datetime 値を生成・読解
+ * できるようになったため parsedate_to_datetime／format_datetime を実装。
+ * localtime／make_msgid は時刻・乱数・ホスト依存のため未検証のまま。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule } from './stdlib-registry.js';
+import { registerStdlibModule, nativeClassDef } from './stdlib-registry.js';
 const { NUM, BOOL, NONE, LIST, TUPLE } = PyAPI;
 const I = (v) => NUM(v, false);
 function S(ctx, v, fn) { const s = ctx.str(v); if (s === null) ctx.err('TypeError', fn + ' の引数には文字列を使ってください', ''); return s; }
@@ -71,6 +71,49 @@ registerStdlibModule('email.utils', {
   functions: {
     parsedate: (ctx, args) => { const r = parseDateStr(S(ctx, args[0], 'parsedate')); if (!r) return NONE; return TUPLE([I(r.y), I(r.mo), I(r.d), I(r.h), I(r.mi), I(r.s), I(0), I(1), I(-1)]); },
     parsedate_tz: (ctx, args) => { const r = parseDateStr(S(ctx, args[0], 'parsedate_tz')); if (!r) return NONE; return TUPLE([I(r.y), I(r.mo), I(r.d), I(r.h), I(r.mi), I(r.s), I(0), I(1), I(-1), r.tzPresent ? I(r.tz) : NONE]); },
+    // X1：CPython 3.12.3 実走照合。パーサは parsedate と同じ簡略版。
+    parsedate_to_datetime: (ctx, args) => {
+      const v = args[0];
+      if (typeof v !== 'string') {
+        // 3.12.3 では _parsedate_tz が data.split を呼ぶため AttributeError になる（実測）
+        const tn = (v === NONE || v == null) ? 'NoneType' : (v && v.__num !== undefined ? (v.f ? 'float' : 'int') : (v && v.__bool !== undefined ? 'bool' : 'object'));
+        ctx.err('AttributeError', "'" + tn + "' object has no attribute 'split'", '');
+      }
+      const r = parseDateStr(v);
+      if (!r) ctx.err('ValueError', 'Invalid date value or format "' + v + '"', '');
+      let tzNative = null;
+      if (r.tzPresent) {
+        const zoneTok = v.trim().split(/\s+/).pop() || '';
+        if (zoneTok !== '-0000') { // -0000 は「不明」として naive（CPython 実測）
+          const td = nativeClassDef('datetime.timedelta').construct(ctx, [], { seconds: I(r.tz) });
+          tzNative = nativeClassDef('datetime.timezone').construct(ctx, [td], {});
+        }
+      }
+      return nativeClassDef('datetime.datetime').construct(ctx, [I(r.y), I(r.mo), I(r.d), I(r.h), I(r.mi), I(r.s)], tzNative ? { tzinfo: tzNative } : {});
+    },
+    format_datetime: (ctx, args, kwargs) => {
+      const dt = args[0];
+      if (!dt || dt.__native !== 'datetime.datetime') ctx.err('TypeError', 'format_datetime() の引数には datetime を使ってください', '');
+      const usegmt = (kwargs && kwargs.usegmt !== undefined) ? !!ctx.truthy(kwargs.usegmt) : (args.length > 1 ? !!ctx.truthy(args[1]) : false);
+      const dd = dt.data;
+      const offOf = (tz) => (tz && tz.__native === 'datetime.timezone') ? tz.data.off : undefined;
+      let zone;
+      if (usegmt) {
+        const off = offOf(dd.tz);
+        if (!off || (off.d * 86400 + off.s) !== 0 || off.us !== 0) ctx.err('ValueError', 'usegmt option requires a UTC datetime', '');
+        zone = 'GMT';
+      } else if (!dd.tz) zone = '-0000';
+      else {
+        const off = offOf(dd.tz);
+        if (!off) ctx.err('未対応', 'email.utils.format_datetime は datetime.timezone 以外の tzinfo のオフセットを確定できません', '');
+        const total = off.d * 86400 + off.s;
+        const sign = total < 0 ? '-' : '+';
+        const a = Math.abs(total);
+        zone = sign + String(Math.floor(a / 3600)).padStart(2, '0') + String(Math.floor((a % 3600) / 60)).padStart(2, '0')
+          + (a % 60 ? String(a % 60).padStart(2, '0') : '') + (off.us ? '.' + String(Math.abs(off.us)).padStart(6, '0') : '');
+      }
+      return formatDateTimeTuple(dd.y, dd.m, dd.d, dd.h, dd.mi, dd.s, null, false).replace(/ -0000$/, ' ' + zone);
+    },
     mktime_tz: (ctx, args) => { const t = ctx.listOf(args[0]) || ctx.iterable(args[0]); if (!t) ctx.err('TypeError', 'mktime_tz() の引数にはタプルを使ってください', ''); const n = (v) => ctx.num(v) ?? 0; const tz = t.length > 9 && !ctx.isNone(t[9]) ? n(t[9]) : 0; const epoch = Date.UTC(n(t[0]), n(t[1]) - 1, n(t[2]), n(t[3]), n(t[4]), n(t[5])) / 1000; return I(epoch - tz); },
     formatdate: (ctx, args, kwargs) => {
       let timeval = args.length && !ctx.isNone(args[0]) ? ctx.num(args[0]) : null;

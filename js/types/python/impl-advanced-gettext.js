@@ -4,13 +4,15 @@
 * の恒等変換、ngettext の単複規則、モジュール関数の恒等変換、textdomain の
 * ドメイン名管理）は実装する。GNUTranslations はファイル前提のためインスタンス
 * を作れず、メソッドは未検証。 */
-import { registerStdlibModule } from './stdlib-registry.js';
+import { registerStdlibModule, registerRunStateReset } from './stdlib-registry.js';
 import {
   I, BOOL, NONE, UNK, unkRet, unsupportedFn, unverifiedFn, makeDictFrom, kwBool,
 } from './impl-advanced-g7-common.js';
 
 let currentDomain = 'messages';
 const domainLocaledirs = new Map();
+/* F2 是正：現在ドメインとドメイン別ロケールディレクトリは実行ごとに初期値へ戻す */
+registerRunStateReset(() => { currentDomain = 'messages'; domainLocaledirs.clear(); });
 
 const NULL_Q = 'gettext.NullTranslations';
 function nullTranslationsInstance(fallback) {
@@ -33,8 +35,9 @@ const NULL_DEF = {
     npgettext: (ctx, self, args) => pluralOf(self, args[1], args[2], ctx.isNum(args[3]) ? ctx.num(args[3]) : 0),
     info: (ctx, self) => makeDictFrom([]),
     charset: (ctx, self) => NONE,
-    output_charset: (ctx, self) => NONE,
-    set_output_charset: (ctx, self) => NONE,
+    /* output_charset／set_output_charset は置かない：実 CPython 3.12.3 の
+     * NullTranslations には存在しない（統合裁定 C-11 で実走確認、
+     * 修正バッチ47）。 */
     add_fallback: (ctx, self, args) => { self.data.fallback = args[0]; return NONE; },
     install: unverifiedFn('gettext.NullTranslations.install', 'builtins への組み込みはエンジンで再現できないため'),
     _parse: (ctx, self) => NONE,
@@ -68,7 +71,8 @@ registerStdlibModule('gettext', {
       ctx.diag('gettext.bindtextdomain：既定の localedir はプラットフォーム依存のため未確定値として扱います');
       return UNK('既定の localedir（未検証）');
     },
-    bind_textdomain_codeset: (ctx, args) => (typeof args[1] === 'string' ? args[1] : NONE),
+    /* bind_textdomain_codeset は置かない：Python 3.12 で削除済み。
+     * 統合裁定 C-11（修正バッチ47）。 */
     find: unverifiedFn('gettext.find', 'ファイルシステム上のカタログ探索に依存するため'),
     translation: (ctx, args, kwargs) => {
       if (kwBool(ctx, kwargs, 'fallback', undefined, false)) return nullTranslationsInstance(null);

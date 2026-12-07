@@ -28,6 +28,11 @@ function makePrinter(ctx, args, kwargs) {
   if ('compact' in kw) st.compact = ctx.truthy(kw.compact) === true;
   if ('sort_dicts' in kw) st.sortDicts = ctx.truthy(kw.sort_dicts) === true;
   if ('underscore_numbers' in kw) st.underscore = ctx.truthy(kw.underscore_numbers) === true;
+  /* 実 CPython 3.12.3：不正パラメータは ValueError（B9-21 是正。
+   * width は 0 のみ不可で負数は受理される）。 */
+  if (st.indent < 0) ctx.err('ValueError', 'indent must be >= 0', '');
+  if (st.width === 0) ctx.err('ValueError', 'width must be != 0', '');
+  if (st.depth !== null && st.depth <= 0) ctx.err('ValueError', 'depth must be > 0', '');
   return st;
 }
 
@@ -128,20 +133,11 @@ function formatValue(ctx, st, v, indentNow, level, seen, flatMode) {
   }
 }
 function stringFlat(ctx, st, v, indentNow) {
-  const r = ctx.repr(v);
-  if (indentNow + r.length <= st.width) return r;
-  /* 長い文字列は暗黙連結で分割する（CPython の _pprint_str の近似） */
-  const avail = Math.max(10, st.width - indentNow - 2);
-  const chunks = [];
-  let rest = v;
-  while (rest.length) {
-    const take = Array.from(rest).slice(0, avail).join('');
-    chunks.push(take);
-    rest = Array.from(rest).slice(avail).join('');
-  }
-  if (chunks.length <= 1) return r;
-  const pad = ' '.repeat(indentNow);
-  return '(' + chunks.map((c) => ctx.repr(c)).join('\n' + pad) + ')';
+  /* バッチ100 A2（PYI2-05 是正）：実 CPython 3.12.3 の pprint は str を
+   * 分割しない（_safe_repr がそのまま返す。幅を超えても1行）。
+   * 従来は暗黙連結のタプル状に分割表示していた。コンテナ側の改行は
+   * formatContainer が要素単位で行うため、文字列自体は常に無分割。 */
+  return ctx.repr(v);
 }
 function formatContainer(ctx, st, v, indentNow, level, seen, flatMode) {
   /* 表記情報の決定 */
@@ -150,7 +146,17 @@ function formatContainer(ctx, st, v, indentNow, level, seen, flatMode) {
   else if (isTuple(v)) { open = '('; close = ')'; items = v.__tuple.map((x) => ({ s: null, v: x })); kind = 'tuple'; }
   else if (isSet(v)) { open = '{'; close = '}'; items = sortSetItems(ctx, st, v.__set).map((x) => ({ s: null, v: x })); kind = 'set'; }
   else if (v && v.__native === 'collections.deque') { open = 'deque(['; close = '])'; items = v.data.items.map((x) => ({ s: null, v: x })); kind = 'deque'; }
-  else if (v && v.__native === 'array.array') { open = "array('" + v.data.typecode + "', ["; close = '])'; items = v.data.items.map((x) => ({ s: null, v: x })); kind = 'array'; }
+  else if (v && v.__native === 'array.array') {
+    /* バッチ98（F22-DISP-U）：文字型コード（'u'／'w'）は実 CPython の
+     * pprint でも文字列形の葉として表示する（array('u', 'ab')。
+     * CPython 3.12.3 実測）。従来は格納形のコードポイント数値が
+     * そのまま要素表示になっていた。 */
+    if ((v.data.typecode === 'u' || v.data.typecode === 'w') && v.data.items.length) {
+      const joined = v.data.items.map((x) => String.fromCodePoint(Math.trunc(x && typeof x === 'object' && typeof x.v === 'number' ? x.v : x))).join('');
+      return { text: "array('" + v.data.typecode + "', " + ctx.repr(joined) + ")", readable: true, recursive: false };
+    }
+    open = "array('" + v.data.typecode + "', ["; close = '])'; items = v.data.items.map((x) => ({ s: null, v: x })); kind = 'array';
+  }
   else {
     /* 辞書系：Counter は出現回数順、それ以外はソート規則 */
     const rawPairs = pairsOfValue(v);
@@ -179,7 +185,9 @@ function formatContainer(ctx, st, v, indentNow, level, seen, flatMode) {
   const recursive = parts.some((p) => p.recursive);
   const oneLine = open + parts.map((p) => p.text).join(', ') + (kind === 'tuple' && parts.length === 1 ? ',' : '') + close;
   if (!items.length) {
-    const emptyText = { list: '[]', tuple: '()', set: 'set()', dict: '{}', counter: 'Counter()', odict: 'OrderedDict()', deque: 'deque([])', array: "array('" + v.data.typecode + "', [])" }[kind];
+    /* バッチ99（F23-DISP-01）：空 array は実 CPython 3.12.3 どおり第2引数を
+     * 省いた array('i') 形（通常 repr 側の早期分岐と同形）。 */
+    const emptyText = { list: '[]', tuple: '()', set: 'set()', dict: '{}', counter: 'Counter()', odict: 'OrderedDict()', deque: 'deque([])', array: "array('" + v.data.typecode + "')" }[kind];
     return { text: emptyText, readable: true, recursive: false };
   }
   if (flatMode || indentNow + oneLine.length <= st.width) return { text: oneLine, readable, recursive };
@@ -206,6 +214,36 @@ function formatContainer(ctx, st, v, indentNow, level, seen, flatMode) {
   return { text, readable, recursive };
 }
 
+/* 実 CPython の pprint.saferepr は辞書キーをソートし、集合の要素も
+ * ソートして repr する（B9-24 是正：従来は通常 repr のまま未ソート）。 */
+function safeReprOf(ctx, v) {
+  if (isDict(v)) {
+    const entries = [...v.__dict.values()];
+    const sorted = entries.slice().sort((x, y) => {
+      let c = null;
+      try { c = cmp3(ctx, x.k, y.k); } catch (e) { c = null; }
+      if (c !== null && c !== undefined) return c;
+      const rx = ctx.repr(x.k), ry = ctx.repr(y.k);
+      return rx < ry ? -1 : rx > ry ? 1 : 0;
+    });
+    return '{' + sorted.map((e) => safeReprOf(ctx, e.k) + ': ' + safeReprOf(ctx, e.v)).join(', ') + '}';
+  }
+  if (isSet(v)) {
+    if (!v.__set.length) return 'set()';
+    const items = v.__set.slice().sort((x, y) => {
+      let c = null;
+      try { c = cmp3(ctx, x, y); } catch (e) { c = null; }
+      if (c !== null && c !== undefined) return c;
+      const rx = ctx.repr(x), ry = ctx.repr(y);
+      return rx < ry ? -1 : rx > ry ? 1 : 0;
+    });
+    return '{' + items.map((x) => safeReprOf(ctx, x)).join(', ') + '}';
+  }
+  if (isList(v)) return '[' + v.__list.map((x) => safeReprOf(ctx, x)).join(', ') + ']';
+  if (isTuple(v)) return '(' + v.__tuple.map((x) => safeReprOf(ctx, x)).join(', ') + (v.__tuple.length === 1 ? ',' : '') + ')';
+  return ctx.repr(v);
+}
+
 function pformatCore(ctx, st, v) {
   return formatValue(ctx, st, v, 0, 1, new Set(), false);
 }
@@ -220,9 +258,9 @@ const PrettyPrinterDef = {
     pformat: (ctx, self, args) => { arity(ctx, args, 1, 1, 'pformat'); return pformatCore(ctx, self.data.st, args[0]).text; },
     pprint: (ctx, self, args) => {
       arity(ctx, args, 1, 1, 'pprint');
-      pformatCore(ctx, self.data.st, args[0]);
-      ctx.diag('pprint の出力先（標準出力）へ書き出す仕組みがこのエンジンの ctx にないため、表示は再現できません');
-      return ctx.unk('PrettyPrinter.pprint() の結果');
+      // X1：ctx.emit（標準出力への書き出し）で表示を再現する
+      ctx.emit(pformatCore(ctx, self.data.st, args[0]).text + '\n');
+      return NONE;
     },
     format: (ctx, self, args) => {
       arity(ctx, args, 4, 4, 'format');
@@ -252,21 +290,19 @@ registerStdlibModule('pprint', {
     pprint: (ctx, args, kwargs) => {
       arity(ctx, args, 1, 1, 'pprint');
       const st = makePrinter(ctx, [], kwargs || {});
-      pformatCore(ctx, st, args[0]);
-      ctx.diag('pprint() の出力先（標準出力）へ書き出す仕組みがこのエンジンの ctx にないため、表示は再現できません');
-      return ctx.unk('pprint() の結果');
+      ctx.emit(pformatCore(ctx, st, args[0]).text + '\n');
+      return NONE;
     },
     pp: (ctx, args, kwargs) => {
       arity(ctx, args, 1, 1, 'pp');
       const st = makePrinter(ctx, [], kwargs || {});
       st.sortDicts = false;
-      pformatCore(ctx, st, args[0]);
-      ctx.diag('pp() の出力先（標準出力）へ書き出す仕組みがこのエンジンの ctx にないため、表示は再現できません');
-      return ctx.unk('pp() の結果');
+      ctx.emit(pformatCore(ctx, st, args[0]).text + '\n');
+      return NONE;
     },
     isreadable: (ctx, args) => { arity(ctx, args, 1, 1, 'isreadable'); return BOOL(!isRecursiveCheck(ctx, args[0], new Set())); },
     isrecursive: (ctx, args) => { arity(ctx, args, 1, 1, 'isrecursive'); return BOOL(isRecursiveCheck(ctx, args[0], new Set())); },
-    saferepr: (ctx, args) => { arity(ctx, args, 1, 1, 'saferepr'); return ctx.repr(args[0]); },
+    saferepr: (ctx, args) => { arity(ctx, args, 1, 1, 'saferepr'); return safeReprOf(ctx, args[0]); },
   },
   classes: { PrettyPrinter: PrettyPrinterDef },
 });

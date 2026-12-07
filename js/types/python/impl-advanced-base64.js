@@ -1,6 +1,5 @@
 /* 高度モード B7 G7: base64 モジュール。
-* 意味論は CPython 3.12.3 実走で照合（z85 系のみ 3.15 で追加された関数のため
-* Z85 仕様のテストベクタで照合）。エンコード系は bytes を返し、デコード系は
+* 意味論は CPython 3.12.3 実走で照合。z85 系は Python 3.13 で追加されモデル対象の 3.12.3 には存在しないため実装しない（R7-V 裁定。旧版は追加版を 3.15 と誤記していた）。エンコード系は bytes を返し、デコード系は
 * str（ASCII のみ）/bytes の両方を受ける。生成→消費の連鎖は g7.bytes で実値検証できる。
 * encode/decode はストリーム（ファイルオブジェクト）前提のため未対応。 */
 import { registerStdlibModule } from './stdlib-registry.js';
@@ -8,7 +7,7 @@ import {
   I, UNK, makeBytesVal, bytesArr, unkRet, onlyKw, kwVal, kwBool, unsupportedFn,
 } from './impl-advanced-g7-common.js';
 import {
-  B64_ALPHA, B64_URLSAFE_ALPHA, B32_ALPHA, B32HEX_ALPHA, B85_ALPHA, Z85_ALPHA,
+  B64_ALPHA, B64_URLSAFE_ALPHA, B32_ALPHA, B32HEX_ALPHA, B85_ALPHA,
   b64EncodeArr, b32EncodeArr, b32DecodeStr, b85EncodeArr, b85DecodeStr,
   a85EncodeArr, a85DecodeStr, hexEncodeArr, hexDecodeStr, errB,
 } from './impl-advanced-binascii.js';
@@ -19,6 +18,16 @@ function dataBytes(ctx, v, fname) {
   const a = bytesArr(v);
   if (a !== null) return a;
   if (typeof v === 'string') return strBytes(v);
+  if (ctx.isUnk(v)) return null;
+  ctx.err('TypeError', 'argument should be a bytes-like object, not ' + ctx.typeName(v), '');
+  return null;
+}
+/* CONV-R2-PYREF：エンコード系と decodebytes は CPython 3.12.3 実走で str を
+ * TypeError にする（文字列を受け付けるのはデコード系だけ）。従来は dataBytes が
+ * str を黙ってバイト列化していたため、誤った使い方の例がそのまま通っていた。 */
+function dataBytesStrict(ctx, v, fname) {
+  const a = bytesArr(v);
+  if (a !== null) return a;
   if (ctx.isUnk(v)) return null;
   ctx.err('TypeError', 'argument should be a bytes-like object, not ' + ctx.typeName(v), '');
   return null;
@@ -36,7 +45,7 @@ function dataAscii(ctx, v, fname) {
 }
 function altcharsArg(ctx, v, len, fname) {
   if (v === undefined || v === null || ctx.isNone(v)) return null;
-  const a = dataBytes(ctx, v, fname);
+  const a = dataBytesStrict(ctx, v, fname);
   if (a === null) return null;
   if (a.length !== len) ctx.err('TypeError', 'altchars should be a byte string of length ' + len, '');
   return a.map((b) => String.fromCharCode(b)).join('');
@@ -71,10 +80,14 @@ function b64DecodeModule(ctx, s, alphabet, validate) {
   return out;
 }
 
-function encFn(alphabet, fname) {
+function encFn(alphabet, fname, allowAlt) {
   return (ctx, args, kwargs) => {
-    onlyKw(ctx, kwargs, [], fname);
-    const a = dataBytes(ctx, args[0], fname); if (a === null) return unkRet(ctx, fname + ' の入力');
+    /* バッチ100 A2（PYI1-01 是正）：b64encode は altchars キーワードを
+     * 受ける（実 CPython 3.12.3）。従来は onlyKw の空許可リストが
+     * altchars を虚偽 TypeError で拒否し、後段の altchars 処理が死んでいた。
+     * standard_/urlsafe_ 系は CPython でも altchars を受けないため対象外。 */
+    onlyKw(ctx, kwargs, allowAlt ? ['altchars'] : [], fname);
+    const a = dataBytesStrict(ctx, args[0], fname); if (a === null) return unkRet(ctx, fname + ' の入力');
     let alpha = alphabet;
     const alt = altcharsArg(ctx, kwVal(kwargs, 'altchars', args[1]), 2, fname);
     if (alt) alpha = alphabet.slice(0, 62) + alt;
@@ -94,7 +107,7 @@ function decFn(alphabet, fname) {
 function b32EncFn(alphabet, fname) {
   return (ctx, args, kwargs) => {
     onlyKw(ctx, kwargs, [], fname);
-    const a = dataBytes(ctx, args[0], fname); if (a === null) return unkRet(ctx, fname + ' の入力');
+    const a = dataBytesStrict(ctx, args[0], fname); if (a === null) return unkRet(ctx, fname + ' の入力');
     return makeBytesVal(strBytes(b32EncodeArr(a, alphabet, true)));
   };
 }
@@ -115,7 +128,7 @@ function b32DecFn(alphabet, fname) {
 
 registerStdlibModule('base64', {
   functions: {
-    b64encode: encFn(B64_ALPHA, 'base64.b64encode'),
+    b64encode: encFn(B64_ALPHA, 'base64.b64encode', true),
     standard_b64encode: encFn(B64_ALPHA, 'base64.standard_b64encode'),
     urlsafe_b64encode: encFn(B64_URLSAFE_ALPHA, 'base64.urlsafe_b64encode'),
     b64decode: decFn(B64_ALPHA, 'base64.b64decode'),
@@ -127,7 +140,7 @@ registerStdlibModule('base64', {
     b32hexdecode: b32DecFn(B32HEX_ALPHA, 'base64.b32hexdecode'),
     b16encode: (ctx, args, kwargs) => {
       onlyKw(ctx, kwargs, [], 'base64.b16encode');
-      const a = dataBytes(ctx, args[0], 'base64.b16encode'); if (a === null) return unkRet(ctx, 'b16encode の入力');
+      const a = dataBytesStrict(ctx, args[0], 'base64.b16encode'); if (a === null) return unkRet(ctx, 'b16encode の入力');
       return makeBytesVal(strBytes(hexEncodeArr(a, null, 1).toUpperCase()));
     },
     b16decode: (ctx, args, kwargs) => {
@@ -139,7 +152,7 @@ registerStdlibModule('base64', {
       return makeBytesVal(hexDecodeStr(ctx, s, null));
     },
     b85encode: (ctx, args, kwargs) => {
-      const a = dataBytes(ctx, args[0], 'base64.b85encode'); if (a === null) return unkRet(ctx, 'b85encode の入力');
+      const a = dataBytesStrict(ctx, args[0], 'base64.b85encode'); if (a === null) return unkRet(ctx, 'b85encode の入力');
       const pad = kwBool(ctx, kwargs, 'pad', args[1]);
       return makeBytesVal(strBytes(b85EncodeArr(a, B85_ALPHA, pad)));
     },
@@ -149,7 +162,7 @@ registerStdlibModule('base64', {
       return makeBytesVal(b85DecodeStr(ctx, s, B85_ALPHA, {}));
     },
     a85encode: (ctx, args, kwargs) => {
-      const a = dataBytes(ctx, args[0], 'base64.a85encode'); if (a === null) return unkRet(ctx, 'a85encode の入力');
+      const a = dataBytesStrict(ctx, args[0], 'base64.a85encode'); if (a === null) return unkRet(ctx, 'a85encode の入力');
       const enc = a85EncodeArr(a, {
         foldspaces: kwBool(ctx, kwargs, 'foldspaces', args[1]),
         pad: kwBool(ctx, kwargs, 'pad', args[3]),
@@ -184,29 +197,18 @@ registerStdlibModule('base64', {
         adobe, ignore, dropTrailingSingle: true,
       }));
     },
-        z85encode: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, [], 'base64.z85encode');
-      const a = dataBytes(ctx, args[0], 'base64.z85encode'); if (a === null) return unkRet(ctx, 'z85encode の入力');
-      if (a.length % 4 !== 0) ctx.err('ValueError', 'Z85 requires the length of the data to be divisible by 4', '');
-      return makeBytesVal(strBytes(b85EncodeArr(a, Z85_ALPHA, true)));
-    },
-    z85decode: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, [], 'base64.z85decode');
-      const s = dataAscii(ctx, args[0], 'base64.z85decode'); if (s === null) return unkRet(ctx, 'z85decode の入力');
-      if (s.length % 5 !== 0) ctx.err('ValueError', 'Z85 requires the length of the encoded data to be divisible by 5', '');
-      return makeBytesVal(b85DecodeStr(ctx, s, Z85_ALPHA, {}));
-    },
+    /* z85encode／z85decode は Python 3.13 で追加され、モデル対象の CPython 3.12.3 には存在しないため登録しない（収束判定ラウンド第6試行 R7-V 裁定。実 CPython 3.12.3 の不在を実測）。 */
     encodebytes: (ctx, args, kwargs) => {
       onlyKw(ctx, kwargs, [], 'base64.encodebytes');
-      const a = dataBytes(ctx, args[0], 'base64.encodebytes'); if (a === null) return unkRet(ctx, 'encodebytes の入力');
+      const a = dataBytesStrict(ctx, args[0], 'base64.encodebytes'); if (a === null) return unkRet(ctx, 'encodebytes の入力');
       let out = '';
       for (let i = 0; i < a.length; i += 57) out += b64EncodeArr(a.slice(i, i + 57), B64_ALPHA, true) + '\n';
       return makeBytesVal(strBytes(out));
     },
     decodebytes: (ctx, args, kwargs) => {
       onlyKw(ctx, kwargs, [], 'base64.decodebytes');
-      const s = dataAscii(ctx, args[0], 'base64.decodebytes'); if (s === null) return unkRet(ctx, 'decodebytes の入力');
-      return makeBytesVal(b64DecodeModule(ctx, s, B64_ALPHA, false));
+      const a = dataBytesStrict(ctx, args[0], 'base64.decodebytes'); if (a === null) return unkRet(ctx, 'decodebytes の入力');
+      return makeBytesVal(b64DecodeModule(ctx, a.map((b) => String.fromCharCode(b)).join(''), B64_ALPHA, false));
     },
     encode: unsupportedFn('base64.encode', '入力・出力ストリーム（ファイルオブジェクト）を前提とするため'),
     decode: unsupportedFn('base64.decode', '入力・出力ストリーム（ファイルオブジェクト）を前提とするため'),

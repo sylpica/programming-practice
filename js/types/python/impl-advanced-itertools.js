@@ -18,6 +18,7 @@
  *   としては正直な停止を取る）。
  * - 実体化の上限は 100,000 件（engine の MAX_RANGE と同値）。超過は未確定。 */
 import { PyAPI } from './engine.js';
+const PyEXH = PyAPI.EXH; // PYENGINE-R20-02 是正（バッチ63）：遅延 ITER の枯渇信号
 import { registerStdlibModule } from './stdlib-registry.js';
 import {
   NUM, BOOL, NONE, TUPLE, ITER, UNK, isNum, isBool, isNone, isUnk,
@@ -300,17 +301,28 @@ const FUNCTIONS = {
     if (step < 1) ctx.err('ValueError', 'Step for islice() must be a positive integer or None.', '');
     const cur = requireCursor(ctx, args[0], () => notIterableErr(ctx, args[0]));
     if (!cur) return ctx.unk('islice の結果');
-    const out = [];
-    let idx = 0;
-    while (stop === null || idx < stop) {
-      const r = cur.next();
-      if (r.done) break;
-      if (r.unk) return ctx.unk('islice の結果');
-      if (idx >= start && (idx - start) % step === 0) out.push(r.value);
-      idx++;
-      if (out.length > CAP) return ctx.unk('islice の結果（大きすぎます）');
+    /* PYENGINE-R20-02 是正（バッチ63）：stop=None は無限イテラブルでも
+     * 実 CPython どおり遅延評価でなければならない。従来は全量ドレイン
+     * して上限で未確定化していたため、pull 式の遅延 ITER を返す。 */
+    /* PYENGINE-R21-11 是正（バッチ64）：stop が有限でも遅延評価にする。
+     * 従来は有限 stop の経路だけ構築時に stop 件数まで先読みしていた
+     * （実 CPython は生成時点では __next__ を0回しか呼ばない）。
+     * stop=None の経路と一本化し、消費のたびに必要分だけ引く。 */
+    {
+      const it = ITER([], 'islice');
+      let sidx = 0;
+      it.pull = () => {
+        for (;;) {
+          if (stop !== null && sidx >= stop) { it.exhausted = true; return PyEXH; }
+          const r = cur.next();
+          if (r.done) { it.exhausted = true; return PyEXH; }
+          if (r.unk) { it.failed = true; it.exhausted = true; return ctx.unk('islice の結果'); }
+          const myIx = sidx++;
+          if (myIx >= start && (myIx - start) % step === 0) return r.value;
+        }
+      };
+      return it;
     }
-    return ITER(out, 'islice');
   },
 
   pairwise(ctx, args, kwargs) {
@@ -489,10 +501,13 @@ const FUNCTIONS = {
       if (k !== 'fillvalue') ctx.err('TypeError', "zip_longest() got an unexpected keyword argument '" + k + "'", '');
     }
     const fill = 'fillvalue' in kwargs ? kwargs.fillvalue : NONE;
+    /* XFUNC-CFN-R32-08 是正（バッチ75）：未確定に倒す場合も評価済み
+     * 引数を注記し、内包側の再評価（副作用の二重計数）を防ぐ */
+    const unkZ = () => { const u = ctx.unk('zip_longest の結果'); u.__detArgs = args.slice(); return u; };
     const curs = [];
     for (const a of args) {
       const cur = requireCursor(ctx, a, () => notIterableErr(ctx, a));
-      if (!cur) return ctx.unk('zip_longest の結果');
+      if (!cur) return unkZ();
       curs.push(cur);
     }
     const out = [];
@@ -504,7 +519,7 @@ const FUNCTIONS = {
       for (let i = 0; i < curs.length; i++) {
         if (doneFlags[i]) { row.push(fill); continue; }
         const r = curs[i].next();
-        if (r.unk) return ctx.unk('zip_longest の結果');
+        if (r.unk) return unkZ();
         if (r.done) { doneFlags[i] = true; row.push(fill); }
         else { anyAlive = true; row.push(r.value); }
       }

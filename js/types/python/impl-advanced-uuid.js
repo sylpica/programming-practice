@@ -3,8 +3,9 @@
 * 3.15 ドキュメント）どおりに実装。uuid3/uuid5 は決定論的で実走照合済み。
 * UUID.int は 128ビットで安全整数を超えるため未検証（UNK を返す）。
 * UUID.time は v1/v6 が 60ビットで安全整数を超えるため未検証、v7 は ms で正確。
-* uuid4/uuid1/uuid6/uuid7 の乱数源は Math.random（暗号学的に安全ではない旨を
-* リファレンス caution に明記）。getnode は環境依存のため未対応。 */
+* uuid4/uuid1/uuid6/uuid7（と引数なし uuid8）は乱数・現在時刻に依存する
+* 非決定的生成のため、具体値を捏造せず未確定値として返す（バッチ95
+* R33-14）。getnode は環境依存のため未対応。 */
 import { registerStdlibModule } from './stdlib-registry.js';
 import {
   I, F, BOOL, NONE, TUPLE, UNK, makeBytesVal, bytesArr, unkRet, unsupportedFn, onlyKw, kwBool,
@@ -84,7 +85,10 @@ function parseUUID(ctx, args, kwargs) {
   let intVal = null;
   if (given.length > 1) { ctx.err('TypeError', 'only one of the hex, bytes, bytes_le, fields, or int arguments can be given', ''); return null; }
   if (given.length === 0) {
-    intVal = applyVersion(randBigInt(128), 4); // 引数なしはランダムな UUID（uuid4 相当）
+    /* 実 CPython 3.12.3：引数なし／全て None は TypeError（B9-11 是正。
+     * 以前はランダムな UUID を捏造していた）。 */
+    ctx.err('TypeError', 'one of the hex, bytes, bytes_le, fields, or int arguments must be given', '');
+    return null;
   } else if (hexV !== undefined && !ctx.isNone(hexV)) {
     if (typeof hexV !== 'string') { if (ctx.isUnk(hexV)) return 'unk'; ctx.err('TypeError', 'hex must be a string', ''); return null; }
     let h = hexV;
@@ -141,6 +145,13 @@ const SAFE_CLASS_DEF = {
     safe: () => SAFE_SAFE,
     unsafe: () => SAFE_UNSAFE,
     unknown: () => SAFE_UNKNOWN,
+  },
+  // CONV-R2-PYREF：Enum としての name／value 属性が無く、SafeUUID.safe.value が
+  // AttributeError になっていた（CPython 3.12.3 実走：safe.value=0／unsafe.value=-1
+  // ／unknown.value=None、name は各メンバー名）。
+  attrs: {
+    name: (ctx, self) => self.data.val === 0 ? 'safe' : self.data.val === -1 ? 'unsafe' : 'unknown',
+    value: (ctx, self) => self.data.val === null ? NONE : I(self.data.val),
   },
 };
 
@@ -234,31 +245,14 @@ function timeStampNow() {
   return BigInt(Date.now()) * 10000n + GREGORIAN_OFFSET; // ms 精度（ns の下位は 0）
 }
 function uuid1Like(ctx, args, kwargs, version) {
-  const nodeV = 'node' in kwargs ? kwargs.node : args[0];
-  const csV = 'clock_seq' in kwargs ? kwargs.clock_seq : args[1];
-  let node;
-  if (nodeV === undefined || ctx.isNone(nodeV)) {
-    node = Number(randBigInt(48)) | 0x010000000000; // マルチキャストビットを立てる（ランダムノードの慣例）
-  } else {
-    node = ctx.int(nodeV);
-    if (node === null) return unkRet(ctx, 'node');
-  }
-  let clockSeq;
-  if (csV === undefined || ctx.isNone(csV)) clockSeq = Number(randBigInt(14));
-  else { clockSeq = ctx.int(csV); if (clockSeq === null) return unkRet(ctx, 'clock_seq'); }
-  const ts = timeStampNow();
-  let intVal;
-  if (version === 1) {
-    intVal = ((ts & 0xffffffffn) << 96n) | (((ts >> 32n) & 0xffffn) << 80n) |
-      (((ts >> 48n) & 0x0fffn) << 64n) | (1n << 76n) |
-      (0x2n << 62n) | ((BigInt(clockSeq & 0x3fff)) << 48n) | (BigInt(node) & 0xffffffffffffn);
-  } else {
-    const timeHigh = ts >> 12n, timeLow = ts & 0xfffn;
-    intVal = (timeHigh << 80n) | (6n << 76n) | (timeLow << 64n) |
-      (0x2n << 62n) | ((BigInt(clockSeq & 0x3fff)) << 48n) | (BigInt(node) & 0xffffffffffffn);
-  }
-  return makeUUID(intVal & MASK128);
+  /* バッチ95（R33-14 是正）：uuid1／uuid6 は現在時刻と乱数（ノード／
+   * クロックシーケンスの既定値）に依存する非決定的な生成であり、
+   * 具体値を捏造して確定表示してはならない（random／secrets と同じ
+   * 正直な扱い）。引数で node／clock_seq を与えても時刻成分が実行時に
+   * 決まるため、生成結果は未確定値として返す */
+  return ctx.unk('生成される UUID');
 }
+
 
 registerStdlibModule('uuid', {
   data: {
@@ -289,13 +283,10 @@ registerStdlibModule('uuid', {
       for (const b of d) intVal = (intVal << 8n) | BigInt(b);
       return makeUUID(applyVersion(intVal, 5));
     },
-    uuid4: (ctx) => makeUUID(applyVersion(randBigInt(128), 4)),
-    uuid7: (ctx) => {
-      const ms = BigInt(Date.now());
-      const intVal = (ms << 80n) | (7n << 76n) | (randBigInt(12) << 64n) |
-        (0x2n << 62n) | randBigInt(62);
-      return makeUUID(intVal);
-    },
+    /* バッチ95（R33-14 是正）：uuid4／uuid7 も乱数・現在時刻に依存する
+     * 非決定的生成のため、具体値を捏造せず未確定値として返す */
+    uuid4: (ctx) => ctx.unk('生成される UUID'),
+    uuid7: (ctx) => ctx.unk('生成される UUID'),
     uuid8: (ctx, args, kwargs) => {
       const a = 'a' in kwargs ? kwargs.a : args[0];
       const b = 'b' in kwargs ? kwargs.b : args[1];
@@ -305,8 +296,9 @@ registerStdlibModule('uuid', {
       const ci = c !== undefined && !ctx.isNone(c) ? ctx.int(c) : null;
       if (ai === null || bi === null || ci === null) {
         if (ai === null && bi === null && ci === null && args.length === 0) {
-          // 引数なしはランダム（3.14+ の意味論）
-          return makeUUID((randBigInt(48) << 80n) | (8n << 76n) | (randBigInt(12) << 64n) | (0x2n << 62n) | randBigInt(62));
+          // 引数なしはランダム（3.14+ の意味論）。バッチ95（R33-14）：
+          // 非決定的生成のため具体値を捏造せず未確定値として返す
+          return ctx.unk('生成される UUID');
         }
         return unkRet(ctx, 'uuid8 の引数');
       }

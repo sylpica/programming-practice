@@ -11,12 +11,17 @@ function esc(s, entities) {
 registerStdlibModule('xml.sax.saxutils', {
   functions: {
     escape: (ctx, args) => {
-      let out = esc(ctx.str(args[0]) ?? '');
+      /* 実 CPython 3.12.3：非 str は .replace を持たず AttributeError */
+      const s0 = ctx.str(args[0]);
+      if (s0 === null) ctx.err('AttributeError', "'" + ctx.typeName(args[0]) + "' object has no attribute 'replace'", '');
+      let out = esc(s0);
       if (args.length > 1 && ctx.isDict(args[1])) for (const e of args[1].__dict.values()) { const k = ctx.str(e.k); const v = ctx.str(e.v); if (k && v !== null) out = out.split(k).join(v); }
       return out;
     },
     unescape: (ctx, args) => {
-      let out = String(ctx.str(args[0]) ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      const s0 = ctx.str(args[0]);
+      if (s0 === null) ctx.err('AttributeError', "'" + ctx.typeName(args[0]) + "' object has no attribute 'replace'", '');
+      let out = String(s0).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
       if (args.length > 1 && ctx.isDict(args[1])) for (const e of args[1].__dict.values()) { const k = ctx.str(e.k); const v = ctx.str(e.v); if (k && v !== null) out = out.split(k).join(v); }
       return out;
     },

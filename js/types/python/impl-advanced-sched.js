@@ -10,7 +10,11 @@ import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
 const { NUM, BOOL, NONE, TUPLE, LIST, DICT } = PyAPI;
 
-let SEQ = 0;
+/* CONV-R3-PYENGINE 是正：連番は CPython 3.12.3 と同じくスケジューラごとの
+ * カウンタ（_sequence_generator）であり、モジュール全体で共有しない。
+ * 従来はモジュール変数 SEQ を全インスタンスで共有していたため、2台目の
+ * scheduler の最初のイベントの sequence が 0 にならなかった（実走対照で
+ * 確認）。インスタンスの data 側で数えるため、実行ごとのリセットも不要。 */
 function eventTuple(ctx, ev) {
   return TUPLE([NUM(ev.time, true), NUM(ev.priority, false), NUM(ev.seq, false), ev.action, TUPLE(ev.argument), ev.kwargs]);
 }
@@ -53,14 +57,14 @@ const SchedulerDef = {
   typeName: 'scheduler',
   construct(ctx, args) {
     // scheduler(timefunc, delayfunc)。どちらも呼び出し可能値
-    return ctx.native('sched.scheduler', { timefunc: args[0], delayfunc: args[1], queue: [] });
+    return ctx.native('sched.scheduler', { timefunc: args[0], delayfunc: args[1], queue: [], seq: 0 });
   },
   methods: {
     enterabs(ctx, self, args, kwargs) {
       const time = ctx.num(args[0]); const priority = args.length > 1 ? ctx.int(args[1]) ?? 0 : 0;
       const action = args[2]; const argument = args.length > 3 ? args[3] : TUPLE([]);
       const kw = args.length > 4 ? args[4] : (kwargs && Object.keys(kwargs).length ? null : DICT());
-      const ev = { time, priority, seq: SEQ++, action, argument: ctx.listOf(argument) ? argument : TUPLE([]), kwargs: kw || DICT() };
+      const ev = { time, priority, seq: self.data.seq++, action, argument: ctx.listOf(argument) ? argument : TUPLE([]), kwargs: kw || DICT() };
       self.data.queue.push(ev); sortQueue(ctx, self.data);
       return ctx.native('sched.Event', ev);
     },

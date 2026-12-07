@@ -5,19 +5,64 @@
  * _replace を持つ自群ネイティブ（namedtuple 等）には最善努力で委譲する。 */
 import { registerStdlibModule, registerStdlibException } from './stdlib-registry.js';
 import { NONE, LIST, TUPLE, DICT, SET, isList, isTuple, isDict, isSet, isNone, isUnk, arity, dictPairs, dictKeyId } from './impl-advanced-g4-common.js';
+import { getattrOf, callWithKwargs } from './impl-advanced-g5-common.js';
 
 registerStdlibException('copy.Error', ['Exception']);
 
 function cloneDictShallow(d) {
   const nd = DICT();
-  for (const [id, e] of d.__dict) nd.__dict.set(id, { k: e.k, v: e.v });
+  /* PYENGINE-HASH-R28-07 是正（バッチ71）：格納済みハッシュ（e.h）を
+   * 引き継ぐ。従来は落としていたため、copy.copy(平 dict) の結果を
+   * update／| で取り込む際に dictSetEq が探す側のハッシュを再計算し、
+   * 実 CPython（格納済みハッシュ再利用で0回）と乖離していた。
+   * dict(s2) 構築だけが転写で届いていたのはそのため */
+  for (const [id, e] of d.__dict) nd.__dict.set(id, { k: e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) });
+  /* PYENGINE-R27-03 是正（バッチ70）：dict サブクラス（__ucls 値）の
+   * 型タグを引き継ぐ。実 CPython の copy は __reduce_ex__ 経由で
+   * サブクラスを保つ（従来は平 dict に落ちていた） */
+  if (d.__ucls) nd.__ucls = d.__ucls;
   return nd;
 }
+/* バッチ84（F9-HASH-02 是正）：集合のコピーへ pop 台帳・相関世界を
+ * 引き継ぐ（メソッド形 d.copy() は引き継ぐのに copy.copy／deepcopy
+ * だけ落としていた非対称の是正） */
+function copyLedger(dst, src) {
+  if (!src) return;
+  if (src.__cw) dst.__cw = src.__cw;
+  if (src.__popDiff) dst.__popDiff = { base: src.__popDiff.base.slice(), pvs: src.__popDiff.pvs.slice() };
+  if (src.__popDiffSrc) dst.__popDiffSrc = src.__popDiffSrc;
+  if (src.__popCands) dst.__popCands = src.__popCands.slice();
+  if (src.__popGone) dst.__popGone = src.__popGone.slice();
+  if (src.__popPops) dst.__popPops = src.__popPops;
+  if (src.__popOut) dst.__popOut = src.__popOut.slice();
+  if (src.__popEqAssume) dst.__popEqAssume = src.__popEqAssume.slice();
+  if (src.__popCover) dst.__popCover = src.__popCover;
+  if (src.__popTaint) dst.__popTaint = src.__popTaint;
+  if (src.__cwKeyId) dst.__cwKeyId = src.__cwKeyId;
+  if (src.__ptbl) dst.__ptbl = src.__ptbl;
+}
 function shallowCopy(ctx, v) {
-  if (isList(v)) return LIST(v.__list.slice());
+  /* PYENGINE-R26-05 是正（バッチ69）：copy.copy(MappingProxyType) は
+   * 実 CPython では pickle 経路で TypeError（cannot pickle
+   * 'mappingproxy' object）。従来は黙って成功していた */
+  if (v && v.__native === 'types.MappingProxyType') ctx.err('TypeError', "cannot pickle 'mappingproxy' object", '');
+  /* PYENGINE-R27-03 是正（バッチ70）：list／set サブクラス（__ucls 値）
+   * も実 CPython の copy は型を保つためタグを引き継ぐ */
+  if (isList(v)) { const o = LIST(v.__list.slice()); if (v.__ucls) o.__ucls = v.__ucls; return o; }
   if (isDict(v)) return cloneDictShallow(v);
-  if (isSet(v)) return SET(v.__set.slice());
+  if (isSet(v)) { const o = SET(v.__set.slice()); if (v.__ucls) o.__ucls = v.__ucls; copyLedger(o, v); return o; }
   if (isTuple(v)) return v;
+  /* PYENGINE-R20-03 是正（バッチ63）：ユーザー定義クラスのインスタンス
+   * は __copy__ を発火し、無ければ属性マップを複製した別個体にする
+   * （従来は __instance 値がどの分岐にも当たらず同一オブジェクトを
+   * 返していた）。 */
+  if (v && v.__instance) {
+    const m = getattrOf(ctx, v, '__copy__');
+    if (m.value !== undefined) return callWithKwargs(ctx, m.value, [], {});
+    const out = { ...v, attrs: new Map(v.attrs || []) };
+    if (v.__slotVals) out.__slotVals = new Map(v.__slotVals);
+    return out;
+  }
   if (v && v.__class) {
     const attrs = new Map();
     for (const [k, val] of v.attrs) attrs.set(k, val);
@@ -32,26 +77,45 @@ function shallowCopy(ctx, v) {
         : (val instanceof Map) ? new Map(val)
         : val;
     }
-    return ctx.native(v.__native, data);
+    const out = ctx.native(v.__native, data);
+    /* PYENGINE-R24-01 是正（バッチ67）：copy.copy(OrderedDict) は実
+     * CPython では __reduce__ 経由の再構築でキーごとに __hash__ を
+     * 3回呼ぶ（実測 3 回／キー）。汎用の dict 転写（0回）と乖離して
+     * いたため、OrderedDict のときだけ再構築側の呼出を数える */
+    if (v.__native === 'collections.OrderedDict' && ctx.needHashKey && v.data && v.data.dict) {
+      for (const [k] of dictPairs(v.data.dict)) { ctx.needHashKey(k); ctx.needHashKey(k); ctx.needHashKey(k); }
+    }
+    return out;
   }
   return v;
 }
 function deepCopy(ctx, v, memo) {
   if (isUnk(v) || v === null || typeof v !== 'object') return v;
+  /* PYENGINE-R26-05 是正（バッチ69）：deepcopy(MappingProxyType) も
+   * 実 CPython では TypeError（cannot pickle 'mappingproxy' object） */
+  if (v.__native === 'types.MappingProxyType') ctx.err('TypeError', "cannot pickle 'mappingproxy' object", '');
   const hit = memo.get(v);
   if (hit !== undefined) return hit;
   if (isList(v)) {
     const out = LIST([]);
+    if (v.__ucls) out.__ucls = v.__ucls; /* PYENGINE-R27-03 是正（バッチ70）：サブクラス型を保持 */
     memo.set(v, out);
     for (const el of v.__list) out.__list.push(deepCopy(ctx, el, memo));
     return out;
   }
   if (isDict(v)) {
     const out = DICT();
+    if (v.__ucls) out.__ucls = v.__ucls; /* PYENGINE-R27-03 是正（バッチ70）：dict サブクラス型を保持 */
     memo.set(v, out);
     for (const e of v.__dict.values()) {
       const nk = deepCopy(ctx, e.k, memo);
       const nv = deepCopy(ctx, e.v, memo);
+      /* PYENGINE-R22-04 是正（バッチ65）：deepcopy のキー再配置も本体の
+       * 代入経路（dictSetEq）を通す。実 CPython の deepcopy は新しい
+       * dict へ y[key] = value と代入するためキーごとに __hash__ を
+       * 1回呼ぶが、従来は dictKeyId で直接格納し __hash__ を呼ばず、
+       * 呼出回数が乖離していた（結果は一致）。 */
+      if (ctx && ctx.dictSetEq) { ctx.dictSetEq(out, nk, nv); continue; }
       const id = dictKeyId(nk);
       if (id !== null && id !== undefined) out.__dict.set(id, { k: nk, v: nv });
     }
@@ -59,8 +123,18 @@ function deepCopy(ctx, v, memo) {
   }
   if (isSet(v)) {
     const out = SET([]);
+    copyLedger(out, v); /* バッチ84（F9-HASH-02）：台帳・相関も複写する */
+    if (v.__ucls) out.__ucls = v.__ucls; /* PYENGINE-R27-03 是正（バッチ70）：サブクラス型を保持 */
     memo.set(v, out);
-    for (const el of v.__set) out.__set.push(deepCopy(ctx, el, memo));
+    for (const el of v.__set) {
+      const nel = deepCopy(ctx, el, memo);
+      /* PYENGINE-R22-04 是正（バッチ65）：集合への再配置でも要素ごとに
+       * __hash__ を1回呼び（needHashKey）、等価委譲で重複排除する
+       * （実 CPython の deepcopy は新しい集合へ add するため）。 */
+      if (ctx && ctx.needHashKey) ctx.needHashKey(nel);
+      if (ctx && ctx.eqKey && out.__set.some((x) => ctx.eqKey(x, nel) === true)) continue;
+      out.__set.push(nel);
+    }
     return out;
   }
   if (isTuple(v)) {
@@ -68,6 +142,18 @@ function deepCopy(ctx, v, memo) {
     const same = items.every((el, i) => el === v.__tuple[i]);
     const out = same ? v : TUPLE(items);
     memo.set(v, out);
+    return out;
+  }
+  /* PYENGINE-R20-03 是正（バッチ63）：ユーザー定義クラスのインスタンス
+   * は __deepcopy__ を発火し、無ければ属性を再帰コピーした別個体に
+   * する（従来は同一オブジェクトを返し、deepcopy が浅くなっていた）。 */
+  if (v.__instance) {
+    const m = getattrOf(ctx, v, '__deepcopy__');
+    if (m.value !== undefined) { const r = callWithKwargs(ctx, m.value, [DICT()], {}); memo.set(v, r); return r; }
+    const out = { ...v, attrs: new Map() };
+    memo.set(v, out);
+    for (const [k, val] of v.attrs || []) out.attrs.set(k, deepCopy(ctx, val, memo));
+    if (v.__slotVals) { out.__slotVals = new Map(); for (const [k, val] of v.__slotVals) out.__slotVals.set(k, deepCopy(ctx, val, memo)); }
     return out;
   }
   if (v.__class) {
@@ -80,7 +166,14 @@ function deepCopy(ctx, v, memo) {
     const data = {};
     const out = ctx.native(v.__native, data);
     memo.set(v, out);
+    /* PYENGINE-R26-01 是正（バッチ69）：deepcopy(ChainMap) は各マップの
+     * dict を再帰コピーし、キーごとに __hash__ を1回呼ぶ（実測1回）。
+     * 従来は maps 配列を浅く共有して0回だった */
+    if (v.__native === 'collections.ChainMap' && v.data && Array.isArray(v.data.maps)) {
+      data.maps = v.data.maps.map((m) => deepCopy(ctx, m, memo));
+    }
     for (const k of Object.keys(v.data || {})) {
+      if (k === 'maps' && data.maps) continue;
       const val = v.data[k];
       if (val instanceof Map) {
         const nm = new Map();
@@ -89,6 +182,13 @@ function deepCopy(ctx, v, memo) {
       } else {
         data[k] = deepCopy(ctx, val, memo);
       }
+    }
+    /* PYENGINE-R24-01 是正（バッチ67）：deepcopy(OrderedDict) も実
+     * CPython ではキーごとに __hash__ を3回呼ぶ（実測 3 回／キー）。
+     * 内包 dict の deepcopy が再配置で1回呼ぶため、残り2回を再構築
+     * 側の呼出として数える（対象はコピー後のキー） */
+    if (v.__native === 'collections.OrderedDict' && ctx.needHashKey && data.dict) {
+      for (const [k] of dictPairs(data.dict)) { ctx.needHashKey(k); ctx.needHashKey(k); }
     }
     return out;
   }
@@ -101,25 +201,12 @@ registerStdlibModule('copy', {
   functions: {
     copy: (ctx, args) => { arity(ctx, args, 1, 1, 'copy'); return shallowCopy(ctx, args[0]); },
     deepcopy: (ctx, args) => { arity(ctx, args, 1, 2, 'deepcopy'); return deepCopy(ctx, args[0], new Map()); },
-    replace: (ctx, args, kwargs) => {
-      arity(ctx, args, 1, 1, 'replace');
-      const obj = args[0];
-      if (obj && obj.__native) {
-        const q = obj.__native;
-        const def = ctx.ncls(q);
-        if (def && def.methods && def.methods._replace) {
-          return def.methods._replace(ctx, obj, [], kwargs || {});
-        }
-        if (obj.data && obj.data.sn) {
-          const merged = {};
-          for (const [k, v] of obj.data.attrs) merged[k] = v;
-          for (const k of Object.keys(kwargs || {})) merged[k] = kwargs[k];
-          const baseDef = ctx.ncls('types.SimpleNamespace');
-          if (baseDef && baseDef.construct) return baseDef.construct(ctx, [], merged);
-        }
-      }
-      ctx.diag('copy.replace()（3.13+）はローカル環境で意味論を裏付けできないため、値は未確定になります');
-      return ctx.unk('copy.replace() の結果');
+    /* CAT-R10-04 是正（バッチ53）：copy.replace は 3.13 で追加され実
+       CPython 3.12.3 には存在しない（hasattr False）。項目は unsupported。
+       RG-849(8) の不在項目と同様に名指し未対応停止へ統一する（従来は
+       namedtuple／SimpleNamespace へ委譲し、未確定値で完走していた）。 */
+    replace: (ctx) => {
+      ctx.err('未対応', 'copy.replace は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）', '');
     },
   },
 });

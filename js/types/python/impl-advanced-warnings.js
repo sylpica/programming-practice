@@ -36,7 +36,7 @@ registerStdlibModule('warnings', {
       if (typeof line === 'string' && line.trim() !== '') out += '  ' + line.trim() + '\n';
       return out;
     },
-    "deprecated": unverifiedFn('warnings.deprecated', '警告フィルタと警告レジストリはインタプリタ全体の状態であり、エンジンの diag 機構は警告フィルタ意味論を持たない'),
+    "deprecated": unsupportedFn('warnings.deprecated', '警告フィルタと警告レジストリはインタプリタ全体の状態であり、エンジンの diag 機構は警告フィルタ意味論を持たない'),
     "filterwarnings": unverifiedFn('warnings.filterwarnings', '警告フィルタと警告レジストリはインタプリタ全体の状態であり、エンジンの diag 機構は警告フィルタ意味論を持たない'),
     "resetwarnings": unverifiedFn('warnings.resetwarnings', '警告フィルタと警告レジストリはインタプリタ全体の状態であり、エンジンの diag 機構は警告フィルタ意味論を持たない'),
     "showwarning": unverifiedFn('warnings.showwarning', '警告フィルタと警告レジストリはインタプリタ全体の状態であり、エンジンの diag 機構は警告フィルタ意味論を持たない'),

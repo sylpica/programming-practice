@@ -34,6 +34,8 @@ function morselOutput(ctx, self, attrs, header) {
 }
 const MorselDef = {
   typeName: 'Morsel',
+  // CONV-R2-PYREF：この3属性は CPython 3.12.3 では property（クラス経由でも記述子が返る）
+  descAttrs: ['key', 'value', 'coded_value'],
   construct: (ctx, args) => ctx.native('http.cookies.Morsel', morselData()),
   attrs: {
     key: (ctx, self) => self.data.key === null ? NONE : self.data.key,
@@ -110,7 +112,7 @@ function cookieClass(qual, typeName) {
       value_decode: (ctx, self, args) => { const v = ctx.str(args[0]); return PyAPI.TUPLE([unquoteVal(v), v]); },
       value_encode: (ctx, self, args) => { const v = ctx.str(args[0]); return PyAPI.TUPLE([v, quoteVal(v)]); },
     },
-    getitem: (ctx, self, key) => { const k = ctx.str(key); const m = self.data.morsels.get(k); if (!m) ctx.err('KeyError', ctx.repr(key), ''); return m; },
+    getitem: (ctx, self, key) => { const k = ctx.str(key); const m = self.data.morsels.get(k); if (!m) ctx.keyErr(key); return m; },
     setitem: (ctx, self, key, value) => { setMorsel(ctx, self, ctx.str(key), value); return true; },
     contains: (ctx, self, item) => self.data.morsels.has(ctx.str(item)),
     len: (ctx, self) => self.data.order.length,

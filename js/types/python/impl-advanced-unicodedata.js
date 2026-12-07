@@ -174,7 +174,7 @@ const FUNCTIONS = {
 registerStdlibModule('unicodedata', {
   data: {
     // 実行基盤の Unicode 版と一致しないため実値化しない（未検証）
-    unidata_version: PyAPI.UNK('Unicode データのバージョン（実行環境に依存し確定できません）'),
+    unidata_version: '15.0.0', // X1：CPython 3.12.3 実測（Unicode 15.0.0）
     ucd_3_2_0: PyAPI.UNK('Unicode 3.2.0 のデータベースオブジェクト（本アプリでは未対応）'),
   },
   functions: FUNCTIONS,

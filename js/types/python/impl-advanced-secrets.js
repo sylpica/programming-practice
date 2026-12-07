@@ -56,7 +56,12 @@ function choiceFn(ctx, args, kwargs) {
   if (items.length === 0) ctx.err('IndexError', 'Cannot choose from an empty sequence', '');
   if (items.length === 1) return items[0];
   ctx.diag('choice の選択結果は OS の乱数で決まるため、この説明では確定しません');
-  return ctx.unk(RAND_DESC);
+  /* バッチ105 A2（G01-N2 是正）：選択結果そのものは未確定だが、候補集合は
+   * 引数そのものなので、候補注記（__branchVals）を付けて返す。これにより
+   * 「候補のどれかである」ことが証明できる消費者（in 判定等）が確定する */
+  const cu = ctx.unk(RAND_DESC);
+  cu.__branchVals = items.slice();
+  return cu;
 }
 function tokenBytesFn(ctx, args, kwargs) {
   noKw(ctx, kwargs, 'token_bytes');
@@ -74,7 +79,10 @@ function tokenHexFn(ctx, args, kwargs) {
   if (n < 0) ctx.err('ValueError', 'negative argument not allowed', '');
   if (n === 0) return '';
   ctx.diag('token_hex の内容は OS の乱数で決まるため、この説明では確定しません（' + (2 * n) + ' 文字の16進文字列です）');
-  return ctx.unk(RAND_DESC);
+  /* バッチ105 A2（G01-N2 是正）：長さ 2n は決定的に証明できる */
+  const hu = ctx.unk(RAND_DESC);
+  hu.__strLen105 = 2 * n;
+  return hu;
 }
 function tokenUrlsafeFn(ctx, args, kwargs) {
   noKw(ctx, kwargs, 'token_urlsafe');
@@ -83,7 +91,11 @@ function tokenUrlsafeFn(ctx, args, kwargs) {
   if (n < 0) ctx.err('ValueError', 'negative argument not allowed', '');
   if (n === 0) return '';
   ctx.diag('token_urlsafe の内容は OS の乱数で決まるため、この説明では確定しません（URL-safe な base64 文字列です）');
-  return ctx.unk(RAND_DESC);
+  /* バッチ105 A2（G01-N2 是正）：base64（パディング除去後）の長さは
+   * n バイトから決定的に決まる */
+  const uu = ctx.unk(RAND_DESC);
+  uu.__strLen105 = 4 * Math.ceil(n / 3) - ((3 - (n % 3)) % 3);
+  return uu;
 }
 function compareDigestFn(ctx, args, kwargs) {
   noKw(ctx, kwargs, 'compare_digest'); arity(ctx, args, 2, 2, 'compare_digest');
@@ -116,7 +128,9 @@ registerStdlibModule('secrets', {
         return ctx.native('secrets.SystemRandom', {});
       },
       methods: {
-        randbelow: (ctx, self, args, kwargs) => randbelowFn(ctx, args, kwargs),
+        /* randbelow は置かない：実 CPython 3.12.3 の SystemRandom には
+         * 存在しない（モジュール関数の secrets.randbelow のみ）。
+         * 統合裁定 C-11（修正バッチ47）。 */
         getrandbits: (ctx, self, args, kwargs) => randbitsFn(ctx, args, kwargs),
         choice: (ctx, self, args, kwargs) => choiceFn(ctx, args, kwargs),
         randbytes: (ctx, self, args, kwargs) => tokenBytesFn(ctx, args, kwargs),

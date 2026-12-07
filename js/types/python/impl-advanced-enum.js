@@ -5,7 +5,7 @@
  * 値としての振る舞いまで覆う。クラス定義構文（class X(Enum)）は基盤に
  * メタクラスフックがないため再現できず、その経路に属する項目は未検証に倒す。
  * enum.bin は CPython 3.12 の実装をそのまま移植（符号付き2進表記）。 */
-import { registerStdlibModule, registerStdlibClass, nativeClassDef } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, nativeClassDef, registerRunStateReset } from './stdlib-registry.js';
 import {
   NUM, BOOL, NONE, LIST, TUPLE, DICT, I, isNum, isBool, isNone, isList, isTuple, isDict, isUnk,
   arity, intVal, dictSet, toArray, isCallableVal,
@@ -42,6 +42,8 @@ function enumBin(ctx, args, kwargs) {
 /* ---------- メンバー生成の中核 ---------- */
 const BOUNDARY = { STRICT: 'strict', CONFORM: 'conform', EJECT: 'eject', KEEP: 'keep' };
 let enumSeq = 0;
+/* F2 是正：動的 Enum の限定名連番は実行ごとに初期化する */
+registerRunStateReset(() => { enumSeq = 0; });
 
 function isAutoMarker(v) { return v && v.__native === 'enum.auto'; }
 function createEnumClass(ctx, opts) {
@@ -82,6 +84,12 @@ function createEnumClass(ctx, opts) {
   };
   const def = {
     typeName: name,
+    /* PYENGINE-TYPE-R31-01 是正（バッチ74）：生成された Enum クラスの
+     * メタクラスも実 CPython どおり enum.EnumType */
+    meta: 'enum.EnumType',
+    /* PYENGINE-TYPE-R32-04 是正（バッチ75）：生成された Enum クラスの
+     * repr も実物どおり <enum '名前'>／<flag '名前'> */
+    classRepr: isFlag ? "<flag '" + name + "'>" : "<enum '" + name + "'>",
     construct: (c2, a2, kw2) => {
       /* 値からメンバーを引く（EnumClass(value)） */
       arity(c2, a2, 1, 1, name);
@@ -97,6 +105,11 @@ function createEnumClass(ctx, opts) {
     attrs: {},
     classAttrs: {
       __members__: () => membersDict,
+      // CONV-R9-PYENGINE 是正：動的に作られる Enum クラスの __module__ は
+      // 定義側の '__main__'（実 CPython 3.12.3 実測）。従来は登録名
+      // 'enum.dynamic.<名前>#n' からの導出で 'enum.dynamic' になっていた。
+      // D-R10-15：module= 引数があればそれが __module__ になる。
+      __module__: (typeof opts.module === 'string' ? opts.module : '__main__'),
     },
     repr: (c2, self) => '<' + name + '.' + self.data.mname + ': ' + c2.repr(self.data.value) + '>',
     str: (c2, self) => {
@@ -155,8 +168,13 @@ function createEnumClass(ctx, opts) {
       return c2.NOT_HANDLED;
     },
     compare: (c2, self, op, other) => {
-      if ((base === 'IntEnum' || base === 'IntFlag') && isNum(self.data.value)) return c2.compare(op, self.data.value, other);
-      if (base === 'StrEnum' && typeof self.data.value === 'string') return c2.compare(op, self.data.value, other);
+      /* バッチ101 A2a（G05-01 是正）：c2.compare は BOOL オブジェクトを返すが、
+       * native compare の契約は JS boolean を返すこと（呼び出し側
+       * engine.js stdlibCompare が BOOL(res) で !!res 化するため、BOOL を
+       * そのまま返すと常に True になる）。truthy で解釈して JS boolean／
+       * 未確定時は null を返す。 */
+      if ((base === 'IntEnum' || base === 'IntFlag') && isNum(self.data.value)) return c2.truthy(c2.compare(op, self.data.value, other));
+      if (base === 'StrEnum' && typeof self.data.value === 'string') return c2.truthy(c2.compare(op, self.data.value, other));
       return null;
     },
     unary: (c2, self, op) => {
@@ -310,6 +328,18 @@ function parseNamesArg(ctx, namesArg) {
 function enumFactory(base) {
   return (ctx, args, kwargs) => {
     /* 関数型 API: Enum(value, names=None, *, module, qualname, type, start, boundary) */
+    // CONV-R8-PYENGINE 是正：キーワード名の検証と value= の束縛（実
+    // CPython 3.12.3 実測：未知のキーワードは TypeError。従来は無言で
+    // 飲み、Enum(value='Color', names=...) の value= も落としていた）。
+    // module／qualname／type は受理して無視する（生成クラスの登録名は
+    // value から決まる既存モデルどおり）。
+    if (kwargs) for (const k of Object.keys(kwargs)) {
+      if (!['value', 'names', 'module', 'qualname', 'type', 'start', 'boundary'].includes(k)) ctx.err('TypeError', 'Enum() にキーワード引数「' + k + '」はありません', '');
+    }
+    if (kwargs && 'value' in kwargs) {
+      if (args.length >= 1) ctx.err('TypeError', 'Enum() の引数「value」が位置とキーワードの両方で渡されています', '');
+      args = [kwargs.value, ...args];
+    }
     if (args.length >= 2 || (kwargs && 'names' in kwargs)) {
       const value = args[0];
       const namesArg = args.length >= 2 ? args[1] : kwargs.names;
@@ -323,7 +353,7 @@ function enumFactory(base) {
       /* auto の連番は createEnumClass の nextAuto が最大値規則で処理する。
        * 値なしメンバーの開始値を効かせるため start を渡す */
       const clsName = typeof value === 'string' ? value : 'NewEnum';
-      return createEnumClass(ctx, { name: clsName, pairs, base, boundary: boundaryName, start });
+      return createEnumClass(ctx, { name: clsName, pairs, base, boundary: boundaryName, start, module: kwargs && typeof kwargs.module === 'string' ? kwargs.module : undefined });
     }
     /* Enum(value) 単独：基底クラス値としての呼び出しは値変換に相当し再現しない */
     ctx.diag('Enum のクラス定義（class 構文）はこのエンジンでは再現できません');
@@ -335,7 +365,24 @@ function enumFactory(base) {
 function baseClassDef(typeName, base) {
   return {
     typeName,
-    construct: (ctx, args, kwargs) => enumFactory(base)(ctx, args, kwargs),
+    /* PYENGINE-TYPE-R31-01 是正（バッチ74）：実 CPython 3.12.3 実測では
+     * Enum 系クラス（Enum／IntEnum／StrEnum／Flag／IntFlag／ReprEnum）の
+     * メタクラスは enum.EnumType。type()／__class__ の一般形が読む */
+    meta: 'enum.EnumType',
+    /* PYENGINE-TYPE-R32-04 是正（バッチ75）：クラス値自体の repr は実
+     * CPython 3.12.3 実測で特殊形（Enum 系は <enum 'X'>、Flag 系は
+     * <flag 'X'>。engine の reprVal／strVal が def.classRepr を読む） */
+    classRepr: (base === 'Flag' || base === 'IntFlag') ? "<flag '" + typeName + "'>" : "<enum '" + typeName + "'>",
+    construct: (ctx, args, kwargs) => {
+      /* CAT-R10-05 是正（バッチ53）：ReprEnum の項目は unsupported。従来は
+         関数型 API でクラスが作れてしまい、実 CPython 3.12.3 では
+         TypeError になる生成（データ型との混成なし）まで完走していた。
+         RG-730(c)(iii) の原則どおり名指し未対応停止へ統一する。 */
+      if (base === 'ReprEnum') {
+        ctx.err('未対応', 'enum.ReprEnum は本アプリの高度モードでは未対応です（データ型との混成を前提とするクラス作成は再現できないため）', '');
+      }
+      return enumFactory(base)(ctx, args, kwargs);
+    },
     repr: (ctx, self) => '<' + typeName + '.' + (self.data && self.data.mname) + ': ' + ctx.repr(self.data && self.data.value) + '>',
     truthy: () => true,
   };
@@ -357,6 +404,7 @@ const ENUMCHECK_MEMBERS = [
 ];
 const EnumCheckDef = {
   typeName: 'EnumCheck',
+  classRepr: "<enum 'EnumCheck'>", // PYENGINE-TYPE-R32-04 是正（バッチ75）：StrEnum 系のため実物は <enum 'EnumCheck'>
   construct: (ctx, args) => {
     arity(ctx, args, 1, 1, 'EnumCheck');
     const v = args[0];
@@ -377,7 +425,9 @@ const EnumCheckDef = {
     return ctx.eq(self.data.value, other);
   },
   hash: (ctx, self) => 's:' + self.data.value,
-  compare: (ctx, self, op, other) => ctx.compare(op, self.data.value, other),
+  /* バッチ101 A2a（G05-01 是正）：上記 base compare と同じく、ctx.compare の
+   * BOOL オブジェクトを truthy で解釈して JS boolean／null を返す。 */
+  compare: (ctx, self, op, other) => ctx.truthy(ctx.compare(op, self.data.value, other)),
   truthy: () => true,
 };
 function enumCheckMember(mname, value) {
@@ -429,31 +479,60 @@ function showFlagValuesFn(ctx, args) {
 }
 function memberNonmember(ctx, args, mark) {
   arity(ctx, args, 1, 1, mark);
-  ctx.diag('enum.' + mark + ' はクラス本体の定義時に使うマーカーで、このエンジンでは再現できません');
-  return args[0];
+  /* 統合バッチ40の裁定（RG-710）：カタログは未対応だが、diag のみで包んだ
+   * 値をそのまま返し実行されていた不整合（Y4 報告書 §7-4 の観測、
+   * RG-705 と同族）を、項目固有の理由つき名指し停止に一致させる。 */
+  ctx.err('未対応', 'enum.' + mark + ' はクラス本体の定義時に使うマーカーで、このエンジンにはメタクラスのフックがなく class 構文による Enum 定義は再現できないため、本アプリの高度モードでは未対応です', '');
 }
 function globalEnumFn(ctx, args) {
   arity(ctx, args, 1, 1, 'global_enum');
-  ctx.diag('enum.global_enum はモジュール名前空間への登録を伴うため、このエンジンでは再現できません');
-  return args[0];
+  /* 統合バッチ40の裁定（RG-710）：member／nonmember と同族の不整合
+   * （未対応だが diag のみで値を返し実行されていた）を名指し停止に一致させる。 */
+  ctx.err('未対応', 'enum.global_enum はメンバーをモジュール名前空間へ登録するデコレータで、名前空間の書き換えはエンジンでは再現できないため、本アプリの高度モードでは未対応です', '');
 }
 
-/* FlagBoundary のメンバー（内部関数の値。再現できないため値は未確定値に近い扱いだが
- * boundary= 引数の解釈には data.mode を使う） */
-function boundaryMember(mode) {
-  return { __native: 'enum.FlagBoundary', mod: 'enum', data: { mode } };
+/* FlagBoundary：Y4（拡張フェーズ3）で再実測して書き換え。CPython 3.12.3 では
+ * 正規の StrEnum（メンバーは 'strict' 等の文字列値を持ち、repr は
+ * <FlagBoundary.STRICT: 'strict'>）であり、旧実装の「内部関数オブジェクト」
+ * という位置づけと、メンバーをインスタンス attrs に置いたため
+ * FlagBoundary.STRICT が AttributeError になる欠陥を是正した。
+ * EnumCheckDef と同じ専用 def パターン。data.mode は関数型 API の
+ * boundary= 引数の解釈（enumFactory）に使う。 */
+const FLAGBOUNDARY_MEMBERS = [
+  ['STRICT', 'strict'],
+  ['CONFORM', 'conform'],
+  ['EJECT', 'eject'],
+  ['KEEP', 'keep'],
+];
+function boundaryMember(mname, value) {
+  return { __native: 'enum.FlagBoundary', mod: 'enum', data: { mname, value, mode: value } };
 }
 const FlagBoundaryDef = {
   typeName: 'FlagBoundary',
-  construct: (ctx) => ctx.err('TypeError', 'FlagBoundary は直接実体化できません', ''),
-  attrs: {
-    STRICT: () => boundaryMember('strict'),
-    CONFORM: () => boundaryMember('conform'),
-    EJECT: () => boundaryMember('eject'),
-    KEEP: () => boundaryMember('keep'),
+  classRepr: "<enum 'FlagBoundary'>", // PYENGINE-TYPE-R32-04 是正（バッチ75）：StrEnum 系のため実物は <enum 'FlagBoundary'>
+  construct: (ctx, args) => {
+    arity(ctx, args, 1, 1, 'FlagBoundary');
+    const v = args[0];
+    for (const [mn, mv] of FLAGBOUNDARY_MEMBERS) if (mv === v) return boundaryMember(mn, mv);
+    ctx.err('ValueError', ctx.repr(v) + ' is not a valid FlagBoundary', '');
   },
+  classAttrs: {},
+  attrs: {
+    name: (ctx, self) => self.data.mname,
+    value: (ctx, self) => self.data.value,
+    _name_: (ctx, self) => self.data.mname,
+    _value_: (ctx, self) => self.data.value,
+  },
+  repr: (ctx, self) => '<FlagBoundary.' + self.data.mname + ': ' + ctx.repr(self.data.value) + '>',
+  str: (ctx, self) => self.data.value,
+  eq: (ctx, self, other) => {
+    if (other && other.__native === 'enum.FlagBoundary') return self.data.mname === other.data.mname;
+    return ctx.eq(self.data.value, other);
+  },
+  hash: (ctx, self) => 's:' + self.data.value,
   truthy: () => true,
 };
+for (const [mn, mv] of FLAGBOUNDARY_MEMBERS) FlagBoundaryDef.classAttrs[mn] = () => boundaryMember(mn, mv);
 
 const EnumTypeDef = {
   typeName: 'EnumType',
@@ -498,7 +577,10 @@ registerStdlibModule('enum', {
     FlagBoundary: FlagBoundaryDef,
     EnumDict: {
       typeName: 'EnumDict',
-      construct: (ctx) => { ctx.diag('EnumDict（3.13+）はクラス作成機構に依存するため、このエンジンでは再現できません'); return ctx.unk('EnumDict の値'); },
+      /* CAT-R10-04 是正（バッチ53）：EnumDict は 3.13 で追加され実 CPython
+         3.12.3 には存在しない（hasattr False）。項目は unsupported。
+         RG-849(8) と同様に名指し未対応停止へ統一する。 */
+      construct: (ctx) => { ctx.err('未対応', 'enum.EnumDict は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）', ''); },
       truthy: () => true,
     },
     property: {

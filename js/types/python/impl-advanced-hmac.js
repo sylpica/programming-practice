@@ -3,6 +3,7 @@
 import { registerStdlibModule, registerStdlibClass } from './stdlib-registry.js';
 import { NONE, I, makeBytesVal, bytesArr, unkRet, onlyKw } from './impl-advanced-g7-common.js';
 import { HASH_INFO, hmacBytes, isHashObj, hashObjDigest } from './impl-advanced-hashlib.js';
+import { isCallableVal } from './impl-advanced-g4-common.js';
 
 function resolveDigestmod(ctx, dm) {
   if (typeof dm === 'string') {
@@ -10,9 +11,26 @@ function resolveDigestmod(ctx, dm) {
     if (HASH_INFO[name] && !HASH_INFO[name].shake && !HASH_INFO[name].blake) return name;
     ctx.err('ValueError', 'unsupported hash type', '');
   }
-  if (isHashObj(dm)) return dm.data.algo;
+  // 実 CPython 3.12.3 実測：明示 None は省略と同じ TypeError。
+  if (ctx.isNone(dm)) ctx.err('TypeError', "Missing required argument 'digestmod'.", '');
+  // PYENGINE-R11-16 是正：型ディスパッチが実物と逆向きだった。実 CPython では
+  // HASH オブジェクトは受理されず AttributeError（'…' object has no
+  // attribute 'new'）になり、呼び出し可能オブジェクト（hashlib.sha256 等の
+  // コンストラクタ関数）が受理される。文字列でも呼び出し可能でもない値も
+  // 同じく AttributeError（実測：int／bytes）。
+  if (isHashObj(dm)) ctx.err('AttributeError', "'_hashlib.HASH' object has no attribute 'new'", '');
+  if (isCallableVal(dm)) {
+    const obj = ctx.call(dm, []);
+    if (isHashObj(obj)) {
+      const algo = obj.data.algo;
+      if (HASH_INFO[algo] && !HASH_INFO[algo].shake && !HASH_INFO[algo].blake) return algo;
+      ctx.err('ValueError', 'unsupported hash type', '');
+    }
+    if (ctx.isUnk(obj)) return null;
+    ctx.err('TypeError', 'digestmod must be a hash name, hash object, or callable', '');
+  }
   if (ctx.isUnk(dm)) return null;
-  ctx.err('TypeError', 'digestmod must be a hash name, hash object, or callable', '');
+  ctx.err('AttributeError', "'" + ctx.typeName(dm) + "' object has no attribute 'new'", '');
   return null;
 }
 function computeDigest(data) {
@@ -25,7 +43,10 @@ function hmacNew(ctx, args, kwargs) {
   if (key === null) { if (ctx.isUnk(args[0])) return unkRet(ctx, 'hmac.new の鍵'); ctx.err('TypeError', 'object supporting the buffer API required', ''); }
   const msg = args.length >= 2 && !ctx.isNone(args[1]) ? bytesArr(args[1]) : [];
   if (msg === null) { if (ctx.isUnk(args[1])) return unkRet(ctx, 'hmac.new のメッセージ'); ctx.err('TypeError', 'object supporting the buffer API required', ''); }
-  const dm = args.length >= 3 ? args[2] : (kwargs.digestmod !== undefined ? kwargs.digestmod : 'md5');
+  // 実 CPython 3.12.3 実測（バッチ53統合裁定、PYREF-A §4 申し送り）：
+  // digestmod 省略は TypeError（'md5' 既定ではない）。
+  const dm = args.length >= 3 ? args[2] : (kwargs.digestmod !== undefined ? kwargs.digestmod : null);
+  if (dm === null) ctx.err('TypeError', "Missing required argument 'digestmod'.", '');
   const algo = resolveDigestmod(ctx, dm);
   if (algo === null) return unkRet(ctx, 'hmac.new の digestmod');
   return ctx.native(HMAC_Q, { algo, key: [...key], msg: [...msg] });
@@ -40,7 +61,7 @@ const HMAC_DEF = {
     const msg = args.length >= 2 && !ctx.isNone(args[1]) ? bytesArr(args[1]) : [];
     if (msg === null) { if (ctx.isUnk(args[1])) return unkRet(ctx, 'hmac のメッセージ'); ctx.err('TypeError', 'object supporting the buffer API required', ''); }
     const dm = args.length >= 3 ? args[2] : (kwargs.digestmod !== undefined ? kwargs.digestmod : null);
-    if (dm === null) ctx.err('TypeError', 'HMAC() missing required argument: digestmod', '');
+    if (dm === null) ctx.err('TypeError', "Missing required argument 'digestmod'.", '');
     const algo = resolveDigestmod(ctx, dm);
     if (algo === null) return unkRet(ctx, 'hmac の digestmod');
     return ctx.native(HMAC_Q, { algo, key: [...key], msg: [...msg] });

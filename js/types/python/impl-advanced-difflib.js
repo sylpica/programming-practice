@@ -4,11 +4,12 @@
  * diff 関数、HtmlDiff（_mdiff 含む）を CPython のアルゴリズムどおりに
  * 再現した。要素の等価はエンジンの eq（ctx.eq）で判定する。文字列の
  * シーケンスは文字単位に分解して扱う（CPython と同じ）。
- * diff_bytes は bytes 型をエンジンが扱わないため未対応。
+ * diff_bytes は bytes の行の差分を再現していないため未対応。
  * 戻り値の Match は CPython では namedtuple（Match(a=…, b=…, size=…)）
  * だが、本実装では通常のタプル (a, b, size) で返す（表示形の差異）。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule } from './stdlib-registry.js';
+import { registerStdlibModule, registerRunStateReset } from './stdlib-registry.js';
+import { ntAssignArgs } from './impl-advanced-g8-common.js';
 
 const { NUM, BOOL, NONE, LIST, TUPLE } = PyAPI;
 const I = (v) => NUM(v, false);
@@ -218,7 +219,10 @@ function smRealQuickRatio(ctx, M) {
   return calcRatio(Math.min(M.a.length, M.b.length), M.a.length + M.b.length);
 }
 function opcodeTuple(c) { return TUPLE([c[0], I(c[1]), I(c[2]), I(c[3]), I(c[4])]); }
-function matchTuple(t) { return TUPLE([I(t[0]), I(t[1]), I(t[2])]); }
+/* PYENGINE-R15-02 是正：find_longest_match／get_matching_blocks の返却値は
+ * 実 CPython では namedtuple Match であり、素のタプルではない（従来は
+ * get_opcodes 経路以外で Match 型が付かず、属性・型名・表示が欠落した） */
+function matchTuple(ctx, t) { return ctx.native('difflib.Match', { values: [I(t[0]), I(t[1]), I(t[2])] }); }
 
 /* ---------- Differ ---------- */
 const IS_LINE_JUNK_RE = /^\s*(?:#\s*)?$/;
@@ -584,6 +588,8 @@ const LEGEND = `
                   </table></td> </tr>
     </table>`;
 let htmlDefaultPrefix = 0;
+/* F2 是正：HtmlDiff の既定接頭辞連番は実行ごとに初期化する */
+registerRunStateReset(() => { htmlDefaultPrefix = 0; });
 function tabNewlineReplace(tabsize, fromlines, tolines) {
   const expandTabs = (line) => {
     let s = line.replace(/ /g, '\u0000');
@@ -766,9 +772,9 @@ const SequenceMatcherDef = {
         return n;
       };
       const alo = g(0, 'alo', 0), ahi = g(1, 'ahi', null), blo = g(2, 'blo', 0), bhi = g(3, 'bhi', null);
-      return matchTuple(findLongestMatch(ctx, self.data.M, alo, ahi, blo, bhi));
+      return matchTuple(ctx, findLongestMatch(ctx, self.data.M, alo, ahi, blo, bhi));
     },
-    get_matching_blocks: (ctx, self) => LIST(getMatchingBlocks(ctx, self.data.M).map(matchTuple)),
+    get_matching_blocks: (ctx, self) => LIST(getMatchingBlocks(ctx, self.data.M).map((t) => matchTuple(ctx, t))),
     get_opcodes: (ctx, self) => LIST(getOpcodes(ctx, self.data.M).map(opcodeTuple)),
     get_grouped_opcodes: (ctx, self, args, kwargs) => {
       const n = args.length ? ctx.int(args[0]) : (kwargs && kwargs.n !== undefined ? ctx.int(kwargs.n) : 3);
@@ -891,8 +897,18 @@ const FUNCTIONS = {
         result.push([smRatio(ctx, s), x]);
       }
     }
-    // heapq.nlargest 相当：同点は元の順序を保つ（安定ソートで近似）
-    const sorted = result.map((r, idx) => [r[0], idx, r[1]]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    /* バッチ100 A2（PYI1-03 是正）：実 CPython の get_close_matches は
+     * heapq.nlargest を (ratio, 候補) タプルへ適用するため、同率時は
+     * 候補そのものの降順でタイブレークする（従来は入力順保持だった）。
+     * 候補同士が比較不能な異種混合の場合は CPython も TypeError に
+     * なるため、同種（文字列／数値）でのみ比較し、それ以外は安定順。 */
+    const cmpCand = (x, y) => {
+      if (typeof x === 'string' && typeof y === 'string') return x < y ? -1 : x > y ? 1 : 0;
+      const nx = ctx.num(x), ny = ctx.num(y);
+      if (nx !== null && nx !== undefined && ny !== null && ny !== undefined && typeof x !== 'string' && typeof y !== 'string') return nx < ny ? -1 : nx > ny ? 1 : 0;
+      return 0;
+    };
+    const sorted = result.map((r, idx) => [r[0], idx, r[1]]).sort((a, b) => (b[0] - a[0]) || cmpCand(b[2], a[2]) || (a[1] - b[1]));
     return LIST(sorted.slice(0, n).map((r) => r[2]));
   },
   unified_diff: (ctx, args, kwargs) => {
@@ -975,10 +991,125 @@ const FUNCTIONS = {
     if (s === null) { if (ctx.isUnk(args[0])) return ctx.unk('文字が実行時に決まる値'); ctx.err('TypeError', 'IS_CHARACTER_JUNK() の引数には文字列を使ってください', ''); }
     return BOOL(isCharJunk(s));
   },
-  diff_bytes: (ctx) => ctx.err('未対応', 'difflib.diff_bytes は本アプリの高度モードでは未対応です（bytes 型を扱わないため）', ''),
+  diff_bytes: (ctx) => ctx.err('未対応', 'difflib.diff_bytes は本アプリの高度モードでは未対応です（bytes の行の差分は再現していないため）', ''),
+};
+
+/* difflib.Match（実 CPython 3.12.3 実測で決着した欠陥として是正）：
+ * 実物では difflib.Match は namedtuple('Match', 'a b size') で、
+ * `import difflib; difflib.Match` と `from difflib import Match` の
+ * どちらでも取得できる。従来は未登録で虚偽の ImportError／AttributeError
+ * になっていた。PYENGINE-R15-02 是正で find_longest_match／
+ * get_matching_blocks の戻り値も Match 型で返すようになった。 */
+const MatchDef = {
+  typeName: 'Match',
+  construct: (ctx, args, kwargs) => {
+    // PYREF-B-R16-02 是正：不足時の文面は不足フィールドから動的に作る
+    // （従来は実引数によらず 'missing 3' 固定で、Match(1) でも 3 と
+    // 誤報していた。実 3.12.3 実測：Match(1) は missing 2 required
+    // positional arguments: 'b' and 'size'）。
+    const values = ntAssignArgs(ctx, 'Match', ['a', 'b', 'size'], args, kwargs);
+    return ctx.native('difflib.Match', { values });
+  },
+  attrs: {
+    a: (ctx, self) => self.data.values[0],
+    b: (ctx, self) => self.data.values[1],
+    size: (ctx, self) => self.data.values[2],
+  },
+  methods: {
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      let n = 0;
+      for (const v of self.data.values) if (ctx.eq(v, args[0]) === true) n++;
+      return I(n);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const vals = self.data.values, len = vals.length;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(vals[i], args[0]) === true) return I(i);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+    },
+    _replace: (ctx, self, args, kwargs) => {
+      if (args.length) ctx.err('TypeError', '_replace() は位置引数を受け取りません', '');
+      const names = ['a', 'b', 'size'];
+      const values = self.data.values.slice();
+      for (const k of Object.keys(kwargs || {})) {
+        const i = names.indexOf(k);
+        if (i < 0) ctx.err('ValueError', "Got unexpected field names: ['" + k + "']", '');
+        values[i] = kwargs[k];
+      }
+      return ctx.native('difflib.Match', { values });
+    },
+    _asdict: (ctx, self) => { const d = PyAPI.DICT(); PyAPI.dictSet(d, 'a', self.data.values[0]); PyAPI.dictSet(d, 'b', self.data.values[1]); PyAPI.dictSet(d, 'size', self.data.values[2]); return d; },
+  },
+  classMethods: {
+    _make: (ctx, args) => {
+      const items = ctx.iterable(args[0]);
+      if (!items || items.length !== 3) ctx.err('TypeError', 'Expected 3 arguments, got ' + (items ? items.length : 0), '');
+      return ctx.native('difflib.Match', { values: items.slice() });
+    },
+  },
+  classAttrs: {
+    _fields: () => TUPLE(['a', 'b', 'size']),
+    _field_defaults: () => PyAPI.DICT(),
+    __match_args__: () => TUPLE(['a', 'b', 'size']),
+  },
+  binop: (ctx, self, op, other, reflected) => {
+    const tupOf = (v) => PyAPI.tupleValsOf(v);
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(self.data.values) : self.data.values.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...self.data.values);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
+  },
+  contains: (ctx, self, item) => self.data.values.some((v) => ctx.eq(v, item) === true),
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, self.data.values, op, other),
+  tupleLike: true,
+  builtinParents: ['tuple'],
+  len: (ctx, self) => 3,
+  iter: (ctx, self) => self.data.values.slice(),
+  getitem: (ctx, self, key) => {
+    if (key && key.__slice) {
+      const idx = [];
+      const len = 3;
+      const iv = (b, dflt) => (b === null || b === undefined || ctx.isNone(b)) ? dflt : ctx.int(b);
+      const step = iv(key.step, 1);
+      if (step === 0) ctx.err('ValueError', 'slice step cannot be zero', '');
+      let lo, hi;
+      if (step > 0) { lo = iv(key.lo, 0); hi = iv(key.hi, len); if (lo < 0) lo = Math.max(0, lo + len); if (lo > len) lo = len; if (hi < 0) hi = Math.max(0, hi + len); if (hi > len) hi = len; for (let k = lo; k < hi; k += step) idx.push(k); }
+      else { lo = iv(key.lo, len - 1); const hiOm = key.hi === null || key.hi === undefined || ctx.isNone(key.hi); hi = iv(key.hi, -1); if (lo < 0) lo = lo + len < 0 ? -1 : lo + len; if (lo >= len) lo = len - 1; if (!hiOm) { if (hi < 0) hi = hi + len < -1 ? -1 : hi + len; if (hi >= len) hi = len - 1; } for (let k = lo; k > hi; k += step) idx.push(k); }
+      return TUPLE(idx.map((i) => self.data.values[i]));
+    }
+    const n = ctx.int(key);
+    if (n === null) { ctx.err('TypeError', 'tuple indices must be integers or slices', ''); return NONE; }
+    let i = n; if (i < 0) i += 3;
+    if (i < 0 || i >= 3) { ctx.err('IndexError', 'tuple index out of range', ''); return NONE; }
+    return self.data.values[i];
+  },
+  eq: (ctx, self, other) => {
+    const ov = PyAPI.tupleValsOf(other);
+    if (!ov || ov.length !== 3) return false;
+    for (let i = 0; i < 3; i++) { const e = ctx.eq(self.data.values[i], ov[i]); if (e !== true) return e; }
+    return true;
+  },
+  hash: (ctx, self) => 'difflib.Match:' + self.data.values.map((v) => ctx.repr(v)).join(','),
+  repr: (ctx, self) => 'Match(a=' + ctx.repr(self.data.values[0]) + ', b=' + ctx.repr(self.data.values[1]) + ', size=' + ctx.repr(self.data.values[2]) + ')',
 };
 
 registerStdlibModule('difflib', {
   functions: FUNCTIONS,
-  classes: { SequenceMatcher: SequenceMatcherDef, Differ: DifferDef, HtmlDiff: HtmlDiffDef },
+  classes: { SequenceMatcher: SequenceMatcherDef, Differ: DifferDef, HtmlDiff: HtmlDiffDef, Match: MatchDef },
 });

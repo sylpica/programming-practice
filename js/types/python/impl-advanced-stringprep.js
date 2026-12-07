@@ -42,6 +42,75 @@ function tableFn(fname, pred) {
     return BOOL(pred(ch.codePointAt(0), ch));
   };
 }
+/* in_table_* の引数検証は CPython の Lib/stringprep.py の定義にそのまま
+ * 従う（第7試行 PYREF-B の変異スイープで是正）。旧実装は in_table_c11 の
+ * 「比較だけで例外にならない」挙動を全関数へ一般化しており、ord()／
+ * unicodedata.category() 経由の関数で実物と食い違っていた（例：
+ * in_table_b1(1) は実物では TypeError、本アプリは False を返した）。
+ * - ordFn: ord(code) を使う関数（b1／c22／c4／c6／c7／c8／c9）。
+ *   1文字の文字列と長さ1の bytes／bytearray を受理し、それ以外は
+ *   ord() と同じ TypeError を出す。
+ * - categoryFn: unicodedata.category(code) を使う関数
+ *   （c12／c11_c12／c21_c22／c3／c5）。1文字の文字列以外は
+ *   category() と同じ TypeError を出す。
+ * - in_table_c11 は code == " " の比較のみで、どんな引数でも例外に
+ *   ならない（tableOnlyFn の経路を c11 専用に残す）。 */
+function arityCheck(ctx, args, kwargs, fname) {
+  const ks = Object.keys(kwargs || {});
+  if (ks.length) ctx.err('TypeError', 'stringprep.' + fname + '() にキーワード引数「' + ks[0] + '」はありません', '');
+  if (args.length !== 1) ctx.err('TypeError', 'stringprep.' + fname + '() の引数の数が合いません（' + args.length + '個渡されました）', '');
+}
+function ordCodePoint(ctx, v) {
+  const s = ctx.str(v);
+  if (s !== null) {
+    const chars = [...s];
+    if (chars.length !== 1) ctx.err('TypeError', 'ord() expected a character, but string of length ' + chars.length + ' found', '');
+    return chars[0].codePointAt(0);
+  }
+  if (PyAPI.isBytesLike(v)) {
+    const b = PyAPI.bytesOf(v);
+    if (b.length !== 1) ctx.err('TypeError', 'ord() expected a character, but string of length ' + b.length + ' found', '');
+    return b[0];
+  }
+  ctx.err('TypeError', 'ord() expected string of length 1, but ' + ctx.typeName(v) + ' found', '');
+}
+function categoryCodePoint(ctx, v) {
+  const s = ctx.str(v);
+  if (s !== null) {
+    const chars = [...s];
+    if (chars.length === 1) return chars[0].codePointAt(0);
+    ctx.err('TypeError', 'category() argument must be a unicode character, not str', '');
+  }
+  ctx.err('TypeError', 'category() argument must be a unicode character, not ' + (ctx.isNone(v) ? 'None' : ctx.typeName(v)), '');
+}
+function ordFn(fname, pred) {
+  return (ctx, args, kwargs) => {
+    arityCheck(ctx, args, kwargs, fname);
+    if (ctx.isUnk(args[0])) return ctx.unk('文字が実行時に決まる値');
+    const cp = ordCodePoint(ctx, args[0]);
+    const s = ctx.str(args[0]);
+    return BOOL(pred(cp, s === null ? null : s));
+  };
+}
+function categoryFn(fname, pred) {
+  return (ctx, args, kwargs) => {
+    arityCheck(ctx, args, kwargs, fname);
+    if (ctx.isUnk(args[0])) return ctx.unk('文字が実行時に決まる値');
+    const cp = categoryCodePoint(ctx, args[0]);
+    return BOOL(pred(cp, ctx.str(args[0])));
+  };
+}
+function tableOnlyFn(fname, pred) {
+  return (ctx, args, kwargs) => {
+    arityCheck(ctx, args, kwargs, fname);
+    if (ctx.isUnk(args[0])) return ctx.unk('文字が実行時に決まる値');
+    const s = ctx.str(args[0]);
+    if (s === null) return BOOL(false);
+    const chars = [...s];
+    if (chars.length !== 1) return BOOL(false);
+    return BOOL(pred(chars[0].codePointAt(0), chars[0]));
+  };
+}
 function unsupported(fname, reason) {
   return (ctx) => ctx.err('未対応', 'stringprep.' + fname + ' は本アプリの高度モードでは未対応です（' + reason + '）', '');
 }
@@ -60,20 +129,30 @@ function mapB2(ch) {
 
 const FUNCTIONS = {
   in_table_a1: unsupported('in_table_a1', 'Unicode 3.2.0 の未割り当て表を保持していないため'),
-  in_table_b1: tableFn('in_table_b1', (cp) => B1SET.has(cp)),
-  in_table_c11: tableFn('in_table_c11', (cp, ch) => ch === ' '),
-  in_table_c12: tableFn('in_table_c12', (cp, ch) => ZS.has(cp) && ch !== ' '),
-  in_table_c11_c12: tableFn('in_table_c11_c12', (cp) => ZS.has(cp)),
-  in_table_c21: tableFn('in_table_c21', (cp) => cp < 128 && isCc(cp)),
-  in_table_c22: tableFn('in_table_c22', (cp) => cp >= 128 && (isCc(cp) || C22_SPECIALS.has(cp))),
-  in_table_c21_c22: tableFn('in_table_c21_c22', (cp) => isCc(cp) || C22_SPECIALS.has(cp)),
-  in_table_c3: tableFn('in_table_c3', (cp) => isCo(cp)),
-  in_table_c4: tableFn('in_table_c4', (cp) => (cp >= 0xFDD0 && cp < 0xFDF0) || (cp & 0xFFFF) === 0xFFFE || (cp & 0xFFFF) === 0xFFFF),
-  in_table_c5: tableFn('in_table_c5', (cp) => isCs(cp)),
-  in_table_c6: tableFn('in_table_c6', (cp) => cp >= 65529 && cp < 65534),
-  in_table_c7: tableFn('in_table_c7', (cp) => cp >= 12272 && cp < 12284),
-  in_table_c8: tableFn('in_table_c8', (cp) => [832, 833, 8206, 8207].includes(cp) || (cp >= 8234 && cp < 8239) || (cp >= 8298 && cp < 8304)),
-  in_table_c9: tableFn('in_table_c9', (cp) => cp === 917505 || (cp >= 917536 && cp < 917632)),
+  in_table_b1: ordFn('in_table_b1', (cp) => B1SET.has(cp)),
+  in_table_c11: tableOnlyFn('in_table_c11', (cp, ch) => ch === ' '),
+  in_table_c12: categoryFn('in_table_c12', (cp, ch) => ZS.has(cp) && ch !== ' '),
+  in_table_c11_c12: categoryFn('in_table_c11_c12', (cp) => ZS.has(cp)),
+  /* in_table_c21 は ord(code) < 128 and category(code) == "Cc"。
+   * ord を先に評価するため、bytes は長さ1でも category 側で倒れる。 */
+  in_table_c21: (ctx, args, kwargs) => {
+    arityCheck(ctx, args, kwargs, 'in_table_c21');
+    if (ctx.isUnk(args[0])) return ctx.unk('文字が実行時に決まる値');
+    const v = args[0];
+    if (ctx.str(v) !== null) { const cp = ordCodePoint(ctx, v); return BOOL(cp < 128 && isCc(cp)); }
+    if (PyAPI.isBytesLike(v)) { ordCodePoint(ctx, v); ctx.err('TypeError', 'category() argument must be a unicode character, not bytes', ''); }
+    ordCodePoint(ctx, v);
+    return BOOL(false);
+  },
+  in_table_c22: ordFn('in_table_c22', (cp) => cp >= 128 && (isCc(cp) || C22_SPECIALS.has(cp))),
+  in_table_c21_c22: categoryFn('in_table_c21_c22', (cp) => isCc(cp) || C22_SPECIALS.has(cp)),
+  in_table_c3: categoryFn('in_table_c3', (cp) => isCo(cp)),
+  in_table_c4: ordFn('in_table_c4', (cp) => (cp >= 0xFDD0 && cp < 0xFDF0) || (cp & 0xFFFF) === 0xFFFE || (cp & 0xFFFF) === 0xFFFF),
+  in_table_c5: categoryFn('in_table_c5', (cp) => isCs(cp)),
+  in_table_c6: ordFn('in_table_c6', (cp) => cp >= 65529 && cp < 65534),
+  in_table_c7: ordFn('in_table_c7', (cp) => cp >= 12272 && cp < 12284),
+  in_table_c8: ordFn('in_table_c8', (cp) => [832, 833, 8206, 8207].includes(cp) || (cp >= 8234 && cp < 8239) || (cp >= 8298 && cp < 8304)),
+  in_table_c9: ordFn('in_table_c9', (cp) => cp === 917505 || (cp >= 917536 && cp < 917632)),
   in_table_d1: unsupported('in_table_d1', 'Unicode 3.2.0 の双方向クラス表を保持していないため'),
   in_table_d2: unsupported('in_table_d2', 'Unicode 3.2.0 の双方向クラス表を保持していないため'),
   map_table_b2: (ctx, args, kwargs) => {

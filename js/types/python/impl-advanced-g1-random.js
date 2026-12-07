@@ -7,7 +7,7 @@
  * 既知のダイジェストで検証済み（テスト参照）。bytes 値はエンジンが
  * 未確定値として渡すため、bytes シードと randbytes は未検証に倒す。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, NOT_HANDLED } from './stdlib-registry.js';
+import { registerStdlibModule, NOT_HANDLED, registerRunStateReset } from './stdlib-registry.js';
 import { floatHash, fracToFloat, isFrac } from './impl-advanced-g1.js';
 
 const { NUM, BOOL, NONE, LIST, TUPLE, UNK } = PyAPI;
@@ -292,6 +292,16 @@ function makeOps(ctx, st) {
  * self が null の場合はモジュールレベルの共有インスタンスを使う。 */
 const globalState = createMtState();
 export function globalRandomState() { return globalState; }
+/* F2 是正：モジュールレベルの乱数状態は実行ごとに初期状態へ戻す。
+ * seed() はパス接頭辞の再実行で再現されるため、冒頭で seed した
+ * プログラムの決定性は保たれ、分岐内でのみ進んだ系列は漏れない。 */
+registerRunStateReset(() => {
+  const fresh = createMtState();
+  globalState.mt = fresh.mt;
+  globalState.idx = fresh.idx;
+  globalState.gaussNext = fresh.gaussNext;
+  globalState.known = fresh.known;
+});
 export function gaussFromState(ctx, st, mu, sigma) {
   if (!st.known) return null;
   return makeOps(ctx, st).gauss(mu, sigma);
@@ -778,8 +788,20 @@ function wrapMethods(map) {
 const RandomDef = {
   typeName: 'Random',
   construct: (ctx, args, kwargs) => {
+    // バッチ51裁定（CONV-R9-PYREF-A 申し送り）：R8是正の「キーワード
+    // 引数を一切取らない」は x= について過剰だった。実 CPython 3.12.3
+    // 実測では __init__(self, x=None) で x= のみ受理し（3.12 で a から
+    // 改名）、a=／seed= 等は TypeError。x= を種として束縛する。
+    if (kwargs && Object.keys(kwargs).length) {
+      const ks = Object.keys(kwargs);
+      if (!(ks.length === 1 && ks[0] === 'x')) ctx.err('TypeError', 'Random() にキーワード引数「' + ks[0] + '」はありません', '');
+    }
     const st = createMtState();
-    const seedV = args.length >= 1 ? args[0] : kwargs && 'seed' in kwargs ? kwargs.seed : undefined;
+    let seedV = args.length >= 1 ? args[0] : undefined;
+    if (kwargs && kwargs.x !== undefined) {
+      if (args.length >= 1) ctx.err('TypeError', "Random() に引数「x」の値が2つ渡されています（got multiple values for argument 'x'）", '');
+      seedV = kwargs.x;
+    }
     if (seedV !== undefined) seedStateFromValue(ctx, st, seedV, 2);
     return ctx.native('random.Random', { st });
   },

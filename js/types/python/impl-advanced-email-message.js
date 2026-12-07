@@ -80,9 +80,14 @@ export function walkMsgs(data, out = []) {
 }
 function isMultipartData(data) { return Array.isArray(data.payload); }
 
+function deleteHeaders(data, name) {
+  const n = String(name).toLowerCase();
+  data.headers = data.headers.filter(([k]) => k.toLowerCase() !== n);
+}
 function commonMethods(qual) {
   return {
     __getitem__: undefined,
+    __delitem__: (ctx, self, args) => { deleteHeaders(self.data, ctx.str(args[0]) ?? ''); return NONE; },
     get: (ctx, self, args) => { const v = headerGet(self.data, ctx.str(args[0]) ?? ''); return v === null ? (args.length > 1 ? args[1] : NONE) : v; },
     get_all: (ctx, self, args) => { const all = headerGetAll(self.data, ctx.str(args[0]) ?? ''); return all.length ? LIST(all) : (args.length > 1 ? args[1] : NONE); },
     keys: (ctx, self) => LIST(self.data.headers.map(([k]) => k)),
@@ -97,7 +102,7 @@ function commonMethods(qual) {
     replace_header: (ctx, self, args) => {
       const name = ctx.str(args[0]) ?? ''; const n = name.toLowerCase();
       const idx = self.data.headers.findIndex(([k]) => k.toLowerCase() === n);
-      if (idx < 0) ctx.err('KeyError', ctx.repr(name), '');
+      if (idx < 0) ctx.keyErr(name);
       self.data.headers[idx][1] = ctx.str(args[1]) ?? ctx.strOf(args[1]); return NONE;
     },
     get_payload: (ctx, self, args) => {
@@ -197,7 +202,8 @@ function makeDef(qual, typeName, extraMethods, parents) {
     methods,
     getitem: (ctx, self, key) => { const v = headerGet(self.data, ctx.str(key) ?? ''); return v === null ? NONE : v; },
     setitem: (ctx, self, key, value) => { headerSet(self.data, ctx.str(key) ?? '', ctx.str(value) ?? ctx.strOf(value)); return true; },
-    // del はエンジンに delitem フックが無いため __delitem__ 相当はメソッド経由では扱えない（基盤要請）
+    // X1：del 文は delitem フックで処理する（同名ヘッダを全て除去し、無くてもエラーにしない）
+    delitem: (ctx, self, key) => { deleteHeaders(self.data, ctx.str(key) ?? ''); return true; },
     contains: (ctx, self, item) => headerGet(self.data, ctx.str(item) ?? '') !== null,
     len: (ctx, self) => self.data.headers.length,
     iter: (ctx, self) => self.data.headers.map(([k]) => k),
@@ -229,7 +235,7 @@ const emailExtra = {
   is_attachment: (ctx, self) => { const cd = headerGet(self.data, 'Content-Disposition'); return BOOL(!!cd && parseParams(cd)[0] === 'attachment'); },
   clear: (ctx, self) => { self.data.headers = []; self.data.payload = null; return NONE; },
   clear_content: (ctx, self) => { self.data.payload = null; self.data.headers = self.data.headers.filter(([k]) => !['content-type', 'content-transfer-encoding', 'mime-version'].includes(k.toLowerCase())); return NONE; },
-  make_mixed: (ctx, self) => { if (!Array.isArray(self.data.payload) && self.data.payload !== null) { const old = ctx.native('email.message.Message', newMsgData()); old.data = self.data.payload ? (() => { const d = newMsgData(); d.payload = self.data.payload; d.__selfRef = old; return d; })() : old.data; } return NONE; },
+  make_mixed: (ctx, self) => { ctx.err('未対応', 'email.message.EmailMessage.make_mixed は本アプリの高度モードでは未対応です（MIME 構造の組み立て／バイト直列化は再現できないため）', ''); },
 };
 export const messageDef = makeDef('email.message.Message', 'Message', {}, []);
 export const emailMessageDef = makeDef('email.message.EmailMessage', 'EmailMessage', emailExtra, ['email.message.Message']);

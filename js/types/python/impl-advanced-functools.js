@@ -16,13 +16,15 @@
  *   （f(a=1, b=2) と f(b=2, a=1) は別エントリ。実走で確認）。
  * - cached_property／partialmethod／singledispatchmethod はディスクリプタ
  *   プロトコルが要り、エンジンにユーザー定義クラス属性の __get__ フックが
- *   無いため未検証（A-10：diag＋UNK で正直に停止）。total_ordering は
- *   クラスへのメソッド合成、update_wrapper／wraps は関数値への属性保存が
- *   それぞれ必要で、同様に未検証＋基盤要請とする。 */
+ *   無いため未検証（A-10：diag＋UNK で正直に停止）。update_wrapper／wraps は
+ *   関数値への属性保存が必要で、同様に未検証＋基盤要請とする。
+ *   total_ordering はバッチ62（PYENGINE-R19-10）で実体化した：根メソッドの
+ *   検証とクラスへの印付けを本ファイルで行い、導出比較の実行は engine 側の
+ *   attemptOrdDerived が CPython の変換式どおり担う。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, registerStdlibClass, makeNative, nativeClassDef } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, makeNative, nativeClassDef, registerRunStateReset } from './stdlib-registry.js';
 import {
-  NUM, BOOL, NONE, DICT, TUPLE, isNum, isBool, isNone, isUnk, isFunc, isTuple, dictKeyId,
+  NUM, BOOL, NONE, LIST, DICT, TUPLE, isNum, isBool, isNone, isUnk, isFunc, isTuple, dictKeyId,
   isCallableValue, makeCursor, callWithKwargs, callNeedsKwargsFallback, NEEDS_KWARGS,
   TYPEVAL, classChainOf,
 } from './impl-advanced-g5-common.js';
@@ -130,6 +132,13 @@ function cacheInfoValue(ctx, d) {
     maxsize: d.maxsize, currsize: d.cache.size,
   });
 }
+const CACHE_INFO_UNK = { __cacheInfoUnk: true };
+function cacheInfoFieldValue(ctx, field, v) {
+  if (field === 'maxsize' && isNone(v)) return null;
+  if (ctx.isUnk(v)) return CACHE_INFO_UNK;
+  const n = ctx.num(v);
+  return n === null ? CACHE_INFO_UNK : n;
+}
 const CACHE_INFO_DEF = {
   typeName: 'CacheInfo',
   attrs: {
@@ -138,11 +147,95 @@ const CACHE_INFO_DEF = {
     maxsize: (ctx, self) => (self.data.maxsize === null || self.data.maxsize === undefined ? NONE : NUM(self.data.maxsize, false)),
     currsize: (ctx, self) => NUM(self.data.currsize, false),
   },
+  /* CONV-R9-PYREF-B 是正：実物の CacheInfo は namedtuple で _fields／
+   * _asdict／_replace／_make／_field_defaults／__match_args__ を持つ
+   * （CPython 3.12.3 実走で確認）。欠落していた面を追加する。
+   * 値の変換は data の内部表現（生の数値／maxsize は null 可）に合わせ、
+   * 数値化できない値・未確定値は未確定値へ正直に倒す。 */
+  methods: {
+    _asdict: (ctx, self) => {
+      const a = CACHE_INFO_DEF.attrs;
+      const d = DICT();
+      dictSet(d, 'hits', a.hits(ctx, self));
+      dictSet(d, 'misses', a.misses(ctx, self));
+      dictSet(d, 'maxsize', a.maxsize(ctx, self));
+      dictSet(d, 'currsize', a.currsize(ctx, self));
+      return d;
+    },
+    /* tuple 由来の count／index（B9-12 是正で追加）。
+     * PYREF-B-R13-01／02 是正：count の引数個数と index の start／stop を
+     * 実 CPython の tuple 意味論に合わせる（従来は無言で無視していた） */
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      const a = CACHE_INFO_DEF.attrs;
+      const fields = [a.hits(ctx, self), a.misses(ctx, self), a.maxsize(ctx, self), a.currsize(ctx, self)];
+      let n = 0;
+      for (const f of fields) if (ctx.eq(f, args[0]) === true) n++;
+      return NUM(n, false);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const a = CACHE_INFO_DEF.attrs;
+      const fields = [a.hits(ctx, self), a.misses(ctx, self), a.maxsize(ctx, self), a.currsize(ctx, self)];
+      const len = fields.length;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(fields[i], args[0]) === true) return NUM(i, false);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+      return NUM(0, false);
+    },
+    _replace: (ctx, self, args, kwargs) => {
+      const fields = ['hits', 'misses', 'maxsize', 'currsize'];
+      const bad = Object.keys(kwargs || {}).filter((k) => !fields.includes(k));
+      if (bad.length) ctx.err('ValueError', 'Got unexpected field names: ' + ctx.repr(LIST(bad)), '');
+      if (args.length) ctx.err('TypeError', '_replace() は位置引数を受け取りません', '');
+      const data = { hits: self.data.hits, misses: self.data.misses, maxsize: self.data.maxsize, currsize: self.data.currsize };
+      for (const k of Object.keys(kwargs || {})) {
+        const conv = cacheInfoFieldValue(ctx, k, kwargs[k]);
+        if (conv === CACHE_INFO_UNK) return ctx.unk('CacheInfo の値');
+        data[k] = conv;
+      }
+      return ctx.native('functools.CacheInfo', data);
+    },
+  },
+  classMethods: {
+    _make: (ctx, args) => {
+      if (args.length !== 1) ctx.err('TypeError', '_make() は引数が1つ必要です', '');
+      const items = ctx.iterable(args[0]);
+      if (items === null) {
+        if (ctx.isUnk(args[0])) return ctx.unk('CacheInfo の値');
+        ctx.err('TypeError', "'" + ctx.typeName(args[0]) + "' object is not iterable", '');
+      }
+      if (items.length !== 4) ctx.err('TypeError', 'Expected 4 arguments, got ' + items.length, '');
+      const fields = ['hits', 'misses', 'maxsize', 'currsize'];
+      const data = {};
+      for (let i = 0; i < 4; i++) {
+        const conv = cacheInfoFieldValue(ctx, fields[i], items[i]);
+        if (conv === CACHE_INFO_UNK) return ctx.unk('CacheInfo の値');
+        data[fields[i]] = conv;
+      }
+      return ctx.native('functools.CacheInfo', data);
+    },
+  },
+  classAttrs: {
+    _fields: () => TUPLE(['hits', 'misses', 'maxsize', 'currsize']),
+    _field_defaults: () => DICT(),
+    __match_args__: () => TUPLE(['hits', 'misses', 'maxsize', 'currsize']),
+  },
   repr(ctx, self) {
     const a = CACHE_INFO_DEF.attrs;
     return 'CacheInfo(hits=' + ctx.repr(a.hits(ctx, self)) + ', misses=' + ctx.repr(a.misses(ctx, self)) +
       ', maxsize=' + ctx.repr(a.maxsize(ctx, self)) + ', currsize=' + ctx.repr(a.currsize(ctx, self)) + ')';
   },
+  // PYREF-B-R13-03／04／05 是正：包含・順序比較・reversed() の tuple 表面
+  contains: (ctx, self, item) => CACHE_INFO_DEF.iter(ctx, self).some((v) => ctx.eq(v, item) === true),
+  builtinParents: ['tuple'], // PYREF-B-R14-05 是正：namedtuple は tuple のサブクラス（isinstance／issubclass）
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, CACHE_INFO_DEF.iter(ctx, self), op, other),
+  tupleLike: true,
   len: (ctx, self) => 4,
   iter: (ctx, self) => {
     const a = CACHE_INFO_DEF.attrs;
@@ -151,6 +244,22 @@ const CACHE_INFO_DEF = {
   getitem(ctx, self, key) {
     const a = CACHE_INFO_DEF.attrs;
     const fields = [a.hits(ctx, self), a.misses(ctx, self), a.maxsize(ctx, self), a.currsize(ctx, self)];
+    /* 実 CPython 3.12.3：CacheInfo は tuple のサブクラスでスライスも
+     * 有効（B9-12 是正：以前は slice でも「not slice」と自己矛盾エラー）。 */
+    if (key && typeof key === 'object' && key.__slice) {
+      const iv = (b) => (b === null || b === undefined || ctx.isNone(b)) ? null : ctx.int(b);
+      const stepRaw = iv(key.step);
+      const step = stepRaw === null ? 1 : stepRaw;
+      if (step === 0) ctx.err('ValueError', 'slice step cannot be zero', '');
+      const len = fields.length;
+      const adj = (v, def, lowB, highB) => { if (v === null) return def; if (v < 0) { v += len; if (v < lowB) v = lowB; } else if (v > highB) v = highB; return v; };
+      const start = step > 0 ? adj(iv(key.lo), 0, 0, len) : adj(iv(key.lo), len - 1, -1, len - 1);
+      const stop = step > 0 ? adj(iv(key.hi), len, 0, len) : adj(iv(key.hi), -1, -1, len - 1);
+      const out = [];
+      if (step > 0) for (let k = start; k < stop; k += step) out.push(fields[k]);
+      else for (let k = start; k > stop; k += step) out.push(fields[k]);
+      return TUPLE(out);
+    }
     let ix = null;
     if (isBool(key)) ix = key.v ? 1 : 0;
     else if (isNum(key) && !key.f) ix = key.v;
@@ -158,6 +267,32 @@ const CACHE_INFO_DEF = {
     const i = ix < 0 ? ix + 4 : ix;
     if (i < 0 || i >= 4) ctx.err('IndexError', 'tuple index out of range', '');
     return fields[i];
+  },
+  /* PYREF-B-R12-03 是正（横断）：CacheInfo も namedtuple（tuple サブクラス）
+   * であり、tuple との連結・反復は素の tuple を返す（実 CPython 3.12.3 実測）。 */
+  binop(ctx, self, op, other, reflected) {
+    const a = CACHE_INFO_DEF.attrs;
+    const mine = [a.hits(ctx, self), a.misses(ctx, self), a.maxsize(ctx, self), a.currsize(ctx, self)];
+    const tupOf = (v) => {
+      if (isTuple(v)) return v.__tuple;
+      if (v && v.__native === 'functools.CacheInfo') return CACHE_INFO_DEF.iter(ctx, v);
+      if (v && v.__native && v.data && Array.isArray(v.data.vals)) return v.data.vals;
+      if (v && v.__native && v.data && Array.isArray(v.data.values)) return v.data.values;
+      return null;
+    };
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(mine) : mine.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...mine);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
   },
   eq(ctx, self, other) {
     const a = CACHE_INFO_DEF.attrs;
@@ -326,6 +461,8 @@ function reduceFn(ctx, args, kwargs) {
 
 /* ---------------- cmp_to_key ---------------- */
 let keyWrapperSerial = 0;
+/* F2 是正：cmp_to_key ラッパーの連番は実行ごとに初期化する */
+registerRunStateReset(() => { keyWrapperSerial = 0; });
 function cmpToKeyFn(ctx, args, kwargs) {
   kwargs = kwargs || {};
   for (const k of Object.keys(kwargs)) {
@@ -356,7 +493,7 @@ function cmpToKeyFn(ctx, args, kwargs) {
       return null;
     },
     eq(c2, self, other) {
-      // eq フックには静的 ctx しか渡らず、比較関数を呼べない（基盤要請）。
+      // eq フックには静的 ctx しか渡らず、比較関数を呼べない。
       // 同一オブジェクト同士は eqVal 側で処理されるため、ここでは未確定を返す。
       return null;
     },
@@ -541,7 +678,36 @@ function singledispatchFn(ctx, args, kwargs) {
   if (isUnk(func)) return ctx.unk('singledispatch の結果');
   const registry = DICT();
   dictSet(registry, TYPEVAL('object'), func);
-  return ctx.native('functools.singledispatch', { func, registry });
+  /* ラッパー値の限定名はモジュール関数名と分ける（functools._singledispatch_wrapper）。
+   * 実 CPython では functools.singledispatch 自体（デコレータ関数）に
+   * dispatch／registry は無い（ラッパー側だけ）。同名で型登録すると
+   * 関数側からも解決してしまうため（統合裁定 C-11、修正バッチ47）。 */
+  return ctx.native('functools._singledispatch_wrapper', { func, registry });
+}
+
+/* ---------------- total_ordering（PYENGINE-R19-10 是正・バッチ62） ----------------
+ * 実 CPython 3.12.3（Lib/functools.py）：クラスに少なくとも1つの順序
+ * メソッド（__lt__／__le__／__gt__／__ge__）が定義されていれば、残りを
+ * 根メソッド＋__eq__ から導出してクラスへ設定し、クラス自体を返す。
+ * 順序メソッドが1つも無ければ ValueError。エンジンでは導出メソッドの
+ * 実体化を engine 側の比較ディスパッチ（attemptOrdDerived）が担うため、
+ * ここでは根の有無を検証してクラスへ印（__totalOrdering）を付け、
+ * クラスをそのまま返す。 */
+function totalOrderingFn(ctx, args, kwargs) {
+  if (!args || args.length !== 1) ctx.err('TypeError', 'total_ordering はクラスを1つ受け取ります', '');
+  const cls = args[0];
+  /* 組み込み型・標準ライブラリクラスへは導出メソッドを注入できないため、
+   * 従来の未検証プレースホルダ（RG-730 裁定：完走＋未確定値）を維持する。
+   * 実体化の対象はユーザー定義クラス（PYENGINE-R19-10 の欠陥表面）。 */
+  if (!cls || !cls.__class) {
+    ctx.diag('functools.total_ordering は未検証のため、この説明では再現しません（組み込み型・標準ライブラリクラスへのメソッド合成は対象外）');
+    return ctx.unk('functools.total_ordering の結果（未検証）');
+  }
+  const OPS = ['__lt__', '__le__', '__gt__', '__ge__'];
+  const hasRoot = OPS.some((op) => classChainOf(cls).some((c) => c.cenv && c.cenv.vars && c.cenv.vars.has(op)));
+  if (!hasRoot) ctx.err('ValueError', 'must define at least one ordering operation: < > <= >=', '');
+  cls.__totalOrdering = true;
+  return cls;
 }
 
 /* ---------------- 未検証（A-10：diag＋UNK で正直に停止） ---------------- */
@@ -560,6 +726,18 @@ function unverifiedClass(name, reason) {
     },
   };
 }
+/* CONV-R9-PYREF-B 是正：項目が未対応のものは未確定値でなく未対応として停止する */
+function unsupportedFn(name, reason) {
+  return (ctx) => ctx.err('未対応', 'functools.' + name + ' は本アプリの高度モードでは未対応です（' + reason + '）', '');
+}
+function unsupportedClass(name, reason) {
+  return {
+    typeName: name,
+    construct(ctx) {
+      ctx.err('未対応', 'functools.' + name + ' は本アプリの高度モードでは未対応です（' + reason + '）', '');
+    },
+  };
+}
 
 registerStdlibModule('functools', {
   data: { Placeholder: PLACEHOLDER },
@@ -569,17 +747,22 @@ registerStdlibModule('functools', {
     reduce: reduceFn,
     cmp_to_key: cmpToKeyFn,
     singledispatch: singledispatchFn,
-    total_ordering: unverifiedFn('total_ordering', 'ユーザー定義クラスへ比較メソッドを合成する仕組みがエンジンにありません'),
+    total_ordering: totalOrderingFn,
     update_wrapper: unverifiedFn('update_wrapper', '関数値へ属性を保存・読み出す仕組みがエンジンにありません'),
     wraps: unverifiedFn('wraps', '関数値へ属性を保存・読み出す仕組みがエンジンにありません'),
   },
   classes: {
     partial: PARTIAL_DEF,
-    CacheInfo: CACHE_INFO_DEF,
     _lru_cache_wrapper: LRU_WRAPPER_DEF,
-    singledispatch: SD_DEF,
     partialmethod: unverifiedClass('partialmethod', 'ディスクリプタとしてメソッドに束縛する仕組みがエンジンにありません'),
     cached_property: unverifiedClass('cached_property', '属性アクセス時の計算とインスタンス属性への書き込みフックがエンジンにありません'),
     singledispatchmethod: unverifiedClass('singledispatchmethod', 'ディスクリプタとしてメソッドに束縛する仕組みがエンジンにありません'),
   },
 });
+/* CacheInfo と singledispatch ラッパーの型はモジュール属性として公開
+ * しない：実 CPython 3.12.3 の functools には CacheInfo 属性は無く
+ * （cache_info() の戻り値の型名に過ぎない）、singledispatch は関数で
+ * あってクラスではない。型定義だけを registerStdlibClass に残す
+ * （統合裁定 C-11、修正バッチ47）。 */
+registerStdlibClass('functools.CacheInfo', CACHE_INFO_DEF);
+registerStdlibClass('functools._singledispatch_wrapper', SD_DEF);

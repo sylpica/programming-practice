@@ -6,7 +6,7 @@
 * StreamReader 系・open・EncodedFile はストリーム前提のため未対応。
 * エラーハンドラ関数群は例外オブジェクトの属性（object/start/end）を値モデルで
 * 表せないため未検証。 */
-import { registerStdlibModule, registerStdlibClass } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, nativeClassDef, registerRunStateReset } from './stdlib-registry.js';
 import {
   I, BOOL, NONE, LIST, TUPLE, ITER, UNK, makeBytesVal, bytesArr, unkRet,
   unsupportedFn, unverifiedFn, onlyKw, kwBool, makeDictFrom, strToUtf8,
@@ -15,6 +15,7 @@ import {
   B64_ALPHA, b64EncodeArr, hexEncodeArr, hexDecodeStr, qpEncodeArr, qpDecodeArr,
   uuEncodeArr, uuDecodeStr, errB,
 } from './impl-advanced-binascii.js';
+import { japaneseCodecTables } from './codecs-japanese.js';
 
 const strBytes = (s) => [...s].map((c) => c.charCodeAt(0));
 const encErr = (ctx, codec, msg) => ctx.err('UnicodeEncodeError', "'" + codec + "' codec can't encode " + msg, '');
@@ -408,6 +409,244 @@ function rot13Str(s) {
   });
 }
 
+/* ---- 日本語コーデック（バッチ100 A2・PYI2-13 是正） ----
+ * shift_jis／cp932 は実測表（codecs-japanese.js）を codecs モジュール
+ * 経路でも使う（従来は未検証扱いで結果が確定しなかった）。
+ * euc_jp は JIS X 0208 の算法変換（SJIS⇔JIS の区点変換は CPython
+ * 3.12.3 の全数実測で検証済み）で実装し、JIS X 0212（SS3）の文字は
+ * 表を持たないため符号化エラー側に倒す（残差として報告書に記録）。
+ * iso2022_jp は ASCII／JIS X 0201 Roman／JIS X 0208 の状態機械で実装
+ * する（半角カナは CPython でも符号化できない）。 */
+function jpCharRepr(cp) {
+  return cp <= 0xffff ? "'\\u" + cp.toString(16).padStart(4, '0') + "'" : "'\\U" + cp.toString(16).padStart(8, '0') + "'";
+}
+function jpEncFail(ctx, codec, cp, pos, errors, out) {
+  if (errors === 'strict') { encErr(ctx, codec, 'character ' + jpCharRepr(cp) + ' in position ' + pos + ': illegal multibyte sequence'); return false; }
+  if (errors === 'ignore') return true;
+  if (errors === 'replace') { out.push(0x3f); return true; }
+  return false; // 未検証ハンドラ
+}
+function sjisPairToJis(s1, s2) {
+  const base = s1 <= 0x9f ? s1 - 0x81 : s1 - 0xe0 + 31;
+  if (s2 >= 0x9f) return [2 * base + 2, s2 - 0x9e];
+  if (s2 > 0x7f) return [2 * base + 1, s2 - 0x40];
+  return [2 * base + 1, s2 - 0x3f];
+}
+function jisPairToSjis(ku, ten) {
+  const odd = ku % 2 === 1;
+  const base = odd ? (ku - 1) / 2 : ku / 2 - 1;
+  const s1 = base <= 30 ? 0x81 + base : 0xe0 + (base - 31);
+  let s2;
+  if (!odd) s2 = ten + 0x9e;
+  else s2 = ten <= 63 ? ten + 0x3f : ten + 0x40;
+  return [s1, s2];
+}
+function makeSjisDef(codecName, tableName) {
+  return {
+    encode: (ctx, s, errors) => {
+      const T = japaneseCodecTables(tableName);
+      const out = [];
+      let pos = 0;
+      for (const ch of s) {
+        const cp = ch.codePointAt(0);
+        const v = T.enc.get(cp);
+        if (v !== undefined) { if (v < 0x100) out.push(v); else out.push(v >> 8, v & 0xff); pos++; continue; }
+        if (!jpEncFail(ctx, codecName, cp, pos, errors, out)) return errors === 'strict' ? null : 'unverified';
+        pos++;
+      }
+      return out;
+    },
+    decode: (ctx, a, errors, final) => {
+      const T = japaneseCodecTables(tableName);
+      let out = '';
+      let i = 0;
+      const rest = [];
+      while (i < a.length) {
+        const b = a[i];
+        const single = T.decSingles[b];
+        if (single >= 0) { out += String.fromCharCode(single); i++; continue; }
+        if ((b >= 0x81 && b <= 0x9f) || (b >= 0xe0 && b <= 0xfc)) {
+          if (i + 1 >= a.length) {
+            if (!final) { rest.push(...a.slice(i)); break; }
+            if (errors === 'strict') { decErr(ctx, codecName, b, i, 'incomplete multibyte sequence'); return null; }
+            if (errors === 'replace') { out += '�'; i++; continue; }
+            if (errors === 'ignore') { i++; continue; }
+            return 'unverified';
+          }
+          const cp = T.decPairs.get((b << 8) | a[i + 1]);
+          if (cp !== undefined) { out += String.fromCharCode(cp); i += 2; continue; }
+          if (errors === 'strict') { decErr(ctx, codecName, b, i, 'illegal multibyte sequence'); return null; }
+          if (errors === 'replace') { out += '�'; i++; continue; }
+          if (errors === 'ignore') { i++; continue; }
+          return 'unverified';
+        }
+        if (errors === 'strict') { decErr(ctx, codecName, b, i, 'illegal multibyte sequence'); return null; }
+        if (errors === 'replace') { out += '�'; i++; continue; }
+        if (errors === 'ignore') { i++; continue; }
+        return 'unverified';
+      }
+      return { str: out, rest };
+    },
+  };
+}
+const EUC_DEF = {
+  encode: (ctx, s, errors) => {
+    const T = japaneseCodecTables('shift_jis');
+    const out = [];
+    let pos = 0;
+    for (const ch of s) {
+      const cp = ch.codePointAt(0);
+      if (cp < 0x80) { out.push(cp); pos++; continue; }
+      const v = T.enc.get(cp);
+      if (v !== undefined && v < 0x100 && v >= 0xa1 && v <= 0xdf) { out.push(0x8e, v); pos++; continue; }
+      if (v !== undefined && v >= 0x100 && (v >> 8) <= 0xef) {
+        const [ku, ten] = sjisPairToJis(v >> 8, v & 0xff);
+        out.push(ku + 0xa0, ten + 0xa0); pos++; continue;
+      }
+      if (!jpEncFail(ctx, 'euc_jp', cp, pos, errors, out)) return errors === 'strict' ? null : 'unverified';
+      pos++;
+    }
+    return out;
+  },
+  decode: (ctx, a, errors, final) => {
+    const T = japaneseCodecTables('shift_jis');
+    let out = '';
+    let i = 0;
+    const rest = [];
+    const bad = (pos, reason) => {
+      if (errors === 'strict') { decErr(ctx, 'euc_jp', a[pos], pos, reason); return false; }
+      if (errors === 'replace') { out += '�'; return true; }
+      if (errors === 'ignore') return true;
+      return false;
+    };
+    while (i < a.length) {
+      const b = a[i];
+      if (b < 0x80) { out += String.fromCharCode(b); i++; continue; }
+      if (b === 0x8e) {
+        if (i + 1 >= a.length) {
+          if (!final) { rest.push(...a.slice(i)); break; }
+          if (!bad(i, 'incomplete multibyte sequence')) return 'unverified';
+          i++; continue;
+        }
+        const kana = T.decSingles[a[i + 1]];
+        if (kana >= 0 && a[i + 1] >= 0xa1 && a[i + 1] <= 0xdf) { out += String.fromCharCode(kana); i += 2; continue; }
+        if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+        i++; continue;
+      }
+      if (b >= 0xa1 && b <= 0xfe) {
+        if (i + 1 >= a.length) {
+          if (!final) { rest.push(...a.slice(i)); break; }
+          if (!bad(i, 'incomplete multibyte sequence')) return 'unverified';
+          i++; continue;
+        }
+        const b2 = a[i + 1];
+        if (b2 >= 0xa1 && b2 <= 0xfe) {
+          const [s1, s2] = jisPairToSjis(b - 0xa0, b2 - 0xa0);
+          const cp = T.decPairs.get((s1 << 8) | s2);
+          if (cp !== undefined) { out += String.fromCharCode(cp); i += 2; continue; }
+        }
+        if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+        i++; continue;
+      }
+      // 0x8f（JIS X 0212）は表を持たないためエラー側に倒す
+      if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+      i++;
+    }
+    return { str: out, rest };
+  },
+};
+const ISO2022JP_DEF = {
+  encode: (ctx, s, errors) => {
+    const T = japaneseCodecTables('shift_jis');
+    const out = [];
+    let mode = 'ascii'; // ascii | jisx0201 | jisx0208
+    let pos = 0;
+    const esc = (seq) => { for (const c of seq) out.push(c.charCodeAt(0)); };
+    const toMode = (m) => {
+      if (mode === m) return;
+      if (m === 'ascii') esc('\x1b(B');
+      else if (m === 'jisx0201') esc('\x1b(J');
+      else esc('\x1b$B');
+      mode = m;
+    };
+    for (const ch of s) {
+      const cp = ch.codePointAt(0);
+      if (cp < 0x80) { toMode('ascii'); out.push(cp); pos++; continue; }
+      if (cp === 0xa5) { toMode('jisx0201'); out.push(0x5c); pos++; continue; }
+      if (cp === 0x203e) { toMode('jisx0201'); out.push(0x7e); pos++; continue; }
+      const v = T.enc.get(cp);
+      if (v !== undefined && v >= 0x100 && (v >> 8) <= 0xef) {
+        const [ku, ten] = sjisPairToJis(v >> 8, v & 0xff);
+        toMode('jisx0208');
+        out.push(ku + 0x20, ten + 0x20);
+        pos++; continue;
+      }
+      // 符号化できない文字は状態を変えずにエラー処理する
+      const save = out.length;
+      if (!jpEncFail(ctx, 'iso2022_jp', cp, pos, errors, out)) return errors === 'strict' ? null : 'unverified';
+      if (errors === 'replace') out.length = save; // '?' は ASCII モードで出す
+      if (errors === 'replace') { toMode('ascii'); out.push(0x3f); }
+      pos++;
+    }
+    toMode('ascii');
+    return out;
+  },
+  decode: (ctx, a, errors, final) => {
+    const T = japaneseCodecTables('shift_jis');
+    let out = '';
+    let i = 0;
+    let mode = 'ascii';
+    const bad = (pos, reason) => {
+      if (errors === 'strict') { decErr(ctx, 'iso2022_jp', a[pos], pos, reason); return false; }
+      if (errors === 'replace') { out += '�'; return true; }
+      if (errors === 'ignore') return true;
+      return false;
+    };
+    while (i < a.length) {
+      const b = a[i];
+      if (b === 0x1b) {
+        const seq = a.slice(i, i + 3).join(',');
+        if (seq === '27,40,66') { mode = 'ascii'; i += 3; continue; }
+        if (seq === '27,40,74') { mode = 'jisx0201'; i += 3; continue; }
+        if (seq === '27,40,73') { mode = 'kana'; i += 3; continue; }
+        if (seq === '27,36,66' || seq === '27,36,64') { mode = 'jisx0208'; i += 3; continue; }
+        if (i + 2 >= a.length && !final) return { str: out, rest: a.slice(i) };
+        if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+        i++; continue;
+      }
+      if (mode === 'jisx0208') {
+        if (i + 1 >= a.length) {
+          if (!final) return { str: out, rest: a.slice(i) };
+          if (!bad(i, 'incomplete multibyte sequence')) return 'unverified';
+          i++; continue;
+        }
+        const b2 = a[i + 1];
+        if (b >= 0x21 && b <= 0x7e && b2 >= 0x21 && b2 <= 0x7e) {
+          const [s1, s2] = jisPairToSjis(b - 0x20, b2 - 0x20);
+          const cp = T.decPairs.get((s1 << 8) | s2);
+          if (cp !== undefined) { out += String.fromCharCode(cp); i += 2; continue; }
+        }
+        if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+        i++; continue;
+      }
+      if (mode === 'kana') {
+        if (b >= 0x21 && b <= 0x5f) { out += String.fromCharCode(0xff61 + (b - 0x21)); i++; continue; }
+        if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+        i++; continue;
+      }
+      if (b < 0x80) {
+        if (mode === 'jisx0201' && b === 0x5c) out += '¥';
+        else if (mode === 'jisx0201' && b === 0x7e) out += '‾';
+        else out += String.fromCharCode(b);
+        i++; continue;
+      }
+      if (!bad(i, 'illegal multibyte sequence')) return 'unverified';
+      i++;
+    }
+    return { str: out, rest: [] };
+  },
+};
+
 /* ---- コーデック定義 ---- */
 /* encode(ctx, value, errors) -> bytes配列 | 'unverified' | null(エラー送出済み)
 * decode(ctx, arr, errors, final) -> {str, rest} | 'unverified' | null */
@@ -457,6 +696,10 @@ const CODEC_DEFS = {
     encode: (ctx, s, e) => asciiLatinEncodeC(ctx, s, e, 'cp1252', 0xff, CP1252),
     decode: (ctx, a, e) => asciiLatinDecodeC(ctx, a, e, 'cp1252', 0xff, CP1252),
   },
+  'shift_jis': makeSjisDef('shift_jis', 'shift_jis'),
+  'cp932': makeSjisDef('cp932', 'cp932'),
+  'euc_jp': EUC_DEF,
+  'iso2022_jp': ISO2022JP_DEF,
   'hex': {
     encode: (ctx, v) => { const a = bytesArr(v); return a === null ? 'bytes-required' : strBytes(hexEncodeArr(a, null, 1)); },
     decode: (ctx, a, e) => { try { return { str: hexDecodeStr(ctx, a.map((b) => String.fromCharCode(b)).join(''), null), rest: null, rawBytes: true }; } catch (err) { throw err; } },
@@ -558,10 +801,12 @@ const ALIASES = {
   unicode_escape: 'unicode-escape', unicodeescape: 'unicode-escape',
   raw_unicode_escape: 'raw-unicode-escape',
   punycode: 'punycode', idna: 'idna',
+  sjis: 'shift_jis', s_jis: 'shift_jis', ms932: 'cp932', ms_kanji: 'cp932',
+  eucjp: 'euc_jp', ujis: 'euc_jp', u_jis: 'euc_jp', iso_2022_jp: 'iso2022_jp', iso2022jp: 'iso2022_jp', csiso2022jp: 'iso2022_jp',
 };
-const UNVERIFIED_CODECS = new Set(['shift_jis', 'cp932', 'euc_jp', 'euc_kr', 'iso2022_jp', 'iso2022_kr', 'gb2312', 'gbk', 'big5', 'cp949', 'utf-7', 'idna', 'zlib', 'bz2', 'iso8859-2', 'iso8859-15', 'cp437', 'cp850', 'mac_roman', 'koi8_r', 'cp1251', 'utf-7']);
+const UNVERIFIED_CODECS = new Set(['euc_kr', 'iso2022_kr', 'gb2312', 'gbk', 'big5', 'cp949', 'utf-7', 'idna', 'zlib', 'bz2', 'iso8859-2', 'iso8859-15', 'cp437', 'cp850', 'mac_roman', 'koi8_r', 'cp1251', 'utf-7']);
 const UNVERIFIED_ALIASES = {
-  shift_jis: 'shift_jis', sjis: 'shift_jis', s_jis: 'shift_jis', cp932: 'cp932', ms932: 'cp932', euc_jp: 'euc_jp', euc_kr: 'euc_kr',
+  euc_kr: 'euc_kr',
   iso2022_jp: 'iso2022_jp', iso2022_kr: 'iso2022_kr', gb2312: 'gb2312', gbk: 'gbk', big5: 'big5', cp949: 'cp949',
   utf_7: 'utf-7', zlib_codec: 'zlib', bz2_codec: 'bz2', iso8859_2: 'iso8859-2', latin_2: 'iso8859-2', cp1251: 'cp1251', windows_1251: 'cp1251', koi8_r: 'koi8_r',
 };
@@ -586,6 +831,8 @@ export function lookupCodec(ctx, name) {
 }
 const searchFunctions = [];
 const errorHandlers = new Map();
+/* F2 是正：登録済み検索関数・エラーハンドラは実行ごとに初期化する */
+registerRunStateReset(() => { searchFunctions.length = 0; errorHandlers.clear(); });
 const BUILTIN_ERROR_HANDLERS = ['strict', 'ignore', 'replace', 'surrogateescape', 'xmlcharrefreplace', 'backslashreplace', 'namereplace', 'surrogatepass'];
 
 /* ---- CodecInfo / 呼び出し可能オブジェクト ---- */
@@ -663,8 +910,14 @@ const INFO_DEF = {
       const errors = typeof args[0] === 'string' ? args[0] : 'strict';
       return { __native: INC_DEC_Q, mod: 'codecs', data: { info: self, errors, buffer: [] } };
     }),
-    streamreader: (ctx, self) => makeCallable('streamreader', (c2) => { c2.err('未対応', 'codecs の StreamReader はストリームを前提とするため未対応です', ''); return UNK(''); }),
-    streamwriter: (ctx, self) => makeCallable('streamwriter', (c2) => { c2.err('未対応', 'codecs の StreamWriter はストリームを前提とするため未対応です', ''); return UNK(''); }),
+    streamreader: (ctx, self) => makeCallable('streamreader', (c2, args) => {
+      const errors = typeof args[1] === 'string' ? args[1] : 'strict';
+      return newStreamReader(c2, self, args[0], errors);
+    }),
+    streamwriter: (ctx, self) => makeCallable('streamwriter', (c2, args) => {
+      const errors = typeof args[1] === 'string' ? args[1] : 'strict';
+      return { __native: 'codecs.StreamWriter', mod: 'codecs', data: { info: self, stream: args[0], errors } };
+    }),
   },
 };
 const INC_ENC_Q = 'codecs.IncrementalEncoder';
@@ -736,6 +989,138 @@ function streamClassDef(name) {
     construct: (ctx) => { ctx.err('未対応', 'codecs.' + name + ' はストリーム（ファイルオブジェクト）を前提とするため未対応です', ''); return UNK(''); },
   };
 }
+/* ---- X1：StreamReader／StreamWriter（io のバイナリストリーム前提で実値実装） ----
+ * read の size は CPython 3.12.3 実測で「デコード済み文字数の目標」として
+ * 働く（チャンク読みを繰り返し、目標文字数か改行か EOF で止まる）。 */
+function streamCall(ctx, stream, method, args) {
+  const def = stream && stream.__native ? nativeClassDef(stream.__native) : null;
+  if (!def || !def.methods || !def.methods[method]) {
+    ctx.err('AttributeError', "'" + ctx.typeName(stream) + "' object has no attribute '" + method + "'", '');
+  }
+  return def.methods[method](ctx, stream, args, {});
+}
+function newStreamReader(ctx, info, stream, errors) {
+  return { __native: 'codecs.StreamReader', mod: 'codecs', data: { info, stream, errors, dec: { __native: INC_DEC_Q, mod: 'codecs', data: { info, errors, buffer: [] } }, charbuf: '', eof: false } };
+}
+function srFill(ctx, self, size) {
+  if (!self.data.info) ctx.err('NotImplementedError', 'StreamReader の基底クラスにはデコーダがありません', '派生した StreamReader（codecs.getreader 等）を使ってください');
+  const chunk = streamCall(ctx, self.data.stream, 'read', [I(size)]);
+  const arr = bytesArr(chunk);
+  if (arr === null) {
+    if (ctx.isUnk(chunk)) return 'unk';
+    ctx.err('TypeError', 'StreamReader の背後の read() は bytes 系を返しませんでした', '');
+  }
+  if (arr.length === 0) {
+    const tail = INC_DEC_DEF.methods.decode(ctx, self.data.dec, [makeBytesVal([]), BOOL(true)], {});
+    if (ctx.isUnk(tail)) return 'unk';
+    if (typeof tail === 'string') self.data.charbuf += tail;
+    self.data.eof = true;
+    return 'eof';
+  }
+  const text = INC_DEC_DEF.methods.decode(ctx, self.data.dec, [makeBytesVal(arr), BOOL(false)], {});
+  if (ctx.isUnk(text)) return 'unk';
+  if (typeof text === 'string') self.data.charbuf += text;
+  return 'ok';
+}
+const StreamReaderDef = {
+  typeName: 'StreamReader',
+  construct: (ctx, args, kwargs) => {
+    ctx.err('未対応', 'codecs.StreamReader はストリーム（ファイル）を前提とするため本アプリの高度モードでは未対応です', '');
+  },
+  methods: {
+    read: (ctx, self, args, kwargs) => {
+      let size = -1, chars = -1, firstline = false;
+      const gi = (v) => { const n = ctx.int(v); return (n === null || n === undefined) ? undefined : n; };
+      if (args.length >= 1) { const n = gi(args[0]); if (n !== undefined) size = n; }
+      if (args.length >= 2) { const n = gi(args[1]); if (n !== undefined) chars = n; }
+      if (args.length >= 3) firstline = ctx.truthy(args[2]) === true;
+      if (kwargs) {
+        if ('size' in kwargs) { const n = gi(kwargs.size); if (n !== undefined) size = n; }
+        if ('chars' in kwargs) { const n = gi(kwargs.chars); if (n !== undefined) chars = n; }
+        if ('firstline' in kwargs) firstline = ctx.truthy(kwargs.firstline) === true;
+      }
+      if (chars === 0) return '';
+      const target = chars >= 0 ? chars : (size >= 0 ? size : Infinity);
+      while ([...self.data.charbuf].length < target && !self.data.eof) {
+        if (firstline && self.data.charbuf.includes('\n')) break;
+        if (srFill(ctx, self, size >= 0 ? size : -1) === 'unk') return unkRet(ctx, 'StreamReader.read');
+      }
+      const buf = self.data.charbuf;
+      let take;
+      if (firstline) {
+        const idx = buf.indexOf('\n');
+        take = idx >= 0 ? buf.slice(0, idx + 1) : [...buf].slice(0, target).join('');
+      } else {
+        take = [...buf].slice(0, target).join('');
+      }
+      self.data.charbuf = buf.slice(take.length);
+      return take;
+    },
+    readline: (ctx, self, args, kwargs) => {
+      let size = null, keepends = true;
+      if (args.length >= 1 && !ctx.isNone(args[0])) { const n = ctx.int(args[0]); if (n !== null && n !== undefined) size = n; }
+      if (args.length >= 2) keepends = ctx.truthy(args[1]) === true;
+      if (kwargs && 'keepends' in kwargs) keepends = ctx.truthy(kwargs.keepends) === true;
+      let line = StreamReaderDef.methods.read(ctx, self, [I(size === null ? -1 : size), I(-1), BOOL(true)], {});
+      if (typeof line !== 'string') return line;
+      if (!keepends) line = line.replace(/\r\n$|\r$|\n$/, '');
+      return line;
+    },
+    readlines: (ctx, self, args, kwargs) => {
+      let keepends = true;
+      if (args.length >= 2) keepends = ctx.truthy(args[1]) === true;
+      if (kwargs && 'keepends' in kwargs) keepends = ctx.truthy(kwargs.keepends) === true;
+      const out = [];
+      while (true) {
+        const line = StreamReaderDef.methods.readline(ctx, self, [NONE, BOOL(keepends)], {});
+        if (typeof line !== 'string') return line;
+        if (line === '') break;
+        out.push(line);
+      }
+      return LIST(out);
+    },
+    reset: (ctx, self) => {
+      self.data.dec.data.buffer = [];
+      self.data.charbuf = '';
+      self.data.eof = false;
+      return NONE;
+    },
+  },
+  attrs: {
+    stream: (ctx, self) => self.data.stream,
+    errors: (ctx, self) => self.data.errors,
+  },
+};
+const StreamWriterDef = {
+  typeName: 'StreamWriter',
+  construct: (ctx, args, kwargs) => {
+    ctx.err('未対応', 'codecs.StreamWriter はストリーム（ファイル）を前提とするため本アプリの高度モードでは未対応です', '');
+  },
+  methods: {
+    write: (ctx, self, args) => {
+      const s = args[0];
+      if (typeof s !== 'string') ctx.err('TypeError', "write() argument must be str, not '" + ctx.typeName(s) + "'", '');
+      const r = codecEncode(ctx, self.data.info, s, self.data.errors);
+      if (r === null || r === 'unverified') return unkRet(ctx, 'StreamWriter.write');
+      streamCall(ctx, self.data.stream, 'write', [typeof r === 'string' ? r : makeBytesVal(r)]);
+      return NONE;
+    },
+    writelines: (ctx, self, args) => {
+      const items = ctx.iterable(args[0]);
+      if (items === null) return unkRet(ctx, 'StreamWriter.writelines');
+      for (const it of items) {
+        const r = StreamWriterDef.methods.write(ctx, self, [it]);
+        if (ctx.isUnk(r)) return r;
+      }
+      return NONE;
+    },
+    reset: () => NONE,
+  },
+  attrs: {
+    stream: (ctx, self) => self.data.stream,
+    errors: (ctx, self) => self.data.errors,
+  },
+};
 function errorsArg(args, kwargs, idx = 1) {
   if (kwargs && typeof kwargs.errors === 'string') return kwargs.errors;
   return args && typeof args[idx] === 'string' ? args[idx] : 'strict';
@@ -906,7 +1291,19 @@ registerStdlibModule('codecs', {
       if (a === null) return unkRet(ctx, 'escape_decode の入力');
       return TUPLE([makeBytesVal(escapeDecodeArr(a)), I(a.length)]);
     },
-    readbuffer_encode: unverifiedFn('codecs.readbuffer_encode', '内部表現への変換で意味論を確定できない'),
+    readbuffer_encode: (ctx, args) => {
+      const v = args[0];
+      if (typeof v === 'string') { const b = strToUtf8(v); return TUPLE([makeBytesVal(b), I(b.length)]); }
+      let a = bytesArr(v);
+      if (a === null && v && v.__memview) {
+        const root = bytesArr(v.__memview.obj);
+        if (root !== null) a = root.slice(v.__memview.off, v.__memview.off + v.__memview.len);
+      }
+      if (a !== null) return TUPLE([makeBytesVal(a), I(a.length)]);
+      if (ctx.isUnk(v)) return unkRet(ctx, 'readbuffer_encode の入力');
+      ctx.err('TypeError', "a bytes-like object is required, not '" + ctx.typeName(v) + "'", '');
+      return UNK('');
+    },
     strict_errors: makeErrorCallable('strict_errors'),
     ignore_errors: makeErrorCallable('ignore_errors'),
     replace_errors: makeErrorCallable('replace_errors'),
@@ -921,8 +1318,8 @@ registerStdlibModule('codecs', {
     Codec: CODEC_BASE_DEF,
     IncrementalEncoder: INC_ENC_DEF,
     IncrementalDecoder: INC_DEC_DEF,
-    StreamReader: streamClassDef('StreamReader'),
-    StreamWriter: streamClassDef('StreamWriter'),
+    StreamReader: StreamReaderDef,
+    StreamWriter: StreamWriterDef,
     StreamReaderWriter: streamClassDef('StreamReaderWriter'),
     StreamRecoder: streamClassDef('StreamRecoder'),
   },

@@ -59,14 +59,27 @@ const ZipInfoDef = {
       filename, date_time: TUPLE(dtVals), compress_type: 0,
       compress_size: I(0), file_size: I(0), external_attr: I(0), internal_attr: I(0),
       create_version: I(20), extract_version: I(20), reserved: I(0), volume: I(0), flag_bits: I(0),
+      comment: [], extra: [], create_system: 3,
     });
+  },
+  setattr: (ctx, self, name, v) => {
+    const d = self.data;
+    if (name === 'comment' || name === 'extra') {
+      if (!PyAPI.isBytesLike(v)) ctx.err('TypeError', name + ' には bytes 系を使ってください', '');
+      d[name] = PyAPI.bytesOf(v);
+      return;
+    }
+    if (name === 'create_system') { const n = ctx.int(v); if (n === null || n === undefined) ctx.err('TypeError', 'create_system には整数を使ってください', ''); d.create_system = n; return; }
+    if (name === '_for_archive') { d._for_archive = v; return; }
+    if (name === 'filename') { if (typeof v !== 'string') ctx.err('TypeError', 'filename には文字列を使ってください', ''); d.filename = v; return; }
+    if (['compress_size', 'file_size', 'external_attr', 'internal_attr', 'create_version', 'extract_version', 'reserved', 'volume', 'flag_bits'].includes(name)) { d[name] = v; return; }
+    if (name === 'compress_type') { const n = ctx.int(v); if (n === null || n === undefined) ctx.err('TypeError', 'compress_type には整数を使ってください', ''); d.compress_type = n; return; }
+    if (name === 'date_time') { d.date_time = v; return; }
+    if (!self.__attrsBag) self.__attrsBag = new Map();
+    self.__attrsBag.set(name, v);
   },
   methods: {
     is_dir: (ctx, self) => BOOL(self.data.filename.endsWith('/')),
-    _for_archive: (ctx, self) => {
-      ctx.diag('未検証：zipfile.ZipInfo._for_archive() は対象アーカイブ（ZipFile）の設定に依存するため、この説明では値を確定できません');
-      return ctx.unk('ZipInfo（未検証）');
-    },
     from_file: (ctx) => ctx.err('未対応', 'zipfile.ZipInfo.from_file() は実ファイルの情報を必要とするため、本アプリの高度モードでは未対応です', ''),
   },
   classMethods: {
@@ -85,9 +98,14 @@ const ZipInfoDef = {
     reserved: (ctx, self) => self.data.reserved,
     volume: (ctx, self) => self.data.volume,
     flag_bits: (ctx, self) => self.data.flag_bits,
-    comment: (ctx, self) => bytesUnk(),
-    extra: (ctx, self) => bytesUnk(),
-    create_system: (ctx) => ctx.unk('作成システム（プラットフォーム依存）'),
+    comment: (ctx, self) => PyAPI.BYTESV(self.data.comment || []),
+    extra: (ctx, self) => PyAPI.BYTESV(self.data.extra || []),
+    create_system: (ctx, self) => I(self.data.create_system === undefined ? 3 : self.data.create_system),
+    _for_archive: (ctx, self) => {
+      if (self.data._for_archive !== undefined) return self.data._for_archive;
+      ctx.err('AttributeError', "'ZipInfo' object has no attribute '_for_archive'", 'アーカイブから読み取った ZipInfo にだけ付く属性です');
+      return NONE;
+    },
   },
   repr: (ctx, self) => {
     const d = self.data;

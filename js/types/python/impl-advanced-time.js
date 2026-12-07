@@ -4,7 +4,7 @@
  * 副作用のある呼び出し（sleep／clock_settime／tzset）は未対応として停止する。
  * gmtime（UTC）・strftime／strptime・asctime・struct_time は決定論的に実装する。 */
 import { PyAPI } from './engine.js';
-import { registerStdlibModule, NOT_HANDLED } from './stdlib-registry.js';
+import { registerStdlibModule, registerStdlibClass, NOT_HANDLED, makeNative } from './stdlib-registry.js';
 import {
   I, F, BOOL, NONE, TUPLE, fromOrdinal, toOrdinal, weekdayOf, ydayOf, daysInMonth,
   intArg, numArg, strArg, noKwargs, strftimeCore, strptimeCore, strptimeDate,
@@ -75,13 +75,66 @@ const structTimeDef = {
     n_sequence_fields: I(9),
     n_unnamed_fields: I(0),
   },
+  /* PYREF-B-R12-01 是正：struct_time は structseq（tuple サブクラス）であり
+   * count／index を継承する（実 CPython 3.12.3 実測）。従来は欠落し虚偽の
+   * AttributeError になっていた。要素は内部表現の生の数値のため I() で
+   * 包んでから比較する。 */
+  methods: {
+    count: (ctx, self, args) => {
+      if (args.length !== 1) ctx.err('TypeError', 'tuple.count() takes exactly one argument (' + args.length + ' given)', '');
+      let n = 0;
+      for (const v of self.data.f) if (ctx.eq(I(v), args[0]) === true) n++;
+      return I(n);
+    },
+    index: (ctx, self, args) => {
+      if (args.length < 1 || args.length > 3) ctx.err('TypeError', 'tuple.index() takes 1 to 3 arguments (' + args.length + ' given)', '');
+      const f = self.data.f, len = f.length;
+      let start = args.length >= 2 ? ctx.int(args[1]) : 0;
+      let stop = args.length >= 3 ? ctx.int(args[2]) : len;
+      if (start === null || stop === null) ctx.err('TypeError', "'float' object cannot be interpreted as an integer", '');
+      if (start < 0) start = Math.max(0, start + len);
+      if (stop < 0) stop = Math.max(0, stop + len);
+      stop = Math.min(stop, len);
+      for (let i = start; i < stop; i++) if (ctx.eq(I(f[i]), args[0]) === true) return I(i);
+      ctx.err('ValueError', 'tuple.index(x): x not in tuple', '');
+    },
+  },
+  // PYREF-B-R13-03／04／05 是正：包含・順序比較・reversed() の tuple 表面
+  contains: (ctx, self, item) => self.data.f.some((v) => ctx.eq(I(v), item) === true),
+  compare: (ctx, self, op, other) => PyAPI.tupleLexCompare(ctx, self.data.f.map((v) => I(v)), op, other),
+  tupleLike: true,
+  builtinParents: ['tuple'], // PYREF-B-R14-05 是正：structseq は tuple のサブクラス（isinstance／issubclass）
+  /* PYREF-B-R12-03 是正（横断）：tuple との連結・反復は素の tuple を返す。 */
+  binop: (ctx, self, op, other, reflected) => {
+    const mine = self.data.f.map((v) => I(v));
+    const tupOf = (v) => {
+      if (PyAPI.isTuple(v)) return v.__tuple;
+      if (v && v.__native === STQ && v.data && Array.isArray(v.data.f)) return v.data.f.map((x) => I(x));
+      if (v && v.__native && v.data && Array.isArray(v.data.vals)) return v.data.vals;
+      if (v && v.__native && v.data && Array.isArray(v.data.values)) return v.data.values;
+      return null;
+    };
+    if (op === '+') {
+      const ov = tupOf(other);
+      if (ov === null) return ctx.NOT_HANDLED;
+      return TUPLE(reflected ? ov.concat(mine) : mine.concat(ov));
+    }
+    if (op === '*') {
+      const n = ctx.int(other);
+      if (n === null) return ctx.NOT_HANDLED;
+      const out = [];
+      for (let r = 0; r < Math.max(0, n); r++) out.push(...mine);
+      return TUPLE(out);
+    }
+    return ctx.NOT_HANDLED;
+  },
   repr: (ctx, self) => {
     const f = self.data.f;
     const names = ['tm_year', 'tm_mon', 'tm_mday', 'tm_hour', 'tm_min', 'tm_sec', 'tm_wday', 'tm_yday', 'tm_isdst'];
     return 'time.struct_time(' + names.map((n, i) => n + '=' + f[i]).join(', ') + ')';
   },
   eq: (ctx, self, other) => {
-    const t = ctx.listOf(other);
+    const t = PyAPI.tupleValsOf(other);
     if (t && t.length === 9) return self.data.f.every((v, i) => ctx.num(t[i]) === v);
     if (other && other.__native === STQ) return self.data.f.every((v, i) => other.data.f[i] === v);
     return false;
@@ -117,7 +170,20 @@ function gmtimeImpl(ctx, args, kwargs) {
 
 const FUNCTIONS = {
   gmtime: gmtimeImpl,
-  localtime: (ctx, args) => unverified(ctx, 'time.localtime()', 'ローカルタイムゾーンに依存する'),
+  localtime: (ctx, args) => {
+    /* バッチ105 A2（G01-N2 是正）：引数なし／未確定の引数は現在時刻依存で
+     * 従来どおり未検証。具体的秒数では、ローカル TZ のオフセット範囲
+     * （-12h〜+14h）から年の候補集合だけは証明できるため、値全体は
+     * 未確定のまま年（添字 0）の候補注記（__indexCand105）を付ける */
+    if (!args.length || ctx.isNone(args[0])) return unverified(ctx, 'time.localtime()', '引数省略時は現在の時刻に依存する');
+    const sec = numArg(ctx, args[0], 'localtime() の引数');
+    if (sec === null || sec === undefined || !Number.isFinite(sec)) return unverified(ctx, 'time.localtime()', 'ローカルタイムゾーンに依存する');
+    const yOf = (s) => fromOrdinal(719163 + Math.floor(s / 86400)).y;
+    const years = [...new Set([yOf(sec - 12 * 3600), yOf(sec + 14 * 3600)])].sort((a, b) => a - b);
+    const u = unverified(ctx, 'time.localtime()', 'ローカルタイムゾーンに依存する');
+    u.__indexCand105 = { 0: years.map((y) => I(y)) };
+    return u;
+  },
   asctime: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'asctime');
     if (!args.length || ctx.isNone(args[0])) return unverified(ctx, 'time.asctime()', '引数省略時は現在の時刻に依存する');
@@ -163,7 +229,14 @@ const FUNCTIONS = {
   clock_gettime: unverifiedFn('time.clock_gettime()', 'OS のクロック値は実行環境に依存する'),
   clock_gettime_ns: unverifiedFn('time.clock_gettime_ns()', 'OS のクロック値は実行環境に依存する'),
   clock_getres: unverifiedFn('time.clock_getres()', 'OS のクロック分解能は実行環境に依存する'),
-  get_clock_info: unverifiedFn('time.get_clock_info()', 'クロックの実装情報は実行環境に依存する'),
+  get_clock_info: (ctx, args, kwargs) => {
+      noKwargs(ctx, kwargs, 'time.get_clock_info');
+      if (args.length !== 1) ctx.err('TypeError', 'get_clock_info() takes exactly one argument (' + args.length + ' given)', '');
+      const name = args[0];
+      if (typeof name !== 'string' || !(name in CLOCK_INFO_TABLE)) { ctx.err('ValueError', 'unknown clock', ''); return UNK(''); }
+      const t = CLOCK_INFO_TABLE[name];
+      return makeNative('time.clock_info', { vals: [t[0], t[1], t[2], 1e-09] });
+    },
   pthread_getcpuclockid: unverifiedFn('time.pthread_getcpuclockid()', 'OS のスレッドクロック ID は実行環境に依存する'),
   sleep: unsupportedFn('time.sleep()', '実時間の待機という副作用がある'),
   clock_settime: unsupportedFn('time.clock_settime()', 'システム時計を変更する副作用がある'),
@@ -171,21 +244,37 @@ const FUNCTIONS = {
   tzset: unsupportedFn('time.tzset()', 'プロセスのタイムゾーン設定を変更する副作用がある'),
 };
 
+
+/* get_clock_info の戻り値（SimpleNamespace 相当。E1 で追加） */
+const CLOCK_INFO_TABLE = {
+  time: ['clock_gettime(CLOCK_REALTIME)', false, true],
+  monotonic: ['clock_gettime(CLOCK_MONOTONIC)', true, false],
+  perf_counter: ['clock_gettime(CLOCK_MONOTONIC)', true, false],
+  process_time: ['clock_gettime(CLOCK_PROCESS_CPUTIME_ID)', true, false],
+  thread_time: ['clock_gettime(CLOCK_THREAD_CPUTIME_ID)', true, false],
+};
+const CLOCK_INFO_CLASS = {
+  typeName: 'SimpleNamespace',
+  construct: (ctx) => ctx.err('TypeError', "'types.SimpleNamespace' object is not callable", ''),
+  attrs: {
+    implementation: (ctx, self) => self.data.vals[0],
+    monotonic: (ctx, self) => BOOL(self.data.vals[1]),
+    adjustable: (ctx, self) => BOOL(self.data.vals[2]),
+    resolution: (ctx, self) => F(self.data.vals[3]),
+  },
+  repr: (ctx, self) => 'namespace(implementation=' + ctx.repr(self.data.vals[0]) + ', monotonic=' + (self.data.vals[1] ? 'True' : 'False') + ', adjustable=' + (self.data.vals[2] ? 'True' : 'False') + ', resolution=' + ctx.repr(F(self.data.vals[3])) + ')',
+  truthy: () => true,
+};
+
 registerStdlibModule('time', {
   constants: {
-    CLOCK_BOOTTIME: UNK('プラットフォーム依存のクロック ID（time.CLOCK_BOOTTIME）'),
-    CLOCK_HIGHRES: UNK('プラットフォーム依存のクロック ID（time.CLOCK_HIGHRES）'),
-    CLOCK_MONOTONIC: UNK('プラットフォーム依存のクロック ID（time.CLOCK_MONOTONIC）'),
-    CLOCK_MONOTONIC_RAW: UNK('プラットフォーム依存のクロック ID（time.CLOCK_MONOTONIC_RAW）'),
-    CLOCK_MONOTONIC_RAW_APPROX: UNK('プラットフォーム依存のクロック ID（time.CLOCK_MONOTONIC_RAW_APPROX）'),
-    CLOCK_PROCESS_CPUTIME_ID: UNK('プラットフォーム依存のクロック ID（time.CLOCK_PROCESS_CPUTIME_ID）'),
-    CLOCK_PROF: UNK('プラットフォーム依存のクロック ID（time.CLOCK_PROF）'),
-    CLOCK_REALTIME: UNK('プラットフォーム依存のクロック ID（time.CLOCK_REALTIME）'),
-    CLOCK_TAI: UNK('プラットフォーム依存のクロック ID（time.CLOCK_TAI）'),
-    CLOCK_THREAD_CPUTIME_ID: UNK('プラットフォーム依存のクロック ID（time.CLOCK_THREAD_CPUTIME_ID）'),
-    CLOCK_UPTIME: UNK('プラットフォーム依存のクロック ID（time.CLOCK_UPTIME）'),
-    CLOCK_UPTIME_RAW: UNK('プラットフォーム依存のクロック ID（time.CLOCK_UPTIME_RAW）'),
-    CLOCK_UPTIME_RAW_APPROX: UNK('プラットフォーム依存のクロック ID（time.CLOCK_UPTIME_RAW_APPROX）'),
+    CLOCK_BOOTTIME: I(7),
+    CLOCK_MONOTONIC: I(1),
+    CLOCK_MONOTONIC_RAW: I(4),
+    CLOCK_PROCESS_CPUTIME_ID: I(2),
+    CLOCK_REALTIME: I(0),
+    CLOCK_TAI: I(11),
+    CLOCK_THREAD_CPUTIME_ID: I(3),
     timezone: UNK('ローカルタイムゾーンの UTC オフセット（time.timezone、実行環境依存）'),
     altzone: UNK('夏時間の UTC オフセット（time.altzone、実行環境依存）'),
     daylight: UNK('夏時間の有無（time.daylight、実行環境依存）'),
@@ -194,4 +283,9 @@ registerStdlibModule('time', {
   functions: FUNCTIONS,
   classes: { struct_time: structTimeDef },
 });
+/* clock_info はモジュール属性として公開しない：実 CPython 3.12.3 の
+ * time モジュールには存在しない（get_clock_info() の戻り値の型名は
+ * types.SimpleNamespace 相当で、time.clock_info という属性は無い）。
+ * 型定義だけを registerStdlibClass に残す（統合裁定 C-11、修正バッチ47）。 */
+registerStdlibClass('time.clock_info', CLOCK_INFO_CLASS);
 export { structTimeDef };
