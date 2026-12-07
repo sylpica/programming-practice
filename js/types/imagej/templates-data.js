@@ -36,7 +36,7 @@ export const sourceTemplates = [
       tries:["size=10-Infinity の下限を変えて、小さなノイズがどう消えるか見る", "setAutoThreshold の Otsu を Default や Huang に変えて数え比べる"]},
     {name:"雛形：ROI Manager の全ROIを測定",
       code:"// ROI Manager に登録した全ROIを順に測定する\nn = roiManager(\"count\");\nfor (i = 0; i < n; i++) {\n    roiManager(\"select\", i);\n    run(\"Measure\");\n}\n",
-      prep:"ROI Manager に複数の ROI を登録しておく（なければ ROI を描いて Add）。",
+      prep:"ROI Manager に複数の ROI を登録しておく（なければ ROI を描いて Add）。コードで用意する場合は、makeRectangle(x, y, width, height) で ROI を作って roiManager(\"add\") で登録する。",
       guide:["ROI Manager に登録された全 ROI を1つずつ選択して測定する型です。roiManager(\"count\") で件数、roiManager(\"select\", i) で選択を切り替えます。", "結果表には ROI ごとの行が並びます。ROI は画像に対する関心領域で、測定は選択中の ROI に対して行われる点がポイントです。"],
       tries:["測定の前に roiManager(\"deselect\") を入れる行と入れない行で結果を比べる", "run(\"Measure\") の後に getResult で値を取り出して print する"]},
     {name:"雛形：フォルダ一括（スケールバー＋保存）",

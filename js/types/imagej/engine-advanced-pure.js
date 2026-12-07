@@ -1352,14 +1352,28 @@ export const PURE = {
     return javaFormat(H, e, format, params);
   },
 
-  "String.copy": {
-    unsupported: "OS のクリップボードへの書き込みはモデルに無いため、コピーしたことにしません。",
+  /* E11: String.copy は引数の文字列をクリップボードへ保存し、
+     String.paste はそれを返す（Functions.java の copyStringToClipboard／
+     getClipboardContents）。OS のクリップボードの代わりに、実行内の
+     状態（S.__clipboard）でモデル化する。copy の戻り値は実 ImageJ では
+     null のため未確定値を返す（String.append と同じ規約）。paste は
+     この実行で copy が呼ばれていない場合、OS 側の内容が分からない
+     ため未確定値になる */
+  "String.copy": (S, e, args, refs, H) => {
+    arity(H, e, "String.copy", "String.copy(str)", 1, 1);
+    const s = strVal(H, args[0]);
+    if (s === null) return H.unk;
+    S.__clipboard = s;
+    H.step(e.line, "文字列「" + s + "」をクリップボードへコピーします（モデル内のクリップボード）");
+    return H.unk;
   },
   "String.copyResults": {
-    unsupported: "OS のクリップボードへの書き込みはモデルに無いため、コピーしたことにしません。",
+    unsupported: "結果表の選択範囲をクリップボードへコピーするもので、コピー内容が結果表の選択状態と Input/Output オプション（列見出しの有無）に依存するため、モデルでは再現しません。",
   },
-  "String.paste": {
-    unsupported: "OS のクリップボードの内容はモデルに無いため、貼り付け内容を推測しません。",
+  "String.paste": (S, e, args, refs, H) => {
+    arity(H, e, "String.paste", "String.paste()", 0, 0);
+    if (typeof S.__clipboard === "string") return S.__clipboard;
+    return H.unk;
   },
   "String.show": {
     unsupported:
@@ -1456,9 +1470,13 @@ export const PURE = {
     return algo === "MD5" ? md5hex(bytes) : sha256hex(bytes);
   },
 
-  "IJ.getFullVersion": {
-    unverified:
-      "書式は VERSION+BUILD と確定するが、モデルの runtime にはビルド番号が無く、返す文字列が確定しない。",
+  /* EXP2-X6: IJ.getFullVersion は IJ.java の getFullVersion()（VERSION+BUILD、
+     BUILD が空なら "99"、1桁なら 0 埋め）。モデルの対象版はタグ v1.54p の
+     ImageJ.java で VERSION="1.54p"／BUILD="" と一次情報で確認できたため、
+     返す文字列は "1.54p99" に確定する。 */
+  "IJ.getFullVersion": (S, e, args, refs, H) => {
+    arity(H, e, "IJ.getFullVersion", "IJ.getFullVersion()", 0, 0);
+    return "1.54p99";
   },
   "IJ.freeMemory": {
     unsupported: "JVM のメモリ使用量は実行環境依存でモデルに無いため、値を推測しません。",
@@ -1469,8 +1487,35 @@ export const PURE = {
   "IJ.maxMemory": {
     unsupported: "JVM のヒープ上限は実行環境依存でモデルに無いため、値を推測しません。",
   },
-  "IJ.getToolName": {
-    unsupported: "現在選択中のツールはモデルに無いため、ツール名を推測しません。",
+  /* E11: setTool がツール状態（S.__toolRec）を保持するようになったため、
+     現在のツールを読み戻せる。setTool 未実行の場合は GUI の操作状態で
+     決まるため未確定値。
+     CONV-R1: 返却名の正本として Toolbar.java（公式リポジトリ ij/gui/
+     Toolbar.java）の getName を入手できたため、次を是正した。
+     (1) 名前指定の返却名は getName の正規名（"elliptical" で切り替えた
+     楕円は "ellipse" と返る。setTool 側で正規化して保持する）。
+     (2) ID 指定でも、同じ実行内で先に名前指定でバリアントが確定して
+     いれば（S.__toolSub）、getName の規則どおりその名前が返る
+     （例: setTool("multipoint") の後の setTool(7) は "multipoint"）。
+     バリアントが実行内で確定していないスロット（1／4 の素の ID 指定、
+     10、15〜21 のカスタム枠）は、GUI セッション状態に依存するため
+     引き続き未確定値にする（推測で返さない）。 */
+  "IJ.getToolName": (S, e, args, refs, H) => {
+    arity(H, e, "IJ.getToolName", "IJ.getToolName()", 0, 0);
+    const t = S.__toolRec;
+    if (!t) return H.unk;
+    if (typeof t.name === "string") return t.name;
+    const sub = S.__toolSub ?? {};
+    if (t.id === 0 && sub.rect) return sub.rect;
+    if (t.id === 1 && sub.oval) return sub.oval;
+    if (t.id === 4 && sub.line) return sub.line;
+    if (t.id === 7 && sub.point) return sub.point;
+    const byId = {
+      0: "rectangle", 2: "polygon", 3: "freehand", 5: "polyline",
+      6: "freeline", 7: "point", 8: "wand", 9: "text", 11: "zoom",
+      12: "hand", 13: "dropper", 14: "angle",
+    };
+    return Object.hasOwn(byId, t.id) ? byId[t.id] : H.unk;
   },
 
   /* ===== 名前空間なしの純粋関数 ===== */
@@ -1524,8 +1569,17 @@ export const PURE = {
   "screenHeight": {
     unsupported: "画面の高さは実行環境依存でモデルに無いため、値を推測しません。",
   },
-  "toolID": {
-    unsupported: "現在選択中のツールはモデルに無いため、ツール ID を推測しません。",
+  /* E11: setTool が保持するツール状態（S.__toolRec）から ID を返す
+     （Toolbar.getToolId、Functions.java の TOOL_ID）。setTool 未実行の
+     場合は GUI の操作状態で決まるため未確定値。ID 10 は functions.html
+     で unused とされ実ツールが無いため未確定値に倒す */
+  "toolID": (S, e, args, refs, H) => {
+    arity(H, e, "toolID", "toolID()", 0, 0);
+    const t = S.__toolRec;
+    if (!t) return H.unk;
+    if (Number.isInteger(t.id) && t.id >= 0 && t.id <= 21 && t.id !== 10)
+      return t.id;
+    return H.unk;
   },
   /* Colors.wavelengthToColor: 区間式・減衰・ガンマ（0.8）は Colors.java で確定 */
   "Color.wavelengthToColor": (S, e, args, refs, H) => {

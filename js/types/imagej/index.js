@@ -222,7 +222,12 @@ export const definition = {
       let list = raw.single ? [raw.single] : raw.paths;
       let truncated = !!raw.truncated || list.some((r) => r.incomplete);
       let paths = list.map((r, id) => {
-        let error = r.diags.find((d) => d.sev === "err");
+        // CONV-R6-XPATH：パスのエラーは、その実行で実際に起きた実行時診断
+        // （runtime／rt）だけから取る。simStaticChecks の静的診断は到達しない
+        // 分岐・呼ばれない経路の問題まで含むため、完了したパスへ実行エラー
+        // として付けると「止まっていないパスが止まった」虚偽表示になる。
+        // 静的診断は simRunPaths の statics（プログラム全体への注意）側の情報。
+        let error = r.diags.find((d) => d.sev === "err" && (d.runtime || d.rt));
         let trace = r.steps.map((s) => ({
           line: s.line || 1,
           text: s.text,

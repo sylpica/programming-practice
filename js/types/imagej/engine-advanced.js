@@ -49,6 +49,10 @@ const ADV_REF99 = {
   "Roi.getFeretPoints": 99, "Roi.getSplineAnchors": 99,
   "Stack.getUnits": 99, "Stack.getDisplayMode": 99, "Stack.getActiveChannels": 99,
   "Stack.getOrthoViews": 99, "Stack.getOrthoViewsIDs": 99,
+  /* D-R10-IJ-5: List.toArrays／Plot.getValues も公式では
+     getFirstArrayVariable／getLastArrayVariable で未宣言変数を自動作成して
+     書き戻すため REF 接続が要る（従来は未登録で未宣言変数エラーになっていた） */
+  "List.toArrays": 99, "Plot.getValues": 99,
   "toScaled": 99, "toUnscaled": 99, "Table.showArrays": 99
 };
 const ADV_REF_SKIP1 = { "Fit.getEquation": 1, "Overlay.getBounds": 1 };
