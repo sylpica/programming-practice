@@ -2,7 +2,8 @@
  * 3.12 の意味論を基礎に、3.15 で追加されたキーワード引数
  * （a2b_base64 の padded/alphabet/ignorechars/canonical、
  * b2a_base64 の padded/alphabet/wrapcol、a2b_hex の ignorechars 等）と
- * 3.15 新設の a2b/b2a_base32・base85・ascii85、*_ALPHABET 定数を収載する。
+ * 3.15 新設の a2b/b2a_base32・base85・ascii85、*_ALPHABET 定数は、モデル対象が
+ * CPython 3.12.3 のため修正バッチ44で未対応（名指し停止）に改めた（実機不在を実測）。
  * a2b_* は ASCII 文字列も受け付ける（公式ドキュメントの注記どおり）。
  * それ以外は bytes-like のみで、G7 内部 bytes 値で受ける。 */
 import { registerStdlibModule } from './stdlib-registry.js';
@@ -39,6 +40,30 @@ export function b64DecodeStr(ctx, s, alphabet, opt = {}) {
   if (opt.ignore) t = [...t].filter((c) => !opt.ignore.has(c)).join('');
   if (!opt.strict && !opt.canonical) {
     t = [...t].filter((c) => alphabet.includes(c) || c === '=').join('');
+    // 実 CPython 3.12.3 の非厳密デコード規則（実測で確定。収束R7 PY-REF 是正）：
+    // '=' は現在の4文字グループを完成させる場合にだけパディングとして働き、
+    // 完成した時点で以降は過剰データとして無視される。完成させない '=' は
+    // 読み飛ばされる。グループ未完成のまま入力が終わると Incorrect padding、
+    // データ文字数が 4n+1 のときは Invalid base64-encoded string になる。
+    // （'aGVsbG8=x'→b'hello'、'aG=VsbG8='→b'hello'、'YQ==YQ=='→b'a'、
+    //   'YQ'→Incorrect padding、'Y'→Invalid base64-encoded string を実測）
+    let q = 0, total = 0, u = '', done = false;
+    for (let i = 0; i < t.length && !done; i++) {
+      const c = t[i];
+      if (c === '=') {
+        if (q === 0) continue;
+        let run = 0; while (t[i + run] === '=') run++;
+        // 完成が有効なのはデータ2文字＋'='2個／データ3文字＋'='1個のときだけ
+        // （データ1文字＋'='3個は 4n+1 のエラーになる。'Y===' で実測）
+        if (q >= 2 && run >= 4 - q) { u += '='.repeat(4 - q); done = true; }
+        else i += run - 1;
+        continue;
+      }
+      u += c; q++; total++; if (q === 4) q = 0;
+    }
+    if (!done && q === 1) errB(ctx, 'Invalid base64-encoded string: number of data characters (' + total + ') cannot be 1 more than a multiple of 4');
+    if (!done && q !== 0) errB(ctx, 'Incorrect padding');
+    t = u;
   }
   if (opt.strict) {
     for (const c of t) if (!alphabet.includes(c) && c !== '=') errB(ctx, 'Only base64 data is allowed');
@@ -253,6 +278,10 @@ export function qpDecodeArr(arr, header = false) {
     const b = arr[i];
     if (header && b === 0x5f) { out.push(0x20); continue; }
     if (b === 0x3d) {
+      /* バッチ100 A2（PYI2-03 是正）：末尾の孤立した '=' は実 CPython
+       * 3.12.3 の quopri／binascii.a2b_qp どおり落とす（従来は残して
+       * いた）。途中の不完全エスケープ（'=4' 等）は従来どおり残る。 */
+      if (i + 1 >= arr.length) continue;
       if (arr[i + 1] === 0x0a) { i++; continue; }
       if (arr[i + 1] === 0x0d && arr[i + 2] === 0x0a) { i += 2; continue; }
       const h = String.fromCharCode(arr[i + 1] || 0, arr[i + 2] || 0);
@@ -295,6 +324,16 @@ export function uuDecodeStr(ctx, s) {
 }
 
 /* ---- 入力ヘルパ ---- */
+// CONV-R3-PYREF：hexlify/b2a_hex の sep 実 CPython 3.12.3 実測。
+// str か bytes で長さ1のみ受理。長さ違いは ValueError('sep must be length 1.')、
+// それ以外の型は TypeError（bytearray も不可）。
+function sepArg(ctx, v) {
+  if (typeof v === 'string') { if ([...v].length !== 1) ctx.err('ValueError', 'sep must be length 1.', ''); return v; }
+  const b = bytesArr(v);
+  if (b !== null) { if (b.length !== 1) ctx.err('ValueError', 'sep must be length 1.', ''); return String.fromCharCode(b[0]); }
+  ctx.err('TypeError', 'sep must be str or bytes.', '');
+  return null;
+}
 function dataBytes(ctx, v, fname) {
   const a = bytesArr(v);
   if (a !== null) return a;
@@ -331,21 +370,12 @@ function wrapText(s, wrapcol, newline) {
 const strBytes = (s) => [...s].map((c) => c.charCodeAt(0));
 
 registerStdlibModule('binascii', {
-  data: {
-    BASE64_ALPHABET: makeBytesVal(strBytes(B64_ALPHA)),
-    URLSAFE_BASE64_ALPHABET: makeBytesVal(strBytes(B64_URLSAFE_ALPHA)),
-    BASE32_ALPHABET: makeBytesVal(strBytes(B32_ALPHA)),
-    BASE32HEX_ALPHABET: makeBytesVal(strBytes(B32HEX_ALPHA)),
-    BASE85_ALPHABET: makeBytesVal(strBytes(B85_ALPHA)),
-    ASCII85_ALPHABET: makeBytesVal(strBytes(A85_ALPHA)),
-    Z85_ALPHABET: makeBytesVal(strBytes(Z85_ALPHA)),
-    CRYPT_ALPHABET: makeBytesVal(strBytes(CRYPT_ALPHA)),
-    UU_ALPHABET: UNK('binascii.UU_ALPHABET（未検証）'),
-    BINHEX_ALPHABET: UNK('binascii.BINHEX_ALPHABET（未検証）'),
-  },
+  /* CONV-R9-PYREF-B 是正：*_ALPHABET 定数（10件）は CPython 3.12.3 の binascii に
+     存在しない（実走 hasattr 全件 False）。未検証値で登録すると存在を捏造する
+     ため登録自体を削除し、読み取りは実物どおり AttributeError にする。 */
   functions: {
     b2a_base64: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['padded', 'alphabet', 'wrapcol', 'newline'], 'binascii.b2a_base64');
+      onlyKw(ctx, kwargs, ['newline'], 'binascii.b2a_base64');
       if (args.length !== 1) ctx.err('TypeError', 'b2a_base64() takes exactly one argument', '');
       const a = dataBytes(ctx, args[0], 'b2a_base64'); if (a === null) return unkRet(ctx, 'binascii.b2a_base64 の入力');
       const alpha = alphaArg(ctx, kwVal(kwargs, 'alphabet', undefined), 64, 'b2a_base64') || B64_ALPHA;
@@ -356,7 +386,7 @@ registerStdlibModule('binascii', {
       return makeBytesVal(strBytes(wrapText(enc, wrapcol || 0, newline)));
     },
     a2b_base64: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['padded', 'alphabet', 'strict_mode', 'canonical', 'ignorechars'], 'binascii.a2b_base64');
+      onlyKw(ctx, kwargs, ['strict_mode'], 'binascii.a2b_base64');
       if (args.length !== 1) ctx.err('TypeError', 'a2b_base64() takes exactly one argument', '');
       const s = dataAscii(ctx, args[0], 'a2b_base64'); if (s === null) return unkRet(ctx, 'binascii.a2b_base64 の入力');
       const alpha = alphaArg(ctx, kwVal(kwargs, 'alphabet', undefined), 64, 'a2b_base64') || B64_ALPHA;
@@ -364,58 +394,38 @@ registerStdlibModule('binascii', {
       const strict = 'strict_mode' in kwargs ? !!ctx.truthy(kwargs.strict_mode) : ('ignorechars' in kwargs);
       return makeBytesVal(b64DecodeStr(ctx, s, alpha, { strict, padded: !('padded' in kwargs) || !!ctx.truthy(kwargs.padded), canonical: kwBool(ctx, kwargs, 'canonical'), ignore }));
     },
-    b2a_base32: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['padded', 'alphabet', 'wrapcol'], 'binascii.b2a_base32');
-      const a = dataBytes(ctx, args[0], 'b2a_base32'); if (a === null) return unkRet(ctx, 'binascii.b2a_base32 の入力');
-      const alpha = alphaArg(ctx, kwVal(kwargs, 'alphabet', undefined), 32, 'b2a_base32') || B32_ALPHA;
-      const enc = b32EncodeArr(a, alpha, !('padded' in kwargs) || !!ctx.truthy(kwargs.padded));
-      const wrapcol = 'wrapcol' in kwargs ? ctx.int(kwargs.wrapcol) : 0;
-      return makeBytesVal(strBytes(wrapText(enc, wrapcol || 0, false)));
-    },
-    a2b_base32: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['padded', 'alphabet', 'ignorechars', 'canonical'], 'binascii.a2b_base32');
-      const s = dataAscii(ctx, args[0], 'a2b_base32'); if (s === null) return unkRet(ctx, 'binascii.a2b_base32 の入力');
-      const alpha = alphaArg(ctx, kwVal(kwargs, 'alphabet', undefined), 32, 'a2b_base32') || B32_ALPHA;
-      return makeBytesVal(b32DecodeStr(ctx, s, alpha, { padded: !('padded' in kwargs) || !!ctx.truthy(kwargs.padded), ignore: ignoreArg(ctx, kwVal(kwargs, 'ignorechars', undefined)), canonical: kwBool(ctx, kwargs, 'canonical') }));
-    },
-    b2a_base85: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['alphabet', 'wrapcol', 'pad'], 'binascii.b2a_base85');
-      const a = dataBytes(ctx, args[0], 'b2a_base85'); if (a === null) return unkRet(ctx, 'binascii.b2a_base85 の入力');
-      const alpha = alphaArg(ctx, kwVal(kwargs, 'alphabet', undefined), 85, 'b2a_base85') || B85_ALPHA;
-      const enc = b85EncodeArr(a, alpha, kwBool(ctx, kwargs, 'pad'));
-      const wrapcol = 'wrapcol' in kwargs ? ctx.int(kwargs.wrapcol) : 0;
-      return makeBytesVal(strBytes(wrapText(enc, wrapcol || 0, false)));
-    },
-    a2b_base85: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['alphabet', 'ignorechars', 'canonical'], 'binascii.a2b_base85');
-      const s = dataAscii(ctx, args[0], 'a2b_base85'); if (s === null) return unkRet(ctx, 'binascii.a2b_base85 の入力');
-      const alpha = alphaArg(ctx, kwVal(kwargs, 'alphabet', undefined), 85, 'a2b_base85') || B85_ALPHA;
-      return makeBytesVal(b85DecodeStr(ctx, s, alpha, { ignore: ignoreArg(ctx, kwVal(kwargs, 'ignorechars', undefined)) }));
-    },
-    b2a_ascii85: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['foldspaces', 'wrapcol', 'pad', 'adobe'], 'binascii.b2a_ascii85');
-      const a = dataBytes(ctx, args[0], 'b2a_ascii85'); if (a === null) return unkRet(ctx, 'binascii.b2a_ascii85 の入力');
-      const enc = a85EncodeArr(a, { foldspaces: kwBool(ctx, kwargs, 'foldspaces'), pad: kwBool(ctx, kwargs, 'pad'), adobe: kwBool(ctx, kwargs, 'adobe') });
-      const wrapcol = 'wrapcol' in kwargs ? ctx.int(kwargs.wrapcol) : 0;
-      return makeBytesVal(strBytes(wrapText(enc, wrapcol || 0, false)));
-    },
-    a2b_ascii85: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['foldspaces', 'adobe', 'ignorechars', 'canonical'], 'binascii.a2b_ascii85');
-      const s = dataAscii(ctx, args[0], 'a2b_ascii85'); if (s === null) return unkRet(ctx, 'binascii.a2b_ascii85 の入力');
-      const ig = ignoreArg(ctx, kwVal(kwargs, 'ignorechars', undefined));
-      return makeBytesVal(a85DecodeStr(ctx, s, { foldspaces: kwBool(ctx, kwargs, 'foldspaces'), adobe: kwBool(ctx, kwargs, 'adobe'), ignore: ig || new Set() }));
-    },
+    b2a_base32: (ctx) => ctx.err('未対応', 'binascii.b2a_base32 は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.15 で追加）', ''),
+    a2b_base32: (ctx) => ctx.err('未対応', 'binascii.a2b_base32 は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.15 で追加）', ''),
+    b2a_base85: (ctx) => ctx.err('未対応', 'binascii.b2a_base85 は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.15 で追加）', ''),
+    a2b_base85: (ctx) => ctx.err('未対応', 'binascii.a2b_base85 は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.15 で追加）', ''),
+    b2a_ascii85: (ctx) => ctx.err('未対応', 'binascii.b2a_ascii85 は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.15 で追加）', ''),
+    a2b_ascii85: (ctx) => ctx.err('未対応', 'binascii.a2b_ascii85 は本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.15 で追加）', ''),
     b2a_hex: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, [], 'binascii.b2a_hex');
-      const a = dataBytes(ctx, args[0], 'b2a_hex'); if (a === null) return unkRet(ctx, 'binascii.b2a_hex の入力');
-      let sep = null, per = 1;
-      if (args.length >= 2 && !ctx.isNone(args[1])) { const sv = args[1]; sep = typeof sv === 'string' ? sv : (bytesArr(sv) && bytesArr(sv).length === 1 ? String.fromCharCode(bytesArr(sv)[0]) : null); if (sep === null || [...sep].length !== 1) ctx.err('TypeError', 'sep must be length 1', ''); }
-      if (args.length >= 3) { per = ctx.int(args[2]); if (per === null) return unkRet(ctx, 'bytes_per_sep'); }
+      // CONV-R3-PYREF：実 CPython 3.12.3 は data / sep / bytes_per_sep の
+      // キーワード指定を受理する（従来はキーワードを全て拒否していた）。
+      // a2b_base64 等の第1引数は位置専用でキーワード不可（実測どおり現行維持）。
+      onlyKw(ctx, kwargs, ['data', 'sep', 'bytes_per_sep'], 'binascii.b2a_hex');
+      let data = args.length >= 1 ? args[0] : undefined;
+      if ('data' in kwargs) { if (args.length >= 1) ctx.err('TypeError', "binascii.b2a_hex() got multiple values for argument 'data'", ''); data = kwargs.data; }
+      if (data === undefined) ctx.err('TypeError', "binascii.b2a_hex() missing required argument 'data' (pos 1)", '');
+      const a = dataBytes(ctx, data, 'b2a_hex'); if (a === null) return unkRet(ctx, 'binascii.b2a_hex の入力');
+      let sepV = args.length >= 2 ? args[1] : undefined;
+      if ('sep' in kwargs) { if (args.length >= 2) ctx.err('TypeError', "binascii.b2a_hex() got multiple values for argument 'sep'", ''); sepV = kwargs.sep; }
+      let sep = null;
+      if (sepV !== undefined && !ctx.isNone(sepV)) {
+        if (ctx.isUnk(sepV)) return unkRet(ctx, 'binascii.b2a_hex の sep');
+        sep = sepArg(ctx, sepV);
+        if (sep === null) return unkRet(ctx, 'binascii.b2a_hex の sep');
+      }
+      let perV = args.length >= 3 ? args[2] : undefined;
+      if ('bytes_per_sep' in kwargs) { if (args.length >= 3) ctx.err('TypeError', "binascii.b2a_hex() got multiple values for argument 'bytes_per_sep'", ''); perV = kwargs.bytes_per_sep; }
+      let per = 1;
+      if (perV !== undefined) { per = ctx.int(perV); if (per === null) return unkRet(ctx, 'bytes_per_sep'); }
       return makeBytesVal(strBytes(hexEncodeArr(a, sep, per)));
     },
     hexlify: null, // 後で b2a_hex と同じ関数を割り当てる（下記）
     a2b_hex: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, ['ignorechars'], 'binascii.a2b_hex');
+      onlyKw(ctx, kwargs, [], 'binascii.a2b_hex');
       const s = dataAscii(ctx, args[0], 'a2b_hex'); if (s === null) return unkRet(ctx, 'binascii.a2b_hex の入力');
       return makeBytesVal(hexDecodeStr(ctx, s, ignoreArg(ctx, kwVal(kwargs, 'ignorechars', undefined))));
     },
@@ -435,17 +445,33 @@ registerStdlibModule('binascii', {
       return I(crcHqxArr(a, v));
     },
     b2a_qp: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, [], 'binascii.b2a_qp');
-      const a = dataBytes(ctx, args[0], 'b2a_qp'); if (a === null) return unkRet(ctx, 'binascii.b2a_qp の入力');
-      const truthy = (idx) => args.length > idx ? !!ctx.truthy(args[idx]) : undefined;
-      return makeBytesVal(qpEncodeArr(a, { quotetabs: truthy(1) || false, istext: truthy(2) === undefined ? true : truthy(2), header: truthy(3) || false }));
+      // CONV-R3-PYREF：実 CPython 3.12.3 は data / quotetabs / istext / header の
+      // キーワード指定を受理する（従来はキーワードを全て拒否していた）。
+      onlyKw(ctx, kwargs, ['data', 'quotetabs', 'istext', 'header'], 'binascii.b2a_qp');
+      let data = args.length >= 1 ? args[0] : undefined;
+      if ('data' in kwargs) { if (args.length >= 1) ctx.err('TypeError', "binascii.b2a_qp() got multiple values for argument 'data'", ''); data = kwargs.data; }
+      if (data === undefined) ctx.err('TypeError', "binascii.b2a_qp() missing required argument 'data' (pos 1)", '');
+      const a = dataBytes(ctx, data, 'b2a_qp'); if (a === null) return unkRet(ctx, 'binascii.b2a_qp の入力');
+      const pick = (idx, name, def) => {
+        let v = args.length > idx ? args[idx] : undefined;
+        if (name in kwargs) { if (args.length > idx) ctx.err('TypeError', "binascii.b2a_qp() got multiple values for argument '" + name + "'", ''); v = kwargs[name]; }
+        return v === undefined ? def : !!ctx.truthy(v);
+      };
+      return makeBytesVal(qpEncodeArr(a, { quotetabs: pick(1, 'quotetabs', false), istext: pick(2, 'istext', true), header: pick(3, 'header', false) }));
     },
     a2b_qp: (ctx, args, kwargs) => {
-      onlyKw(ctx, kwargs, [], 'binascii.a2b_qp');
-      let a = bytesArr(args[0]);
-      if (a === null && typeof args[0] === 'string') a = strBytes(args[0]);
-      if (a === null) { if (ctx.isUnk(args[0])) return unkRet(ctx, 'binascii.a2b_qp の入力'); ctx.err('TypeError', 'argument should be a bytes-like object', ''); }
-      const header = args.length > 1 ? !!ctx.truthy(args[1]) : false;
+      // CONV-R3-PYREF：実 CPython 3.12.3 は data / header のキーワード指定を
+      // 受理する（第1引数の名前は data。string= は実機でも TypeError）。
+      onlyKw(ctx, kwargs, ['data', 'header'], 'binascii.a2b_qp');
+      let data = args.length >= 1 ? args[0] : undefined;
+      if ('data' in kwargs) { if (args.length >= 1) ctx.err('TypeError', "binascii.a2b_qp() got multiple values for argument 'data'", ''); data = kwargs.data; }
+      if (data === undefined) ctx.err('TypeError', "binascii.a2b_qp() missing required argument 'data' (pos 1)", '');
+      let a = bytesArr(data);
+      if (a === null && typeof data === 'string') a = strBytes(data);
+      if (a === null) { if (ctx.isUnk(data)) return unkRet(ctx, 'binascii.a2b_qp の入力'); ctx.err('TypeError', 'argument should be a bytes-like object', ''); }
+      let headerV = args.length > 1 ? args[1] : undefined;
+      if ('header' in kwargs) { if (args.length > 1) ctx.err('TypeError', "binascii.a2b_qp() got multiple values for argument 'header'", ''); headerV = kwargs.header; }
+      const header = headerV !== undefined ? !!ctx.truthy(headerV) : false;
       return makeBytesVal(qpDecodeArr(a, header));
     },
     b2a_uu: (ctx, args, kwargs) => {

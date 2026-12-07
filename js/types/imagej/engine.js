@@ -1,4 +1,5 @@
 import{refineCondition}from'../../core/conditions.js';
+import{charLabel}from'../../core/script.js';
 import{functions as FUNCTIONS}from './reference-data.js';
 import{advancedEntry,advancedActive,advancedNames,advancedRefMaps}from './engine-advanced.js';
 function funcByName(name){return FUNCTIONS.find(x=>x.name===name);}
@@ -8,7 +9,7 @@ function pracCheck(code){
   for (var i = 0; i < code.length; i++){
     var c = code[i], n = code[i + 1];
     if (inBlock){ if (c === "*" && n === "/"){ inBlock = false; i++; } continue; }
-    if (inCom){ if (c === "\n") inCom = false; continue; }
+    if (inCom){ if (c === "\n" || c === "\r") inCom = false; continue; }
     if (q){
       if (c === "\n" || c === "\r") return { kind: "str", at: strAt };
       if (bs) bs = false; else if (c === "\\") bs = true; else if (c === q) q = null;
@@ -29,7 +30,11 @@ function pracCheck(code){
   if (stack.length){ var t = stack[stack.length - 1]; return { kind: "open", ch: t.ch, at: t.at, more: stack.length - 1 }; }
   return null;
 }
-function pracLine(code, at){ return code.slice(0, at).split("\n").length; }
+/* XPLAT-R11-02: 改行は CR／CRLF／LF のいずれも1行として数える（CRLF は1行）。
+   実 ImageJ の StreamTokenizer.lineno() も \r を加算する。従来は \n でしか
+   数えていなかったため、CR 区切りコードでは事前チェックのエラー行が常に
+   1行目になっていた（simLex 側の CR 是正の残余） */
+function pracLine(code, at){ var m = code.slice(0, at).match(/\r\n|\r|\n/g); return (m ? m.length : 0) + 1; }
 function pracIssueText(code, r){
   var L = pracLine(code, r.at);
   if (r.kind === "extra") return L + "行目の " + r.ch + " に対応する開き括弧がありません";
@@ -101,12 +106,18 @@ function simLex(code){
   function push(k, v, at){ toks.push({ k: k, v: v, line: line, at: at }); }
   while (i < n){
     var c = code[i], c2 = code[i + 1];
+    // CONV-R10-XPLAT-06：単独 CR も改行として扱う（CRLF は1つ）。
+    // 実 ImageJ の字句解析（ij.macro.Tokenizer が委譲する
+    // java.io.StreamTokenizer）では \r が // コメントの終端かつ
+    // lineno() の加算対象になる。従来は空白として読み飛ばしていたため、
+    // // コメントが後続コード全体を飲み込み、行番号もずれていた。
     if (c === "\n"){ line++; i++; continue; }
-    if (c === " " || c === "\t" || c === "\r"){ i++; continue; }
-    if (c === "/" && c2 === "/"){ while (i < n && code[i] !== "\n") i++; continue; }
+    if (c === "\r"){ line++; i++; if (code[i] === "\n") i++; continue; }
+    if (c === " " || c === "\t"){ i++; continue; }
+    if (c === "/" && c2 === "/"){ while (i < n && code[i] !== "\n" && code[i] !== "\r") i++; continue; }
     if (c === "/" && c2 === "*"){
       var bl = line; i += 2;
-      while (i < n && !(code[i] === "*" && code[i + 1] === "/")){ if (code[i] === "\n") line++; i++; }
+      while (i < n && !(code[i] === "*" && code[i + 1] === "/")){ if (code[i] === "\n" || (code[i] === "\r" && code[i + 1] !== "\n")) line++; i++; }
       if (i >= n) throw simErr(bl, "ブロックコメント /* が閉じていません", "コメントの終わりの */ が必要です。");
       i += 2; continue;
     }
@@ -114,7 +125,7 @@ function simLex(code){
       var q = c, s = "", sl = line, closed = false; i++;
       while (i < n){
         var ch = code[i];
-        if (ch === "\n") break;
+        if (ch === "\n" || ch === "\r") break;
         if (ch === "\\" && i + 1 < n){
           var e = code[i + 1];
           if (e >= "0" && e <= "7"){
@@ -153,7 +164,8 @@ function simLex(code){
     var three = code.substr(i, 3), two = code.substr(i, 2);
     if (["++", "--", "+=", "-=", "*=", "/=", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>"].indexOf(two) >= 0){ push("op", two, i); i += 2; continue; }
     if ("+-*/%=<>!?:(){}[];,.&|^~".indexOf(c) >= 0){ push("op", c, i); i++; continue; }
-    throw simErr(line, "解釈できない文字「" + c + "」があります", "マクロの文法で使えない文字です。全角文字の混入も確認してください。");
+    // XP-R10-17：不可視文字は生で出すと空に見えるためコードポイントで名指す。
+    throw simErr(line, /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2060\u3000\u00AD\uFEFF\u200B-\u200D\u2028\u2029]/.test(c) ? "解釈できない文字「" + charLabel(c) + "」があります" : "解釈できない文字「" + c + "」があります", "マクロの文法で使えない文字です。全角文字の混入も確認してください。");
   }
   toks.push({ k: "eof", v: "", line: line, at: n });
   return toks;
@@ -282,17 +294,28 @@ function simParse(code){
     var t = peek();
     if (t.k === "op" && (t.v === "&&" || t.v === "||")){
       next();
-      var r = parseLogical();
+      /* D-R10-IJ-8(a): &&／|| の右辺は Interpreter.getLogicalExpression2 が
+         getLogicalExpression（＝三項まで含む式）を再帰で読むため、右辺側の
+         「? :」は右辺に属する（true || false ? 0 : 1 は true || (false?0:1)）。
+         従来は右辺を parseLogical で読んでいたため三項が論理式全体に
+         かかってしまっていた */
+      var r = parseTernary();
       return { t: "logic", op: t.v, l: l, r: r, line: t.line };
     }
     return l;
   }
   function parseComparison(){
+    /* FIX53-XSEM（R9-7）: 実 ImageJ の Interpreter.getBooleanExpression() は
+       比較演算子を1回だけ消費し、連続した比較（1 < 2 < 3 等）は未消費
+       トークンとして残って構文エラーになる。従来はループで左結合に黙って
+       評価していたため、単一比較のみ受理し、2つ目が続けば名指しで止める。 */
     var l = parseAdditive();
-    for (;;){
-      var t = peek();
-      if (t.k === "op" && ["==", "!=", "<", "<=", ">", ">="].indexOf(t.v) >= 0){ next(); var r = parseAdditive(); l = { t: "bin", op: t.v, l: l, r: r, line: t.line }; }
-      else break;
+    var t = peek();
+    if (t.k === "op" && ["==", "!=", "<", "<=", ">", ">="].indexOf(t.v) >= 0){
+      next(); var r = parseAdditive(); l = { t: "bin", op: t.v, l: l, r: r, line: t.line };
+      var t2 = peek();
+      if (t2.k === "op" && ["==", "!=", "<", "<=", ">", ">="].indexOf(t2.v) >= 0)
+        throw simErr(t2.line, "文法エラー：比較演算子は連続して使えません（「" + t2.v + "」）", "比較は1つだけにし、必要なら && や || でつないでください。");
     }
     return l;
   }
@@ -316,31 +339,86 @@ function simParse(code){
   }
   function parseUnary(){
     var t = peek();
-    if (t.k === "op" && (t.v === "!" || t.v === "-" || t.v === "+" || t.v === "~")){ next(); return { t: "un", op: t.v, e: parseUnary(), line: t.line }; }
+    /* IJ-R13-04（バッチ56）: 公式 ImageJ に単項 + は無い（Interpreter の
+       getFactor に '+' の分岐が無く、実物は "Number or numeric function
+       expected" エラー）。従来は受理して恒等変換で返していたため、受理
+       しない形に改める */
+    if (t.k === "op" && t.v === "+")
+      throw simErr(t.line, "単項の「+」は使えません", "実 ImageJ に単項の + は無く、\"Number or numeric function expected\" エラーになります。+ を取り除いてください。");
+    if (t.k === "op" && (t.v === "!" || t.v === "-" || t.v === "~")){ next(); return { t: "un", op: t.v, e: parseUnary(), line: t.line }; }
     if (t.k === "op" && (t.v === "++" || t.v === "--")){ next(); return { t: "pre", op: t.v, e: parseUnary(), line: t.line }; }
     return parsePostfix();
+  }
+  /* D-R9-1（収束判定ラウンド第8試行）: 後置「.」の受理範囲。実 ImageJ で
+     メソッドや .length を付けられる一次式は、文字列変数・文字列の配列要素
+     （lookupStringVariable／getFactor の WORD 経路）と、文字列関数の戻り値
+     （getFactor の STRING_FUNCTION 経路。続けられるのは数値を返すメソッドと
+     .length だけ）だけであり、メソッドの結果（連結）、配列を返す関数の結果、
+     ユーザー関数の結果、文字列リテラル等に直接付ける経路は無くエラーになる。
+     従来は parsePostfix が基底を無条件に受理し、連結メソッド・リテラル・
+     split(...).length 等が値を持ってしまっていた（D-R8-3 の兄弟表面）。
+     SIM_DOT_CALL_BASES は MacroConstants.stringFunctions の素名一覧＋
+     アプリの文字列返却分類（SIM_STRFNS）の名前を写したもの（パーサは
+     SIM_STRFNS のある実行時スコープの外にあるため、ここに静的に持つ） */
+  var SIM_DOT_NUM_METHODS = { length: 1, contains: 1, charAt: 1, indexOf: 1, lastIndexOf: 1, startsWith: 1, endsWith: 1, matches: 1 };
+  /* D-R10-IJ-3(b)（収束判定ラウンド第9試行）: 基底にできるのは STRING_FUNCTION
+     型の呼び出しだけ（Interpreter.getFactor の STRING_FUNCTION 分岐にだけ
+     「.」消費がある）。VARIABLE_FUNCTION 型（Table／Roi／Property／
+     RoiManager／Image／Color）の呼び出しには「.」分岐が無く、従来許可表に
+     混入していた Table.title／Table.headings／Table.getString／Property.*／
+     Roi.getName 等は受理されてしまっていたため除去した。逆に実在する
+     文字列関数 String.pad／String.paste／String.copy／IJ.getFullVersion／
+     IJ.getToolName／File.name／File.directory／File.nameWithoutExtension／
+     List.size／List.getValue／Dialog.getChoice 等が欠落し .length() が
+     誤拒否されていたため追加した */
+  var SIM_DOT_CALL_BASES = { d2s: 1, toHex: 1, toBinary: 1, getTitle: 1, getString: 1, substring: 1, fromCharCode: 1, getInfo: 1, getDirectory: 1, getArgument: 1, getImageInfo: 1, toLowerCase: 1, toUpperCase: 1, runMacro: 1, eval: 1, toString: 1, replace: 1, getMetadata: 1, selectionName: 1, getVersion: 1, getResultLabel: 1, call: 1, exec: 1, getResultString: 1, getDir: 1, trim: 1, "String.join": 1, "String.trim": 1, "String.pad": 1, "String.paste": 1, "String.copy": 1, "Dialog.getString": 1, "Dialog.getChoice": 1, "Dialog.getRadioButton": 1, "Dialog.getImageChoice": 1, "List.get": 1, "List.size": 1, "List.getValue": 1, "File.getName": 1, "File.getParent": 1, "File.getDirectory": 1, "File.getNameWithoutExtension": 1, "File.name": 1, "File.directory": 1, "File.nameWithoutExtension": 1, "String.format": 1, "String.buffer": 1, "IJ.pad": 1, "IJ.checksum": 1, "IJ.getFullVersion": 1, "IJ.getToolName": 1, "String.getResultsHeadings": 1, "List.getList": 1, "List.indexOf": 1, "File.dateLastModified": 1, "File.openAsString": 1, "File.openAsRawString": 1, "File.isFile": 1, "File.isDirectory": 1 };
+  function simCheckDotBase(e, method, line){
+    if (e.t === "var" || e.t === "index") return;
+    if (e.t === "call" && SIM_DOT_CALL_BASES[e.name]){
+      if (method === null || SIM_DOT_NUM_METHODS[method]) return;
+      throw simErr(line, "文字列関数の結果に " + method + " は続けられません", "実 ImageJ では、文字列関数の戻り値に続けられるのは長さ・位置・真偽を返すメソッド（length／contains／charAt／indexOf／lastIndexOf／startsWith／endsWith／matches）だけで、" + method + " のような文字列を返すメソッドは続けられずエラーになります。いったん文字列変数へ代入してから使ってください。");
+    }
+    throw simErr(line, "呼び出しの結果やリテラルに直接メソッドや .length は使えません", "実 ImageJ ではメソッドや .length を付けられるのは文字列変数・文字列の配列要素（と文字列関数の戻り値への一部のメソッド）だけで、メソッドの結果・配列を返す関数やユーザー関数の結果・文字列リテラルなどに直接付けることはできず、エラーになります。いったん変数へ代入してから使ってください。");
   }
   function parsePostfix(){
     var e = parsePrimary();
     /* 括弧を省略した組み込み関数呼び出し（resetThreshold; や x = getTitle; など。ImageJ では組み込み関数の括弧は省略できる） */
-    if (e.t === "var" && (funcByName(e.name) || Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, e.name) || Object.prototype.hasOwnProperty.call(SIM_EXTRA, e.name))){
+    if (e.t === "var" && (funcByName(e.name) || Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, e.name) || Object.prototype.hasOwnProperty.call(SIM_EXTRA, e.name) || (advancedActive() && advancedNames().indexOf(e.name) >= 0))){
       var nt = peek();
       var blocked = nt.k === "op" && (nt.v === "(" || nt.v === "." || nt.v === "[" || nt.v === "++" || nt.v === "--" || nt.v === "=" || nt.v === "+=" || nt.v === "-=" || nt.v === "*=" || nt.v === "/=");
       if (!blocked) e = { t: "call", name: e.name, args: [], line: e.line, bare: 1 };
     }
     for (;;){
       var t = peek();
-      if (t.k === "op" && t.v === "["){ next(); var ix = parseExpr(); expect("]"); e = { t: "index", obj: e, ix: ix, line: t.line }; continue; }
+      if (t.k === "op" && t.v === "["){
+        /* D-R8-3（収束判定ラウンド第7試行）: 添字を付けられるのは変数と要素だけ。
+           実 ImageJ では呼び出し結果（split(...)、newArray(...)、ユーザー関数など）に
+           直接添字を付ける経路が無く（getFactor／getStringTerm は呼び出しの直後の
+           '[' を消費しない）、構文エラーになる。従来は受理して要素を返していた */
+        if (e.t !== "var" && e.t !== "index")
+          throw simErr(t.line, "呼び出しの結果に直接添字は使えません", "実 ImageJ では split(...) や newArray(...) の戻り値をそのまま添字で読むことはできず、エラーになります。いったん配列変数へ代入してから添字を使ってください。");
+        next(); var ix = parseExpr(); expect("]"); e = { t: "index", obj: e, ix: ix, line: t.line }; continue;
+      }
       if (t.k === "op" && t.v === "."){
         next(); var m = next(); if (m.k !== "id") throw simErr(m.line, "「.」の後に名前が必要です", "");
-        if (m.v === "length" && !isOp("(")){ e = { t: "length", obj: e, line: t.line }; continue; }
+        if (m.v === "length" && !isOp("(")){ simCheckDotBase(e, null, t.line); e = { t: "length", obj: e, line: t.line }; continue; }
         if (e.t === "var" && Object.prototype.hasOwnProperty.call(SIM_NS, e.name)){ e = { t: "path", parts: [e.name, m.v], line: t.line }; continue; }
         if (e.t === "path"){ e.parts.push(m.v); continue; }
         if (isOp("(")){
+          simCheckDotBase(e, m.v, t.line);
           next(); var margs = [];
           if (!isOp(")")){ for (;;){ margs.push(parseExpr()); if (isOp(",")){ next(); continue; } break; } }
           expect(")");
           e = { t: "mcall", obj: e, method: m.v, args: margs, line: t.line }; continue;
+        }
+        /* D-R9-3: toLowerCase／toUpperCase／trim は実 ImageJ でも括弧なしで
+           値を持つ（Interpreter.runStringFunction は getParens が任意）。
+           従来は prop（未確定値）になり、s.toLowerCase 等が値を返さなかった。
+           それ以外の基底への括弧なしメソッドは D-R9-1 で止める */
+        if (e.t === "var" || e.t === "index"){
+          if (m.v === "toLowerCase" || m.v === "toUpperCase" || m.v === "trim"){ e = { t: "mcall", obj: e, method: m.v, args: [], line: t.line }; continue; }
+        } else {
+          simCheckDotBase(e, m.v, t.line);
         }
         e = { t: "prop", obj: e, name: m.v, line: t.line }; continue;
       }
@@ -354,6 +432,25 @@ function simParse(code){
         e = { t: "call", name: name, args: args, line: t.line }; continue;
       }
       if (t.k === "op" && (t.v === "++" || t.v === "--")){ next(); e = { t: "post", op: t.v, e: e, line: t.line }; continue; }
+      /* 括弧を省略した名前空間つき組み込み関数の呼び出し（List.setMeasurements; や
+         s = String.buffer; など）。素の名前の規則（上記 var の分岐）と同条件で
+         bare 呼び出しへ変換する。path のまま評価すると未確定値として黙って
+         通過してしまい、未対応のはずの List.setMeasurements／List.setCommands が
+         止まらず、対応している List.clear／String.resetBuffer 等も実行されない
+         （CONV-R2-VBAIJ で検出）。高度レジストリにのみある名前（Fit.rSquared、
+         Image.width、List.size 等）も、高度モードが有効な間は同じく変換する
+         ——カタログ自身が Image.width や List.size の使用例を bare 形で教えて
+         いるのに、変換しないと「（実行時に決まる値）」が返っていた。
+         File.separator はドットつきの定義済み「変数」
+         （関数表にも変数として載る）で値として評価されるため変換から除く */
+      if (e.t === "path"){
+        var jn = e.parts.join(".");
+        if (jn !== "File.separator" && (funcByName(jn) || Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, jn) || Object.prototype.hasOwnProperty.call(SIM_EXTRA, jn) || (advancedActive() && advancedNames().indexOf(jn) >= 0))){
+          var nt3 = peek();
+          var blocked3 = nt3.k === "op" && (nt3.v === "(" || nt3.v === "[" || nt3.v === "++" || nt3.v === "--" || nt3.v === "=" || nt3.v === "+=" || nt3.v === "-=" || nt3.v === "*=" || nt3.v === "/=");
+          if (!blocked3) e = { t: "call", name: jn, args: [], line: e.line, bare: 1 };
+        }
+      }
       break;
     }
     return e;
@@ -365,10 +462,15 @@ function simParse(code){
     if (t.k === "id"){
       if (t.v === "true") return { t: "num", v: 1, line: t.line };
       if (t.v === "false") return { t: "num", v: 0, line: t.line };
+      /* D-R10-IJ-6: NaN は MacroConstants.keywords の組み込みキーワードで、
+         Interpreter.getFactor が case NaN: value = Double.NaN を返す。
+         従来は通常の変数として扱われ「まだ値が代入されていません」に
+         なっていた */
+      if (t.v === "NaN") return { t: "num", v: NaN, line: t.line };
       if (Object.prototype.hasOwnProperty.call(KW, t.v)) throw simErr(t.line, "キーワード「" + t.v + "」の位置が不正です", "文の構造を確認してください。");
       return { t: "var", name: t.v, line: t.line };
     }
-    if (t.k === "op" && t.v === "("){ var e = parseExpr(); expect(")"); return e; }
+    if (t.k === "op" && t.v === "("){ var e = parseExpr(); expect(")"); /* IJ-R13-01（バッチ56）: 括弧で囲んだ式は公式 getFactor() の '(' 分岐が getBooleanExpression 経由で評価し、文字列は "true"→1／"false"→0／それ以外は parseDouble の変換を受ける。AST の種別は増やさず、内側ノードへ印を付けて評価時に変換する */ e.__paren = 1; return e; }
     throw simErr(t.line, "解釈できない式です（「" + (t.v || "文末") + "」の付近）", "式の書き方を確認してください。");
   }
   var prog = parseProgram(false);
@@ -549,7 +651,11 @@ function simOtsu(img){
   return thr;
 }
 /* --- 静的チェック（未知の関数・引数の数・関数の重複など） --- */
-var SIM_ARITY_OVERRIDE = { run: { min: 1, max: 2 }, print: { min: 0, max: Infinity }, log: { min: 0, max: Infinity }, newArray: { min: 0, max: Infinity }, exit: { min: 0, max: 1 }, getStatistics: { min: 1, max: 6 }, showMessage: { min: 1, max: 2 }, waitForUser: { min: 0, max: 2 }, call: { min: 1, max: Infinity },
+/* CONV-R5-VBAIJ: log の {min:0, max:Infinity} 上書きを撤去した。log は
+   数学関数 log(n) のみが正規の形で（カタログ項目も自然対数）、引数なし・
+   過多を黙って通す根拠は無く、log() が「実行時に決まる値」になっていた。
+   print（任意個数）や newArray（可変長）とは事情が異なる。 */
+var SIM_ARITY_OVERRIDE = { run: { min: 1, max: 2 }, print: { min: 0, max: Infinity }, newArray: { min: 0, max: Infinity }, exit: { min: 0, max: 1 }, getStatistics: { min: 1, max: 6 }, showMessage: { min: 1, max: 2 }, waitForUser: { min: 0, max: 2 }, call: { min: 1, max: Infinity },
   close: { min: 0, max: 2 }, open: { min: 0, max: 2 }, split: { min: 1, max: 2 }, parseInt: { min: 1, max: 2 }, getResult: { min: 1, max: 3 }, setThreshold: { min: 2, max: 3 }, setMinAndMax: { min: 2, max: 3 }, makeRectangle: { min: 4, max: 5 }, "Array.sort": { min: 1, max: Infinity }, random: { min: 0, max: 2 }, indexOf: { min: 2, max: 3 }, substring: { min: 2, max: 3 }, setAutoThreshold: { min: 0, max: 1 }, saveAs: { min: 1, max: 2 }, makeLine: { min: 4, max: Infinity }, showProgress: { min: 1, max: 2 }, runMacro: { min: 1, max: 2 }, newImage: { min: 5, max: 7 }, setColor: { min: 1, max: 3 }, "Dialog.addNumber": { min: 2, max: 5 }, "Dialog.addString": { min: 2, max: 3 }, "Dialog.addChoice": { min: 2, max: 3 }, "Array.getStatistics": { min: 1, max: 5 }, getValue: { min: 1, max: 2 }, setForegroundColor: { min: 1, max: 3 }, "Roi.setStrokeColor": { min: 1, max: 3 }, "Roi.setFillColor": { min: 1, max: 3 }, "Roi.setPosition": { min: 1, max: 3 }, "Roi.setProperty": { min: 1, max: 2 }, getRawStatistics: { min: 1, max: 6 }, "Stack.getStatistics": { min: 1, max: 6 }, getPixelSize: { min: 3, max: 4 } };
 function simArity(sig){
   var m = /\(([\s\S]*)\)/.exec(sig); if (!m) return null;
@@ -575,13 +681,24 @@ function simStaticChecks(prog, funcs){
         if (name === "charAt" || name === "contains"){
           /* R23-N13: 関数形式は存在しない。引数個数ではなく真の原因を示す（実行時と同一文面） */
           diags.push({ sev: "err", line: e.line, text: name + " は関数形式では使えません", cause: "ImageJ に " + name + "(...) という関数はありません。文字列メソッド s." + name + "(...) の形式で使います。" });
+        } else if (name === "matches"){
+          /* D-R7-3（収束判定ラウンド第6試行）: 公式には matches(string, regex) の
+             関数形式もあるが、このアプリで対応するのはメソッド形式だけ（項目の
+             note で開示済み）。従来はメソッド形式の sig から導いた引数個数 [1,1]
+             と照合され、「引数の数が違います」という虚偽原因で止まっていた。
+             R23-N13 と同じく真の原因を示す（実行時と同一文面） */
+          diags.push({ sev: "err", line: e.line, text: "matches は関数形式では使えません", cause: "公式には matches(string, regex) という関数形式もありますが、このアプリで対応するのは文字列メソッド s.matches(regex) の形式だけです。" });
         } else if (Object.prototype.hasOwnProperty.call(funcs, name)){
           if (e.args.length !== funcs[name].params.length)
             diags.push({ sev: "err", line: e.line, text: "関数 " + name + " の引数の数が違います", cause: "定義は " + funcs[name].params.length + " 個の引数ですが、" + e.args.length + " 個渡しています。" });
         } else if (!f && !Object.prototype.hasOwnProperty.call(SIM_EXTRA, name) && !Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, name) && !(advancedActive() && advancedNames().indexOf(name) >= 0)){
           diags.push({ sev: "err", line: e.line, text: "「" + name + "」は定義されていない関数です", cause: "関数リファレンスにも、このコード内の function 定義にもありません。綴り違いか、定義のし忘れの可能性があります。ImageJ ではここでエラーになり止まります。" });
         } else if (f){
-          var ar = SIM_ARITY_OVERRIDE[name] || simArity(f.sig);
+          /* CONV-R5-VBAIJ: SIM_ARITY_OVERRIDE は通常のオブジェクトのため、
+             "toString" のような名前では Object.prototype の同名プロパティを
+             拾って引数検証が無効化されていた（toString() が検証をすり抜け
+             "undefined" を返した）。自有プロパティだけを見る。 */
+          var ar = Object.prototype.hasOwnProperty.call(SIM_ARITY_OVERRIDE, name) ? SIM_ARITY_OVERRIDE[name] : simArity(f.sig);
           if (ar && (e.args.length < ar.min || e.args.length > ar.max))
             diags.push({ sev: "err", line: e.line, text: name + " の引数の数が違います", cause: "書式は " + f.sig + " で、引数は " + (ar.max === Infinity ? ar.min + " 個以上" : ar.min === ar.max ? ar.min + " 個" : ar.min + "〜" + ar.max + " 個") + "ですが、" + e.args.length + " 個渡しています。" });
         }
@@ -594,7 +711,12 @@ function simStaticChecks(prog, funcs){
       case "index": walkExpr(e.obj, line); walkExpr(e.ix, line); break;
       case "length": case "prop": walkExpr(e.obj, line); break;
       case "mcall": {
-        var STR_METHODS = { length: 1, contains: 1, startsWith: 1, endsWith: 1, charAt: 1, indexOf: 1, lastIndexOf: 1, matches: 1, toUpperCase: 1, toLowerCase: 1, trim: 1, toString: 1, substring: 1, replace: 1, split: 1 };
+        /* D-R8-1（収束判定ラウンド第7試行）: 実 ImageJ の文字列メソッド集合
+           （Interpreter.runStringFunction／getNumericStringFunction）に合わせる。
+           replaceAll は実在するのに欠けていたため追加し、メソッド形の無い
+           toString／split は外す（関数名としては funcByName／SIM_OFFICIAL で
+           認識されるため、ここの診断は出ない。実行時は evMethod が真の原因で止める） */
+        var STR_METHODS = { length: 1, contains: 1, startsWith: 1, endsWith: 1, charAt: 1, indexOf: 1, lastIndexOf: 1, matches: 1, toUpperCase: 1, toLowerCase: 1, trim: 1, substring: 1, replace: 1, replaceAll: 1 };
         if (!STR_METHODS[e.method] && !funcByName(e.method) && !Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, e.method) && !Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, "Array." + e.method))
           diags.push({ sev: "err", line: e.line, text: "「" + e.method + "」は定義されていないメソッドです", cause: "ImageJ の文字列・配列メソッドにも存在しない名前です。綴り違いの可能性があります。ImageJ ではここでエラーになり止まります。" });
         walkExpr(e.obj, line);
@@ -657,13 +779,13 @@ function simRunProgram(code, forkCtl, model){
   var out = { diags: [], steps: [], log: [], logLines: [], vars: [], img: null, mapping: null, halted: false, premise: "" };
   var bc = pracCheck(code);
   if (bc){
-    out.diags.push({ sev: "err", line: pracLine(code, bc.at), text: pracIssueText(code, bc), cause: "括弧や文字列が閉じていないと、ImageJ でも読み込めずエラーになります。まずここを直してください。" });
+    out.diags.push({ sev: "err", line: pracLine(code, bc.at), text: pracIssueText(code, bc), cause: "括弧や文字列が閉じていないと、ImageJ でも読み込めずエラーになります。まずここを直してください。", runtime: 1 });
     return out;
   }
   var prog;
   try { prog = simParse(code); }
   catch (e){
-    if (e && e.__simErr){ out.diags.push({ sev: "err", line: e.line, text: e.text, cause: e.cause }); return out; }
+    if (e && e.__simErr){ out.diags.push({ sev: "err", line: e.line, text: e.text, cause: e.cause, runtime: 1 }); return out; }
     throw e;
   }
   var funcs = Object.create(null);
@@ -736,7 +858,19 @@ function simRunProgram(code, forkCtl, model){
     var frame = S.scopes[S.scopes.length - 1];
     if (Object.prototype.hasOwnProperty.call(frame, name)) return frame[name];
     if (Object.prototype.hasOwnProperty.call(S.globals, name)) return S.globals[name];
-    throw simErr(node.line, "変数 " + name + " は、まだ値が代入されていません", "ImageJ では「Undefined variable」というエラーで止まります。関数の中からは、引数・その関数の中で作った変数・var で宣言した全体変数だけが見えます。");
+    /* CONV-R6-VBAIJ: 本体（関数の外）で作った変数は全体変数であり、
+       関数の中からも見える（Interpreter.java の lookupLocalVariable は
+       局所の次に全体の区画を探す）。従来は var 宣言した変数しか関数内
+       から見えず、本体の通常の代入で作った変数が読めなかった */
+    if (Object.prototype.hasOwnProperty.call(S.scopes[0], name)) return S.scopes[0][name];
+    throw simErr(node.line, "変数 " + name + " は、まだ値が代入されていません", "ImageJ では「Undefined variable」というエラーで止まります。関数の中からは、引数・その関数の中で作った変数・本体で作った変数・var で宣言した全体変数が見えます。");
+  }
+  /* D-R7-5（収束判定ラウンド第6試行）: readVar と同じ解決順で「定義済みか」
+     だけを判定する（複合代入の未定義左辺の扱いを実物に合わせるために使う） */
+  function simVarDefined(name){
+    if (name === "PI" || name === "nImages" || name === "nSlices" || name === "nResults") return true;
+    var frame = S.scopes[S.scopes.length - 1];
+    return Object.prototype.hasOwnProperty.call(frame, name) || Object.prototype.hasOwnProperty.call(S.globals, name) || Object.prototype.hasOwnProperty.call(S.scopes[0], name);
   }
   function writeVar(name, v){
     if (name === "PI" || name === "nImages" || name === "nSlices" || name === "nResults")
@@ -744,7 +878,12 @@ function simRunProgram(code, forkCtl, model){
     var frame = S.scopes[S.scopes.length - 1];
     if (Object.prototype.hasOwnProperty.call(frame, name)){ frame[name] = v; return; }
     if (Object.prototype.hasOwnProperty.call(S.globals, name)){ S.globals[name] = v; return; }
-    frame[name] = v; /* 新しい変数は今の範囲（関数の中ならその関数の中だけ）に作られる（ImageJ の仕様） */
+    /* CONV-R6-VBAIJ: 本体で作った全体変数への代入は、関数の中からでも
+       その全体変数を更新する（Interpreter.java の代入も同じ解決順）。
+       どこにも無い名前は、今の範囲（関数の中ならその関数の中だけ）に
+       新しく作られる */
+    if (Object.prototype.hasOwnProperty.call(S.scopes[0], name)){ S.scopes[0][name] = v; return; }
+    frame[name] = v;
   }
   S.writeVar = writeVar;
   function spendBudget(line){
@@ -755,6 +894,16 @@ function simRunProgram(code, forkCtl, model){
     if (simIsUnk(v)) return null;
     if (typeof v === "string") return v.length > 0;
     return !!v && v !== 0;
+  }
+  /* D-R10-IJ-8(c): 三項演算子の条件は Interpreter.ternaryOperatorValue が
+     「値 != 0.0」で判定する（checkBoolean はしないため NaN は真になる）。
+     文字列は getBooleanExpression の変換（"true"→1、"false"→0、それ以外は
+     parseDouble）を経た数値で判定する */
+  function ternCond(v){
+    if (simIsUnk(v)) return null;
+    if (typeof v === "string") v = v === "true" ? 1 : v === "false" ? 0 : simParseDouble(v);
+    if (typeof v !== "number") return null;
+    return v !== 0;
   }
   function num(v, line){
     if (simIsUnk(v)) return SIM_UNK;
@@ -770,7 +919,21 @@ function simRunProgram(code, forkCtl, model){
   /* 代入の右辺の型は、ImageJ では右辺の先頭で決まる（Interpreter.getExpressionType）。
      先頭が文字列なら文字列文脈（+ は連結）、数値なら数値文脈（文字列は数値として解釈され、できなければ NaN）。
      mode: undefined=従来（関数引数など。+ は連結）, 0=数値文脈, 1=文字列文脈 */
-  var SIM_STRFNS = { getString: 1, getTitle: 1, getInfo: 1, getArgument: 1, getVersion: 1, substring: 1, replace: 1, d2s: 1, toString: 1, fromCharCode: 1, "String.join": 1, "String.trim": 1, "Dialog.getString": 1, "List.get": 1, toLowerCase: 1, toUpperCase: 1, trim: 1, "File.getName": 1, "File.getParent": 1, "File.getDirectory": 1, "File.getNameWithoutExtension": 1, "String.format": 1, "String.buffer": 1, "IJ.pad": 1, toHex: 1, "IJ.checksum": 1, toBinary: 1, getResultString: 1, getMetadata: 1, getDir: 1, "Table.title": 1, "Table.headings": 1, "Table.getString": 1, "String.getResultsHeadings": 1, "List.getList": 1, "List.indexOf": 1, "Property.get": 1, "Property.getInfo": 1, "Property.getSliceLabel": 1, "Property.getList": 1, "Roi.getName": 1, "Roi.getProperty": 1, "Roi.getType": 1, "Roi.getGroupNames": 1, "RoiManager.getName": 1, selectionName: 1, "File.dateLastModified": 1, "File.openAsString": 1, "File.openAsRawString": 1, "File.isFile": 1, "File.isDirectory": 1 };
+  /* D-R10-IJ-3(a)(c)（収束判定ラウンド第9試行）: MacroConstants.stringFunctions と
+     Functions.isStringFunction（TABLE／ROI／PROPERTY／IMAGE／COLOR の文字列
+     メンバー）に照らして登録を是正した。欠落していた String.pad／String.paste／
+     Color.toString／Color.foreground／Color.background／Color.wavelengthToColor／
+     IJ.getFullVersion／IJ.getToolName／Image.title／Image.name／
+     Roi.getDefaultColor／Roi.getStrokeColor／Roi.getFillColor／Roi.getProperties／
+     Table.allHeadings／File.name／File.directory／File.nameWithoutExtension／
+     List.size／getDirectory／Dialog.getChoice／Dialog.getRadioButton／
+     Dialog.getImageChoice を追加（連結が NaN 化していた）。List.getValue は
+     STRING_FUNCTION だが代入では doNumericStringAssignment で数値化される
+     特殊扱いのため、assign 側で変換する（D-R10-IJ-2）。逆に File.isDirectory は
+     getExpressionType の FILE 分岐で数値文字列代入（STRING_FUNCTION）に
+     振り分けられるため、文字列関数として登録すると代入値が文字列 "1" に
+     なってしまうので除去した（File.isFile は未列挙で文字列のままが正しい） */
+  var SIM_STRFNS = { getString: 1, getTitle: 1, getInfo: 1, getArgument: 1, getVersion: 1, substring: 1, replace: 1, d2s: 1, toString: 1, fromCharCode: 1, getDirectory: 1, "String.join": 1, "String.trim": 1, "String.pad": 1, "String.paste": 1, "Dialog.getString": 1, "Dialog.getChoice": 1, "Dialog.getRadioButton": 1, "Dialog.getImageChoice": 1, "List.get": 1, "List.size": 1, toLowerCase: 1, toUpperCase: 1, trim: 1, "File.getName": 1, "File.getParent": 1, "File.getDirectory": 1, "File.getNameWithoutExtension": 1, "File.name": 1, "File.directory": 1, "File.nameWithoutExtension": 1, "String.format": 1, "String.buffer": 1, "IJ.pad": 1, toHex: 1, "IJ.checksum": 1, "IJ.getFullVersion": 1, "IJ.getToolName": 1, toBinary: 1, getResultLabel: 1, getResultString: 1, getMetadata: 1, getDir: 1, "Table.title": 1, "Table.headings": 1, "Table.getString": 1, "Table.allHeadings": 1, "String.getResultsHeadings": 1, "List.getList": 1, "List.indexOf": 1, "Property.get": 1, "Property.getInfo": 1, "Property.getSliceLabel": 1, "Property.getList": 1, "Roi.getName": 1, "Roi.getProperty": 1, "Roi.getProperties": 1, "Roi.getType": 1, "Roi.getGroupNames": 1, "Roi.getDefaultColor": 1, "Roi.getStrokeColor": 1, "Roi.getFillColor": 1, "RoiManager.getName": 1, "Image.title": 1, "Image.name": 1, "Color.toString": 1, "Color.foreground": 1, "Color.background": 1, "Color.wavelengthToColor": 1, selectionName: 1, "File.dateLastModified": 1, "File.openAsString": 1, "File.openAsRawString": 1, "File.isFile": 1 };
   var SIM_STR_METHODS = { substring: 1, replace: 1, replaceAll: 1, toUpperCase: 1, toLowerCase: 1, trim: 1, toString: 1 };
   /* 文字列文脈かどうかの推測評価（添字式の実評価）で、副作用のある形を実行しないための検査。
      関数呼び出し・増減・代入を含む式を判定のためだけに実行すると、本来1回だけの実行が
@@ -788,6 +951,10 @@ function simRunProgram(code, forkCtl, model){
     var n = node;
     for (;;){
       if (!n) return false;
+      /* IJ-R13-01（バッチ56）: 括弧つきの式は文字列文脈の先頭にはならない
+         （公式 getFactor の '(' 分岐は数値として評価する）。ただし括弧内が
+         + 連結そのものの場合は、従来どおり連結として扱う */
+      if (n.__paren && !(n.t === "bin" && n.op === "+")) return false;
       if (n.t === "str") return true;
       if (n.t === "bin" && n.op === "+"){ n = n.l; continue; }
       if (n.t === "tern") return simStartsStringy(n.a) || simStartsStringy(n.b);
@@ -821,30 +988,63 @@ function simRunProgram(code, forkCtl, model){
     if (ei >= 0){ var mant = s.slice(0, ei), ex = s.slice(ei + 1).replace(/^\+/, ""); if (mant.indexOf(".") < 0) mant += ".0"; return mant + "E" + ex; }
     return s;
   }
+  /* IJ-R13-02（バッチ56）: 項のトップが演算・比較・論理・増減・length、
+     または括弧つき因子（括弧内が + 連結そのものの場合を除く）の場合は、
+     内側に文字列リテラル等を含んでいても「文字列の項」ではない（数値項）。
+     従来は simTreeStringy のフォールバックが内側の文字列だけを見て
+     文字列項と誤分類し、!"1" や ("1"==1) の数値項が合算されずに文字列
+     連結されていた */
+  function simNumericTop(t){
+    if (!t) return false;
+    if (t.__paren) return !(t.t === "bin" && t.op === "+");
+    return t.t === "un" || t.t === "bin" || t.t === "logic" || t.t === "pre" || t.t === "post" || t.t === "length";
+  }
   /* 文字列文脈で「文字列の項」になるかどうか（getStringTerm が文字列として扱う形か。ユーザー関数も含む） */
   function simTermStringy(t){
     if (!t) return false;
+    /* IJ-R14-05（バッチ57）: 括弧つきの因子は、括弧内が + 連結そのものの
+       場合を除き、文字列の項ではない（公式 getStringTerm の '(' は
+       default 分岐で getStringExpression の数値ランに入る）。括弧内の
+       ノード種別（str／call 等）だけを見て連結扱いにすると、("2")+1 が
+       "21" になる */
+    if (t.__paren && !(t.t === "bin" && t.op === "+")) return false;
     if (t.t === "str" || t.t === "mcall") return true;
     if (t.t === "var"){ try { return typeof readVar(t) === "string"; } catch (err) { return false; } }
     if (t.t === "call") return !!SIM_STRFNS[t.name] || Object.prototype.hasOwnProperty.call(S.funcs, t.name);
     if (t.t === "path") return t.parts.join(".") === "File.separator";
     if (t.t === "index"){ if (!simProbeSafe(t)) return false; try { return typeof evExpr(t, 0) === "string"; } catch (err) { return false; } }
+    if (simNumericTop(t)) return false; /* IJ-R13-02 */
     return simTreeStringy(t);
   }
   /* 数値ラン（getStringExpression）を止める形か。文字列リテラル・文字列関数・文字列変数の手前でランは止まる。
      ユーザー関数はランを止めない（数値として取り込まれる） */
   function simStringForm(t){
     if (!t) return false;
+    /* IJ-R14-05（バッチ57）: simTermStringy と同じく、括弧つき因子
+       （括弧内が + 連結そのものの場合は除く）は数値ランを止めない */
+    if (t.__paren && !(t.t === "bin" && t.op === "+")) return false;
     if (t.t === "str" || t.t === "mcall") return true;
     if (t.t === "var"){ try { return typeof readVar(t) === "string"; } catch (err) { return false; } }
     if (t.t === "call") return !!SIM_STRFNS[t.name];
     if (t.t === "path") return t.parts.join(".") === "File.separator";
     if (t.t === "index"){ if (!simProbeSafe(t)) return false; try { return typeof evExpr(t, 0) === "string"; } catch (err) { return false; } }
+    if (simNumericTop(t)) return false; /* IJ-R13-02 */
     return simTreeStringy(t);
   }
   /* 文字列文脈の + 連結（getString / getStringTerm / getStringExpression 相当）：
      文字列の項の位置では文字列として取り、間の数値の項はランとして合計してから文字列化する */
   function evConcat(e){
+    /* IJ-R14-01（バッチ57）: 括弧で囲んだ連結の先頭がユーザー関数の
+       場合、公式は getStringTerm の '('→getStringExpression 経路で
+       数値因子として評価するため、連結として処理しない */
+    if (e.__paren){
+      var lmC = e; while (lmC.t === "bin" && lmC.op === "+") lmC = lmC.l;
+      if (lmC.t === "call" && Object.prototype.hasOwnProperty.call(S.funcs, lmC.name)){
+        var nvC = evExpr(simStripParen(e), 0);
+        if (simIsUnk(nvC)) return SIM_UNK;
+        return typeof nvC === "string" ? nvC : simFmtNum(nvC);
+      }
+    }
     var terms = [], node = e;
     while (node.t === "bin" && node.op === "+"){ terms.unshift(node.r); node = node.l; }
     terms.unshift(node);
@@ -874,7 +1074,379 @@ function simRunProgram(code, forkCtl, model){
     }
     return out;
   }
+  /* IJ-R13-03／UC-IJ-R13-01（バッチ56）: 数値因子の位置で、文字列を返す
+     組み込み関数・文字列メソッドの戻り値が数値化できない文字列なら、
+     公式 getFactor() の STRING_FUNCTION 分岐どおり "Numeric value
+     expected" で止める（戻り値が "NaN" そのものの場合と、数値文字列の
+     場合は後段の変換に委ねる）。ユーザー定義関数の文字列戻り値は、
+     公式の USER_FUNCTION 分岐どおり内容によらず "Numeric return value
+     expected" で止める。文字列リテラル・変数は対象外（NaN のまま進む
+     のが公式の仕様） */
+  var SIM_NUMERIC_ARG_FNS = { pow: 1, abs: 1, floor: 1, round: 1, sqrt: 1, exp: 1, log: 1, sin: 1, cos: 1, tan: 1, asin: 1, acos: 1, atan: 1, atan2: 1, minOf: 1, maxOf: 1, "Math.abs": 1, "Math.sqrt": 1, "Math.pow": 1, "Math.exp": 1, "Math.log": 1, "Math.log10": 1, "Math.floor": 1, "Math.ceil": 1, "Math.round": 1, "Math.sin": 1, "Math.cos": 1, "Math.tan": 1, "Math.asin": 1, "Math.acos": 1, "Math.atan": 1, "Math.atan2": 1, "Math.min": 1, "Math.max": 1, "Math.sqr": 1,
+    /* IJ-R14-06（バッチ57）: 公式 Functions.java で全引数が getArg()／
+       getFirstArg()＋getLastArg() の数値読みになる関数が許可リストから
+       漏れていた。d2s は IJ.d2s(getFirstArg(), (int)getLastArg())、
+       toHex／toBinary は (int)getArg() */
+    d2s: 1, toHex: 1, toBinary: 1,
+    /* IJ-R14-06（バッチ57）: 公式関数表（functions.html）と全数照合し、
+       全引数が座標・寸法等の数値位置であるものも漏れていたため追加
+       （getPixel／setPixel／描画・選択系／setSlice 等。文字列引数を
+       取りうる setColor／setThreshold 等は対象外のまま） */
+    getPixel: 1, setPixel: 1, drawLine: 1, drawRect: 1, drawOval: 1, fillRect: 1, fillOval: 1, makeRectangle: 1, makeOval: 1, makeLine: 1, lineTo: 1, moveTo: 1, setSlice: 1, setZCoordinate: 1, setLineWidth: 1,
+    /* IJ-R15-02（バッチ58）: 第2次リスト。公式 Functions.java で全引数が
+       getArg()／getFirstArg()／getNextArg() の数値読みになるものが
+       R14-06 の照合から漏れていた（wait／makePoint／makePolygon／
+       makeEllipse／色設定）。Stack 系はドット付き名が許可リストの
+       素名キーと一致せず検査対象外になっていたため、ドット付き名で
+       追加する（公式でも Stack 系は同じ数値読み） */
+    wait: 1, makePoint: 1, makePolygon: 1, makeEllipse: 1, setForegroundColor: 1, setBackgroundColor: 1,
+    "Stack.setPosition": 1, "Stack.setSlice": 1, "Stack.setChannel": 1, "Stack.setFrame": 1,
+    /* IJ-R16-01／02（バッチ59）: 第3次リスト。公式 Functions.java で
+       全引数が getArg()／getFirstArg()／getNextArg()／getLastArg()／
+       getExpression() の数値読みになるものが、基礎・高度の両経路で
+       許可リストから漏れていた（fromCharCode は全引数 getExpression、
+       changeValues は getImage() より前に引数を読む、Math.erf 等は
+       doMath の getArg、Stack.setDimensions は setDimensions の
+       getFirstArg／getNextArg／getLastArg、Roi.move は
+       setSelectionLocation 委譲、IJ.deleteRows は IJ ディスパッチャの
+       (int)getFirstArg()／(int)getLastArg()、Table 系は doTable の
+       deleteRows／setSelection／setLocAndSize）。高度ハンドラ側の
+       numArg／intA が NaN／0 に丸めて素通りしていたため、検査は
+       呼び出し共通入口（evCall）のこの表に集約するのが根治になる。
+       UC-IJ-R16-02 の状態充足再走査で確定した面も含む:
+       Stack.swap（従来は範囲エラーの虚偽原因で停止していた。公式は
+       swapStackImages の因子読みが範囲検査より先）、
+       Overlay.setPosition（overlaySetPosition は overlay の有無より
+       前に引数を読む）、Overlay.activateSelection／Fit.p／Fit.f
+       （状態を満たすと無言で誤値・無言通過していた） */
+    fromCharCode: 1, showProgress: 1, changeValues: 1, getResultLabel: 1,
+    "Math.constrain": 1, "Math.map": 1, "Math.erf": 1, "Math.toRadians": 1, "Math.toDegrees": 1,
+    "Color.wavelengthToColor": 1,
+    setLocation: 1, setSelectionLocation: 1, selectionContains: 1,
+    "Stack.setDimensions": 1, "Stack.setFrameRate": 1, "Stack.swap": 1,
+    "Roi.move": 1, "Roi.translate": 1, "Roi.setPosition": 1, "Roi.setStrokeWidth": 1, "Roi.setFontSize": 1, "Roi.setMinStrokeWidth": 1,
+    "RoiManager.select": 1,
+    "Overlay.drawLine": 1, "Overlay.setStrokeWidth": 1, "Overlay.setPosition": 1, "Overlay.activateSelection": 1,
+    "Overlay.indexAt": 1, "Overlay.moveTo": 1, "Overlay.lineTo": 1, "Overlay.drawRect": 1, "Overlay.drawEllipse": 1,
+    "Plot.setLimits": 1, "Plot.setFrameSize": 1, "Plot.setLineWidth": 1, "Plot.drawLine": 1,
+    "Table.deleteRows": 1, "Table.setSelection": 1,
+    "IJ.deleteRows": 1, "Array.getSequence": 1,
+    "Dialog.setLocation": 1, "Dialog.setInsets": 1,
+    makeRotatedRectangle: 1, setRGBWeights: 1, "Fit.p": 1, "Fit.f": 1,
+    /* IJ-R17-02（バッチ60）: 第4次リスト（無停止群）。公式 Functions.java
+       で全引数が getArg()／getFirstArg()／getNextArg()／getLastArg()／
+       getBooleanArg() の数値・真偽読みになるものが第3次リストまでの
+       許可リストから漏れていた（Stack.setFrameInterval は
+       cal.frameInterval = getArg()、Roi.setGroup／setDefaultGroup は
+       (int)getArg()、Roi.contains は (int)Math.round(getFirstArg())／
+       getLastArg()、RoiManager 系は rm の各メソッドの (int) 読み、
+       Plot.setLogScaleX／Y・Overlay の真偽系は getBooleanArg()、
+       Color.setForegroundValue／setBackgroundValue は Toolbar の
+       getArg()、Color.toString は (int) 読み×3、calibrate は
+       getCValue(getArg())、autoUpdate は getBooleanArg()）。
+       IJ-R17-03（虚偽原因停止群）の Stack.toggleChannel もここに含む
+       （公式は toggleChannel の (int)getArg() の因子読みが範囲検査
+       より先であり、NaN→0 化した値で範囲エラーが先に発火していた） */
+    "Stack.setFrameInterval": 1, "Stack.toggleChannel": 1,
+    "Roi.setGroup": 1, "Roi.setDefaultGroup": 1, "Roi.setUnscalableStrokeWidth": 1, "Roi.contains": 1,
+    "RoiManager.setGroup": 1, "RoiManager.selectGroup": 1, "RoiManager.selectPosition": 1, "RoiManager.getName": 1, "RoiManager.delete": 1,
+    "RoiManager.scale": 1, "RoiManager.rotate": 1, "RoiManager.translate": 1, "RoiManager.setPosition": 1,
+    "Plot.drawNormalizedLine": 1,
+    calibrate: 1, "Color.setForegroundValue": 1, "Color.setBackgroundValue": 1, "Color.toString": 1,
+    /* IJ-R27-01／03（バッチ70）: 第8次リスト。公式 Functions.java の
+       読み取り経路を主ディスパッチ case・共通実装の別名形まで機械
+       抽出して照合した結果の漏れ。isNaN は主ディスパッチ
+       case IS_NAN で Double.isNaN(getArg())、isActive は
+       isActive() の (int)getArg() と、どちらも doX メソッドを
+       持たない case 直処理形だったため第1〜7次列挙（doX 中心）
+       から漏れた。Overlay.update／removeSelection は
+       (int)getArg()、moveSelection は getFirstArg／getNextArg／
+       getLastArg、activateSelectionAndWait は共通実装
+       activateSelection の (int)getArg()（被覆済みの
+       activateSelection の別名形）。いずれも全引数が数値因子読み */
+    isNaN: 1, isActive: 1,
+    "Overlay.update": 1, "Overlay.removeSelection": 1, "Overlay.moveSelection": 1, "Overlay.activateSelectionAndWait": 1 };
+  /* IJ-R14-06（バッチ57）: 引数の一部だけが数値位置の関数。公式
+     Functions.java の読み取り経路で照合した（substring は第1引数が
+     getStringFunctionArg の文字列読みで、添字は getExpression()／
+     getLastArg()。String.pad／IJ.pad は pad() 共通実装で第1引数が
+     文字列・数値の両用、桁数は (int)getLastArg()。getResult 等は
+     第1引数が列名の文字列で、行位置だけが数値） */
+  var SIM_NUMERIC_ARG_POS = { substring: [1, 2], "String.pad": [1], "IJ.pad": [1], floodFill: [0, 1], drawString: [1, 2], getResult: [1], getResultString: [1], setResult: [1],
+    /* IJ-R15-02（バッチ58）: 一部だけが数値位置の第2次リスト。公式
+       Functions.java の読み取り経路で照合した（indexOf は第3引数の
+       開始位置が (int)getLastArg()、toString は doToString() が第1引数
+       を getExpression()・桁数を (int)getLastArg()、setFont はサイズが
+       (int)getNextArg()、setMinAndMax／setThreshold は getFirstArg()／
+       getNextArg()、setVoxelSize は第4引数の単位だけ文字列で他は数値、
+       getNumber は既定値が getLastArg()） */
+    indexOf: [2], toString: [0, 1], setFont: [1], setMinAndMax: [0, 1, 2], setThreshold: [0, 1], setVoxelSize: [0, 1, 2], getNumber: [1],
+    /* IJ-R16-01／02（バッチ59）: 一部だけが数値位置の第3次リスト。
+       公式 Functions.java の読み取り経路で照合した（charCodeAt は
+       getFirstString＋(int)getLastArg、newImage はタイトル・型の後に
+       幅・高さ・depth・z・t を (int)getNextArg／getLastArg、
+       Dialog.addNumber は既定値・小数桁・桁数が getNextArg、
+       addSlider は min／max／既定値／step が getNextArg／
+       getExpression、makeArrow は座標4つが数値で第5引数の options
+       だけ文字列、makeText／Plot.addText／Overlay.drawString は
+       文字列＋座標、Plot.setFontSize／setAxisLabelSize は
+       setPlotFontSize の (float)getFirstArg で第2引数は文字列の
+       スタイル指定、Array 系は doArray の各実装の (int)getLastArg／
+       getExpression、Table.get／getString／set は getResult／
+       getResultString／setResult と共通実装で既存の素名エントリと
+       対称、Table.setLocationAndSize は第5引数 title が文字列のため
+       位置指定、Roi.getPointPosition は UC-IJ-R16-02 の状態充足
+       再走査で確定（公式は PointRoi 検査の後に (int)getArg）） */
+    charCodeAt: [1], newImage: [2, 3, 4, 5, 6],
+    "Dialog.addNumber": [1, 2, 3], "Dialog.addSlider": [1, 2, 3, 4], "Dialog.addMessage": [1], "Dialog.addCheckbox": [1],
+    "Array.deleteIndex": [1], "Array.slice": [1, 2], "Array.rotate": [1], "Array.findMaxima": [1, 2], "Array.findMinima": [1, 2], "Array.resample": [1], "Array.trim": [1],
+    "Overlay.drawString": [1, 2, 3], "Overlay.setLabelFontSize": [0],
+    "Plot.addText": [1, 2], "Plot.setFontSize": [0], "Plot.setAxisLabelSize": [0],
+    "Table.get": [1], "Table.set": [1], "Table.getString": [1], "Table.setLocationAndSize": [0, 1, 2, 3],
+    "Roi.getPointPosition": [0],
+    makeArrow: [0, 1, 2, 3], makeText: [1, 2],
+    /* IJ-R17-02（バッチ60）: 一部だけが数値位置の第4次リスト。公式
+       Functions.java の読み取り経路で照合した（parseInt の基数は
+       (int)interp.getExpression()、Fit.getEquation は (int)getFirstArg()
+       で後続は変数 REF、Plot.setStyle は (int)getFirstArg() で第2引数
+       は文字列のスタイル指定、Dialog.addString の任意第3引数 columns
+       は (int)getNextArg()、addCheckboxGroup の行・列は
+       (int)getFirstArg()／getNextArg()、addRadioButtonGroup の行・列は
+       引数位置 2・3 の (int)getNextArg()）。
+       IJ-R17-03（虚偽原因停止群）の Property.setSliceLabel 第2引数も
+       ここに含む（公式は (int)getLastArg() の因子読みがスライス範囲
+       検査より先） */
+    parseInt: [1], "Fit.getEquation": [0], "Plot.setStyle": [0],
+    "Dialog.addString": [2], "Dialog.addCheckboxGroup": [0, 1], "Dialog.addRadioButtonGroup": [2, 3],
+    "Property.setSliceLabel": [1],
+    /* IJ-R18-01（バッチ61）: 第5次リスト。Array.fill の値引数は公式
+       Functions.java の fillArray() が getLastArg() で読む数値の因子
+       読みであり、Array.deleteValue のような isStringArg 分岐は無い。
+       従来は3表のいずれにも無く、文字列戻り値が未検査のまま NaN 化
+       して配列へ格納されていた */
+    "Array.fill": [1],
+    /* IJ-R20-01（バッチ63）: 第7次リスト。Table.showRowNumbers／
+       Table.showRowIndexes／Table.saveColumnHeader の第1引数は公式
+       Functions.java では真偽値を (int)getFirstArg()!=0 で読む数値
+       因子読みである（showRowNumbers 実装 L7565、ディスパッチ
+       L7300-7303 が両名をここへ送る。saveColumnHeaders L7576、
+       ディスパッチ L7304-7305）。getBooleanArg() ではないため分類先
+       は真偽表ではなくこの数値位置表。従来は全表のいずれにも無く
+       完全無検査で、高度ハンドラ側が文字列関数形を truthy として
+       無言で取り込んでいた。真偽関連の読み取り経路を全パターンで
+       列挙し直した結果（getBooleanArg 12箇所＋getBooleanExpression
+       直接使用2箇所＋真偽的数値読み5箇所＝19表面）、分類不一致の
+       残存はこの3表面のみであることをバッチ63で再確認した */
+    "Table.showRowNumbers": [0], "Table.showRowIndexes": [0], "Table.saveColumnHeader": [0],
+    /* IJ-R27-03／05（バッチ70）: 一部だけが数値位置の第8次リスト。
+       Overlay.getBounds は getOverlayElementBounds の
+       (int)getFirstArg() で、第2引数以降は getNextVariable の
+       参照引数（出力先）のため位置0のみ。Array.getVertexAngles は
+       getVertexAngles() の arm＝(int)interp.getExpression()
+       （第3引数）で、第1・第2引数は配列読みのため位置2のみ */
+    "Overlay.getBounds": [0], "Array.getVertexAngles": [2],
+    /* IJ-R27-04／06（バッチ70）: 第8次リスト。公式 Functions.java の
+       読み取り経路で照合した（Plot.addHistogram は getArray の後に
+       binWidth／binCenter を interp.getExpression() で読む L2319〜、
+       Plot.replace は replacePlot の (int)getFirstArg() L2721〜、
+       getHistogram は nBins の後に histMin＝getNextArg()／
+       histMax＝getLastArg() を読み、ビット深度エラーはその後
+       L1924〜。いずれも参照引数主体の関数の末尾スカラー位置が
+       第1〜7次列挙から漏れていた。getHistogram の values／counts は
+       参照引数、nBins はハンドラ側検査で被覆済みのため対象外） */
+    "Plot.addHistogram": [1, 2], "Plot.replace": [0], getHistogram: [3, 4],
+    /* IJ-R27-04 横断（バッチ70）: 同型残存。Plot.drawShapes は公式
+       drawShapes（L2501〜）が座標位置（rectangles で第1〜4引数、
+       boxes で第1〜6引数）を isArrayArg() で判定し、配列でなければ
+       getNextArg() のスカラー因子読みにする二形であり、スカラー形が
+       全表未登録で無言通過していた。配列を渡した場合は値が配列のため
+       検査は素通りし、公式どおりになる */
+    "Plot.drawShapes": [1, 2, 3, 4, 5, 6],
+    /* IJ-V-01〜V-04（バッチ70 ij-c）: 第9次リスト。公式 Functions.java の
+       読み取り経路で照合した（makeSelection の任意第4引数 n は
+       (int)getLastArg() の純因子読みで isStringArg 分岐なし、
+       setMinAndMax の任意第3引数 channels は (int)getLastArg()
+       ― 上の第2次エントリを [0,1,2] へ拡張 ―、Color.setForeground／
+       setBackground の共通実装 setForegroundOrBackground は
+       isStringArg でなければ位置1＝getNextArg()／位置2＝getLastArg()
+       の因子読み（位置0は二形のため USER_POS 側へ登録し、ここには
+       載せない非対称に注意）、Property.getSliceLabel の括弧付き任意
+       形は (int)getArg()。Plot.drawShapes のスカラー代替形
+       （位置1〜4、boxes では1〜6）は ij-b レーンが位置1〜6として
+       登録済みのため、本レーンでは重複登録しない） */
+    makeSelection: [3],
+    "Color.setForeground": [1, 2], "Color.setBackground": [1, 2],
+    "Property.getSliceLabel": [0],
+    /* IJ-R28-01（バッチ71）: File.openAsRawString の任意第2引数 maxBytes は
+       公式 Functions.java openAsRawString()（L4551〜）が
+       path＝getFirstString() の後、カンマがあれば
+       max＝(long)getNextArg()（＝getExpression の因子読み）で読む純因子
+       位置。宣言 syntax は1引数形のみだが高度ハンドラは arity(1,2) で
+       2引数形を実装済みであり、従来は5表のいずれにも無く無言受理されて
+       いた。バッチ70 ij-verify の「文字列読み」裁定は第1引数だけを見た
+       誤裁定であり、公式本体の直接読解で覆した（conv-r28 IJ §1／§3） */
+    "File.openAsRawString": [1] };
+  /* IJ-R17-02（バッチ60）: 文字列／数値の二形を持ち、公式が
+     isStringArg() のトークン種別で形を選ぶ関数。文字列関数の戻り値は
+     公式も文字列形へ進むため免除が正しく、ユーザー関数の戻り値だけが
+     USER_FUNCTION 分岐で因子停止する。simUserFactorCheck（ユーザー
+     関数の文字列戻り値だけを止める）で該当位置を検査する。
+     setColor／Color.set は文字列形（色名）でなければ数値読み、
+     setBatchMode は文字列でなければ getBooleanExpression、
+     makeSelection は文字列でなければ (int)getExpression、
+     Array.deleteValue は isStringArg() でなければ getExpression、
+     newArray の要素は isStringArg() でなければ getExpression で読む。
+     UC-IJ-R17-01 の裁定（バッチ60）: Fit.doFit／Fit.doWeightedFit／
+     setTool の第1引数も同じ二形であり、UC-IJ-R16-01 の決着（形選択は
+     トークン種別どおり）と同型に、ユーザー関数形は因子停止が正しい
+     （従来は戻り値を文字列として解釈し「式が分かりません」「ツール
+     名が認識できません」という真因でない原因で止めていた） */
+  var SIM_USER_NUMERIC_ARG_FNS = { setColor: 1, "Color.set": 1, setBatchMode: 1, newArray: 1,
+    /* バッチ70 機械抽出の同型（Array 系）: Array.concat は公式
+       concatArray() が要素ごとに isArrayArg／isStringArg を判定し、
+       それ以外を interp.getExpression() で読む newArray と同型の
+       形であり、ユーザー関数の文字列戻り値だけが因子停止する。
+       従来は二形表のいずれにも無く無言で文字列要素化していた */
+    "Array.concat": 1 };
+  var SIM_USER_NUMERIC_ARG_POS = { selectImage: [0], makeSelection: [0], "Array.deleteValue": [1],
+    "Fit.doFit": [0], "Fit.doWeightedFit": [0], setTool: [0],
+    /* IJ-R27-02（バッチ70）: 二形関数の第8次リスト。isOpen は公式
+       isOpen() が isStringArg() で文字列形（タイトル）を選び、
+       それ以外は (int)interp.getExpression() の数値因子読みに
+       なる。ユーザー関数トークンは文字列引数ではないため因子
+       読みへ進み停止するのが公式の仕様（文字列関数の戻り値は
+       文字列形へ進むため従来どおり免除） */
+    isOpen: [0],
+    /* IJ-R27-07（バッチ70）: Plot.useTemplate は公式 fromPlot（L2609〜）
+       が isStringArg() でタイトル文字列形を選び、それ以外は
+       (int)interp.getExpression() の画像ID読みになる二形関数。
+       ユーザー関数の戻り値は文字列引数トークンではないため因子読みへ
+       進み因子停止するのが公式（isOpen と同機構） */
+    "Plot.useTemplate": [0],
+    /* IJ-V-03（バッチ70 ij-c）: Color.setForeground／setBackground の
+       位置0は共通実装 setForegroundOrBackground の isStringArg 分岐に
+       よる二形（文字列形でなければ (int)interp.getExpression()）。
+       素名 setForegroundColor／setBackgroundColor とは別名形であり、
+       位置1・2は純因子読みとして NUMERIC_ARG_POS 側へ登録する */
+    "Color.setForeground": [0], "Color.setBackground": [0] };
+  /* IJ-R18-01（バッチ61）: 真偽因子位置（公式が getBooleanExpression()
+     ＋checkBoolean() で読む位置）。setOption の第2引数は公式
+     Functions.java の setOption() がこの読みであり、数値因子読み
+     （simFactorCheck）とは変換規則が違う（文字列経路では "true"→1／
+     "false"→0 が通り、"2" は checkBoolean で止まる）ため、専用の表と
+     検査（simBoolFactorCheck）で扱う */
+  var SIM_BOOL_ARG_POS = { setOption: [1],
+    /* IJ-R19-02（バッチ62）: 第6次リスト（誤分類群）。公式 Functions.java
+       で getBooleanArg()（＝getBooleanExpression()＋checkBoolean()）で
+       読む位置が、バッチ60（IJ-R17-02）で数値因子読みの
+       SIM_NUMERIC_ARG_FNS へ登録されていたため、正当な "true"／"false"
+       が虚偽停止し "2"／"0.5" が checkBoolean なしに通っていた。
+       真偽表へ移す（いずれも真偽引数は第1引数のみ） */
+    autoUpdate: [0], "Plot.setLogScaleX": [0], "Plot.setLogScaleY": [0],
+    "Overlay.drawLabels": [0], "Overlay.useNamesAsLabels": [0], "Overlay.selectable": [0],
+    "Roi.setAntiAlias": [0], "RoiManager.useNamesAsLabels": [0],
+    /* IJ-R19-01（バッチ62）: 第6次リスト（無検査群）。公式では同じく
+       getBooleanArg() で読むのに4表＋真偽表のいずれにも無く、文字列
+       戻り値が完全に無検査で素通りしていた（"abc" が NaN→false 化して
+       無言で誤分岐する）。真偽表へ新規登録する */
+    "Plot.freeze": [0], "Plot.enableLive": [0],
+    "RoiManager.restoreCentered": [0], "RoiManager.associateROIsWithSlices": [0] };
+  /* 括弧の印を剥がした実ノード（由来検査は括弧の有無に依らない） */
+  function simStripParen(node){
+    var n = node;
+    while (n && n.__paren){
+      var c = Object.assign({}, n); delete c.__paren; n = c;
+      break; /* __paren は最外の1層だけに付く */
+    }
+    return n;
+  }
+  /* IJ-R14-01（バッチ57）: ユーザー定義関数の文字列戻り値だけの検査。
+     条件位置・&&／|| の被演算子・三項条件など、公式が
+     getBooleanExpression の文字列経路（s1）を通る位置では、文字列
+     関数の戻り値は "true"／"false"／parseDouble 変換で進むのが公式の
+     仕様であり、ユーザー関数の戻り値だけが getExpression()→
+     getFactor() の USER_FUNCTION 分岐で内容によらず止まる */
+  function simUserFactorCheck(node, v, line){
+    if (!node || typeof v !== "string") return;
+    var n = simStripParen(node);
+    if (n.t === "call" && Object.prototype.hasOwnProperty.call(S.funcs, n.name))
+      throw simErr(line, "ユーザー関数 " + n.name + " の文字列の戻り値を数値として使っています（値：" + v + "）", "実 ImageJ では、ユーザー関数の戻り値が文字列だと \"Numeric return value expected\" エラーで止まります。文字列として使いたい場合は、代入するか文字列の連結で使ってください。");
+  }
+  function simFactorCheck(node, v, line){
+    if (!node || typeof v !== "string") return;
+    node = simStripParen(node);
+    if (node.t === "call" && Object.prototype.hasOwnProperty.call(S.funcs, node.name))
+      throw simErr(line, "ユーザー関数 " + node.name + " の文字列の戻り値を数値として使っています（値：" + v + "）", "実 ImageJ では、ユーザー関数の戻り値が文字列だと \"Numeric return value expected\" エラーで止まります。文字列として使いたい場合は、代入するか文字列の連結で使ってください。");
+    var isStrFn = (node.t === "call" && !!SIM_STRFNS[node.name]) || (node.t === "mcall" && !!SIM_STR_METHODS[node.method]);
+    if (!isStrFn) return;
+    if (v === "NaN") return;
+    var pd = simParseDouble(v);
+    if (pd === pd) return; /* 数値文字列は後段の変換に委ねる */
+    throw simErr(line, "数値が必要な場所で、数値でない文字列が返されました（値：" + v + "）", "実 ImageJ では \"Numeric value expected\" エラーで止まります。数値として使いたい場合は、数値に変換できる文字列が返るようにしてください。");
+  }
+  /* IJ-R18-01（バッチ61）: 真偽因子位置の検査（SIM_BOOL_ARG_POS）。
+     ユーザー関数の文字列戻り値は公式 getFactor() の USER_FUNCTION
+     分岐で内容によらず止まる（simUserFactorCheck に委ねる）。文字列
+     関数の戻り値は公式 getBooleanExpression の文字列経路どおり
+     "true"→1／"false"→0／それ以外は parseDouble で変換し、変換後に
+     0／1 でなければ checkBoolean で止める（"abc" は NaN になるため
+     停止、"2" も 0／1 でないため停止、"1"／"true" は通る）。文字列
+     リテラル・変数は因子位置の従来規則どおり対象外 */
+  function simBoolFactorCheck(node, v, line){
+    if (!node || typeof v !== "string") return;
+    simUserFactorCheck(node, v, line);
+    var n = simStripParen(node);
+    var isStrFn = (n.t === "call" && !!SIM_STRFNS[n.name]) || (n.t === "mcall" && !!SIM_STR_METHODS[n.method]);
+    if (!isStrFn) return;
+    var cv = v === "true" ? 1 : v === "false" ? 0 : simParseDouble(v);
+    if (cv !== 0 && cv !== 1)
+      throw simErr(line, "真偽値が必要な場所で、0 か 1 でない文字列が返されました（値：" + v + "）", "実 ImageJ では \"Boolean expected\" エラーで止まります。0／1（または \"true\"／\"false\"）になる文字列を返してください。");
+  }
+  /* IJ-R14-02（バッチ57）: 比較演算で公式 getBooleanExpression が
+     文字列比較（s1 経路）を取るかどうか。左辺の先頭トークンが
+     STRING_CONSTANT／STRING_FUNCTION／文字列変数等のときだけ文字列
+     比較になり、USER_FUNCTION と括弧因子は数値評価（getExpression）
+     になる。値が文字列で、由来がユーザー関数でも括弧でもなければ
+     文字列経路とみなす */
+  function simCmpStrLeft(node, acc){
+    if (typeof acc !== "string") return false;
+    if (!node || node.__paren) return false;
+    if (node.t === "call" && Object.prototype.hasOwnProperty.call(S.funcs, node.name)) return false;
+    return true;
+  }
   function evExpr(e, mode){
+    /* IJ-R13-01（バッチ56）: 括弧つきの式は、文字列文脈（mode 1）と
+       文字列の三項代入（mode 2）を除き、公式 getFactor() の '(' 分岐
+       どおり getBooleanExpression の変換を受ける（"true"→1、"false"→0、
+       それ以外は parseDouble）。連結そのもの（bin／logic／tern の形）は
+       対象外とし、従来の評価を保つ */
+    if (e && e.__paren && mode !== 1 && mode !== 2){
+      var inner = Object.assign({}, e); delete inner.__paren;
+      /* IJ-R14-04（バッチ57）: 括弧内が + 連結で先頭が文字列式のとき、
+         公式 '(' 分岐の getBooleanExpression は s1 = getString() で
+         連結結果まで文字列として読み切ってから変換する。数値文脈
+         （mode 0）のまま評価すると "true"+"" の各項が先に parseDouble
+         されて NaN になり、変換前の文字列が失われる。先頭がユーザー
+         関数の場合は公式も数値経路（getExpression）になるため除く */
+      var pv;
+      if (inner.t === "bin" && inner.op === "+"){
+        var lmP = inner; while (lmP.t === "bin" && lmP.op === "+") lmP = lmP.l;
+        var lmUser = lmP.t === "call" && Object.prototype.hasOwnProperty.call(S.funcs, lmP.name);
+        pv = evExpr(inner, (!lmUser && simStartsStringy(inner)) ? 1 : mode);
+      } else pv = evExpr(inner, mode);
+      /* IJ-R14-01（バッチ57）: 括弧経由でもユーザー関数の文字列戻り値は
+         公式 getFactor() の USER_FUNCTION 分岐で止まる。文字列関数は
+         括弧内が getBooleanExpression の s1 経路で変換されるため対象外
+         （ユーザー関数分だけを検査する） */
+      simUserFactorCheck(inner, pv, e.line);
+      /* IJ-R14-04（バッチ57）: 括弧内が + 連結そのものの形でも、公式
+         '(' 分岐は getString() で連結結果まで読み切ってから同じ変換を
+         かける。連結であることは変換の免除理由にならないため、bin 形
+         も変換対象に含める（logic／tern は従来どおり対象外） */
+      if (typeof pv === "string" && inner.t !== "logic" && inner.t !== "tern")
+        return pv === "true" ? 1 : pv === "false" ? 0 : simParseDouble(pv);
+      return pv;
+    }
     switch (e.t){
       case "num": return e.v;
       case "str": return e.v;
@@ -887,29 +1459,80 @@ function simRunProgram(code, forkCtl, model){
       }
       case "index": {
         var ob = evExpr(e.obj), ix = evExpr(e.ix, 0);
+        /* IJ-R14-01／IJ-R14-03（バッチ57）: 添字は公式 getIndex()→
+           getExpression()→getFactor() で評価されるため、関数の文字列
+           戻り値も因子位置と同じ検査を受ける（リテラル・変数は対象外で
+           NaN→0 の公式仕様を維持） */
+        simFactorCheck(e.ix, ix, e.line);
         if (simIsUnk(ob) || simIsUnk(ix)) return SIM_UNK;
         ix = simInt(num(ix, e.line)); /* 添字は (int) 切捨て変換される。小数の添字で undefined を読んだり負方向へずれたりしない */
         if (Array.isArray(ob)){
           if (ix < 0 || ix >= ob.length) throw simErr(e.line, "配列の範囲外（" + ix + "）を読もうとしています", "配列の要素数は " + ob.length + " で、番号は 0〜" + (ob.length - 1) + " です。ImageJ ではここでエラーになり止まります。");
           return ob[ix];
         }
+        /* D-R7-2（収束判定ラウンド第6試行）: 配列でない確定値（文字列・数値・
+           真偽値）への添字読みは、実 ImageJ では Interpreter.getArrayElement が
+           "Array expected" エラーで止める。従来は未確定値として素通りさせて
+           いたため、エラーになるべきコードが「実行時に決まる値」で表示されて
+           いた。要素代入側（配列でないものに要素代入はできません）と揃え、
+           確定した非配列だけをエラーにする（未確定値は従来どおり素通り）。 */
+        if (typeof ob === "string" || typeof ob === "number" || typeof ob === "boolean")
+          throw simErr(e.line, "配列でないものを添字で読むことはできません", "添字 [ ] で要素を読めるのは配列だけです。ImageJ ではここで \"Array expected\" エラーになり止まります。文字列の1文字を取りたい場合は substring や charAt を使います。");
         return SIM_UNK;
       }
       case "un": {
         var u = evExpr(e.e, 0);
         if (e.op === "!"){
-          if (simIsUnk(u)) return SIM_UNK;
+          // XPATH-R10-11 是正（バッチ53）：素の SIM_UNK を返すと記号木が
+          // 失われ、!(a > 10) が (a > 10) と無関係な新しい原子として
+          // 精緻化され、自己矛盾パスが列挙されていた。evBinOp と同じく
+          // symbolic を保持して返す。
+          if (simIsUnk(u)) return { __unk: 1, symbolic: { kind: "unknown", op: "!", a: ijSymbol(u) } };
+          /* IJ-R14-01（バッチ57）: 単項 ! の被演算子は公式 getFactor()
+             の再帰で評価されるため、関数の文字列戻り値も因子位置と
+             同じ検査を受ける（リテラル・変数は IJ-R12-01 の固定どおり
+             simParseDouble 変換のみで対象外） */
+          simFactorCheck(e.e, u, e.line);
+          /* IJ-R12-01（バッチ55）：単項 ! の被演算子は公式 Interpreter.java
+             の getFactor() が数値文字列を Tools.parseDouble で数値化してから
+             0.0／1.0 判定する。&&／||（getBooleanExpression 経由）と違い
+             "true"→1／"false"→0 の特別扱いは無い（!"true" は parseDouble で
+             NaN となり実 ImageJ でも "Boolean expected" エラー）。変換は
+             simParseDouble のみとし、エラー表示には変換前の値を出す。 */
+          var uOrig = u;
+          if (typeof u === "string") u = simParseDouble(u);
           if (u === 0 || u === 1) return u === 0 ? 1 : 0;
-          throw simErr(e.line, "「!」の相手が 0 か 1 になっていません（値：" + simFmt(u) + "）", "ImageJ では「!」は真偽値にだけ使え、0 か 1 でない値では \"Boolean expected\" エラーになります。");
+          throw simErr(e.line, "「!」の相手が 0 か 1 になっていません（値：" + simFmt(uOrig) + "）", "ImageJ では「!」は真偽値にだけ使え、0 か 1 でない値では \"Boolean expected\" エラーになります。");
         }
+        if (simIsUnk(u)) return { __unk: 1, symbolic: { kind: "unknown", op: e.op, a: ijSymbol(u) } };
+        /* IJ-R13-03（バッチ56）: 単項 -／~ の相手が文字列関数の非数値の
+           戻り値なら "Numeric value expected" で止める（! は IJ-R12-01
+           の固定どおり対象外） */
+        if (e.op === "-" || e.op === "~") simFactorCheck(e.e, u, e.line);
         var un = num(u, e.line); return simIsUnk(un) ? SIM_UNK : (e.op === "-" ? -un : e.op === "~" ? ~un : un);
       }
       case "logic": {
         /* ImageJ の && / || : 短絡評価せず両辺を必ず評価し、両辺とも 0 か 1 でなければエラー */
         var ll = evExpr(e.l, 0), lr = evExpr(e.r, 0);
-        if (simIsUnk(ll) || simIsUnk(lr)) return SIM_UNK;
-        if (ll !== 0 && ll !== 1) throw simErr(e.line, "「" + e.op + "」の左辺が 0 か 1 になっていません（値：" + simFmt(ll) + "）", "ImageJ では && / || の両辺は真偽値（0 か 1）でなければエラーになります。短絡評価もしないため、右辺は左辺の結果にかかわらず必ず評価されます。");
-        if (lr !== 0 && lr !== 1) throw simErr(e.line, "「" + e.op + "」の右辺が 0 か 1 になっていません（値：" + simFmt(lr) + "）", "ImageJ では && / || の両辺は真偽値（0 か 1）でなければエラーになります。短絡評価もしないため、右辺は左辺の結果にかかわらず必ず評価されます。");
+        // XPATH-R10-11 是正（バッチ53）：! と同じく symbolic を保持する
+        // （(a > 10) && (a < 5) のような不可能な組合せを精緻化で落とせる）。
+        if (simIsUnk(ll) || simIsUnk(lr)) return { __unk: 1, symbolic: { kind: "unknown", op: e.op, a: ijSymbol(ll), b: ijSymbol(lr) } };
+        /* IJ-R14-01（バッチ57）: &&／|| の被演算子も、ユーザー関数の
+           文字列戻り値なら公式 getBooleanExpression→getExpression()→
+           getFactor() の USER_FUNCTION 分岐で止まる。文字列関数の
+           戻り値は s1 経路の変換で進むためユーザー関数分だけ検査する */
+        simUserFactorCheck(e.l, ll, e.line);
+        simUserFactorCheck(e.r, lr, e.line);
+        /* IJ-R11-01: && / || のオペランドも getLogicalExpression2 が両辺を
+           getBooleanExpression で取得するため、条件位置（condBool）と同じ
+           文字列変換を受ける（"true"→1、"false"→0、それ以外は parseDouble）。
+           変換後に 0／1 でなければ checkBoolean で停止する（"2" や "abc" は
+           実 ImageJ でもエラーで一致）。エラーメッセージには変換前の値を出す */
+        var lo = ll, ro = lr;
+        if (typeof ll === "string") ll = ll === "true" ? 1 : ll === "false" ? 0 : simParseDouble(ll);
+        if (typeof lr === "string") lr = lr === "true" ? 1 : lr === "false" ? 0 : simParseDouble(lr);
+        if (ll !== 0 && ll !== 1) throw simErr(e.line, "「" + e.op + "」の左辺が 0 か 1 になっていません（値：" + simFmt(lo) + "）", "ImageJ では && / || の両辺は真偽値（0 か 1）でなければエラーになります。短絡評価もしないため、右辺は左辺の結果にかかわらず必ず評価されます。");
+        if (lr !== 0 && lr !== 1) throw simErr(e.line, "「" + e.op + "」の右辺が 0 か 1 になっていません（値：" + simFmt(ro) + "）", "ImageJ では && / || の両辺は真偽値（0 か 1）でなければエラーになります。短絡評価もしないため、右辺は左辺の結果にかかわらず必ず評価されます。");
         return e.op === "&&" ? (ll & lr) : (ll | lr);
       }
       case "path": {
@@ -919,7 +1542,21 @@ function simRunProgram(code, forkCtl, model){
       case "prop": return SIM_UNK;
       case "mcall": return evMethod(e, mode);
       case "pre": case "post": {
-        var tgt = e.e, cur = evExpr(tgt), nn = num(cur, e.line);
+        var tgt = e.e;
+        /* D-R10-IJ-4: 配列要素の増減は添字を1回だけ評価する
+           （Interpreter.getFactor は getArrayElement で要素参照を1回だけ
+           取得し、同じ要素を増減する）。従来は読み（evExpr）と書き
+           （setTarget）で添字式が2回評価され、a[i++]++ で別の要素が
+           書き換わっていた */
+        if (tgt.t === "index"){
+          var refP = captureIndex(tgt, e.line);
+          var curP = readIndexRef(refP, e.line), nnP = num(curP, e.line);
+          if (simIsUnk(nnP)) return SIM_UNK;
+          var nvP = nnP + (e.op === "++" ? 1 : -1);
+          writeIndexRef(refP, nvP, e.line);
+          return e.t === "pre" ? nvP : nnP;
+        }
+        var cur = evExpr(tgt), nn = num(cur, e.line);
         if (simIsUnk(nn)) return SIM_UNK;
         var nv = nn + (e.op === "++" ? 1 : -1);
         setTarget(tgt, nv, e.line);
@@ -927,35 +1564,160 @@ function simRunProgram(code, forkCtl, model){
       }
       case "bin": {
         if (mode === 1 && e.op === "+") return evConcat(e);
-        return evBin(e, mode);
+        /* IJ-R13-01（バッチ56）: + 以外の二項演算の被演算子は数値文脈
+           （mode 0）で評価する。文字列文脈の mode 1 がそのまま伝播すると、
+           括弧つき文字列因子が公式の true／false 変換を受けない */
+        return evBin(e, e.op === "+" ? mode : 0);
       }
       case "tern": {
         if (e.a.t === "str" || e.b.t === "str"){
-          /* 文字列の三項演算子は代入文の中でのみ可（1.54u9 以降、doTernaryStringAssignment） */
-          if (mode !== 1) throw simErr(e.line, "文字列を返す三項演算子は、代入文の中でのみ使えます", "ImageJ 1.54u9 以降、文字列の三項演算子は代入文に限り使えます。式の中では \"String operands not supported\" エラーになります。");
-          var cs = truthy(evExpr(e.c, 0));
+          /* D-R10-IJ-8(d): 文字列の三項演算子は、代入文の右辺に直接書いた
+             場合だけ可（doTernaryStringAssignment は '=' のみ・右辺先頭が
+             変数で '?' の直後が文字列定数の形だけを TERNARY_STRING とする）。
+             print の引数や連結の中など式の位置では、文字列文脈（mode 1）でも
+             ternaryOperatorValue が "String operands not supported" で止める。
+             代入の直接の右辺では assign 側が mode 2 を渡す */
+          if (mode !== 2) throw simErr(e.line, "文字列を返す三項演算子は、代入文の中でのみ使えます", "ImageJ では、文字列の三項演算子は代入文の右辺に直接書いた場合に限り使えます。式の中では \"String operands not supported\" エラーになります。");
+          var cs = ternCond(evExpr(e.c, 0));
           if (cs === null) return SIM_UNK;
           return evExpr(cs ? e.a : e.b, 1);
         }
-        var c = truthy(evExpr(e.c, 0));
+        var cvT = evExpr(e.c, 0);
+        /* IJ-R14-01（バッチ57）: 三項条件も条件位置と同じく、ユーザー
+           関数の文字列戻り値なら公式の経路で止まる（文字列関数は
+           ternCond の変換で進むためユーザー関数分だけ検査する） */
+        simUserFactorCheck(e.c, cvT, e.line);
+        var c = ternCond(cvT);
         if (c === null) return SIM_UNK;
-        /* 三項演算子は選ばれた側だけを評価する（実 ImageJ の意味論）。
-           選ばれなかった側の関数実行・出力・副作用・エラーは一切現れない */
-        var sel = evExpr(c ? e.a : e.b, 0);
+        /* 三項演算子は選ばれた側だけを評価する。実 ImageJ
+           （Interpreter.ternaryOperatorValue）は選ばれなかった側も
+           getExpression で読み進めるため、その中の関数呼び出しの
+           副作用や未定義変数のエラーが現れるが、このモデルでは
+           値の意味論（選ばれた側の値）だけを再現し、選ばれなかった
+           側の副作用・エラーは再現しない（CONV-R6-VBAIJ で記録） */
+        var selNode = c ? e.a : e.b;
+        var sel = evExpr(selNode, 0);
+        /* IJ-R14-01（バッチ57）: 数値三項枝は公式 ternaryOperatorValue
+           が getExpression() で評価するため、関数の文字列戻り値も
+           因子位置と同じ検査を受ける */
+        simFactorCheck(selNode, sel, e.line);
         return typeof sel === "string" ? SIM_UNK : sel;
       }
       case "assign": {
         var isComp = e.op !== "=";
+        /* UC-IJ-R14-01 裁定・是正（バッチ57）: 複合代入の右辺がユーザー
+           関数の単純呼び出しだけの形は、公式では doAssignment() が
+           右辺先頭トークン（pc+2）で USER_FUNCTION と判定して
+           doUserFunctionAssignment() へ振り分ける。複合代入演算子は
+           Tokenizer が PLUS_EQUAL 等の1トークンとして読むため単純
+           代入と同じオフセットで判定でき、単純呼び出し形では演算子が
+           '=' でないことから "'=' expected" エラーになる（戻り値の型に
+           よらない）。右辺が式の形（f()+0 等）は従来どおり数値経路の
+           因子検査で止まる。文字列関数（List.get 等）の複合代入は
+           doStringAssignment の経路が別途あり、本裁定の対象外として
+           従来の扱いを保持する */
+        if (isComp && e.target.t === "var" && e.v.t === "call" && !e.v.__paren && Object.prototype.hasOwnProperty.call(S.funcs, e.v.name))
+          throw simErr(e.line, "ユーザー関数の呼び出しへの複合代入は使えません", "実 ImageJ では、右辺がユーザー関数の呼び出しだけの複合代入は \"'=' expected\" エラーになります。いったん別の変数へ代入してから計算してください。");
+        /* IJ-R15-01（バッチ58）: 配列要素ターゲットの同形。公式
+           Interpreter.doArrayElementAssignment() は右辺先頭トークンで
+           型を判定し、事前の "'=' expected" エラーは STRING／ARRAY 型
+           だけが対象で USER_FUNCTION は含まれない。その後の
+           USER_FUNCTION 分岐は、単純呼び出し形なら演算子を見ずに
+           戻り値をそのまま要素へ setValue／setString する（バッチ57の
+           是正は変数ターゲットのみで、要素側は数値複合演算に化けて
+           いた）。式の形（f()+0 等）は従来どおり因子検査で止まる */
+        if (isComp && e.target.t === "index" && e.v.t === "call" && !e.v.__paren && Object.prototype.hasOwnProperty.call(S.funcs, e.v.name)){
+          var idxRefUF = captureIndex(e.target, e.line);
+          var rvUF = evExpr(e.v, 0);
+          if (Array.isArray(rvUF))
+            throw simErr(e.line, "配列の要素に配列は代入できません", "実 ImageJ では \"Arrays of arrays not supported\" エラーになります。配列の中に配列は入れられません。");
+          writeIndexRef(idxRefUF, rvUF, e.line);
+          return rvUF;
+        }
+        /* D-R8-2（収束判定ラウンド第7試行）: 配列要素への複合代入で右辺が文字列式の
+           とき、実 ImageJ（Interpreter.doArrayElementAssignment）は配列の拡張より
+           前に "'=' expected" エラーにする。D-R7-4 の「要素への複合代入は常に
+           数値処理」という読みはデフォルト分岐だけを見たもので、STRING／ARRAY 型の
+           右辺は事前に弾かれる（v1.54p／master とも同じ）。スカラー側と同じ
+           simStartsStringy の分類で、拡張（curFirst の読み）より前に止める */
+        if (isComp && e.target.t === "index" && simStartsStringy(e.v))
+          throw simErr(e.line, "配列要素への複合代入に文字列は使えません", "実 ImageJ では、右辺が文字列の複合代入は \"'=' expected\" エラーになります。要素へ文字列を入れる場合は = で代入してください。");
         var curFirst = null;
-        if (isComp && e.target.t === "index"){
+        /* D-R10-IJ-4: 配列要素への複合代入は添字を1回だけ評価する
+           （Interpreter.doArrayElementAssignment は getIndex() で添字を
+           1回だけ評価し、同じ要素を読んで書き戻す）。従来は読み・拡張・
+           書き戻しで添字式が3回評価され、a[i++] += 5 で別の要素へ
+           書き込んでいた。複合代入のときだけ参照を先に確定する
+           （通常の = は右辺→添字の評価順が実物どおりのため触らない） */
+        var idxRef = (isComp && e.target.t === "index") ? captureIndex(e.target, e.line) : null;
+        if (idxRef){
           /* 複合代入でも要素代入と同じく、範囲外なら先に配列が拡張されてから読み取る（doArrayElementAssignment） */
-          var ob0 = evExpr(e.target.obj), ix0 = simInt(num(evExpr(e.target.ix), e.line));
-          if (Array.isArray(ob0) && ix0 >= 0 && ix0 >= ob0.length){ expandArr(ob0, ix0, e.line); curFirst = ob0[ix0]; }
-          else curFirst = evExpr(e.target);
-        } else if (isComp) curFirst = evExpr(e.target); /* 複合代入は右辺の評価より前に左辺の値を読む（getAssignmentExpression） */
-        var rv = evExpr(e.v, isComp ? 0 : (simStartsStringy(e.v) ? 1 : 0));
+          if (Array.isArray(idxRef.ob) && idxRef.ix >= 0 && idxRef.ix >= idxRef.ob.length){ expandArr(idxRef.ob, idxRef.ix, e.line); curFirst = idxRef.ob[idxRef.ix]; }
+          else curFirst = readIndexRef(idxRef, e.line);
+        } else if (isComp){
+          /* D-R7-5（収束判定ラウンド第6試行）: 未定義変数への複合代入は、
+             実 ImageJ では数値側（getAssignmentExpression）が 0.0 で変数を
+             作ってから演算する。文字列側（doStringAssignment）は変数が
+             無ければ "Undefined identifier" エラー。従来はどちらの場合も
+             「まだ値が代入されていません」で止まっていた */
+          if (e.target.t === "var" && !simVarDefined(e.target.name)){
+            if (simStartsStringy(e.v))
+              throw simErr(e.line, "変数 " + e.target.name + " は、まだ値が代入されていません", "ImageJ では「Undefined identifier」というエラーで止まります。文字列を += でつなぐ前に、まず = で代入してください。");
+            curFirst = 0;
+          } else curFirst = evExpr(e.target); /* 複合代入は右辺の評価より前に左辺の値を読む（getAssignmentExpression） */
+        }
+        if (isComp && e.target.t === "var" && simStartsStringy(e.v)){
+          /* D-R7-4（収束判定ラウンド第6試行）: 実 ImageJ の代入は右辺の型で
+             振り分けられる（Interpreter.doAssignment → getExpressionType）。
+             右辺が文字列式なら doStringAssignment になり、+= は連結、+= 以外は
+             "'=' or '+=' expected" エラー。左辺の型は問わない（数値変数への
+             n += "2" も "12" という文字列になる）。従来は複合代入を常に数値
+             演算で処理していたため、s += "b" が NaN、s="5" の s += "2" が 7、
+             s -= "b" が NaN（実物はエラー）になっていた。配列要素への複合
+             代入は doArrayElementAssignment が常に数値で処理するため対象外。
+             （第7試行 D-R8-2 で訂正：要素側も型チェックが先行し、文字列／
+             配列の右辺はエラーになる。assign 冒頭と rv 確定後で処理する） */
+          if (e.op !== "+=")
+            throw simErr(e.line, "文字列への複合代入は += だけです", "ImageJ では、右辺が文字列の複合代入は +=（連結）だけで、" + e.op + " は \"'=' or '+=' expected\" エラーになります。");
+          var srv = evExpr(e.v, 1);
+          if (simIsUnk(curFirst) || simIsUnk(srv)){ setTarget(e.target, SIM_UNK, e.line); return SIM_UNK; }
+          var conc = (typeof curFirst === "string" ? curFirst : simFmt(curFirst)) + (typeof srv === "string" ? srv : simFmt(srv));
+          setTarget(e.target, conc, e.line);
+          return conc;
+        }
+        /* D-R10-IJ-8(d): 文字列の三項演算子は代入の直接の右辺だけ mode 2 で許す */
+        /* IJ-R14-04（バッチ57）: 右辺先頭が括弧の代入は、公式
+           getExpressionType() が '(' を見て VALUE（数値代入）に振り
+           分けるため、括弧内が + 連結でも文字列文脈にはならない */
+        var rvMode = isComp ? 0 : (e.v.__paren ? 0 : (simStartsStringy(e.v) ? 1 : 0));
+        if (!isComp && e.v.t === "tern" && (e.v.a.t === "str" || e.v.b.t === "str")) rvMode = 2;
+        var rv = evExpr(e.v, rvMode);
+        /* D-R10-IJ-2／D-R10-IJ-3(c): getExpressionType で STRING_FUNCTION
+           （数値文字列代入）に振り分けられる関数は、代入で
+           doNumericStringAssignment が値を数値化する（"NaN" は NaN、
+           List.getValue ではそれ以外の非数値は "Numeric value expected"
+           で停止）。対象は List.getValue と File.isDirectory
+           （getExpressionType の FILE 分岐の列挙分）。従来は文字列のまま
+           変数に入り、後続の演算が文字列連結化していた */
+        if (!isComp && e.v.t === "call" && (e.v.name === "List.getValue" || e.v.name === "File.isDirectory") && typeof rv === "string"){
+          if (rv === "NaN") rv = NaN;
+          else {
+            var gv = simParseDouble(rv);
+            if (gv !== gv && e.v.name === "List.getValue") throw simErr(e.line, "List.getValue の値が数値ではありません（値：" + rv + "）", "ImageJ では List.getValue の代入は値を数値として解釈し、解釈できない場合は \"Numeric value expected\" エラーで止まります。文字列として読みたい場合は List.get を使ってください。");
+            rv = gv;
+          }
+        }
+        /* D-R8-2: 右辺が配列の代入の振り分け（実 ImageJ の doAssignment は
+           右辺の型で doArrayAssignment 等へ振り分ける）。要素への代入は
+           演算子より先に型チェックが効き "Arrays of arrays not supported"
+           エラー。スカラーへの複合代入で右辺が配列なら "'=' expected"
+           エラー。スカラーへの = の配列代入は通常の配列代入として通す */
+        if (Array.isArray(rv) && e.target.t === "index")
+          throw simErr(e.line, "配列の要素に配列は代入できません", "実 ImageJ では \"Arrays of arrays not supported\" エラーになります。配列の中に配列は入れられません。");
+        if (Array.isArray(rv) && isComp)
+          throw simErr(e.line, "配列への複合代入は使えません", "実 ImageJ では、右辺が配列の複合代入は \"'=' expected\" エラーになります。配列の代入は = で行ってください。");
         if (isComp) rv = evBin({ t: "bin", op: e.op.charAt(0), l: { t: "lit", v: curFirst }, r: { t: "lit", v: rv }, line: e.line }, 0);
-        setTarget(e.target, rv, e.line);
+        if (idxRef) writeIndexRef(idxRef, rv, e.line); else setTarget(e.target, rv, e.line);
         return rv;
       }
       case "call": return evCall(e);
@@ -973,10 +1735,44 @@ function simRunProgram(code, forkCtl, model){
     var fill = (ob.length > 0 && typeof ob[0] === "string") ? "undefined" : NaN;
     for (var k = ob.length; k <= ix; k++) ob[k] = fill;
   }
+  /* D-R10-IJ-4: 添字式を1回だけ評価して対象要素を確定する参照。
+     readIndexRef／writeIndexRef は evExpr の index 読み・setTarget の
+     index 書きと同一の意味論（範囲検査・自動拡張・未確定値の素通り）を、
+     確定済みの (配列, 添字) に対して行う */
+  function captureIndex(tgt, line){
+    var ob = evExpr(tgt.obj), ixv = evExpr(tgt.ix);
+    /* IJ-R14-03（バッチ57）: 代入先・増減先の添字も getIndex() 経由の
+       数値位置として同じ検査を受ける */
+    simFactorCheck(tgt.ix, ixv, line);
+    var ix = simInt(num(ixv, line));
+    return { ob: ob, ix: ix };
+  }
+  function readIndexRef(ref, line){
+    var ob = ref.ob, ix = ref.ix;
+    if (simIsUnk(ob) || simIsUnk(ix)) return SIM_UNK;
+    if (Array.isArray(ob)){
+      if (ix < 0 || ix >= ob.length) throw simErr(line, "配列の範囲外（" + ix + "）を読もうとしています", "配列の要素数は " + ob.length + " で、番号は 0〜" + (ob.length - 1) + " です。ImageJ ではここでエラーになり止まります。");
+      return ob[ix];
+    }
+    if (typeof ob === "string" || typeof ob === "number" || typeof ob === "boolean")
+      throw simErr(line, "配列でないものを添字で読むことはできません", "添字 [ ] で要素を読めるのは配列だけです。ImageJ ではここで \"Array expected\" エラーになり止まります。文字列の1文字を取りたい場合は substring や charAt を使います。");
+    return SIM_UNK;
+  }
+  function writeIndexRef(ref, v, line){
+    if (simIsUnk(v) && !v.__id && !v.symbolic) v = { __unk: 1, __id: 'ij-' + (++imageUnknownId) };
+    var ob = ref.ob, ix = ref.ix;
+    if (!Array.isArray(ob)) throw simErr(line, "配列でないものに要素代入はできません", "");
+    if (ix < 0) throw simErr(line, "配列へ負の番号（" + ix + "）で代入しようとしています", "ImageJ ではここでエラーになり止まります。");
+    if (ix >= ob.length) expandArr(ob, ix, line);
+    ob[ix] = v;
+  }
   function setTarget(tgt, v, line){if(simIsUnk(v)&&!v.__id&&!v.symbolic)v={__unk:1,__id:'ij-'+(++imageUnknownId)};
     if (tgt.t === "var"){ writeVar(tgt.name, v); return; }
     if (tgt.t === "index"){
-      var ob = evExpr(tgt.obj), ix = simInt(num(evExpr(tgt.ix), line)); /* 代入先の添字も (int) 切捨て変換される。小数の添字へ書いて要素が消えることはない */
+      var ob = evExpr(tgt.obj), ixRaw = evExpr(tgt.ix);
+      /* IJ-R14-03（バッチ57）: 代入先の添字も因子位置と同じ検査を受ける */
+      simFactorCheck(tgt.ix, ixRaw, line);
+      var ix = simInt(num(ixRaw, line)); /* 代入先の添字も (int) 切捨て変換される。小数の添字へ書いて要素が消えることはない */
       if (!Array.isArray(ob)) throw simErr(line, "配列でないものに要素代入はできません", "");
       if (ix < 0) throw simErr(line, "配列へ負の番号（" + ix + "）で代入しようとしています", "ImageJ ではここでエラーになり止まります。");
       if (ix >= ob.length) expandArr(ob, ix, line);
@@ -987,9 +1783,40 @@ function simRunProgram(code, forkCtl, model){
   function evBin(e, mode){
     /* 左に深い木（長い演算子の連鎖）を反復で畳み、再帰が溢れないようにする */
     var spine = [], node = e;
-    while (node.t === "bin"){ spine.push(node); node = node.l; }
+    /* IJ-R14-04（バッチ57）: 括弧つきの二項式は1つの因子として評価する
+       （spine に取り込むと括弧内の + 連結が外側の演算子と同じ並びで
+       数値評価され、公式 '(' 分岐の文字列読み→変換が効かなくなる） */
+    while (node.t === "bin" && !node.__paren){ spine.push(node); node = node.l; }
     var acc = evExpr(node, mode);
-    for (var si = spine.length - 1; si >= 0; si--) acc = evBinOp(spine[si], acc, evExpr(spine[si].r, mode), mode);
+    for (var si = spine.length - 1; si >= 0; si--){
+      var rvBin = evExpr(spine[si].r, mode);
+      /* IJ-R13-03（バッチ56）: 二項演算の因子位置の検査。ただし文字列
+         連結になる + で相手が文字列のときは連結の文脈なので検査しない。
+         IJ-R14-01／IJ-R14-02（バッチ57）: 比較では、公式
+         getBooleanExpression が左辺の先頭トークンで文字列比較（s1
+         経路）か数値比較かを決める。左辺が文字列経路なら両辺とも
+         文字列として読まれ検査しない（文字列関数が左辺で右辺が数値の
+         場合も文字列比較になる）。左辺が数値経路（ユーザー関数・
+         括弧・数値）なら両辺とも getExpression() 評価で因子位置の
+         検査を受ける（f() == "1" も左辺の由来で止まる） */
+      var opBin = spine[si].op;
+      if (["==", "!=", "<", "<=", ">", ">="].indexOf(opBin) >= 0){
+        if (!simCmpStrLeft(node, acc)){
+          simFactorCheck(node, acc, spine[si].line);
+          simFactorCheck(spine[si].r, rvBin, spine[si].line);
+        }
+      } else {
+        /* IJ-R14-01（バッチ57）: + の連結免除は文脈が数値と確定して
+           いない場合（mode 0 以外）だけ。明示的な数値文脈では公式
+           getExpression() の因子評価になるため、相手が文字列でも
+           関数の文字列戻り値は検査する（(f()+"") の代入等） */
+        var cmpCtx = opBin === "+" && mode !== 0;
+        if (!(cmpCtx && typeof rvBin === "string")) simFactorCheck(node, acc, spine[si].line);
+        if (!(cmpCtx && typeof acc === "string")) simFactorCheck(spine[si].r, rvBin, spine[si].line);
+      }
+      acc = evBinOp(spine[si], acc, rvBin, mode);
+      node = spine[si]; /* 次の左辺はこの bin 自体（因子ではない） */
+    }
     return acc;
   }
   function evBinOp(e, l, r, mode){if(simIsUnk(l)||simIsUnk(r))return{__unk:1,symbolic:{kind:'unknown',op:e.op,a:ijSymbol(l),b:ijSymbol(r)}};
@@ -1011,22 +1838,38 @@ function simRunProgram(code, forkCtl, model){
       var a1 = num(l, e.line), a2 = num(r, e.line);
       return (simIsUnk(a1) || simIsUnk(a2)) ? SIM_UNK : a1 + a2;
     }
-    if (typeof l === "string" && typeof r === "string" && ["==", "!=", "<", "<=", ">", ">="].indexOf(e.op) >= 0){
-      var cl = l.toLowerCase(), cr = r.toLowerCase();
-      var cmp = cl < cr ? -1 : cl > cr ? 1 : 0;
-      switch (e.op){
-        case "==": return cmp === 0 ? 1 : 0;
-        case "!=": return cmp !== 0 ? 1 : 0;
-        case "<": return cmp < 0 ? 1 : 0;
-        case "<=": return cmp <= 0 ? 1 : 0;
-        case ">": return cmp > 0 ? 1 : 0;
-        case ">=": return cmp >= 0 ? 1 : 0;
+    /* D-R10-IJ-8(b): 比較は Interpreter.getBooleanExpression の振り分けどおり、
+       左辺が文字列なら右辺も文字列化して compareToIgnoreCase で比較し、
+       左辺が数値なら右辺を数値化して比較する。従来は両辺文字列のときだけ
+       文字列比較で、異種型は文字列の数値化（左辺）／文字列化（==）に倒れて
+       いたため "10" < 2 や 10 == "10.0" が実物と逆になっていた。
+       NaN との比較は Java と同じく == で偽・!= で真になる */
+    if (["==", "!=", "<", "<=", ">", ">="].indexOf(e.op) >= 0){
+      if (typeof l === "string" && !Array.isArray(r)){
+        var rs2 = typeof r === "string" ? r : simFmt(r);
+        var cl = l.toLowerCase(), cr = rs2.toLowerCase();
+        var cmp = cl < cr ? -1 : cl > cr ? 1 : 0;
+        switch (e.op){
+          case "==": return cmp === 0 ? 1 : 0;
+          case "!=": return cmp !== 0 ? 1 : 0;
+          case "<": return cmp < 0 ? 1 : 0;
+          case "<=": return cmp <= 0 ? 1 : 0;
+          case ">": return cmp > 0 ? 1 : 0;
+          case ">=": return cmp >= 0 ? 1 : 0;
+        }
       }
-    }
-    if (e.op === "==" || e.op === "!="){
-      if (simIsUnk(l) || simIsUnk(r)) return SIM_UNK;
-      var eq = (typeof l === "string" || typeof r === "string") ? String(l) === String(r) : num(l, e.line) === num(r, e.line);
-      return (e.op === "==") === eq ? 1 : 0;
+      if (typeof l === "string" || typeof r === "string"){
+        if (e.op !== "==" && e.op !== "!="){
+          /* 左辺が数値で右辺が文字列の順序比較は数値化して下の数値経路へ */
+          if (typeof r === "string" && typeof l === "number") r = simParseDouble(r);
+          else if (typeof l === "string") l = simParseDouble(l);
+        } else {
+          var eq = (typeof l === "string" || typeof r === "string") && !(typeof l === "number" && typeof r === "string")
+            ? String(l) === String(r)
+            : num(l, e.line) === (typeof r === "string" ? simParseDouble(r) : num(r, e.line));
+          return (e.op === "==") === eq ? 1 : 0;
+        }
+      }
     }
     var x = num(l, e.line), y = num(r, e.line);
     if (simIsUnk(x) || simIsUnk(y)) return SIM_UNK;
@@ -1042,6 +1885,8 @@ function simRunProgram(code, forkCtl, model){
         if (y === 0 && !S.divWarned){ S.divWarned = true; rwarn(e.line, "0 で割り算しています", "ImageJ では結果が Infinity（または NaN）になり、そのまま計算が進みます。意図した割り算か確認してください。"); }
         return x / y;
       case "%": return x % y;
+      case "==": return x === y ? 1 : 0;
+      case "!=": return x !== y ? 1 : 0;
       case "<": return x < y ? 1 : 0;
       case "<=": return x <= y ? 1 : 0;
       case ">": return x > y ? 1 : 0;
@@ -1054,14 +1899,27 @@ function simRunProgram(code, forkCtl, model){
   function evMethod(e, mode){
     var o = evExpr(e.obj);
     if (simIsUnk(o)) return SIM_UNK;
-    /* R30-N23: メソッド形のレシーバも、実 ImageJ の文字列関数と同じく
-       getStringTerm で文字列化される（数値レシーバを未確定にしない） */
-    if (typeof o === "number") o = simFmtNum(o);
+    /* D-R9-4（収束判定ラウンド第8試行）: R30-N23 の前提を原典で覆す。
+       実 ImageJ でメソッドのレシーバになれるのは文字列変数・文字列の配列要素
+       （と文字列関数の戻り値）だけで、数値変数にメソッドを付けると
+       getFactor→runNumericFunction が "Array or string expected" エラーに
+       なる（lookupStringVariable は文字列でない変数をメソッド用に文字列化
+       しない。文字列化が起きるのは文字列関数の「引数」と連結の項だけ）。
+       従来は数値レシーバを文字列化してメソッドを適用し、x.length() 等が
+       値を持ってしまっていた（.length プロパティ形は既にエラーだった） */
+    if (typeof o === "number")
+      throw simErr(e.line, "数値にメソッドは使えません", "実 ImageJ ではメソッドを使えるのは文字列（.length は配列も可）だけで、数値に付けると \"Array or string expected\" エラーになり止まります。");
     var m = e.method;
     var av = e.args.map(function(a){ return evExpr(a); });
     if (typeof o === "string"){
       /* D3 の兄弟表面: 文字列メソッドの引数個数の誤りも、黙って読み飛ばさず止める */
-      var M_ARITY = { contains: [1, 1], startsWith: [1, 1], endsWith: [1, 1], charAt: [1, 1], indexOf: [1, 2], lastIndexOf: [1, 1], matches: [1, 1], toUpperCase: [0, 0], toLowerCase: [0, 0], trim: [0, 0], toString: [0, 0], substring: [1, 2], replace: [2, 2], split: [0, 1] };
+      var M_ARITY = { contains: [1, 1], startsWith: [1, 1], endsWith: [1, 1], charAt: [1, 1], indexOf: [1, 2], lastIndexOf: [1, 1], matches: [1, 1], toUpperCase: [0, 0], toLowerCase: [0, 0], trim: [0, 0], substring: [1, 2], replace: [2, 2], replaceAll: [2, 2] };
+      /* D-R8-1: split／toString は関数形のみで、文字列メソッドには無い
+         （Interpreter.runStringFunction に両方とも無い）。従来は split を
+         配列として返し、toString を恒等で返して過剰受理していた。
+         R23-N13 と同じく「真の原因」で止める */
+      if (m === "split" || m === "toString")
+        throw simErr(e.line, m + " はメソッド形式では使えません", "ImageJ の文字列メソッドに " + m + " はありません。関数 " + m + "(...) の形式で使ってください。");
       if (M_ARITY[m] && (av.length < M_ARITY[m][0] || av.length > M_ARITY[m][1]))
         throw simErr(e.line, "メソッド " + m + " の引数の数が違います", "文字列メソッド s." + m + "(...) の引数は " + (M_ARITY[m][0] === M_ARITY[m][1] ? M_ARITY[m][0] + " 個" : M_ARITY[m][0] + "〜" + M_ARITY[m][1] + " 個") + "ですが、" + av.length + " 個渡しています。");
       switch (m){
@@ -1069,29 +1927,63 @@ function simRunProgram(code, forkCtl, model){
         case "contains": { var has = o.indexOf(String(av[0])) >= 0; return mode === 1 ? (has ? "true" : "false") : (has ? 1 : 0); }
         case "startsWith": { var sw = o.indexOf(String(av[0])) === 0; return mode === 1 ? (sw ? "true" : "false") : (sw ? 1 : 0); }
         case "endsWith": { var suf = String(av[0]); var ew = suf === "" ? true : o.slice(-suf.length) === suf; return mode === 1 ? (ew ? "true" : "false") : (ew ? 1 : 0); }
-        case "charAt": { var ci = simInt(num(av[0], e.line)); if (simIsUnk(ci)) return SIM_UNK; if (ci < 0 || ci >= o.length) throw simErr(e.line, "charAt の位置（" + ci + "）が文字列の長さ（" + o.length + "）を超えています", "ImageJ ではここでエラーになり止まります。"); return mode === 1 ? o.charAt(ci) : o.charCodeAt(ci); }
-        case "indexOf": return o.indexOf(String(av[0]), typeof simNumArg(av[1]) === "number" ? simInt(simNumArg(av[1])) : 0);
+        case "charAt": { /* IJ-R14-06（バッチ57）: charAt の位置も公式 getNumericStringFunction→getArg() の数値位置で、メソッド形 substring と同じ検査を受ける */ simFactorCheck(e.args[0], av[0], e.line); var ci = simInt(num(av[0], e.line)); if (simIsUnk(ci)) return SIM_UNK; if (ci < 0 || ci >= o.length) throw simErr(e.line, "charAt の位置（" + ci + "）が文字列の長さ（" + o.length + "）を超えています", "ImageJ ではここでエラーになり止まります。"); return mode === 1 ? o.charAt(ci) : o.charCodeAt(ci); }
+        case "indexOf": {
+          /* D-R9-2（収束判定ラウンド第8試行）: 実 ImageJ の Functions.indexOf は
+             開始位置が明示された場合に checkIndex（0〜長さ−1）を必ず適用し、
+             範囲外は "Index (n) is outside of the 0-(len-1) range" エラーになる
+             （空文字列では上限が −1 になり、0 を含め常に範囲外）。
+             従来は JS の indexOf にそのまま渡し、範囲外でも −1 や位置を返して
+             いた（D-R8-4 の substring 範囲検査の兄弟表面） */
+          /* IJ-R15-02（バッチ58）: メソッド形の開始位置も公式
+             getNumericStringFunction→indexOf(String) 実装の
+             (int)getLastArg() の数値位置であり、関数形と対称に
+             関数の文字列戻り値の検査を受ける */
+          if (av.length > 1) simFactorCheck(e.args[1], av[1], e.line);
+          var ifi = av.length > 1 && typeof simNumArg(av[1]) === "number" ? simInt(simNumArg(av[1])) : null;
+          if (ifi !== null && (ifi < 0 || ifi > o.length - 1))
+            throw simErr(e.line, "indexOf の開始位置（" + ifi + "）が文字列の範囲（0〜" + (o.length - 1) + "）を超えています", "実 ImageJ では \"Index (" + ifi + ") is outside of the 0-" + (o.length - 1) + " range\" エラーになり止まります。");
+          return o.indexOf(String(av[0]), ifi === null ? 0 : ifi);
+        }
         case "lastIndexOf": return o.lastIndexOf(String(av[0]));
         case "matches": { try { var mt = new RegExp("^(?:" + String(av[0]) + ")$").test(o); return mode === 1 ? (mt ? "true" : "false") : (mt ? 1 : 0); } catch (ex2) { return SIM_UNK; } }
         case "toUpperCase": return o.toUpperCase();
         case "toLowerCase": return o.toLowerCase();
         case "trim": return o.trim();
-        case "toString": return o;
         case "substring": {
+          /* IJ-R14-06（バッチ57）: メソッド形の位置引数も公式
+             Functions.substring の getExpression()／getLastArg() の
+             数値位置であり、関数の文字列戻り値は因子位置と同じ検査を
+             受ける（関数形 substring の引数位置是正と対称） */
+          e.args.forEach(function(a, ai){ if (av[ai] !== null && av[ai] !== undefined) simFactorCheck(a, av[ai], e.line); });
           /* R25-N22: メソッド形も関数形と同じく、位置の文字列数値を数値として解釈する */
           var bi = typeof simNumArg(av[0]) === "number" ? simInt(simNumArg(av[0])) : av[0], bj = av.length > 1 ? (typeof simNumArg(av[1]) === "number" ? simInt(simNumArg(av[1])) : av[1]) : o.length;
+          /* D-R8-4（収束判定ラウンド第7試行）: 開始位置>終了位置は長さ超過とは
+             原因が違うため分ける（実 ImageJ は "beginIndex>endIndex" エラー）。
+             フィニッシャー検証で範囲を原典どおりに拡張: Functions.substring は
+             index1>index2 の検査を範囲検査（checkIndex）より先に符号条件なしで
+             行うため、負の位置でも begin>end ならこちらが真の原因になる */
+          if (typeof bi === "number" && typeof bj === "number" && bj < bi)
+            throw simErr(e.line, "substring の範囲（" + bi + "〜" + bj + "）は開始位置が終了位置より後になっています", "実 ImageJ では \"beginIndex>endIndex\" エラーになり止まります。開始位置が終了位置以下になるよう直してください。");
           if (typeof bi !== "number" || typeof bj !== "number" || bi < 0 || bj < bi || bj > o.length)
             throw simErr(e.line, "substring の範囲（" + bi + "〜" + bj + "）が文字列の長さ（" + o.length + "）を超えています", "ImageJ ではここでエラーになり止まります。lengthOf で長さを確認してください。");
           return o.substring(bi, bj);
         }
         case "replace": return simReplaceStr(o, av[0], av[1], e.line);
-        case "split": return simSplitStr(o, av.length ? av[0] : undefined, e.line);
+        /* D-R8-1: replaceAll は実 ImageJ の文字列メソッドに実在する
+           （Interpreter.runStringFunction が Functions.replace へ委譲）。
+           従来は case が無く「ImageJ にも存在しない名前です」という
+           虚偽の原因で拒否していた */
+        case "replaceAll": return simReplaceStr(o, av[0], av[1], e.line);
       }
       if (Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, m) || funcByName(m)) throw simErr(e.line, "未対応：文字列メソッド " + m + " はモデルで未対応です", "後続結果は生成しません。");
       throw simErr(e.line, "「" + m + "」は文字列に使えないメソッドです", "ImageJ にも存在しない名前です。綴り違いの可能性があります。");
     }
     if (Array.isArray(o)){
-      if (m === "length") return o.length;
+      /* D-R8-1: 配列の length はプロパティ形（a.length）だけが実在する。
+         実 ImageJ（Interpreter.runNumericFunction）は括弧を消費しないため
+         a.length() はエラーになる。従来は要素数を返して過剰受理していた */
+      if (m === "length") throw simErr(e.line, "length はメソッド形式では使えません", "配列の要素数は a.length（括弧なし）で取得します。ImageJ では a.length() はエラーになります。");
       if (Object.prototype.hasOwnProperty.call(SIM_OFFICIAL, "Array." + m)) throw simErr(e.line, "未対応：配列メソッド Array." + m + " はモデルで未対応です", "変更後の配列を推測しません。");
       throw simErr(e.line, "「" + m + "」は配列に使えないメソッドです", "ImageJ にも存在しない名前です。綴り違いの可能性があります。");
     }
@@ -1107,6 +1999,11 @@ function simRunProgram(code, forkCtl, model){
        静的診断と同一文面にし、到達した場合は実行時エラーが優先される（重複排除） */
     if (name === "charAt" || name === "contains")
       throw simErr(e.line, name + " は関数形式では使えません", "ImageJ に " + name + "(...) という関数はありません。文字列メソッド s." + name + "(...) の形式で使います。");
+    /* D-R7-3（収束判定ラウンド第6試行）: matches の関数形式は公式にはあるが
+       このアプリでは未対応（メソッド形式のみ対応、項目の note で開示済み）。
+       引数個数の虚偽原因で止めず、静的診断と同一文面で真の原因を示す */
+    if (name === "matches")
+      throw simErr(e.line, "matches は関数形式では使えません", "公式には matches(string, regex) という関数形式もありますが、このアプリで対応するのは文字列メソッド s.matches(regex) の形式だけです。");
     /* D3: 引数の数の誤りは、その呼び出しの実行時点でエラーとして止める。
        静的診断だけではエラー表示後も実行が続き、誤った結果が表示されてしまうため */
     if (Object.prototype.hasOwnProperty.call(S.funcs, name)){
@@ -1116,7 +2013,8 @@ function simRunProgram(code, forkCtl, model){
     } else {
       var fAr = funcByName(name);
       if (fAr){
-        var arR = SIM_ARITY_OVERRIDE[name] || simArity(fAr.sig);
+        /* CONV-R5-VBAIJ: 静的チェック側と同じ prototype 漏れ対策 */
+        var arR = Object.prototype.hasOwnProperty.call(SIM_ARITY_OVERRIDE, name) ? SIM_ARITY_OVERRIDE[name] : simArity(fAr.sig);
         if (arR && (e.args.length < arR.min || e.args.length > arR.max))
           throw simErr(e.line, name + " の引数の数が違います", "書式は " + fAr.sig + " で、引数は " + (arR.max === Infinity ? arR.min + " 個以上" : arR.min === arR.max ? arR.min + " 個" : arR.min + "〜" + arR.max + " 個") + "ですが、" + e.args.length + " 個渡しています。");
       }
@@ -1152,20 +2050,94 @@ function simRunProgram(code, forkCtl, model){
       else if (name === "print"){
         /* print の引数は文字列文脈（getStringExpression）。ユーザー関数の戻り値は Java の "" + value の全桁表示になる */
         var pv = evExpr(a, 1);
+        /* IJ-R14-01（バッチ57）: print 引数でも、括弧で囲んだユーザー
+           関数は公式 getStringTerm の '('→getStringExpression→
+           getFactor() 経路で数値因子として評価され、文字列戻り値は
+           止まる（括弧なしの print(f()) は文字列文脈で従来どおり） */
+        if (a.__paren) simUserFactorCheck(a, pv, e.line);
         if (a.t === "call" && Object.prototype.hasOwnProperty.call(S.funcs, a.name) && typeof pv === "number") pv = simJavaDoubleStr(pv);
         argRefs[i] = null; argVals[i] = pv;
       }
       else { argRefs[i] = null; argVals[i] = evExpr(a); }
     });
+    /* IJ-R13-03（バッチ56）: 数値引数を持つ組み込み関数の因子位置の検査 */
+    if (Object.prototype.hasOwnProperty.call(SIM_NUMERIC_ARG_FNS, name))
+      e.args.forEach(function(a, i){ if (argVals[i] !== null && argVals[i] !== undefined) simFactorCheck(a, argVals[i], e.line); });
+    /* IJ-R14-06（バッチ57）: 引数の一部だけが数値位置の関数も、公式の
+       引数読み取り経路どおり該当位置だけ検査する */
+    if (Object.prototype.hasOwnProperty.call(SIM_NUMERIC_ARG_POS, name))
+      SIM_NUMERIC_ARG_POS[name].forEach(function(pi){ if (argVals[pi] !== null && argVals[pi] !== undefined) simFactorCheck(e.args[pi], argVals[pi], e.line); });
+    /* UC-IJ-R15-01 決着・是正（バッチ58）: getValue の2引数形は公式
+       Functions.java の getValue() が実在させており（座標を
+       getExpression()／getLastArg() で読む数値位置）、カタログ書式も
+       getValue(x, y) である。引数個数の宣言範囲は 1〜2 で既に整合
+       していたが、2引数形の座標位置に関数の文字列戻り値の検査が
+       届かず、非数値文字列が「引数の数が違います」という虚偽の原因
+       で止まっていた。2引数形のときだけ両座標を因子位置として検査
+       する（1引数形は文字列キーの読みであり対象外） */
+    if (name === "getValue" && e.args.length === 2)
+      e.args.forEach(function(a, i){ if (argVals[i] !== null && argVals[i] !== undefined) simFactorCheck(a, argVals[i], e.line); });
+    /* バッチ70 機械抽出の同型（Overlay 系）: Overlay.addSelection の
+       第2引数（線の太さ）は公式 overlayAddSelection が第1引数の
+       文字列形（線の色）の内側でのみ interp.getExpression() で読む
+       条件付き数値位置であり、無条件の位置表では公式が読まない形
+       まで検査してしまうため、getValue と同じく条件付きで検査する
+       （第1引数が文字列値で第2引数が存在するときだけ因子位置） */
+    if (name === "Overlay.addSelection" && e.args.length >= 2 && typeof argVals[0] === "string" && argVals[1] !== null && argVals[1] !== undefined)
+      simFactorCheck(e.args[1], argVals[1], e.line);
+    /* IJ-V-06（バッチ70 ij-c）: roiManager 旧形はコマンド依存の因子位置を
+       持つため位置表には載せず、コマンド値で振り分けて検査する。公式
+       Functions.java の roiManager() の全コマンド列挙: 2引数コマンド
+       （open／save／rename／set color／set fill color／set line width／
+       associate／centered／usenames／save selected）は getLastString()
+       の文字列読みで数値位置なし。add は色文字列の後に任意で
+       lineWidth = interp.getExpression()（位置2）。select は配列形で
+       なければ index = (int)interp.getExpression()（位置1。配列値は
+       simFactorCheck が対象外として素通りする）。translate は
+       getNextArg()／getLastArg() の因子読みだが、アプリは未対応で
+       正直停止するため検査対象から除外する（因子エラーで真因を
+       覆わない）。count／size／index とその他のコマンドは引数を
+       読まない。ドット形 RoiManager.select は NUMERIC_ARG_FNS で
+       被覆済みであり、本形とは別表面 */
+    if (name === "roiManager" && typeof argVals[0] === "string"){
+      var rmCmd70 = argVals[0].toLowerCase();
+      if (rmCmd70 === "select" && argVals[1] !== null && argVals[1] !== undefined) simFactorCheck(e.args[1], argVals[1], e.line);
+      if (rmCmd70 === "add" && argVals[2] !== null && argVals[2] !== undefined) simFactorCheck(e.args[2], argVals[2], e.line);
+    }
+    /* IJ-R28-02（バッチ71）: String.format の可変長数値引数（位置1以降
+       全て）は公式 Functions.java format()（L5001〜）が書式文字列を
+       getFirstString() で読んだ後、while (nextToken()==',')
+       params.add(getNextArg()) で全パラメータを因子読みする。可変長の
+       ため固定位置の列挙表には載せられず、従来は高度ハンドラにも検査が
+       無く、ユーザー関数／文字列関数の文字列戻り値が "NaN" の捏造値に
+       化けるか下流の汎用原因で止まっていた。getValue／roiManager と
+       同じく条件付きで全位置（1以降）を検査する。バッチ70 ij-verify の
+       「可変引数は文字列読み」裁定は公式本体と矛盾する誤裁定であり、
+       公式本体の直接読解で覆した（conv-r28 IJ §1／§3）。文字列リテラル・
+       変数は simFactorCheck の従来規則どおり対象外（本欠陥の範囲外） */
+    if (name === "String.format")
+      e.args.forEach(function(a, i){ if (i >= 1 && argVals[i] !== null && argVals[i] !== undefined) simFactorCheck(a, argVals[i], e.line); });
+    /* IJ-R17-02（バッチ60）: 二形関数のユーザー関数形だけの検査
+       （文字列関数の戻り値は公式も文字列形へ進むため対象外） */
+    if (Object.prototype.hasOwnProperty.call(SIM_USER_NUMERIC_ARG_FNS, name))
+      e.args.forEach(function(a, i){ if (argVals[i] !== null && argVals[i] !== undefined) simUserFactorCheck(a, argVals[i], e.line); });
+    if (Object.prototype.hasOwnProperty.call(SIM_USER_NUMERIC_ARG_POS, name))
+      SIM_USER_NUMERIC_ARG_POS[name].forEach(function(pi){ if (argVals[pi] !== null && argVals[pi] !== undefined) simUserFactorCheck(e.args[pi], argVals[pi], e.line); });
+    /* IJ-R18-01（バッチ61）: 真偽因子位置の検査（setOption 第2引数） */
+    if (Object.prototype.hasOwnProperty.call(SIM_BOOL_ARG_POS, name))
+      SIM_BOOL_ARG_POS[name].forEach(function(pi){ if (argVals[pi] !== null && argVals[pi] !== undefined) simBoolFactorCheck(e.args[pi], argVals[pi], e.line); });
     return simBuiltin(S, e, argVals, argRefs, { step: step, warn: rwarn, img: img, needImg: needImg, num: num, truthy: truthy });
   }
   function execVarDecl(st){
     var top = S.scopes.length === 1;
     st.decls.forEach(function(d){
       var v = d.init ? evExpr(d.init, simStartsStringy(d.init) ? 1 : 0) : 0;
-      if (top) S.globals[d.name] = v;
-      else S.scopes[S.scopes.length - 1][d.name] = v;
-      step(st.line, "変数 " + d.name + " を宣言して " + simFmt(v) + " を入れます" + (top ? "（var で宣言した変数は全体変数として、関数の中からも見えます）" : "（この関数の中だけの変数です）"));
+      /* CONV-R6-VBAIJ: var 宣言は書かれた場所によらず全体変数になる
+         （ImageJ では var で宣言した名前はコンパイル時に全体変数の
+         一覧へ登録される）。従来は関数内の var がその関数の中だけの
+         変数になっていた */
+      S.globals[d.name] = v;
+      step(st.line, "変数 " + d.name + " を宣言して " + simFmt(v) + " を入れます" + (top ? "（var で宣言した変数は全体変数として、関数の中からも見えます）" : "（var で宣言した変数は全体変数として、本体や他の関数からも見えます）"));
     });
   }
   function execBlock(stmts){ for (var i = 0; i < stmts.length; i++) execStmt(stmts[i]); }
@@ -1185,7 +2157,12 @@ function simRunProgram(code, forkCtl, model){
         return;
       }
       case "if": {
-        var conditionValue=evExpr(st.cond),c = condBool(conditionValue, st.line);
+        var conditionValue=evExpr(st.cond);
+        /* IJ-R14-01（バッチ57）: 条件位置でもユーザー関数の文字列
+           戻り値は公式の経路で止まる（文字列関数は condBool の変換で
+           進むためユーザー関数分だけ検査する） */
+        simUserFactorCheck(st.cond, conditionValue, st.line);
+        var c = condBool(conditionValue, st.line);
         if (c === null){
           if (!S.fork){
             step(st.line, "条件（" + simExprStr(st.cond) + "）は実行時の値で決まります。ここでは「真」の側で説明します");
@@ -1216,7 +2193,10 @@ function simRunProgram(code, forkCtl, model){
     for (;;){
       var go = true;
       if (!isDo || count > 0){
-        if (st.cond){ var conditionValue=evExpr(st.cond),c = condBool(conditionValue, st.line);
+        if (st.cond){ var conditionValue=evExpr(st.cond);
+          /* IJ-R14-01（バッチ57）: 繰り返しの条件も if と同じ検査を受ける */
+          simUserFactorCheck(st.cond, conditionValue, st.line);
+          var c = condBool(conditionValue, st.line);
           if (c === null){
             if (!S.fork){
               if (count === 0){ step(st.line, "繰り返しの条件は実行時の値で決まるため、1回分だけ説明します"); } else { unfinished = true; break; }
@@ -1250,12 +2230,18 @@ function simRunProgram(code, forkCtl, model){
        終了していないため、「終了します」のステップは出さない（NX-N11） */
     if (!unfinished && !S.halt && !out.incomplete) step(st.line, "繰り返しは全 " + count + " 回で終了します");
   }
-  /* if / for / while の条件：ImageJ では 0 か 1 でなければエラー（checkBoolean）。不明なら null */
+  /* if / for / while の条件：ImageJ では 0 か 1 でなければエラー（checkBoolean）。不明なら null。
+     D-R10-IJ-8(c): 条件位置の文字列は getBooleanExpression が "true"→1、
+     "false"→0、それ以外は parseDouble で数値化してから checkBoolean に
+     かけるため、if ("true") や if ("1") は正常に分岐する。従来は文字列を
+     一律にエラーにしていた */
   function condBool(v, line){
     if (simIsUnk(v)) return null;
+    var orig = v;
+    if (typeof v === "string") v = v === "true" ? 1 : v === "false" ? 0 : simParseDouble(v);
     if (v === 0) return false;
     if (v === 1) return true;
-    throw simErr(line, "条件が 0 か 1 になっていません（値：" + simFmt(v) + "）", "ImageJ では if / while / for の条件は真偽値（0 か 1）でなければ \"Boolean expression expected\" エラーになります。== や < などの比較で条件を書いてください。");
+    throw simErr(line, "条件が 0 か 1 になっていません（値：" + simFmt(orig) + "）", "ImageJ では if / while / for の条件は真偽値（0 か 1）でなければ \"Boolean expression expected\" エラーになります。== や < などの比較で条件を書いてください。");
   }
   (function preGlobals(stmts){
     function hasCall(e){
@@ -1264,7 +2250,26 @@ function simRunProgram(code, forkCtl, model){
       return Object.keys(e).some(function(k){ var v = e[k]; return Array.isArray(v) ? v.some(hasCall) : hasCall(v); });
     }
     stmts.forEach(function(st){
-      if (!st || st.t === "funcdef" || st.t === "macroblock") return;
+      if (!st || st.t === "macroblock") return;
+      if (st.t === "funcdef"){
+        /* CONV-R6-VBAIJ: 関数の中で var 宣言した名前も、コンパイル時に
+           全体変数として登録される（初期化は宣言文の実行時に行うので、
+           ここでは名前と既定値 0 だけを登録する） */
+        (function registerOnly(list){
+          (list || []).forEach(function(s2){
+            if (!s2) return;
+            if (s2.t === "vardecl") s2.decls.forEach(function(d){
+              if (!Object.prototype.hasOwnProperty.call(S.globals, d.name)) S.globals[d.name] = 0;
+            });
+            ["body", "then", "els"].forEach(function(k){
+              var v2 = s2[k];
+              if (Array.isArray(v2)) registerOnly(v2);
+              else if (v2 && typeof v2 === "object" && v2.t) registerOnly([v2]);
+            });
+          });
+        })(st.body);
+        return;
+      }
       if (st.t === "vardecl") st.decls.forEach(function(d){
         if (!Object.prototype.hasOwnProperty.call(S.globals, d.name)){
           /* ImageJ は var の初期化式を本体の実行前に評価する（saveGlobals2）。呼び出しを含まない式はここで先に評価する */
@@ -1289,11 +2294,11 @@ function simRunProgram(code, forkCtl, model){
       out.halted = true;
       step(ex.line, "ここで止まります：" + ex.text);
     } else if (ex && (ex.__ret || ex.__brk || ex.__cnt)){
-      out.diags.push({ sev: "err", line: 0, text: "return / break / continue の位置が不正です", cause: "対応する関数や繰り返しの外で使われています。" });
+      out.diags.push({ sev: "err", line: 0, text: "return / break / continue の位置が不正です", cause: "対応する関数や繰り返しの外で使われています。", runtime: 1 });
     } else if (ex instanceof RangeError){
-      out.diags.push({ sev: "err", line: 0, text: "式や呼び出しが深すぎて読み切れませんでした", cause: "式が長すぎるか、括弧・関数呼び出しの入れ子が深すぎます。式を短い文に分けてください。" });
+      out.diags.push({ sev: "err", line: 0, text: "式や呼び出しが深すぎて読み切れませんでした", cause: "式が長すぎるか、括弧・関数呼び出しの入れ子が深すぎます。式を短い文に分けてください。", runtime: 1 });
       out.halted = true;
-    } else if(ex?.category){out.diags.push({sev:'err',line:ex.line||1,text:ex.message,cause:'未対応の条件です。'});out.halted=true;}else throw ex;
+    } else if(ex?.category){out.diags.push({sev:'err',line:ex.line||1,text:ex.message,cause:'未対応の条件です。',runtime:1});out.halted=true;}else throw ex;
   }
   /* 静的診断と実行時エラーが同じ内容なら、静的側を落とす */
   var rtLines = {};
@@ -1335,13 +2340,38 @@ function simRunPaths(code,model){
   try { first = simRunProgram(code, { tape: [] },model); }
   catch (e){ if (!(e && e.__needFork)) throw e; }
   if (first) return { single: first };
-  var MAXP = 2000, MAXFORK = 24, TLIMIT = 1200, T0 = Date.now();
-  var paths = [], trunc = "";
-  /* パスは「仮定の組み合わせ」そのものなので、結果が同じでも統合しない（全部表示する） */
-  function addPath(r){ if (r&&!r.infeasible) paths.push(r); }
+  /* バッチ71（G01-R28-01 是正）：列挙の打ち切りは壁時計（従来 TLIMIT
+     1200ms）に依存させず、解釈の実行回数（runs）の上限で決める。
+     経路上限 MAXP=2000・分岐深さ MAXFORK=24 は従来どおり。実行回数の
+     上限は Python 列挙の MAX_PATH_RUNS と同じ 8000 に取る（完全列挙に
+     必要な実行は経路数の数倍程度で収まるため、通常の到達範囲は変わら
+     ない）。同一プログラムの列挙結果は機械負荷で変わらない。 */
+  var MAXP = 2000, MAXFORK = 24, MAXRUNS = 8000;
+  var paths = [], trunc = "", runs = 0;
+  /* パスは「仮定の組み合わせ」そのものなので、結果が同じでも統合しない（全部表示する）。
+     ただし、条件式そのものの評価で停止した場合（未対応の比較・条件内の未定義呼び出し等）は、
+     仮定が消費される前に止まるため、テープだけが違う実行が利用者から見て完全に同一になる。
+     その場合は仮定が結果に現れていないので、同一の投影（手順・出力・最終状態・実行時エラー）
+     を持つ実行は1本にまとめる（CONV-R6-XPATH：パス列挙の重複排除）。 */
+  var seenPathKeys = new Set();
+  function pathProjectionKey(r){
+    return JSON.stringify([
+      r.steps, r.log, r.logLines, r.vars, r.img, r.modelState,
+      (r.diags || [])
+        .filter(function(d){ return d.sev === "err" && (d.runtime || d.rt); })
+        .map(function(d){ return [d.line, d.text]; }),
+    ]);
+  }
+  function addPath(r){
+    if (!r || r.infeasible) return;
+    var key = pathProjectionKey(r);
+    if (seenPathKeys.has(key)) return;
+    seenPathKeys.add(key);
+    paths.push(r);
+  }
   function dfs(tape){
     if (paths.length >= MAXP){ trunc = trunc || "paths"; return; }
-    if (Date.now() - T0 > TLIMIT){ trunc = trunc || "time"; return; }
+    if (++runs > MAXRUNS){ trunc = trunc || "runs"; return; }
     var r = null;
     try { r = simRunProgram(code, { tape: tape },model); }
     catch (e){ if (!(e && e.__needFork)) throw e; }
@@ -1371,7 +2401,7 @@ var SIM_EXTRA = { sin: 1, cos: 1, tan: 1, asin: 1, acos: 1, atan: 1, minOf: 1, m
   "String.join": 1, "String.pad": 1, "String.trim": 1, "String.format": 1 };
 /* 公式 functions.html スナップショット（tests/official-functions.txt、552 書式）に載っている関数名。
    リファレンス未収録でも ImageJ に実在するので、未定義エラーにせず実行時の説明省略で扱う */
-var SIM_OFFICIAL = { "Array.concat": 1, "Array.copy": 1, "Array.deleteIndex": 1, "Array.deleteValue": 1, "Array.fill": 1, "Array.filter": 1, "Array.findMaxima": 1, "Array.findMinima": 1, "Array.fourier": 1, "Array.getSequence": 1, "Array.getStatistics": 1, "Array.getVertexAngles": 1, "Array.print": 1, "Array.rankPositions": 1, "Array.resample": 1, "Array.reverse": 1, "Array.rotate": 1, "Array.show": 1, "Array.slice": 1, "Array.sort": 1, "Array.trim": 1, "Color.getLut": 1, "Color.set": 1, "Color.setBackground": 1, "Color.setBackgroundValue": 1, "Color.setForeground": 1, "Color.setForegroundValue": 1, "Color.setLut": 1, "Color.toArray": 1, "Color.toString": 1, "Color.wavelengthToColor": 1, "Dialog.addCheckbox": 1, "Dialog.addCheckboxGroup": 1, "Dialog.addChoice": 1, "Dialog.addDirectory": 1, "Dialog.addFile": 1, "Dialog.addHelp": 1, "Dialog.addImage": 1, "Dialog.addImageChoice": 1, "Dialog.addMessage": 1, "Dialog.addNumber": 1, "Dialog.addRadioButtonGroup": 1, "Dialog.addSlider": 1, "Dialog.addString": 1, "Dialog.addToSameRow": 1, "Dialog.create": 1, "Dialog.createNonBlocking": 1, "Dialog.getCheckbox": 1, "Dialog.getChoice": 1, "Dialog.getImageChoice": 1, "Dialog.getLocation": 1, "Dialog.getNumber": 1, "Dialog.getRadioButton": 1, "Dialog.getString": 1, "Dialog.setInsets": 1, "Dialog.setLocation": 1, "Dialog.show": 1, "File.append": 1, "File.close": 1, "File.copy": 1, "File.dateLastModified": 1, "File.delete": 1, "File.exists": 1, "File.getDirectory": 1, "File.getName": 1, "File.getNameWithoutExtension": 1, "File.getParent": 1, "File.isDirectory": 1, "File.isFile": 1, "File.lastModified": 1, "File.length": 1, "File.makeDirectory": 1, "File.open": 1, "File.openAsRawString": 1, "File.openAsString": 1, "File.openDialog": 1, "File.openSequence": 1, "File.openUrlAsString": 1, "File.rename": 1, "File.saveString": 1, "File.setDefaultDir": 1, "Fit.doFit": 1, "Fit.doWeightedFit": 1, "Fit.f": 1, "Fit.getEquation": 1, "Fit.p": 1, "IJ.checksum": 1, "IJ.currentMemory": 1, "IJ.deleteRows": 1, "IJ.freeMemory": 1, "IJ.getToolName": 1, "IJ.log": 1, "IJ.maxMemory": 1, "IJ.pad": 1, "IJ.redirectErrorMessages": 1, "IJ.renameResults": 1, "Image.paste": 1, "List.clear": 1, "List.fromArrays": 1, "List.get": 1, "List.getValue": 1, "List.indexOf": 1, "List.set": 1, "List.setList": 1, "List.setMeasurements": 1, "List.toArrays": 1, "Math.abs": 1, "Math.acos": 1, "Math.asin": 1, "Math.atan": 1, "Math.atan2": 1, "Math.ceil": 1, "Math.constrain": 1, "Math.cos": 1, "Math.erf": 1, "Math.exp": 1, "Math.floor": 1, "Math.log": 1, "Math.log10": 1, "Math.map": 1, "Math.max": 1, "Math.min": 1, "Math.pow": 1, "Math.round": 1, "Math.sin": 1, "Math.sqr": 1, "Math.sqrt": 1, "Math.tan": 1, "Math.toDegrees": 1, "Math.toRadians": 1, "Overlay.activateSelection": 1, "Overlay.activateSelectionAndWait": 1, "Overlay.addSelection": 1, "Overlay.cropAndSave": 1, "Overlay.drawEllipse": 1, "Overlay.drawLabels": 1, "Overlay.drawLine": 1, "Overlay.drawRect": 1, "Overlay.drawString": 1, "Overlay.fill": 1, "Overlay.getBounds": 1, "Overlay.indexAt": 1, "Overlay.lineTo": 1, "Overlay.moveSelection": 1, "Overlay.moveTo": 1, "Overlay.removeRois": 1, "Overlay.removeSelection": 1, "Overlay.selectable": 1, "Overlay.setLabelColor": 1, "Overlay.setLabelFontSize": 1, "Overlay.setPosition": 1, "Overlay.setStrokeColor": 1, "Overlay.setStrokeWidth": 1, "Overlay.update": 1, "Overlay.useNamesAsLabels": 1, "Overlay.xor": 1, "Plot.add": 1, "Plot.addHistogram": 1, "Plot.addText": 1, "Plot.create": 1, "Plot.drawBoxes": 1, "Plot.drawGrid": 1, "Plot.drawLine": 1, "Plot.drawNormalizedLine": 1, "Plot.drawShapes": 1, "Plot.drawVectors": 1, "Plot.eneableLive": 1, "Plot.freeze": 1, "Plot.getFrameBounds": 1, "Plot.getLimits": 1, "Plot.getValues": 1, "Plot.makeHighResolution": 1, "Plot.removeNaNs": 1, "Plot.replace": 1, "Plot.setAxisLabelSize": 1, "Plot.setBackgroundColor": 1, "Plot.setColor": 1, "Plot.setFontSize": 1, "Plot.setFormatFlags": 1, "Plot.setFrameSize": 1, "Plot.setJustification": 1, "Plot.setLegend": 1, "Plot.setLimits": 1, "Plot.setLimitsToFit": 1, "Plot.setLineWidth": 1, "Plot.setLogScaleX": 1, "Plot.setLogScaleY": 1, "Plot.setOptions": 1, "Plot.setStyle": 1, "Plot.setXYLabels": 1, "Plot.show": 1, "Plot.showValues": 1, "Plot.showValuesWithLabels": 1, "Plot.update": 1, "Plot.useTemplate": 1, "Property.get": 1, "Property.getInfo": 1, "Property.getNumber": 1, "Property.getValue": 1, "Property.set": 1, "Property.setList": 1, "Property.setSliceLabel": 1, "Roi.contains": 1, "Roi.getBounds": 1, "Roi.getContainedPoints": 1, "Roi.getCoordinates": 1, "Roi.getFeretPoints": 1, "Roi.getFloatBounds": 1, "Roi.getPointPosition": 1, "Roi.getPosition": 1, "Roi.getProperty": 1, "Roi.getSplineAnchors": 1, "Roi.move": 1, "Roi.setAntiAlias": 1, "Roi.setDefaultGroup": 1, "Roi.setFillColor": 1, "Roi.setFontSize": 1, "Roi.setGroup": 1, "Roi.setGroupNames": 1, "Roi.setJustification": 1, "Roi.setMinStrokeWidth": 1, "Roi.setName": 1, "Roi.setPolygonSplineAnchors": 1, "Roi.setPolylineSplineAnchors": 1, "Roi.setPosition": 1, "Roi.setProperty": 1, "Roi.setStrokeColor": 1, "Roi.setStrokeWidth": 1, "Roi.setUnscalableStrokeWidth": 1, "Roi.translate": 1, "RoiManager.associateROIsWithSlices": 1, "RoiManager.delete": 1, "RoiManager.getIndex": 1, "RoiManager.getName": 1, "RoiManager.multiCrop": 1, "RoiManager.restoreCentered": 1, "RoiManager.rotate": 1, "RoiManager.scale": 1, "RoiManager.select": 1, "RoiManager.selectByName": 1, "RoiManager.selectGroup": 1, "RoiManager.selectPosition": 1, "RoiManager.setGroup": 1, "RoiManager.setPosition": 1, "RoiManager.translate": 1, "RoiManager.useNamesAsLabels": 1, "Stack.getActiveChannels": 1, "Stack.getDimensions": 1, "Stack.getDisplayMode": 1, "Stack.getFrameInterval": 1, "Stack.getFrameRate": 1, "Stack.getOrthoViews": 1, "Stack.getOrthoViewsIDs": 1, "Stack.getPosition": 1, "Stack.getStatistics": 1, "Stack.getUnits": 1, "Stack.setActiveChannels": 1, "Stack.setChannel": 1, "Stack.setDimensions": 1, "Stack.setDisplayMode": 1, "Stack.setFrame": 1, "Stack.setFrameInterval": 1, "Stack.setFrameRate": 1, "Stack.setOrthoViews": 1, "Stack.setPosition": 1, "Stack.setSlice": 1, "Stack.setTUnit": 1, "Stack.setUnits": 1, "Stack.setXUnit": 1, "Stack.setYUnit": 1, "Stack.setZUnit": 1, "Stack.swap": 1, "Stack.toggleChannel": 1, "String.append": 1, "String.copy": 1, "String.format": 1, "String.join": 1, "String.pad": 1, "String.setFontSize": 1, "String.show": 1, "String.trim": 1, "Table.applyMacro": 1, "Table.columnExists": 1, "Table.create": 1, "Table.deleteColumn": 1, "Table.deleteRows": 1, "Table.get": 1, "Table.getColumn": 1, "Table.getString": 1, "Table.open": 1, "Table.rename": 1, "Table.renameColumn": 1, "Table.reset": 1, "Table.save": 1, "Table.saveColumnHeader": 1, "Table.set": 1, "Table.setColumn": 1, "Table.setLocationAndSize": 1, "Table.setSelection": 1, "Table.showArrays": 1, "Table.showRowIndexes": 1, "Table.showRowNumbers": 1, "Table.sort": 1, "abs": 1, "acos": 1, "asin": 1, "atan": 1, "atan2": 1, "autoUpdate": 1, "beep": 1, "bitDepth": 1, "calibrate": 1, "call": 1, "changeValues": 1, "charCodeAt": 1, "close": 1, "contains": 1, "cos": 1, "d2s": 1, "debug": 1, "doCommand": 1, "doWand": 1, "drawLine": 1, "drawOval": 1, "drawRect": 1, "drawString": 1, "dump": 1, "endsWith": 1, "eval": 1, "exec": 1, "exit": 1, "exp": 1, "fill": 1, "fillOval": 1, "fillRect": 1, "floodFill": 1, "floor": 1, "fromCharCode": 1, "getArgument": 1, "getBoolean": 1, "getBoundingRect": 1, "getCursorLoc": 1, "getDateAndTime": 1, "getDimensions": 1, "getDir": 1, "getDirectory": 1, "getDisplayedArea": 1, "getFileList": 1, "getFontList": 1, "getHeight": 1, "getHistogram": 1, "getImageID": 1, "getImageInfo": 1, "getInfo": 1, "getLine": 1, "getList": 1, "getLocationAndSize": 1, "getLut": 1, "getMetadata": 1, "getMinAndMax": 1, "getNumber": 1, "getPixel": 1, "getPixelSize": 1, "getProfile": 1, "getRawStatistics": 1, "getResult": 1, "getResultLabel": 1, "getResultString": 1, "getSelectionBounds": 1, "getSelectionCoordinates": 1, "getSliceNumber": 1, "getStatistics": 1, "getString": 1, "getStringWidth": 1, "getThreshold": 1, "getTime": 1, "getTitle": 1, "getValue": 1, "getVersion": 1, "getVoxelSize": 1, "getWidth": 1, "getZoom": 1, "imageCalculator": 1, "indexOf": 1, "is": 1, "isActive": 1, "isKeyDown": 1, "isNaN": 1, "isOpen": 1, "lastIndexOf": 1, "lengthOf": 1, "lineTo": 1, "log": 1, "makeArrow": 1, "makeEllipse": 1, "makeLine": 1, "makeOval": 1, "makePoint": 1, "makePolygon": 1, "makeRectangle": 1, "makeRotatedRectangle": 1, "makeSelection": 1, "makeText": 1, "matches": 1, "maxOf": 1, "minOf": 1, "moveTo": 1, "newArray": 1, "newImage": 1, "newMenu": 1, "open": 1, "parseFloat": 1, "parseInt": 1, "pow": 1, "print": 1, "random": 1, "rename": 1, "replace": 1, "requires": 1, "roiManager": 1, "round": 1, "run": 1, "runMacro": 1, "save": 1, "saveAs": 1, "saveSettings": 1, "selectImage": 1, "selectWindow": 1, "selectionContains": 1, "setAutoThreshold": 1, "setBackgroundColor": 1, "setBatchMode": 1, "setColor": 1, "setFont": 1, "setForegroundColor": 1, "setJustification": 1, "setKeyDown": 1, "setLineWidth": 1, "setLocation": 1, "setLut": 1, "setMetadata": 1, "setMinAndMax": 1, "setOption": 1, "setPasteMode": 1, "setPixel": 1, "setRGBWeights": 1, "setResult": 1, "setSelectionLocation": 1, "setSelectionName": 1, "setSlice": 1, "setThreshold": 1, "setTool": 1, "setVoxelSize": 1, "setZCoordinate": 1, "setupUndo": 1, "showMessage": 1, "showMessageWithCancel": 1, "showProgress": 1, "showStatus": 1, "showText": 1, "sin": 1, "snapshot": 1, "split": 1, "sqrt": 1, "startsWith": 1, "substring": 1, "tan": 1, "toBinary": 1, "toHex": 1, "toLowerCase": 1, "toScaled": 1, "toString": 1, "toUnscaled": 1, "toUpperCase": 1, "updateDisplay": 1, "updateResults": 1, "wait": 1, "waitForUser": 1, "trim": 1, "resetMinAndMax": 1, "restoreSettings": 1, "IJ.getFullVersion": 1, "File.getDefaultDir": 1, "Image.copy": 1, "List.getList": 1, "List.setCommands": 1, "Fit.plot": 1, "Fit.logResults": 1, "Fit.showDialog": 1, "Overlay.add": 1, "Overlay.show": 1, "Overlay.hide": 1, "Overlay.remove": 1, "Overlay.clear": 1, "Overlay.measure": 1, "Overlay.flatten": 1, "Overlay.copy": 1, "Overlay.paste": 1, "Property.getSliceLabel": 1, "Roi.getName": 1, "Roi.getDefaultColor": 1, "Roi.getStrokeColor": 1, "Roi.getFillColor": 1, "Roi.getProperties": 1, "Roi.getType": 1, "Roi.getStrokeWidth": 1, "Roi.getGroup": 1, "Roi.getDefaultGroup": 1, "Roi.getGroupNames": 1, "Roi.remove": 1, "Roi.selectNone": 1, "Roi.copy": 1, "Roi.paste": 1, "RoiManager.selected": 1, "Stack.isHyperstack": 1, "Stack.getOrthoViewsID": 1, "Stack.startOrthoViews": 1, "Stack.stopOrthoViews": 1, "String.resetBuffer": 1, "String.copyResults": 1, "String.getResultsHeadings": 1, "Table.allHeadings": 1, "Table.update": 1, "Table.getSelectionStart": 1, "Table.getSelectionEnd": 1, "Table.showHistogramTable": 1, "String.buffer": 1, "String.paste": 1, "toolID": 1 };
+var SIM_OFFICIAL = { "Array.concat": 1, "Array.copy": 1, "Array.deleteIndex": 1, "Array.deleteValue": 1, "Array.fill": 1, "Array.filter": 1, "Array.findMaxima": 1, "Array.findMinima": 1, "Array.fourier": 1, "Array.getSequence": 1, "Array.getStatistics": 1, "Array.getVertexAngles": 1, "Array.print": 1, "Array.rankPositions": 1, "Array.resample": 1, "Array.reverse": 1, "Array.rotate": 1, "Array.show": 1, "Array.slice": 1, "Array.sort": 1, "Array.trim": 1, "Color.getLut": 1, "Color.set": 1, "Color.setBackground": 1, "Color.setBackgroundValue": 1, "Color.setForeground": 1, "Color.setForegroundValue": 1, "Color.setLut": 1, "Color.toArray": 1, "Color.toString": 1, "Color.wavelengthToColor": 1, "Dialog.addCheckbox": 1, "Dialog.addCheckboxGroup": 1, "Dialog.addChoice": 1, "Dialog.addDirectory": 1, "Dialog.addFile": 1, "Dialog.addHelp": 1, "Dialog.addImage": 1, "Dialog.addImageChoice": 1, "Dialog.addMessage": 1, "Dialog.addNumber": 1, "Dialog.addRadioButtonGroup": 1, "Dialog.addSlider": 1, "Dialog.addString": 1, "Dialog.addToSameRow": 1, "Dialog.create": 1, "Dialog.createNonBlocking": 1, "Dialog.getCheckbox": 1, "Dialog.getChoice": 1, "Dialog.getImageChoice": 1, "Dialog.getLocation": 1, "Dialog.getNumber": 1, "Dialog.getRadioButton": 1, "Dialog.getString": 1, "Dialog.setInsets": 1, "Dialog.setLocation": 1, "Dialog.show": 1, "File.append": 1, "File.close": 1, "File.copy": 1, "File.dateLastModified": 1, "File.delete": 1, "File.exists": 1, "File.getDirectory": 1, "File.getName": 1, "File.getNameWithoutExtension": 1, "File.getParent": 1, "File.isDirectory": 1, "File.isFile": 1, "File.lastModified": 1, "File.length": 1, "File.makeDirectory": 1, "File.open": 1, "File.openAsRawString": 1, "File.openAsString": 1, "File.openDialog": 1, "File.openSequence": 1, "File.openUrlAsString": 1, "File.rename": 1, "File.saveString": 1, "File.setDefaultDir": 1, "Fit.doFit": 1, "Fit.doWeightedFit": 1, "Fit.f": 1, "Fit.getEquation": 1, "Fit.p": 1, "IJ.checksum": 1, "IJ.currentMemory": 1, "IJ.deleteRows": 1, "IJ.freeMemory": 1, "IJ.getToolName": 1, "IJ.log": 1, "IJ.maxMemory": 1, "IJ.pad": 1, "IJ.redirectErrorMessages": 1, "IJ.renameResults": 1, "Image.paste": 1, "List.clear": 1, "List.fromArrays": 1, "List.get": 1, "List.getValue": 1, "List.indexOf": 1, "List.set": 1, "List.setList": 1, "List.setMeasurements": 1, "List.toArrays": 1, "Math.abs": 1, "Math.acos": 1, "Math.asin": 1, "Math.atan": 1, "Math.atan2": 1, "Math.ceil": 1, "Math.constrain": 1, "Math.cos": 1, "Math.erf": 1, "Math.exp": 1, "Math.floor": 1, "Math.log": 1, "Math.log10": 1, "Math.map": 1, "Math.max": 1, "Math.min": 1, "Math.pow": 1, "Math.round": 1, "Math.sin": 1, "Math.sqr": 1, "Math.sqrt": 1, "Math.tan": 1, "Math.toDegrees": 1, "Math.toRadians": 1, "Overlay.activateSelection": 1, "Overlay.activateSelectionAndWait": 1, "Overlay.addSelection": 1, "Overlay.cropAndSave": 1, "Overlay.drawEllipse": 1, "Overlay.drawLabels": 1, "Overlay.drawLine": 1, "Overlay.drawRect": 1, "Overlay.drawString": 1, "Overlay.fill": 1, "Overlay.getBounds": 1, "Overlay.indexAt": 1, "Overlay.lineTo": 1, "Overlay.moveSelection": 1, "Overlay.moveTo": 1, "Overlay.removeRois": 1, "Overlay.removeSelection": 1, "Overlay.selectable": 1, "Overlay.setLabelColor": 1, "Overlay.setLabelFontSize": 1, "Overlay.setPosition": 1, "Overlay.setStrokeColor": 1, "Overlay.setStrokeWidth": 1, "Overlay.update": 1, "Overlay.useNamesAsLabels": 1, "Overlay.xor": 1, "Plot.add": 1, "Plot.addHistogram": 1, "Plot.addText": 1, "Plot.create": 1, "Plot.drawBoxes": 1, "Plot.drawGrid": 1, "Plot.drawLine": 1, "Plot.drawNormalizedLine": 1, "Plot.drawShapes": 1, "Plot.drawVectors": 1, "Plot.eneableLive": 1, "Plot.enableLive": 1, "Plot.freeze": 1, "Plot.getFrameBounds": 1, "Plot.getLimits": 1, "Plot.getValues": 1, "Plot.makeHighResolution": 1, "Plot.removeNaNs": 1, "Plot.replace": 1, "Plot.setAxisLabelSize": 1, "Plot.setBackgroundColor": 1, "Plot.setColor": 1, "Plot.setFontSize": 1, "Plot.setFormatFlags": 1, "Plot.setFrameSize": 1, "Plot.setJustification": 1, "Plot.setLegend": 1, "Plot.setLimits": 1, "Plot.setLimitsToFit": 1, "Plot.setLineWidth": 1, "Plot.setLogScaleX": 1, "Plot.setLogScaleY": 1, "Plot.setOptions": 1, "Plot.setStyle": 1, "Plot.setXYLabels": 1, "Plot.show": 1, "Plot.showValues": 1, "Plot.showValuesWithLabels": 1, "Plot.update": 1, "Plot.useTemplate": 1, "Property.get": 1, "Property.getInfo": 1, "Property.getNumber": 1, "Property.getValue": 1, "Property.set": 1, "Property.setList": 1, "Property.setSliceLabel": 1, "Roi.contains": 1, "Roi.getBounds": 1, "Roi.getContainedPoints": 1, "Roi.getCoordinates": 1, "Roi.getFeretPoints": 1, "Roi.getFloatBounds": 1, "Roi.getPointPosition": 1, "Roi.getPosition": 1, "Roi.getProperty": 1, "Roi.getSplineAnchors": 1, "Roi.move": 1, "Roi.setAntiAlias": 1, "Roi.setDefaultGroup": 1, "Roi.setFillColor": 1, "Roi.setFontSize": 1, "Roi.setGroup": 1, "Roi.setGroupNames": 1, "Roi.setJustification": 1, "Roi.setMinStrokeWidth": 1, "Roi.setName": 1, "Roi.setPolygonSplineAnchors": 1, "Roi.setPolylineSplineAnchors": 1, "Roi.setPosition": 1, "Roi.setProperty": 1, "Roi.setStrokeColor": 1, "Roi.setStrokeWidth": 1, "Roi.setUnscalableStrokeWidth": 1, "Roi.translate": 1, "RoiManager.associateROIsWithSlices": 1, "RoiManager.delete": 1, "RoiManager.getIndex": 1, "RoiManager.getName": 1, "RoiManager.multiCrop": 1, "RoiManager.restoreCentered": 1, "RoiManager.rotate": 1, "RoiManager.scale": 1, "RoiManager.select": 1, "RoiManager.selectByName": 1, "RoiManager.selectGroup": 1, "RoiManager.selectPosition": 1, "RoiManager.setGroup": 1, "RoiManager.setPosition": 1, "RoiManager.translate": 1, "RoiManager.useNamesAsLabels": 1, "Stack.getActiveChannels": 1, "Stack.getDimensions": 1, "Stack.getDisplayMode": 1, "Stack.getFrameInterval": 1, "Stack.getFrameRate": 1, "Stack.getOrthoViews": 1, "Stack.getOrthoViewsIDs": 1, "Stack.getPosition": 1, "Stack.getStatistics": 1, "Stack.getUnits": 1, "Stack.setActiveChannels": 1, "Stack.setChannel": 1, "Stack.setDimensions": 1, "Stack.setDisplayMode": 1, "Stack.setFrame": 1, "Stack.setFrameInterval": 1, "Stack.setFrameRate": 1, "Stack.setOrthoViews": 1, "Stack.setPosition": 1, "Stack.setSlice": 1, "Stack.setTUnit": 1, "Stack.setUnits": 1, "Stack.setXUnit": 1, "Stack.setYUnit": 1, "Stack.setZUnit": 1, "Stack.swap": 1, "Stack.toggleChannel": 1, "String.append": 1, "String.copy": 1, "String.format": 1, "String.join": 1, "String.pad": 1, "String.setFontSize": 1, "String.show": 1, "String.trim": 1, "Table.applyMacro": 1, "Table.columnExists": 1, "Table.create": 1, "Table.deleteColumn": 1, "Table.deleteRows": 1, "Table.get": 1, "Table.getColumn": 1, "Table.getString": 1, "Table.open": 1, "Table.rename": 1, "Table.renameColumn": 1, "Table.reset": 1, "Table.save": 1, "Table.saveColumnHeader": 1, "Table.set": 1, "Table.setColumn": 1, "Table.setLocationAndSize": 1, "Table.setSelection": 1, "Table.showArrays": 1, "Table.showRowIndexes": 1, "Table.showRowNumbers": 1, "Table.sort": 1, "abs": 1, "acos": 1, "asin": 1, "atan": 1, "atan2": 1, "autoUpdate": 1, "beep": 1, "bitDepth": 1, "calibrate": 1, "call": 1, "changeValues": 1, "charCodeAt": 1, "close": 1, "contains": 1, "cos": 1, "d2s": 1, "debug": 1, "doCommand": 1, "doWand": 1, "drawLine": 1, "drawOval": 1, "drawRect": 1, "drawString": 1, "dump": 1, "endsWith": 1, "eval": 1, "exec": 1, "exit": 1, "exp": 1, "fill": 1, "fillOval": 1, "fillRect": 1, "floodFill": 1, "floor": 1, "fromCharCode": 1, "getArgument": 1, "getBoolean": 1, "getBoundingRect": 1, "getCursorLoc": 1, "getDateAndTime": 1, "getDimensions": 1, "getDir": 1, "getDirectory": 1, "getDisplayedArea": 1, "getFileList": 1, "getFontList": 1, "getHeight": 1, "getHistogram": 1, "getImageID": 1, "getImageInfo": 1, "getInfo": 1, "getLine": 1, "getList": 1, "getLocationAndSize": 1, "getLut": 1, "getMetadata": 1, "getMinAndMax": 1, "getNumber": 1, "getPixel": 1, "getPixelSize": 1, "getProfile": 1, "getRawStatistics": 1, "getResult": 1, "getResultLabel": 1, "getResultString": 1, "getSelectionBounds": 1, "getSelectionCoordinates": 1, "getSliceNumber": 1, "getStatistics": 1, "getString": 1, "getStringWidth": 1, "getThreshold": 1, "getTime": 1, "getTitle": 1, "getValue": 1, "getVersion": 1, "getVoxelSize": 1, "getWidth": 1, "getZoom": 1, "imageCalculator": 1, "indexOf": 1, "is": 1, "isActive": 1, "isKeyDown": 1, "isNaN": 1, "isOpen": 1, "lastIndexOf": 1, "lengthOf": 1, "lineTo": 1, "log": 1, "makeArrow": 1, "makeEllipse": 1, "makeLine": 1, "makeOval": 1, "makePoint": 1, "makePolygon": 1, "makeRectangle": 1, "makeRotatedRectangle": 1, "makeSelection": 1, "makeText": 1, "matches": 1, "maxOf": 1, "minOf": 1, "moveTo": 1, "newArray": 1, "newImage": 1, "newMenu": 1, "open": 1, "parseFloat": 1, "parseInt": 1, "pow": 1, "print": 1, "random": 1, "rename": 1, "replace": 1, "requires": 1, "roiManager": 1, "round": 1, "run": 1, "runMacro": 1, "save": 1, "saveAs": 1, "saveSettings": 1, "selectImage": 1, "selectWindow": 1, "selectionContains": 1, "setAutoThreshold": 1, "setBackgroundColor": 1, "setBatchMode": 1, "setColor": 1, "setFont": 1, "setForegroundColor": 1, "setJustification": 1, "setKeyDown": 1, "setLineWidth": 1, "setLocation": 1, "setLut": 1, "setMetadata": 1, "setMinAndMax": 1, "setOption": 1, "setPasteMode": 1, "setPixel": 1, "setRGBWeights": 1, "setResult": 1, "setSelectionLocation": 1, "setSelectionName": 1, "setSlice": 1, "setThreshold": 1, "setTool": 1, "setVoxelSize": 1, "setZCoordinate": 1, "setupUndo": 1, "showMessage": 1, "showMessageWithCancel": 1, "showProgress": 1, "showStatus": 1, "showText": 1, "sin": 1, "snapshot": 1, "split": 1, "sqrt": 1, "startsWith": 1, "substring": 1, "tan": 1, "toBinary": 1, "toHex": 1, "toLowerCase": 1, "toScaled": 1, "toString": 1, "toUnscaled": 1, "toUpperCase": 1, "updateDisplay": 1, "updateResults": 1, "wait": 1, "waitForUser": 1, "trim": 1, "resetMinAndMax": 1, "restoreSettings": 1, "IJ.getFullVersion": 1, "File.getDefaultDir": 1, "Image.copy": 1, "List.getList": 1, "List.setCommands": 1, "Fit.plot": 1, "Fit.logResults": 1, "Fit.showDialog": 1, "Overlay.add": 1, "Overlay.show": 1, "Overlay.hide": 1, "Overlay.remove": 1, "Overlay.clear": 1, "Overlay.measure": 1, "Overlay.flatten": 1, "Overlay.copy": 1, "Overlay.paste": 1, "Property.getSliceLabel": 1, "Roi.getName": 1, "Roi.getDefaultColor": 1, "Roi.getStrokeColor": 1, "Roi.getFillColor": 1, "Roi.getProperties": 1, "Roi.getType": 1, "Roi.getStrokeWidth": 1, "Roi.getGroup": 1, "Roi.getDefaultGroup": 1, "Roi.getGroupNames": 1, "Roi.remove": 1, "Roi.selectNone": 1, "Roi.copy": 1, "Roi.paste": 1, "RoiManager.selected": 1, "Stack.isHyperstack": 1, "Stack.getOrthoViewsID": 1, "Stack.startOrthoViews": 1, "Stack.stopOrthoViews": 1, "String.resetBuffer": 1, "String.copyResults": 1, "String.getResultsHeadings": 1, "Table.allHeadings": 1, "Table.update": 1, "Table.getSelectionStart": 1, "Table.getSelectionEnd": 1, "Table.showHistogramTable": 1, "String.buffer": 1, "String.paste": 1, "toolID": 1 };
 
 /* replace の置換文字列の Java 展開（Matcher.appendReplacement の規則、R30-N24）:
    \ は次の1文字を文字どおりにする（末尾の単独 \ は IllegalArgumentException）。
@@ -1999,13 +3029,19 @@ function simBuiltin(S, e, args, refs, H){
       }
       return fcc;
     }
-    case "indexOf": { var io0 = simStrArg(args[0]), io1 = simStrArg(args[1]); return (typeof io0 === "string" && typeof io1 === "string") ? io0.indexOf(io1, typeof simNumArg(args[2]) === "number" ? simInt(simNumArg(args[2])) : 0) : SIM_UNK; }
+    case "indexOf": { var io0 = simStrArg(args[0]), io1 = simStrArg(args[1]); if (typeof io0 !== "string" || typeof io1 !== "string") return SIM_UNK; /* D-R9-2: 関数形もメソッド形と同じく、開始位置が明示された場合は実 ImageJ の checkIndex（0〜長さ−1）が適用され範囲外はエラー */ var iof = args.length > 2 && typeof simNumArg(args[2]) === "number" ? simInt(simNumArg(args[2])) : null; if (iof !== null && (iof < 0 || iof > io0.length - 1)) throw simErr(line, "indexOf の開始位置（" + iof + "）が文字列の範囲（0〜" + (io0.length - 1) + "）を超えています", "実 ImageJ では \"Index (" + iof + ") is outside of the 0-" + (io0.length - 1) + " range\" エラーになり止まります。"); return io0.indexOf(io1, iof === null ? 0 : iof); }
     case "substring": {
       args[0] = simStrArg(args[0]); /* R30-N23: 第1引数の数値は文字列化する */
       if (typeof args[0] !== "string") return SIM_UNK;
       /* R25-N22: 開始・終了位置の文字列数値（"1" など）は simNumArg で数値として
          解釈する。型で弾いて「範囲超過」という虚偽の原因を表示しない。 */
       var sb = args[0], bi = typeof simNumArg(args[1]) === "number" ? simInt(simNumArg(args[1])) : args[1], bj = args.length > 2 ? (typeof simNumArg(args[2]) === "number" ? simInt(simNumArg(args[2])) : args[2]) : sb.length;
+      /* D-R8-4: 開始位置>終了位置は長さ超過とは原因が違うため分ける
+         （実 ImageJ は "beginIndex>endIndex" エラー。メソッド形と同一方針。
+         符号条件なしで範囲検査より先に判定する点も Functions.substring の
+         検査順序どおり。フィニッシャー検証で拡張） */
+      if (typeof bi === "number" && typeof bj === "number" && bj < bi)
+        throw simErr(line, "substring の範囲（" + bi + "〜" + bj + "）は開始位置が終了位置より後になっています", "実 ImageJ では \"beginIndex>endIndex\" エラーになり止まります。開始位置が終了位置以下になるよう直してください。");
       if (typeof bi !== "number" || typeof bj !== "number" || bi < 0 || bj < bi || bj > sb.length)
         throw simErr(line, "substring の範囲（" + bi + "〜" + bj + "）が文字列の長さ（" + sb.length + "）を超えています", "ImageJ ではここでエラーになり止まります。lengthOf で長さを確認してください。");
       return sb.substring(bi, bj);
@@ -2089,7 +3125,30 @@ function simBuiltin(S, e, args, refs, H){
     }
     case "sin": case "cos": case "tan": case "asin": case "acos": case "atan":
       return typeof simNumArg(args[0]) === "number" ? Math[name](simNumArg(args[0])) : SIM_UNK;
-    case "toString": return simFmt(args[0]);
+    case "toString": {
+      /* D-R7-1（収束判定ラウンド第6試行）: Functions.java の doToString は
+         第2引数（decimalPlaces）がある場合に IJ.d2s(n, digits) で整形する
+         （第1引数が数値でも、文字列を Tools.parseDouble で読む場合でも）。
+         従来は第2引数を無言で無視して既定表示（simFmt）の文字列を返して
+         いたため、toString(3.14159, 2) が実物の "3.14" ではなく "3.1416"
+         になっていた。d2s と同じ整形（simFmtFixed／simSci2）へ委譲する。
+         文字列が数値として読めない場合は Tools.parseDouble が NaN を返し、
+         IJ.d2s(NaN, digits) は "NaN" になるため、それも実物どおり返す。 */
+      if (args.length >= 2 && !simIsUnk(args[0]) && !simIsUnk(args[1])) {
+        var tsv = simNumArg(args[0]);
+        if (typeof tsv !== "number") {
+          if (typeof args[0] === "string") return "NaN";
+          return SIM_UNK;
+        }
+        if (tsv !== tsv) return "NaN";
+        if (!isFinite(tsv)) return tsv > 0 ? "Infinity" : "-Infinity";
+        var tsd = typeof simNumArg(args[1]) === "number" ? simInt(simNumArg(args[1])) : 0;
+        if (tsd < 0) return simSci2(tsv, Math.min(9, -tsd));
+        tsd = Math.min(9, tsd);
+        return simFmtFixed(tsv, tsd, tsd === 0);
+      }
+      return simFmt(args[0]);
+    }
     case "String.trim": { var st0 = simStrArg(args[0]); return typeof st0 === "string" ? st0.replace(/^[\x00-\x20]+/, "").replace(/[\x00-\x20]+$/, "") : SIM_UNK; } /* R30-N23: 数値は文字列化。Java の String.trim（U+0020 以下）で trim 関数と揃える */
     case "selectWindow": {
       var tgt = null;
@@ -2115,7 +3174,16 @@ function simBuiltin(S, e, args, refs, H){
          まま保持したり 0 を受理したりしない。寸法が <1 になる指定（負値・
          0・1未満の小数・NaN）は全寸法についてエラーで止める。 */
       var ndims = [];
-      for (var ndi = 2; ndi < args.length; ndi++) ndims[ndi] = typeof args[ndi] === "number" ? simInt(args[ndi]) : args[ndi];
+      /* IJ-R17-01（バッチ60）: IJ-R16-01 の因子検査は寸法位置に届いたが、
+         通った数値文字列の値変換が幅・高さ位置に届かず、文字列のまま
+         保持されて既定寸法 512 に化けていた。公式 newImage() は全寸法を
+         (int)getNextArg／getLastArg で読み、getFactor の STRING_FUNCTION
+         分岐は Tools.parseDouble で変換するため、数値文字列はここで
+         数値化する（depth 位置だけ変換されていた位置依存の不完全是正）。
+         変換できない文字列は NaN → simInt で 0 になり、下の <1 検査が
+         公式の "Width or height < 1" 相当として正直に止める。z／t 位置
+         （7引数形）も同じループで変換される */
+      for (var ndi = 2; ndi < args.length; ndi++) ndims[ndi] = typeof args[ndi] === "number" ? simInt(args[ndi]) : (typeof args[ndi] === "string" ? simInt(simParseDouble(args[ndi])) : args[ndi]);
       for (var ndj = 2; ndj < args.length; ndj++)
         if (typeof ndims[ndj] === "number" && ndims[ndj] < 1)
           throw simErr(line, "newImage の寸法（" + simFmt(args[ndj]) + "）が 1 未満です", "幅・高さ・チャンネル数・スライス数・フレーム数は、(int) 切捨て変換後に 1 以上でなければなりません。ImageJ では \"Width or height < 1\" 相当のエラーになり止まります。");
@@ -2395,7 +3463,10 @@ function simBuiltin(S, e, args, refs, H){
          折れ線の座標対。7個・9個のような奇数個（5を除く）は、余った座標の
          読み取りでカンマ期待エラーになるため、黙って直線にしない。 */
       if (args.length === 5){
-        S.roi = { type: "line", x: Math.min(args[0], args[2]), y: Math.min(args[1], args[3]), w: Math.abs(args[2] - args[0]), h: Math.abs(args[3] - args[1]), x2: Math.max(args[0], args[2]), y2: Math.max(args[1], args[3]) };
+        /* D-R10-IJ-7: 端点は向きのまま保持し（getLine が x1d,y1d,x2d,y2d を
+           そのまま返す）、5引数形式の線幅は strokeWidth に記録する。
+           x/y/w/h の外接矩形は従来どおり併せて持つ */
+        S.roi = { type: "line", x: Math.min(args[0], args[2]), y: Math.min(args[1], args[3]), w: Math.abs(args[2] - args[0]), h: Math.abs(args[3] - args[1]), x2: Math.max(args[0], args[2]), y2: Math.max(args[1], args[3]), ex1: args[0], ey1: args[1], ex2: args[2], ey2: args[3], strokeWidth: typeof args[4] === "number" ? args[4] : simNumArg(args[4]) };
         step(line, "(" + simFmt(args[0]) + ", " + simFmt(args[1]) + ") から (" + simFmt(args[2]) + ", " + simFmt(args[3]) + ") へ線幅 " + simFmt(typeof args[4] === "number" ? Math.round(args[4]) : args[4]) + " の直線 ROI を作成します");
         return SIM_UNK;
       }
@@ -2413,7 +3484,10 @@ function simBuiltin(S, e, args, refs, H){
           return SIM_UNK;
         }
       }
-      S.roi = { type: "line", x: Math.min(args[0], args[2]), y: Math.min(args[1], args[3]), w: Math.abs(args[2] - args[0]), h: Math.abs(args[3] - args[1]), x2: Math.max(args[0], args[2]), y2: Math.max(args[1], args[3]) };
+      /* D-R10-IJ-7: 4引数形式も端点を向きのまま ex1/ey1/ex2/ey2 に保持する
+         （従来は Math.min/max の外接矩形しか残らず、右上がりの線分が
+         逆向きの対角線に変質していた） */
+      S.roi = { type: "line", x: Math.min(args[0], args[2]), y: Math.min(args[1], args[3]), w: Math.abs(args[2] - args[0]), h: Math.abs(args[3] - args[1]), x2: Math.max(args[0], args[2]), y2: Math.max(args[1], args[3]), ex1: args[0], ey1: args[1], ex2: args[2], ey2: args[3], strokeWidth: 1 };
       step(line, "(" + simFmt(args[0]) + ", " + simFmt(args[1]) + ") から (" + simFmt(args[2]) + ", " + simFmt(args[3]) + ") へ直線 ROI を作成します");
       return SIM_UNK;
     }
@@ -2756,7 +3830,15 @@ function simBuiltin(S, e, args, refs, H){
           var frame = S.scopes[S.scopes.length - 1];
           if (Object.prototype.hasOwnProperty.call(frame, n)) return frame[n];
           if (Object.prototype.hasOwnProperty.call(S.globals, n)) return S.globals[n];
+          /* CONV-R6-VBAIJ: readVar と同じ解決順に、本体の変数も加える */
+          if (Object.prototype.hasOwnProperty.call(S.scopes[0], n)) return S.scopes[0][n];
           return undefined;
+        },
+        /* EXP3-Y5: doCommand 用に基礎の run() 実装（simRunCmd）への
+           委譲口を公開する。doCommand と run() の差は実行スレッド
+           だけであり、モデルの逐次実行では観測できない。 */
+        runCommand: function(cmd, opt){
+          return simRunCmd(S, cmd, opt == null ? "" : opt, line, H);
         },
       }));
     if (advEntry.unverified) throw simErr(line, "未検証：" + name + " は意味論を一次情報で確定できていないため停止します", advEntry.unverified);

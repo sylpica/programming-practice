@@ -85,8 +85,8 @@ export const referenceAdvanced = [
   "syntax": "tuple & operator = ( const tuple & other ) ;",
   "description": "別の tuple の要素を位置ごとに対応させて代入します。",
   "example": "std::tuple<int, int> a{1, 2}, b;\nb = a;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/operator="
  },
@@ -96,8 +96,8 @@ export const referenceAdvanced = [
   "syntax": "void swap ( tuple & other ) ;",
   "description": "別の tuple と全要素を位置ごとに入れ替えます。",
   "example": "std::tuple<int, int> a{1, 2}, b{3, 4};\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/swap"
  },
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "tuple ( ) ;",
   "description": "各要素を指定した値で tuple を構築します。引数なしでは各要素を値初期化します。",
   "example": "std::tuple<int, double, std::string> t{1, 2.0, \"a\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/tuple"
  },
@@ -118,7 +118,7 @@ export const referenceAdvanced = [
   "syntax": "auto and_then ( F && f ) & ;",
   "description": "値があれば引数の関数を値に適用した結果（optional）を返し、無ければ空の optional を返します。",
   "example": "std::optional<int> o = 2;\nauto r = o.and_then([](int x){ return std::optional<double>{x / 2.0}; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "戻り値自体が optional の呼び出しが必要な形式のため未対応です（関数オブジェクト・ラムダともに対応していません）",
   "status": "unsupported",
   "returns": "関数適用結果の optional",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/and_then"
@@ -129,7 +129,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin ( ) ;",
   "description": "保持している値へのイテレータを返します。値が無ければ end() と等しくなります。",
   "example": "std::optional<int> o = 42;\nauto it = o.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "値へのイテレータ",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/begin"
@@ -140,8 +140,8 @@ export const referenceAdvanced = [
   "syntax": "T & emplace ( Args && ... args ) ;",
   "description": "保持中の値を破棄し、引数から新しい値をその場で構築して保持します。",
   "example": "std::optional<std::string> o;\no.emplace(\"abc\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "構築した値への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/emplace"
  },
@@ -151,7 +151,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end ( ) ;",
   "description": "末尾の次を指すイテレータを返します。",
   "example": "std::optional<int> o = 42;\nauto it = o.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "末尾イテレータ",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/end"
@@ -162,8 +162,8 @@ export const referenceAdvanced = [
   "syntax": "bool has_value() const;",
   "description": "値を持っているかどうかを返します。operator bool と同じ判定です。",
   "example": "std::optional<int> o = 42;\nbool b = o.has_value();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "値があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/optional"
  },
@@ -173,8 +173,8 @@ export const referenceAdvanced = [
   "syntax": "explicit operator bool ( ) const ;",
   "description": "値を持っているかどうかを真偽値で返します。if 文の条件などに使えます。",
   "example": "std::optional<int> o = 42;\nif (o) { /* 値がある */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "値があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/operator_bool"
  },
@@ -184,8 +184,8 @@ export const referenceAdvanced = [
   "syntax": "const T & operator * ( ) const & ;",
   "description": "保持している値への参照を返します。値が無い場合の動作は未定義です。",
   "example": "std::optional<int> o = 42;\nint x = *o;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "保持している値への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/operator*"
  },
@@ -195,8 +195,8 @@ export const referenceAdvanced = [
   "syntax": "const T * operator - > ( ) const ;",
   "description": "保持している値のメンバへポインタ経由でアクセスします。値が無い場合の動作は未定義です。",
   "example": "std::optional<std::string> o = \"abc\";\nauto n = o->size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "保持している値へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/operator*"
  },
@@ -206,8 +206,8 @@ export const referenceAdvanced = [
   "syntax": "optional & operator = ( std:: nullopt_t ) ;",
   "description": "値や別の optional、std::nullopt を代入します。nullopt を代入すると空になります。",
   "example": "std::optional<int> o;\no = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/operator="
  },
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "optional ( ) ;",
   "description": "値を持つ optional、または値を持たない空の optional を構築します。",
   "example": "std::optional<int> o = 42;\nstd::optional<int> e;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/optional"
  },
@@ -228,7 +228,7 @@ export const referenceAdvanced = [
   "syntax": "optional or_else ( F && f ) const & ;",
   "description": "値があれば自身を返し、無ければ引数の関数が返す optional を返します。",
   "example": "std::optional<int> o;\nauto r = o.or_else([]{ return std::optional<int>{0}; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "戻り値自体が optional の呼び出しが必要な形式のため未対応です（関数オブジェクト・ラムダともに対応していません）",
   "status": "unsupported",
   "returns": "自身または関数の返す optional",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/or_else"
@@ -239,8 +239,8 @@ export const referenceAdvanced = [
   "syntax": "void reset ( ) ;",
   "description": "保持している値を破棄し、空の状態にします。",
   "example": "std::optional<int> o = 42;\no.reset();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/reset"
  },
@@ -250,8 +250,8 @@ export const referenceAdvanced = [
   "syntax": "void swap ( optional & other ) ;",
   "description": "別の optional と、値の有無と保持値を入れ替えます。",
   "example": "std::optional<int> a = 1, b = 2;\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/swap"
  },
@@ -260,9 +260,9 @@ export const referenceAdvanced = [
   "category": "std::optional のメンバ関数",
   "syntax": "auto transform ( F && f ) & ;",
   "description": "値があれば引数の関数の戻り値を包んだ optional を返し、無ければ空の optional を返します。",
-  "example": "std::optional<int> o = 2;\nauto r = o.transform([](int x){ return x * 3; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "std::optional<int> o = 2;\nauto r = o.transform(std::negate<int>());",
+  "caution": "関数オブジェクトを適用する形式に対応します。ラムダを取る形式は未対応です",
+  "status": "supported",
   "returns": "変換結果を包んだ optional",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/transform"
  },
@@ -272,8 +272,8 @@ export const referenceAdvanced = [
   "syntax": "T & value ( ) & ;",
   "description": "保持している値を返します。値が無い場合は std::bad_optional_access 例外を投げます。",
   "example": "std::optional<int> o = 42;\nint x = o.value();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "保持している値",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/value"
  },
@@ -283,8 +283,8 @@ export const referenceAdvanced = [
   "syntax": "T value_or ( U && default_value ) const & ;",
   "description": "値があればその値を、無ければ引数の既定値を返します。",
   "example": "std::optional<int> o;\nint x = o.value_or(-1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "値または既定値",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/value_or"
  },
@@ -294,8 +294,8 @@ export const referenceAdvanced = [
   "syntax": "~optional ( ) ;",
   "description": "保持している値があればそれを破棄して optional を破壊します。",
   "example": "std::optional<int> o = 42;\n// スコープを抜けると自動で呼ばれます",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/~optional"
  },
@@ -305,7 +305,7 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* 読み取り専用イテレータ型 */;",
   "description": "std::optional の内部で使われる const_iterator 型です。読み取り専用イテレータ型を表します。",
   "example": "using A = std::optional<int>::const_iterator;",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional"
@@ -316,7 +316,7 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* 要素を辿るイテレータ型 */;",
   "description": "std::optional の内部で使われる iterator 型です。要素を辿るイテレータ型を表します。",
   "example": "using A = std::optional<int>::iterator;",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional"
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "using value_type = T;",
   "description": "std::optional の内部で使われる value_type 型です。保持する値・要素の型を表します。",
   "example": "using A = std::optional<int>::value_type;",
-  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional"
  },
@@ -338,8 +338,8 @@ export const referenceAdvanced = [
   "syntax": "T & emplace ( Args && ... args ) ;",
   "description": "現在の値を破棄し、指定した候補型の値をその場で構築して保持します。",
   "example": "std::variant<int, std::string> v;\nv.emplace<std::string>(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "構築した値への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/emplace"
  },
@@ -349,8 +349,8 @@ export const referenceAdvanced = [
   "syntax": "std:: size_t index ( ) const ;",
   "description": "現在保持している候補型のインデックス（0始まり）を返します。",
   "example": "std::variant<int, std::string> v = 1;\nauto i = v.index();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "保持中の候補のインデックス",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/index"
  },
@@ -360,8 +360,8 @@ export const referenceAdvanced = [
   "syntax": "variant & operator = ( const variant & rhs ) ;",
   "description": "候補型の値や別の variant を代入し、保持する型が切り替わることがあります。",
   "example": "std::variant<int, std::string> v;\nv = std::string{\"a\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/operator="
  },
@@ -371,8 +371,8 @@ export const referenceAdvanced = [
   "syntax": "void swap ( variant & rhs ) ;",
   "description": "別の variant と保持している値を入れ替えます。",
   "example": "std::variant<int, std::string> a = 1, b = std::string{\"x\"};\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/swap"
  },
@@ -382,8 +382,8 @@ export const referenceAdvanced = [
   "syntax": "bool valueless_by_exception ( ) const ;",
   "description": "例外により値を持たない異常状態かどうかを返します。通常は false です。",
   "example": "std::variant<int, std::string> v = 1;\nbool b = v.valueless_by_exception();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "異常状態なら true",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/valueless_by_exception"
  },
@@ -393,8 +393,8 @@ export const referenceAdvanced = [
   "syntax": "variant ( ) ;",
   "description": "いずれか1つの候補型の値を保持する variant を構築します。既定では先頭の候補型の値で初期化されます。",
   "example": "std::variant<int, std::string> v = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/variant"
  },
@@ -404,8 +404,8 @@ export const referenceAdvanced = [
   "syntax": "~variant ( ) ;",
   "description": "現在保持している値を破棄して variant を破壊します。",
   "example": "std::variant<int, std::string> v = 1;\n// スコープを抜けると自動で呼ばれます",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/variant/~variant"
  },
@@ -415,7 +415,7 @@ export const referenceAdvanced = [
   "syntax": "any ( ) ;",
   "description": "任意の型の値を保持できる any を構築します。引数なしでは空になります。",
   "example": "std::any a = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/any/any"
@@ -426,7 +426,7 @@ export const referenceAdvanced = [
   "syntax": "std:: decay_t < ValueType > & emplace ( Args && ... args ) ;",
   "description": "現在の値を破棄し、指定型の値をその場で構築して保持します。",
   "example": "std::any a;\na.emplace<std::string>(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "構築した値への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/any/emplace"
@@ -437,7 +437,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_value ( ) const ;",
   "description": "値を保持しているかどうかを返します。",
   "example": "std::any a = 42;\nbool b = a.has_value();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "値があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/any/has_value"
@@ -448,7 +448,7 @@ export const referenceAdvanced = [
   "syntax": "any & operator = ( const any & rhs ) ;",
   "description": "任意の型の値や別の any を代入します。",
   "example": "std::any a;\na = std::string{\"a\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/any/operator="
@@ -459,7 +459,7 @@ export const referenceAdvanced = [
   "syntax": "void reset ( ) ;",
   "description": "保持している値を破棄し、空の状態にします。",
   "example": "std::any a = 42;\na.reset();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/any/reset"
@@ -470,7 +470,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( any & other ) ;",
   "description": "別の any と保持している値を入れ替えます。",
   "example": "std::any a = 1, b = std::string{\"x\"};\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/any/swap"
@@ -481,7 +481,7 @@ export const referenceAdvanced = [
   "syntax": "const std:: type_info & type ( ) const ;",
   "description": "保持している値の型情報（std::type_info）を返します。空の場合は typeid(void) です。",
   "example": "std::any a = 42;\nconst std::type_info& t = a.type();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "保持値の型情報",
   "source": "https://en.cppreference.com/w/cpp/utility/any/type"
@@ -492,7 +492,7 @@ export const referenceAdvanced = [
   "syntax": "~any ( ) ;",
   "description": "保持している値を破棄して any を破壊します。",
   "example": "std::any a = 42;\n// スコープを抜けると自動で呼ばれます",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::any の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/any/~any"
@@ -503,7 +503,7 @@ export const referenceAdvanced = [
   "syntax": "auto and_then ( F && f ) & ;",
   "description": "成功値があれば引数の関数を適用した expected を返し、エラーならエラーがそのまま伝播します。",
   "example": "std::expected<int, std::string> e = 2;\nauto r = e.and_then([](int x){ return std::expected<double, std::string>{x / 2.0}; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "関数適用結果の expected",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/and_then"
@@ -514,7 +514,7 @@ export const referenceAdvanced = [
   "syntax": "T & emplace ( Args && ... args ) ;",
   "description": "現在の内容を破棄し、引数から新しい成功値をその場で構築します。",
   "example": "std::expected<std::string, int> e;\ne.emplace(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "構築した成功値への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/emplace"
@@ -525,7 +525,7 @@ export const referenceAdvanced = [
   "syntax": "const E & error ( ) const & ;",
   "description": "保持しているエラー値を返します。成功状態で呼ぶと未定義動作です。",
   "example": "std::expected<int, std::string> e = std::unexpected<std::string>{\"err\"};\nauto msg = e.error();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "エラー値",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/error"
@@ -536,7 +536,7 @@ export const referenceAdvanced = [
   "syntax": "E error_or ( G && default_value ) const & ;",
   "description": "エラー状態ならそのエラー値を、成功状態なら引数の既定値を返します。",
   "example": "std::expected<int, std::string> e = 42;\nauto msg = e.error_or(std::string{\"none\"});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "エラー値または既定値",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/error_or"
@@ -547,7 +547,7 @@ export const referenceAdvanced = [
   "syntax": "expected ( ) ;",
   "description": "成功値、またはエラー値（std::unexpected）を保持する expected を構築します。",
   "example": "std::expected<int, std::string> e = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/expected"
@@ -558,7 +558,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_value() const;",
   "description": "成功値を持っているかどうかを返します。operator bool と同じ判定です。",
   "example": "std::expected<int, std::string> e = 42;\nbool b = e.has_value();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "成功値があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/expected"
@@ -569,7 +569,7 @@ export const referenceAdvanced = [
   "syntax": "explicit operator bool ( ) const ;",
   "description": "成功値を持っている（エラーでない）かどうかを返します。",
   "example": "std::expected<int, std::string> e = 42;\nif (e) { /* 成功 */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "成功値があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/operator_bool"
@@ -580,7 +580,7 @@ export const referenceAdvanced = [
   "syntax": "const T & operator * ( ) const & ;",
   "description": "成功値への参照を返します。エラー状態での動作は未定義です。",
   "example": "std::expected<int, std::string> e = 42;\nint x = *e;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "成功値への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/operator*"
@@ -591,7 +591,7 @@ export const referenceAdvanced = [
   "syntax": "const T * operator - > ( ) const ;",
   "description": "成功値のメンバへポインタ経由でアクセスします。エラー状態での動作は未定義です。",
   "example": "std::expected<std::string, int> e = std::string{\"a\"};\nauto n = e->size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "成功値へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/operator*"
@@ -602,7 +602,7 @@ export const referenceAdvanced = [
   "syntax": "expected & operator = ( const expected & other ) ;",
   "description": "成功値、unexpected、または別の expected を代入します。",
   "example": "std::expected<int, std::string> e;\ne = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/operator="
@@ -613,7 +613,7 @@ export const referenceAdvanced = [
   "syntax": "auto or_else ( F && f ) & ;",
   "description": "成功状態なら自身を返し、エラーなら引数の関数が返す expected を返します。",
   "example": "std::expected<int, std::string> e = std::unexpected<std::string>{\"e\"};\nauto r = e.or_else([](std::string){ return std::expected<int, std::string>{0}; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身または関数の返す expected",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/or_else"
@@ -624,7 +624,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( expected & other ) ;",
   "description": "別の expected と、成功値／エラー値の内容を入れ替えます。",
   "example": "std::expected<int, std::string> a = 1, b = 2;\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/swap"
@@ -635,7 +635,7 @@ export const referenceAdvanced = [
   "syntax": "auto transform ( F && f ) & ;",
   "description": "成功値があれば引数の関数の戻り値を成功値とする expected を返し、エラーはそのまま伝播します。",
   "example": "std::expected<int, std::string> e = 2;\nauto r = e.transform([](int x){ return x * 3; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "変換結果の expected",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/transform"
@@ -646,7 +646,7 @@ export const referenceAdvanced = [
   "syntax": "auto transform_error ( F && f ) & ;",
   "description": "エラー状態なら引数の関数でエラー値を変換し、成功状態なら成功値がそのまま伝播します。",
   "example": "std::expected<int, std::string> e = std::unexpected<std::string>{\"e\"};\nauto r = e.transform_error([](std::string s){ return s + \"!\"; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "変換後の expected",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/transform_error"
@@ -657,7 +657,7 @@ export const referenceAdvanced = [
   "syntax": "T & value ( ) & ;",
   "description": "成功値を返します。エラー状態の場合は std::bad_expected_access 例外を投げます。",
   "example": "std::expected<int, std::string> e = 42;\nint x = e.value();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "成功値",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/value"
@@ -668,7 +668,7 @@ export const referenceAdvanced = [
   "syntax": "T value_or ( U && default_value ) const & ;",
   "description": "成功値があればその値を、エラーなら引数の既定値を返します。",
   "example": "std::expected<int, std::string> e = std::unexpected<std::string>{\"err\"};\nint x = e.value_or(-1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "成功値または既定値",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/value_or"
@@ -679,7 +679,7 @@ export const referenceAdvanced = [
   "syntax": "~expected ( ) ;",
   "description": "保持している成功値またはエラー値を破棄して expected を破壊します。",
   "example": "std::expected<int, std::string> e = 42;\n// スコープを抜けると自動で呼ばれます",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::expected の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/~expected"
@@ -723,7 +723,7 @@ export const referenceAdvanced = [
   "syntax": "void assign ( F && f, const Alloc & alloc ) ;",
   "description": "新しい呼び出し対象を割り当て直します。",
   "example": "std::function<int(int)> f;\nf.assign([](int x){ return x * 2; }, std::allocator<int>{});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/assign"
@@ -731,10 +731,10 @@ export const referenceAdvanced = [
  {
   "name": "std::function::function",
   "category": "std::function のメンバ関数",
-  "syntax": "std:: function < void ( int ) > func1 ; // empty constructor",
+  "syntax": "function(); // 既定コンストラクタ（空の function を作る）",
   "description": "呼び出し可能な対象（関数・ラムダ・関数オブジェクト等）を保持する function を構築します。空の function も作れます。",
   "example": "std::function<int(int)> f = [](int x){ return x + 1; };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/function"
@@ -745,7 +745,7 @@ export const referenceAdvanced = [
   "syntax": "explicit operator bool ( ) const ;",
   "description": "呼び出し対象を保持しているかどうかを返します。",
   "example": "std::function<int(int)> f = [](int x){ return x; };\nif (f) { /* 呼び出せる */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "対象があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/operator_bool"
@@ -756,7 +756,7 @@ export const referenceAdvanced = [
   "syntax": "R operator ( ) ( Args... args ) const ;",
   "description": "保持している呼び出し対象を引数付きで呼び出し、その戻り値を返します。空の場合は std::bad_function_call 例外を投げます。",
   "example": "std::function<int(int)> f = [](int x){ return x + 1; };\nint y = f(41);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "呼び出し対象の戻り値",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/operator()"
@@ -767,7 +767,7 @@ export const referenceAdvanced = [
   "syntax": "function & operator = ( const function & other ) ;",
   "description": "新しい呼び出し対象や別の function、nullptr（空にする）を代入します。",
   "example": "std::function<int(int)> f;\nf = [](int x){ return x * 2; };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/operator="
@@ -778,7 +778,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( function & other ) ;",
   "description": "別の function と保持している呼び出し対象を入れ替えます。",
   "example": "std::function<int(int)> a = [](int x){ return x; }, b;\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/swap"
@@ -789,7 +789,7 @@ export const referenceAdvanced = [
   "syntax": "T * target ( ) ;",
   "description": "保持している呼び出し対象へのポインタを返します。型が一致しない、または空の場合は nullptr です。",
   "example": "std::function<int(int)> f;\nauto* p = f.target<int(*)(int)>();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "対象へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/target"
@@ -800,7 +800,7 @@ export const referenceAdvanced = [
   "syntax": "const std:: type_info & target_type ( ) const ;",
   "description": "保持している呼び出し対象の型情報を返します。空の場合は typeid(void) です。",
   "example": "std::function<int(int)> f;\nconst std::type_info& t = f.target_type();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "対象の型情報",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/target_type"
@@ -811,7 +811,7 @@ export const referenceAdvanced = [
   "syntax": "~function ( ) ;",
   "description": "保持している呼び出し対象を破棄して function を破壊します。",
   "example": "std::function<int(int)> f = [](int x){ return x; };\n// スコープを抜けると自動で呼ばれます",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::function の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function/~function"
@@ -866,7 +866,7 @@ export const referenceAdvanced = [
   "syntax": "const T * begin ( ) const ;",
   "description": "先頭要素へのポインタ（イテレータ）を返します。",
   "example": "std::initializer_list<int> il = {1, 2, 3};\nauto it = il.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::initializer_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭へのイテレータ",
   "source": "https://en.cppreference.com/w/cpp/utility/initializer_list/begin"
@@ -877,7 +877,7 @@ export const referenceAdvanced = [
   "syntax": "const T * end ( ) const ;",
   "description": "末尾の次を指すポインタ（イテレータ）を返します。",
   "example": "std::initializer_list<int> il = {1, 2, 3};\nauto it = il.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::initializer_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾イテレータ",
   "source": "https://en.cppreference.com/w/cpp/utility/initializer_list/end"
@@ -888,7 +888,7 @@ export const referenceAdvanced = [
   "syntax": "initializer_list ( ) ;",
   "description": "初期化子リストを表す軽量なビューを構築します。通常は波括弧による初期化で暗黙に作られます。",
   "example": "std::initializer_list<int> il = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::initializer_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/initializer_list/initializer_list"
@@ -899,7 +899,7 @@ export const referenceAdvanced = [
   "syntax": "static_assert ( std:: initializer_list { 1 , 2 , 3 } . size ( ) == 3 ) ;",
   "description": "要素の個数を返します。",
   "example": "std::initializer_list<int> il = {1, 2, 3};\nauto n = il.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::initializer_list の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/utility/initializer_list/size"
@@ -976,7 +976,7 @@ export const referenceAdvanced = [
   "syntax": "complex ( const T & re = T ( ) , const T & im = T ( ) ) ;",
   "description": "実部と虚部を指定して複素数を構築します。引数を省略した部分は 0 になります。",
   "example": "std::complex<double> z{1.0, 2.0};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/complex"
@@ -987,7 +987,7 @@ export const referenceAdvanced = [
   "syntax": "T imag ( ) const ;",
   "description": "複素数の虚部を取得します。引数を渡す形式は虚部を設定します。",
   "example": "std::complex<double> z{1.0, 2.0};\ndouble i = z.imag();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "虚部",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/imag"
@@ -998,7 +998,7 @@ export const referenceAdvanced = [
   "syntax": "complex & operator * = ( const T & other ) ;",
   "description": "複素数またはスカラーを乗算して自身に代入します。",
   "example": "std::complex<double> z{1.0, 2.0};\nz *= 2.0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/operator_arith"
@@ -1009,7 +1009,7 @@ export const referenceAdvanced = [
   "syntax": "complex & operator + = ( const T & other ) ;",
   "description": "複素数またはスカラーを加算して自身に代入します。",
   "example": "std::complex<double> z{1.0, 2.0};\nz += {0.5, 0.5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/operator_arith"
@@ -1020,7 +1020,7 @@ export const referenceAdvanced = [
   "syntax": "complex & operator - = ( const T & other ) ;",
   "description": "複素数またはスカラーを減算して自身に代入します。",
   "example": "std::complex<double> z{1.0, 2.0};\nz -= {0.5, 0.5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/operator_arith"
@@ -1031,7 +1031,7 @@ export const referenceAdvanced = [
   "syntax": "complex & operator / = ( const T & other ) ;",
   "description": "複素数またはスカラーで除算して自身に代入します。",
   "example": "std::complex<double> z{1.0, 2.0};\nz /= 2.0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/operator_arith"
@@ -1042,7 +1042,7 @@ export const referenceAdvanced = [
   "syntax": "complex & operator = ( const complex & cx ) ;",
   "description": "スカラー値や別の複素数を代入します。スカラーを代入すると虚部は 0 になります。",
   "example": "std::complex<double> z;\nz = {1.0, 2.0};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/operator="
@@ -1053,7 +1053,7 @@ export const referenceAdvanced = [
   "syntax": "T real ( ) const ;",
   "description": "複素数の実部を取得します。引数を渡す形式は実部を設定します。",
   "example": "std::complex<double> z{1.0, 2.0};\ndouble r = z.real();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::complex の値モデル（型宣言を含む）は未実装のため、実行できません",
   "status": "unsupported",
   "returns": "実部",
   "source": "https://en.cppreference.com/w/cpp/numeric/complex/real"
@@ -1075,7 +1075,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > apply ( T func ( T ) ) const ;",
   "description": "各要素に関数を適用した新しい valarray を返します。",
   "example": "std::valarray<int> v{1, 2};\nauto r = v.apply([](int x){ return x * 2; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "関数適用後の新しい配列",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/apply"
@@ -1086,7 +1086,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > cshift ( int count ) const ;",
   "description": "要素を循環的にずらした新しい配列を返します。はみ出した要素が反対側に戻ります。",
   "example": "std::valarray<int> v{1, 2, 3};\nauto r = v.cshift(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "循環シフトした新しい配列",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/cshift"
@@ -1097,7 +1097,7 @@ export const referenceAdvanced = [
   "syntax": "T max ( ) const ;",
   "description": "最大の要素を返します。",
   "example": "std::valarray<int> v{3, 1, 2};\nint m = v.max();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最大要素",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/max"
@@ -1108,7 +1108,7 @@ export const referenceAdvanced = [
   "syntax": "T min ( ) const ;",
   "description": "最小の要素を返します。",
   "example": "std::valarray<int> v{3, 1, 2};\nint m = v.min();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最小要素",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/min"
@@ -1119,7 +1119,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < bool > operator ! ( ) const ;",
   "description": "各要素の論理否定を要素とする bool 配列を返します。",
   "example": "std::valarray<int> v{0, 2};\nauto r = !v;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "論理否定の配列",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1130,7 +1130,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator%=(const valarray<T>& rhs);",
   "description": "要素ごとに対応要素またはスカラーで剰余を取ります。",
   "example": "std::valarray<int> v{5, 7};\nv %= 3;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1141,7 +1141,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator&=(const valarray<T>& rhs);",
   "description": "要素ごとにビット AND を取って代入します。",
   "example": "std::valarray<int> v{6, 3};\nv &= 2;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1152,7 +1152,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator*=(const valarray<T>& rhs);",
   "description": "要素ごとに対応要素またはスカラーを乗算します。",
   "example": "std::valarray<int> v{1, 2};\nv *= 3;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1163,7 +1163,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > operator + ( ) const ;",
   "description": "各要素の符号をそのままにしたコピーを返します（単項プラス）。",
   "example": "std::valarray<int> v{1, -2};\nauto r = +v;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "各要素のコピー",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1174,7 +1174,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator+=(const valarray<T>& rhs);",
   "description": "要素ごとに対応要素またはスカラーを加算します。",
   "example": "std::valarray<int> v{1, 2};\nv += 10;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1185,7 +1185,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > operator - ( ) const ;",
   "description": "各要素の符号を反転した新しい valarray を返します（単項マイナス）。",
   "example": "std::valarray<int> v{1, -2};\nauto r = -v;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "符号反転した配列",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1196,7 +1196,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator-=(const valarray<T>& rhs);",
   "description": "要素ごとに対応要素またはスカラーを減算します。",
   "example": "std::valarray<int> v{1, 2};\nv -= 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1207,7 +1207,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator/=(const valarray<T>& rhs);",
   "description": "要素ごとに対応要素またはスカラーで除算します。",
   "example": "std::valarray<int> v{2, 4};\nv /= 2;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1218,7 +1218,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator<<=(const valarray<T>& rhs);",
   "description": "要素ごとに左シフトして代入します。",
   "example": "std::valarray<int> v{1, 2};\nv <<= 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1229,7 +1229,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > & operator = ( const valarray < T > & other ) ;",
   "description": "スカラー値、別の valarray、間接配列などを代入します。スカラーでは全要素がその値になります。",
   "example": "std::valarray<int> v(3);\nv = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator="
@@ -1240,7 +1240,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator>>=(const valarray<T>& rhs);",
   "description": "要素ごとに右シフトして代入します。",
   "example": "std::valarray<int> v{2, 4};\nv >>= 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1251,7 +1251,7 @@ export const referenceAdvanced = [
   "syntax": "const T & operator [ ] ( std:: size_t pos ) const ;",
   "description": "インデックスやスライス等で要素（または部分配列ビュー）を参照します。",
   "example": "std::valarray<int> v{1, 2, 3};\nint x = v[0];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素または部分配列への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_at"
@@ -1262,7 +1262,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator^=(const valarray<T>& rhs);",
   "description": "要素ごとにビット XOR を取って代入します。",
   "example": "std::valarray<int> v{5, 3};\nv ^= 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1273,7 +1273,7 @@ export const referenceAdvanced = [
   "syntax": "valarray<T>& operator|=(const valarray<T>& rhs);",
   "description": "要素ごとにビット OR を取って代入します。",
   "example": "std::valarray<int> v{1, 2};\nv |= 4;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1284,7 +1284,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > operator~ ( ) const ;",
   "description": "各要素のビット反転した新しい valarray を返します。",
   "example": "std::valarray<int> v{1, 2};\nauto r = ~v;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ビット反転した配列",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith"
@@ -1295,7 +1295,7 @@ export const referenceAdvanced = [
   "syntax": "void resize ( std:: size_t count, T value = T ( ) ) ;",
   "description": "要素数を変更します。既存の要素は破棄され、新しい要素は値初期化されます。",
   "example": "std::valarray<int> v{1, 2, 3};\nv.resize(5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/resize"
@@ -1306,7 +1306,7 @@ export const referenceAdvanced = [
   "syntax": "valarray < T > shift ( int count ) const ;",
   "description": "要素をずらした新しい配列を返します。正で左へずらし、空きは値初期化されます。",
   "example": "std::valarray<int> v{1, 2, 3};\nauto r = v.shift(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ずらした新しい配列",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/shift"
@@ -1317,7 +1317,7 @@ export const referenceAdvanced = [
   "syntax": "std:: size_t size ( ) const ;",
   "description": "要素の個数を返します。",
   "example": "std::valarray<int> v{1, 2, 3};\nauto n = v.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/size"
@@ -1328,7 +1328,7 @@ export const referenceAdvanced = [
   "syntax": "T sum ( ) const ;",
   "description": "全要素の合計を返します。空の場合は要素型の初期値です。",
   "example": "std::valarray<int> v{1, 2, 3};\nint s = v.sum();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全要素の合計",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/sum"
@@ -1339,7 +1339,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( valarray & other ) ;",
   "description": "別の valarray と要素とサイズを入れ替えます。",
   "example": "std::valarray<int> a{1}, b{2, 3};\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/swap"
@@ -1350,7 +1350,7 @@ export const referenceAdvanced = [
   "syntax": "explicit valarray ( std:: size_t count ) ;",
   "description": "要素数や初期値を指定して数値配列 valarray を構築します。",
   "example": "std::valarray<int> v{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/valarray"
@@ -1361,7 +1361,7 @@ export const referenceAdvanced = [
   "syntax": "~valarray();",
   "description": "要素を破棄して valarray を破壊します。",
   "example": "std::valarray<int> v{1, 2, 3};\n// スコープを抜けると自動で呼ばれます",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::valarray の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/~valarray"
@@ -1383,7 +1383,7 @@ export const referenceAdvanced = [
   "syntax": "bool all ( ) const ;",
   "description": "全ビットが 1 かどうかを返します。",
   "example": "std::bitset<4> b{0b1111};\nbool x = b.all();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全て 1 なら true",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/all_any_none"
@@ -1394,7 +1394,7 @@ export const referenceAdvanced = [
   "syntax": "bool any ( ) const ;",
   "description": "1 のビットが1つでもあるかどうかを返します。",
   "example": "std::bitset<8> b{0b1010};\nbool x = b.any();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "1 があれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/all_any_none"
@@ -1405,7 +1405,7 @@ export const referenceAdvanced = [
   "syntax": "bitset ( unsigned long long val ) ;",
   "description": "整数値や文字列などから固定長ビット集合 bitset を構築します。",
   "example": "std::bitset<8> b{0b1010};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/bitset"
@@ -1416,7 +1416,7 @@ export const referenceAdvanced = [
   "syntax": "std:: size_t count ( ) const ;",
   "description": "1 のビットの個数を返します。",
   "example": "std::bitset<8> b{0b1010};\nauto n = b.count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "1 のビット数",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/count"
@@ -1427,7 +1427,7 @@ export const referenceAdvanced = [
   "syntax": "bitset & flip ( ) ;",
   "description": "全ビット、または指定位置のビットを反転します。",
   "example": "std::bitset<8> b{0b1010};\nb.flip();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/flip"
@@ -1438,7 +1438,7 @@ export const referenceAdvanced = [
   "syntax": "bool none ( ) const ;",
   "description": "全ビットが 0 かどうかを返します。",
   "example": "std::bitset<8> b;\nbool x = b.none();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全て 0 なら true",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/all_any_none"
@@ -1449,7 +1449,7 @@ export const referenceAdvanced = [
   "syntax": "bool operator ! = ( const bitset & rhs ) const ;",
   "description": "2つの bitset が異なるかどうかを返します。",
   "example": "std::bitset<4> a{0b1010}, b{0b0101};\nbool ne = (a != b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "異なれば true",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_cmp"
@@ -1460,7 +1460,7 @@ export const referenceAdvanced = [
   "syntax": "bitset & operator & = ( const bitset & other ) ;",
   "description": "別の bitset とビット AND を取って代入します。",
   "example": "std::bitset<4> a{0b1100}, b{0b1010};\na &= b;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_logic"
@@ -1471,7 +1471,7 @@ export const referenceAdvanced = [
   "syntax": "bitset operator << ( std:: size_t pos ) const ;",
   "description": "ビットを左へずらした新しい bitset を返します。",
   "example": "std::bitset<8> b{0b1010};\nauto r = b << 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "左シフトした bitset",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_ltltgtgt"
@@ -1482,7 +1482,7 @@ export const referenceAdvanced = [
   "syntax": "bitset<N>& operator<<=(std::size_t pos);",
   "description": "ビットを左へずらして代入します。はみ出したビットは捨てられ、空きは 0 です。",
   "example": "std::bitset<8> b{0b1010};\nb <<= 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_logic"
@@ -1493,7 +1493,7 @@ export const referenceAdvanced = [
   "syntax": "bool operator == ( const bitset & rhs ) const ;",
   "description": "2つの bitset の全ビットが等しいかどうかを返します。",
   "example": "std::bitset<4> a{0b1010}, b{0b1010};\nbool eq = (a == b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "等しければ true",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_cmp"
@@ -1504,7 +1504,7 @@ export const referenceAdvanced = [
   "syntax": "bitset operator >> ( std:: size_t pos ) const ;",
   "description": "ビットを右へずらした新しい bitset を返します。",
   "example": "std::bitset<8> b{0b1010};\nauto r = b >> 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "右シフトした bitset",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_ltltgtgt"
@@ -1515,7 +1515,7 @@ export const referenceAdvanced = [
   "syntax": "bitset<N>& operator>>=(std::size_t pos);",
   "description": "ビットを右へずらして代入します。はみ出したビットは捨てられ、空きは 0 です。",
   "example": "std::bitset<8> b{0b1010};\nb >>= 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_logic"
@@ -1526,7 +1526,7 @@ export const referenceAdvanced = [
   "syntax": "bool operator [ ] ( std:: size_t pos ) const ;",
   "description": "指定位置のビットを参照します。0 が最下位ビットです。",
   "example": "std::bitset<8> b{0b1010};\nbool x = b[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "指定位置のビット",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_at"
@@ -1537,7 +1537,7 @@ export const referenceAdvanced = [
   "syntax": "bitset & operator ^ = ( const bitset & other ) ;",
   "description": "別の bitset とビット XOR を取って代入します。",
   "example": "std::bitset<4> a{0b1100}, b{0b1010};\na ^= b;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_logic"
@@ -1548,7 +1548,7 @@ export const referenceAdvanced = [
   "syntax": "bitset & operator | = ( const bitset & other ) ;",
   "description": "別の bitset とビット OR を取って代入します。",
   "example": "std::bitset<4> a{0b1100}, b{0b1010};\na |= b;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_logic"
@@ -1559,7 +1559,7 @@ export const referenceAdvanced = [
   "syntax": "bitset operator~ ( ) const ;",
   "description": "全ビットを反転した新しい bitset を返します。",
   "example": "std::bitset<4> b{0b1010};\nauto r = ~b;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "反転した bitset",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/operator_logic"
@@ -1570,7 +1570,7 @@ export const referenceAdvanced = [
   "syntax": "bitset & reset ( ) ;",
   "description": "全ビット、または指定位置のビットを 0 にします。",
   "example": "std::bitset<8> b{0b1111};\nb.reset(3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/reset"
@@ -1581,7 +1581,7 @@ export const referenceAdvanced = [
   "syntax": "bitset & set ( ) ;",
   "description": "全ビット、または指定位置のビットを 1 にします。値 false を渡すと 0 にします。",
   "example": "std::bitset<8> b;\nb.set(3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/set"
@@ -1592,7 +1592,7 @@ export const referenceAdvanced = [
   "syntax": "std:: size_t size ( ) const ;",
   "description": "ビット数（テンプレート引数 N）を返します。",
   "example": "std::bitset<8> b;\nauto n = b.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ビット数",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/size"
@@ -1603,7 +1603,7 @@ export const referenceAdvanced = [
   "syntax": "bool test ( std:: size_t pos ) const ;",
   "description": "指定位置のビットが 1 かどうかを返します。範囲外は例外を投げます。",
   "example": "std::bitset<8> b{0b1010};\nbool x = b.test(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ビットが 1 なら true",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/test"
@@ -1614,7 +1614,7 @@ export const referenceAdvanced = [
   "syntax": "std:: string to_string ( char zero = '0' , char one = '1' ) const ;",
   "description": "ビット列を '0' と '1' の文字列として返します。",
   "example": "std::bitset<4> b{0b1010};\nauto s = b.to_string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ビット列の文字列",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/to_string"
@@ -1622,10 +1622,10 @@ export const referenceAdvanced = [
  {
   "name": "std::bitset::to_ullong",
   "category": "std::bitset のメンバ関数",
-  "syntax": "std:: cout << b << \" \" << std:: hex << b. to_ullong ( ) << ' \\n ' ;",
+  "syntax": "unsigned long long to_ullong() const;",
   "description": "ビット列を unsigned long long の値として返します。収まらない場合は例外を投げます。",
   "example": "std::bitset<8> b{0b1010};\nauto v = b.to_ullong();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "unsigned long long 値",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/to_ullong"
@@ -1633,10 +1633,10 @@ export const referenceAdvanced = [
  {
   "name": "std::bitset::to_ulong",
   "category": "std::bitset のメンバ関数",
-  "syntax": "<< b_inverted. to_ulong ( ) << ' \\n ' ;",
+  "syntax": "unsigned long to_ulong() const;",
   "description": "ビット列を unsigned long の値として返します。収まらない場合は例外を投げます。",
   "example": "std::bitset<8> b{0b1010};\nauto v = b.to_ulong();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bitset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "unsigned long 値",
   "source": "https://en.cppreference.com/w/cpp/utility/bitset/to_ulong"
@@ -2194,7 +2194,7 @@ export const referenceAdvanced = [
  {
   "name": "std::istream::operator=",
   "category": "std::istream のメンバ関数",
-  "syntax": "basic_istream & operator = ( const basic_istream & rhs ) = delete ;",
+  "syntax": "basic_istream& operator=(basic_istream&& other); // protected（C++11以降のムーブ代入）",
   "description": "別の入力ストリームから状態を移動代入します（C++11以降）。",
   "example": "std::istringstream a{\"1\"}, b{\"2\"};\n// basic_istream 部分の移動代入",
   "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
@@ -2417,7 +2417,7 @@ export const referenceAdvanced = [
   "syntax": "basic_ostream & operator << ( bool value ) ;",
   "description": "書式付き出力を行い、値を文字列化してストリームへ書き出します。",
   "example": "std::cout << 42;",
-  "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
+  "caution": "std::cout への << 出力は対応しています（std::cout の項目を参照）。それ以外の ostream（ファイル出力等、実際の環境が必要なもの）はこのシミュレータでは扱いません。",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream/operator_ltlt"
@@ -2425,7 +2425,7 @@ export const referenceAdvanced = [
  {
   "name": "std::ostream::operator=",
   "category": "std::ostream のメンバ関数",
-  "syntax": "basic_ostream & operator = ( const basic_ostream & rhs ) = delete ;",
+  "syntax": "basic_ostream& operator=(basic_ostream&& other); // protected（C++11以降のムーブ代入）",
   "description": "別の出力ストリームから状態を移動代入します（C++11以降）。",
   "example": "std::ostringstream a, b;\n// basic_ostream 部分の移動代入",
   "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
@@ -2579,7 +2579,7 @@ export const referenceAdvanced = [
  {
   "name": "std::iostream::operator=",
   "category": "std::iostream のメンバ関数",
-  "syntax": "basic_iostream & operator = ( const basic_iostream & other ) = delete ;",
+  "syntax": "basic_iostream& operator=(basic_iostream&& other); // protected（C++11以降のムーブ代入）",
   "description": "別の入出力ストリームから状態を移動代入します（C++11以降）。",
   "example": "std::stringstream a, b;\n// basic_iostream 部分の移動代入",
   "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
@@ -3031,7 +3031,7 @@ export const referenceAdvanced = [
   "name": "std::streambuf::stossc",
   "category": "std::streambuf のメンバ関数",
   "syntax": "void stossc();",
-  "description": "読み取り位置を1つ進めます（歴史的なメンバで、C++26で削除予定とされる互換用です）。",
+  "description": "読み取り位置を1つ進めます（歴史的なメンバで、C++98で非推奨となり、C++17で削除された互換用です）。",
   "example": "// 旧コード互換用のため新規コードでは使いません",
   "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
   "status": "unsupported",
@@ -3921,7 +3921,7 @@ export const referenceAdvanced = [
  {
   "name": "std::fstream::open",
   "category": "std::fstream のメンバ関数",
-  "syntax": "fs. open ( filename ) ;",
+  "syntax": "void open(const char* filename, std::ios_base::openmode mode = std::ios_base::in | std::ios_base::out);",
   "description": "指定したファイルをモードに従って開きます。",
   "example": "std::fstream fs;\nfs.open(\"/tmp/data.txt\");",
   "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
@@ -4144,7 +4144,7 @@ export const referenceAdvanced = [
   "syntax": "basic_regex & assign ( const basic_regex & other ) ;",
   "description": "新しいパターン文字列とフラグを割り当て直します。",
   "example": "std::regex re;\nre.assign(\"a+\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/assign"
@@ -4155,7 +4155,7 @@ export const referenceAdvanced = [
   "syntax": "basic_regex ( ) ;",
   "description": "パターン文字列から正規表現オブジェクトを構築します。文法フラグを指定できます。",
   "example": "std::regex re{\"a+\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/basic_regex"
@@ -4166,7 +4166,7 @@ export const referenceAdvanced = [
   "syntax": "flag_type flags ( ) const ;",
   "description": "設定されている文法・オプションのフラグを返します。",
   "example": "std::regex re{\"a+\"};\nauto f = re.flags();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "フラグ",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/flags"
@@ -4177,7 +4177,7 @@ export const referenceAdvanced = [
   "syntax": "locale_type getloc ( ) const ;",
   "description": "設定されているロケールを返します。",
   "example": "std::regex re{\"a+\"};\nauto loc = re.getloc();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "現在のロケール",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/getloc"
@@ -4188,7 +4188,7 @@ export const referenceAdvanced = [
   "syntax": "locale_type imbue ( locale_type loc ) ;",
   "description": "ロケールを設定し、旧ロケールを返します。",
   "example": "std::regex re{\"a+\"};\nauto old = re.imbue(std::locale::classic());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "以前のロケール",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/imbue"
@@ -4199,7 +4199,7 @@ export const referenceAdvanced = [
   "syntax": "unsigned mark_count ( ) const ;",
   "description": "キャプチャグループ（丸括弧）の個数を返します。",
   "example": "std::regex re{\"(a)(b)\"};\nauto n = re.mark_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "キャプチャグループ数",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/mark_count"
@@ -4210,7 +4210,7 @@ export const referenceAdvanced = [
   "syntax": "basic_regex & operator = ( const basic_regex & other ) ;",
   "description": "新しいパターンや別の regex を代入します。",
   "example": "std::regex re;\nre = \"a+\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/operator="
@@ -4221,7 +4221,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( basic_regex & other ) ;",
   "description": "別の regex とパターンとフラグを入れ替えます。",
   "example": "std::regex a{\"a\"}, b{\"b\"};\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/swap"
@@ -4232,7 +4232,7 @@ export const referenceAdvanced = [
   "syntax": "~basic_regex ( ) ;",
   "description": "正規表現オブジェクトを破壊します。",
   "example": "std::regex re{\"a+\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::regex の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex/~basic_regex"
@@ -4298,7 +4298,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin ( ) ;",
   "description": "先頭サブマッチへのイテレータを返します。",
   "example": "std::smatch m;\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭イテレータ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/begin"
@@ -4309,7 +4309,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin ( ) const ;",
   "description": "先頭サブマッチへの const イテレータを返します。",
   "example": "std::smatch m;\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭 const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/begin"
@@ -4320,7 +4320,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend ( ) const ;",
   "description": "末尾の次への const イテレータを返します。",
   "example": "std::smatch m;\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾 const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/end"
@@ -4331,7 +4331,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty ( ) const ;",
   "description": "マッチが失敗し、結果が空かどうかを返します。",
   "example": "std::match_results<std::string::const_iterator> m;\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/empty"
@@ -4342,7 +4342,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end ( ) ;",
   "description": "末尾の次へのイテレータを返します。",
   "example": "std::smatch m;\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾イテレータ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/end"
@@ -4353,7 +4353,7 @@ export const referenceAdvanced = [
   "syntax": "string_type format(const string_type& fmt, std::regex_constants::match_flag_type flags = std::regex_constants::format_default) const;",
   "description": "書式文字列に従ってマッチ結果を整形し、文字列または出力先へ書き出します。",
   "example": "std::smatch m;\nauto s = m.format(\"$&\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "整形した文字列",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/format"
@@ -4364,7 +4364,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator ( ) const ;",
   "description": "内部で使うアロケータのコピーを返します。",
   "example": "std::smatch m;\nauto a = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "アロケータ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/get_allocator"
@@ -4375,7 +4375,7 @@ export const referenceAdvanced = [
   "syntax": "difference_type length ( size_type n = 0 ) const ;",
   "description": "指定サブマッチの長さを返します。既定は全体マッチです。",
   "example": "std::smatch m;\nauto n = m.length();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "サブマッチの長さ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/length"
@@ -4386,7 +4386,7 @@ export const referenceAdvanced = [
   "syntax": "explicit match_results ( const Allocator & a ) ;",
   "description": "正規表現マッチ結果を保持する match_results を構築します。",
   "example": "std::match_results<std::string::const_iterator> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/match_results"
@@ -4397,7 +4397,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size ( ) const ;",
   "description": "保持できるサブマッチの最大数を返します。",
   "example": "std::smatch m;\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最大サイズ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/max_size"
@@ -4408,7 +4408,7 @@ export const referenceAdvanced = [
   "syntax": "match_results & operator = ( const match_results & other ) ;",
   "description": "別の match_results のマッチ結果を代入します。",
   "example": "std::match_results<std::string::const_iterator> a, b;\na = b;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/operator="
@@ -4419,7 +4419,7 @@ export const referenceAdvanced = [
   "syntax": "const_reference operator [ ] ( size_type n ) const ;",
   "description": "インデックス指定でサブマッチ（0 は全体マッチ）を返します。",
   "example": "std::smatch m;\nstd::regex_search(std::string{\"ab\"}, m, std::regex{\"(a)(b)\"});\nauto s = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "指定サブマッチ",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/operator_at"
@@ -4430,7 +4430,7 @@ export const referenceAdvanced = [
   "syntax": "difference_type position ( size_type n = 0 ) const ;",
   "description": "指定サブマッチの開始位置（対象先頭からの距離）を返します。",
   "example": "std::smatch m;\nauto p = m.position();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "サブマッチの開始位置",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/position"
@@ -4441,7 +4441,7 @@ export const referenceAdvanced = [
   "syntax": "const_reference prefix ( ) const ;",
   "description": "マッチより前の部分を表す sub_match を返します。",
   "example": "std::smatch m;\nauto pre = m.prefix();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "マッチ前の sub_match",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/prefix"
@@ -4452,7 +4452,7 @@ export const referenceAdvanced = [
   "syntax": "bool ready ( ) const ;",
   "description": "有効なマッチ結果が格納されているかどうかを返します。",
   "example": "std::match_results<std::string::const_iterator> m;\nbool b = m.ready();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "結果があれば true",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/ready"
@@ -4460,10 +4460,10 @@ export const referenceAdvanced = [
  {
   "name": "std::match_results::size",
   "category": "std::match_results のメンバ関数",
-  "syntax": "std:: cout << sm. size ( ) << ' \\n ' ;",
+  "syntax": "size_type size() const;",
   "description": "サブマッチの個数（全体マッチを含む）を返します。",
   "example": "std::smatch m;\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "サブマッチ数",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/size"
@@ -4471,10 +4471,10 @@ export const referenceAdvanced = [
  {
   "name": "std::match_results::str",
   "category": "std::match_results のメンバ関数",
-  "syntax": "The call is equivalent to string_type ( ( * this ) [ n ] ) ;",
+  "syntax": "string_type str( size_type n = 0 ) const;",
   "description": "指定サブマッチを文字列として返します。既定は全体マッチです。",
   "example": "std::smatch m;\nauto s = m.str();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "サブマッチの文字列",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/str"
@@ -4485,7 +4485,7 @@ export const referenceAdvanced = [
   "syntax": "const_reference suffix ( ) const ;",
   "description": "マッチより後の部分を表す sub_match を返します。",
   "example": "std::smatch m;\nauto suf = m.suffix();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "マッチ後の sub_match",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/suffix"
@@ -4496,7 +4496,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( match_results & other ) ;",
   "description": "別の match_results とマッチ結果を入れ替えます。",
   "example": "std::smatch a, b;\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/swap"
@@ -4507,7 +4507,7 @@ export const referenceAdvanced = [
   "syntax": "~match_results ( ) ;",
   "description": "マッチ結果を破棄します。",
   "example": "std::match_results<std::string::const_iterator> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::match_results の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results/~match_results"
@@ -4628,7 +4628,7 @@ export const referenceAdvanced = [
   "syntax": "int compare ( const sub_match & m ) const ;",
   "description": "別の sub_match や文字列と辞書式に比較し、負／0／正の値を返します。",
   "example": "std::ssub_match a, b;\nint c = a.compare(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match/compare"
@@ -4639,7 +4639,7 @@ export const referenceAdvanced = [
   "syntax": "difference_type length ( ) const ;",
   "description": "マッチした部分の長さを返します。マッチしていなければ 0 です。",
   "example": "std::smatch m;\nauto n = m[1].length();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "部分の長さ",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match/length"
@@ -4650,7 +4650,7 @@ export const referenceAdvanced = [
   "syntax": "operator string_type() const;",
   "description": "マッチした部分を文字列へ変換します。str() と同じ内容です。",
   "example": "std::smatch m;\nstd::string s = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "部分文字列",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -4661,7 +4661,7 @@ export const referenceAdvanced = [
   "syntax": "operator string_type ( ) const ;",
   "description": "マッチした部分文字列を文字列として返します。マッチしていなければ空文字列です。",
   "example": "std::smatch m;\nstd::regex_search(std::string{\"ab\"}, m, std::regex{\"a\"});\nauto s = m[1].str();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "部分文字列",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match/str"
@@ -4672,7 +4672,7 @@ export const referenceAdvanced = [
   "syntax": "sub_match ( ) ;",
   "description": "マッチしていない既定状態の sub_match を構築します。",
   "example": "std::ssub_match sm;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match/sub_match"
@@ -4683,7 +4683,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( sub_match & s ) ;",
   "description": "別の sub_match とイテレータ範囲と matched フラグを入れ替えます。",
   "example": "std::ssub_match a, b;\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match/swap"
@@ -4694,7 +4694,7 @@ export const referenceAdvanced = [
   "syntax": "bool matched;",
   "description": "このサブマッチがマッチしたかどうかを示す公開メンバ変数です。",
   "example": "std::smatch m;\nbool b = m[1].matched;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::sub_match の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -4749,7 +4749,7 @@ export const referenceAdvanced = [
   "syntax": "rep count ( ) const ;",
   "description": "内部のティック数（周期の倍数としての数値）を返します。",
   "example": "std::chrono::seconds d{5};\nauto n = d.count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ティック数",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/count"
@@ -4760,7 +4760,7 @@ export const referenceAdvanced = [
   "syntax": "duration ( ) = default ;",
   "description": "ティック数を指定して時間の長さ duration を構築します。",
   "example": "std::chrono::seconds d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/duration"
@@ -4771,7 +4771,7 @@ export const referenceAdvanced = [
   "syntax": "static duration max ( ) ;",
   "description": "表現できる最大の duration を返します。",
   "example": "auto d = std::chrono::seconds::max();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最大の duration",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/max"
@@ -4782,7 +4782,7 @@ export const referenceAdvanced = [
   "syntax": "static duration min ( ) ;",
   "description": "表現できる最小の duration を返します。",
   "example": "auto d = std::chrono::seconds::min();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最小の duration",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/min"
@@ -4793,7 +4793,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator%=(const duration& rhs);",
   "description": "別の duration またはスカラーで剰余を取って代入します。",
   "example": "std::chrono::seconds d{7};\nd %= std::chrono::seconds{3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4804,7 +4804,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator*=(const rep& rhs);",
   "description": "スカラーを乗算して代入します。",
   "example": "std::chrono::seconds d{5};\nd *= 2;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4815,7 +4815,7 @@ export const referenceAdvanced = [
   "syntax": "duration operator + ( ) const ;",
   "description": "符号をそのままにしたコピーを返します（単項プラス）。",
   "example": "auto d = +std::chrono::seconds{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "コピー",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4826,7 +4826,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator++();",
   "description": "1ティック増やします。前置は自身、後置は増加前のコピーを返します。",
   "example": "std::chrono::seconds d{5};\n++d;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "増加後の自身（前置）",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4837,7 +4837,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator+=(const duration& d);",
   "description": "別の duration を加算して代入します。",
   "example": "std::chrono::seconds d{5};\nd += std::chrono::seconds{1};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4848,7 +4848,7 @@ export const referenceAdvanced = [
   "syntax": "duration operator - ( ) const ;",
   "description": "符号を反転した duration を返します（単項マイナス）。",
   "example": "auto d = -std::chrono::seconds{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "符号反転した長さ",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4859,7 +4859,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator--();",
   "description": "1ティック減らします。前置は自身、後置は減少前のコピーを返します。",
   "example": "std::chrono::seconds d{5};\n--d;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "減少後の自身（前置）",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4870,7 +4870,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator-=(const duration& d);",
   "description": "別の duration を減算して代入します。",
   "example": "std::chrono::seconds d{5};\nd -= std::chrono::seconds{1};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4881,7 +4881,7 @@ export const referenceAdvanced = [
   "syntax": "duration& operator/=(const rep& rhs);",
   "description": "スカラーで除算して代入します。",
   "example": "std::chrono::seconds d{6};\nd /= 2;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith"
@@ -4892,7 +4892,7 @@ export const referenceAdvanced = [
   "syntax": "duration & operator = ( const duration & other ) = default ;",
   "description": "別の duration を代入します。単位変換が可能な場合は変換されます。",
   "example": "std::chrono::seconds d;\nd = std::chrono::minutes{1};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator="
@@ -4903,7 +4903,7 @@ export const referenceAdvanced = [
   "syntax": "static duration zero ( ) ;",
   "description": "長さ 0 の duration を返します。",
   "example": "auto d = std::chrono::seconds::zero();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::duration の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "0 の duration",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/zero"
@@ -4936,7 +4936,7 @@ export const referenceAdvanced = [
   "syntax": "static time_point max ( ) ;",
   "description": "表現できる最大の時点を返します。",
   "example": "auto tp = std::chrono::system_clock::time_point::max();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最大の時点",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/max"
@@ -4947,7 +4947,7 @@ export const referenceAdvanced = [
   "syntax": "static time_point min ( ) ;",
   "description": "表現できる最小の時点を返します。",
   "example": "auto tp = std::chrono::system_clock::time_point::min();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最小の時点",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/min"
@@ -4958,7 +4958,7 @@ export const referenceAdvanced = [
   "syntax": "time_point& operator++();",
   "description": "1ティック進めます。前置は自身、後置は増加前のコピーを返します。",
   "example": "auto tp = std::chrono::system_clock::now();\n++tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "増加後の自身（前置）",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/operator_arith"
@@ -4969,7 +4969,7 @@ export const referenceAdvanced = [
   "syntax": "time_point & operator + = ( const duration & d ) ;",
   "description": "duration を加算して時点を進めます。",
   "example": "auto tp = std::chrono::system_clock::now();\ntp += std::chrono::seconds{1};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/operator_arith"
@@ -4980,7 +4980,7 @@ export const referenceAdvanced = [
   "syntax": "time_point& operator--();",
   "description": "1ティック戻します。前置は自身、後置は減少前のコピーを返します。",
   "example": "auto tp = std::chrono::system_clock::now();\n--tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "減少後の自身（前置）",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/operator_arith"
@@ -4991,7 +4991,7 @@ export const referenceAdvanced = [
   "syntax": "time_point & operator - = ( const duration & d ) ;",
   "description": "duration を減算して時点を戻します。",
   "example": "auto tp = std::chrono::system_clock::now();\ntp -= std::chrono::seconds{1};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/operator_arith"
@@ -5002,7 +5002,7 @@ export const referenceAdvanced = [
   "syntax": "explicit time_point ( const duration & d ) ;",
   "description": "エポックからの duration を指定して時点 time_point を構築します。",
   "example": "std::chrono::system_clock::time_point tp{};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/time_point"
@@ -5013,7 +5013,7 @@ export const referenceAdvanced = [
   "syntax": "duration time_since_epoch ( ) const ;",
   "description": "エポックからこの時点までの duration を返します。",
   "example": "auto tp = std::chrono::system_clock::now();\nauto d = tp.time_since_epoch();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::time_point の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "エポックからの長さ",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/time_since_epoch"
@@ -5079,7 +5079,7 @@ export const referenceAdvanced = [
   "syntax": "static std :: chrono :: system_clock :: time_point from_time_t ( std:: time_t t ) ;",
   "description": "std::time_t を time_point に変換します。",
   "example": "auto tp = std::chrono::system_clock::from_time_t(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::system_clock の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "time_point",
   "source": "https://en.cppreference.com/w/cpp/chrono/system_clock/from_time_t"
@@ -5090,7 +5090,7 @@ export const referenceAdvanced = [
   "syntax": "static std:: chrono :: time_point < std:: chrono :: system_clock > now ( ) ;",
   "description": "システム時計（実時間）の現在時点を返します。",
   "example": "auto tp = std::chrono::system_clock::now();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::system_clock の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "現在時点",
   "source": "https://en.cppreference.com/w/cpp/chrono/system_clock/now"
@@ -5101,7 +5101,7 @@ export const referenceAdvanced = [
   "syntax": "static std:: time_t to_time_t ( const time_point & t ) ;",
   "description": "time_point を std::time_t に変換します。",
   "example": "auto tp = std::chrono::system_clock::now();\nauto t = std::chrono::system_clock::to_time_t(tp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::system_clock の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "time_t 値",
   "source": "https://en.cppreference.com/w/cpp/chrono/system_clock/to_time_t"
@@ -5167,7 +5167,7 @@ export const referenceAdvanced = [
   "syntax": "static std:: chrono :: time_point < std:: chrono :: steady_clock > now ( ) ;",
   "description": "単調時計（逆行しない）の現在時点を返します。",
   "example": "auto tp = std::chrono::steady_clock::now();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::steady_clock の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "現在時点",
   "source": "https://en.cppreference.com/w/cpp/chrono/steady_clock/now"
@@ -5233,7 +5233,7 @@ export const referenceAdvanced = [
   "syntax": "static std:: chrono :: time_point < std:: chrono :: high_resolution_clock > now ( ) ;",
   "description": "高分解能時計の現在時点を返します。",
   "example": "auto tp = std::chrono::high_resolution_clock::now();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono::high_resolution_clock の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "現在時点",
   "source": "https://en.cppreference.com/w/cpp/chrono/high_resolution_clock/now"
@@ -5794,7 +5794,7 @@ export const referenceAdvanced = [
   "syntax": "path & append ( const Source & source ) ;",
   "description": "区切りを補いながら末尾にパスを連結します。operator/= と同じです。",
   "example": "std::filesystem::path p{\"/tmp\"};\np.append(\"file.txt\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/append"
@@ -5805,7 +5805,7 @@ export const referenceAdvanced = [
   "syntax": "path & assign ( string_type && source ) ;",
   "description": "別のパスや文字列、イテレータ範囲を割り当て直します。",
   "example": "std::filesystem::path p;\np.assign(\"/tmp/file.txt\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/assign"
@@ -5816,7 +5816,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin ( ) const ;",
   "description": "パス要素列の先頭イテレータを返します。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nauto it = p.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭イテレータ",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/begin"
@@ -5827,7 +5827,7 @@ export const referenceAdvanced = [
   "syntax": "const value_type * c_str ( ) const ;",
   "description": "ネイティブ文字列の C スタイルポインタを返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nauto* s = p.c_str();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ネイティブ文字列へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/native"
@@ -5838,7 +5838,7 @@ export const referenceAdvanced = [
   "syntax": "void clear ( ) ;",
   "description": "空パスにします。",
   "example": "std::filesystem::path p{\"/tmp\"};\np.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/clear"
@@ -5849,7 +5849,7 @@ export const referenceAdvanced = [
   "syntax": "int compare ( const path & p ) const ;",
   "description": "別のパスや文字列と辞書式に比較し、負／0／正の値を返します。",
   "example": "std::filesystem::path a{\"/tmp\"}, b{\"/var\"};\nint c = a.compare(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/compare"
@@ -5860,7 +5860,7 @@ export const referenceAdvanced = [
   "syntax": "path & concat ( const Source & source ) ;",
   "description": "区切りを補わずに文字列やパスをそのまま末尾に連結します。operator+= と同じです。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\np.concat(\".txt\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/concat"
@@ -5871,7 +5871,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty ( ) const ;",
   "description": "空パスかどうかを返します。",
   "example": "std::filesystem::path p;\nbool b = p.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/empty"
@@ -5882,7 +5882,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end ( ) const ;",
   "description": "パス要素列の末尾イテレータを返します。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nauto it = p.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾イテレータ",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/begin"
@@ -5893,7 +5893,7 @@ export const referenceAdvanced = [
   "syntax": "path extension ( ) const ;",
   "description": "ドットを含む拡張子を返します。無ければ空パスです。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto r = p.extension();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "拡張子",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/extension"
@@ -5904,7 +5904,7 @@ export const referenceAdvanced = [
   "syntax": "path filename ( ) const ;",
   "description": "末尾のファイル名要素を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto r = p.filename();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ファイル名",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/filename"
@@ -5915,7 +5915,7 @@ export const referenceAdvanced = [
   "syntax": "std:: string generic_string ( ) const ;",
   "description": "区切りを '/' にした汎用形式の std::string を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.generic_string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "汎用形式の文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/generic_string"
@@ -5926,7 +5926,7 @@ export const referenceAdvanced = [
   "syntax": "std:: u16string generic_u16string ( ) const ;",
   "description": "区切りを '/' にした汎用形式の UTF-16 文字列を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.generic_u16string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "汎用形式の UTF-16 文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/generic_string"
@@ -5937,7 +5937,7 @@ export const referenceAdvanced = [
   "syntax": "std:: u32string generic_u32string ( ) const ;",
   "description": "区切りを '/' にした汎用形式の UTF-32 文字列を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.generic_u32string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "汎用形式の UTF-32 文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/generic_string"
@@ -5948,7 +5948,7 @@ export const referenceAdvanced = [
   "syntax": "std:: string generic_u8string ( ) const ;",
   "description": "区切りを '/' にした汎用形式の UTF-8 文字列を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.generic_u8string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "汎用形式の UTF-8 文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/generic_string"
@@ -5959,7 +5959,7 @@ export const referenceAdvanced = [
   "syntax": "std:: wstring generic_wstring ( ) const ;",
   "description": "区切りを '/' にした汎用形式の std::wstring を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.generic_wstring();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "汎用形式のワイド文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/generic_string"
@@ -5970,7 +5970,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_extension ( ) const ;",
   "description": "拡張子を持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nbool b = p.has_extension();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -5981,7 +5981,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_filename ( ) const ;",
   "description": "ファイル名要素を持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nbool b = p.has_filename();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -5992,7 +5992,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_parent_path ( ) const ;",
   "description": "親パスを持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nbool b = p.has_parent_path();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -6003,7 +6003,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_relative_path ( ) const ;",
   "description": "相対部分を持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nbool b = p.has_relative_path();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -6014,7 +6014,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_root_directory ( ) const ;",
   "description": "ルートディレクトリを持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nbool b = p.has_root_directory();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -6025,7 +6025,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_root_name ( ) const ;",
   "description": "ルート名を持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nbool b = p.has_root_name();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -6036,7 +6036,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_root_path ( ) const ;",
   "description": "ルートパスを持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nbool b = p.has_root_path();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -6047,7 +6047,7 @@ export const referenceAdvanced = [
   "syntax": "bool has_stem ( ) const ;",
   "description": "ステムを持つかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nbool b = p.has_stem();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "持てば true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/has_path"
@@ -6058,7 +6058,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_absolute ( ) const ;",
   "description": "絶対パスかどうかを返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nbool b = p.is_absolute();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "絶対パスなら true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/is_absrel"
@@ -6069,7 +6069,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_relative ( ) const ;",
   "description": "相対パスかどうかを返します。",
   "example": "std::filesystem::path p{\"tmp\"};\nbool b = p.is_relative();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "相対パスなら true",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/is_absrel"
@@ -6080,7 +6080,7 @@ export const referenceAdvanced = [
   "syntax": "path lexically_normal ( ) const ;",
   "description": "'.' や '..' を字句的に整理した正規化パスを返します。ファイルシステムにはアクセスしません。",
   "example": "std::filesystem::path p{\"/tmp/./a/../b\"};\nauto r = p.lexically_normal();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "正規化したパス",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/lexically_normal"
@@ -6091,7 +6091,7 @@ export const referenceAdvanced = [
   "syntax": "path lexically_proximate ( const path & base ) const ;",
   "description": "引数から見た相対パスを返し、計算できなければ自身を返します。",
   "example": "std::filesystem::path p{\"/tmp/a/b\"};\nauto r = p.lexically_proximate(\"/tmp\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "相対パスまたは自身",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/lexically_normal"
@@ -6102,7 +6102,7 @@ export const referenceAdvanced = [
   "syntax": "path lexically_relative ( const path & base ) const ;",
   "description": "引数のパスから見た相対パスを字句的に計算して返します。計算できなければ空パスです。",
   "example": "std::filesystem::path p{\"/tmp/a/b\"};\nauto r = p.lexically_relative(\"/tmp\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "相対パス",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/lexically_normal"
@@ -6113,7 +6113,7 @@ export const referenceAdvanced = [
   "syntax": "path & make_preferred ( ) ;",
   "description": "区切り文字を環境の推奨形式に変換します。",
   "example": "std::filesystem::path p{\"a/b\"};\np.make_preferred();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/make_preferred"
@@ -6124,7 +6124,7 @@ export const referenceAdvanced = [
   "syntax": "const string_type & native ( ) const ;",
   "description": "ネイティブ形式の文字列（const 参照）を返します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nauto& s = p.native();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ネイティブ文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/native"
@@ -6135,7 +6135,7 @@ export const referenceAdvanced = [
   "syntax": "operator string_type() const;",
   "description": "ネイティブ文字列へ変換します。",
   "example": "std::filesystem::path p{\"/tmp\"};\nauto s = static_cast<std::filesystem::path::string_type>(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ネイティブ文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path"
@@ -6146,7 +6146,7 @@ export const referenceAdvanced = [
   "syntax": "path& operator+=(const path& p);",
   "description": "区切りを補わずにそのまま末尾へ連結します。concat と同じです。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\np += \".txt\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/operator_slash"
@@ -6157,7 +6157,7 @@ export const referenceAdvanced = [
   "syntax": "path& operator/=(const path& p);",
   "description": "区切りを補いながら末尾にパスを連結します。append と同じです。",
   "example": "std::filesystem::path p{\"/tmp\"};\np /= \"file.txt\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/operator_slash"
@@ -6168,7 +6168,7 @@ export const referenceAdvanced = [
   "syntax": "path & operator = ( const path & p ) ;",
   "description": "別のパスや文字列を代入します。",
   "example": "std::filesystem::path p;\np = \"/tmp/file.txt\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/operator="
@@ -6179,7 +6179,7 @@ export const referenceAdvanced = [
   "syntax": "path parent_path ( ) const ;",
   "description": "末尾要素を除いた親パスを返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto r = p.parent_path();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "親パス",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/parent_path"
@@ -6190,7 +6190,7 @@ export const referenceAdvanced = [
   "syntax": "path ( ) ;",
   "description": "文字列などからパスオブジェクトを構築します。引数なしでは空パスです。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/path"
@@ -6201,7 +6201,7 @@ export const referenceAdvanced = [
   "syntax": "path relative_path ( ) const ;",
   "description": "ルートを除いた相対部分を返します。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nauto r = p.relative_path();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "相対部分",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/relative_path"
@@ -6212,7 +6212,7 @@ export const referenceAdvanced = [
   "syntax": "path & remove_filename ( ) ;",
   "description": "末尾のファイル名要素を取り除き、親パス＋区切りの形にします。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\np.remove_filename();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/remove_filename"
@@ -6223,7 +6223,7 @@ export const referenceAdvanced = [
   "syntax": "path & replace_extension ( const path & replacement = path ( ) ) ;",
   "description": "拡張子を差し替えます。省略すると拡張子を取り除きます。",
   "example": "std::filesystem::path p{\"/tmp/a.txt\"};\np.replace_extension(\".md\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/replace_extension"
@@ -6234,7 +6234,7 @@ export const referenceAdvanced = [
   "syntax": "path & replace_filename ( const path & replacement ) ;",
   "description": "末尾のファイル名要素を別の名前に差し替えます。",
   "example": "std::filesystem::path p{\"/tmp/a.txt\"};\np.replace_filename(\"b.txt\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "自身への参照",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/replace_filename"
@@ -6245,7 +6245,7 @@ export const referenceAdvanced = [
   "syntax": "path root_directory ( ) const ;",
   "description": "ルートディレクトリ部分を返します。無ければ空パスです。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nauto r = p.root_directory();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ルートディレクトリ",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/root_directory"
@@ -6256,7 +6256,7 @@ export const referenceAdvanced = [
   "syntax": "path root_name ( ) const ;",
   "description": "ルート名部分（Windows のドライブ名など）を返します。無ければ空パスです。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nauto r = p.root_name();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ルート名",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/root_name"
@@ -6267,7 +6267,7 @@ export const referenceAdvanced = [
   "syntax": "path root_path ( ) const ;",
   "description": "ルート名とルートディレクトリを合わせたルートパスを返します。",
   "example": "std::filesystem::path p{\"/tmp/file\"};\nauto r = p.root_path();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ルートパス",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/root_path"
@@ -6278,7 +6278,7 @@ export const referenceAdvanced = [
   "syntax": "path stem ( ) const ;",
   "description": "拡張子を除いたファイル名（ステム）を返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto r = p.stem();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ステム",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/stem"
@@ -6289,7 +6289,7 @@ export const referenceAdvanced = [
   "syntax": "std:: string string ( ) const ;",
   "description": "パスを std::string として返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/string"
@@ -6300,7 +6300,7 @@ export const referenceAdvanced = [
   "syntax": "void swap ( path & other ) ;",
   "description": "別のパスと内容を入れ替えます。",
   "example": "std::filesystem::path a{\"/tmp\"}, b{\"/var\"};\na.swap(b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/swap"
@@ -6311,7 +6311,7 @@ export const referenceAdvanced = [
   "syntax": "std:: u16string u16string ( ) const ;",
   "description": "パスを UTF-16 文字列として返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.u16string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "UTF-16 文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/string"
@@ -6322,7 +6322,7 @@ export const referenceAdvanced = [
   "syntax": "std:: u32string u32string ( ) const ;",
   "description": "パスを UTF-32 文字列として返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.u32string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "UTF-32 文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/string"
@@ -6333,7 +6333,7 @@ export const referenceAdvanced = [
   "syntax": "std:: string u8string ( ) const ;",
   "description": "パスを UTF-8 文字列（std::u8string）として返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.u8string();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "UTF-8 文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/string"
@@ -6344,7 +6344,7 @@ export const referenceAdvanced = [
   "syntax": "std:: wstring wstring ( ) const ;",
   "description": "パスを std::wstring として返します。",
   "example": "std::filesystem::path p{\"/tmp/file.txt\"};\nauto s = p.wstring();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "ワイド文字列",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/string"
@@ -6355,7 +6355,7 @@ export const referenceAdvanced = [
   "syntax": "~path ( ) ;",
   "description": "パスオブジェクトを破壊します。",
   "example": "std::filesystem::path p{\"/tmp\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem::path の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path/~path"
