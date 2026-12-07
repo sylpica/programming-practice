@@ -62,7 +62,7 @@ export const templatesAdvanced = [
     level: "高度",
     code: "$j = '{\"name\":\"Alice\",\"age\":30}' | ConvertFrom-Json\n$j.name",
     intro:
-      "ConvertFrom-JsonでJSON文字列をオブジェクトに変換し、nameプロパティの値Aliceを取り出します（高度モードのコマンドレット）。",
+      "ConvertFrom-JsonでJSON文字列をオブジェクトに変換し、nameプロパティの値Aliceを取り出します。",
     refs: ["ConvertFrom-Json"],
   },
   {
@@ -71,7 +71,7 @@ export const templatesAdvanced = [
     level: "高度",
     code: "$dir = Split-Path \"C:/data/report.txt\" -Parent\nJoin-Path $dir \"summary.txt\"",
     intro:
-      "Split-Path -Parentでフォルダ部分を取り出し、Join-Pathで別のファイル名と結合します。結果はC:\\data\\summary.txtです（高度モードのコマンドレット）。",
+      "Split-Path -Parentでフォルダ部分を取り出し、Join-Pathで別のファイル名と結合します。結果はC:\\data\\summary.txtです。",
     refs: ["Split-Path", "Join-Path"],
   },
 ];

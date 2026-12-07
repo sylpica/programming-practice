@@ -22,6 +22,8 @@ export const ADV_BINARY_OPS = new Set([
   "-ireplace",
   "-creplace",
   "-split",
+  "-isplit",
+  "-csplit",
   "-join",
 ]);
 
@@ -69,8 +71,19 @@ function bitwise(op, a, b, ctx) {
     case "-band": return fromLong(x & y, ctx, op);
     case "-bor": return fromLong(x | y, ctx, op);
     case "-bxor": return fromLong(x ^ y, ctx, op);
-    case "-shl": return fromLong(x << (y & 63n), ctx, op);
-    case "-shr": return fromLong(x >> (y & 63n), ctx, op);
+    case "-shl":
+    case "-shr": {
+      // FIX53-PS-14: シフトは左辺の型幅で計算する（about_Arithmetic_
+      // Operators）。標準の整数リテラル等の Int32 値では 32 bit 符号
+      // 付きで丸め、シフト量は下位5ビット（& 31）でマスクする。
+      // Int32 に収まらない値は従来どおり Int64（& 63）で計算する。
+      if (x >= -2147483648n && x <= 2147483647n) {
+        const xi = Number(x),
+          shift = Number(y & 31n);
+        return op === "-shl" ? xi << shift : xi >> shift;
+      }
+      return fromLong(op === "-shl" ? x << (y & 63n) : x >> (y & 63n), ctx, op);
+    }
   }
 }
 
@@ -155,6 +168,30 @@ function replaceOp(op, a, b, ctx) {
 }
 
 function splitOne(str, re, max, ctx) {
+  if (max !== undefined && max < 0) {
+    // FIX53-PS-01: 負の <Max-substrings> は文字列の末尾から分割し、
+    // |max| 個の部分文字列を返す（about_Split、PowerShell 7 以降）。
+    const limit = -max;
+    if (limit === 1) return [str];
+    const matches = [];
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      matches.push({ index: m.index, end: re.lastIndex, groups: m.slice(1) });
+      if (re.lastIndex === m.index) re.lastIndex++;
+      if (m[0] === "" && re.lastIndex > str.length) break;
+    }
+    const chosen = matches.slice(-(limit - 1));
+    const out = [];
+    let pos = 0;
+    for (const mm of chosen) {
+      out.push(str.slice(pos, mm.index));
+      for (const g of mm.groups) if (g !== undefined) out.push(g);
+      pos = mm.end;
+    }
+    out.push(str.slice(pos));
+    return out;
+  }
   if (max === undefined || max === 0) return str.split(re);
   // MaxSubstrings: 最後の要素に残りをそのまま残す。
   const out = [];
@@ -171,7 +208,7 @@ function splitOne(str, re, max, ctx) {
   return out;
 }
 
-function splitOp(a, b, ctx) {
+function splitOp(a, b, ctx, op = "-split") {
   const { fail, text, isUnknown } = ctx;
   if (isUnknown(a) || isUnknown(b))
     fail("未確認：未確定値に対する -split", ctx.n.line, "未確認");
@@ -188,7 +225,10 @@ function splitOp(a, b, ctx) {
   const opts = options.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   if (opts.includes("righttoleft") || opts.includes("explicitcapture"))
     fail("未対応：-split のオプション " + options, ctx.n.line);
-  const flags = "g" + (opts.includes("ignorecase") ? "i" : "") + (opts.includes("multiline") ? "m" : "") + (opts.includes("singleline") ? "s" : "");
+  // FIX53-PS-01: -split／-isplit は既定で大文字小文字を区別せず、
+  // -csplit のみ区別する（about_Split）。
+  const ci = op !== "-csplit" || opts.includes("ignorecase");
+  const flags = "g" + (ci ? "i" : "") + (opts.includes("multiline") ? "m" : "") + (opts.includes("singleline") ? "s" : "");
   let re;
   try {
     re = new RegExp(opts.includes("simplematch") ? String(delim).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : String(delim), flags);
@@ -234,7 +274,13 @@ function formatNumber(v, spec, ctx) {
     }
     case "X": {
       if (!Number.isInteger(v)) fail("書式指定 X は整数専用です", ctx.n.line, "FormatException");
-      let h = v >= 0 ? v.toString(16) : (BigInt(v) & 0xffffffffffffffffn).toString(16);
+      // FIX53-PS-02: 負数の16進は値の型幅の2の補数（Int32 なら8桁。
+      // .NET Standard numeric format strings の x／X 規則）。
+      let h = v >= 0
+        ? v.toString(16)
+        : v >= -2147483648
+          ? (BigInt(v) & 0xffffffffn).toString(16)
+          : (BigInt(v) & 0xffffffffffffffffn).toString(16);
       if (prec !== undefined) h = h.padStart(prec, "0");
       return spec[0] === "X" ? h.toUpperCase() : h;
     }
@@ -259,7 +305,8 @@ function formatNumber(v, spec, ctx) {
         [mant, exp] = raw.split("e");
       const e = Number(exp),
         es = (e < 0 ? "-" : "+") + String(Math.abs(e)).padStart(3, "0");
-      return (neg ? "-" : "") + (spec[0] === "E" ? mant.toUpperCase() : mant) + "E" + es;
+      // FIX53-PS-02: 指数記号は指定子の大文字小文字に一致させる。
+      return (neg ? "-" : "") + mant + spec[0] + es;
     }
     case "G": {
       if (prec === undefined) return String(v);
@@ -281,6 +328,7 @@ function formatNumber(v, spec, ctx) {
 
 const DOW_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MON_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MON_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 function formatDateTime(v, spec, ctx) {
   const p = v.properties,
@@ -304,8 +352,15 @@ function formatDateTime(v, spec, ctx) {
   while (i < spec.length) {
     const rest = spec.slice(i);
     let m;
+    // FIX53-PS-02: 最長一致で解釈する（ddd／MMM を dd／MM 等へ誤分解
+    // して破損数値を捏造しない。.NET Custom date and time format
+    // strings の ddd／dddd／MMM／MMMM／h／m／s を実装する）。
     if ((m = /^yyyy/.exec(rest))) { out += String(p.Year).padStart(4, "0"); i += 4; }
     else if ((m = /^yy/.exec(rest))) { out += String(p.Year % 100).padStart(2, "0"); i += 2; }
+    else if ((m = /^dddd/.exec(rest))) { out += p.DayOfWeek; i += 4; }
+    else if ((m = /^ddd/.exec(rest))) { out += DOW_SHORT[["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].indexOf(p.DayOfWeek)]; i += 3; }
+    else if ((m = /^MMMM/.exec(rest))) { out += MON_FULL[p.Month - 1]; i += 4; }
+    else if ((m = /^MMM/.exec(rest))) { out += MON_SHORT[p.Month - 1]; i += 3; }
     else if ((m = /^MM/.exec(rest))) { out += p2(p.Month); i += 2; }
     else if ((m = /^M/.exec(rest))) { out += String(p.Month); i += 1; }
     else if ((m = /^dd/.exec(rest))) { out += p2(p.Day); i += 2; }
@@ -313,8 +368,11 @@ function formatDateTime(v, spec, ctx) {
     else if ((m = /^HH/.exec(rest))) { out += p2(p.Hour); i += 2; }
     else if ((m = /^H/.exec(rest))) { out += String(p.Hour); i += 1; }
     else if ((m = /^hh/.exec(rest))) { out += p2(((p.Hour + 11) % 12) + 1); i += 2; }
+    else if ((m = /^h/.exec(rest))) { out += String(((p.Hour + 11) % 12) + 1); i += 1; }
     else if ((m = /^mm/.exec(rest))) { out += p2(p.Minute); i += 2; }
+    else if ((m = /^m/.exec(rest))) { out += String(p.Minute); i += 1; }
     else if ((m = /^ss/.exec(rest))) { out += p2(p.Second); i += 2; }
+    else if ((m = /^s/.exec(rest))) { out += String(p.Second); i += 1; }
     else if ((m = /^fff/.exec(rest))) { out += String(p.Millisecond).padStart(3, "0"); i += 3; }
     else if ((m = /^tt/.exec(rest))) { out += p.Hour < 12 ? "AM" : "PM"; i += 2; }
     else if (rest[0] === "\\" && rest.length > 1) { out += rest[1]; i += 2; }
@@ -394,7 +452,9 @@ export function advBinary(op, a, b, ctx) {
     case "-creplace":
       return replaceOp(op, a, b, ctx);
     case "-split":
-      return splitOp(a, b, ctx);
+    case "-isplit":
+    case "-csplit":
+      return splitOp(a, b, ctx, op);
     case "-join":
       return joinOp(a, b, ctx);
     case "-f":

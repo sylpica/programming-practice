@@ -22,6 +22,14 @@
  *   受理は FIX-PS-A2 担当であり、本ファイルは宣言側の理由文のみを担う。
  * - $input／$MyInvocation／$PSCmdlet は T2 §4-4 の修正案どおり理由を是正
  *   した（分類は未検証のまま）。
+ *
+ * EXP2-X6（2026-11-20）:
+ * - $PSCmdlet を分割確定に格上げした: 関数呼び出しの外では $null
+ *   （高度な関数の実行中ではあり得ないため）、関数内ではモデルが
+ *   CmdletBinding を実行モデル上の意味として扱わないため未確定値。
+ *   残り13件の未検証変数は、Learn（about_Automatic_Variables、
+ *   PowerShell 7.4）で再確認してもセッション履歴・エラー記録・
+ *   ホスト・実環境値への依存が本質であり、未検証のまま理由を維持する。
  */
 const unk = (name, reason) => (s, H) =>
   H.unknown("未検証：$" + name + " は" + reason, "ps:adv:" + name.toLowerCase());
@@ -37,13 +45,27 @@ export const AUTOVARS = {
   myinvocation: unk("MyInvocation", "関数内では MyCommand.Name が確定します。その他のフィールドは呼び出し形態（スクリプトパス等）に依存し、モデルでは確定できないため"),
   pid: unk("PID", "プロセスIDであり、実プロセスに依存するため確定できません"),
   profile: unk("PROFILE", "プロファイルのパスであり、実環境（ユーザー・ホスト）に依存するため確定できません"),
-  pscmdlet: unk("PSCmdlet", "高度な関数（CmdletBinding）の実行コンテキストでのみ値を取るオブジェクトであり、その文脈はモデル化されていないため確定できません（通常関数内では $null）"),
   psculture: unk("PSCulture", "カルチャであり、実行環境（OSのロケール）に依存するため確定できません"),
   pshome: unk("PSHOME", "PowerShellのインストール先パスであり、実環境に依存するため確定できません"),
   psuiculture: unk("PSUICulture", "UIカルチャであり、実行環境（OSのロケール）に依存するため確定できません"),
   stacktrace: unk("StackTrace", "直近のエラーのスタックトレースであり、モデルに保持されていないため確定できません"),
   /* ---- 決定的な値 ---- */
   consolefilename: () => "",
+  /* EXP2-X6: $PSCmdlet は高度な関数（CmdletBinding）の実行中でのみ
+   * オブジェクトを取る（about_Automatic_Variables／
+   * about_Functions_Advanced）。関数呼び出しフレームが無い状態
+   * （スクリプト直下・スクリプトブロック内）では高度な関数の実行中
+   * ではあり得ないため $null に確定する。関数内では、パーサが
+   * [CmdletBinding()] を宣言として読み飛ばし実行モデル上の意味を
+   * 持たないため、通常関数（実物では $null）と高度な関数（実物では
+   * PSCmdlet オブジェクト）を区別できず、未検証の未確定値にする */
+  pscmdlet: (s, H) =>
+    (s.ps?.calls ?? []).length === 0
+      ? null
+      : H.unknown(
+          "未検証：$PSCmdlet は高度な関数（CmdletBinding）の実行コンテキストでのみ値を取るオブジェクトであり、モデルは CmdletBinding を実行モデル上の意味として扱わないため、関数内では確定できません（通常関数内では $null）",
+          "ps:adv:pscmdlet",
+        ),
   psedition: () => "Core",
   iscoreclr: () => true,
   iswindows: () => true,

@@ -9,6 +9,7 @@
  *
  * コマンドレット登録の形（キーは小文字の正式名）:
  *   { params: ["path", "recurse", ...],        // 受け付ける名前付き引数（小文字）
+ *     blocks: ["scriptblock", ...],           // （任意）ブロックを未評価で受ける引数
  *     run: (ctx) => [{ s, values }, ...] }      // 対応（実装あり）
  *   { params: [...], unsupported: "理由" }       // 未対応として名指し停止
  *   { params: [...], unverified: "理由" }        // 未検証として名指し停止
@@ -28,10 +29,15 @@
  * 本体は engine-advanced-cmdlets.js と engine-advanced-vars.js に分割され、
  * ここで統合される。
  */
-import { CMDLETS, ADVANCED_SWITCHES } from "./engine-advanced-cmdlets.js";
+import {
+  CMDLETS,
+  ADVANCED_SWITCHES,
+  ADVANCED_CMDLET_SWITCHES,
+  ADVANCED_CMDLET_VALUE_PARAMS,
+} from "./engine-advanced-cmdlets.js";
 import { AUTOVARS } from "./engine-advanced-vars.js";
 
-export { ADVANCED_SWITCHES };
+export { ADVANCED_SWITCHES, ADVANCED_CMDLET_SWITCHES, ADVANCED_CMDLET_VALUE_PARAMS };
 
 let active = false;
 
