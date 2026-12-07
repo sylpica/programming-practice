@@ -64,8 +64,13 @@ export function windowsPath(path, cwd = "C:\\Practice", line = 1) {
   if (isUnknown(path)) return path;
   // R7-72: 現在フォルダ自体が未確定値（$HOME へ移動したモデル等）の
   // ときは、相対パスを捏造せず未確定値として返す。
+  // XPATH-R10-9 是正（バッチ53）：相対パス文字列も同一性に含める
+  // （従来は未確定 cwd 配下の全ての相対パスが同一視されていた）。
   if (isUnknown(cwd))
-    return unknown("現在フォルダを基準にしたパス", cwd.id + ":relpath");
+    return unknown(
+      "現在フォルダを基準にしたパス",
+      cwd.id + ":relpath:" + String(path),
+    );
   path = unquote(String(path)).replaceAll("/", "\\");
   if (/^\\\\|^[a-z]:[^\\]/i.test(path))
     fail("未対応：UNC・ドライブ相対パス", line);
