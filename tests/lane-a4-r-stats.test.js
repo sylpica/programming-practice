@@ -44,12 +44,12 @@ const outIs = async (code, expected) => {
 };
 
 // ---------- RG-633: 未対応の名指し停止 ----------
-test("RG-633 tukey/smirnov/bw: named stop, no fabricated values", async () => {
+test("RG-633 bw: named stop, no fabricated values（tukey/smirnov は E6 で再裁定）", async () => {
+  // E6 再裁定（2026-11-19）：ptukey／qtukey／psmirnov／qsmirnov は
+  // RG-633 の開示裁定を覆し、実 R（nmath／ks.c）の忠実移植で対応化した
+  // （密グリッド照合済み。根拠は docs/audit/EXP-E6-R.md）。
+  // bw.ucv／bw.bcv／bw.SJ は従来どおり名指し停止のまま。
   for (const [code, name] of [
-    ["print(ptukey(3, 5, 10))", /ptukey/],
-    ["print(qtukey(0.95, 5, 10))", /qtukey/],
-    ["print(psmirnov(0.3, c(10, 12)))", /psmirnov/],
-    ["print(qsmirnov(0.95, c(10, 12)))", /qsmirnov/],
     ["print(bw.ucv(c(1, 2, 3, 4, 5, 7, 9)))", /bw\.ucv/],
     ["print(bw.bcv(c(1, 2, 3, 4, 5, 7, 9)))", /bw\.bcv/],
     ["print(bw.SJ(c(1, 2, 3, 4, 5, 7, 9)))", /bw\.SJ/],
@@ -58,8 +58,14 @@ test("RG-633 tukey/smirnov/bw: named stop, no fabricated values", async () => {
     const r = await run(code);
     assert.deepEqual(r.paths[0].outputs, [], code + " must not output a value");
   }
-  for (const n of ["ptukey", "qtukey", "psmirnov", "qsmirnov", "bw.ucv", "bw.bcv", "bw.SJ"])
+  for (const n of ["bw.ucv", "bw.bcv", "bw.SJ"])
     assert.equal(byName.get(n).status, "unsupported", n);
+  for (const n of ["ptukey", "qtukey", "psmirnov", "qsmirnov"])
+    assert.equal(byName.get(n).status, "supported", n);
+  await outIs("print(ptukey(3, 5, 10))", ["c(0.717013452015528)"]);
+  await outIs("print(qtukey(0.95, 5, 10))", ["c(4.654293075543335)"]);
+  await outIs("print(psmirnov(0.3, c(10, 12)))", ["c(0.3702922464532371)"]);
+  await outIs("print(qsmirnov(0.95, c(10, 12)))", ["c(0.55)"]);
 });
 
 // ---------- RG-633: runmed の NA 開示範囲 ----------
@@ -171,9 +177,11 @@ test("marker unification: every unsupported item in part3-10 uses the marker for
 });
 
 // ---------- C-12: 宣言↔挙動マトリクス ----------
-test("C-12 supported examples all execute (129)", async () => {
+test("C-12 supported examples all execute (163)", async () => {
+  // EXP2-X5 前提更新：B4S 範囲で11件が対応化（138→149）。
+  // EXP3-Y1 前提更新：B4S 範囲で14件が対応化（149→163）。
   const sup = B4S.filter((r) => r.status === "supported");
-  assert.equal(sup.length, 129);
+  assert.equal(sup.length, 163);
   for (const r of sup) {
     const res = await run(r.example);
     const errs = [res.error, ...(res.paths || []).map((p) => p.error)].filter(Boolean);
@@ -181,9 +189,11 @@ test("C-12 supported examples all execute (129)", async () => {
   }
 });
 
-test("C-12 unsupported direct calls all stop (787)", async () => {
+test("C-12 unsupported direct calls all stop (753)", async () => {
+  // EXP2-X5 前提更新：B4S 範囲で11件が対応化（778→767）。
+  // EXP3-Y1 前提更新：B4S 範囲で14件が対応化（767→753）。
   const uns = B4S.filter((r) => r.status === "unsupported");
-  assert.equal(uns.length, 787);
+  assert.equal(uns.length, 753);
   let named = 0, parserStop = 0, notCallable = 0;
   for (const r of uns) {
     if (!/^[A-Za-z_.][A-Za-z0-9._]*$/.test(r.name)) { notCallable++; continue; }
@@ -196,8 +206,8 @@ test("C-12 unsupported direct calls all stop (787)", async () => {
     else if (errs.some((e) => String(e.message).includes("式を解釈できません"))) parserStop++;
     else assert.fail(`${r.name}: stop without name or parser reason: ${JSON.stringify(errs)}`);
   }
-  assert.equal(named, 759);
-  assert.equal(parserStop, 12);
+  assert.equal(named, 737); // EXP2-X5：対応化11件が名指し停止から外れた分。EXP3-Y1：対応化14件が外れ 739→725。修正バッチ48の統合裁定(E)：先頭ドット名12件がパーサ停止から名前指し停止へ移り 725→737
+  assert.equal(parserStop, 0); // 同裁定(E)で先頭ドット名は全て名前指し停止になった
   assert.equal(notCallable, 16);
 });
 

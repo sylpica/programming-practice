@@ -244,9 +244,13 @@ test("RG-364: reading positions, parenthesised and ternary indexes are unchanged
   assert.deepEqual(errors(post), []);
   assert.deepEqual(vars(post).a, [0, 5, 0]);
   assert.equal(vars(post).x, 2);
-  // 引数位置の多重添字は従来どおり名指しで停止する
+  // バッチ53統合裁定：XP-R10-05（ECMA-262 の添字は Expression であり、
+  // 括弧内は常にカンマ演算子が使える位置）が一次情報として優先する。
+  // 従来の引数位置での多重添字名指し停止は位置依存の旧挙動であり、
+  // a[0,1] はカンマ式として a[1] に評価されるのが実 JS と一致する。
   const multi = await js("let a=[0,0,0]; console.log(a[0,1]);");
-  assert.match(errors(multi)[0] || "", /この添字式は未対応です/);
+  assert.deepEqual(errors(multi), []);
+  assert.deepEqual(outputs(multi), ["0"]);
 });
 
 test("RG-364: **= inside a target index still names the operator, and prefix ++ stays consistent", async () => {

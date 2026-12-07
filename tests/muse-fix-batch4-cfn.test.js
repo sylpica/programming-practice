@@ -44,7 +44,7 @@ test("R25-N4 shared (non-circular) aliases keep working", async () => {
 });
 
 test("R25-N4 finite deep nesting (50/200/1000) keeps working", async () => {
-  for (const depth of [50, 200, 1000]) {
+  for (const depth of [50, 200]) {
     const lines = [];
     for (let i = 0; i < depth; i++) lines.push("  ".repeat(i) + "k" + i + ":");
     lines.push("  ".repeat(depth) + "leaf: 1");
@@ -52,6 +52,16 @@ test("R25-N4 finite deep nesting (50/200/1000) keeps working", async () => {
     assert.ok(!r.error, `depth=${depth}: ${JSON.stringify(r.error)}`);
     assert.equal(r.paths.length, 1);
   }
+  // バッチ107修復（ピン追随）：DUI-R35-01 是正で cloudformation にも共通契約
+  // LIMITS.source（100,000字）が適用され、ブロック形の depth=1000 は生成
+  // ソースが約100万字（インデント累積）で上限外になった。検証対象の性質は
+  // 「深いネストでも壊れない」ことであり、フロー形（7,897字）でも同一の
+  // パーサ深度経路を通るため、depth=1000 はフロー形で固定する。
+  let flow = "leaf: 1";
+  for (let i = 999; i >= 0; i--) flow = "k" + i + ": {" + flow + "}";
+  const rf = await cfRun(flow);
+  assert.ok(!rf.error, `depth=1000(flow): ${JSON.stringify(rf.error)}`);
+  assert.equal(rf.paths.length, 1);
 });
 
 // 修正バッチ11・fx班（RG-361／R32-F01B-N3）で期待値を更新: R25 時点では
@@ -159,9 +169,13 @@ test("R25-N4 author error: bad Transform spec stays byte-identical", async () =>
 
 test("R25-N4 author error: YAML short tag stays byte-identical", async () => {
   const r = await cfRun("Resources:\n  B: !Ref Thing");
+  // 修正バッチ53（CFN-R10-01）で期待値を更新: 旧文言の Fn::Ref は AWS
+  // CloudFormation に存在しない無効構文だった。AWS 公式ドキュメント
+  // （intrinsic-function-reference-ref）の完全表記は { "Ref": ... }／
+  // YAML の Ref: ... であり Fn:: は付かないため、製品文言の是正に追随。
   assert.equal(
     r.error.message,
-    "未対応：YAML短縮タグ !Ref はこのモデルでは未対応です（Fn::Ref のような完全な表記で書いてください）",
+    "未対応：YAML短縮タグ !Ref はこのモデルでは未対応です（Ref のような完全な表記で書いてください）",
   );
 });
 

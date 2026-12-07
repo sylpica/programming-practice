@@ -1,5 +1,5 @@
 /* 高度モード B7 G1（数理・統計系）：cmath／fractions／numbers／statistics／
- * random 全120件の F-01 ケース（典型・境界・異常）と F-04 例題照合。
+ * random 全123件の F-01 ケース（典型・境界・異常）と F-04 例題照合。
  * 期待値は CPython 3.12.3 実走で確認した値。kde／kde_random（3.13追加）と
  * Fraction.from_number（3.14追加）は CPython 公式リポジトリのソースと
  * 公式ドキュメント 3.15 の例で照合した（報告書参照）。
@@ -11,6 +11,7 @@ import { getDefinition } from '../js/types/registry.js';
 import '../js/types/python/impl-advanced-g1.js';
 import '../js/types/python/impl-advanced-g1-random.js';
 import '../js/types/python/impl-advanced-statistics.js';
+import '../js/types/python/impl-advanced-decimal.js'; // X1：Fraction.from_decimal の例題が decimal を使うため（アプリ合成と同じ構成にする）
 import { referenceAdvanced as CMATH } from '../js/types/python/reference-advanced-cmath.js';
 import { referenceAdvanced as FRACTIONS } from '../js/types/python/reference-advanced-fractions.js';
 import { referenceAdvanced as NUMBERS } from '../js/types/python/reference-advanced-numbers.js';
@@ -23,9 +24,9 @@ const outs = (r) => (r.paths[0]?.outputs || []).map((o) => o.text);
 const errs = (r) => [r.error, ...(r.paths || []).map((p) => p.error)].filter(Boolean).map((e) => e.message);
 const ALL = [...CMATH, ...FRACTIONS, ...NUMBERS, ...RANDOM, ...STATISTICS];
 
-test('B7 G1: リファレンス全120件・名前一意・status 3値・正規形フィールドのみ', () => {
-  assert.equal(ALL.length, 120);
-  assert.equal(new Set(ALL.map((i) => i.name)).size, 120);
+test('B7 G1: リファレンス全123件・名前一意・status 3値・正規形フィールドのみ', () => {
+  assert.equal(ALL.length, 123);
+  assert.equal(new Set(ALL.map((i) => i.name)).size, 123);
   const allowed = new Set(['name', 'category', 'syntax', 'description', 'example', 'caution', 'status', 'returns', 'source']);
   for (const it of ALL) {
     assert.ok(['supported', 'unsupported', 'unverified'].includes(it.status), it.name);
@@ -35,15 +36,22 @@ test('B7 G1: リファレンス全120件・名前一意・status 3値・正規�
   }
   const byStatus = { supported: 0, unsupported: 0, unverified: 0 };
   for (const it of ALL) byStatus[it.status]++;
-  assert.deepEqual(byStatus, { supported: 86, unsupported: 25, unverified: 9 });
+  assert.deepEqual(byStatus, { supported: 118, unsupported: 3, unverified: 2 }); // X1：from_decimal を対応化、numbers の抽象属性3件を未対応化、decimal の存在しない定数等は未検証維持 // 修正バッチ58：statistics.LinearRegression と .slope／.intercept の3件を supported で追加（実 CPython 3.12.3 検証済み）
 });
 
 test('B7 G1: 対応項目の例題が期待出力と一致（F-04）', async () => {
   for (const it of ALL) {
     if (it.status !== 'supported') continue;
     const r = await run(it.example);
+    const exp = EXPECTED[it.name];
+    if (exp && exp.error) {
+      // 例題自体が例外になることが実 CPython でも正しい項目（E1 で実測照合済み）
+      assert.equal(errs(r).length, 1, it.name);
+      assert.ok(errs(r)[0].startsWith(exp.error), it.name + ': ' + errs(r)[0]);
+      continue;
+    }
     assert.deepEqual(errs(r), [], it.name);
-    assert.deepEqual(outs(r), EXPECTED[it.name], it.name);
+    assert.deepEqual(outs(r), exp, it.name);
   }
 });
 
@@ -57,7 +65,7 @@ const CASES = [
   ["from fractions import Fraction\nprint(Fraction(1, 3).__format__('.2e'), Fraction(1, 2).__format__('+.2f'))", ['3.33e-01 +0.50']],
   // numbers：継承鎖
   ["from fractions import Fraction\nimport numbers\nprint(isinstance(Fraction(1, 2), numbers.Rational), isinstance(Fraction(1, 2), numbers.Real), isinstance(Fraction(1, 2), numbers.Number))", ['True True True']],
-  // cmath：定数は実値、関数は未対応として正直に止まる（値は確定しない）
+  // cmath：定数・関数とも E3 で実装済み（CPython 3.12.3 照合）
   ["import cmath\nprint(cmath.pi, cmath.inf)", ['3.141592653589793 inf']],
   // random：CPython と一致する列（seed 固定）
   ["import random\nrandom.seed(42)\nprint([random.random() for _ in range(3)])", ['[0.6394267984578837, 0.025010755222666936, 0.27502931836911926]']],
@@ -92,9 +100,12 @@ test('B7 G1: gauss の列は CPython と一致（内部保持つき）', async (
   assert.deepEqual(outs(r), p.trim().split('\n'));
 });
 
-test('B7 G1: cmath の複素数関数は未対応として値が確定しない', async () => {
+test('B7 G1: cmath の複素数関数は E3 で実装され CPython と一致する値を返す', async () => {
   const r = await run('import cmath\nprint(cmath.sqrt(-1))');
-  assert.ok(outs(r).join(' ').includes('実行時に決まる') || errs(r).length > 0);
+  assert.deepEqual(errs(r), []);
+  assert.deepEqual(outs(r), ['1j']);
+  const r2 = await run('import cmath\nprint(cmath.sqrt(3+4j), cmath.phase(1+1j), cmath.polar(1+1j))');
+  assert.deepEqual(outs(r2), ['(2+1j) 0.7853981633974483 (1.4142135623730951, 0.7853981633974483)']);
 });
 
 const ERROR_CASES = [
@@ -140,6 +151,81 @@ const EXPECTED = {
  "cmath.nan": [
   "nan"
  ],
+ "cmath.infj": [
+  "infj"
+ ],
+ "cmath.nanj": [
+  "nanj"
+ ],
+ "cmath.acos": [
+  "(1.1185178796437059-0.5306375309525178j)"
+ ],
+ "cmath.acosh": [
+  "(1.0612750619050357+0.9045568943023813j)"
+ ],
+ "cmath.asin": [
+  "(0.6662394324925153+1.0612750619050357j)"
+ ],
+ "cmath.asinh": [
+  "(1.0612750619050357+0.6662394324925153j)"
+ ],
+ "cmath.atan": [
+  "(1.0172219678978514+0.40235947810852507j)"
+ ],
+ "cmath.atanh": [
+  "(0.40235947810852507+1.0172219678978514j)"
+ ],
+ "cmath.cos": [
+  "(0.8337300251311491-0.9888977057628651j)"
+ ],
+ "cmath.cosh": [
+  "(0.8337300251311491+0.9888977057628651j)"
+ ],
+ "cmath.exp": [
+  "(1.4686939399158851+2.2873552871788423j)"
+ ],
+ "cmath.isclose": [
+  "True"
+ ],
+ "cmath.isfinite": [
+  "True"
+ ],
+ "cmath.isinf": [
+  "False"
+ ],
+ "cmath.isnan": [
+  "False"
+ ],
+ "cmath.log": [
+  "(0.34657359027997264+0.7853981633974483j)"
+ ],
+ "cmath.log10": [
+  "(0.15051499783199057+0.3410940884604603j)"
+ ],
+ "cmath.phase": [
+  "0.7853981633974483"
+ ],
+ "cmath.polar": [
+  "(1.4142135623730951, 0.7853981633974483)"
+ ],
+ "cmath.rect": [
+  "(0.8775825618903728+0.479425538604203j)"
+ ],
+ "cmath.sin": [
+  "(1.2984575814159773+0.6349639147847361j)"
+ ],
+ "cmath.sinh": [
+  "(0.6349639147847361+1.2984575814159773j)"
+ ],
+ "cmath.sqrt": [
+  "(1.09868411346781+0.45508986056222733j)"
+ ],
+ "cmath.tan": [
+  "(0.2717525853195118+1.0839233273386946j)"
+ ],
+ "cmath.tanh": [
+  "(1.0839233273386946+0.2717525853195118j)"
+ ],
  "fractions.Fraction": [
   "1"
  ],
@@ -160,6 +246,9 @@ const EXPECTED = {
  ],
  "fractions.Fraction.denominator": [
   "4"
+ ],
+ "fractions.Fraction.from_decimal": [
+  "11/10"
  ],
  "fractions.Fraction.from_float": [
   "1/2"
@@ -308,6 +397,15 @@ const EXPECTED = {
  "statistics.NormalDist.quantiles": [
   "[3.651020499607837, 5.0, 6.348979500392163]"
  ],
+ "numbers.Rational.numerator": [
+  "3"
+ ],
+ "numbers.Rational.denominator": [
+  "4"
+ ],
+ "random.SystemRandom": {
+  "error": "NotImplementedError"
+ },
  "statistics.NormalDist.samples": [
   "[-0.14409032957792836, -0.1729036003315193, -0.11131586156766246]"
  ],
@@ -346,6 +444,17 @@ const EXPECTED = {
  ],
  "statistics.linear_regression": [
   "LinearRegression(slope=2.0, intercept=0.0)"
+ ],
+ // 修正バッチ58：LinearRegression 型そのものとフィールド2件を追加
+ // （期待値は実 CPython 3.12.3 実走で検証済み）
+ "statistics.LinearRegression": [
+  "LinearRegression(slope=2.0, intercept=0.5)"
+ ],
+ "statistics.LinearRegression.slope": [
+  "2.0"
+ ],
+ "statistics.LinearRegression.intercept": [
+  "0.0"
  ],
  "statistics.mean": [
   "2.8"

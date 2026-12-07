@@ -193,7 +193,10 @@ test("RA-20 with is classified by its real partial-execution behaviour, caution 
 });
 test("RA-21 math item discloses the determinate-computation range", () => {
   const m = ref(py, "math");
-  assert.match(m.caution, /確定計算できるのは math\.sqrt／fabs／floor／ceil と定数（pi／e／tau／inf／nan）のみ/);
+  // バッチ53 PYREF-A：旧文面（sqrt／fabs／floor／ceil のみ）は虚偽の限定
+  // だった。本アプリは sin／cos／log／gcd／pow／factorial／trunc／isqrt 等も
+  // 確定計算できる（実 CPython 3.12.3 とエンジン実挙動で裏取り済み）。
+  assert.match(m.caution, /本アプリでも sin／cos／log／gcd／pow／factorial／trunc／isqrt 等の主な関数は確定計算できる（定数 pi／e／tau／inf／nan も使える）/);
 });
 test("RA-22 dict item states the key condition as hashability", () => {
   const dk = ref(py, "dict");
@@ -205,7 +208,7 @@ test("RA-22 dict item states the key condition as hashability", () => {
 // ---- reference-r2 ledger stays in sync (changed rows follow the definitions, new rows exist)
 test("r2 ledger rows for changed and new python items match the definitions", () => {
   const rows = JSON.parse(fs.readFileSync(new URL("../docs/audit/reference-r2.json", import.meta.url)));
-  assert.equal(rows.length, 1323); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // +2 修正バッチ3（「数値の属性」の Python 行＋CloudFormation 伝播行）+88 修正バッチ4 Python追随班（例外44件の Python 行＋CloudFormation 伝播行）+6 修正バッチ6 R27-N20（組み込み定数の Python 行＋CloudFormation 伝播行）+94 修正バッチ6 R27-N7（VBA 定数）+141 修正バッチ7 R28-N9（VBA 定数）+12 修正バッチ8（VBA 参照専用）+53 第16種 IPA擬似言語（MUSE-ADD-PSEUDO）
+  assert.equal(rows.length, 1327); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // +2 修正バッチ3（「数値の属性」の Python 行＋CloudFormation 伝播行）+88 修正バッチ4 Python追随班（例外44件の Python 行＋CloudFormation 伝播行）+6 修正バッチ6 R27-N20（組み込み定数の Python 行＋CloudFormation 伝播行）+94 修正バッチ6 R27-N7（VBA 定数）+141 修正バッチ7 R28-N9（VBA 定数）+12 修正バッチ8（VBA 参照専用）+53 第16種 IPA擬似言語（MUSE-ADD-PSEUDO）+4 拡張E0 擬似言語（EXP-E0-PSEUDO）
   assert.equal(rows.filter((r) => r.kind === "python").length, 215);
   assert.equal(rows.filter((r) => r.kind === "cloudformation").length, 226);
   const names = ["ModuleNotFoundError", "UnicodeError", "FileNotFoundError", "LookupError", "ArithmeticError", "NameError", "KeyboardInterrupt", "Exception", "global", "comprehension", "f-string", "with", "math", "dict", "math.pi", "math.e", "math.tau", "math.inf", "math.nan", "数値の属性"];

@@ -29,9 +29,9 @@ const outText = (r) => (r?.paths?.[0]?.outputs || []).map((o) => o.text).join(""
 
 const SWEEP = ["random", "json", "datetime"];
 const NEW_NOTE =
-  "この項目は未対応分類の参照専用として残している。簡易モードではモジュールの読み込み自体が未対応として停止するが、高度モードでは読み込みや主な機能を実行できる。";
+  "この項目は未対応分類の参照専用として残している。モジュールの読み込みや主な機能は実行できる。";
 
-test("同根スイープ: random／json／datetime の追記はモード別の実態を併記し、分類は残置される", () => {
+test("同根スイープ: random／json／datetime の追記は実行できる実態を併記し、分類は残置される", () => {
   for (const nm of SWEEP) {
     const it = def.reference.find((i) => i.name === nm);
     assert.ok(it, nm + " 項目がある");
@@ -45,7 +45,11 @@ test("同根スイープ: random／json／datetime の追記はモード別の�
     assert.ok(!it.caution.includes("未確認"), nm + " は未確認を含まない");
   }
   // 対照: 両モードで実際に停止する項目の追記は維持される（外しすぎの防止）
-  for (const nm of ["open", "os", "numpy.array", "pandas.DataFrame"]) {
+  // バッチ53 CAT-R10-08：Python の os はモジュール読み込みと主な機能が実際に
+  // 実行できるため、random／json／datetime と同じ「実行できる」追記へ移った
+  // （CloudFormation 共有側の os は実際に停止するため従来文面のまま）。
+  // よって対照集合から os を外す。
+  for (const nm of ["open", "numpy.array", "pandas.DataFrame"]) {
     const it = def.reference.find((i) => i.name === nm);
     assert.ok(
       it.caution.includes("このアプリのシミュレーションでは未対応として停止する。"),

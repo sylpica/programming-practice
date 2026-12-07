@@ -192,8 +192,13 @@ test("R7-115 Sum of only Blank values is Blank, not 0", async () => {
 test("R7-116 Text(Blank(), format) formats Blank as 0", async () => {
   assert.equal(await fxVar('Set(R,Text(Blank(),"0"))'), "0");
   assert.equal(await fxVar('Set(R,Text(Blank(),"0.00"))'), "0.00");
-  // 書式なしは従来どおり空文字列。
-  assert.equal(await fxVar("Set(R,Text(Blank()))"), "");
+  // 書式なし形はバッチ95 ゲート再裁定 (i) でピンを更新: R7-116 の SDK 実測が
+  // 根拠を持つのは書式指定つき（Blank を 0 として整形）だけであり、書式なしの
+  // 「空文字列」は当時の外挿だった。第32試行 R33-38（fref1 FREF1-04、実 Fx
+  // 実測）が Text(Blank()) は Blank を返す（Text(Blank()) = Blank() が true）
+  // と確定し、バッチ95 で是正されたため、書式なしピンを Blank（null）へ更新。
+  assert.equal(await fxVar("Set(R,Text(Blank()))"), null);
+  assert.equal(await fxVar("Set(R,IsBlank(Text(Blank())))"), true);
 });
 
 test("R7-117 # placeholders suppress unneeded zeros and decimal points", async () => {

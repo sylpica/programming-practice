@@ -97,9 +97,11 @@ const CASES = [
   [`printf("%d", mblen(NULL, 0));`, "0"], // 状態問い合わせ
   [`char s[2]; s[0] = 65; s[1] = 0; printf("%d", mblen(s, 1));`, "1"],
   /* ---------- mbrlen ---------- */
-  [`printf("%d", mbrlen("A", 1, NULL));`, "1"],
-  [`printf("%d", mbrlen("", 1, NULL));`, "0"],
-  [`printf("%d", mbrlen(NULL, 0, NULL));`, "0"],
+  // CFAM-CC-07（バッチ53）: mbrlen の戻り型は size_t（C17 7.29.6.3.1）。
+  // %d で受ける形は UB のため %zu へ是正（実 gcc 13.3 -Wall で裏付け）。
+  [`printf("%zu", mbrlen("A", 1, NULL));`, "1"],
+  [`printf("%zu", mbrlen("", 1, NULL));`, "0"],
+  [`printf("%zu", mbrlen(NULL, 0, NULL));`, "0"],
   [`int r = mbrlen("A", 0, NULL); printf("%d", r);`, "-2"], // n=0 は不完全 (size_t)-2
   /* ---------- 組み合わせ ---------- */
   // 文字コードの配列を分類して数える

@@ -82,14 +82,14 @@ test("R24-N8 NULL subscript assignment stays a no-op, logical stays named-unsupp
 });
 
 // ---- R24-N26: `...` を持たない関数の余分な引数は unused argument ----
+// 修正バッチ58（実 R 4.3.3 実測で是正）：length／is.na／names／seq_len は
+// プリミティブ関数のため、余分な引数（位置・名前付きとも）は unused
+// argument ではなく "N arguments passed to '<f>' which requires 1" の
+// arity 文言になる。クロージャ関数は従来どおり unused argument。
 test("R24-N26 extra positional arguments are unused argument errors", async () => {
   const cases = [
-    "length(c(1, 2), c(3))",
-    "is.na(c(1), c(2))",
     "nrow(data.frame(a = c(1, 2)), c(1))",
     "ncol(data.frame(a = c(1, 2)), c(1))",
-    "names(c(a = 1), c(2))",
-    "seq_len(3, 4)",
     "rnorm(1, 0, 1, 2)",
     "runif(1, 0, 1, 2)",
     "sample(c(1, 2), 1, FALSE, NULL, 5)",
@@ -103,21 +103,45 @@ test("R24-N26 extra positional arguments are unused argument errors", async () =
       code + " -> " + JSON.stringify(errs),
     );
   }
+  // プリミティブ関数の arity 文言（実 R の形式）
+  const arityCases = [
+    ["length(c(1, 2), c(3))", "2 arguments passed to 'length' which requires 1"],
+    ["is.na(c(1), c(2))", "2 arguments passed to 'is.na' which requires 1"],
+    ["names(c(a = 1), c(2))", "2 arguments passed to 'names' which requires 1"],
+    ["seq_len(3, 4)", "2 arguments passed to 'seq_len' which requires 1"],
+  ];
+  for (const [code, message] of arityCases) {
+    const errs = await errOf(code);
+    assert.ok(
+      errs.some((e) => e.message === message),
+      code + " -> " + JSON.stringify(errs),
+    );
+  }
 });
 
 test("R24-N26 extra named arguments name the argument", async () => {
   const cases = [
-    ["length(c(1, 2), foo = 1)", "foo"],
-    ["is.na(c(1), foo = 1)", "foo"],
     ["sd(c(1, 2), foo = 1)", "foo"],
     ["rnorm(1, foo = 1)", "foo"],
     ["sample(c(1, 2), foo = 1)", "foo"],
-    ["seq_len(3, foo = 1)", "foo"],
   ];
   for (const [code, arg] of cases) {
     const errs = await errOf(code);
     assert.ok(
       errs.some((e) => e.message.includes("unused argument") && e.message.includes(arg)),
+      code + " -> " + JSON.stringify(errs),
+    );
+  }
+  // プリミティブ関数では名前付きの余分な引数も arity 文言になる（実 R の形式）
+  const arityCases = [
+    ["length(c(1, 2), foo = 1)", "2 arguments passed to 'length' which requires 1"],
+    ["is.na(c(1), foo = 1)", "2 arguments passed to 'is.na' which requires 1"],
+    ["seq_len(3, foo = 1)", "2 arguments passed to 'seq_len' which requires 1"],
+  ];
+  for (const [code, message] of arityCases) {
+    const errs = await errOf(code);
+    assert.ok(
+      errs.some((e) => e.message === message),
       code + " -> " + JSON.stringify(errs),
     );
   }

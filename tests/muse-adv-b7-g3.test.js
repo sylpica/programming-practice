@@ -1,5 +1,5 @@
-/* 高度モード B7 G3（テキスト処理系）：全207件のテスト。
- * F-04：リファレンス例題（status=supported の189件）を実行し、
+/* 高度モード B7 G3（テキスト処理系）：全212件のテスト。
+ * F-04：リファレンス例題（status=supported の193件）を実行し、
  * tests/muse-adv-b7-g3-expected.js の期待値（CPython 3.12.3 実走、
  * 3.13 以降の項目は公式ドキュメント 3.15 と個別検証）と照合する。
  * F-01：典型・境界・異常ケース91件（バッテリーから抽出、期待値は
@@ -17,10 +17,10 @@ const run = async (code) => py.simulate(code, structuredClone(py.model.defaults)
 const outs = (r) => (r.paths[0]?.outputs || []).map((o) => o.text);
 const errs = (r) => [r.error, ...(r.paths || []).map((p) => p.error)].filter(Boolean).map((e) => e.message);
 
-test('B7 G3: リファレンス収載は全207件・正規形・区分件数が一致', () => {
-  assert.equal(REF_G3.length, 207);
+test('B7 G3: リファレンス収載は全212件・正規形・区分件数が一致', () => {
+  assert.equal(REF_G3.length, 212);
   const names = new Set(REF_G3.map((i) => i.name));
-  assert.equal(names.size, 207);
+  assert.equal(names.size, 212);
   const counts = { supported: 0, unsupported: 0, unverified: 0 };
   for (const item of REF_G3) {
     for (const k of ['name', 'category', 'syntax', 'description', 'example', 'status', 'source']) {
@@ -29,7 +29,7 @@ test('B7 G3: リファレンス収載は全207件・正規形・区分件数が�
     assert.ok('caution' in item, item.name + ' に caution キーが無い');
     counts[item.status] += 1;
   }
-  assert.deepEqual(counts, { supported: 189, unsupported: 14, unverified: 4 });
+  assert.deepEqual(counts, { supported: 193, unsupported: 17, unverified: 2 }); // X1：unicodedata.unidata_version を対応化（実測 15.0.0）。収束R7 PY-REF（R7-V）：re.prefixmatch／re.Pattern.prefixmatch（3.15 追加）／fnmatch.filterfalse（3.14 追加）はモデル対象の 3.12.3 に存在しないため未対応へ反転し実装登録も除去（対応 -3／未対応 +3）// 修正バッチ58：difflib.Match と .a／.b／.size、re.error の5件を supported で追加（対応 +5、実 CPython 3.12.3 検証済み）
 });
 
 for (const item of REF_G3) {
@@ -42,7 +42,14 @@ for (const item of REF_G3) {
   } else if (item.status === 'unsupported') {
     test('B7 G3 未対応: ' + item.name, async () => {
       const r = await run(item.example);
-      assert.ok(errs(r).some((e) => e.includes('未対応')), item.name + ' は未対応エラーで停止すべき: ' + errs(r).join(' | '));
+      // 未対応には2家族ある：実在するが未実装の名前は「未対応」エラーで停止し、
+      // モデル対象の 3.12.3 に存在しない名前（項目 caution に不在が明記されたもの）は
+      // 実物どおり AttributeError になる（修正バッチ47 の pathlib 先例と同じ扱い）
+      if ((item.caution || '').includes('には存在しないため')) {
+        assert.ok(errs(r).some((e) => e.startsWith('AttributeError')), item.name + ' は不在のため AttributeError で停止すべき: ' + errs(r).join(' | '));
+      } else {
+        assert.ok(errs(r).some((e) => e.includes('未対応')), item.name + ' は未対応エラーで停止すべき: ' + errs(r).join(' | '));
+      }
     });
   }
 }
@@ -449,7 +456,10 @@ for (const [name, c] of Object.entries(CASES)) {
 }
 
 const ERROR_CASES = [
-  ['re 不正パターン', "import re\ntry:\n    re.compile('(')\nexcept ValueError:\n    print('caught')", 'caught'],
+  /* バッチ53 B9-02 是正：re.error／PatternError の親は Exception であり
+   * ValueError では捕捉できない（実 CPython 3.12.3 の re.error MRO で確認）。
+   * 旧ピンは except ValueError で捕捉できる誤前提だったため書き換えた。 */
+  ['re 不正パターン', "import re\ntry:\n    re.compile('(')\nexcept re.error:\n    print('caught')", 'caught'],
   ['re PatternError を名前で捕捉', "import re\ntry:\n    re.compile('a**')\nexcept re.PatternError:\n    print('caught')", 'caught'],
   ['re 条件パターンは未対応', "import re\nre.compile(r'(a)(?(1)b|c)')", null],
   ['re possessive は未対応', "import re\nre.compile(r'a*+')", null],

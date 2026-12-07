@@ -151,7 +151,9 @@ test("B6-stdio sscanf: 未対応の変換は正直に停止する", async () => 
 
 /* ---------- リファレンス項目の検証 ---------- */
 test("B6-stdio reference: 全項目 supported で example が実行できる", async () => {
-  assert.equal(refItems.length, 3);
+  // E5 で 3 → 34 件（ストリーム系 31 件を追加）。X2 で Annex K の
+  // stdio 系 11 件が移動してきて 45 件。
+  assert.equal(refItems.length, 45);
   for (const item of refItems) {
     assert.equal(item.status, "supported", item.name);
     const r = await run(item.example);

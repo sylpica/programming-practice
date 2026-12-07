@@ -12,9 +12,9 @@ const entry = (path, name) => path.groups.flatMap((g) => g.entries).find(([n]) =
 test("MUSE-ADD-PSEUDO 種類が16種目として登録され、全項目が対応済み", () => {
   assert.equal(definitions.length, 16);
   assert.equal(pseudo.name, "IPA擬似言語");
-  assert.equal(pseudo.reference.length, 53);
+  assert.equal(pseudo.reference.length, 57); // E0 で4項目追加（演算子の優先順位／ずつ減らす／かつ／要素のいずれかに格納されている）
   assert.ok(pseudo.reference.every((item) => item.supported === true));
-  assert.equal(pseudo.templates.length, 8);
+  assert.equal(pseudo.templates.length, 49); // 修正バッチ65で実問題テンプレート41件を追加（8→49）
 });
 
 test("MUSE-ADD-PSEUDO fee（サンプル問1）：未知の引数で3パスに分かれ 100/300/500", () => {
@@ -147,8 +147,11 @@ test("MUSE-ADD-PSEUDO 名指し停止：範囲外添字・0除算・構文エラ
   const syntax = run("if (x > 1)\n  x ← 2");
   assert.equal(syntax.paths.length, 0);
   assert.match(syntax.error.message, /endif が必要です/);
-  const decrease = run("for (i を 5 から 1 まで 1 ずつ減らす)\nendfor");
-  assert.equal(decrease.error.category, "未対応");
+  // 「ずつ減らす」は令和8年度 科目B 問1 の正解として実例が確認できたため、
+  // E0 で対応化した（旧裁定の名指し停止を置き換える。根拠は docs/audit/EXP-E0-PSEUDO.md）。
+  const decrease = run("整数型: total ← 0\nfor (i を 5 から 1 まで 1 ずつ減らす)\n  total ← total + i\nendfor");
+  assert.equal(decrease.error, undefined);
+  assert.equal(decrease.paths[0].vars.total, 5 + 4 + 3 + 2 + 1);
   const star = run("整数型: a ← 3 * 4");
   assert.equal(star.error.category, "未対応");
   assert.match(star.error.message, /× を使います/);

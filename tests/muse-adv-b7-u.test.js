@@ -26,7 +26,7 @@ import { referenceAdvanced as uRuntime } from '../js/types/python/reference-adva
 const FILES = [
   ['reference-advanced-u-tkinter.js', uTkinter, 710],
   ['reference-advanced-u-tkinter-sub.js', uTkinterSub, 329],
-  ['reference-advanced-u-os.js', uOs, 596],
+  ['reference-advanced-u-os.js', uOs, 605], // 統合バッチ46 裁定(A)：os.path.sep／extsep／altsep の3件を追加（実 CPython 3.12.3 の実測値で対応。596→599）// 修正バッチ58：os.times_result とフィールド5件を追加（599→605）
   ['reference-advanced-u-asyncio.js', uAsyncio, 512],
   ['reference-advanced-u-net.js', uNet, 389],
   ['reference-advanced-u-net-services.js', uNetServices, 456],
@@ -40,7 +40,7 @@ const FILES = [
   // G12 ファイル側で収載されており、backlog 10,572件の被覆は変わらない。
   ['reference-advanced-u-runtime.js', uRuntime, 282],
 ];
-const EXPECTED_TOTAL = 4899;
+const EXPECTED_TOTAL = 4908; // 統合バッチ46 裁定(A) で +3（u-os 596→599）// 修正バッチ58 で +6（u-os 599→605、os.times_result 系）
 const ALL = FILES.flatMap(([, items]) => items);
 
 // Uチームの項目が持つフィールドはこの7つのみ（example は捏造防止のため省略、
@@ -68,19 +68,34 @@ test('B7-U: name の重複がない', () => {
   assert.equal(new Set(names).size, names.length);
 });
 
-test('B7-U: 全項目が正規形（必須フィールド・許可フィールドのみ・全件 unsupported）', () => {
+test('B7-U: 全項目が正規形（必須フィールド・許可フィールドのみ）', () => {
+  // E10（2026-11-19）で 460 件が supported に反転した。正規形の検査は
+  // status でスコープする：unsupported は従来どおり7キー＋未対応 caution、
+  // supported は example を含む8キーで caution はモデルの前提開示になる。
+  // 件数・名前・source・syntax の照合は全件不変（報告書 EXP-E10-PYTHON-U.md）。
   for (const item of ALL) {
-    assert.deepEqual(Object.keys(item).sort(), EXPECTED_KEYS, item.name);
+    if (item.status === 'unsupported') {
+      assert.deepEqual(Object.keys(item).sort(), EXPECTED_KEYS, item.name);
+    } else {
+      assert.equal(item.status, 'supported', item.name);
+      assert.deepEqual(Object.keys(item).sort(), [...EXPECTED_KEYS, 'example'].sort(), item.name);
+      assert.equal(typeof item.example, 'string', `${item.name}.example`);
+      assert.notEqual(item.example, '', `${item.name}.example が空`);
+      assert.ok(
+        !item.caution.startsWith('本アプリの高度モードでは未対応です。'),
+        item.name);
+    }
     for (const key of EXPECTED_KEYS) {
       assert.equal(typeof item[key], 'string', `${item.name}.${key}`);
       assert.notEqual(item[key], '', `${item.name}.${key} が空`);
     }
     assert.equal(item.category, '標準ライブラリ', item.name);
-    assert.equal(item.status, 'unsupported', item.name);
     assert.ok(item.source.startsWith('https://docs.python.org/'), item.name);
-    assert.ok(
-      item.caution.startsWith('本アプリの高度モードでは未対応です。'),
-      item.name);
+    if (item.status === 'unsupported') {
+      assert.ok(
+        item.caution.startsWith('本アプリの高度モードでは未対応です。'),
+        item.name);
+    }
     // syntax はシグネチャを捏造しない形：限定名そのものか 限定名(...)
     assert.ok(
       item.syntax === item.name || item.syntax === `${item.name}(...)`,
@@ -89,14 +104,19 @@ test('B7-U: 全項目が正規形（必須フィールド・許可フィール�
 });
 
 test('B7-U: 例外・__future__・test.support の特記が付いている', () => {
+  // E10 で例外クラス3件（shutil.Error／SameFileError／SpecialFileError）が
+  // supported に反転したため、件数は unsupported 115＋supported 3 に分けて固定する。
+  // X8 で os.error（OSError の別名クラス）も反転したため 114＋4 に更新。
+  // __future__ は全件反転したため、特記チェックは unsupported の残置分にのみ適用する。
   let exceptions = 0;
+  let flippedExceptions = 0;
   for (const item of ALL) {
     if (item.description.includes('の例外クラスです。')) {
-      exceptions += 1;
       assert.ok(item.caution.includes('例外クラスです。'), item.name);
-      assert.equal(item.status, 'unsupported', item.name);
+      if (item.status === 'unsupported') exceptions += 1;
+      else flippedExceptions += 1;
     }
-    if (item.name.startsWith('__future__.')) {
+    if (item.name.startsWith('__future__.') && item.status === 'unsupported') {
       assert.ok(
         item.caution.includes('言語機能の有効化フラグであり、関数ではありません。'),
         item.name);
@@ -107,7 +127,8 @@ test('B7-U: 例外・__future__・test.support の特記が付いている', () 
         item.name);
     }
   }
-  assert.equal(exceptions, 118);
+  assert.equal(exceptions, 114);
+  assert.equal(flippedExceptions, 4);
 });
 
 test('B7-U: backlog／uncovered との全件照合（名前集合・source・role 由来文面）', (t) => {
@@ -135,24 +156,43 @@ test('B7-U: backlog／uncovered との全件照合（名前集合・source・rol
   // 統合時の是正：importlib.resources.abc は uncovered 一覧に含まれていたが
   // 実際は G12 の担当で専用ファイルに収載済みのため、U の担当範囲から除く。
   const EXCLUDED_G12 = new Set(['importlib.resources.abc']);
+  // 統合バッチ46 裁定(A)：os.path.sep／extsep／altsep は B7 生成後の裁定
+  // 追加（実 CPython 3.12.3 の実測値で対応）であり、生成スナップショット
+  // （backlog／uncovered）には含まれない。照合の母集団から名前を明示して
+  // 除き、件数の算術（スナップショット 4,899＋追加 3＝収載総数 4,902）を
+  // 固定する。追加3件自身の正しさは統合46の回帰テストと F-02 ピンが担う。
+  // 修正バッチ58：os.times_result とフィールド5件も同じく裁定追加
+  // （実 CPython 3.12.3 で型と例題出力を検証済み）であり、生成スナップ
+  // ショットに含まれないため同じ母集団除外に加える。算術は
+  // スナップショット 4,899＋追加 9＝収載総数 4,908。追加6件自身の正しさは
+  // 修正バッチ58の回帰テスト（fix58-python）と F-02 ピンが担う。
+  const POST_B7_ADDITIONS = new Set(['os.path.sep', 'os.path.extsep', 'os.path.altsep',
+    'os.times_result', 'os.times_result.user', 'os.times_result.system',
+    'os.times_result.children_user', 'os.times_result.children_system', 'os.times_result.elapsed']);
   const expectedNames = [];
   for (const [mod, names] of Object.entries(uncovered)) {
     if (!EXCLUDED_G13.has(mod) && !EXCLUDED_G12.has(mod)) expectedNames.push(...names);
   }
-  assert.equal(expectedNames.length, EXPECTED_TOTAL);
+  assert.equal(expectedNames.length, EXPECTED_TOTAL - POST_B7_ADDITIONS.size);
   assert.deepEqual(
-    new Set(ALL.map((i) => i.name)), new Set(expectedNames),
+    new Set(ALL.map((i) => i.name).filter((n) => !POST_B7_ADDITIONS.has(n))), new Set(expectedNames),
     '生成項目の名前集合が担当範囲と一致すること（漏れ・過剰なし）');
 
   for (const item of ALL) {
+    if (POST_B7_ADDITIONS.has(item.name)) continue;
     const row = rows.get(item.name);
     assert.ok(row, item.name);
     assert.equal(item.source, row.doc, item.name);
-    const expectedDesc =
-      `${item.name} は ${row.module} の${ROLE_JP[row.role]}です。` +
-      (row.module.startsWith('test.support')
-        ? 'CPython 自身のテスト支援用モジュールです。' : '');
-    assert.equal(item.description, expectedDesc, item.name);
+    // E10 で反転した 460 件は description を対応化の文面に書き換えたため、
+    // role 由来文面の照合は unsupported の残置分にのみ適用する（名前集合・
+    // source・syntax の照合は全件不変）。
+    if (item.status === 'unsupported') {
+      const expectedDesc =
+        `${item.name} は ${row.module} の${ROLE_JP[row.role]}です。` +
+        (row.module.startsWith('test.support')
+          ? 'CPython 自身のテスト支援用モジュールです。' : '');
+      assert.equal(item.description, expectedDesc, item.name);
+    }
     const callable = row.role === 'function' || row.role === 'method';
     assert.equal(
       item.syntax, callable ? `${item.name}(...)` : item.name, item.name);

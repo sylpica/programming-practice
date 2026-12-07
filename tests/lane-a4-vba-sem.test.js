@@ -85,7 +85,7 @@ test("F-01 代表形: 高度関数の典型値（Learn 導出）", async () => {
   assert.equal(await out1("Oct(64)"), "100");
   assert.equal(await out1("DateSerial(2026, 3, 1)"), "46082");
   assert.equal(await out1('IsNull(Choose(5, "a", "b"))'), "True");
-  await pathErr("Debug.Print MonthName(13)", 9);
+  await pathErr("Debug.Print MonthName(13)", 5); // FIX53 D-VBA-10
 });
 
 // ---- VBA-SEM-01: 検査系関数と Nothing／Range ----
@@ -162,10 +162,12 @@ test("SEM-03: String 関数の基本形（文字列／文字コード）", async
   assert.equal(await out1('String(5, "ab")'), "aaaaa");
   assert.equal(await out1('Len(String(0, "a"))'), "0");
 });
-test("SEM-03: String の異常値（負数5／コード範囲外5／Null 94／個数450）", async () => {
+test("SEM-03: String の異常値（負数5／個数450。コードは Mod 256、Null は Null）", async () => {
   await pathErr('Debug.Print String(-1, "a")', 5);
-  await pathErr("Debug.Print String(3, 256)", 5);
-  await pathErr("Debug.Print String(3, Null)", 94);
+  // FIX53 D-VBA-07: 文字コードは Mod 256（MS-VBAL 6.1.2.11.1.38）。
+  // 256 は文字コード 0 を3つ繰り返す。Null は Null を返す。
+  assert.equal((await outs("Debug.Print Len(String(3, 256))"))[0], "3");
+  assert.equal((await outs("Debug.Print String(3, Null)"))[0], "Null");
   await pathErr('Debug.Print String("a")', 450);
 });
 test("SEM-03: String(1000000, ...) は巨大な実体を作らず未確定値になる", async () => {

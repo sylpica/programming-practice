@@ -84,11 +84,13 @@ test("FIX-PS-A D6: -replace ${...} substitutions follow .NET rules", () => {
 test("FIX-PS-A D5/D10: compound operators stop with their full name", () => {
   assert.ok(runErr("$x = 1 && Write-Output 2").includes("未対応：&&（"));
   assert.ok(runErr("Write-Output 1 || Write-Output 2").includes("未対応：||（"));
-  assert.ok(runErr("$x ??= 7").includes("未対応：??=（"));
-  assert.ok(runErr("$x = $null\n$x ??= 7").includes("未対応：??=（"));
-  assert.ok(runErr("Write-Output 'hi' > out.txt").includes("未対応：>（"));
-  assert.ok(runErr("Write-Output 'hi' >> out.txt").includes("未対応：>>（"));
-  assert.ok(runErr("Write-Output 1 > out.txt").includes("未対応：>（"));
+  // EXP3-Y5: ??= と成功ストリームの > / >> は高度モードで実装したため、
+  // 名指し停止ではなく実行される（詳細は tests/exp3-y5-powershell
+  // .test.js）。&& / || は再判定のうえ据え置きで、上のとおり理由つき
+  // で止まる。ストリーム番号付き・マージ形も従来どおり名指し停止。
+  assert.deepEqual(run("$x = $null\n$x ??= 7\nWrite-Output $x"), ["7"]);
+  assert.deepEqual(run("Write-Output 'hi' > out.txt\nGet-Content out.txt"), ["hi"]);
+  assert.deepEqual(run("Write-Output 'hi' > out.txt\nWrite-Output 'yo' >> out.txt\nGet-Content out.txt"), ["hi", "yo"]);
   assert.ok(runErr("Get-Content missing.txt 2> err.txt").includes("未対応：2>（"));
   assert.ok(runErr("Get-Content missing.txt 2>> err.txt").includes("未対応：2>>（"));
   assert.ok(runErr("Get-Content missing.txt 2>&1").includes("未対応：2>&1（"));

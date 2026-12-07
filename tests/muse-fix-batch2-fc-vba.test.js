@@ -14,27 +14,38 @@ const path = (s, m) => {
 const outputs = (s, m) => path(s, m).outputs.map((x) => x.text);
 const errCode = (s, m) => sim(s, m).paths[0].error?.code;
 
-// ---- F-VBA-01: 条件位置の Null は黙って False にせずエラー94 ----
-test("F-VBA-01 Null in a condition raises 94 instead of silently branching", () => {
-  assert.equal(
-    errCode('If Null Then\nDebug.Print "T"\nElse\nDebug.Print "F"\nEnd If'),
-    94,
+// ---- F-VBA-01（バッチ53 D-VBA-01／XSEM R9-5 で是正）: 条件位置の Null は
+// False 扱い、変換位置の Null はエラー94 ----
+// 一次情報（Microsoft Learn 公式 VBA 言語リファレンス、verbatim）:
+//  - If...Then...Else: "If condition is Null, condition is treated as False."
+//  - Do...Loop:        "If condition is Null, condition is treated as False."
+//  - While...Wend:     "If condition is Null, condition is treated as False."
+// 旧 F-VBA-01 は CBool(Null) のエラー94規則を条件位置にも誤適用して
+// ピン留めしていたため、上記一次情報に基づき期待値を是正する。
+// CBool(Null) と Boolean 型変数への Null 代入がエラー94である点は不変。
+test("F-VBA-01 Null in a condition is treated as False; Null conversion raises 94", () => {
+  assert.deepEqual(
+    outputs('If Null Then\nDebug.Print "T"\nElse\nDebug.Print "F"\nEnd If'),
+    ["F"],
   );
-  assert.equal(
-    errCode('x = Null\nIf x Then\nDebug.Print "T"\nEnd If'),
-    94,
+  assert.deepEqual(
+    outputs('x = Null\nIf x Then\nDebug.Print "T"\nElse\nDebug.Print "F"\nEnd If'),
+    ["F"],
   );
-  assert.equal(
-    errCode('Do While Null\nDebug.Print "in"\nLoop\nDebug.Print "after"'),
-    94,
+  assert.deepEqual(
+    outputs('Do While Null\nDebug.Print "in"\nLoop\nDebug.Print "after"'),
+    ["after"],
   );
-  // On Error Resume Next 下では Err.Number に 94 が立つ
+  // On Error Resume Next 下でも条件位置の Null はエラーにならない
   assert.deepEqual(
     outputs(
       'On Error Resume Next\nIf Null Then\nDebug.Print "T"\nEnd If\nDebug.Print Err.Number',
     ),
-    ["94"],
+    ["0"],
   );
+  // 変換位置の Null は従来どおりエラー94
+  assert.equal(errCode("Debug.Print CBool(Null)"), 94);
+  assert.equal(errCode("Dim b As Boolean\nb = Null"), 94);
   // 通常の条件は従来どおり
   assert.deepEqual(outputs('If True Then\nDebug.Print "T"\nEnd If'), ["T"]);
   assert.equal(errCode('If "hello" Then\nDebug.Print "T"\nEnd If'), 13);

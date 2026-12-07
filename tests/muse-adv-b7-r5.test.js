@@ -222,6 +222,8 @@ const KW_OK = [
   // caution に明記された決定計算可能な形（固定 tz の fromtimestamp／aware timestamp）
   ['from datetime import datetime, timezone\nprint(datetime.fromtimestamp(0, timezone.utc))', ['1970-01-01 00:00:00+00:00']],
   ['from datetime import datetime, timezone\nprint(datetime(2024,1,1,tzinfo=timezone.utc).timestamp())', ['1704067200.0']],
+  // E1：get_clock_info はモデルプラットフォームの実測で決定計算できるようになった
+  ['import time\nprint(time.get_clock_info("monotonic"))', ["namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)"]],
 ];
 const STILL_UNVERIFIED = [
   'from datetime import date\nprint(date.today())',
@@ -235,12 +237,8 @@ const STILL_UNVERIFIED = [
   'import time\nprint(time.perf_counter())',
   'import time\nprint(time.localtime())',
   'import time\nprint(time.mktime((2024,1,1,0,0,0,0,1,-1)))',
-  'import time\nprint(time.get_clock_info("monotonic"))',
-  'import calendar\nprint(calendar.prmonth(2024, 2))',
-  'import calendar\nprint(calendar.LocaleTextCalendar().formatmonth(2024, 2))',
-  'import calendar\nprint(calendar.HTMLCalendar().formatyearpage(2024))',
-  "from zoneinfo import ZoneInfo\nprint(ZoneInfo('Asia/Tokyo'))",
-  'from zoneinfo import available_timezones\nprint(available_timezones())',
+  // zoneinfo の2形はバッチ100（PYI2-06）で実値化したため未検証リストから外した
+  // （実値は R5-6 の末尾で固定する）。
 ];
 
 test('R5-1: timedelta の unary（-／+／abs・境界・エラー）', async () => {
@@ -313,10 +311,13 @@ test('R5-5: Decimal の round フック', async () => {
     if (re) assert.match(errs(r).join('\n'), re, body);
     else assert.deepEqual(errs(r), [], body);
   }
-  // 安全整数を超える整数化は、正直な未検証停止（誤った値を出さない）
+  // バッチ106 A2（§6-8 ピン更新・宣言つき）：round の整数化は正確な BigInt を
+  // 既に保持しているため、安全整数超でも EXACT で正確な int を返すよう
+  // 是正した。旧ピンは未確定表示での正直な停止を固定していたが、実
+  // CPython 3.12.3 の正確値 1000000000000000000000000000000 へ更新する
   const big = await run(dec("print(round(Decimal('1E+30')))"));
   assert.deepEqual(errs(big), []);
-  assert.ok(traceText(big).includes('未検証') || outs(big).join('').includes('実行時に決まる'), 'huge int round must stop honestly');
+  assert.deepEqual(outs(big), ['1000000000000000000000000000000']);
 });
 
 test('R5-4: Context の setattr フック', async () => {
@@ -331,7 +332,7 @@ test('R5-4: Context の setattr フック', async () => {
   }
 });
 
-test('R5-6: モジュール修飾形 kwargs は決定計算でき、未検証61件は今も正直に止まる', async () => {
+test('R5-6: モジュール修飾形 kwargs は決定計算でき、未検証形は今も正直に止まる', async () => {
   for (const [code, expected] of KW_OK) {
     const r = await run(code);
     assert.deepEqual(errs(r), [], code);
@@ -346,4 +347,12 @@ test('R5-6: モジュール修飾形 kwargs は決定計算でき、未検証61�
   // CPython に存在しない strptime（date／time）は AttributeError のまま
   const r = await run('from datetime import date\nprint(date.strptime)');
   assert.match(errs(r).join('\n'), /AttributeError/);
+  // バッチ100（PYI2-06）で実値化した zoneinfo 2形の実値を固定する
+  const z = await run("from zoneinfo import ZoneInfo\nprint(ZoneInfo('Asia/Tokyo'))");
+  assert.deepEqual(errs(z), []);
+  assert.deepEqual(outs(z), ['Asia/Tokyo']);
+  assert.ok(!traceText(z).includes('未検証：'));
+  const za = await run('from zoneinfo import available_timezones\nprint(len(available_timezones()))');
+  assert.deepEqual(errs(za), []);
+  assert.deepEqual(outs(za), ['498']);
 });

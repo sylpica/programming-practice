@@ -408,7 +408,8 @@ test("C-12: 高度差分 対応98件は文脈付き使用例で宣言どおり�
     return `${SETUP}\n${e.example}`;
   };
   const sup = referenceAdvanced.filter((e) => e.status === "supported");
-  assert.equal(sup.length, 98);
+  // バッチ53 CATALOG CAT-R10-06：AHK に Error 束ね項目（supported）を追加したため 98→99。
+  assert.equal(sup.length, 99);
   const bad = [];
   for (const e of sup) {
     const err = errOf(await run(wrap(e)));

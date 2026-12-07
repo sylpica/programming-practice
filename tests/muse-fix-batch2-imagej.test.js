@@ -40,8 +40,13 @@ test('NX-N7 error in the selected branch still stops execution', async () => {
   assert.ok(!r.paths.some((p) => outputs(p).includes('10')));
 });
 test('NX-N7 sibling: speculative string-context probe does not re-execute calls', async () => {
-  // 代入右辺の文字列判定（推測評価）が f()[0] や添字内の呼び出しを二重実行しないこと
-  const p = await first('function f() { print("f called"); return newArray("a", "b"); }\nx = f()[0];\nprint(x);');
+  // 代入右辺の文字列判定（推測評価）が呼び出しや添字内の呼び出しを二重実行しないこと
+  // CONV-R8-IJ フィニッシャー是正（第7試行 D-R8-3）: 当初この足場は x = f()[0] を
+  // 使っていたが、呼び出し結果への直接添字は実 ImageJ に無い（Interpreter の
+  // getFactor／getStringTerm は [ を変数の後でのみ消費し、関数呼び出しの直後は
+  // 消費しないため構文エラー。v1.54p／master で確認）。検証目的（推測評価が
+  // 呼び出しを二重実行しないこと）は変数経由の形でも不変のため足場を是正した。
+  const p = await first('function f() { print("f called"); return newArray("a", "b"); }\narr = f();\nx = arr[0];\nprint(x);');
   assert.deepEqual(outputs(p), ['f called', 'a']);
   const q = await first('function f() { print("f called"); return 0; }\narr = newArray(10, 20);\nx = (1 == 1) ? arr[f()] : 99;\nprint(x);');
   assert.deepEqual(outputs(q), ['f called', '10']);

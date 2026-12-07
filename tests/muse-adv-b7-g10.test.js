@@ -112,7 +112,8 @@ test('G10: リファレンス全952件の形状・status・一意性', () => {
   }
   const by = {};
   for (const i of refs) by[i.status] = (by[i.status] || 0) + 1;
-  assert.deepEqual(by, { supported: 526, unsupported: 24, unverified: 402 });
+  // 統合バッチ38：X1（xml.dom/sax/expat・email ポリシー系等を未対応化、bytes 系・email.utils 等を対応化）と X8（minidom.parse 対応化）の合算
+  assert.deepEqual(by, { supported: 537, unsupported: 405, unverified: 10 }); // 収束R7 PY-REF（R7-V）：xml.is_valid_name／is_valid_text（3.15 追加で 3.12.3 に不在）の未対応化で対応 -2／未対応 +2 // Y4：http.cookies 9件・mimetypes 2件・xml.parsers.expat.errors 1件は 3.12.3 に存在しないため未対応へ反転／バッチ45：PY-REF D5 で xml.etree TreeBuilder のプロトコルメソッド3件（doctype／start_ns／end_ns）を対応→未対応へ反転（実 3.12.3 で不在を実測）したため supported −3／unsupported +3
 });
 
 test('G10: 未検証・未対応項目は import しても黙って成功値を返さない（代表）', async () => {

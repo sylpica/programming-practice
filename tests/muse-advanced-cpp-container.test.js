@@ -56,10 +56,14 @@ test("B8 vector: declarations and basic members", async () => {
   await ng(`std::vector<int> v = {1}; std::cout << v.at(5);`, /例外/);
   await ng(`std::vector<int> v = {1}; std::cout << v[5];`, /未定義動作/);
   await ng(`std::vector<int> v = {1}; int c = v.capacity();`, /説明に対応していません/);
-  await ng(`std::vector<int> v = {1}; int* p = v.data();`, /説明に対応していません|未対応/);
+  // Y3（拡張フェーズ3）：vector::data は要素配列を包むセルへのポインタ
+  // として実装した（実 g++ 13.3 照合済み）。読み書きと別名が実物どおり。
+  await ok(`std::vector<int> v = {1}; int* p = v.data(); std::cout << *p;`, [["1"]]);
+  await ok(`std::vector<int> v = {1, 2}; int* p = v.data(); p[1] = 9; std::cout << v[1];`, [["9"]]);
   await ng(`std::vector<int>* p;`, /未対応/);
-  await ng(`std::set<int> s;`, /ジェネリック型 set/);
-  await ng(`std::map<int, int> m;`, /ジェネリック型 map/);
+  // X3（拡張フェーズ2）：set／map は値モデルを実装したため宣言できる。
+  await ok(`std::set<int> s = {2, 1}; std::cout << s.size() << *s.begin();`, [["21"]]);
+  await ok(`std::map<int, int> m; m[1] = 2; std::cout << m[1];`, [["2"]]);
 });
 
 test("B8 vector: insert/erase/emplace", async () => {

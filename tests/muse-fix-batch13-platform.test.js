@@ -292,5 +292,5 @@ test("R7-56 all previously missing glossary concepts are now listed", () => {
     assert.ok(entry[1].length >= 10, `${id}/${word} の定義が短すぎる`);
   }
   const total = definitions.reduce((n, d) => n + (d.glossary || []).length, 0);
-  assert.equal(total, 139, "用語集総数（124 + 追加15箇所）");
+  assert.equal(total, 142, "用語集総数（124 + 追加15箇所 + 拡張E0 擬似言語1語 + fix95 R33-40 擬似言語2語）");
 });

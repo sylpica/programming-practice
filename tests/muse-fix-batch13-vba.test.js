@@ -245,7 +245,8 @@ test("batch13-vba R7-265 numeric And/Or with Null resolve determinately", async 
   assert.deepEqual(await outs("Debug.Print Null And 0"), ["0"]);
   assert.deepEqual(await outs("Debug.Print 1 Or Null"), ["1"]);
   assert.deepEqual(await outs("Debug.Print Null Or 1"), ["1"]);
-  assert.deepEqual(await outs("Debug.Print 5 And Null"), ["0"]);
+  // FIX53 D-VBA-02: 0 以外の数値 And Null は Null（MS-VBAL 5.6.9.8.2）
+  assert.deepEqual(await outs("Debug.Print 5 And Null"), ["Null"]);
   assert.deepEqual(await outs("Debug.Print 5 Or Null"), ["5"]);
 });
 test("batch13-vba R7-265 Boolean special cases and Xor are unchanged", async () => {

@@ -1,6 +1,8 @@
 /* B7 math テスト用：リファレンス例題の期待出力（F-04 照合）。
  * 契約上リファレンス項目に expected は置けないため、テスト側に保持する。
- * 生成器：work/adv-b7-tools/gen-ref-math.py */
+ * 生成器：work/adv-b7-tools/gen-ref-math.py
+ * 収束R7 PY-REF（R7-V）：fma／fmax／fmin／signbit／isnormal／issubnormal は
+ * モデル対象の 3.12.3 に存在しないため項目を未対応へ反転し、本表からも除去。 */
 export const MATH_EXPECTED = {
  "math.pi": "3.141592653589793",
  "math.e": "2.718281828459045",
@@ -63,10 +65,4 @@ export const MATH_EXPECTED = {
  "math.lgamma": "3.1780538303479458",
  "math.nextafter": "1.0000000000000002",
  "math.ulp": "2.220446049250313e-16",
- "math.fma": "10.0",
- "math.fmax": "2.0",
- "math.fmin": "1.0",
- "math.signbit": "True",
- "math.isnormal": "True",
- "math.issubnormal": "True"
 };

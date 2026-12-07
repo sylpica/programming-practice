@@ -1,10 +1,13 @@
 /* 高度モード B7 R3 追補テスト：
  * 1) ast.AST の位置属性（lineno／col_offset／end_lineno／end_col_offset）
  * 2) io の基底クラス属性2件の unverified 化
- * 3) xml.is_valid_name／xml.is_valid_text（Python 3.15 新規）の新規実装
- * 期待値は CPython 本体ソース（3.15 ブランチ Lib/xml/utils.py）から採取した
- * 関数をローカル Python 3.12.3 で実走させた結果、および CPython 3.12.3 の
- * ast 実走で裏付けた。実行：node --test tests/muse-adv-b7-r3.test.js */
+ * 3) xml.is_valid_name／xml.is_valid_text（Python 3.15 新規）
+ * 期待値は CPython 3.12.3 の ast 実走で裏付けた。
+ * 収束R7 PY-REF（R7-V）是正：xml の2件は 3.15 追加でモデル対象の CPython
+ * 3.12.3 には存在しない（公式ドキュメントで 3.15 追加を確認、実走でも不在）。
+ * 当時は開示が版タグ止まりのまま実装されていたため、項目を未対応へ反転し
+ * 実装登録を除去した。第3節は不在の固定に書き換えた（import xml 自体は成功する）。
+ * 実行：node --test tests/muse-adv-b7-r3.test.js */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getDefinition } from '../js/types/registry.js';
@@ -71,81 +74,40 @@ test('R3 ast: ast.parse は未検証のまま（位置を捏造しない）', as
 });
 
 /* ---------- 2. io 基底クラス属性 ---------- */
-test('R3 io: BufferedIOBase.raw／TextIOBase.buffer は unverified', () => {
-  assert.equal(refIo.length, 76);
+test('R3 io: BufferedIOBase.raw／TextIOBase.buffer は X1 で supported（基底では AttributeError が実測どおり出る）', () => {
+  assert.equal(refIo.length, 79); // 収束R5 PY-REF：io.SEEK_SET／SEEK_CUR／SEEK_END の追加で 76→79
   for (const n of ['io.BufferedIOBase.raw', 'io.TextIOBase.buffer']) {
     const it = refIo.find((i) => i.name === n);
     assert.ok(it, n);
-    assert.equal(it.status, 'unverified', n);
-    assert.ok(it.caution.includes('未検証'), n + ' の caution に未検証');
-    assert.ok(it.caution.includes('ファイルオブジェクト系'), n + ' の caution に理由');
+    assert.equal(it.status, 'supported', n); // X1：属性が存在し基底クラスでは AttributeError（CPython 3.12.3 実測）＝例題で実証できるため対応化
+    assert.ok(it.caution.includes('AttributeError'), n + ' の caution に実測事実');
   }
 });
 
 /* ---------- 3. xml.is_valid_name／is_valid_text ---------- */
-test('R3 xml: リファレンス構造（2件・正規形）', () => {
+test('R3 xml: リファレンス構造（2件・未対応＋不在の明記）', () => {
   assert.equal(refXml.length, 2);
   const allowed = new Set(['name', 'category', 'syntax', 'description', 'example', 'caution', 'status', 'returns', 'source']);
   for (const it of refXml) {
     for (const k of Object.keys(it)) assert.ok(allowed.has(k), it.name + ' の追加フィールド ' + k);
     assert.equal(it.category, '標準ライブラリ', it.name);
-    assert.equal(it.status, 'supported', it.name);
-    assert.ok(it.source.startsWith('https://docs.python.org/ja/3.15/library/xml.html#'), it.name);
+    // 収束R7 PY-REF（R7-V）：3.15 追加で 3.12.3 に存在しないため未対応
+    assert.equal(it.status, 'unsupported', it.name);
+    assert.ok((it.caution || '').includes('存在しないため'), it.name + ' の caution に不在の明記');
   }
   assert.deepEqual(refXml.map((i) => i.name), ['xml.is_valid_name', 'xml.is_valid_text']);
 });
 
-test('R3 xml: リファレンス例題の実行照合', async () => {
+test('R3 xml: 例題は実物どおり AttributeError で停止する', async () => {
   for (const it of refXml) {
     const r = await run(it.example);
-    assert.deepEqual(errs(r), [], it.name);
-    assert.deepEqual(outs(r), ['True False'], it.name);
+    assert.ok(errs(r).some((e) => e.startsWith('AttributeError')), it.name + ' は不在のため AttributeError のはず: ' + errs(r).join(' | '));
   }
 });
 
-/* CPython 3.15 の Lib/xml/utils.py をローカル実走して採取したケース表 */
-const NAME_CASES = [
-  ['a', true], ['Z', true], ['_x', true], [':x', true], ['xml', true],
-  ['a-b', true], ['a.b', true], ['a·b', true], ['·a', false], ['-a', false],
-  ['.a', false], ['1a', false], ['a1', true], ['', false], ['a b', false],
-  ['a<b', false], ['a/b', false], ['a!b', false], ['a?b', false], ['a=b', false],
-  ['é', true], ['À', true], ['×', false], ['÷', false], ['a×b', false],
-  ['‿a', false], ['a‿', true], ['ʼa', true], ['aʼ', true],
-  ['\u200cx', true], ['\u0370x', true], ['\u052fx', true], ['、x', true],
-  ['\uf900x', true], ['a\u0301', true], ['·', false], ['_', true],
-  ['名前', true], ['a:b:c', true],
-];
-test('R3 xml: is_valid_name ケース表（CPython 実走照合）', async () => {
-  for (const [s, want] of NAME_CASES) {
-    await check('import xml\nprint(xml.is_valid_name(' + JSON.stringify(s) + '))', want ? 'True' : 'False');
-  }
-  // アストラル面（NameStartChar の U+10000–U+EFFFF）とタグ文字 U+E0001
-  await check("import xml\nprint(xml.is_valid_name(chr(0x10000) + 'x'))", 'True');
-  await check("import xml\nprint(xml.is_valid_name(chr(0xE0001) + 'x'))", 'True');
-  await check("import xml\nprint(xml.is_valid_name(chr(0xF0000) + 'x'))", 'False');
-});
-
-const TEXT_CASES = [
-  ['hello', true], ['', true], ['\t\r\n', true], ['a\x00b', false],
-  ['\x08', false], ['\x0b', false], ['\x0c', false], ['\x1f', false],
-  ['\x7f', true], ['é', true], ['\ufffd', true], ['a\x85b', true],
-];
-test('R3 xml: is_valid_text ケース表（CPython 実走照合）', async () => {
-  for (const [s, want] of TEXT_CASES) {
-    await check('import xml\nprint(xml.is_valid_text(' + JSON.stringify(s) + '))', want ? 'True' : 'False');
-  }
-  // サロゲート・U+FFFE／U+FFFF は不正、絵文字は有効
-  await check("import xml\nprint(xml.is_valid_text('a' + chr(0xD800) + 'b'))", 'False');
-  await check("import xml\nprint(xml.is_valid_text(chr(0xDFFF)))", 'False');
-  await check("import xml\nprint(xml.is_valid_text(chr(0xFFFE)), xml.is_valid_text(chr(0xFFFF)))", 'False False');
-  await check("import xml\nprint(xml.is_valid_text(chr(0x1F600)))", 'True');
-});
-
-test('R3 xml: 異常系（型違い・引数の数）', async () => {
-  await check("import xml\ntry:\n    xml.is_valid_name(123)\nexcept TypeError:\n    print('type-error')", 'type-error');
-  await check("import xml\ntry:\n    xml.is_valid_text(None)\nexcept TypeError:\n    print('type-error')", 'type-error');
-  await check("import xml\ntry:\n    xml.is_valid_name()\nexcept TypeError:\n    print('type-error')", 'type-error');
-  await check("import xml\ntry:\n    xml.is_valid_text('a', 'b')\nexcept TypeError:\n    print('type-error')", 'type-error');
-  // from import でも使える
-  await check("from xml import is_valid_name, is_valid_text\nprint(is_valid_name('a'), is_valid_text('a'))", 'True True');
+test('R3 xml: 不在の固定（属性アクセス・from import・import 自体は成功）', async () => {
+  await check("import xml\nprint('import-ok')", 'import-ok');
+  await check("import xml\ntry:\n    xml.is_valid_name('a')\nexcept AttributeError:\n    print('attr-error')", 'attr-error');
+  await check("import xml\ntry:\n    xml.is_valid_text('a')\nexcept AttributeError:\n    print('attr-error')", 'attr-error');
+  await check("try:\n    from xml import is_valid_name\nexcept ImportError:\n    print('import-error')", 'import-error');
 });

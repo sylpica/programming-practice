@@ -1,7 +1,9 @@
 /* 高度モード B7 G3：F-04 照合用の期待値（リファレンス例題の実行結果）。
  * 出典は CPython 3.12.3 実走。CPython 3.12 に無い 3.13 以降の項目
- * （re.prefixmatch、re.PatternError、unicodedata.isxidstart 等）は
- * 公式ドキュメント 3.15 とアプリ実走の個別検証で確定した値。 */
+ * （re.PatternError、unicodedata.isxidstart 等）は
+ * 公式ドキュメント 3.15 とアプリ実走の個別検証で確定した値。
+ * 収束R7 PY-REF（R7-V）：re.prefixmatch／re.Pattern.prefixmatch／
+ * fnmatch.filterfalse は開示が版タグ止まりだったため未対応へ反転し、本表からも除去。 */
 export const G3_EXPECTED = {
  "re.A": "256",
  "re.ASCII": "256",
@@ -21,7 +23,6 @@ export const G3_EXPECTED = {
  "re.NOFLAG": "0",
  "re.compile": "12",
  "re.match": "123",
- "re.prefixmatch": "123",
  "re.search": "(2, 5)",
  "re.fullmatch": "True None",
  "re.findall": "['1', '22', '333']",
@@ -31,7 +32,11 @@ export const G3_EXPECTED = {
  "re.subn": "('a#b#', 2)",
  "re.escape": "a\\.b\\*c",
  "re.purge": "None",
- "re.PatternError": "PatternError",
+ "re.RegexFlag": "2",
+ // 修正バッチ100：送出例外の型名は実 CPython 3.12.3 どおり error（PYI2-11 で名称を是正）
+ "re.PatternError": "error",
+ // 修正バッチ58：re.error を追加（実 CPython 3.12.3 検証済み）
+ "re.error": "missing ), unterminated subpattern",
  "re.PatternError.msg": "missing ), unterminated subpattern",
  "re.PatternError.pattern": "(",
  "re.PatternError.pos": "2",
@@ -43,7 +48,6 @@ export const G3_EXPECTED = {
  "re.Pattern.groups": "2",
  "re.Pattern.groupindex": "{'x': 1}",
  "re.Pattern.match": "123",
- "re.Pattern.prefixmatch": "123",
  "re.Pattern.search": "(2, 5)",
  "re.Pattern.fullmatch": "True",
  "re.Pattern.findall": "[('1', '2'), ('3', '')]",
@@ -122,6 +126,11 @@ export const G3_EXPECTED = {
  "difflib.SequenceMatcher.ratio": "0.75",
  "difflib.SequenceMatcher.quick_ratio": "0.75",
  "difflib.SequenceMatcher.real_quick_ratio": "1.0",
+ // 修正バッチ58：difflib.Match とフィールド3件を追加（実 CPython 3.12.3 検証済み）
+ "difflib.Match": "Match(a=1, b=0, size=3) 1 0 3",
+ "difflib.Match.a": "1",
+ "difflib.Match.b": "0",
+ "difflib.Match.size": "3",
  "difflib.get_close_matches": "['apple', 'ape']",
  "difflib.unified_diff": "['--- ', '+++ ', '@@ -1,2 +1,2 @@', ' a\\n', '-b\\n', '+c\\n']",
  "difflib.context_diff": "['*** ', '--- ', '***************', '*** 1,2 ****', '  a\\n', '! b\\n', '--- 1,2 ----', '  a\\n', '! c\\n']",
@@ -138,6 +147,7 @@ export const G3_EXPECTED = {
  "difflib.HtmlDiff.make_file": "True",
  "unicodedata.normalize": "é",
  "unicodedata.is_normalized": "True False",
+ "unicodedata.unidata_version": "15.0.0", // X1：実測（CPython 3.12.3 の unicodedata.unidata_version）
  "unicodedata.category": "Lu Nd Zs",
  "unicodedata.combining": "230 0",
  "unicodedata.east_asian_width": "W Na",
@@ -166,7 +176,6 @@ export const G3_EXPECTED = {
  "fnmatch.fnmatch": "True",
  "fnmatch.fnmatchcase": "True False",
  "fnmatch.filter": "['a.py', 'c.py']",
- "fnmatch.filterfalse": "['b.txt']",
  "fnmatch.translate": "(?s:.*\\.txt)\\Z",
  "shlex.split": "['a', 'b c', 'd']",
  "shlex.join": "a 'b c'",

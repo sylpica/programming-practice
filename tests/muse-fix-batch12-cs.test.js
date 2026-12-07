@@ -99,9 +99,6 @@ test("RG-367: sizeof/typeof/nameof name the operator, not the argument", async (
     [`int n = sizeof(double);`, "sizeof 演算子"],
     [`int n = 1 + sizeof(int);`, "sizeof 演算子"],
     [`Console.WriteLine(sizeof(Foo));`, "sizeof 演算子"],
-    [`Console.WriteLine(typeof(int));`, "typeof 演算子"],
-    [`Console.WriteLine(typeof(Foo));`, "typeof 演算子"],
-    [`Console.WriteLine(typeof(List<int>));`, "typeof 演算子"],
     [`Console.WriteLine(nameof(Console));`, "nameof 演算子"],
     [`int x = 1; Console.WriteLine(nameof(x));`, "nameof 演算子"],
     [`Console.WriteLine(nameof(System.Console));`, "nameof 演算子"],
@@ -110,6 +107,21 @@ test("RG-367: sizeof/typeof/nameof name the operator, not the argument", async (
     await named(cs(body), name, ["未定義の名前"]);
   // 対照：RG-351 で是正済みの default(int) の名指しは不変。
   await named(cs(`int x = default(int);`), "default 式");
+  // === 拡張フェーズ3 ブロックY2（C#）：typeof は型オブジェクト値として実装 ===
+  // typeof(int) は System.Int32 を返す（実 dotnet 8.0.428 実測）。
+  // モデルに無い型とジェネリック型は、引数名を「未定義の名前」と
+  // 誤帰属させず typeof を名指して止まる（RG-367 の本旨は維持）。
+  {
+    const ok = await run("csharp", cs(`Console.WriteLine(typeof(int));`));
+    assert.deepEqual(errors(ok), []);
+    assert.deepEqual(outputs(ok), [["System.Int32"]]);
+    for (const body of [`Console.WriteLine(typeof(Foo));`, `Console.WriteLine(typeof(List<int>));`]) {
+      const r = await run("csharp", cs(body));
+      const es = errors(r);
+      assert.ok(es.some((e) => e.includes("typeof")), `${body} -> ${JSON.stringify(es)}`);
+      assert.ok(!es.some((e) => e.includes("未定義の名前")), `${body} -> ${JSON.stringify(es)}`);
+    }
+  }
 });
 
 /* ---------------- RG-368: null 条件インデックス ?[] ---------------- */
@@ -152,10 +164,17 @@ test("RG-369: indexers, unsafe, stackalloc and generic declarations are named", 
   await named(cs(`void M<T>() {}`), "ジェネリックメソッド（型パラメータ）");
   await named(cs(`void M<T>() where T : class {}`), "ジェネリックメソッド（型パラメータ）");
   await named(`class C { void M<T>() {} }`, "ジェネリックメソッド（型パラメータ）");
-  // 対照：unsafe は文脈キーワードであり、同名変数は従来どおり動く。
+  // 対照（再裁定で反転）：unsafe は文脈キーワードではなく真の予約語。
+  // バッチ54 CFAM レーンが実 Roslyn csc 8.0.428（参照アセンブリ付き）
+  // で checked／unchecked／unsafe／stackalloc の4語×4位置＝16組合せ
+  // 全てコンパイルエラーと実測し、製品側を是正済み。旧ピンは同名
+  // 変数が動く旧仕様を固定していたため、予約語エラーへ反転する。
   const uvar = await run("csharp", cs(`int unsafe = 1; unsafe = 2; Console.WriteLine(unsafe);`));
-  assert.deepEqual(errors(uvar), []);
-  assert.deepEqual(outputs(uvar), [["2"]]);
+  assert.ok(
+    errors(uvar).some((e) => e.includes("予約語「unsafe」は変数名として使えません")),
+    JSON.stringify(errors(uvar)),
+  );
+  assert.deepEqual(outputs(uvar), []);
   // 対照：非ジェネリックの型宣言の名指しは不変。
   await named(`struct S {}`, "型 struct の宣言は未対応です");
   const plainClass = await run("csharp", `class Foo {}`);
@@ -175,12 +194,21 @@ test("RG-369 sibling: generic type uses are named for any type name", async () =
     [`Func<int, int> f = x => x;`, "ジェネリック型 Func<...> の宣言は未対応です"],
     [`Box<int> b = null;`, "ジェネリック型 Box<...> の宣言は未対応です"],
     [`List<int>[] xs = null;`, "ジェネリック型 List<...> の宣言は未対応です"],
-    [`List<List<int>> xs = null;`, "ジェネリック型 List<...> の宣言は未対応です"],
-    [`List<int> xs = null;`, "ジェネリック型 List<...> の宣言は未対応です"],
-    [`Dictionary<string, int> d = null;`, "ジェネリック型 Dictionary<...> の宣言は未対応です"],
   ];
   for (const [body, name] of bodies)
     await named(cs(body), name, ["; が必要です"]);
+  // 拡張フェーズ2 ブロックX7：List／Dictionary は生成経路（宣言・
+  // new）を対応化したため、null 初期化の宣言は名指し停止ではなく
+  // 実行できる（参照型への null 代入は実 C# どおり受理される）。
+  for (const body of [
+    `List<List<int>> xs = null; Console.WriteLine(xs == null);`,
+    `List<int> xs = null; Console.WriteLine(xs == null);`,
+    `Dictionary<string, int> d = null; Console.WriteLine(d == null);`,
+  ]) {
+    const okRun = await run("csharp", cs(body));
+    assert.deepEqual(errors(okRun), [], `${body} -> ${JSON.stringify(errors(okRun))}`);
+    assert.deepEqual(outputs(okRun), [["True"]], body);
+  }
   // Span<int> への stackalloc は、先に現れるジェネリック型が
   // 名指される（出現順の名指し）。
   await named(cs(`Span<int> a = stackalloc int[3];`), "ジェネリック型 Span<...> の宣言は未対応です");

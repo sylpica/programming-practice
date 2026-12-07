@@ -610,9 +610,13 @@ test("B1B-06 csvReadArray example runs to completion on a model with the CSV", a
   // executeScript_Sandbox の式の中の添字アクセスで先頭セルが取れる
   assert.equal(r.paths[0].vars.first, "name");
   assert.deepEqual(r.paths[0].outputs.map((o) => o.text), ["name"]);
-  // CSV の無い defaults では、虚偽の「変数がありません」ではなく
+  // CSV の無いモデルでは、虚偽の「変数がありません」ではなく
   // CSV 不在の正直なモデルエラーで止まる
-  const r2 = await run(ex.Commands);
+  // CONV-R5-XFUNC D-4: 既定モデルに data.csv が含まれるようになったため、
+  // ここでは csvs を空にしたモデルで「CSV の無いモデル」の前提を保つ。
+  const noCsvModel = structuredClone(ui.model.defaults);
+  noCsvModel.csvs = {};
+  const r2 = await run(ex.Commands, noCsvModel);
   assert.match(errOf(r2), /csvReadArray：モデルにCSVがありません：data\.csv/);
   assert.doesNotMatch(errOf(r2), /変数がありません/);
 });

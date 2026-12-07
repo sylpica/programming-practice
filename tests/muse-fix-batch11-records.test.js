@@ -90,12 +90,17 @@ test("REG-H: 台帳の最新バッチ節が連番で、累計表記が PROGRESS.
     expected,
     `最新バッチ節の RG が RG-${sec.start}〜RG-${sec.end} の連番であること`,
   );
+  // 累計の数値はカンマ区切り表記が慣行（件数・グループ数とも）。グループ数が
+  // 1,000 に達したバッチ67で、グループ数側の捕捉がカンマ非対応だったため
+  // 累計行にマッチしなくなった（2026-11-26 親検証で検出）。捕捉はカンマを
+  // 許し、数値比較ではカンマを除去する。照合の意味は従来どおり。
   const cumulative = tail.match(
-    /元項目 \*\*([\d,]+)件\*\*、統合 \*\*(\d+)グループ\*\*（RG-01〜RG-(\d+)）/,
+    /元項目 \*\*([\d,]+)件\*\*、統合 \*\*([\d,]+)グループ\*\*（RG-01〜RG-([\d,]+)）/,
   );
   assert.ok(cumulative, "台帳の最新バッチ節に累計行があること");
-  assert.equal(Number(cumulative[2]), sec.end, "累計グループ数が最新 RG 番号と一致すること");
-  assert.equal(Number(cumulative[3]), sec.end, "累計行の RG 終端が最新 RG 番号と一致すること");
+  const toNum = (s) => Number(s.replace(/,/g, ""));
+  assert.equal(toNum(cumulative[2]), sec.end, "累計グループ数が最新 RG 番号と一致すること");
+  assert.equal(toNum(cumulative[3]), sec.end, "累計行の RG 終端が最新 RG 番号と一致すること");
   assert.ok(
     progress.includes(
       `累計 **${cumulative[1]}件／${cumulative[2]}グループ（RG-01〜RG-${cumulative[3]}）**`,

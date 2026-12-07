@@ -41,12 +41,12 @@ test('REF_G7 は406件・正規形・名前一意', async () => {
   const byStatus = { supported: 0, unsupported: 0, unverified: 0 };
   for (const it of REF_G7) byStatus[it.status]++;
   // B7 R2: codecs.codecs.* 2件 supported→unverified、json.JSONDecodeError 属性5件 unverified→supported。
-  assert.deepEqual(byStatus, { supported: 333, unsupported: 20, unverified: 53 });
+  assert.deepEqual(byStatus, { supported: 351, unsupported: 45, unverified: 10 }); // バッチ53 XDATA XD9-01：decimal.IEEEContext／types.LazyImportType の未対応化で対応 -2／未対応 +2 // 収束R7 PY-REF（R7-V）：base64.z85encode／z85decode（3.13 追加で 3.12.3 に不在）の未対応化で対応 -2／未対応 +2 // 統合バッチ44：binascii 架空14件の未対応化（(c)(i) 裁定）で対応 -14／未対応 +14 // Y4：json.dump／load 対応化（+2）・binascii／configparser／tomllib の不在反転（未検証→未対応） // 統合バッチ38：X1（codecs 16件＋struct 2件の対応化ほか）と X8（hashlib.file_digest 対応化）の合算（406件構成）)
 });
 
 /* ---------- bytes 基盤 ---------- */
 test('bytes: 生成→消費の連鎖と repr', async () => {
-  await expectOut("import base64\nprint(base64.b64encode('hello'))", "b'aGVsbG8='");
+  await expectOut("import base64\nprint(base64.b64encode(b'hello'))", "b'aGVsbG8='");
   await expectOut("import base64\nb = base64.b64decode('aGVsbG8=')\nprint(len(b), b[0], b[1:3])", "5 104 b'el'");
   await expectOut("import base64, hashlib\nprint(hashlib.md5(base64.b64decode('aGVsbG8=')).hexdigest())", '5d41402abc4b2a76b9719d911017c592');
 });
@@ -68,7 +68,7 @@ test('json: エラー文面とクラス', async () => {
   await expectErr("import json\njson.loads('{\"a\":01}')", /JSONDecodeError：Expecting ',' delimiter: line 1 column 7 \(char 6\)/);
   await expectOut("import json\nprint(json.JSONEncoder(ensure_ascii=False).encode({'x': 'あ'}))", '{"x": "あ"}');
   await expectOut("import json\nprint(json.JSONDecoder().raw_decode('[1] x', 0))", "([1], 3)");
-  await expectErr("import json\njson.dump({}, None)", /未対応/);
+  await expectErr("import json\njson.dump({}, None)", /AttributeError/); // Y4：dump 対応化により CPython どおり AttributeError（None に write が無い）
 });
 
 /* ---------- csv ---------- */
@@ -86,7 +86,7 @@ test('csv: reader/writer と引用規則', async () => {
 /* ---------- configparser ---------- */
 test('configparser: 読み取り・補間・型変換', async () => {
   await expectOut("import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\na = 1\\nb = %(a)sx')\nprint(cp.get('s', 'b'), cp.getint('s', 'a'))", '1x 1');
-  await expectOut("import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[DEFAULT]\\nd = 9\\n[s]\\na = 1')\nprint(cp.options('s'), cp.defaults())", "['d', 'a'] {'d': '9'}");
+  await expectOut("import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[DEFAULT]\\nd = 9\\n[s]\\na = 1')\nprint(cp.options('s'), cp.defaults())", "['a', 'd'] {'d': '9'}");
   await expectOut("import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\nb = yes')\nprint(cp.getboolean('s', 'b'))", 'True');
   await expectOut("import configparser\ncp = configparser.RawConfigParser()\ncp.read_string('[s]\\na = 100%')\nprint(cp.get('s', 'a'))", '100%');
   await expectErr("import configparser\nconfigparser.ConfigParser().read_string('a = 1')", /MissingSectionHeaderError/);
@@ -96,15 +96,17 @@ test('configparser: 読み取り・補間・型変換', async () => {
 
 /* ---------- base64 / binascii / quopri ---------- */
 test('base64/binascii: テストベクタ', async () => {
-  await expectOut("import base64\nprint(base64.b32encode('foo'), base64.b32hexencode('foo'))", "b'MZXW6===' b'CPNMU==='");
-  await expectOut("import base64\nprint(base64.b85decode(base64.b85encode('hello')), base64.a85decode(base64.a85encode('hello')))", "b'hello' b'hello'");
-  await expectOut("import base64\nprint(base64.z85decode('HelloWorld'))", "b'\\x86O\\xd2o\\xb5Y\\xf7['");
-  await expectOut("import base64\nprint(base64.urlsafe_b64encode('hello?'))", "b'aGVsbG8_'");
+  await expectOut("import base64\nprint(base64.b32encode(b'foo'), base64.b32hexencode(b'foo'))", "b'MZXW6===' b'CPNMU==='");
+  await expectOut("import base64\nprint(base64.b85decode(base64.b85encode(b'hello')), base64.a85decode(base64.a85encode(b'hello')))", "b'hello' b'hello'");
+  // 収束R7 PY-REF（R7-V）：z85 系は Python 3.13 で追加されモデル対象の CPython 3.12.3 には存在しない（実走で不在を実測。当時の項目文面の「3.15 で追加」も誤りだった）。項目を未対応へ反転し実装登録を除去したため、実物どおり AttributeError になる
+  await expectErr("import base64\nprint(base64.z85decode('HelloWorld'))", /AttributeError/);
+  await expectErr("import base64\nprint(base64.z85encode(b'abcd'))", /AttributeError/);
+  await expectOut("import base64\nprint(base64.urlsafe_b64encode(b'hello?'))", "b'aGVsbG8_'");
   await expectOut("import binascii, codecs\nd = codecs.encode('hello', 'utf-8')\nprint(binascii.crc32(d), binascii.crc_hqx(d, 0), binascii.crc_hqx(d, 65535))", '907060870 50018 53870');
   await expectOut("import binascii, codecs\nprint(binascii.hexlify(codecs.encode('foo', 'utf-8'), ':'), binascii.unhexlify('666f6f'))", "b'66:6f:6f' b'foo'");
   await expectOut("import binascii, codecs\nprint(binascii.b2a_base64(codecs.encode('hello', 'utf-8')))", "b'aGVsbG8=\\n'");
   await expectErr("import binascii\nbinascii.a2b_hex('zz')", /Error/);
-  await expectOut("import quopri\nprint(quopri.encodestring('a b'), quopri.decodestring('a=20b'))", "b'a b' b'a b'");
+  await expectOut("import quopri\nprint(quopri.encodestring(b'a b'), quopri.decodestring('a=20b'))", "b'a b' b'a b'");
 });
 
 /* ---------- codecs ---------- */
@@ -158,7 +160,10 @@ test('uuid: 決定論的生成と属性', async () => {
   await expectOut("import uuid\nprint(uuid.uuid8(0x12345678, 0x9abcdef0, 0x11223344))", '00001234-5678-8ef0-8000-000011223344');
   await expectOut("import uuid\nu = uuid.UUID('886313e1-3b8a-5372-9b90-0c9aee199e5d')\nprint(u.version, u.variant, u.fields)", "5 specified in RFC 4122 (2288194529, 15242, 21362, 155, 144, 13859559153245)");
   await expectOut("import uuid\nprint(uuid.NIL, uuid.MAX)", '00000000-0000-0000-0000-000000000000 ffffffff-ffff-ffff-ffff-ffffffffffff');
-  await expectOut("import uuid\nprint(uuid.uuid4().version, uuid.uuid7().version)", '4 7');
+  /* バッチ95（R33-14 是正）：uuid4／uuid7 は生成値そのものが実行時に
+   * 決まるため、属性表示も未確定（従来は Math.random 由来の具体値から
+   * '4 7' を捏造表示していた） */
+  await expectOut("import uuid\nprint(uuid.uuid4().version, uuid.uuid7().version)", '実行時に決まる：値 実行時に決まる：値');
   await expectErr("import uuid\nuuid.getnode()", /未対応/);
 });
 

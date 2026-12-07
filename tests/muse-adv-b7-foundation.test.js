@@ -70,7 +70,8 @@ test('B7基盤: 実在しない名前は ImportError／AttributeError で名指�
 });
 
 test('B7基盤: 未登録モジュールは従来どおり未対応で停止', async () => {
-  assert.match(errs(await run('import os\nprint(1)'))[0], /未対応/);
+  // E10 で os は登録済みになったため、未登録モジュールのピンは socket に移した（2026-11-19、E10）。
+  assert.match(errs(await run('import socket\nprint(1)'))[0], /未対応/);
 });
 
 test('B7基盤: ネイティブクラスの生成・メソッド・属性・演算・等価・辞書キー', async () => {

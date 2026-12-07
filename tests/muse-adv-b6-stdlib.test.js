@@ -223,7 +223,8 @@ test("B6-stdlib difftime: 差を double で返す", async () => {
 
 /* ---------- リファレンス項目の検証 ---------- */
 test("B6-stdlib reference: 全項目 supported で example が実行できる", async () => {
-  assert.equal(refItems.length, 25);
+  // E5 で 25 → 30 件（div 系 4 件と setlocale を追加）。
+  assert.equal(refItems.length, 30);
   for (const item of refItems) {
     assert.equal(item.status, "supported", item.name);
     const r = await run(item.example);

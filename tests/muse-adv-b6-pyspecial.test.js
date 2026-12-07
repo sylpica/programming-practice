@@ -373,22 +373,36 @@ print(c.a)`;
 });
 
 test("B6P3 dunder attributes: __class__, __dict__, __annotations__, __slots__, __match_args__", async () => {
+  // CONV-R8-PYENGINE 是正（証拠コメント）：従来の期待値（c.a = 1 が成功し
+  // c.__dict__ が {'a': 1} になる）は __slots__ 意味論が未モデル化だった
+  // 頃の挙動で、実 CPython 3.12.3 実走では c.a = 1 は AttributeError
+  // （'C' object has no attribute 'a'）、c.__dict__ の読み取りも
+  // AttributeError になる（O-A 裁定で __slots__ 意味論を実装したため、
+  // 期待値を実物に合わせて是正。スロット x への代入と各ダンダーの
+  // 読み取りが実物と一致することは差分バッテリーで確認済み）。
   const code = `class C:
     __slots__ = ("x",)
     __match_args__ = ("x", "y")
     x: int
     y: str = "a"
 c = C()
-c.a = 1
+c.x = 1
 print(c.__class__.__name__)
-print(c.__dict__)
 print(C.__annotations__)
 print(C.__slots__)
 print(C.__match_args__)`;
   assert.equal(
     await out1(code),
-    "C\n{'a': 1}\n{'x': <class 'int'>, 'y': <class 'str'>}\n('x',)\n('x', 'y')"
+    "C\n{'x': <class 'int'>, 'y': <class 'str'>}\n('x',)\n('x', 'y')"
   );
+  await errKind(`class C:
+    __slots__ = ("x",)
+c = C()
+c.a = 1`, "AttributeError");
+  await errKind(`class C:
+    __slots__ = ("x",)
+c = C()
+print(c.__dict__)`, "AttributeError");
 });
 
 test("B6P3 __new__ creates the instance before __init__ runs", async () => {
@@ -488,7 +502,7 @@ test("B6P3 reference covers the whole special-methods inventory (133 items)", ()
   assert.equal(items.length, 133);
   const byStatus = {};
   for (const i of items) byStatus[i.status] = (byStatus[i.status] || 0) + 1;
-  assert.deepEqual(byStatus, { supported: 99, unsupported: 33, unverified: 1 });
+  assert.deepEqual(byStatus, { supported: 99, unsupported: 34 }); // Y4：object.__annotate__ は 3.12.3 に存在しないため未対応へ反転
   const ids = new Set(items.map((i) => i.id));
   assert.equal(ids.size, 133);
   for (const req of [
@@ -502,7 +516,7 @@ test("B6P3 reference covers the whole special-methods inventory (133 items)", ()
     "type.__instancecheck__", "type.__subclasscheck__",
     "module.__getattr__", "module.__dir__", "object.__annotate__",
   ]) assert.ok(ids.has(req), req);
-  assert.equal(items.find((i) => i.id === "object.__annotate__").status, "unverified");
+  assert.equal(items.find((i) => i.id === "object.__annotate__").status, "unsupported"); // Y4：3.12.3 に存在しないため未対応へ反転
 });
 
 test("B6P3 every supported special-method example runs in syntax form", async () => {

@@ -51,10 +51,10 @@ test('G13 リファレンス整合性：全261件・正規形・状態分布', (
     }
   }
   assert.equal(total, 261);
-  assert.deepEqual(byStatus, { supported: 168, unsupported: 85, unverified: 8 });
+  assert.deepEqual(byStatus, { supported: 220, unsupported: 34, unverified: 7 }); // Y4：pathlib.PurePath.parser は 3.12.3 に存在しないため未対応へ反転。CONV-R2-PYREF：pathlib.WindowsPath／pathlib.UnsupportedOperation も 3.12.3 の実挙動（NotImplementedError／例外自体が不在）に合わせ未対応へ反転。修正バッチ47（統合裁定 C-11）：pathlib.PurePath.full_match／pathlib.Path.from_uri も 3.12.3 に存在しない（3.13 追加）ため未対応へ反転し実装登録も除去。収束R7 PY-REF（R7-V）：glob.translate／ipaddress.IPv4Address.ipv6_mapped も 3.13 追加で 3.12.3 に存在しないため未対応へ反転し実装登録も除去（対応 -2／未対応 +2）
 });
 
-test('G13 F-04：supported 全168件の例題が期待出力と一致', async () => {
+test('G13 F-04：supported 全220件の例題が期待出力と一致', async () => {
   let checked = 0;
   for (const [, items] of ALL_REFS) {
     for (const it of items) {
@@ -62,11 +62,14 @@ test('G13 F-04：supported 全168件の例題が期待出力と一致', async ()
       checked++;
       const r = await run(it.example);
       assert.deepEqual(errs(r), [], it.name);
-      assert.deepEqual(outs(r), [G13_EXPECTED[it.name]], it.name);
+      // X8 で対応化した filecmp.dircmp.report 系は複数行の出力が本質の
+      // ため、出力は結合文字列で完全一致を照合する（単一行の項目は従来
+      // どおり1件の出力と一致する）。
+      assert.equal(outs(r).join('\n'), G13_EXPECTED[it.name], it.name);
     }
   }
-  assert.equal(checked, 168);
-  assert.equal(Object.keys(G13_EXPECTED).length, 168);
+  assert.equal(checked, 220); // 収束R7 PY-REF（R7-V）：glob.translate／ipv6_mapped の反転で照合対象 -2
+  assert.equal(Object.keys(G13_EXPECTED).length, 220);
 });
 
 // ---------------- 値ケース（典型・境界） ----------------
@@ -117,18 +120,18 @@ const CASES = [
   ["from pathlib import PurePosixPath as P\nprint(P('/a/b').parents[1], len(P('/a/b').parents))", '/ 2'],
   ["from pathlib import PurePosixPath as P\nprint(P('/a/b/c').relative_to('/a', walk_up=True) if False else P('/a/x').relative_to('/a/b', walk_up=True))", '../x'],
   ["from pathlib import PurePosixPath as P\nprint(P('a/b.py').match('**/*.py'), P('a/b.py').match('*.txt'))", 'True False'],
-  ["from pathlib import PurePosixPath as P\nprint(P('a/b.py').full_match('*.py'), P('a/b.py').full_match('**/*.py'))", 'False True'],
+  // 修正バッチ47（統合裁定 C-11）：full_match は 3.13 追加で 3.12.3 に無いため未対応へ反転し実装登録を除去（異常ケース側で固定）
   ["from pathlib import PureWindowsPath as W\nprint(W('C:/a/b').drive, W('C:/a/b').anchor, W('//srv/shr/a').drive)", 'C: C:\\ \\\\srv\\shr'],
   ["from pathlib import PureWindowsPath as W\nprint(W('c:/A/B') == W('C:/a/b'))", 'True'],
   ["from pathlib import PureWindowsPath as W\nprint(W('C:a/b').is_absolute(), W('C:/a').is_absolute())", 'False True'],
   ["from pathlib import PureWindowsPath as W\nprint((W('C:/a') / '/b'))", 'C:\\b'],
   ["from pathlib import Path\nprint(Path('/a b/c#.txt').as_uri())", 'file:///a%20b/c%23.txt'],
-  ["from pathlib import Path\nprint(Path.from_uri('file://localhost/etc/hosts'))", '/etc/hosts'],
   ["from pathlib import Path\nprint(Path('x') / 'y')", 'x/y'],
+  ["from pathlib import Path\nprint(Path.cwd())", '/'],
+  ["import glob\nprint(glob.glob('*.txt'))", '[]'],
   // glob
   ["import glob\nprint(glob.escape('/a/b*c'))", '/a/b[*]c'],
-  ["import glob\nprint(glob.translate('*.py', seps='/'))", '(?s:(?!\\.)[^/]*\\.py)\\Z'],
-  ["import glob\nprint(glob.translate('[!a-c]x', seps='/'))", '(?s:[^a-c]x)\\Z'],
+  // glob.translate の成功ケースは収束R7 PY-REF（R7-V）で異常ケース側へ移動（3.13 追加で 3.12.3 に不在）
   // filecmp
   ["import filecmp\nprint(filecmp.clear_cache())", 'None'],
   // copyreg
@@ -176,14 +179,15 @@ const ERROR_CASES = [
   ["from pathlib import PurePosixPath as P\nP('/a/b').with_name('x/y')", /ValueError：Invalid name 'x\/y'/],
   ["from pathlib import PurePosixPath as P\nP('/a/b').relative_to('/x')", /ValueError：'\/a\/b' is not in the subpath of '\/x'/],
   ["from pathlib import PurePosixPath as P\nP('a').match('')", /ValueError：empty pattern/],
-  ["from pathlib import Path\nPath('a.txt').read_text()", /未対応：pathlib\.Path\.read_text は本アプリの高度モードでは未対応です/],
-  ["from pathlib import Path\nPath.cwd()", /未対応/],
+  ["from pathlib import Path\nPath('a.txt').read_text()", /FileNotFoundError：\[Errno 2\] No such file or directory: 'a\.txt'/],
   ["from pathlib import Path\nPath('rel').as_uri()", /ValueError：relative paths can't be expressed as file URIs/],
-  ["from pathlib import Path\nPath.from_uri('http://ex.com/a')", /ValueError：URL is missing a 'file:' scheme/],
-  ["from pathlib import WindowsPath\nWindowsPath('C:/a')", /pathlib\.UnsupportedOperation：cannot instantiate 'WindowsPath' on your system/],
-  ["import glob\nglob.glob('*.txt')", /未対応：glob\.glob は本アプリの高度モードでは未対応です/],
-  ["import filecmp\nfilecmp.cmp('a', 'b')", /未対応：filecmp\.cmp は本アプリの高度モードでは未対応です/],
-  ["import filecmp\nfilecmp.dircmp('a', 'b')", /未対応：filecmp\.dircmp は本アプリの高度モードでは未対応です/],
+  ["from pathlib import Path\nPath.from_uri('http://ex.com/a')", /AttributeError/], // 修正バッチ47（統合裁定 C-11）：from_uri は 3.13 追加で 3.12.3 に無いため属性自体が不在
+  ["import glob\nglob.translate('*.py', seps='/')", /AttributeError/], // 収束R7 PY-REF（R7-V）：translate は 3.13 追加で 3.12.3 に無いため属性自体が不在
+  ["import ipaddress as ip\nprint(ip.IPv4Address('1.2.3.4').ipv6_mapped)", /AttributeError/], // 同上：ipv6_mapped も 3.13 追加
+  ["from pathlib import PurePosixPath as P\nP('a/b.py').full_match('*.py')", /AttributeError/], // 同上：full_match も 3.12.3 には存在しない
+  ["from pathlib import WindowsPath\nWindowsPath('C:/a')", /NotImplementedError：cannot instantiate 'WindowsPath' on your system/], // CONV-R2-PYREF：3.12.3 実走の例外種別に是正
+  ["import filecmp\nfilecmp.cmp('a', 'b')", /FileNotFoundError：\[Errno 2\] No such file or directory: 'a'/],
+  ["import filecmp\nfilecmp.dircmp('a', 'b').left_list", /FileNotFoundError：\[Errno 2\] No such file or directory: 'a'/],
   ["from pathlib.types import PathInfo\nPathInfo()", /未対応：pathlib\.types\.PathInfo は本アプリの高度モードでは未対応です/],
   ["from string.templatelib import Template\nTemplate('a')", /未対応：string\.templatelib\.Template は本アプリの高度モードでは未対応です/],
   ["from wsgiref.util import FileWrapper\nFileWrapper(None)", /未対応：wsgiref\.util\.FileWrapper は本アプリの高度モードでは未対応です/],

@@ -137,7 +137,9 @@ test("P-N4 C preparation cost stays near-linear in statement count", async () =>
     return `#include <stdio.h>\nint main(){\n${body}return 0;\n}`;
   };
   const bench = async (n) => {
-    // 伸びの測定が時間上限の打ち切りと干渉しないよう、制限は広く取る。
+    // 制限は広く取る（バッチ71以降、解析段階の打ち切りは走査量上限が
+    // 決めるため、milliseconds は解析には効かない。既定の走査量上限は
+    // この規模を大きく上回る）。
     const d = getDefinition("c");
     let best = Infinity;
     for (let k = 0; k < 3; k++) {
@@ -151,19 +153,51 @@ test("P-N4 C preparation cost stays near-linear in statement count", async () =>
   const t1000 = await bench(1000);
   const t4000 = await bench(4000);
   // 修正前（同一条件の実測）：1000文 276ms → 4000文 3916ms（約14倍）。
-  // 線形化後は 4000文でも公称上限 1200ms を大きく下回り、伸びも緩やか。
-  assert.ok(t4000 < 1500, `4000 statements took ${t4000.toFixed(0)}ms (min of 3)`);
+  // バッチ72（UC-G01-R29-02 是正）：絶対時間の断言（旧 t4000 < 1500ms）は
+  // 廃止した。カバレッジ計装＋並行負荷下では正しい製品挙動でも 5,522ms を
+  // 実測し（第28試行 G-01）、機械負荷で成否が変わる断言は欠陥検出でなく
+  // フレークの発生源だったためである。代わりに、製品自身の決定的な
+  // 処理量（走査ステップ数。prepScan の閾値を二分探索で実測する）で
+  // 線形性と絶対規模を固定し、壁時計は同一機械内の相対比（min-of-3）
+  // でのみ補助的に見る。走査ステップ実測（バッチ72・本VM）：
+  // 1000文 31,956／4000文 130,956（比 4.10＝線形）。
+  const scanSteps = async (n) => {
+    const d = getDefinition("c");
+    const limited = async (lim) => {
+      const r = await d.simulate(gen(n), structuredClone(d.model.defaults), { prepScan: lim });
+      return errors(r).some((e) => /走査量の上限/.test(e.message));
+    };
+    let lo = 1, hi = 1;
+    while (await limited(hi)) { lo = hi + 1; hi *= 2; }
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (await limited(mid)) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+  };
+  const s1000 = await scanSteps(1000);
+  const s4000 = await scanSteps(4000);
+  assert.ok(s4000 <= s1000 * 5 + 2000, `superlinear scan growth: 1000=${s1000} steps 4000=${s4000} steps`);
+  assert.ok(s4000 <= 200000, `4000 statements used ${s4000} scan steps (deterministic bound)`);
   assert.ok(t4000 <= Math.max(t1000 * 10, 400), `superlinear growth: 1000=${t1000.toFixed(0)}ms 4000=${t4000.toFixed(0)}ms`);
 });
-test("P-N4 preparation is covered by the time limit with an honest Japanese cutoff", async () => {
+test("P-N4 preparation is covered by the scan limit with an honest Japanese cutoff", async () => {
   let body = "";
   for (let i = 0; i < 4000; i++) body += `int v${i} = ${i % 10};\n`;
   const code = `#include <stdio.h>\nint main(){\n${body}return 0;\n}`;
   const d = getDefinition("c");
-  const r = await d.simulate(code, structuredClone(d.model.defaults), { milliseconds: 1 });
+  // バッチ71 統括裁定（G01-R28-01）：トリガーは壁時計（旧 {milliseconds: 1}）
+  // ではなく決定的な走査量上限（prepScan）にする。P-N4 の意図は「準備段階に
+  // 上限があり、正直な日本語の打ち切り（category: limit）で停止すること」
+  // であって、上限が壁時計であることではない。文面も走査量の実態に合わせた。
+  const r = await d.simulate(code, structuredClone(d.model.defaults), { prepScan: 1000 });
   assert.ok(r.error, "expected a top-level preparation error");
-  assert.match(r.error.message, /解析時間の上限で停止しました/);
+  assert.match(r.error.message, /解析の走査量の上限で停止しました/);
   assert.equal(r.error.category, "limit");
+  // 対照：壁時計側の指定（milliseconds: 1）は解析段階を打ち切らない。
+  // 既定の走査量上限の範囲内では、この規模は最後まで解析・実行される。
+  const ok = await d.simulate(code, structuredClone(d.model.defaults), { milliseconds: 1 });
+  assert.deepEqual(errors(ok), [], JSON.stringify(errors(ok)));
 });
 
 // ---------- D2-4: getline 項目の注意書きは実挙動に合う ----------
@@ -208,9 +242,18 @@ test("SEM-3 C# unsigned assignment wraps instead of storing -1", async () => {
   assert.equal(output(await first("csharp", `byte b = 255; b++; Console.WriteLine(b);`)), "0");
   assert.equal(output(await first("csharp", `ushort s = 65535; s++; Console.WriteLine(s);`)), "0");
   assert.equal(output(await first("csharp", `uint u = 4294967295u; u++; Console.WriteLine(u);`)), "0");
-  assert.equal(output(await first("csharp", `Console.WriteLine(0u - 1u);`)), "4294967295");
-  // 式単体 u - 1 は long へ昇格する実 C# の規則どおり -1（代入とは別）。
-  assert.equal(output(await first("csharp", `uint u = 0; Console.WriteLine(u - 1);`)), "-1");
+  // 統合裁定（バッチ56、2026-11-24）：純定数式 0u - 1u は実 csc では
+  // CS0220（定数式は既定で checked 評価）。旧ピンの折り返し出力は
+  // クリーンビルドの実 csc 8.0.428 再実測と矛盾するため反転した
+  // （RG-911 の統合裁定に記録）。変数経由の実行時演算は従来どおり
+  // 折り返す（本テスト内の u = u - 1 等）。
+  await expectError("csharp", `Console.WriteLine(0u - 1u);`, /整数のオーバーフロー/, "CompileError");
+  // R7-1（第6試行 CFAM）で是正：式単体 u - 1 も、int 定数 1 が uint へ
+  // 定数変換されるため uint 演算になり 4294967295（dotnet 8.0.428
+  // 実測で型も UInt32）。従来ピンの「long へ昇格して -1」は定数変換を
+  // 欠いた規則解釈で、実測と異なるためピンを実物へ追随させた。
+  // long 昇格になるのは相手が int 変数・負の定数の場合だけ。
+  assert.equal(output(await first("csharp", `uint u = 0; Console.WriteLine(u - 1);`)), "4294967295");
   // checked では折り返さず例外、定数リテラルの範囲外宣言も停止する。
   await expectError("csharp", `uint u = 4294967295u; Console.WriteLine(checked(u + 1u));`, /オーバーフロー/, "OverflowException");
   await expectError("csharp", `byte b = 300; Console.WriteLine(b);`, /整数への変換が範囲外です/, "OverflowException");
@@ -408,9 +451,12 @@ test("RA-35 signed alias forms are mentioned in C/C++ entries", () => {
     assert.match(d.reference.find((r) => r.name === "short").caution, /signed short int/);
   }
 });
-test("RA-37 ulong.MinValue non-support is disclosed", () => {
+test("RA-37 ulong.MinValue support is disclosed", () => {
+  // CONV-R8-XDATA で是正: 旧文面「静的メンバーの表になく未対応として停止」は虚偽。
+  // 簡易・高度の両エンジンで Console.WriteLine(ulong.MinValue) が 0 を出すことを実走確認済み。
   const ulong = getDefinition("csharp").reference.find((r) => r.name === "ulong");
-  assert.match(ulong.caution, /ulong\.MinValue は静的メンバーの表になく未対応として停止します（実値は 0）/);
+  assert.match(ulong.caution, /ulong\.MinValue は 0 を返します/);
+  assert.ok(!/静的メンバーの表になく未対応として停止/.test(ulong.caution));
 });
 test("RA-38 C# int and return cautions are C#-correct", () => {
   const cs = getDefinition("csharp");
@@ -484,7 +530,10 @@ test("D3-followup unary-minus and folded constant expressions get the constant c
   await expectError("csharp", `uint u = unchecked(-1); Console.WriteLine(u);`, msg, "OverflowException");
   // 単純代入でも同じ変換規則（要素代入も含む）。
   await expectError("csharp", `uint u = 0; u = -1; Console.WriteLine(u);`, msg, "OverflowException");
-  await expectError("csharp", `byte[] a = {200}; a[0] = -1; Console.WriteLine(a[0]);`, msg, "OverflowException");
+  // バッチ79 XSEM 是正で配列要素セッターへ共通変換規則（advancedSetterValueError）を接続。
+  // F4 格子（実 csc 8.0.428 実測）で `aby[0] = -1` は CS0031 の帰属差セルと確定済みのため、
+  // 要素代入形のみピンを CS0031／CompileError へ追随。ローカル宣言形は従来文言のまま。
+  await expectError("csharp", `byte[] a = {200}; a[0] = -1; Console.WriteLine(a[0]);`, /CS0031/, "CompileError");
   // 範囲内の定数式は従来どおり。
   assert.equal(output(await first("csharp", `byte b = 100 + 100; Console.WriteLine(b);`)), "200");
   assert.equal(output(await first("csharp", `byte b = 50 - 10; Console.WriteLine(b);`)), "40");
@@ -494,10 +543,17 @@ test("D3-followup runtime-determined expressions are not statically checked", as
   // 変数を含む式は定数ではないため、従来どおり unchecked の折り返し。
   assert.equal(output(await first("csharp", `int x = 5; uint u = -x; Console.WriteLine(u);`)), "4294967291");
   assert.equal(output(await first("csharp", `int x = -1; uint u = x; Console.WriteLine(u);`)), "4294967295");
-  assert.equal(output(await first("csharp", `byte[] a = {200}; int x = 300; a[0] = x; Console.WriteLine(a[0]);`)), "44");
+  // F4 格子（実 csc 8.0.428 実測）で `aby[0] = iv` は実 CS0266 の虚偽受理セルと確定済み。
+  // バッチ79で配列要素面のみ実 csc へ是正したため、この行はピンを CS0266／CompileError へ追随。
+  // ローカル変数形の折り返しモデルは不変。
+  await expectError("csharp", `byte[] a = {200}; int x = 300; a[0] = x; Console.WriteLine(a[0]);`, /CS0266/, "CompileError");
   // 複合代入の変換元は対象変数の実行時の値を含むため定数扱いしない。
   assert.equal(output(await first("csharp", `byte b = 255; b += 1; Console.WriteLine(b);`)), "0");
-  assert.equal(output(await first("csharp", `uint u = 0; u += -1; Console.WriteLine(u);`)), "4294967295");
+  // ただし右辺が定数式の場合は定数変換の規則が効く：-1 は uint の
+  // 範囲外のため、第7試行 CFAM-CS の dotnet 8.0.428 実測で CS0031
+  // を確認し、従来の折り返しピンを訂正した（実測証拠は
+  // docs/audit/CONV-R8-CFAM-CS.md の R8-6）。
+  await expectError("csharp", `uint u = 0; u += -1; Console.WriteLine(u);`, /CS0031/, "CompileError");
   assert.equal(output(await first("csharp", `uint u = 0; u = u - 1; Console.WriteLine(u);`)), "4294967295");
 });
 

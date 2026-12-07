@@ -258,8 +258,9 @@ assert.match(await value("addDays('2026-01-15T09:00:00Z', 1)"), O);
 assert.match(await value("getFutureTime(1, 'Day')"), O);
 assert.match(await value("getPastTime(1, 'Day')"), O);
 assert.match(await value("startOfDay('2026-01-15T09:30:00Z')"), O);
-// slice は配列でも範囲外を切り捨てる（Learn の slice は
-// 文字列・配列共通で、開始が長さ以上なら空を返す）。
-assert.deepEqual(await value("slice(createArray(1, 2, 3), 10)"), []);
-assert.deepEqual(await value("slice(createArray(1, 2, 3), 1, 99)"), [2, 3]);
+// CONV-R10-XFUNC-FX（WDL-05）で是正：Learn の slice は文字列専用
+// （旧コメントの「文字列・配列共通」は Learn 逐語と一致しない）。
+// 配列は名前を挙げて停止し、文字列の範囲外は従来どおり端に丸める。
+assert.match((await failure("slice(createArray(1, 2, 3), 10)")).message, /slice/);
+assert.equal(await value("slice('abc', 10)"), "");
 });

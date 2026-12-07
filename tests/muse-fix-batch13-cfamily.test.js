@@ -64,8 +64,12 @@ test("R7-57: C# variable-to-narrower implicit conversions are CS0266", async () 
   assert.equal(await out1("csharp", `byte b = 200; Console.WriteLine(b);`), "200");
   assert.equal(await out1("csharp", `char c = 65; Console.WriteLine(c);`), "A");
   assert.equal(await out1("csharp", `char c = 'a'; int n = c; Console.WriteLine(n);`), "97");
-  // 複合代入は組み込みキャストバックがあるため対象外。
-  assert.equal(await out1("csharp", `short x = 1; int n = 2; x += n; Console.WriteLine(x);`), "3");
+  // 複合代入は、右辺が代入先の型へ暗黙変換できる場合だけ受理される
+  // （キャストバックがあるのは受理された後の変換だけ）。第7試行
+  // CFAM-CS で dotnet 8.0.428 の直接実測により CS0266 を確認し、
+  // 従来の「対象外」ピンを訂正した（実測証拠は
+  // docs/audit/CONV-R8-CFAM-CS.md の R8-6）。
+  await expectError("csharp", `short x = 1; int n = 2; x += n; Console.WriteLine(x);`, /CS0266/, "CompileError");
 });
 
 /* ---------- R7-95：std::getline の戻り値は代入できない ---------- */

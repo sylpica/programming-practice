@@ -24,20 +24,41 @@ const okPath = async (run, code) => {
 };
 const outputs = (p) => p.outputs.map((o) => o.text);
 
-// ---- R-01：if / while / if式の数値条件は論理値へ黙って強制しない ----
-for (const code of [
-  "if (1) print('yes')",
-  "if (0) print('yes')",
-  "i <- 0; while (1) { i <- i + 1; if (i > 2) break }; print(i)",
-  "x <- if (1) 2 else 3",
-  "x <- if (0) 2 else 3",
+// ---- R-01（CONV-R5-XSEM＋R-JS で裁定変更。バッチ47統合で両レーン分を合体）：
+// if / while / if式の条件は実 R 4.3.3 の asLogical 意味論で解釈する。旧裁定は
+// ?Control の文面のみに基づき数値条件を一律に停止していたが、実ランタイム
+// 直接実行の実測（if (1) は真の分岐、x <- if (0) 2 else 3 は 3、while (0) は
+// 本体無実行、if ("TRUE") は真）と矛盾したため、実測に基づき覆した。----
+for (const [code, expected] of [
+  ["if (1) print('yes')", ['"yes"']],
+  ["if (0) print('yes')", []],
+  ["print(if (1) 2 else 3)", ["2"]],
+  ["print(if (0) 2 else 3)", ["3"]],
+  ["if ('TRUE') print('yes')", ['"yes"']],
+  ["if ('false') print('yes')", []],
 ]) {
-  test("R-01 numeric condition stops: " + code, async () => {
-    const r = await runR(code);
-    assert.match(errOf(r).message, /argument is not interpretable as logical/);
-    assert.deepEqual(outputs(r.paths[0] || { outputs: [] }), []);
+  test("R-01 (revised) condition coercion: " + code, async () => {
+    const p = await okPath(runR, code);
+    assert.deepEqual(outputs(p), expected);
   });
 }
+test("R-01 (revised) if-expression assignment keeps the value (CONV-R5-RJS)", async () => {
+  const p1 = await okPath(runR, "x <- if (1) 2 else 3");
+  assert.equal(p1.vars.x, 2);
+  const p0 = await okPath(runR, "x <- if (0) 2 else 3");
+  assert.equal(p0.vars.x, 3);
+});
+test("R-01 (revised) while (1) with break runs like real R", async () => {
+  const p = await okPath(
+    runR,
+    "i <- 0; while (1) { i <- i + 1; if (i > 2) break }; print(i)",
+  );
+  assert.deepEqual(outputs(p), ["c(3)"]);
+});
+test("R-01 (revised) NaN condition stops as not interpretable", async () => {
+  const r = await runR("if (NaN) print('yes')");
+  assert.match(errOf(r).message, /argument is not interpretable as logical/);
+});
 test("R-01 logical conditions and existing condition errors are unchanged", async () => {
   const p = await okPath(runR, "if (TRUE) print('yes')");
   assert.deepEqual(outputs(p), ['"yes"']);
@@ -61,7 +82,9 @@ test("R-01 sibling separation: && / || keep NA three-valued logic", async () => 
   assert.deepEqual(outputs(await okPath(runR, "print(NA || TRUE)")), ["TRUE"]);
   assert.deepEqual(outputs(await okPath(runR, "print(NA || FALSE)")), ["NA"]);
   const r = await runR("print('a' && TRUE)");
-  assert.match(errOf(r).message, /argument is not interpretable as logical/);
+  // 訂正（第5試行 XSEM／R-JS が独立に同結論）：実 R 4.3.3 の実測で && の型エラー文言は
+  // "invalid 'x' type in 'x && y'" が正しいと確定したためピンを訂正。
+  assert.match(errOf(r).message, /invalid 'x' type in 'x && y'/);
 });
 
 // ---- R-02 / RA-42：$ の部分一致 ----
@@ -94,8 +117,11 @@ test("R-02/RA-42 exact match wins and $ assignment never partial-matches", async
   assert.deepEqual(outputs(p2), ["c(1, 2)", "c(9, 9)"]);
 });
 test("R-02 sibling: [[ keeps exact matching by default (?Extract exact=TRUE)", async () => {
-  const r = await runR("df <- data.frame(xyz = c(1, 2))\nprint(df[['xy']])");
-  assert.match(errOf(r).message, /subscript out of bounds/);
+  // CONV-R3-RJS：部分一致をしない点は不変。ただし実 R 4.3.3 では
+  // df の [[ の名前不一致はエラーではなく NULL を返すため、期待値を
+  // 実測に合わせて是正した（従来ピンはエラーの前提が誤っていた）。
+  const p0 = await okPath(runR, "df <- data.frame(xyz = c(1, 2))\nprint(df[['xy']])");
+  assert.deepEqual(outputs(p0), ["NULL"]);
   const p = await okPath(runR, "df <- data.frame(xyz = c(1, 2))\nprint(df[['xyz']])");
   assert.deepEqual(outputs(p), ["c(1, 2)"]);
 });
@@ -150,21 +176,21 @@ test("JS-01 sibling surfaces: property reads and bare global names are honest", 
 });
 
 // ---- R23-N4：必須引数を欠いた呼び出しは値を捏造しない ----
+// 修正バッチ58（実 R 4.3.3 実測で是正）：length／is.na／names／seq_len は
+// プリミティブ関数のため、引数なし呼び出しは missing 文言ではなく
+// "0 arguments passed to '<f>' which requires 1" になる（round／signif は
+// "which requires 1 or 2 arguments"）。下の arity 側ループで固定する。
 for (const [code, param] of [
   ["print()", "x"],
-  ["x <- length(); print(x)", "x"],
-  ["x <- is.na(); print(x)", "x"],
   ["x <- rep(); print(x)", "x"],
   // B13-R（R7-26）テスト是正：as.numeric()／as.character() は実 R
   // （Codex の実 R 4.2.2 実測）では引数なしで長さ0ベクトルを返すため、
   // missing エラーの対象から外す。一次情報と矛盾する固定だった。
   ["x <- nrow(); print(x)", "x"],
   ["x <- ncol(); print(x)", "x"],
-  ["x <- names(); print(x)", "x"],
   ["mean()", "x"],
   ["x <- median(); print(x)", "x"],
   ["x <- sd(); print(x)", "x"],
-  ["x <- seq_len(); print(x)", "length.out"],
   ["x <- read.csv(); print(x)", "file"],
   ["x <- rnorm(); print(x)", "n"],
   ["x <- runif(); print(x)", "n"],
@@ -176,6 +202,23 @@ for (const [code, param] of [
     assert.equal(
       errOf(r).message,
       `argument "${param}" is missing, with no default`,
+    );
+  });
+}
+// 修正バッチ58：プリミティブ関数の arity 文言（実 R 4.3.3 の形式）
+for (const [code, fname, req] of [
+  ["x <- length(); print(x)", "length", "1"],
+  ["x <- is.na(); print(x)", "is.na", "1"],
+  ["x <- names(); print(x)", "names", "1"],
+  ["x <- seq_len(); print(x)", "seq_len", "1"],
+  ["x <- round(); print(x)", "round", "1 or 2 arguments"],
+  ["x <- signif(); print(x)", "signif", "1 or 2 arguments"],
+]) {
+  test("R23-N4 primitive arity stops: " + code, async () => {
+    const r = await runR(code);
+    assert.equal(
+      errOf(r).message,
+      `0 arguments passed to '${fname}' which requires ${req}`,
     );
   });
 }

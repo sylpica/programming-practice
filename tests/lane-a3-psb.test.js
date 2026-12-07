@@ -36,7 +36,10 @@ test("registry counts reflect upgrades and reclassifications", () => {
     else if (e.unverified) by.unverified++;
     else assert.fail("no disposition for " + k);
   }
-  assert.deepEqual(by, { run: 56, unsupported: 168, unverified: 26 });
+  // EXP2-X6: Get-Verb 格上げに伴い更新（run 59→60、unverified 14→13）
+  // EXP3-Y5: Invoke-Command／Invoke-Expression 格上げに伴い更新
+  // （run 60→62、unsupported 177→175）
+  assert.deepEqual(by, { run: 62, unsupported: 175, unverified: 13 });
   for (const up of ["convertto-html", "get-markdownoption", "set-markdownoption", "import-powershelldatafile", "update-list", "measure-command"])
     assert.equal(typeof CMDLETS[up].run, "function", up);
   for (const re of ["convertto-clixml", "convertfrom-clixml"])
@@ -226,11 +229,9 @@ test("${$} and ${^} stay unverified unknowns with the unified reason", () => {
 /* ---------- C. 理由文の統一（宣言と停止文言の一致） ---------- */
 test("unverified stop reasons match the reference cautions", () => {
   const cases = [
-    ["Get-Culture", "Get-Culture"],
-    ["Get-UICulture", "Get-UICulture"],
     ["Get-Member", "'abc' | Get-Member"],
-    ["Get-PSCallStack", "Get-PSCallStack"],
-    ["Get-Verb", "Get-Verb"],
+    // EXP2-X6: Get-Verb は PowerShell 本体ソース（v7.4.6）で確定して
+    // 対応化したため、未検証停止の照合対象から外した
     ["ConvertFrom-Markdown", "'# T' | ConvertFrom-Markdown"],
     ["ConvertTo-Xml", "[pscustomobject]@{A=1} | ConvertTo-Xml"],
   ];
@@ -242,7 +243,9 @@ test("unverified stop reasons match the reference cautions", () => {
       name + ": " + errors(r)[0].message,
     );
   }
-  for (const [name, code] of [["$input", "$input"], ["$MyInvocation", "$MyInvocation"], ["$PSCmdlet", "$PSCmdlet"]]) {
+  // EXP2-X6: $PSCmdlet はトップレベルでは $null に確定したため除外
+  // （関数内では引き続き未検証の未確定値）
+  for (const [name, code] of [["$input", "$input"], ["$MyInvocation", "$MyInvocation"]]) {
     const r = run(code);
     assert.deepEqual(errors(r), [], name);
     assert.ok(out(r)[0][0].includes(refItem(name).caution), name + ": " + out(r)[0][0]);

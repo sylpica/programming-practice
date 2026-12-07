@@ -203,13 +203,21 @@ test("B13-R positional arguments fill the remaining formals after named ones", a
 });
 
 // ---- R7-155：data.frame の重複列と NULL 列 ----
+// 統合バッチ44でのピン是正：NULL 部品は「落ちる」のではなく0行の部品
+// として扱われ、行のある部品と混ぜると実 R どおりエラーになる（実 R
+// 4.3.3 で実測：data.frame(x = NULL, y = 1:2) は "arguments imply
+// differing number of rows: 0, 2"。従来ピンは実物と矛盾していたため、
+// CONV-R2-RJS レーンの是正に合わせて期待値を実物へ追随させた）。
 test("B13-R data.frame keeps duplicated names uniquified and drops NULL", async () => {
   await outIs(
     "d <- data.frame(x = 1, x = 2)\nprint(names(d))\nprint(d$x)",
     ['c("x", "x.1")', "c(1)"],
   );
   await outIs("print(ncol(data.frame(x = NULL)))", ["0"]);
-  await outIs("print(ncol(data.frame(x = NULL, y = 1:2)))", ["1"]);
+  await errMatch(
+    "print(ncol(data.frame(x = NULL, y = 1:2)))",
+    /arguments imply differing number of rows: 0, 2/,
+  );
 });
 
 // ---- R7-156：集計の数値安定性 ----
@@ -278,7 +286,13 @@ test("B13-R [[ vector subscripts, truncation and negative subscripts", async () 
     /subscript out of bounds/,
   );
   await outIs("print(c(10, 20)[[1.9]])", ["10"]);
-  await outIs("print(c(10, 20)[[-1]])", ["20"]);
+  // EXP3-Y1 ピン是正：負の [[ は実 R 4.3.3 では末尾からの選択ではなく
+  // エラー（"invalid negative subscript in get1index <real>"、実機で
+  // 実測）。従来の「末尾を返す」ピンは実 R と矛盾するため是正する。
+  await errMatch(
+    "print(c(10, 20)[[-1]])",
+    /invalid negative subscript in get1index/,
+  );
 });
 
 // ---- R7-234：要素代入の型・名前・警告 ----

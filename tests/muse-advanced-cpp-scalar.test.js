@@ -112,7 +112,6 @@ test("B8-A: honest stops (out_of_range / invalid_argument / unsupported / UB)", 
     // 注：s.begin() は cpp-engine-b が std::string のイテレータを実装した
     // ため、統合ツリーでは正常動作する（下の統合確認を参照）。engine-a
     // 単独ツリー時点の「未対応」主張は統合で反転した。
-    [`std::cout << std::erf(1.0);`, "対応していません"], // 特殊関数は範囲外
     [`std::string s; std::cout << s.front();`, "未定義動作"],
   ];
   for (const [body, needle] of cases) {
@@ -124,6 +123,11 @@ test("B8-A: honest stops (out_of_range / invalid_argument / unsupported / UB)", 
   }
   // 統合確認：std::string のイテレータ取得（cpp-engine-b 実装）が
   // engine-a の変換と共存して動作すること。
+  // E7確認：特殊関数 std::erf は拡張ブロックE7で実装されたため正常動作する
+  // （B8時点の「特殊関数は範囲外」は E7 で反転した）。
+  const re = await run("cpp", cpp(`std::cout << std::erf(1.0);`));
+  assert.deepEqual(errors(re), [], JSON.stringify(errors(re)));
+  assert.deepEqual(outputs(re), [["0.842701"]]);
   const rb = await run("cpp", cpp(`std::string s = "hi"; auto it = s.begin(); std::cout << *it;`));
   assert.deepEqual(errors(rb), [], JSON.stringify(errors(rb)));
   assert.deepEqual(outputs(rb), [["h"]]);

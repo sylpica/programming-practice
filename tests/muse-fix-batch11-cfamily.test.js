@@ -62,7 +62,12 @@ test("RG-348: compound assignments work on index, member and deref targets", asy
       ["|=", 12, 3, "15"],
       ["^=", 12, 10, "6"],
     ]) {
-      const body = `int a[1] = {${init}}; a[0] ${op} ${rhs}; ${print[id]("a[0]")}`;
+      // C# では C 式の配列宣言子は存在しない（実 csc CS0270／CS0650。
+      // 修正バッチ63 XPARSE-R20-01 の是正に伴う追随）ため、正規形
+      // （型側の []）で組み立てる。複合代入の表明自体は不変。
+      const body = id === "csharp"
+        ? `int[] a = {${init}}; a[0] ${op} ${rhs}; ${print[id]("a[0]")}`
+        : `int a[1] = {${init}}; a[0] ${op} ${rhs}; ${print[id]("a[0]")}`;
       const r = await run(id, wrap[id](body));
       assert.deepEqual(errors(r), [], `${id} a[0] ${op} -> ${JSON.stringify(errors(r))}`);
       assert.deepEqual(outputs(r), [[expected]], `${id} a[0] ${op}`);
@@ -367,11 +372,16 @@ test("RG-359: foreach binds elements converted to the declared variable type", a
     errors(checked).some((e) => e.includes("OverflowException")),
     JSON.stringify(errors(checked)),
   );
-  // 範囲外（本件の対象外）：変換が存在しない組合せの黙った反復は
-  // バッチ10 §5 の既知の緩さとして変更しない。
+  // 修正バッチ65（XPARSE-R22-02）でピン反転：変換が存在しない
+  // 組合せの黙った反復は、実 csc 8.0.428 が CS0030 で拒否する
+  // 形であり、バッチ10 §5 の「既知の緩さ」は第21試行の裁定で
+  // 欠陥として是正された。従来の受理ピンはここで反転する。
   const loose = await run("csharp", cs(`foreach (string v in new int[]{1}) { Console.WriteLine(v); }`));
-  assert.deepEqual(errors(loose), []);
-  assert.deepEqual(outputs(loose), [["1"]]);
+  assert.ok(
+    errors(loose).some((e) => e.includes("CS0030")),
+    JSON.stringify(errors(loose)),
+  );
+  assert.deepEqual(outputs(loose), [[]]);
 });
 
 /* ---------------- RG-360: C# char スカラーへの foreach ---------------- */

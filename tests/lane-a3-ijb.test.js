@@ -192,9 +192,12 @@ test('IJB-B: doFit 未実施の参照は実 ImageJ どおり "No fit" エラー'
     assert.ok(/No fit/.test(errText(r.paths[0])), code + ' -> ' + errText(r.paths[0]));
   }
 });
-test('IJB-B: Fit.plot は対応 doFit の後でも Fitter.java 未取得の理由で未検証停止', async () => {
-  const p = await stopped('xs = newArray(0, 1, 2); ys = newArray(1, 3, 5); Fit.doFit("Straight Line", xs, ys); Fit.plot();', 'Fit.plot', '未検証');
-  assert.ok(traceText(p).includes('Fitter.java'), traceText(p));
+/* EXP2-X6 で格上げ（期待値変更の理由）: Fitter.java と CurveFitter.java が
+   一次情報として取得でき、getPlot(100) の構築手順が確定したため、未検証停止
+   ではなく表示後の観測可能な内容（曲線データ列）を検証する */
+test('IJB-B: Fit.plot は対応 doFit の後に当てはめ曲線のプロットを表示する', async () => {
+  const p = await first('xs = newArray(0, 1, 2); ys = newArray(1, 3, 5); Fit.doFit("Straight Line", xs, ys); Fit.plot(); xa = newArray(0); ya = newArray(0); Plot.getValues(xa, ya); print(xa.length + "," + ya[0] + "," + ya[99]);');
+  assert.deepEqual(outputs(p), ['100,1,5']);
 });
 test('IJB-B: 不明な式名と長さ不一致は実 ImageJ どおりエラー', async () => {
   const r1 = await run('xs = newArray(0, 1); ys = newArray(1, 2); Fit.doFit("NoSuchFit", xs, ys);');
@@ -502,16 +505,19 @@ test('IJB-E4: reset() と selectionName() は呼び出し形で動作する', as
   const q = await first('makeRectangle(0, 0, 5, 5); Roi.setName("abc"); n = selectionName(); print(n);');
   assert.deepEqual(outputs(q), ['abc']);
 });
-test('IJB-E3: 理由書き換え6件のうち、停止理由文が統一されていること', async () => {
-  const p1 = await stopped('List.setMeasurements();', 'List.setMeasurements', '未検証');
+test('IJB-E3: 理由書き換え6件のうち、停止理由文が統一されていること（E2で3件は未対応へ裁定）', async () => {
+  const p1 = await stopped('List.setMeasurements();', 'List.setMeasurements', '未対応');
   assert.ok(traceText(p1).includes('ALL_STATS+SLICE'), traceText(p1));
-  const p2 = await stopped('x = 0; y = 0; w = 0; h = 0; Plot.getFrameBounds(x, y, w, h);', 'Plot.getFrameBounds', '未検証');
+  const p2 = await stopped('x = 0; y = 0; w = 0; h = 0; Plot.getFrameBounds(x, y, w, h);', 'Plot.getFrameBounds', '未対応');
   assert.ok(traceText(p2).includes('フォントメトリクス'), traceText(p2));
-  assert.ok(traceText(p2).includes('REF_FNS の拡張だけでは確定しない'), traceText(p2));
-  const p3 = await stopped('xs = newArray(0, 1); ys = newArray(0, 1); Roi.setPolygonSplineAnchors(xs, ys);', 'Roi.setPolygonSplineAnchors', '未検証');
+  assert.ok(traceText(p2).includes('REF_FNS の拡張でも再現できない'), traceText(p2));
+  const p3 = await stopped('xs = newArray(0, 1); ys = newArray(0, 1); Roi.setPolygonSplineAnchors(xs, ys);', 'Roi.setPolygonSplineAnchors', '未対応');
   assert.ok(traceText(p3).includes('キャンバス表示倍率'), traceText(p3));
-  const p4 = await stopped('xs = newArray(0, 1); ys = newArray(0, 1); Roi.setPolylineSplineAnchors(xs, ys);', 'Roi.setPolylineSplineAnchors', '未検証');
+  const p4 = await stopped('xs = newArray(0, 1); ys = newArray(0, 1); Roi.setPolylineSplineAnchors(xs, ys);', 'Roi.setPolylineSplineAnchors', '未対応');
   assert.ok(traceText(p4).includes('キャンバス表示倍率'), traceText(p4));
-  const p5 = await stopped('v = IJ.getFullVersion();', 'IJ.getFullVersion', '未検証');
-  assert.ok(traceText(p5).includes('書式は VERSION+BUILD と確定するが'), traceText(p5));
+  /* EXP2-X6 で格上げ（期待値変更の理由）: タグ v1.54p の ImageJ.java で
+     BUILD="" が一次情報として確認でき、返す文字列が "1.54p99" に確定した
+     ため、未検証停止ではなく確定値を検証する */
+  const p5 = await first('v = IJ.getFullVersion(); print(v);');
+  assert.deepEqual(outputs(p5), ['1.54p99']);
 });

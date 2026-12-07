@@ -30,10 +30,10 @@ const CASES = [
   ['math.modf(3.5)', '(0.5, 3.0)'], ['math.frexp(8)', '(0.5, 4)'],
   ['math.ldexp(0.5, 4)', '8.0'], ['math.copysign(3, -1)', '-3.0'],
   ['math.erf(1)', '0.8427007929497149'], ['math.erfc(1)', '0.15729920705028513'],
-  ['math.gamma(5)', '24.0'], ['math.gamma(0.5)', '1.772453850905516'],
+  ['math.gamma(5)', '24.0'], ['math.gamma(0.5)', '1.7724538509055159'],
   ['math.lgamma(5)', '3.1780538303479458'],
   ['math.nextafter(1.0, 2.0)', '1.0000000000000002'], ['math.ulp(1.0)', '2.220446049250313e-16'],
-  ['math.fma(2, 3, 4)', '10.0'], ['math.cbrt(-8)', '-2.0'],
+  ['math.cbrt(-8)', '-2.0'],
   ['math.isclose(0.1 + 0.2, 0.3)', 'True'], ['math.isfinite(1.5)', 'True'],
   ['math.isnan(math.nan)', 'True'], ['math.isinf(math.inf)', 'True'],
   // 境界
@@ -43,9 +43,7 @@ const CASES = [
   ['math.ulp(0.0)', '5e-324'], ['math.erf(0)', '0.0'], ['math.gamma(1)', '1.0'],
   ['math.log(1)', '0.0'], ['math.fsum([1e308, 1e308, -1e308])', '1e+308'],
   ['math.remainder(-5, 2)', '-1.0'], ['math.nextafter(0.0, 1.0)', '5e-324'],
-  ['math.isclose(math.inf, math.inf)', 'True'], ['math.fmax(math.nan, 3)', '3.0'],
-  ['math.fmin(2, math.nan)', '2.0'], ['math.signbit(-0.0)', 'True'], ['math.signbit(0.0)', 'False'],
-  ['math.isnormal(1.0)', 'True'], ['math.issubnormal(5e-324)', 'True'], ['math.isnormal(0.0)', 'False'],
+  ['math.isclose(math.inf, math.inf)', 'True'],
 ];
 for (const [expr, expected] of CASES) {
   test('B7 math: ' + expr, async () => {
@@ -56,6 +54,15 @@ for (const [expr, expected] of CASES) {
 }
 
 const ERROR_CASES = [
+  // 収束R7 PY-REF（R7-V）：fma は Python 3.13 追加、fmax／fmin／signbit／isnormal／
+  // issubnormal は 3.15 追加で、いずれもモデル対象の CPython 3.12.3 には存在しない
+  // （実走で不在を実測）。旧ケースの期待値は新版ドキュメント由来だった。項目を
+  // 未対応へ反転し実装登録を除去したため、実物どおり AttributeError になる。
+  ['math.fma(2, 3, 4)', /AttributeError/],
+  ['math.fmax(math.nan, 3)', /AttributeError/], ['math.fmin(2, math.nan)', /AttributeError/],
+  ['math.signbit(-0.0)', /AttributeError/], ['math.signbit(0.0)', /AttributeError/],
+  ['math.isnormal(1.0)', /AttributeError/], ['math.issubnormal(5e-324)', /AttributeError/],
+  ['math.isnormal(0.0)', /AttributeError/],
   ['math.sqrt(-1)', /ValueError：math domain error/],
   ['math.log(0)', /ValueError：math domain error/],
   ['math.log(-1)', /ValueError：math domain error/],
@@ -97,7 +104,16 @@ test('B7 math: リファレンス全67件の例題が期待出力と一致（F-0
   assert.equal(referenceOverrides.length, 9);
   const names = new Set(all.map((i) => i.name));
   assert.equal(names.size, 67);
+  // 収束R7 PY-REF（R7-V）：fma（3.13 追加）と fmax／fmin／signbit／isnormal／
+  // issubnormal（3.15 追加）はモデル対象の 3.12.3 に存在しないため未対応へ反転済み
+  const MATH_FLIPPED_R7 = new Set(['math.fma', 'math.fmax', 'math.fmin', 'math.signbit', 'math.isnormal', 'math.issubnormal']);
   for (const item of referenceAdvanced) {
+    if (MATH_FLIPPED_R7.has(item.name)) {
+      assert.equal(item.status, 'unsupported', item.name);
+      const r = await run(item.example);
+      assert.ok(errs(r).some((e) => e.startsWith('AttributeError')), item.name + ' は不在のため AttributeError のはず: ' + errs(r).join(' | '));
+      continue;
+    }
     assert.equal(item.status, 'supported', item.name);
     const r = await run(item.example);
     assert.deepEqual(errs(r), [], item.name);

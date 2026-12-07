@@ -240,8 +240,11 @@ test('G12 optparse: 基本解析と Values、型変換、束ね', async () => {
 test('G12 optparse: Option の属性とクラス定数、エラー例外', async () => {
   const r = await run("from optparse import Option\nimport optparse\no = Option('--foo', type='int', default=3)\nprint(o.dest, o.type, o.default)\nprint('store' in optparse.Option.ACTIONS)");
   assert.deepEqual(outs(r), ['foo int 3', 'True']);
-  const r2 = await run("import optparse\np = optparse.OptionParser()\ntry:\n    p.parse_args(['--nope'])\nexcept optparse.BadOptionError as e:\n    print('bad', e)");
-  assert.deepEqual(outs(r2), ['bad --nope']);
+  // バッチ100（PYI2-14）：未知オプションは実 CPython どおり parser.error 経由で
+  // SystemExit(2) になる（BadOptionError では捕捉できない）。旧ピンは送出形の
+  // 欠陥を固定していたため、実 CPython 3.12.3 の実測で更新した。
+  const r2 = await run("import optparse\np = optparse.OptionParser()\ntry:\n    p.parse_args(['--nope'])\nexcept SystemExit as e:\n    print('exit', e.code)");
+  assert.deepEqual(outs(r2), ['exit 2']);
 });
 
 // ---------- cmd ----------
@@ -264,7 +267,7 @@ test('G12 doctest: DocTestParser の抽出（source/want/lineno/exc）', async (
   ].join('\n');
   const r = await run(code);
   assert.deepEqual(errs(r), []);
-  assert.deepEqual(outs(r), ['2', 'True True 0', 'ValueError: bad', '16 8']);
+  assert.deepEqual(outs(r), ['2', 'True True 0', 'ValueError: bad', '8 4']); // 収束R5 PY-REF：doctest フラグ実値（ELLIPSIS=8、NORMALIZE_WHITESPACE=4。旧ピンはアプリの誤値を記録していた）
 });
 test('G12 doctest: OutputChecker（完全一致・ELLIPSIS・BLANKLINE）と script_from_examples', async () => {
   const r = await run("import doctest\nc = doctest.OutputChecker()\nprint(c.check_output('a\\n', 'a\\n', 0))\nprint(c.check_output('a ... z\\n', 'a middle z\\n', doctest.ELLIPSIS))\nprint(c.check_output('a\\n<BLANKLINE>\\nb\\n', 'a\\n\\nb\\n', 0))\nprint(doctest.script_from_examples('>>> 1 + 1\\n2\\n') == '# line 1\\n1 + 1\\n')");

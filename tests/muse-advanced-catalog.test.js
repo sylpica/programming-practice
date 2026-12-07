@@ -6,11 +6,6 @@ import {
   countByStatus,
   mergeCatalog,
 } from "../js/core/catalog.js";
-import {
-  MODE_STORAGE_KEY,
-  getMode,
-  setMode,
-} from "../js/core/mode.js";
 
 // ---- itemStatus ----
 
@@ -241,79 +236,8 @@ test("mergeCatalog: advanced 省略時は base のコピーをそのまま返す
   assert.notEqual(merged.reference, base.reference); // 配列自体は複製
 });
 
-// ---- mode.js ----
-
-function memoryStorage(initial = {}) {
-  const map = new Map(Object.entries(initial));
-  return {
-    map,
-    getItem: (k) => (map.has(k) ? map.get(k) : null),
-    setItem: (k, v) => map.set(k, String(v)),
-  };
-}
-
-test("mode: キーなしでは simple", () => {
-  assert.equal(getMode(memoryStorage()), "simple");
-});
-
-test("mode: setMode/getMode の往復と保存形式", () => {
-  const storage = memoryStorage();
-  setMode("advanced", storage);
-  assert.equal(storage.map.get(MODE_STORAGE_KEY), '{"mode":"advanced"}');
-  assert.equal(getMode(storage), "advanced");
-  setMode("simple", storage);
-  assert.equal(getMode(storage), "simple");
-});
-
-test("mode: 不正値は simple として保存される", () => {
-  const storage = memoryStorage();
-  setMode("weird", storage);
-  assert.equal(storage.map.get(MODE_STORAGE_KEY), '{"mode":"simple"}');
-  assert.equal(getMode(storage), "simple");
-});
-
-test("mode: 破損 JSON・未知の値は simple にフォールバック", () => {
-  assert.equal(
-    getMode(memoryStorage({ [MODE_STORAGE_KEY]: "{not json" })),
-    "simple",
-  );
-  assert.equal(
-    getMode(memoryStorage({ [MODE_STORAGE_KEY]: '{"mode":"ultra"}' })),
-    "simple",
-  );
-  assert.equal(
-    getMode(memoryStorage({ [MODE_STORAGE_KEY]: '{"mode":"advanced"}' })),
-    "advanced",
-  );
-  assert.equal(getMode(memoryStorage({ [MODE_STORAGE_KEY]: "null" })), "simple");
-});
-
-test("mode: storage 例外でも例外を投げず simple にフォールバック", () => {
-  const throwing = {
-    getItem() {
-      throw new Error("denied");
-    },
-    setItem() {
-      throw new Error("denied");
-    },
-  };
-  assert.equal(getMode(throwing), "simple");
-  assert.doesNotThrow(() => setMode("advanced", throwing));
-});
-
-test("mode: storage 省略時も例外を投げない", () => {
-  assert.doesNotThrow(() => getMode());
-  assert.doesNotThrow(() => setMode("advanced"));
-  assert.doesNotThrow(() => setMode("bogus"));
-});
-
-test("mode: 既存キー programming-practice-v3 には触らない", () => {
-  const storage = memoryStorage({ "programming-practice-v3": "progress" });
-  setMode("advanced", storage);
-  getMode(storage);
-  assert.equal(storage.map.get("programming-practice-v3"), "progress");
-  assert.deepEqual(
-    [...storage.map.keys()].sort(),
-    ["programming-practice-v3", MODE_STORAGE_KEY].sort(),
-  );
-});
+// ---- mode.js（バッチ52で削除） ----
+// 簡易／高度モードの廃止（ユーザー決定 2026-11-22）に伴い、
+// js/core/mode.js とそのテスト（mode: キーなしでは simple 他7件）は
+// バッチ52で削除した。旧モード保存キーはアプリから読まれないため、
+// 値が残っていても動作に影響しない。

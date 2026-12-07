@@ -204,13 +204,15 @@ test("RG-376: previously correct surfaces stay correct", async () => {
     errors(oob).some((e) => e.includes("未定義動作") && e.includes("配列の有効範囲外")),
     JSON.stringify(errors(oob)),
   );
-  // .c_str() は要素でもスカラーでも宣言どおり名指し未対応（不変）。
+  // Y3（拡張フェーズ3）：.c_str() は呼び出し時点の内容を指すポインタ
+  // として実装した（実 g++ 13.3 照合済み）。要素でもスカラーでも動く。
   for (const body of [
     `std::string a[1] = {"ab"}; std::cout << a[0].c_str();`,
     `std::string s = "ab"; std::cout << s.c_str();`,
   ]) {
     const r = await run("cpp", cpp(body));
-    assert.ok(errors(r).some((e) => e.includes(".c_str")), `${body} -> ${JSON.stringify(errors(r))}`);
+    assert.deepEqual(errors(r), [], `${body} -> ${JSON.stringify(errors(r))}`);
+    assert.deepEqual(outputs(r), [["ab"]], body);
   }
   // string 要素を条件に置く形はスカラーと同じ停止。
   const cond = await run("cpp", cpp(`std::string a[1] = {"ab"}; if (a[0]) { std::cout << 1; }`));

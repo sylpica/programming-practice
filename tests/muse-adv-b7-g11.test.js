@@ -1,9 +1,12 @@
 /* 高度モード B7 G11（アーカイブ・圧縮・永続化系）の検証。
  * 一次情報：公式ドキュメント 3.15 と CPython 3.12.3 実走（/usr/bin/python3）。
  * supported の example は全件、期待出力表と一致すること（F-04）。
- * 期待出力は CPython 3.12.3 でも同じ例題を実行して相互検証済み
- * （版差が既知の pickle.DEFAULT_PROTOCOL=5、wave.WAVE_FORMAT_IEEE_FLOAT、
- * compression.zstd の2件はドキュメント 3.15 を正とする）。 */
+ * 期待出力は CPython 3.12.3 でも同じ例題を実行して相互検証済み。
+ * 版差の扱い：pickle.DEFAULT_PROTOCOL は Y4（拡張フェーズ3）で 3.12.3 実測の
+ * 4 に是正し、compression.zstd はモジュール自体が 3.12.3 に無いため全件
+ * 未対応へ改めた（プラットフォーム事実は 3.12.3 実測に固定する裁定）。
+ * wave.WAVE_FORMAT_IEEE_FLOAT は統合バッチ40の裁定で CPython 3.12.3 の
+ * 不在を実測し、未対応へ改めた（Y4 報告書 §7-3 からの申し送りを解消）。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getDefinition } from '../js/types/registry.js';
@@ -17,6 +20,7 @@ import '../js/types/python/impl-advanced-wave.js';
 import '../js/types/python/impl-advanced-marshal.js';
 import '../js/types/python/impl-advanced-pickle.js';
 import '../js/types/python/impl-advanced-io.js';
+import '../js/types/python/impl-advanced-codecs.js'; // X1：io.IncrementalNewlineDecoder の例題が codecs を使うため（アプリ合成と同じ構成にする）
 import '../js/types/python/impl-advanced-compression.zstd.js';
 import '../js/types/python/impl-advanced-zipimport.js';
 import '../js/types/python/impl-advanced-pkgutil.js';
@@ -45,10 +49,10 @@ const MODULES = {
   gzip: refGzip, wave: refWave, marshal: refMarshal, pickle: refPickle, io: refIo,
   'compression.zstd': refZstd, zipimport: refZipimport, pkgutil: refPkgutil,
 };
-const COUNTS = { zipfile: 64, tarfile: 84, zlib: 41, bz2: 21, lzma: 40, gzip: 9, wave: 39, marshal: 5, pickle: 23, io: 76, 'compression.zstd': 68, zipimport: 13, pkgutil: 8 };
-const TALLY = { supported: 168, unsupported: 157, unverified: 166 };
+const COUNTS = { zipfile: 64, tarfile: 84, zlib: 41, bz2: 21, lzma: 40, gzip: 9, wave: 39, marshal: 5, pickle: 23, io: 79, 'compression.zstd': 68, zipimport: 13, pkgutil: 8 };
+const TALLY = { supported: 243, unsupported: 250, unverified: 1 }; // Y4 時点 240／250 から、バッチ40の wave.WAVE_FORMAT_IEEE_FLOAT 不在反転で対応−1／未対応＋1。収束R5 PY-REF：io.SEEK_SET／SEEK_CUR／SEEK_END の追加で対応＋3。収束R9 CATALOG：tarfile.FilterError.tarinfo の対応化で対応＋1／未対応−1（docs/audit/CONV-R9-CATALOG.md）
 
-test('G11: 全13モジュール491件が正規形で収載されている', () => {
+test('G11: 全13モジュール494件が正規形で収載されている', () => {
   let total = 0;
   const tally = { supported: 0, unsupported: 0, unverified: 0 };
   for (const [mod, items] of Object.entries(MODULES)) {
@@ -66,7 +70,7 @@ test('G11: 全13モジュール491件が正規形で収載されている', () =
       if (it.status === 'unverified') assert.ok(it.caution.includes('未検証'), it.name + ' の未検証 caution');
     }
   }
-  assert.equal(total, 491);
+  assert.equal(total, 494); // 収束R5 PY-REF：io.SEEK_* 3件の追加で 491→494
   assert.deepEqual(tally, TALLY);
 });
 
@@ -99,6 +103,7 @@ const EXPECTED = {
  "tarfile.DEFAULT_FORMAT": "2",
  "tarfile.ExtractError": "caught",
  "tarfile.FilterError": "caught",
+ "tarfile.FilterError.tarinfo": "../evil",
  "tarfile.GNU_FORMAT": "1",
  "tarfile.HeaderError": "caught",
  "tarfile.LinkFallbackError": "caught",
@@ -186,10 +191,9 @@ const EXPECTED = {
  "gzip.BadGzipFile": "caught",
  "wave.Error": "caught",
  "wave.WAVE_FORMAT_EXTENSIBLE": "65534",
- "wave.WAVE_FORMAT_IEEE_FLOAT": "3",
  "wave.WAVE_FORMAT_PCM": "1",
  "marshal.version": "4",
- "pickle.DEFAULT_PROTOCOL": "5",
+ "pickle.DEFAULT_PROTOCOL": "4",
  "pickle.HIGHEST_PROTOCOL": "5",
  "pickle.PickleError": "caught",
  "pickle.PicklingError": "caught",
@@ -204,6 +208,9 @@ const EXPECTED = {
  "io.BufferedIOBase.readinto1": "unsupported",
  "io.BufferedIOBase.write": "unsupported",
  "io.DEFAULT_BUFFER_SIZE": "8192",
+ "io.SEEK_SET": "b'cdef'",
+ "io.SEEK_CUR": "b'cdef'",
+ "io.SEEK_END": "b'ef'",
  "io.IOBase": "False",
  "io.IOBase.close": "True",
  "io.IOBase.closed": "False",
@@ -238,15 +245,99 @@ const EXPECTED = {
  "io.TextIOBase.tell": "unsupported",
  "io.TextIOBase.write": "unsupported",
  "io.UnsupportedOperation": "caught",
- "compression.zstd.COMPRESSION_LEVEL_DEFAULT": "3",
- "compression.zstd.ZstdError": "caught",
- "zipimport.ZipImportError": "caught"
+ "io.text_encoding": "utf-8",
+ "zlib.ZLIB_VERSION": "1.3",
+ "zlib.ZLIB_RUNTIME_VERSION": "1.3",
+ "lzma.is_check_supported": "True",
+ "pickle.loads": "[1, 2, 3]",
+ "pickle.load": "hi",
+ "pickle.Unpickler": "hi",
+ "pickle.Unpickler.load": "hi\n42",
+ "pickle.PickleBuffer": "b'abc'",
+ "pickle.PickleBuffer.raw": "b'ab'",
+ "pickle.PickleBuffer.release": "released",
+ "marshal.load": "[1, 2]",
+ "io.open": "hi",
+ "zipimport.ZipImportError": "caught",
+ "zipfile.ZipInfo._for_archive": "False",
+ "zipfile.ZipInfo.comment": "b'hi'",
+ "zipfile.ZipInfo.create_system": "3",
+ "zipfile.ZipInfo.extra": "b''",
+ "zipfile.ZipInfo.header_offset": "",
+ "tarfile.AREGTYPE": "b'\\x00'",
+ "tarfile.BLKTYPE": "b'4'",
+ "tarfile.CHRTYPE": "b'3'",
+ "tarfile.CONTTYPE": "b'7'",
+ "tarfile.DIRTYPE": "b'5'",
+ "tarfile.ENCODING": "utf-8",
+ "tarfile.FIFOTYPE": "b'6'",
+ "tarfile.GNUTYPE_LONGLINK": "b'K'",
+ "tarfile.GNUTYPE_LONGNAME": "b'L'",
+ "tarfile.GNUTYPE_SPARSE": "b'S'",
+ "tarfile.LNKTYPE": "b'1'",
+ "tarfile.REGTYPE": "b'0'",
+ "tarfile.SYMTYPE": "b'2'",
+ "tarfile.TarInfo.frombuf": "x.txt",
+ "tarfile.TarInfo.tobuf": "512",
+ "tarfile.TarInfo.type": "b'5' True",
+ "zlib.Decompress.copy": "（Decompress オブジェクト）",
+ "zlib.Decompress.decompress": "b'abc'",
+ "zlib.Decompress.eof": "False",
+ "zlib.Decompress.flush": "b''",
+ "zlib.Decompress.unconsumed_tail": "b''",
+ "zlib.Decompress.unused_data": "b''",
+ "zlib.ZLIBNG_VERSION": "",
+ "zlib.adler32": "38600999",
+ "zlib.adler32_combine": "",
+ "zlib.crc32": "891568578",
+ "zlib.crc32_combine": "",
+ "zlib.decompress": "b'abc'",
+ "zlib.decompressobj": "b'abc'",
+ "gzip.decompress": "b'abc'",
+ "marshal.loads": "42",
+ "io.BufferedRWPair": "b'abcd'",
+ "io.BufferedRandom": "b'abcd'",
+ "io.BufferedReader": "b'abcd'",
+ "io.BufferedReader.peek": "b'abcdef'",
+ "io.BufferedReader.read": "b'abcd'",
+ "io.BufferedReader.read1": "b'abcd'",
+ "io.BufferedWriter": "b'abc'",
+ "io.BufferedWriter.flush": "b'abc'",
+ "io.BufferedWriter.write": "3",
+ "io.BytesIO": "b'abc'",
+ "io.BytesIO.getbuffer": "（memoryview オブジェクト）",
+ "io.BytesIO.getvalue": "b'abc'",
+ "io.BytesIO.read1": "b'abc'",
+ "io.BytesIO.readinto1": "2",
+ "io.IOBase.__del__": "done",
+ "io.IncrementalNewlineDecoder": "a\nb",
+ "io.TextIOWrapper": "abc",
+ "io.TextIOWrapper.line_buffering": "False",
+ "io.TextIOWrapper.reconfigure": "ascii",
+ "io.TextIOWrapper.seek": "2\ncd",
+ "io.TextIOWrapper.tell": "2",
+ "io.TextIOWrapper.write_through": "False",
+ "zipfile.ZipInfo._for_archive": "False",
 };
+
+// モデルプラットフォーム（CPython 3.12.3）に存在しない名前：実 CPython と同じく AttributeError（E1 で実測照合済み）
+const ABSENT_ITEMS = new Set(['zipfile.ZipInfo.CRC', 'zipfile.ZipInfo.header_offset', 'zlib.ZLIBNG_VERSION', 'zlib.crc32_combine', 'zlib.adler32_combine']);
+test('G11 F-04: 不在項目は AttributeError で止まる（E1）', async () => {
+  for (const items of Object.values(MODULES)) {
+    for (const it of items) {
+      if (!ABSENT_ITEMS.has(it.name)) continue;
+      assert.equal(it.status, 'supported', it.name);
+      const r = await run(it.example);
+      assert.ok(errs(r).some((e) => e.startsWith('AttributeError')), it.name + ': ' + JSON.stringify(errs(r)));
+    }
+  }
+});
 
 test('G11 F-04: supported の example が全件、期待出力と一致する', async () => {
   for (const items of Object.values(MODULES)) {
     for (const it of items) {
       if (it.status !== 'supported') continue;
+      if (ABSENT_ITEMS.has(it.name)) continue;
       const r = await run(it.example);
       assert.deepEqual(errs(r), [], it.name + ' の example でエラー');
       assert.equal(outs(r).join('\n'), EXPECTED[it.name], it.name + ' の example 出力');
@@ -342,7 +433,7 @@ test('G11: 未対応は「未対応」エラーで正直に止まる', async () 
   const cases = [
     'import zipfile\nz = zipfile.ZipFile("a.zip")',
     'import tarfile\nt = tarfile.open("a.tar")',
-    'import io\nf = io.open("a.txt")',
+    'import io\nf = io.FileIO("a.bin", "rb")',
     'import zipfile\nprint(zipfile.is_zipfile("a.zip"))',
     'import gzip\ng = gzip.GzipFile("a.gz", "wb")',
     'import wave\nw = wave.open("a.wav")',
@@ -355,14 +446,13 @@ test('G11: 未対応は「未対応」エラーで正直に止まる', async () 
 });
 
 test('G11: 未検証は diag＋UNK で正直に止まる（捏造しない）', async () => {
+  // X1（拡張フェーズ2）で zlib.crc32／tarfile 定数／io.BytesIO／marshal.loads は
+  // 実装され、marshal.dumps／pickle.dumps は名前付き未対応に決着したため、
+  // 未検証のまま残る項目（lzma.FILTER_LZMA1、compression.zstd）で置き換えた。
+  // Y4（拡張フェーズ3）で compression.zstd はモジュール自体が 3.12.3 に無い
+  // ため全件未対応へ改められ、本群の未検証は lzma.FILTER_LZMA1 のみになった。
   const cases = [
-    'import zlib\nprint(zlib.crc32(b"abc"))',
-    'import zlib\nprint(zlib.ZLIB_VERSION)',
     'import lzma\nprint(lzma.FILTER_LZMA1)',
-    'import tarfile\nprint(tarfile.REGTYPE)',
-    'import io\nprint(io.BytesIO(b"abc"))',
-    'import marshal\nprint(marshal.dumps([1, 2]))',
-    'import pickle\nprint(pickle.dumps([1, 2]))',
   ];
   for (const code of cases) {
     const r = await run(code);

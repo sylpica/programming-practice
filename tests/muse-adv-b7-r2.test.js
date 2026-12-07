@@ -85,14 +85,18 @@ test('R2 csv: line_num リファレンス項目の是正', () => {
 });
 
 /* ---------- (2) codecs.codecs.* の status 是正 ---------- */
-test('R2 codecs: codecs.codecs.* 2件は unverified で理由を明記', () => {
+test('R2 codecs: codecs.codecs.* 2件は X1 の bytes モデルで supported（旧：unverified）', () => {
   for (const name of ['codecs.codecs.escape_decode', 'codecs.codecs.escape_encode']) {
     const it = refCodecs.find((x) => x.name === name);
     assert.ok(it, name + ' が無い');
-    assert.equal(it.status, 'unverified', name);
+    assert.equal(it.status, 'supported', name); // X1：bytes 値モデルができたため対応化（R2 時点の前提＝bytes 表現が無い、は解消）
     assert.match(it.caution, /実在しない/, name);
-    assert.match(it.caution, /未検証/, name);
-    assert.match(it.caution, /codecs\.escape_(decode|encode) は実装済み/, name);
+    // CONV-R8-PYREF-A 是正：旧ピンは caution の「ため未検証」を期待していたが、
+    // status=supported（同テスト内で確定）と矛盾する陳腐化文面だったため、
+    // 文面是正に合わせて期待値を差し替える（証拠：項目の裁定状態＋同ファイルの動作テスト）。
+    assert.doesNotMatch(it.caution, /ため未検証/, name);
+    assert.match(it.caution, /状態は対応/, name);
+    assert.match(it.caution, /codecs\.escape_(decode|encode) の説明で、本アプリでも実装済み/, name);
   }
 });
 
@@ -137,9 +141,13 @@ test('R2 re: PatternError の属性が CPython どおり読める', async () => 
       msg + ' at position ' + pos,
     ]);
   }
-  // ValueError 経由の捕捉でも属性が読める。
+  // バッチ53 B9-02 是正：PatternError／error の親は Exception であり
+  // ValueError では捕捉できない（実 CPython 3.12.3 の re.error MRO が
+  // error → Exception で ValueError を含まないことを実測）。旧ピンは
+  // 「ValueError 経由の捕捉でも属性が読める」という誤前提だったため、
+  // ValueError をすり抜けて re.error で捕捉される形に書き換えた。
   await expectOut(
-    "import re\ntry:\n    re.compile('(')\nexcept ValueError as e:\n    print(e.msg, e.pos)",
+    "import re\ntry:\n    re.compile('(')\nexcept ValueError:\n    print('V')\nexcept re.error as e:\n    print(e.msg, e.pos)",
     'missing ), unterminated subpattern 0');
   // 非 BMP 文字でも pos はコードポイント単位で CPython と一致する。
   await expectOut(
@@ -161,7 +169,11 @@ test('R2 re: PatternError 属性のリファレンス項目は supported', () =>
   for (const name of ['re.PatternError.msg', 're.PatternError.pattern', 're.PatternError.pos', 're.PatternError.lineno', 're.PatternError.colno']) {
     const it = refRe.find((x) => x.name === name);
     assert.equal(it.status, 'supported', name);
-    assert.equal(it.caution, '', name);
+    // バッチ57（UC-PYREF-A-R14-01 の裁定）：版ゲート付き親項目を持つ
+    // サブ項目は自項目内にも版開示を持つことが全数調査で通例と確定
+    // したため、5サブ項目の caution へ親項目と同旨の 3.13 開示を
+    // 追加した。旧ピン（caution は空）はその是正へ追随させる。
+    assert.equal(it.caution, 'PatternError は 3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。', name);
   }
 });
 

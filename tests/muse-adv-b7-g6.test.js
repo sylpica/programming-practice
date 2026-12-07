@@ -1,5 +1,5 @@
-/* 高度モード B7 G6（日時・カレンダー系）：datetime 109件／time 55件／
- * calendar 85件／zoneinfo 10件、計259件のケース（典型・境界・異常）。
+/* 高度モード B7 G6（日時・カレンダー系）：datetime 110件／time 55件／
+ * calendar 85件／zoneinfo 10件、計260件のケース（典型・境界・異常）。
  * 期待値はすべて CPython 3.12.3 実走で確認した値。例題の期待出力（F-04）は
  * リファレンスに入れず、このファイルのケース表と末尾の機械照合で保持する。
  * 既知の基盤制約（報告書 b7-g6-report.md の基盤要請）：
@@ -52,6 +52,8 @@ const CASES = [
   ['import datetime\nprint(datetime.date(2023, 1, 1).isocalendar())', 'datetime.IsoCalendarDate(year=2022, week=52, weekday=7)'],
   ['import datetime\nprint(datetime.date(2019, 12, 30).isocalendar())', 'datetime.IsoCalendarDate(year=2020, week=1, weekday=1)'],
   ['import datetime\nprint(datetime.date(2021, 1, 1).isocalendar()[0])', '2020'],
+  // 修正バッチ58：datetime.IsoCalendarDate 項目の例題（F-04。実 CPython 3.12.3 検証済み）
+  ['import datetime\np = datetime.date(2024, 1, 2).isocalendar()\nprint(p.year, p.week, p.weekday)', '2024 1 2'],
   ['import datetime\nprint(datetime.date.fromisocalendar(2020, 53, 7))', '2021-01-03'],
   ['import datetime\nprint(datetime.date.fromisocalendar(2019, 1, 1))', '2018-12-31'],
   ['import datetime\nprint(datetime.date(2024, 2, 29).isoformat())', '2024-02-29'],
@@ -195,8 +197,6 @@ const UNVERIFIED_CASES = [
   'import datetime\nprint(datetime.datetime.now())',
   'import time\nprint(time.time())',
   'import time\nprint(time.localtime(0))',
-  'import zoneinfo\nprint(zoneinfo.ZoneInfo("Asia/Tokyo"))',
-  'import zoneinfo\nprint(zoneinfo.available_timezones())',
 ];
 for (const code of UNVERIFIED_CASES) {
   test('B7 G6 unverified: ' + code.split('\n').pop().slice(0, 60), async () => {
@@ -205,8 +205,20 @@ for (const code of UNVERIFIED_CASES) {
   });
 }
 
-test('B7 G6: リファレンスは259件・正規形・status内訳が一致する', () => {
-  assert.equal(referenceAdvanced.length, 259);
+// バッチ100（PYI2-06）で zoneinfo は実在キー検証つきで実値化したため、
+// 未検証ケースから外し、実 CPython 3.12.3 と一致する実値をここで固定する。
+test('B7 G6 verified: zoneinfo は実値化（バッチ100）', async () => {
+  const r = await run('import zoneinfo\nprint(zoneinfo.ZoneInfo("Asia/Tokyo"))');
+  assert.deepEqual(errs(r), []);
+  assert.deepEqual(outs(r), ['Asia/Tokyo']);
+  assert.ok(!traceText(r).includes('未検証：'));
+  const r2 = await run('import zoneinfo\nprint(len(zoneinfo.available_timezones()))');
+  assert.deepEqual(errs(r2), []);
+  assert.deepEqual(outs(r2), ['498']);
+});
+
+test('B7 G6: リファレンスは260件・正規形・status内訳が一致する', () => {
+  assert.equal(referenceAdvanced.length, 260);
   const count = { supported: 0, unverified: 0, unsupported: 0 };
   const seen = new Set();
   for (const it of referenceAdvanced) {
@@ -216,16 +228,22 @@ test('B7 G6: リファレンスは259件・正規形・status内訳が一致す�
     seen.add(it.name);
     count[it.status] += 1;
   }
-  assert.deepEqual(count, { supported: 193, unverified: 61, unsupported: 5 });
+  assert.deepEqual(count, { supported: 219, unverified: 25, unsupported: 16 }); // Y4：datetime の strptime 2件は 3.12.3 に存在しないため未対応へ反転 // X1：calendar/tokenize/pprint/cmd の決着 // 修正バッチ58：datetime.IsoCalendarDate を supported で追加（対応 +1）
 });
 
 /* F-04 照合：supported 項目の example は全件エラーなく実行でき、
  * 未検証診断も出ないこと（期待出力そのものは上のケース表で保持）。 */
-test('B7 G6 F-04: supported 例題193件が全件実行できる', async () => {
+const ABSENT_CLOCKS = ['time.CLOCK_HIGHRES', 'time.CLOCK_MONOTONIC_RAW_APPROX', 'time.CLOCK_PROF', 'time.CLOCK_UPTIME', 'time.CLOCK_UPTIME_RAW', 'time.CLOCK_UPTIME_RAW_APPROX'];
+test('B7 G6 F-04: supported 例題210件が全件実行できる', async () => {
   const bad = [];
   for (const it of referenceAdvanced) {
     if (it.status !== 'supported') continue;
     const r = await run(it.example);
+    if (ABSENT_CLOCKS.includes(it.name)) {
+      // モデルプラットフォーム（Linux）に存在しない時計定数：実 CPython と同じく AttributeError（E1 で実測照合済み）
+      if (!errs(r).some((e) => e.startsWith('AttributeError'))) bad.push(it.name);
+      continue;
+    }
     if (errs(r).length || traceText(r).includes('未検証：')) bad.push(it.name);
   }
   assert.deepEqual(bad, []);

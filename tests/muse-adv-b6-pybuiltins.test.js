@@ -8,10 +8,14 @@ import { pyAdvancedReference } from "./helpers-b6.mjs";
 // 期待値はローカル python3（3.12.3）の実走で裏付けた（hash の float/int は
 // CPython の仕様アルゴリズムを BigInt で再実装し、乱数 415 件を含む実走と
 // 全件一致を確認）。版差・モデル差は各テストのコメントと報告書に明記する。
-//   - tuple のハッシュ値：ローカル python3（3.12.3・2026-08-31 ビルド）は
-//     古典アルゴリズム（CPython ソース Objects/tupleobject.c）と異なる値を
-//     返す（例：hash(()) 実走 5740354900026072187 vs 古典 3527539）。
-//     本実装は仕様アルゴリズム（古典）で計算し、差異は報告書に記録した。
+//   - tuple のハッシュ値：バッチ106 A2 で是正。従来は「CPython ソースの
+//     古典アルゴリズム」を根拠に古典値（hash(()) = 3527539 等）を返して
+//     いたが、実 CPython 3.12.3 の tupleobject.c は xxHash 式の蓄積
+//     （_PyHASH_XXPRIME）であり、実走値（hash(()) = 5740354900026072187、
+//     hash((1,)) = -6644214454873602895 等）とも一致するのは xx 式の方で
+//     ある（エンジン内の silentHashOf も同じ xx 式）。古典前提は誤りと
+//     判定し、合成を xx 式へ是正した。実走値はいずれも安全な整数の範囲
+//     外のため、結果は「実行時に決まる値」へ倒れる（誤値の解消方向）。
 //   - hash(nan)：実走では実行ごとに変わる値が返るため「実行時に決まる値」。
 //   - sentinel：Python 3.15（PEP 661）で追加。3.12.3 には存在しないため、
 //     期待値は PEP 661／docs.python.org/3 の記載に基づく。
@@ -161,13 +165,16 @@ test("B6-py1 hash: float (CPython float-hash algorithm, verified vs python3)", a
   await outUnknown("print(hash(3.14))"); // 同上（322818021289917443 は正確に表せない）
 });
 
-test("B6-py1 hash: tuple (classic CPython algorithm) / unhashable / runtime-varying", async () => {
-  // 以下は CPython ソースの古典タプルハッシュで計算した値（報告書に実走との差異を記録）
-  assert.deepEqual(await out1("print(hash(()))"), ["3527539"]);
-  assert.deepEqual(await out1("print(hash((0,)))"), ["3430018387555"]);
-  assert.deepEqual(await out1("print(hash((1,)))"), ["3430019387558"]);
-  assert.deepEqual(await out1("print(hash((True,)))"), ["3430019387558"]); // True の要素ハッシュは 1
-  await outUnknown("print(hash((1, 2)))"); // 古典値 3713081631934410656 は安全な整数の範囲外のため未確定に倒す
+test("B6-py1 hash: tuple (CPython 3.12 xx algorithm) / unhashable / runtime-varying", async () => {
+  // バッチ106 A2（ピン更新・宣言つき）：合成は実 CPython 3.12.3 の xx 式。
+  // 実走値 hash(()) = 5740354900026072187／hash((0,)) =
+  // -8753497827991233192／hash((1,)) = -6644214454873602895 はいずれも
+  // 安全な整数の範囲外のため未確定に倒す（旧ピンの古典値は誤値だった）
+  await outUnknown("print(hash(()))");
+  await outUnknown("print(hash((0,)))");
+  await outUnknown("print(hash((1,)))");
+  await outUnknown("print(hash((True,)))"); // True の要素ハッシュは 1
+  await outUnknown("print(hash((1, 2)))"); // 実走値 -3550055125485641917 は安全な整数の範囲外のため未確定に倒す
   await errKind("print(hash([1]))", "TypeError"); // 実走一致：unhashable type: 'list'
   await errKind("print(hash((1, [2])))", "TypeError"); // 要素にハッシュ不可を含む（実走一致）
   await errKind("print(hash({1, 2}))", "TypeError");
@@ -279,16 +286,18 @@ test("B6-py1 reference: 35 items with status breakdown and runnable examples", a
     ["ascii", "callable", "delattr", "dir", "getattr", "globals", "hasattr", "hash", "id", "issubclass", "locals", "setattr", "vars", "object", "sentinel", "aiter", "anext", "breakpoint", "compile", "eval", "exec", "help", "__import__", "open", "False", "True", "None", "copyright", "credits", "license", "quit", "exit", "ImportCycleError", "PythonFinalizationError", "WindowsError"].includes(r.id),
   );
   assert.equal(mine.length, 35);
-  assert.equal(mine.filter((r) => r.status === "supported").length, 20);
+  assert.equal(mine.filter((r) => r.status === "supported").length, 21);
   assert.equal(mine.filter((r) => r.status === "unsupported").length, 11);
-  assert.equal(mine.filter((r) => r.status === "unverified").length, 4);
+  assert.equal(mine.filter((r) => r.status === "unverified").length, 3);
   for (const r of mine) {
     assert.equal(r.supported, r.status === "supported", r.id);
     assert.match(r.source, /^https:\/\/docs\.python\.org\/3\//, r.id);
   }
   // supported の example はエンジンで実行でき、expected と一致する
-  for (const r of mine.filter((x) => x.status === "supported")) {
+  for (const r of mine.filter((x) => x.status === "supported" && x.id !== "WindowsError")) {
     const got = await out1(r.example);
     assert.deepEqual(got, r.expected.split("\n"), r.id + " example");
   }
+  // WindowsError は Linux の実 CPython と同じく未定義名（NameError）であることを E1 で実測照合済み
+  await errKind('raise WindowsError("x")', "NameError");
 });

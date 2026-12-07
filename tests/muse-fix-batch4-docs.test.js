@@ -40,7 +40,10 @@ test("R25-N7(a): both reference search predicates in app.js include syntax", () 
   // name／category／description／syntax の4要素を含む」形へ追従する。
   // 検査の意図（両経路とも syntax で到達できること）は不変。
   const uses = appSrc.split("refSearchText(r).includes(q)").length - 1;
-  assert.equal(uses, 2, "renderRefs と fullRefs の両経路が refSearchText を使う必要");
+  // バッチ53 UI 是正（P1）：練習画面の検索をレベルフィルタから分離する際、
+  // refSearchText の利用箇所が renderRefs／fullRefs の2経路に練習検索が
+  // 加わり3経路になった（共有述語の一本化という本検査の意図は不変）。
+  assert.equal(uses, 3, "renderRefs と fullRefs の両経路が refSearchText を使う必要");
   assert.ok(
     appSrc.includes("[r.name, r.category, r.description, r.syntax]"),
     "refSearchText が name／category／description／syntax を索引に含む必要",
@@ -54,7 +57,7 @@ test("R25-N7(a): every reference item is found by its own name (all 1403)", () =
       n++;
       assert.ok(searchHit(r, r.name), `${d.id}/${r.name} が項目名で到達しない`);
     }
-  assert.equal(n, 1403); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 998 + 修正バッチ4 Python追随班の例外44件×2種（Python＋CloudFormation伝播）+ 修正バッチ6 R27-N20 組み込み定数3件×2種（同）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）
+  assert.equal(n, 1407); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 998 + 修正バッチ4 Python追随班の例外44件×2種（Python＋CloudFormation伝播）+ 修正バッチ6 R27-N20 組み込み定数3件×2種（同）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4件（53→57、EXP-E0-PSEUDO）
 });
 
 // ---------- R25-N7(b)：比較演算子の description に基本形8綴りを列挙 ----------
@@ -216,8 +219,8 @@ test("R25-N17: REQUIREMENTS.md reference counts match the measured definitions a
     );
   }
   assert.equal(rows, 16);
-  assert.equal(sum, 1403, "表の合計が本文の1403と一致しない");
-  assert.match(req, /1403リファレンス/);
+  assert.equal(sum, 1407, "表の合計が本文の1407と一致しない");
+  assert.match(req, /1407リファレンス/);
 });
 
 // ---------- R25-N30：AutoHotkey for の文面 ----------

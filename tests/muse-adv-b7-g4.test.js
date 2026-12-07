@@ -29,6 +29,17 @@ async function raises(code, excName) {
 }
 
 const CASES = {
+ "types.AsyncGeneratorType": "TypeError",
+ "types.CoroutineType": "TypeError",
+ "types.GeneratorType": "TypeError",
+ "abc.ABCMeta": "<class 'abc.ABCMeta'>",
+ "dataclasses.InitVar": "<class 'dataclasses.InitVar'>",
+ "enum.EnumType": "<class 'enum.EnumType'>",
+ "enum.property": "<class 'enum.property'>",
+ "enum.Enum.__format__": "Color.RED",
+ "types.DynamicClassAttribute": "<class 'types.DynamicClassAttribute'>",
+ "types.EllipsisType": "True",
+ "types.NotImplementedType": "True",
  "collections.ChainMap": "2 ['b', 'a']",
  "collections.ChainMap.maps": "2",
  "collections.ChainMap.new_child": "['a', 'b'] ['a']",
@@ -185,6 +196,11 @@ const CASES = {
  "enum.Flag.__len__": "2",
  "enum.Flag.__or__": "<Perm.R|W: 3>",
  "enum.Flag.__xor__": "<Perm.R: 1>",
+ "enum.FlagBoundary": "strict",
+ "enum.FlagBoundary.CONFORM": "<FlagBoundary.CONFORM: 'conform'>",
+ "enum.FlagBoundary.EJECT": "<FlagBoundary.EJECT: 'eject'>",
+ "enum.FlagBoundary.KEEP": "<FlagBoundary.KEEP: 'keep'>",
+ "enum.FlagBoundary.STRICT": "<FlagBoundary.STRICT: 'strict'>",
  "enum.IntEnum": "2 2",
  "enum.IntFlag": "<IP.A|B: 3> 3",
  "enum.StrEnum": "a ax",
@@ -227,7 +243,7 @@ const CASES = {
  "contextvars.copy_context": "x",
  "dataclasses.Field": "x",
  "dataclasses.FrozenInstanceError": "caught",
- "dataclasses.KW_ONLY": "2",
+ "dataclasses.KW_ONLY": "1 2",
  "dataclasses.MISSING": "True",
  "dataclasses.asdict": "{'x': 1, 'y': 2}",
  "dataclasses.astuple": "(1, 2)",
@@ -259,7 +275,15 @@ const CASES = {
  "heapq.heappop_max": "3 [2, 1]",
  "heapq.heappush_max": "[5, 3, 2, 1]",
  "heapq.heappushpop_max": "9 [3, 1, 2]",
- "heapq.heapreplace_max": "3 [2, 1, 0]"
+ "heapq.heapreplace_max": "3 [2, 1, 0]",
+ "array.array.frombytes": "array('i', [1])",
+ "array.array.tobytes": "b'\\x01\\x00\\x00\\x00\\x02\\x00\\x00\\x00'",
+ "array.typecodes": "bBuhHiIlLqQfd",
+ // 収束R9 XDATA 是正：従来の期待値は「出力先が必要なため未検証」という虚偽文面を例が print する自己充足形だった。
+ // 例を実際の呼び出しに改め、期待値も実出力（CPython 3.12.3 でも同一）に是正した。
+ "pprint.PrettyPrinter.pprint": "[1, 2]",
+ "pprint.pp": "[1, 2, 3]",
+ "pprint.pprint": "[1, 2]",
 };
 
 const MODULE_COUNTS = { collections: 46, 'collections.abc': 27, heapq: 13, bisect: 6, array: 23, copy: 4, pprint: 12, reprlib: 19, enum: 61, graphlib: 8, weakref: 21, contextlib: 24, contextvars: 17, dataclasses: 14, abc: 10, types: 41 };
@@ -375,7 +399,7 @@ test('G4 dataclasses：生成クラスと異常系', async () => {
   await eq("from dataclasses import make_dataclass, astuple, replace, is_dataclass\nP = make_dataclass('P', ['x', 'y'])\np = P(1, 2)\nprint(astuple(p), replace(p, x=9), is_dataclass(p))", '(1, 2) P(x=9, y=2) True');
   await eq("from dataclasses import make_dataclass\nP = make_dataclass('P', ['x', 'y'], )\nprint(P(1, 2) == P(1, 2), P(1, 2) == P(1, 3))", 'True False');
   await raises("from dataclasses import make_dataclass\nP = make_dataclass('P', ['x'])\nP()", 'TypeError');
-  await eq("from dataclasses import make_dataclass, KW_ONLY\nP = make_dataclass('P', ['x', KW_ONLY, 'y'])\nprint(P(1, y=2))", 'P(x=1, y=2)');
+  await eq("from dataclasses import make_dataclass, KW_ONLY\nP = make_dataclass('P', ['x', ('_', KW_ONLY), 'y'])\nprint(P(1, y=2))", 'P(x=1, y=2)');
 });
 
 test('G4 pprint/reprlib：深さ・再帰・切り詰め', async () => {

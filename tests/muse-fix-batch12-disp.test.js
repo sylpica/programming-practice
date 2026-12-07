@@ -155,10 +155,17 @@ test("RG-375: multiple declarators work at statement position in C/C++/C#", asyn
       [`int a, b = 2; a = 1; ${print[id]("a + b")}`, [["3"]]],
       [`int a = 1, b = 2, c = 3; ${print[id]("a + b + c")}`, [["6"]]],
       [`int a = 1, b = a + 1; ${print[id]("b")}`, [["2"]]],
-      // 配列宣言子との混在（両順序）。
-      [`int a[2] = {1, 2}, b = 3; ${print[id]("a[0] + a[1] + b")}`, [["6"]]],
-      [`int a = 1, b[2] = {2, 3}; ${print[id]("a + b[0] + b[1]")}`, [["6"]]],
     ];
+    // 配列宣言子との混在（両順序）。C／C++ では C 式宣言子が正規の形。
+    // C# ではこの形自体が存在しないため（実 csc CS0270／CS0650）、
+    // 修正バッチ63（XPARSE-R20-01）で名前付き未対応停止へ是正された。
+    // 従来この形の受理を固定していたピンは、実測根拠により C# 分を反転する。
+    if (id !== "csharp") {
+      cases.push(
+        [`int a[2] = {1, 2}, b = 3; ${print[id]("a[0] + a[1] + b")}`, [["6"]]],
+        [`int a = 1, b[2] = {2, 3}; ${print[id]("a + b[0] + b[1]")}`, [["6"]]],
+      );
+    }
     for (const [body, expected] of cases) {
       const r = await run(id, wrap[id](body));
       assert.deepEqual(errors(r), [], `${id} ${body} -> ${JSON.stringify(errors(r))}`);
@@ -178,6 +185,11 @@ test("RG-375: multiple declarators work at statement position in C/C++/C#", asyn
     const mixed = await run(id, wrap[id](`int x = 5; int *p, q; p = &x; q = 7; ${print[id]("*p + q")}`));
     assert.deepEqual(errors(mixed), [], `${id} *p, q -> ${JSON.stringify(errors(mixed))}`);
     assert.deepEqual(outputs(mixed), [["12"]]);
+  }
+  // C# の C 式配列宣言子（名前の後の []）は名前付き未対応で止まる（バッチ63）。
+  for (const body of [`int a[2] = {1, 2}, b = 3; Console.WriteLine(a[0] + a[1] + b);`, `int a = 1, b[2] = {2, 3}; Console.WriteLine(a + b[0] + b[1]);`]) {
+    const r = await run("csharp", cs(body));
+    assert.ok(errors(r).some((e) => e.includes("配列のサイズは変数名の後には書けません")), `${body} -> ${JSON.stringify(errors(r))}`);
   }
   const csPtr = await run("csharp", cs(`int x = 5; int *p, q;`));
   assert.ok(errors(csPtr).some((e) => e.includes("unsafeポインタは未対応")), JSON.stringify(errors(csPtr)));
@@ -200,6 +212,9 @@ test("RG-375: semantics support text matches the multiple-declarator behaviour",
     assert.ok(support.includes("複数宣言子"), `${id}: ${support}`);
     // 既存の正しい表明（多次元配列対応・他の未対応項目）は維持する。
     assert.ok(support.includes("多次元配列にも対応します"), `${id}: ${support}`);
-    assert.ok(support.includes("型推論（auto / var）"), `${id}: ${support}`);
+    // バッチ53 CFAM-CC：C++ の表明は「型推論（auto）は…一部で対応します」へ
+    // 言語別に精密化された（C++ に var は無い）。他言語は従来文言を維持する。
+    if (id === "cpp") assert.ok(support.includes("型推論（auto）は"), `${id}: ${support}`);
+    else assert.ok(support.includes("型推論（auto / var）"), `${id}: ${support}`);
   }
 });

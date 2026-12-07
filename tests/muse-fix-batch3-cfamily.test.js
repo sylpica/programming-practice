@@ -85,14 +85,17 @@ test("R24-N33/N34 C# TryParse follows the default styles and null returns False"
   assert.equal(await dbl(`"1,0,0"`), "True\n100");
   assert.equal(await dbl(`"100,"`), "True\n100");
   assert.equal(await dbl(`"1,000e2"`), "True\n100000");
-  assert.equal(await dbl(`"Infinity"`), "True\nInfinity");
-  assert.equal(await dbl(`"-Infinity"`), "True\n-Infinity");
+  // 無限大記号はモデルカルチャ ja-JP の "∞"（実 .NET 8.0.428 の
+  // ja-JP 再実測で是正：R24 時点の "Infinity" 受理・"∞" 不受理は
+  // 不変文化圏での測定だった）。
+  assert.equal(await dbl(`"∞"`), "True\n∞");
+  assert.equal(await dbl(`"-∞"`), "True\n-∞");
   assert.equal(await dbl(`" 1.5 "`), "True\n1.5");
   assert.equal(await dbl(`"1."`), "True\n1");
   assert.equal(await dbl(`".5"`), "True\n0.5");
-  assert.equal(await dbl(`"1e999"`), "True\nInfinity");
+  assert.equal(await dbl(`"1e999"`), "True\n∞");
   // 実物が False の形は False のまま（Number() の緩い解釈を排除）。
-  for (const bad of [`"0x10"`, `"0b101"`, `",100"`, `"1.5,5"`, `"1e1,0"`, `"1_000"`, `"1.5e"`, `"."`, `"$1.5"`, `"1 000"`, `"∞"`, `""`])
+  for (const bad of [`"0x10"`, `"0b101"`, `",100"`, `"1.5,5"`, `"1e1,0"`, `"1_000"`, `"1.5e"`, `"."`, `"$1.5"`, `"1 000"`, `"Infinity"`, `"-Infinity"`, `""`])
     assert.equal(await dbl(bad), "False\n0", bad);
   const int_ = async (s) => {
     const p = await first("csharp", `int n; bool ok = int.TryParse(${s}, out n); Console.WriteLine(ok); Console.WriteLine(n);`);
@@ -103,9 +106,12 @@ test("R24-N33/N34 C# TryParse follows the default styles and null returns False"
   assert.equal(await int_(`"1,000"`), "False\n0"); // Integer スタイルは桁区切りを認めない
   assert.equal(await int_(`"2147483648"`), "False\n0");
   assert.equal(await int_(`"42.0"`), "False\n0");
-  // N34：null は例外ではなく False。
-  assert.equal(await int_(`null`), "False\n0");
-  assert.equal(await dbl(`null`), "False\n0");
+  // N34：null を保持する文字列変数は例外ではなく False（この形は保持）。
+  // 修正バッチ100（CSC-04）で前提更新：null リテラルそのものは実 csc
+  // （dotnet 8.0.428 実測）で CS0121 の曖昧エラーになるため、リテラル形は
+  // そちらへ改める（R24-N34 の旧実測は変数形と混同していた）。
+  await expectError("csharp", `int n; bool ok = int.TryParse(null, out n); Console.WriteLine(ok);`, /CS0121/, "CompileError");
+  await expectError("csharp", `double x; bool ok = double.TryParse(null, out x); Console.WriteLine(ok);`, /CS0121/, "CompileError");
 });
 
 // ---------- R24-N15（C# 部分）: 整数リテラル直結のメンバーアクセス ----------

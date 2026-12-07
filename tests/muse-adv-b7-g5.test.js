@@ -61,7 +61,7 @@ test('G5 リファレンス：backlog の自群143件と name 集合が一致し
   }
   const byStatus = {};
   for (const it of referenceAdvanced) byStatus[it.status] = (byStatus[it.status] || 0) + 1;
-  assert.deepEqual(byStatus, { supported: 137, unverified: 6 });
+  assert.deepEqual(byStatus, { supported: 137, unsupported: 6 }); // X1：functools の6件（ディスクリプタ／関数属性のモデル外）を未対応化
 });
 
 /* ---------- F-04：例題照合 ---------- */
@@ -88,11 +88,17 @@ test('G5 F-04 対象外：matmul 系は既知の型では TypeError、インス�
   assert.deepEqual(outs(r), ['42']);
 });
 
-test('G5 未検証6件：呼び出すと未確定になり、エラーにはならない', async () => {
+test('G5 未検証5件：呼び出すと未確定になり、エラーにはならない', async () => {
+  // 第8試行 PYREF-B はこの件群を未対応停止へ変換したが、バッチ51統合裁定8で
+  // RG-730(c)(iii) の線引き（実在する名前のプレースホルダ登録は完走＋未確定値）
+  // を再適用し、本来の意味論へ復元した。経緯は台帳 RG-849 と統合報告書51。
+  // バッチ62（PYENGINE-R19-10）で total_ordering が実体化され、順序メソッドを
+  // 1つも持たないクラスは実 CPython 3.12.3 どおり ValueError になるため、
+  // 本リストから外し下で個別に固定した（旧ピンは未検証挙動そのものを固定
+  // していた。バッチ61のピン反転2件と同種の追随）。
   const programs = [
     'import functools\ndef f():\n    pass\nprint(functools.wraps(f))',
     'import functools\ndef f():\n    pass\ndef g():\n    pass\nprint(functools.update_wrapper(g, f))',
-    'import functools\nclass C:\n    pass\nprint(functools.total_ordering(C))',
     'import functools\nprint(functools.cached_property(len))',
     'import functools\nprint(functools.partialmethod(len))',
     'import functools\nprint(functools.singledispatchmethod(len))',
@@ -102,6 +108,11 @@ test('G5 未検証6件：呼び出すと未確定になり、エラーにはな�
     assert.deepEqual(errs(r), [], code);
     assert.match(outs(r)[0], /実行時に決まる/, code);
   }
+  // total_ordering：順序メソッド皆無のクラスは ValueError（実 CPython 3.12.3
+  // の文面 "must define at least one ordering operation: < > <= >=" と一致）。
+  await expectErr(
+    'import functools\nclass C:\n    pass\nprint(functools.total_ordering(C))',
+    /ValueError：must define at least one ordering operation/);
 });
 
 /* ---------- itertools ---------- */

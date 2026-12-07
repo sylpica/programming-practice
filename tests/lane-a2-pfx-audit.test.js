@@ -32,17 +32,22 @@ test("PFX-01 Atan2(1, 1) は π/4（Learn: Atan2(X, Y)）", async () => {
   assert.equal(await val("Atan2(1, 1)"), Math.PI / 4);
 });
 
-test("PFX-02 Weekday 日曜・月曜始まりは数値コード2で 7（列挙形は名指し停止）", async () => {
+test("PFX-02 Weekday 日曜・月曜始まりは数値コード2で 7（列挙形も解決する）", async () => {
   // 2026-11-15 は日曜日。Learn（function-datetime-parts）: コード2/11 は
   // 月曜=1〜日曜=7。
   assert.equal(await val("Weekday(Date(2026, 11, 15), 2)"), 7);
   assert.equal(await val("Weekday(Date(2026, 11, 15), 11)"), 7);
-  // StartOfWeek 列挙のメンバー参照はこのモデルでは解決できず、名前を
-  // 挙げて停止する（WeekNum／Sort と同じ開示方針。Weekday 項目の
-  // caution に開示を追加した）。
-  const err = await errOf("Set(r, Weekday(Date(2026, 11, 15), StartOfWeek.Monday))");
+  // ピン更新（バッチ105 CP4 修復レーン4で宣言）：従来は StartOfWeek
+  // 列挙のメンバー参照が解決できず名指し停止だったが、バッチ105 B
+  // （G01-N1 列挙型名前空間の登録）で列挙参照が解決するようになり、
+  // PFX-05（バッチ100 SL-01）の反転と同型の正当な挙動変更として
+  // Learn どおりの値へ更新する。無効メンバーは引き続きプロパティ名を
+  // 挙げて停止する。
+  assert.equal(await val("Weekday(Date(2026, 11, 15), StartOfWeek.Monday)"), 7);
+  assert.equal(await val("Weekday(Date(2026, 11, 15), StartOfWeek.Sunday)"), 1);
+  const err = await errOf("Set(r, Weekday(Date(2026, 11, 15), StartOfWeek.Foo))");
   assert.ok(err);
-  assert.match(err.message, /StartOfWeek/);
+  assert.match(err.message, /Foo/);
 });
 
 test("PFX-03 Weekday 種別12（火曜始まり）で日曜は 6", async () => {
@@ -55,11 +60,14 @@ test("PFX-04 Index の範囲外は Blank でなくエラー（Learn: function-fi
   assert.match(err.message, /Index/);
 });
 
-test("PFX-05 DateDiff の Quarters は 2（文字列形。列挙形は名指し停止）", async () => {
+test("PFX-05 DateDiff の Quarters は 2（文字列形・列挙形とも）", async () => {
+  // バッチ100 SL-01 で列挙解決を実装し、列挙形は名指し停止という従来の
+  // 固定を反転した。無効メンバーは引き続きプロパティ名を挙げて停止する。
   assert.equal(await val('DateDiff(Date(2026, 1, 1), Date(2026, 7, 1), "Quarters")'), 2);
-  const err = await errOf("Set(r, DateDiff(Date(2026, 1, 1), Date(2026, 7, 1), TimeUnit.Quarters))");
+  assert.equal(await val("DateDiff(Date(2026, 1, 1), Date(2026, 7, 1), TimeUnit.Quarters)"), 2);
+  const err = await errOf("Set(r, DateDiff(Date(2026, 1, 1), Date(2026, 7, 1), TimeUnit.Foo))");
   assert.ok(err);
-  assert.match(err.message, /TimeUnit/);
+  assert.match(err.message, /Foo/);
 });
 
 test("PFX-06 Sum は数値でない値を変換せず無視する（Learn: function-aggregates）", async () => {
@@ -112,8 +120,12 @@ test("PFX-16/24 定義域外は NaN や虚数を捏造せず停止する（挙�
   assert.ok(await errOf("Set(r, Sqrt(-1))"));
 });
 
-test("PFX-18 Value(\"1,000\") は値を捏造せず変換エラーで停止する（挙動の記録）", async () => {
-  assert.ok(await errOf('Set(r, Value("1,000"))'));
+test("PFX-18 Value(\"1,000\") は桁区切りとして 1000 に変換する（CONV-R8-XFUNC-FX で改訂）", async () => {
+  // 改訂理由: Microsoft Learn（function-value）の例表が Value("123,456")
+  // = 123456 を明示する一次情報が得られたため、旧記録（変換エラーで
+  // 停止）は実挙動と異なる欠陥側の記録として置き換える。証拠の詳細は
+  // docs/audit/CONV-R8-XFUNC-FX.md を参照。
+  assert.equal(await val('Value("1,000")'), 1000);
 });
 
 test("PFX-19 in は大小不区別、exactin は区別する（Learn: operators）", async () => {

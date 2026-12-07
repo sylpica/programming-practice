@@ -181,7 +181,7 @@ test("RG-379: semantics support text matches the shadowing behaviour per languag
     assert.ok(support.includes("シャドーイング）に対応します"), `${id}: ${support}`);
     assert.ok(support.includes("ブロックを抜けると外側の変数に戻ります"), `${id}: ${support}`);
     assert.ok(support.includes("同じスコープでの同名の再宣言はエラーとして停止します"), `${id}: ${support}`);
-    assert.ok(support.includes("大域変数と同名の変数を main の直下で宣言する形は、同一スコープとして停止します"), `${id}: ${support}`);
+    assert.ok(support.includes("大域変数と同名の変数を main の直下で宣言する形もシャドーイングとして対応します"), `${id}: ${support}`);
     assert.ok(!/未対応：[^。]*シャドーイング/.test(support), `${id}: ${support}`);
   }
   const csSupport = getDefinition("csharp").semantics.support;
@@ -194,7 +194,9 @@ test("RG-379: semantics support text matches the shadowing behaviour per languag
     const support = getDefinition(id).semantics.support;
     assert.ok(support.includes("複数宣言子"), `${id}: ${support}`);
     assert.ok(support.includes("多次元配列にも対応します"), `${id}: ${support}`);
-    assert.ok(support.includes("型推論（auto / var）"), `${id}: ${support}`);
+    // バッチ53 CFAM-CC：C++ の表明は言語別に精密化された（上記 RG-375 と同じ裁定）。
+    if (id === "cpp") assert.ok(support.includes("型推論（auto）は"), `${id}: ${support}`);
+    else assert.ok(support.includes("型推論（auto / var）"), `${id}: ${support}`);
     assert.ok(!support.includes("スコープのシャドーイング。"), `${id}: ${support}`);
   }
 });
@@ -231,21 +233,19 @@ test("RG-379 (observation D1): C++ for-body outermost redeclaration of the loop 
   assert.ok(errors(csR).some((e) => e.includes("CS0136")));
 });
 
-// D2：C／C++ の大域変数と同名の変数を main の直下で宣言する形は、
-// 実物ではシャドーイングとして合法だが、アプリは入口ブロックに
-// 大域宣言と main 本体を平坦化するため同一スコープとして停止する
-// （表明文にもその旨を明記した）。main 内の内側ブロックからは
-// 大域変数を隠せる。是正が決まったら本テストと表明文を更新すること。
-test("RG-379 (observation D2): a global can be shadowed from inner blocks but not at main's top level", async () => {
+// D2（バッチ105・CSC-05 で是正済み）：C／C++ の大域変数と同名の変数を
+// main の直下で宣言する形は、実 gcc／g++ どおりシャドーイングとして
+// 受理する（旧モデルは入口ブロック平坦化のため同一スコープとして
+// 停止していたが、第33試行 g01 の実測で虚偽拒否と確定し、CP0 裁定で
+// 是正対象になった）。main 内の内側ブロックからの遮蔽も従来どおり。
+test("RG-379 (observation D2, fixed in batch 105): a global can be shadowed at main's top level and from inner blocks", async () => {
   for (const id of ["c", "cpp"]) {
     const pre = id === "c" ? `#include <stdio.h>\nint a = 1;\n` : `#include <iostream>\nint a = 1;\n`;
     const mainOpen = `int main() {\n`;
     const mainClose = id === "c" ? ` return 0;\n}` : ` return 0;\n}`;
     const top = await run(id, `${pre}${mainOpen} int a = 2; ${P[id]("a")}${mainClose}`);
-    assert.ok(
-      errors(top).some((e) => e.includes("同じスコープで名前が重複しています：a")),
-      `${id} top-level -> ${JSON.stringify(errors(top))}`,
-    );
+    assert.deepEqual(errors(top), [], `${id} top-level -> ${JSON.stringify(errors(top))}`);
+    assert.equal(flat(top), "2", `${id} top-level`);
     const inner = await run(id, `${pre}${mainOpen} { int a = 2; ${P[id]("a")} } ${P[id]("a")}${mainClose}`);
     assert.deepEqual(errors(inner), [], `${id} inner -> ${JSON.stringify(errors(inner))}`);
     assert.equal(flat(inner), "21", `${id} inner`);

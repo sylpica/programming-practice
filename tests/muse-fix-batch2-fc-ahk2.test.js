@@ -142,7 +142,9 @@ test("r2 rows for the fixed AHK items match the definitions and keep their sha25
     "SetTitleMatchMode": "524505044244dbef1e292c91cba8a701e9c02d4d21516d74b54b9a6a65decf6e",
     "IsSet": "d71624cbc85a2010771a4179ac3cda6a8d087bb63058f3789598111dbff2a33f",
     "IsSetRef": "0b2c5e22dd044147fd27a657d7868dc7430bf07d1c1af00e8b8fd9e14192a2a8",
-    "A_*（組み込み変数）": "04bb7438fb485317d29c451ce786df39c5f579c35b23fdffe7380f75bad5e632",
+    // バッチ53 CATALOG：A_* の caution が是正され、個票行を同期して
+    // 正規方式で sha256 を再計算した（04bb7438… → 0439a9c9…）。
+    "A_*（組み込み変数）": "0439a9c9eea5dff45008c4113114b92ed1b70304e56d25373c7cbfd8e2831cf1",
   };
   for (const [name, sha] of Object.entries(expectedSha)) {
     const row = rows.find((r) => r.kind === "autohotkey" && r.name === name);
