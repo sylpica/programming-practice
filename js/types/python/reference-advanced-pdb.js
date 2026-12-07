@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "pdb.get_default_backend(...)",
   "description": "get_default_backend は pdb の関数。",
   "example": "import pdb\n# pdb.get_default_backend の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pdb.html#pdb.get_default_backend"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "pdb.set_default_backend(...)",
   "description": "set_default_backend は pdb の関数。",
   "example": "import pdb\n# pdb.set_default_backend の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pdb.html#pdb.set_default_backend"
  },
  {

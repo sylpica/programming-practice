@@ -6,9 +6,9 @@ export const referenceAdvanced = [
   "name": "pathlib.Path",
   "category": "標準ライブラリ",
   "syntax": "Path('a', 'b')",
-  "description": "具体パス（このプラットフォームでは PosixPath）のクラス。生成と純粋なパス操作は PurePath と同じ。ファイルシステム操作は未対応。",
+  "description": "具体パス（このプラットフォームでは PosixPath）のクラス。生成と純粋なパス操作は PurePath と同じ。ファイルシステム操作は仮想 FS に対して行う。",
   "example": "from pathlib import Path\nprint(Path('a/b/c.txt'))",
-  "caution": "実在のファイルには一切アクセスしない。",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path"
  },
@@ -17,9 +17,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.absolute()",
   "description": "現在の作業ディレクトリ基準で絶対パス化する（正規化はしない）。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').absolute())",
-  "caution": "本アプリの高度モードでは未対応です（現在の作業ディレクトリに依存するため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nprint(Path('/x/y').absolute())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.absolute"
  },
  {
@@ -37,9 +37,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.chmod(mode)",
   "description": "ファイルのモードを変更する。",
-  "example": "from pathlib import Path\nPath('a.txt').chmod(0o644)",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nPath('f.txt').chmod(0o600)\nprint(oct(Path('f.txt').stat().st_mode))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.chmod"
  },
  {
@@ -48,7 +48,7 @@ export const referenceAdvanced = [
   "syntax": "path.copy(target)",
   "description": "ファイルをコピーし、コピー先の Path を返す（3.14 追加）。",
   "example": "from pathlib import Path\nPath('a.txt').copy('b.txt')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない操作のため（pathlib への追加は 3.14 以降）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.copy"
  },
@@ -58,7 +58,7 @@ export const referenceAdvanced = [
   "syntax": "path.copy_into(target_dir)",
   "description": "ファイルをディレクトリ内へコピーする（3.14 追加）。",
   "example": "from pathlib import Path\nPath('a.txt').copy_into('dir')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない操作のため（pathlib への追加は 3.14 以降）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.copy_into"
  },
@@ -67,9 +67,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "Path.cwd()",
   "description": "現在の作業ディレクトリを返すクラスメソッド。",
-  "example": "from pathlib import Path\nprint(Path.cwd())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nimport os\nos.mkdir('d')\nos.chdir('d')\nprint(Path.cwd().name)",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.cwd"
  },
  {
@@ -77,9 +77,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.exists(follow_symlinks=True)",
   "description": "パスが存在すれば True。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').exists())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').exists(), Path('nope').exists())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.exists"
  },
  {
@@ -87,19 +87,19 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.expanduser()",
   "description": "先頭の ~ をホームディレクトリに展開する。",
-  "example": "from pathlib import Path\nprint(Path('~/a.txt').expanduser())",
-  "caution": "本アプリの高度モードでは未対応です（ホームディレクトリ（環境）に依存するため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nprint(Path('a/b').expanduser())",
+  "caution": "ホームディレクトリはモデルに無いため、~ の展開は行われず入力がそのまま返ります（os.path.expanduser と同じ扱い）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.expanduser"
  },
  {
   "name": "pathlib.Path.from_uri",
   "category": "標準ライブラリ",
   "syntax": "Path.from_uri(uri)",
-  "description": "file URI から Path を生成するクラスメソッド（3.14 追加）。file スキーム以外や localhost 以外のホストは ValueError。",
+  "description": "file URI から Path を生成するクラスメソッド（3.13 追加）。file スキーム以外や localhost 以外のホストは ValueError。",
   "example": "from pathlib import Path\nprint(Path.from_uri('file:///etc/hosts'))",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。pathlib への追加は 3.13 以降）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.from_uri"
  },
  {
@@ -107,9 +107,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.glob(pattern)",
   "description": "このディレクトリ直下でパターンにマッチするパスを生成する。",
-  "example": "from pathlib import Path\nprint(list(Path('.').glob('*.txt')))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nimport os\nos.makedirs('g/s')\nPath('g/a.txt').write_text('x')\nPath('g/s/b.txt').write_text('x')\nprint([sorted(str(p) for p in Path('g').glob('*.txt')), sorted(str(p) for p in Path('g').rglob('*.txt'))])",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.glob"
  },
  {
@@ -117,9 +117,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.group()",
   "description": "ファイルの所有グループ名を返す。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').group())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').group())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.group"
  },
  {
@@ -128,7 +128,7 @@ export const referenceAdvanced = [
   "syntax": "path.hardlink_to(target)",
   "description": "このパスへのハードリンクを作成する。",
   "example": "from pathlib import Path\nPath('link').hardlink_to('a.txt')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。リンクは仮想 FS の前提として再現しないため。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.hardlink_to"
  },
@@ -138,7 +138,7 @@ export const referenceAdvanced = [
   "syntax": "Path.home()",
   "description": "ホームディレクトリを返すクラスメソッド。",
   "example": "from pathlib import Path\nprint(Path.home())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。ホームディレクトリは環境変数 HOME とユーザ DB に依存し、仮想環境モデルでは確定できないため。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.home"
  },
@@ -148,7 +148,7 @@ export const referenceAdvanced = [
   "syntax": "path.info",
   "description": "パスのメタ情報（PathInfo）。3.14 追加。",
   "example": "from pathlib import Path\nprint(Path('a.txt').info.exists())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない操作のため（pathlib への追加は 3.14 以降）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.info"
  },
@@ -157,9 +157,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.is_block_device()",
   "description": "ブロックデバイスなら True。",
-  "example": "from pathlib import Path\nprint(Path('/dev/sda').is_block_device())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').is_block_device())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_block_device"
  },
  {
@@ -167,19 +167,19 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.is_char_device()",
   "description": "キャラクターデバイスなら True。",
-  "example": "from pathlib import Path\nprint(Path('/dev/null').is_char_device())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').is_char_device())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_char_device"
  },
  {
   "name": "pathlib.Path.is_dir",
   "category": "標準ライブラリ",
-  "syntax": "path.is_dir(follow_symlinks=True)",
-  "description": "ディレクトリなら True。",
-  "example": "from pathlib import Path\nprint(Path('dir').is_dir())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "syntax": "path.is_dir()",
+  "description": "ディレクトリなら True。follow_symlinks 引数は 3.13 で追加されたもので、モデル対象の CPython 3.12.3 の is_dir() には無い（本アプリでは互換のため受け付けるが、リンクを再現しないため結果は変わらない）。",
+  "example": "from pathlib import Path\nPath('d').mkdir()\nPath('d/f').touch()\nprint(Path('d').is_dir(), Path('d/f').is_dir())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_dir"
  },
  {
@@ -187,19 +187,19 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.is_fifo()",
   "description": "FIFO（名前付きパイプ）なら True。",
-  "example": "from pathlib import Path\nprint(Path('pipe').is_fifo())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').is_fifo())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_fifo"
  },
  {
   "name": "pathlib.Path.is_file",
   "category": "標準ライブラリ",
-  "syntax": "path.is_file(follow_symlinks=True)",
-  "description": "通常ファイルなら True。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').is_file())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "syntax": "path.is_file()",
+  "description": "通常ファイルなら True。follow_symlinks 引数は 3.13 で追加されたもので、モデル対象の CPython 3.12.3 の is_file() には無い（本アプリでは互換のため受け付けるが、リンクを再現しないため結果は変わらない）。",
+  "example": "from pathlib import Path\nPath('d').mkdir()\nPath('d/f').touch()\nprint(Path('d/f').is_file(), Path('d').is_file())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_file"
  },
  {
@@ -207,9 +207,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.is_junction()",
   "description": "ジャンクション（Windows）なら True。",
-  "example": "from pathlib import Path\nprint(Path('a').is_junction())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').is_junction())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_junction"
  },
  {
@@ -218,8 +218,8 @@ export const referenceAdvanced = [
   "syntax": "path.is_mount()",
   "description": "マウントポイントなら True。",
   "example": "from pathlib import Path\nprint(Path('/').is_mount())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_mount"
  },
  {
@@ -227,9 +227,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.is_socket()",
   "description": "ソケットなら True。",
-  "example": "from pathlib import Path\nprint(Path('sock').is_socket())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').is_socket())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_socket"
  },
  {
@@ -237,9 +237,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.is_symlink()",
   "description": "シンボリックリンクなら True。",
-  "example": "from pathlib import Path\nprint(Path('link').is_symlink())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').is_symlink())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.is_symlink"
  },
  {
@@ -247,9 +247,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.iterdir()",
   "description": "ディレクトリ直下のエントリを生成する。",
-  "example": "from pathlib import Path\nprint(list(Path('.').iterdir()))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('d').mkdir()\nPath('d/b.txt').touch()\nPath('d/a.txt').touch()\nprint(sorted(p.name for p in Path('d').iterdir()))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.iterdir"
  },
  {
@@ -257,9 +257,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.lchmod(mode)",
   "description": "シンボリックリンク自体のモードを変更する。",
-  "example": "from pathlib import Path\nPath('link').lchmod(0o644)",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nPath('f.txt').lchmod(0o640)\nprint(oct(Path('f.txt').stat().st_mode))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.lchmod"
  },
  {
@@ -267,9 +267,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.lstat()",
   "description": "リンクをたどらない stat 結果を返す。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').lstat())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').write_bytes(b'abc')\nprint(Path('f.txt').lstat().st_size)",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.lstat"
  },
  {
@@ -277,9 +277,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.mkdir(mode=0o777, parents=False, exist_ok=False)",
   "description": "ディレクトリを作成する。",
-  "example": "from pathlib import Path\nPath('newdir').mkdir()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('a/b/c').mkdir(parents=True)\nprint(Path('a/b/c').is_dir())\ntry:\n    Path('a').mkdir()\nexcept FileExistsError:\n    print('EEXIST')",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.mkdir"
  },
  {
@@ -288,7 +288,7 @@ export const referenceAdvanced = [
   "syntax": "path.move(target)",
   "description": "ファイル／ディレクトリを移動し、移動先の Path を返す（3.14 追加）。",
   "example": "from pathlib import Path\nPath('a.txt').move('b.txt')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない操作のため（pathlib への追加は 3.14 以降）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.move"
  },
@@ -298,7 +298,7 @@ export const referenceAdvanced = [
   "syntax": "path.move_into(target_dir)",
   "description": "ファイルをディレクトリ内へ移動する（3.14 追加）。",
   "example": "from pathlib import Path\nPath('a.txt').move_into('dir')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない操作のため（pathlib への追加は 3.14 以降）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.move_into"
  },
@@ -307,9 +307,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.open(mode='r', ...)",
   "description": "ファイルを開いてファイルオブジェクトを返す。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').open().read())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nf = Path('f.txt').open('w')\nf.write('abc')\nf.close()\nf = Path('f.txt').open()\nprint(f.read())\nf.close()",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.open"
  },
  {
@@ -317,9 +317,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.owner()",
   "description": "ファイルの所有ユーザー名を返す。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').owner())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').owner())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.owner"
  },
  {
@@ -327,9 +327,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.read_bytes()",
   "description": "ファイルの内容を bytes で返す。",
-  "example": "from pathlib import Path\nprint(Path('a.bin').read_bytes())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.bin').write_bytes(b'xy')\nprint(Path('f.bin').read_bytes())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.read_bytes"
  },
  {
@@ -337,9 +337,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.read_text(encoding=None, errors=None)",
   "description": "ファイルの内容を文字列で返す。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').read_text())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').write_text('a\\nb')\nprint(repr(Path('f.txt').read_text()))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.read_text"
  },
  {
@@ -347,9 +347,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.readlink()",
   "description": "シンボリックリンクのリンク先を Path で返す。",
-  "example": "from pathlib import Path\nprint(Path('link').readlink())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\ntry:\n    Path('f.txt').readlink()\nexcept OSError as e:\n    print(type(e).__name__, e.errno)",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.readlink"
  },
  {
@@ -357,9 +357,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.rename(target)",
   "description": "名前を変更し、新しい Path を返す。",
-  "example": "from pathlib import Path\nPath('a.txt').rename('b.txt')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('a.txt').write_text('1')\nprint(Path('a.txt').rename('b.txt'))\nprint(Path('b.txt').exists(), Path('a.txt').exists())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.rename"
  },
  {
@@ -367,9 +367,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.replace(target)",
   "description": "名前を変更する（移動先が存在しても置き換える）。",
-  "example": "from pathlib import Path\nPath('a.txt').replace('b.txt')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('a.txt').write_text('1')\nprint(Path('a.txt').replace('b.txt'))\nprint(Path('b.txt').exists(), Path('a.txt').exists())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.replace"
  },
  {
@@ -377,9 +377,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.resolve(strict=False)",
   "description": "絶対パス化し、シンボリックリンクを解決する。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').resolve())",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nimport os\nos.makedirs('x/y')\nos.chdir('x')\nprint(Path('y/../z.txt').resolve().name)\ntry:\n    Path('nope').resolve(strict=True)\nexcept FileNotFoundError:\n    print('FNF')",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.resolve"
  },
  {
@@ -387,9 +387,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.rglob(pattern)",
   "description": "再帰的にパターンにマッチするパスを生成する。",
-  "example": "from pathlib import Path\nprint(list(Path('.').rglob('*.txt')))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nimport os\nos.makedirs('g/s')\nPath('g/a.txt').write_text('x')\nPath('g/s/b.txt').write_text('x')\nprint(sorted(str(p) for p in Path('g').rglob('*.txt')))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.rglob"
  },
  {
@@ -397,9 +397,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.rmdir()",
   "description": "空のディレクトリを削除する。",
-  "example": "from pathlib import Path\nPath('emptydir').rmdir()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('d').mkdir()\nPath('d/f').touch()\ntry:\n    Path('d').rmdir()\nexcept OSError as e:\n    print('errno', e.errno)\nPath('d/f').unlink()\nPath('d').rmdir()\nprint(Path('d').exists())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.rmdir"
  },
  {
@@ -407,9 +407,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.samefile(other_path)",
   "description": "同じファイルを指していれば True。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').samefile('a.txt'))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').samefile('f.txt'), Path('f.txt').samefile(Path('f.txt')))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.samefile"
  },
  {
@@ -417,9 +417,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.stat(follow_symlinks=True)",
   "description": "stat 結果を返す。",
-  "example": "from pathlib import Path\nprint(Path('a.txt').stat().st_size)",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').write_bytes(b'abc')\nprint(Path('f.txt').stat().st_size)",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.stat"
  },
  {
@@ -428,7 +428,7 @@ export const referenceAdvanced = [
   "syntax": "path.symlink_to(target)",
   "description": "このパスを指すシンボリックリンクを作成する。",
   "example": "from pathlib import Path\nPath('link').symlink_to('a.txt')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。リンクは仮想 FS の前提として再現しないため。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.symlink_to"
  },
@@ -437,9 +437,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.touch(mode=0o666, exist_ok=True)",
   "description": "ファイルを作成／タイムスタンプを更新する。",
-  "example": "from pathlib import Path\nPath('a.txt').touch()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nprint(Path('f.txt').exists())\ntry:\n    Path('f.txt').touch(exist_ok=False)\nexcept FileExistsError:\n    print('EEXIST')",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.touch"
  },
  {
@@ -447,9 +447,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.unlink(missing_ok=False)",
   "description": "ファイルを削除する。",
-  "example": "from pathlib import Path\nPath('a.txt').unlink()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nPath('f.txt').touch()\nPath('f.txt').unlink()\nprint(Path('f.txt').exists())\nPath('f.txt').unlink(missing_ok=True)\nprint('ok')",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.unlink"
  },
  {
@@ -458,7 +458,7 @@ export const referenceAdvanced = [
   "syntax": "path.walk(top_down=True, ...)",
   "description": "ディレクトリツリーを走査する（os.walk と同様）。",
   "example": "from pathlib import Path\nprint(list(Path('.').walk()))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。ジェネレータの再開時意味論（yield 後に呼び出し側が書き換えた dirnames リストを再読して剪定する仕様）を、本エンジンの値モデル（イテレータは全件実体化か、枯渇シグナルを外部から生成できない pull 型のみ）では再現できないため。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.walk"
  },
@@ -467,9 +467,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.write_bytes(data)",
   "description": "bytes をファイルに書き込む。",
-  "example": "from pathlib import Path\nPath('a.bin').write_bytes(b'x')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nprint(Path('f.bin').write_bytes(b'xy'))\nprint(Path('f.bin').read_bytes())",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.write_bytes"
  },
  {
@@ -477,9 +477,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "path.write_text(data, encoding=None, errors=None)",
   "description": "文字列をファイルに書き込む。",
-  "example": "from pathlib import Path\nPath('a.txt').write_text('hello')",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへのアクセスが必要なため）。",
-  "status": "unsupported",
+  "example": "from pathlib import Path\nprint(Path('f.txt').write_text('a\\nb'))\nprint(repr(Path('f.txt').read_text()))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.Path.write_text"
  },
  {
@@ -538,8 +538,8 @@ export const referenceAdvanced = [
   "syntax": "path.full_match(pattern)",
   "description": "パス全体を glob パターンと照合する（3.13 追加）。** はパス区切りをまたぐ。",
   "example": "from pathlib import PurePosixPath\nprint(PurePosixPath('a/b.py').full_match('a/*.py'))",
-  "caution": "大文字小文字の区別は flavor に従う（POSIX は区別する、Windows はしない）。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。pathlib への追加は 3.13 以降）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.PurePath.full_match"
  },
  {
@@ -618,8 +618,8 @@ export const referenceAdvanced = [
   "syntax": "path.parser",
   "description": "パス文字列の解析に使う os.path モジュール相当（posixpath / ntpath）。",
   "example": "from pathlib import PurePosixPath\nprint(PurePosixPath('a').parser)",
-  "caution": "モジュールオブジェクト自体は他群の担当範囲のため、本群では未検証（値の同一性は確定しない）。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.PurePath.parser"
  },
  {
@@ -748,18 +748,18 @@ export const referenceAdvanced = [
   "syntax": "pathlib.UnsupportedOperation",
   "description": "このプラットフォームでサポートされない操作を行ったときに送出される例外（NotImplementedError のサブクラス）。",
   "example": "from pathlib import WindowsPath, UnsupportedOperation\ntry:\n    WindowsPath('C:/a')\nexcept UnsupportedOperation:\n    print('UnsupportedOperation')",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（pathlib.UnsupportedOperation は Python 3.13 で追加された例外で、モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.UnsupportedOperation"
  },
  {
   "name": "pathlib.WindowsPath",
   "category": "標準ライブラリ",
   "syntax": "WindowsPath('C:/a')",
-  "description": "Windows 具体パス。POSIX 環境で生成すると UnsupportedOperation が送出される（CPython の POSIX での動作そのもの）。",
+  "description": "Windows 具体パス。POSIX 環境では生成できない（CPython 3.12.3 では NotImplementedError、3.13 以降では pathlib.UnsupportedOperation が送出される）。",
   "example": "from pathlib import WindowsPath, UnsupportedOperation\ntry:\n    WindowsPath('C:/a')\nexcept UnsupportedOperation:\n    print('cannot instantiate')",
-  "caution": "本アプリの実行環境は POSIX 相当のため、生成は常に UnsupportedOperation になる。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 では、POSIX 上の WindowsPath 生成は NotImplementedError を送出し、pathlib.UnsupportedOperation 自体が存在しないため（3.13 で追加））。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.WindowsPath"
  },
 ];

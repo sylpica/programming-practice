@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.resources.Anchor(...)",
   "description": "Anchor は importlib.resources のクラス。",
   "example": "import importlib.resources\n# importlib.resources.Anchor の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.resources.html#importlib.resources.Anchor"
  },
  {

@@ -129,7 +129,7 @@ export const referenceAdvanced = [
   "syntax": "lexer.instream",
   "description": "入力ストリーム。本アプリでは入力した文字列そのものを返す近似。",
   "example": "import shlex\nprint(shlex.shlex('a b').instream)",
-  "caution": "CPython ではファイルオブジェクトが入る。本アプリでは文字列を返すため未検証。",
+  "caution": "入力ストリームの読み取り位置と字句解析の進行が連動しないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/shlex.html#shlex.shlex.instream"
  },
@@ -169,7 +169,7 @@ export const referenceAdvanced = [
   "syntax": "lexer.commenters",
   "description": "コメント開始文字の文字列。デフォルトは '#'。",
   "example": "import shlex\nprint(repr(shlex.shlex('a').commenters))",
-  "caution": "属性への代入は本アプリのエンジンでは未対応（読み取りのみ）。",
+  "caution": "属性への代入もできます（代入した値を読み戻せます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/shlex.html#shlex.shlex.commenters"
  },
@@ -179,7 +179,7 @@ export const referenceAdvanced = [
   "syntax": "lexer.wordchars",
   "description": "単語を構成する文字の集合。デフォルトは英数字と '_' など。",
   "example": "import shlex\nprint(shlex.shlex('a', posix=True).wordchars)",
-  "caution": "属性への代入は本アプリのエンジンでは未対応（読み取りのみ）。",
+  "caution": "属性への代入もできます（代入した値を読み戻せます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/shlex.html#shlex.shlex.wordchars"
  },
@@ -189,7 +189,7 @@ export const referenceAdvanced = [
   "syntax": "lexer.whitespace",
   "description": "トークンの区切りになる空白文字の文字列。デフォルトは ' \\t\\r\\n'。",
   "example": "import shlex\nprint(repr(shlex.shlex('a').whitespace))",
-  "caution": "属性への代入は本アプリのエンジンでは未対応（読み取りのみ）。",
+  "caution": "属性への代入もできます（代入した値を読み戻せます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/shlex.html#shlex.shlex.whitespace"
  },
@@ -209,7 +209,7 @@ export const referenceAdvanced = [
   "syntax": "lexer.quotes",
   "description": "引用符として扱う文字。デフォルトは '\\'\"'。",
   "example": "import shlex\nprint(repr(shlex.shlex('a').quotes))",
-  "caution": "属性への代入は本アプリのエンジンでは未対応（読み取りのみ）。",
+  "caution": "属性への代入もできます（代入した値を読み戻せます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/shlex.html#shlex.shlex.quotes"
  },

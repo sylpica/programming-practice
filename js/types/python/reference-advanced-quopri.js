@@ -15,7 +15,7 @@ export const referenceAdvanced = [
  {
   "name": "quopri.decodestring",
   "category": "Quoted-Printable",
-  "syntax": "decodestring(input, header=False)",
+  "syntax": "decodestring(s, header=False)",
   "description": "quoted-printable をデコードする。header=True では _ を空白として扱う。",
   "example": "import quopri\nprint(quopri.decodestring('a=20b'))",
   "caution": "",
@@ -37,10 +37,10 @@ export const referenceAdvanced = [
  {
   "name": "quopri.encodestring",
   "category": "Quoted-Printable",
-  "syntax": "encodestring(input, quotetabs=False, header=False)",
+  "syntax": "encodestring(s, quotetabs=False, header=False)",
   "description": "バイト列を quoted-printable 形式にする。binascii.b2a_qp と同じ規則。",
-  "example": "import quopri\nprint(quopri.encodestring('a b'))",
-  "caution": "入力の bytes リテラルはこの環境では未確定値になるため、文字列入力を使う。",
+  "example": "import quopri\nprint(quopri.encodestring(b'a b'))",
+  "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/quopri.html",
   "returns": "bytes"

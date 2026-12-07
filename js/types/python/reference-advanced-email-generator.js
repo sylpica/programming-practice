@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.BytesGenerator",
   "description": "email.generator のクラス「BytesGenerator」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.BytesGenerator"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.BytesGenerator.clone()",
   "description": "email.generator のメソッド「BytesGenerator.clone」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.BytesGenerator.clone"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.BytesGenerator.flatten()",
   "description": "email.generator のメソッド「BytesGenerator.flatten」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.BytesGenerator.flatten"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.BytesGenerator.write()",
   "description": "email.generator のメソッド「BytesGenerator.write」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.BytesGenerator.write"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.DecodedGenerator",
   "description": "email.generator のクラス「DecodedGenerator」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.DecodedGenerator"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.Generator",
   "description": "email.generator のクラス「Generator」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.Generator"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.Generator.clone()",
   "description": "email.generator のメソッド「Generator.clone」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.Generator.clone"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.Generator.flatten()",
   "description": "email.generator のメソッド「Generator.flatten」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.Generator.flatten"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "email.generator.Generator.write()",
   "description": "email.generator のメソッド「Generator.write」。詳細は公式ドキュメントを参照。",
   "example": "import email.generator",
-  "caution": "未検証です。出力先ファイルオブジェクトとポリシー折り畳みの相互作用を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "メッセージの平坦化・書き出しは出力路と一体で再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.generator.html#email.generator.Generator.write"
  }
 ];

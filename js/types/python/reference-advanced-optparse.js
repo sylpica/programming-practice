@@ -4,7 +4,7 @@ export const referenceAdvanced = [
  {
   "name": "optparse.AmbiguousOptionError",
   "category": "標準ライブラリ",
-  "syntax": "optparse.AmbiguousOptionError(msg)",
+  "syntax": "optparse.AmbiguousOptionError(opt_str, possibilities)",
   "description": "AmbiguousOptionError は optparse の例外クラス。",
   "example": "import optparse\np = optparse.OptionParser()\np.add_option('--foo', type='int', default=3)\nvalues, args = p.parse_args(['--foo', '5'])\nprint(values.foo)",
   "caution": "",
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "optparse.Option.TYPE_CHECKER",
   "description": "Option.TYPE_CHECKER は optparse の属性。",
   "example": "import optparse\n# optparse.Option.TYPE_CHECKER の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "型チェック関数を値に持つ辞書で、関数を要素に持つ辞書を返す基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/optparse.html#optparse.Option.TYPE_CHECKER"
  },
  {
@@ -214,7 +214,7 @@ export const referenceAdvanced = [
  {
   "name": "optparse.OptionConflictError",
   "category": "標準ライブラリ",
-  "syntax": "optparse.OptionConflictError(msg)",
+  "syntax": "optparse.OptionConflictError(msg, option)",
   "description": "OptionConflictError は optparse の例外クラス。",
   "example": "import optparse\np = optparse.OptionParser()\np.add_option('--foo', type='int', default=3)\nvalues, args = p.parse_args(['--foo', '5'])\nprint(values.foo)",
   "caution": "",
@@ -224,7 +224,7 @@ export const referenceAdvanced = [
  {
   "name": "optparse.OptionError",
   "category": "標準ライブラリ",
-  "syntax": "optparse.OptionError(msg)",
+  "syntax": "optparse.OptionError(msg, option)",
   "description": "OptionError は optparse の例外クラス。",
   "example": "import optparse\np = optparse.OptionParser()\np.add_option('--foo', type='int', default=3)\nvalues, args = p.parse_args(['--foo', '5'])\nprint(values.foo)",
   "caution": "",
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "optparse.OptionParser.get_option_group(...)",
   "description": "OptionParser.get_option_group は optparse のメソッド。",
   "example": "import optparse\n# optparse.OptionParser.get_option_group の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "タイトル文字列では実機と同じく None を返し、オプション文字列（「-v」など）では所属グループを返します（どちらも確認済み）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/optparse.html#optparse.OptionParser.get_option_group"
  },
  {

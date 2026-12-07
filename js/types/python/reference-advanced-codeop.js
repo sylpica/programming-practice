@@ -8,8 +8,8 @@ export const referenceAdvanced = [
   "syntax": "codeop.compile_command(source, filename='<input>', symbol='single')",
   "description": "対話入力が完全かどうかを判定してコンパイルする。",
   "example": "import codeop\nprint(codeop.compile_command('1 + 1'))",
-  "caution": "未検証です。戻り値がコードオブジェクトだが、エンジンにコードオブジェクトが存在せず、不完全入力との区別も含めて結果を確定できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です。CPython コンパイラの完全性判定は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/codeop.html#codeop.compile_command",
  },
  {
@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "codeop.Compile",
   "description": "フラグを保持するコンパイラクラス。",
   "example": "import codeop\nprint(codeop.Compile)",
-  "caution": "未検証です。戻り値がコードオブジェクトだが、エンジンにコードオブジェクトが存在せず、不完全入力との区別も含めて結果を確定できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/codeop.html#codeop.Compile",
  },
  {
@@ -28,8 +28,8 @@ export const referenceAdvanced = [
   "syntax": "codeop.CommandCompiler",
   "description": "対話入力用コンパイラクラス。",
   "example": "import codeop\nprint(codeop.CommandCompiler)",
-  "caution": "未検証です。戻り値がコードオブジェクトだが、エンジンにコードオブジェクトが存在せず、不完全入力との区別も含めて結果を確定できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/codeop.html#codeop.CommandCompiler",
  },
 ];

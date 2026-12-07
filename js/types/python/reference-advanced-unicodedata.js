@@ -9,8 +9,8 @@ export const referenceAdvanced = [
   "syntax": "unicodedata.unidata_version",
   "description": "このモジュールが使う Unicode データベースのバージョン文字列。",
   "example": "import unicodedata\nprint(unicodedata.unidata_version)",
-  "caution": "実行環境（ブラウザ）の Unicode バージョンに依存するため、本アプリでは値を確定できず未検証。",
-  "status": "unverified",
+  "caution": "値は 15.0.0 として再現します（実行環境の Unicode バージョンには依存しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unicodedata.html#unicodedata.unidata_version"
  },
  {
@@ -19,7 +19,7 @@ export const referenceAdvanced = [
   "syntax": "unicodedata.ucd_3_2_0",
   "description": "Unicode 3.2.0 のデータベースオブジェクト。プログラム ID の正規化など互換目的で使われる。",
   "example": "import unicodedata\nprint(type(unicodedata.ucd_3_2_0))",
-  "caution": "3.2.0 のデータベース自体を保持していないため未検証。",
+  "caution": "Unicode 3.2.0 の旧データセット（データベースオブジェクト）を保持していないため、その値を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/unicodedata.html#unicodedata.ucd_3_2_0"
  },
@@ -119,7 +119,7 @@ export const referenceAdvanced = [
   "syntax": "unicodedata.isxidstart(chr)",
   "description": "文字が XID_Start（識別子の先頭に使える文字）なら True を返す。",
   "example": "import unicodedata\nprint(unicodedata.isxidstart('a'), unicodedata.isxidstart('5'), unicodedata.isxidstart('_'))",
-  "caution": "表は CPython 3.12.3 の str.isidentifier の性質から全コードポイント走査で生成した転記。",
+  "caution": "表は CPython 3.12.3 の str.isidentifier の性質から全コードポイント走査で生成した転記。この関数自体はモデル対象の CPython 3.12.3 には存在しない（新しい版で追加）。本アプリでは新しい版の公式ドキュメントに基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unicodedata.html#unicodedata.isxidstart"
  },
@@ -129,7 +129,7 @@ export const referenceAdvanced = [
   "syntax": "unicodedata.isxidcontinue(chr)",
   "description": "文字が XID_Continue（識別子の2文字目以降に使える文字）なら True を返す。",
   "example": "import unicodedata\nprint(unicodedata.isxidcontinue('5'), unicodedata.isxidcontinue(' '))",
-  "caution": "表は CPython 3.12.3 の str.isidentifier の性質から全コードポイント走査で生成した転記。",
+  "caution": "表は CPython 3.12.3 の str.isidentifier の性質から全コードポイント走査で生成した転記。この関数自体はモデル対象の CPython 3.12.3 には存在しない（新しい版で追加）。本アプリでは新しい版の公式ドキュメントに基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unicodedata.html#unicodedata.isxidcontinue"
  },

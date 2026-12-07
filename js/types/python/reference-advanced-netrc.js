@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "netrc.NetrcParseError.filename",
   "description": "netrc の属性「NetrcParseError.filename」。詳細は公式ドキュメントを参照。",
   "example": "import netrc",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ファイル解析時に生成される例外の属性で、解析基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/netrc.html#netrc.NetrcParseError.filename"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "netrc.NetrcParseError.lineno",
   "description": "netrc の属性「NetrcParseError.lineno」。詳細は公式ドキュメントを参照。",
   "example": "import netrc",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ファイル解析時に生成される例外の属性で、解析基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/netrc.html#netrc.NetrcParseError.lineno"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "netrc.NetrcParseError.msg",
   "description": "netrc の属性「NetrcParseError.msg」。詳細は公式ドキュメントを参照。",
   "example": "import netrc",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ファイル解析時に生成される例外の属性で、解析基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/netrc.html#netrc.NetrcParseError.msg"
  },
  {

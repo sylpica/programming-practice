@@ -529,8 +529,8 @@ export const referenceAdvanced = [
   "syntax": "math.fma(x, y, z)",
   "description": "融合積和 x*y + z を、途中で丸めずに計算する（Python 3.13以降）。",
   "example": "import math\nprint(math.fma(2, 3, 4))",
-  "caution": "x * y + z と違い、積の段階で丸め誤差が出ない。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。math.fma は Python 3.13 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/math.html#math.fma"
  },
  {
@@ -539,8 +539,8 @@ export const referenceAdvanced = [
   "syntax": "math.fmax(x, y)",
   "description": "2値のうち大きい方を返す。片方が NaN なら他方を返す（Python 3.15以降）。",
   "example": "import math\nprint(math.fmax(1, 2))",
-  "caution": "組み込み max と違い NaN を伝播させない。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。math.fmax は Python 3.15 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/math.html#math.fmax"
  },
  {
@@ -549,8 +549,8 @@ export const referenceAdvanced = [
   "syntax": "math.fmin(x, y)",
   "description": "2値のうち小さい方を返す。片方が NaN なら他方を返す（Python 3.15以降）。",
   "example": "import math\nprint(math.fmin(1, 2))",
-  "caution": "組み込み min と違い NaN を伝播させない。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。math.fmin は Python 3.15 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/math.html#math.fmin"
  },
  {
@@ -559,8 +559,8 @@ export const referenceAdvanced = [
   "syntax": "math.signbit(x)",
   "description": "x の符号ビットが立っているか（負か）を返す（Python 3.15以降）。",
   "example": "import math\nprint(math.signbit(-0.0))",
-  "caution": "-0.0 でも True になる。x < 0 の判定とは異なる。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。math.signbit は Python 3.15 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/math.html#math.signbit"
  },
  {
@@ -569,8 +569,8 @@ export const referenceAdvanced = [
   "syntax": "math.isnormal(x)",
   "description": "x が正規化数（有限で、0 でなく、非正規化数でない）かを返す（Python 3.15以降）。",
   "example": "import math\nprint(math.isnormal(1.0))",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。math.isnormal は Python 3.15 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/math.html#math.isnormal"
  },
  {
@@ -579,8 +579,8 @@ export const referenceAdvanced = [
   "syntax": "math.issubnormal(x)",
   "description": "x が非正規化数かを返す（Python 3.15以降）。",
   "example": "import math\nprint(math.issubnormal(5e-324))",
-  "caution": "0 は非正規化数ではない。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。math.issubnormal は Python 3.15 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/math.html#math.issubnormal"
  }
 ];

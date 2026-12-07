@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr",
   "description": "xml.dom のクラス「Attr」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.isId",
   "description": "xml.dom の属性「Attr.isId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.isId"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.localName",
   "description": "xml.dom の属性「Attr.localName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.localName"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.name",
   "description": "xml.dom の属性「Attr.name」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.name"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.ownerElement",
   "description": "xml.dom の属性「Attr.ownerElement」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.ownerElement"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.prefix",
   "description": "xml.dom の属性「Attr.prefix」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.prefix"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.specified",
   "description": "xml.dom の属性「Attr.specified」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.specified"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Attr.value",
   "description": "xml.dom の属性「Attr.value」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Attr.value"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CDATASection",
   "description": "xml.dom のクラス「CDATASection」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CDATASection"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData",
   "description": "xml.dom のクラス「CharacterData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.appendData()",
   "description": "xml.dom のメソッド「CharacterData.appendData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.appendData"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.data",
   "description": "xml.dom の属性「CharacterData.data」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.data"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.deleteData()",
   "description": "xml.dom のメソッド「CharacterData.deleteData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.deleteData"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.insertData()",
   "description": "xml.dom のメソッド「CharacterData.insertData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.insertData"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.length",
   "description": "xml.dom の属性「CharacterData.length」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.length"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.replaceData()",
   "description": "xml.dom のメソッド「CharacterData.replaceData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.replaceData"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.CharacterData.substringData()",
   "description": "xml.dom のメソッド「CharacterData.substringData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.CharacterData.substringData"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Comment",
   "description": "xml.dom のクラス「Comment」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Comment"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Comment.data",
   "description": "xml.dom の属性「Comment.data」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Comment.data"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DOMImplementation",
   "description": "xml.dom のクラス「DOMImplementation」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DOMImplementation"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DOMImplementation.createDocument()",
   "description": "xml.dom のメソッド「DOMImplementation.createDocument」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DOMImplementation.createDocument"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DOMImplementation.createDocumentType()",
   "description": "xml.dom のメソッド「DOMImplementation.createDocumentType」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DOMImplementation.createDocumentType"
  },
  {
@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DOMImplementation.hasFeature()",
   "description": "xml.dom のメソッド「DOMImplementation.hasFeature」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DOMImplementation.hasFeature"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document",
   "description": "xml.dom のクラス「Document」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createAttribute()",
   "description": "xml.dom のメソッド「Document.createAttribute」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createAttribute"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createAttributeNS()",
   "description": "xml.dom のメソッド「Document.createAttributeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createAttributeNS"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createCDATASection()",
   "description": "xml.dom のメソッド「Document.createCDATASection」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createCDATASection"
  },
  {
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createComment()",
   "description": "xml.dom のメソッド「Document.createComment」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createComment"
  },
  {
@@ -307,8 +307,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createDocumentFragment()",
   "description": "xml.dom のメソッド「Document.createDocumentFragment」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createDocumentFragment"
  },
  {
@@ -317,8 +317,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createElement()",
   "description": "xml.dom のメソッド「Document.createElement」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createElement"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createElementNS()",
   "description": "xml.dom のメソッド「Document.createElementNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createElementNS"
  },
  {
@@ -337,8 +337,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createProcessingInstruction()",
   "description": "xml.dom のメソッド「Document.createProcessingInstruction」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createProcessingInstruction"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.createTextNode()",
   "description": "xml.dom のメソッド「Document.createTextNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.createTextNode"
  },
  {
@@ -357,8 +357,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.doctype",
   "description": "xml.dom の属性「Document.doctype」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.doctype"
  },
  {
@@ -367,8 +367,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.documentElement",
   "description": "xml.dom の属性「Document.documentElement」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.documentElement"
  },
  {
@@ -377,8 +377,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.documentURI",
   "description": "xml.dom の属性「Document.documentURI」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.documentURI"
  },
  {
@@ -387,8 +387,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.getElementById()",
   "description": "xml.dom のメソッド「Document.getElementById」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.getElementById"
  },
  {
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.getElementsByTagName()",
   "description": "xml.dom のメソッド「Document.getElementsByTagName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.getElementsByTagName"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.getElementsByTagNameNS()",
   "description": "xml.dom のメソッド「Document.getElementsByTagNameNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.getElementsByTagNameNS"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.implementation",
   "description": "xml.dom の属性「Document.implementation」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.implementation"
  },
  {
@@ -427,8 +427,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.importNode()",
   "description": "xml.dom のメソッド「Document.importNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.importNode"
  },
  {
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.renameNode()",
   "description": "xml.dom のメソッド「Document.renameNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.renameNode"
  },
  {
@@ -447,8 +447,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Document.strictErrorChecking",
   "description": "xml.dom の属性「Document.strictErrorChecking」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Document.strictErrorChecking"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentFragment",
   "description": "xml.dom のクラス「DocumentFragment」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentFragment"
  },
  {
@@ -467,8 +467,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType",
   "description": "xml.dom のクラス「DocumentType」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType"
  },
  {
@@ -477,8 +477,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType.entities",
   "description": "xml.dom の属性「DocumentType.entities」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType.entities"
  },
  {
@@ -487,8 +487,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType.internalSubset",
   "description": "xml.dom の属性「DocumentType.internalSubset」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType.internalSubset"
  },
  {
@@ -497,8 +497,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType.name",
   "description": "xml.dom の属性「DocumentType.name」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType.name"
  },
  {
@@ -507,8 +507,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType.notations",
   "description": "xml.dom の属性「DocumentType.notations」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType.notations"
  },
  {
@@ -517,8 +517,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType.publicId",
   "description": "xml.dom の属性「DocumentType.publicId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType.publicId"
  },
  {
@@ -527,8 +527,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.DocumentType.systemId",
   "description": "xml.dom の属性「DocumentType.systemId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.DocumentType.systemId"
  },
  {
@@ -557,8 +557,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element",
   "description": "xml.dom のクラス「Element」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element"
  },
  {
@@ -567,8 +567,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.getAttribute()",
   "description": "xml.dom のメソッド「Element.getAttribute」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.getAttribute"
  },
  {
@@ -577,8 +577,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.getAttributeNS()",
   "description": "xml.dom のメソッド「Element.getAttributeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.getAttributeNS"
  },
  {
@@ -587,8 +587,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.getAttributeNode()",
   "description": "xml.dom のメソッド「Element.getAttributeNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.getAttributeNode"
  },
  {
@@ -597,8 +597,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.getAttributeNodeNS()",
   "description": "xml.dom のメソッド「Element.getAttributeNodeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.getAttributeNodeNS"
  },
  {
@@ -607,8 +607,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.getElementsByTagName()",
   "description": "xml.dom のメソッド「Element.getElementsByTagName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.getElementsByTagName"
  },
  {
@@ -617,8 +617,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.getElementsByTagNameNS()",
   "description": "xml.dom のメソッド「Element.getElementsByTagNameNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.getElementsByTagNameNS"
  },
  {
@@ -627,8 +627,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.hasAttribute()",
   "description": "xml.dom のメソッド「Element.hasAttribute」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.hasAttribute"
  },
  {
@@ -637,8 +637,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.hasAttributeNS()",
   "description": "xml.dom のメソッド「Element.hasAttributeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.hasAttributeNS"
  },
  {
@@ -647,8 +647,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.removeAttribute()",
   "description": "xml.dom のメソッド「Element.removeAttribute」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.removeAttribute"
  },
  {
@@ -657,8 +657,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.removeAttributeNS()",
   "description": "xml.dom のメソッド「Element.removeAttributeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.removeAttributeNS"
  },
  {
@@ -667,8 +667,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.removeAttributeNode()",
   "description": "xml.dom のメソッド「Element.removeAttributeNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.removeAttributeNode"
  },
  {
@@ -677,8 +677,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setAttribute()",
   "description": "xml.dom のメソッド「Element.setAttribute」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setAttribute"
  },
  {
@@ -687,8 +687,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setAttributeNS()",
   "description": "xml.dom のメソッド「Element.setAttributeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setAttributeNS"
  },
  {
@@ -697,8 +697,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setAttributeNode()",
   "description": "xml.dom のメソッド「Element.setAttributeNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setAttributeNode"
  },
  {
@@ -707,8 +707,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setAttributeNodeNS()",
   "description": "xml.dom のメソッド「Element.setAttributeNodeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setAttributeNodeNS"
  },
  {
@@ -717,8 +717,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setIdAttribute()",
   "description": "xml.dom のメソッド「Element.setIdAttribute」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setIdAttribute"
  },
  {
@@ -727,8 +727,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setIdAttributeNS()",
   "description": "xml.dom のメソッド「Element.setIdAttributeNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setIdAttributeNS"
  },
  {
@@ -737,8 +737,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.setIdAttributeNode()",
   "description": "xml.dom のメソッド「Element.setIdAttributeNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.setIdAttributeNode"
  },
  {
@@ -747,8 +747,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Element.tagName",
   "description": "xml.dom の属性「Element.tagName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Element.tagName"
  },
  {
@@ -757,8 +757,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Entity",
   "description": "xml.dom のクラス「Entity」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Entity"
  },
  {
@@ -767,8 +767,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Entity.notationName",
   "description": "xml.dom の属性「Entity.notationName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Entity.notationName"
  },
  {
@@ -777,8 +777,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Entity.publicId",
   "description": "xml.dom の属性「Entity.publicId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Entity.publicId"
  },
  {
@@ -787,8 +787,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Entity.systemId",
   "description": "xml.dom の属性「Entity.systemId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Entity.systemId"
  },
  {
@@ -987,8 +987,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap",
   "description": "xml.dom のクラス「NamedNodeMap」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap"
  },
  {
@@ -997,8 +997,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.getNamedItem()",
   "description": "xml.dom のメソッド「NamedNodeMap.getNamedItem」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.getNamedItem"
  },
  {
@@ -1007,8 +1007,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.getNamedItemNS()",
   "description": "xml.dom のメソッド「NamedNodeMap.getNamedItemNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.getNamedItemNS"
  },
  {
@@ -1017,8 +1017,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.item()",
   "description": "xml.dom のメソッド「NamedNodeMap.item」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.item"
  },
  {
@@ -1027,8 +1027,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.length",
   "description": "xml.dom の属性「NamedNodeMap.length」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.length"
  },
  {
@@ -1037,8 +1037,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.removeNamedItem()",
   "description": "xml.dom のメソッド「NamedNodeMap.removeNamedItem」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.removeNamedItem"
  },
  {
@@ -1047,8 +1047,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.removeNamedItemNS()",
   "description": "xml.dom のメソッド「NamedNodeMap.removeNamedItemNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.removeNamedItemNS"
  },
  {
@@ -1057,8 +1057,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.setNamedItem()",
   "description": "xml.dom のメソッド「NamedNodeMap.setNamedItem」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.setNamedItem"
  },
  {
@@ -1067,8 +1067,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NamedNodeMap.setNamedItemNS()",
   "description": "xml.dom のメソッド「NamedNodeMap.setNamedItemNS」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NamedNodeMap.setNamedItemNS"
  },
  {
@@ -1107,8 +1107,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node",
   "description": "xml.dom のクラス「Node」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node"
  },
  {
@@ -1237,8 +1237,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.appendChild()",
   "description": "xml.dom のメソッド「Node.appendChild」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.appendChild"
  },
  {
@@ -1247,8 +1247,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.attributes",
   "description": "xml.dom の属性「Node.attributes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.attributes"
  },
  {
@@ -1257,8 +1257,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.childNodes",
   "description": "xml.dom の属性「Node.childNodes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.childNodes"
  },
  {
@@ -1267,8 +1267,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.cloneNode()",
   "description": "xml.dom のメソッド「Node.cloneNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.cloneNode"
  },
  {
@@ -1277,8 +1277,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.firstChild",
   "description": "xml.dom の属性「Node.firstChild」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.firstChild"
  },
  {
@@ -1287,8 +1287,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.getUserData()",
   "description": "xml.dom のメソッド「Node.getUserData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.getUserData"
  },
  {
@@ -1297,8 +1297,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.hasAttributes()",
   "description": "xml.dom のメソッド「Node.hasAttributes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.hasAttributes"
  },
  {
@@ -1307,8 +1307,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.hasChildNodes()",
   "description": "xml.dom のメソッド「Node.hasChildNodes」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.hasChildNodes"
  },
  {
@@ -1317,8 +1317,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.insertBefore()",
   "description": "xml.dom のメソッド「Node.insertBefore」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.insertBefore"
  },
  {
@@ -1327,8 +1327,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.isSameNode()",
   "description": "xml.dom のメソッド「Node.isSameNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.isSameNode"
  },
  {
@@ -1337,8 +1337,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.isSupported()",
   "description": "xml.dom のメソッド「Node.isSupported」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.isSupported"
  },
  {
@@ -1347,8 +1347,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.lastChild",
   "description": "xml.dom の属性「Node.lastChild」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.lastChild"
  },
  {
@@ -1357,8 +1357,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.localName",
   "description": "xml.dom の属性「Node.localName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.localName"
  },
  {
@@ -1367,8 +1367,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.namespaceURI",
   "description": "xml.dom の属性「Node.namespaceURI」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.namespaceURI"
  },
  {
@@ -1377,8 +1377,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.nextSibling",
   "description": "xml.dom の属性「Node.nextSibling」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.nextSibling"
  },
  {
@@ -1387,8 +1387,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.nodeName",
   "description": "xml.dom の属性「Node.nodeName」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.nodeName"
  },
  {
@@ -1397,8 +1397,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.nodeType",
   "description": "xml.dom の属性「Node.nodeType」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.nodeType"
  },
  {
@@ -1407,8 +1407,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.nodeValue",
   "description": "xml.dom の属性「Node.nodeValue」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.nodeValue"
  },
  {
@@ -1417,8 +1417,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.normalize()",
   "description": "xml.dom のメソッド「Node.normalize」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.normalize"
  },
  {
@@ -1427,8 +1427,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.ownerDocument",
   "description": "xml.dom の属性「Node.ownerDocument」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.ownerDocument"
  },
  {
@@ -1437,8 +1437,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.parentNode",
   "description": "xml.dom の属性「Node.parentNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.parentNode"
  },
  {
@@ -1447,8 +1447,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.prefix",
   "description": "xml.dom の属性「Node.prefix」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.prefix"
  },
  {
@@ -1457,8 +1457,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.previousSibling",
   "description": "xml.dom の属性「Node.previousSibling」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.previousSibling"
  },
  {
@@ -1467,8 +1467,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.removeChild()",
   "description": "xml.dom のメソッド「Node.removeChild」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.removeChild"
  },
  {
@@ -1477,8 +1477,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.replaceChild()",
   "description": "xml.dom のメソッド「Node.replaceChild」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.replaceChild"
  },
  {
@@ -1487,8 +1487,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Node.setUserData()",
   "description": "xml.dom のメソッド「Node.setUserData」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Node.setUserData"
  },
  {
@@ -1497,8 +1497,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NodeList",
   "description": "xml.dom のクラス「NodeList」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NodeList"
  },
  {
@@ -1507,8 +1507,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NodeList.item()",
   "description": "xml.dom のメソッド「NodeList.item」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NodeList.item"
  },
  {
@@ -1517,8 +1517,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.NodeList.length",
   "description": "xml.dom の属性「NodeList.length」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.NodeList.length"
  },
  {
@@ -1547,8 +1547,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Notation",
   "description": "xml.dom のクラス「Notation」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Notation"
  },
  {
@@ -1557,8 +1557,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Notation.publicId",
   "description": "xml.dom の属性「Notation.publicId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Notation.publicId"
  },
  {
@@ -1567,8 +1567,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Notation.systemId",
   "description": "xml.dom の属性「Notation.systemId」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Notation.systemId"
  },
  {
@@ -1577,8 +1577,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.ProcessingInstruction",
   "description": "xml.dom のクラス「ProcessingInstruction」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.ProcessingInstruction"
  },
  {
@@ -1587,8 +1587,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.ProcessingInstruction.data",
   "description": "xml.dom の属性「ProcessingInstruction.data」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.ProcessingInstruction.data"
  },
  {
@@ -1597,8 +1597,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.ProcessingInstruction.target",
   "description": "xml.dom の属性「ProcessingInstruction.target」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.ProcessingInstruction.target"
  },
  {
@@ -1627,8 +1627,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Text",
   "description": "xml.dom のクラス「Text」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Text"
  },
  {
@@ -1637,8 +1637,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Text.data",
   "description": "xml.dom の属性「Text.data」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Text.data"
  },
  {
@@ -1647,8 +1647,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Text.replaceWholeText()",
   "description": "xml.dom のメソッド「Text.replaceWholeText」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Text.replaceWholeText"
  },
  {
@@ -1657,8 +1657,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Text.splitText()",
   "description": "xml.dom のメソッド「Text.splitText」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Text.splitText"
  },
  {
@@ -1667,8 +1667,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.Text.wholeText",
   "description": "xml.dom の属性「Text.wholeText」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.Text.wholeText"
  },
  {
@@ -1747,8 +1747,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.getDOMImplementation()",
   "description": "xml.dom の関数「getDOMImplementation」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.getDOMImplementation"
  },
  {
@@ -1757,8 +1757,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.registerDOMImplementation()",
   "description": "xml.dom の関数「registerDOMImplementation」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom",
-  "caution": "未検証です。DOM Level 仕様の全ノード意味論（名前空間・文書間移動等）を本ブロックで検証し切れなかったため未検証。",
-  "status": "unverified",
+  "caution": "xml.dom の抽象 DOM インターフェースの名義では未対応です。具体クラスは xml.dom.minidom の項目で実装・検証しています。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.html#xml.dom.registerDOMImplementation"
  }
 ];

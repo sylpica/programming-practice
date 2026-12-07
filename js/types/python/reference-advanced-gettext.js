@@ -18,7 +18,7 @@ export const referenceAdvanced = [
   "syntax": "GNUTranslations.gettext(message)",
   "description": "カタログでメッセージを翻訳する。",
   "example": "t.gettext('hi')",
-  "caution": "GNUTranslations 自体が未対応で到達できないため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "str"
@@ -29,7 +29,7 @@ export const referenceAdvanced = [
   "syntax": "GNUTranslations.ngettext(singular, plural, n)",
   "description": "カタログの複数形規則で翻訳する。",
   "example": "t.ngettext('one', 'many', 2)",
-  "caution": "GNUTranslations 自体が未対応で到達できないため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "str"
@@ -40,7 +40,7 @@ export const referenceAdvanced = [
   "syntax": "GNUTranslations.npgettext(context, singular, plural, n)",
   "description": "文脈付きで単複を翻訳する。",
   "example": "t.npgettext('menu', 'one', 'many', 2)",
-  "caution": "GNUTranslations 自体が未対応で到達できないため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "str"
@@ -51,7 +51,7 @@ export const referenceAdvanced = [
   "syntax": "GNUTranslations.pgettext(context, message)",
   "description": "文脈付きで翻訳する。",
   "example": "t.pgettext('menu', 'File')",
-  "caution": "GNUTranslations 自体が未対応で到達できないため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "str"
@@ -128,7 +128,7 @@ export const referenceAdvanced = [
   "syntax": "NullTranslations.install(names=None)",
   "description": "この翻訳オブジェクトの gettext を builtins に組み込む。",
   "example": "import gettext\ngettext.NullTranslations().install()",
-  "caution": "builtins への組み込みを再現できないため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "None"
@@ -227,7 +227,7 @@ export const referenceAdvanced = [
   "syntax": "find(domain, localedir=None, languages=None, all=False)",
   "description": "カタログファイル（.mo）のパスを探す。",
   "example": "import gettext\ngettext.find('app')",
-  "caution": "ファイルシステムの探索に依存するため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "str または None（list の場合もある）"
@@ -246,10 +246,10 @@ export const referenceAdvanced = [
  {
   "name": "gettext.install",
   "category": "国際化",
-  "syntax": "install(domain, localedir=None, codeset=None, names=None)",
+  "syntax": "install(domain, localedir=None, *, names=None)",
   "description": "翻訳関数を builtins に組み込む。",
   "example": "import gettext\ngettext.install('app')",
-  "caution": "builtins への組み込みをこの環境で再現できないため未検証。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "None"
@@ -301,10 +301,10 @@ export const referenceAdvanced = [
  {
   "name": "gettext.translation",
   "category": "国際化",
-  "syntax": "translation(domain, localedir=None, languages=None, class_=None, fallback=False, codeset=None)",
+  "syntax": "translation(domain, localedir=None, languages=None, class_=None, fallback=False)",
   "description": "カタログを読み込んで翻訳オブジェクトを返す。fallback=True でカタログが無ければ NullTranslations を返す。",
   "example": "import gettext\nt = gettext.translation('app', fallback=True)\nprint(t.gettext('hello'))",
-  "caution": "カタログの読み込み自体はファイル前提で未対応のため未検証。fallback=True の NullTranslations 返却のみ再現する。",
+  "caution": "カタログファイルと builtins への組み込みが前提で、意味論を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gettext.html",
   "returns": "Translations オブジェクト"

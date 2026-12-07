@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.message_from_bytes()",
   "description": "email の関数「message_from_bytes」。詳細は公式ドキュメントを参照。",
   "example": "import email",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "bytes からのメッセージ生成はパース基盤とポリシーが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.message_from_bytes"
  },
  {

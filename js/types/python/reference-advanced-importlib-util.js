@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.LazyLoader(...)",
   "description": "LazyLoader は importlib.util のクラス。",
   "example": "import importlib.util\n# importlib.util.LazyLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.LazyLoader"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.LazyLoader.factory(...)",
   "description": "LazyLoader.factory は importlib.util のメソッド。",
   "example": "import importlib.util\n# importlib.util.LazyLoader.factory の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.LazyLoader.factory"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.MAGIC_NUMBER",
   "description": "MAGIC_NUMBER は importlib.util のデータ。",
   "example": "import importlib.util\n# importlib.util.MAGIC_NUMBER の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "CPython 3.12.3 の実測値 b'\\xcb\\r\\r\\n' です。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.MAGIC_NUMBER"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util._incompatible_extension_module_restrictions(...)",
   "description": "_incompatible_extension_module_restrictions は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util._incompatible_extension_module_restrictions の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util._incompatible_extension_module_restrictions"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.decode_source(...)",
   "description": "decode_source は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util.decode_source の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ソースのバイト列を文字列に復号して返します。本アプリでも動作することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.decode_source"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.find_spec(...)",
   "description": "find_spec は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util.find_spec の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.find_spec"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.module_from_spec(...)",
   "description": "module_from_spec は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util.module_from_spec の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.module_from_spec"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.source_hash(...)",
   "description": "source_hash は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util.source_hash の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.source_hash"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.spec_from_file_location(...)",
   "description": "spec_from_file_location は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util.spec_from_file_location の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.spec_from_file_location"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.util.spec_from_loader(...)",
   "description": "spec_from_loader は importlib.util の関数。",
   "example": "import importlib.util\n# importlib.util.spec_from_loader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.util.spec_from_loader"
  }
 ];

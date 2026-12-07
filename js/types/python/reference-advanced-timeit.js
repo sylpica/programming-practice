@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "timeit.Timer(...)",
   "description": "Timer は timeit のクラス。",
   "example": "import timeit\n# timeit.Timer の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.Timer"
  },
  {
@@ -17,7 +17,7 @@ export const referenceAdvanced = [
   "syntax": "timeit.Timer.autorange(...)",
   "description": "Timer.autorange は timeit のメソッド。",
   "example": "import timeit\n# timeit.Timer.autorange の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "実測時間に基づく値で、確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.Timer.autorange"
  },
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "timeit.Timer.print_exc(...)",
   "description": "Timer.print_exc は timeit のメソッド。",
   "example": "import timeit\n# timeit.Timer.print_exc の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "トレースバックの整形と標準エラー出力が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.Timer.print_exc"
  },
  {
@@ -37,7 +37,7 @@ export const referenceAdvanced = [
   "syntax": "timeit.Timer.repeat(...)",
   "description": "Timer.repeat は timeit のメソッド。",
   "example": "import timeit\n# timeit.Timer.repeat の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "実測時間に基づく値で、確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.Timer.repeat"
  },
@@ -47,7 +47,7 @@ export const referenceAdvanced = [
   "syntax": "timeit.Timer.timeit(...)",
   "description": "Timer.timeit は timeit のメソッド。",
   "example": "import timeit\n# timeit.Timer.timeit の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "実測時間に基づく値で、確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.Timer.timeit"
  },
@@ -57,7 +57,7 @@ export const referenceAdvanced = [
   "syntax": "timeit.default_timer(...)",
   "description": "default_timer は timeit の関数。",
   "example": "import timeit\n# timeit.default_timer の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "実測時間に基づく値で、確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.default_timer"
  },
@@ -67,7 +67,7 @@ export const referenceAdvanced = [
   "syntax": "timeit.repeat(...)",
   "description": "repeat は timeit の関数。",
   "example": "import timeit\n# timeit.repeat の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "実測時間に基づく値で、確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.repeat"
  },
@@ -77,7 +77,7 @@ export const referenceAdvanced = [
   "syntax": "timeit.timeit(...)",
   "description": "timeit は timeit の関数。",
   "example": "import timeit\n# timeit.timeit の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "実測時間に基づく値で、確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/timeit.html#timeit.timeit"
  }

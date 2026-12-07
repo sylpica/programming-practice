@@ -59,7 +59,7 @@ export const referenceAdvanced = [
 {
  "name": "gzip.GzipFile.peek",
  "category": "標準ライブラリ",
- "syntax": "GzipFile.peek(n=0)",
+ "syntax": "GzipFile.peek(n)",
  "description": "読み取り位置を進めずに先読みします。",
  "example": "import gzip\nwith gzip.open(\"a.gz\", \"rb\") as f:\n    print(f.peek(4))",
  "caution": "本アプリの高度モードでは未対応です。実ファイルを対象とし、エンジンに実ファイルシステムがありません。",
@@ -73,8 +73,8 @@ export const referenceAdvanced = [
  "syntax": "gzip.compress(data, compresslevel=9, *, mtime=None)",
  "description": "データを gzip 形式で一括圧縮します。",
  "example": "import gzip\nprint(len(gzip.compress(b\"hello hello\")))",
- "caution": "未検証：bytes を入出力とし、エンジンに bytes の値表現がありません。",
- "status": "unverified",
+ "caution": "本アプリの高度モードでは未対応です。未対応：mtime の既定値が現在時刻で非決定的なうえ、deflate 本体のバイト列も zlib C 実装のマッチ選択に依存し、忠実に再現できないため未対応です。展開（decompress）は対応しています。",
+ "status": "unsupported",
  "returns": "bytes",
  "source": "https://docs.python.org/ja/3.15/library/gzip.html#gzip.compress"
 },
@@ -83,9 +83,9 @@ export const referenceAdvanced = [
  "category": "標準ライブラリ",
  "syntax": "gzip.decompress(data)",
  "description": "gzip 形式のデータを一括展開します。連結されたメンバーにも対応します。",
- "example": "import gzip\nprint(gzip.decompress(gzip.compress(b\"abc\")))",
- "caution": "未検証：bytes を入出力とし、エンジンに bytes の値表現がありません。",
- "status": "unverified",
+ "example": "import gzip\nprint(gzip.decompress(bytes([31, 139, 8, 0, 0, 0, 0, 0, 2, 3, 75, 76, 74, 6, 0, 194, 65, 36, 53, 3, 0, 0, 0])))",
+ "caution": "連結された複数メンバーも全て展開します。gzip 形式でないデータは BadGzipFile、途中で終わるデータは EOFError（CPython 3.12.3 実測）。",
+ "status": "supported",
  "returns": "bytes",
  "source": "https://docs.python.org/ja/3.15/library/gzip.html#gzip.decompress"
 },

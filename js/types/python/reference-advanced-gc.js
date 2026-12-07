@@ -8,8 +8,8 @@ export const referenceAdvanced = [
   "syntax": "gc.DEBUG_COLLECTABLE",
   "description": "デバッグフラグ：回収可能オブジェクトの情報。",
   "example": "import gc\nprint(gc.DEBUG_COLLECTABLE)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython の gc モジュールの定数として定まる値です（プラットフォームには依存しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.DEBUG_COLLECTABLE"
  },
  {
@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "gc.DEBUG_LEAK",
   "description": "デバッグフラグ：リーク調査用（複合）。",
   "example": "import gc\nprint(gc.DEBUG_LEAK)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython の gc モジュールの定数として定まる値です（プラットフォームには依存しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.DEBUG_LEAK"
  },
  {
@@ -28,8 +28,8 @@ export const referenceAdvanced = [
   "syntax": "gc.DEBUG_SAVEALL",
   "description": "デバッグフラグ：回収対象を garbage へ保存。",
   "example": "import gc\nprint(gc.DEBUG_SAVEALL)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython の gc モジュールの定数として定まる値です（プラットフォームには依存しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.DEBUG_SAVEALL"
  },
  {
@@ -38,8 +38,8 @@ export const referenceAdvanced = [
   "syntax": "gc.DEBUG_STATS",
   "description": "デバッグフラグ：統計を標準エラーへ出す。",
   "example": "import gc\nprint(gc.DEBUG_STATS)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython の gc モジュールの定数として定まる値です（プラットフォームには依存しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.DEBUG_STATS"
  },
  {
@@ -48,8 +48,8 @@ export const referenceAdvanced = [
   "syntax": "gc.DEBUG_UNCOLLECTABLE",
   "description": "デバッグフラグ：回収不能オブジェクトの情報。",
   "example": "import gc\nprint(gc.DEBUG_UNCOLLECTABLE)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython の gc モジュールの定数として定まる値です（プラットフォームには依存しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.DEBUG_UNCOLLECTABLE"
  },
  {
@@ -58,8 +58,8 @@ export const referenceAdvanced = [
   "syntax": "gc.callbacks",
   "description": "GC のコールバック関数のリスト。",
   "example": "import gc\nprint(gc.callbacks)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "実 CPython の初期状態と同じ空リストです（エンジンには GC の実体がないため、コールバックが呼ばれることはありません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.callbacks"
  },
  {
@@ -108,8 +108,8 @@ export const referenceAdvanced = [
   "syntax": "gc.garbage",
   "description": "回収不能オブジェクトのリスト。",
   "example": "import gc\nprint(gc.garbage)",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "実 CPython の初期状態と同じ空リストです（エンジンには GC の実体がないため、回収不能オブジェクトが溜まることはありません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.garbage"
  },
  {
@@ -118,7 +118,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_count()",
   "description": "世代別のオブジェクト数を返す。",
   "example": "import gc\ngc.get_count()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_count"
  },
@@ -128,7 +128,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_debug()",
   "description": "デバッグフラグを返す。",
   "example": "import gc\ngc.get_debug()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_debug"
  },
@@ -138,7 +138,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_freeze_count()",
   "description": "固定されたオブジェクト数を返す。",
   "example": "import gc\ngc.get_freeze_count()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_freeze_count"
  },
@@ -148,7 +148,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_objects()",
   "description": "追跡中のオブジェクトを返す。",
   "example": "import gc\ngc.get_objects()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_objects"
  },
@@ -158,7 +158,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_referents()",
   "description": "オブジェクトが参照する先を返す。",
   "example": "import gc\ngc.get_referents()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_referents"
  },
@@ -168,7 +168,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_referrers()",
   "description": "オブジェクトを参照する元を返す。",
   "example": "import gc\ngc.get_referrers()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_referrers"
  },
@@ -178,7 +178,7 @@ export const referenceAdvanced = [
   "syntax": "gc.get_stats()",
   "description": "世代別の統計を返す。",
   "example": "import gc\ngc.get_stats()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_stats"
  },
@@ -188,27 +188,27 @@ export const referenceAdvanced = [
   "syntax": "gc.get_threshold()",
   "description": "世代別の閾値を返す。",
   "example": "import gc\ngc.get_threshold()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.get_threshold"
  },
  {
   "name": "gc.is_finalized",
   "category": "標準ライブラリ",
-  "syntax": "gc.is_finalized()",
+  "syntax": "gc.is_finalized(obj)",
   "description": "オブジェクトが終端処理済みかを返す。",
-  "example": "import gc\ngc.is_finalized()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "example": "import gc\ngc.is_finalized(object())",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.is_finalized"
  },
  {
   "name": "gc.is_tracked",
   "category": "標準ライブラリ",
-  "syntax": "gc.is_tracked()",
+  "syntax": "gc.is_tracked(obj)",
   "description": "オブジェクトが GC 追跡対象かを返す。",
-  "example": "import gc\ngc.is_tracked()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "example": "import gc\ngc.is_tracked([])",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.is_tracked"
  },
@@ -218,16 +218,16 @@ export const referenceAdvanced = [
   "syntax": "gc.isenabled()",
   "description": "自動ガベージコレクションが有効かを返す。",
   "example": "import gc\ngc.isenabled()",
-  "caution": "未検証です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、状態値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ガベージコレクタの実行時状態で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.isenabled"
  },
  {
   "name": "gc.set_debug",
   "category": "標準ライブラリ",
-  "syntax": "gc.set_debug()",
+  "syntax": "gc.set_debug(flags)",
   "description": "デバッグフラグを設定する。",
-  "example": "import gc\ngc.set_debug()",
+  "example": "import gc\ngc.set_debug(0)",
   "caution": "本アプリの高度モードでは未対応です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、この操作を実行できないため、この項目は再現しません。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.set_debug"
@@ -235,9 +235,9 @@ export const referenceAdvanced = [
  {
   "name": "gc.set_threshold",
   "category": "標準ライブラリ",
-  "syntax": "gc.set_threshold()",
+  "syntax": "gc.set_threshold(threshold0, threshold1, threshold2)",
   "description": "世代別の閾値を設定する。",
-  "example": "import gc\ngc.set_threshold()",
+  "example": "import gc\ngc.set_threshold(700, 10, 10)",
   "caution": "本アプリの高度モードでは未対応です。本アプリのエンジンには CPython のガベージコレクタの実体がなく、この操作を実行できないため、この項目は再現しません。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/gc.html#gc.set_threshold"

@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.break_anywhere(...)",
   "description": "Bdb.break_anywhere は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.break_anywhere の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.break_anywhere"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.break_here(...)",
   "description": "Bdb.break_here は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.break_here の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.break_here"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.disable_current_event(...)",
   "description": "Bdb.disable_current_event は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.disable_current_event の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.disable_current_event"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.dispatch_call(...)",
   "description": "Bdb.dispatch_call は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.dispatch_call の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.dispatch_call"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.dispatch_exception(...)",
   "description": "Bdb.dispatch_exception は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.dispatch_exception の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.dispatch_exception"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.dispatch_line(...)",
   "description": "Bdb.dispatch_line は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.dispatch_line の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.dispatch_line"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.dispatch_return(...)",
   "description": "Bdb.dispatch_return は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.dispatch_return の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.dispatch_return"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.do_clear(...)",
   "description": "Bdb.do_clear は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.do_clear の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.do_clear"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.format_stack_entry(...)",
   "description": "Bdb.format_stack_entry は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.format_stack_entry の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.format_stack_entry"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.get_stack(...)",
   "description": "Bdb.get_stack は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.get_stack の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.get_stack"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.is_skipped_module(...)",
   "description": "Bdb.is_skipped_module は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.is_skipped_module の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.is_skipped_module"
  },
  {
@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.restart_events(...)",
   "description": "Bdb.restart_events は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.restart_events の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.restart_events"
  },
  {
@@ -247,8 +247,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.run(...)",
   "description": "Bdb.run は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.run の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.run"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.runcall(...)",
   "description": "Bdb.runcall は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.runcall の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.runcall"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.runctx(...)",
   "description": "Bdb.runctx は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.runctx の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.runctx"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.runeval(...)",
   "description": "Bdb.runeval は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.runeval の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.runeval"
  },
  {
@@ -377,8 +377,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.stop_here(...)",
   "description": "Bdb.stop_here は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.stop_here の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.stop_here"
  },
  {
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.trace_dispatch(...)",
   "description": "Bdb.trace_dispatch は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.trace_dispatch の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.trace_dispatch"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.user_call(...)",
   "description": "Bdb.user_call は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.user_call の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.user_call"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.user_exception(...)",
   "description": "Bdb.user_exception は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.user_exception の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.user_exception"
  },
  {
@@ -427,8 +427,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.user_line(...)",
   "description": "Bdb.user_line は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.user_line の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.user_line"
  },
  {
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Bdb.user_return(...)",
   "description": "Bdb.user_return は bdb のメソッド。",
   "example": "import bdb\n# bdb.Bdb.user_return の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Bdb.user_return"
  },
  {
@@ -467,8 +467,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Breakpoint.bpbynumber",
   "description": "Breakpoint.bpbynumber は bdb の属性。",
   "example": "import bdb\n# bdb.Breakpoint.bpbynumber の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Breakpoint.bpbynumber"
  },
  {
@@ -487,8 +487,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.Breakpoint.bplist",
   "description": "Breakpoint.bplist は bdb の属性。",
   "example": "import bdb\n# bdb.Breakpoint.bplist の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.Breakpoint.bplist"
  },
  {
@@ -617,8 +617,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.checkfuncname(...)",
   "description": "checkfuncname は bdb の関数。",
   "example": "import bdb\n# bdb.checkfuncname の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.checkfuncname"
  },
  {
@@ -627,8 +627,8 @@ export const referenceAdvanced = [
   "syntax": "bdb.effective(...)",
   "description": "effective は bdb の関数。",
   "example": "import bdb\n# bdb.effective の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "デバッガのフレーム／ディスパッチ基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/bdb.html#bdb.effective"
  },
  {

@@ -26,7 +26,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "mimetypes.MimeTypes.encodings_map",
   "description": "mimetypes の属性「MimeTypes.encodings_map」。詳細は公式ドキュメントを参照。",
-  "example": "import mimetypes\nprint(mimetypes.MimeTypes.encodings_map)",
+  "example": "import mimetypes\nprint(type(mimetypes.MimeTypes().encodings_map).__name__)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.MimeTypes.encodings_map"
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "mimetypes.MimeTypes.guess_file_type()",
   "description": "mimetypes のメソッド「MimeTypes.guess_file_type」。詳細は公式ドキュメントを参照。",
   "example": "import mimetypes",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.MimeTypes.guess_file_type"
  },
  {
@@ -106,7 +106,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "mimetypes.MimeTypes.suffix_map",
   "description": "mimetypes の属性「MimeTypes.suffix_map」。詳細は公式ドキュメントを参照。",
-  "example": "import mimetypes\nprint(mimetypes.MimeTypes.suffix_map)",
+  "example": "import mimetypes\nprint(type(mimetypes.MimeTypes().suffix_map).__name__)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.MimeTypes.suffix_map"
@@ -116,7 +116,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "mimetypes.MimeTypes.types_map",
   "description": "mimetypes の属性「MimeTypes.types_map」。詳細は公式ドキュメントを参照。",
-  "example": "import mimetypes\nprint(mimetypes.MimeTypes.types_map)",
+  "example": "import mimetypes\nprint(type(mimetypes.MimeTypes().types_map).__name__)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.MimeTypes.types_map"
@@ -126,7 +126,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "mimetypes.MimeTypes.types_map_inv",
   "description": "mimetypes の属性「MimeTypes.types_map_inv」。詳細は公式ドキュメントを参照。",
-  "example": "import mimetypes\nprint(mimetypes.MimeTypes.types_map_inv)",
+  "example": "import mimetypes\nprint(type(mimetypes.MimeTypes().types_map_inv).__name__)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.MimeTypes.types_map_inv"
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "mimetypes.guess_file_type()",
   "description": "mimetypes の関数「guess_file_type」。詳細は公式ドキュメントを参照。",
   "example": "import mimetypes",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.guess_file_type"
  },
  {
@@ -217,7 +217,7 @@ export const referenceAdvanced = [
   "syntax": "mimetypes.inited",
   "description": "mimetypes のデータ「inited」。詳細は公式ドキュメントを参照。",
   "example": "import mimetypes",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "caution": "読み込み対象ファイルの一覧は実行環境で決まります。実走照合できないため未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.inited"
  },
@@ -227,7 +227,7 @@ export const referenceAdvanced = [
   "syntax": "mimetypes.knownfiles",
   "description": "mimetypes のデータ「knownfiles」。詳細は公式ドキュメントを参照。",
   "example": "import mimetypes",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "caution": "読み込み対象ファイルの一覧は実行環境で決まります。実走照合できないため未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/mimetypes.html#mimetypes.knownfiles"
  },

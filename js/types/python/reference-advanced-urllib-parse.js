@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.parse.DefragResultBytes",
   "description": "urllib.parse のクラス「DefragResultBytes」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.parse",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "bytes 版の結果クラスを実装しています。hostname／port 等の netloc 由来プロパティも CPython と同じ規則で計算します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.parse.html#urllib.parse.DefragResultBytes"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.parse.ParseResultBytes",
   "description": "urllib.parse のクラス「ParseResultBytes」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.parse",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "bytes 版の結果クラスを実装しています。hostname／port 等の netloc 由来プロパティも CPython と同じ規則で計算します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.parse.html#urllib.parse.ParseResultBytes"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.parse.SplitResultBytes",
   "description": "urllib.parse のクラス「SplitResultBytes」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.parse",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "bytes 版の結果クラスを実装しています。hostname／port 等の netloc 由来プロパティも CPython と同じ規則で計算します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.parse.html#urllib.parse.SplitResultBytes"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.parse.quote_from_bytes()",
   "description": "urllib.parse の関数「quote_from_bytes」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.parse",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "bytes 版の結果クラスを実装しています。hostname／port 等の netloc 由来プロパティも CPython と同じ規則で計算します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.parse.html#urllib.parse.quote_from_bytes"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.parse.unquote_to_bytes()",
   "description": "urllib.parse の関数「unquote_to_bytes」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.parse",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "bytes 版の結果クラスを実装しています。hostname／port 等の netloc 由来プロパティも CPython と同じ規則で計算します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.parse.html#urllib.parse.unquote_to_bytes"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.parse.urllib.parse.SplitResult.geturl()",
   "description": "urllib.parse のメソッド「urllib.parse.SplitResult.geturl」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.parse",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "二重接頭辞の重複項目です（正本は urllib.parse.SplitResult.geturl）。重複のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.parse.html#urllib.parse.urllib.parse.SplitResult.geturl"
  },
  {

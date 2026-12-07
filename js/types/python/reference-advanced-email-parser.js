@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesFeedParser",
   "description": "email.parser のクラス「BytesFeedParser」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesFeedParser"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesFeedParser.close()",
   "description": "email.parser のメソッド「BytesFeedParser.close」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesFeedParser.close"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesFeedParser.feed()",
   "description": "email.parser のメソッド「BytesFeedParser.feed」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesFeedParser.feed"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesHeaderParser",
   "description": "email.parser のクラス「BytesHeaderParser」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesHeaderParser"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesParser",
   "description": "email.parser のクラス「BytesParser」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesParser"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesParser.parse()",
   "description": "email.parser のメソッド「BytesParser.parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesParser.parse"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.BytesParser.parsebytes()",
   "description": "email.parser のメソッド「BytesParser.parsebytes」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。bytes 表現をエンジンが扱えないため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.BytesParser.parsebytes"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "email.parser.Parser.parse()",
   "description": "email.parser のメソッド「Parser.parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.parser",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ファイル／フィード入力のパース基盤が無いため未対応です（文字列・bytes からの生成は email.message 側の項目で扱います）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.parser.html#email.parser.Parser.parse"
  },
  {

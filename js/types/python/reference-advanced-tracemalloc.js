@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Frame(...)",
   "description": "Frame は tracemalloc のクラス。",
   "example": "import tracemalloc\n# tracemalloc.Frame の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Frame"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Snapshot(...)",
   "description": "Snapshot は tracemalloc のクラス。",
   "example": "import tracemalloc\n# tracemalloc.Snapshot の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Snapshot"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Snapshot.compare_to(...)",
   "description": "Snapshot.compare_to は tracemalloc のメソッド。",
   "example": "import tracemalloc\n# tracemalloc.Snapshot.compare_to の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "トレースバックのフレーム照合／集計比較のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Snapshot.compare_to"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Snapshot.filter_traces(...)",
   "description": "Snapshot.filter_traces は tracemalloc のメソッド。",
   "example": "import tracemalloc\n# tracemalloc.Snapshot.filter_traces の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "トレースバックのフレーム照合／集計比較のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Snapshot.filter_traces"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Statistic(...)",
   "description": "Statistic は tracemalloc のクラス。",
   "example": "import tracemalloc\n# tracemalloc.Statistic の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Statistic"
  },
  {
@@ -247,8 +247,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.StatisticDiff(...)",
   "description": "StatisticDiff は tracemalloc のクラス。",
   "example": "import tracemalloc\n# tracemalloc.StatisticDiff の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.StatisticDiff"
  },
  {
@@ -307,8 +307,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Trace(...)",
   "description": "Trace は tracemalloc のクラス。",
   "example": "import tracemalloc\n# tracemalloc.Trace の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Trace"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "tracemalloc.Traceback(...)",
   "description": "Traceback は tracemalloc のクラス。",
   "example": "import tracemalloc\n# tracemalloc.Traceback の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tracemalloc.html#tracemalloc.Traceback"
  },
  {

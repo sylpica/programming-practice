@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Compat32.fold()",
   "description": "email.policy のメソッド「Compat32.fold」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Compat32.fold"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Compat32.fold_binary()",
   "description": "email.policy のメソッド「Compat32.fold_binary」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Compat32.fold_binary"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Compat32.header_fetch_parse()",
   "description": "email.policy のメソッド「Compat32.header_fetch_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Compat32.header_fetch_parse"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Compat32.header_source_parse()",
   "description": "email.policy のメソッド「Compat32.header_source_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Compat32.header_source_parse"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Compat32.header_store_parse()",
   "description": "email.policy のメソッド「Compat32.header_store_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Compat32.header_store_parse"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.content_manager",
   "description": "email.policy の属性「EmailPolicy.content_manager」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.content_manager"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.fold()",
   "description": "email.policy のメソッド「EmailPolicy.fold」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.fold"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.fold_binary()",
   "description": "email.policy のメソッド「EmailPolicy.fold_binary」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.fold_binary"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.header_factory",
   "description": "email.policy の属性「EmailPolicy.header_factory」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.header_factory"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.header_fetch_parse()",
   "description": "email.policy のメソッド「EmailPolicy.header_fetch_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.header_fetch_parse"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.header_max_count()",
   "description": "email.policy のメソッド「EmailPolicy.header_max_count」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.header_max_count"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.header_source_parse()",
   "description": "email.policy のメソッド「EmailPolicy.header_source_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.header_source_parse"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.EmailPolicy.header_store_parse()",
   "description": "email.policy のメソッド「EmailPolicy.header_store_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.EmailPolicy.header_store_parse"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.fold()",
   "description": "email.policy のメソッド「Policy.fold」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.fold"
  },
  {
@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.fold_binary()",
   "description": "email.policy のメソッド「Policy.fold_binary」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.fold_binary"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.header_fetch_parse()",
   "description": "email.policy のメソッド「Policy.header_fetch_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.header_fetch_parse"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.header_max_count()",
   "description": "email.policy のメソッド「Policy.header_max_count」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.header_max_count"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.header_source_parse()",
   "description": "email.policy のメソッド「Policy.header_source_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.header_source_parse"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.header_store_parse()",
   "description": "email.policy のメソッド「Policy.header_store_parse」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.header_store_parse"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.message_factory",
   "description": "email.policy の属性「Policy.message_factory」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.message_factory"
  },
  {
@@ -357,8 +357,8 @@ export const referenceAdvanced = [
   "syntax": "email.policy.Policy.verify_generated_headers",
   "description": "email.policy の属性「Policy.verify_generated_headers」。詳細は公式ドキュメントを参照。",
   "example": "import email.policy",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ポリシーの折り畳み・ヘッダ工場のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.policy.html#email.policy.Policy.verify_generated_headers"
  },
  {

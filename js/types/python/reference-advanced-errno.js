@@ -1,6 +1,7 @@
 /* 高度モード B7 G9：errno モジュールのリファレンス差分（156件）。
  * 形式は高度モード契約（advanced-interface.md 第4章）の正規形。
- * 裁定方針は docs/audit/b7-g9-report.md を参照（環境依存値は実値化しない）。 */
+ * 拡張フェーズ E1（2026-11-19 フェイリス裁定）でモデルプラットフォーム規約を採用し、
+ * 値を Linux／CPython 3.12.3 の実測値に固定した（旧方針「実値化しない」を置換）。 */
 export const referenceAdvanced = [
  {
   "name": "errno.E2BIG",
@@ -8,8 +9,8 @@ export const referenceAdvanced = [
   "syntax": "errno.E2BIG",
   "description": "エラー番号定数 E2BIG（Argument list too long（引数リストが長すぎる））。",
   "example": "import errno\nprint(errno.E2BIG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.E2BIG"
  },
  {
@@ -18,8 +19,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EACCES",
   "description": "エラー番号定数 EACCES（Permission denied（アクセス権が無い））。",
   "example": "import errno\nprint(errno.EACCES)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EACCES"
  },
  {
@@ -28,8 +29,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EADDRINUSE",
   "description": "エラー番号定数 EADDRINUSE（Address already in use（アドレスが使用中））。",
   "example": "import errno\nprint(errno.EADDRINUSE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EADDRINUSE"
  },
  {
@@ -38,8 +39,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EADDRNOTAVAIL",
   "description": "エラー番号定数 EADDRNOTAVAIL（Cannot assign requested address）。",
   "example": "import errno\nprint(errno.EADDRNOTAVAIL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EADDRNOTAVAIL"
  },
  {
@@ -48,8 +49,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EADV",
   "description": "エラー番号定数 EADV（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EADV)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EADV"
  },
  {
@@ -58,8 +59,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EAFNOSUPPORT",
   "description": "エラー番号定数 EAFNOSUPPORT（Address family not supported by protocol）。",
   "example": "import errno\nprint(errno.EAFNOSUPPORT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EAFNOSUPPORT"
  },
  {
@@ -68,8 +69,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EAGAIN",
   "description": "エラー番号定数 EAGAIN（Resource temporarily unavailable（リソースが一時的に利用不可））。",
   "example": "import errno\nprint(errno.EAGAIN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EAGAIN"
  },
  {
@@ -78,8 +79,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EALREADY",
   "description": "エラー番号定数 EALREADY（Operation already in progress）。",
   "example": "import errno\nprint(errno.EALREADY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EALREADY"
  },
  {
@@ -88,8 +89,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EAUTH",
   "description": "エラー番号定数 EAUTH（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EAUTH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EAUTH"
  },
  {
@@ -98,8 +99,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADARCH",
   "description": "エラー番号定数 EBADARCH（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADARCH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADARCH"
  },
  {
@@ -108,8 +109,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADE",
   "description": "エラー番号定数 EBADE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADE"
  },
  {
@@ -118,8 +119,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADEXEC",
   "description": "エラー番号定数 EBADEXEC（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADEXEC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADEXEC"
  },
  {
@@ -128,8 +129,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADF",
   "description": "エラー番号定数 EBADF（Bad file descriptor（不正なファイル記述子））。",
   "example": "import errno\nprint(errno.EBADF)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADF"
  },
  {
@@ -138,8 +139,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADFD",
   "description": "エラー番号定数 EBADFD（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADFD)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADFD"
  },
  {
@@ -148,8 +149,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADMACHO",
   "description": "エラー番号定数 EBADMACHO（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADMACHO)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADMACHO"
  },
  {
@@ -158,8 +159,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADMSG",
   "description": "エラー番号定数 EBADMSG（Bad message）。",
   "example": "import errno\nprint(errno.EBADMSG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADMSG"
  },
  {
@@ -168,8 +169,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADR",
   "description": "エラー番号定数 EBADR（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADR"
  },
  {
@@ -178,8 +179,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADRPC",
   "description": "エラー番号定数 EBADRPC（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADRPC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADRPC"
  },
  {
@@ -188,8 +189,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADRQC",
   "description": "エラー番号定数 EBADRQC（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADRQC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADRQC"
  },
  {
@@ -198,8 +199,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBADSLT",
   "description": "エラー番号定数 EBADSLT（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBADSLT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBADSLT"
  },
  {
@@ -208,8 +209,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBFONT",
   "description": "エラー番号定数 EBFONT（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EBFONT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBFONT"
  },
  {
@@ -218,8 +219,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EBUSY",
   "description": "エラー番号定数 EBUSY（Device or resource busy（使用中））。",
   "example": "import errno\nprint(errno.EBUSY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EBUSY"
  },
  {
@@ -228,8 +229,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECANCELED",
   "description": "エラー番号定数 ECANCELED（Operation canceled（操作がキャンセルされた））。",
   "example": "import errno\nprint(errno.ECANCELED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECANCELED"
  },
  {
@@ -238,8 +239,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECHILD",
   "description": "エラー番号定数 ECHILD（No child processes（子プロセスが無い））。",
   "example": "import errno\nprint(errno.ECHILD)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECHILD"
  },
  {
@@ -248,8 +249,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECHRNG",
   "description": "エラー番号定数 ECHRNG（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ECHRNG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECHRNG"
  },
  {
@@ -258,8 +259,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECOMM",
   "description": "エラー番号定数 ECOMM（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ECOMM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECOMM"
  },
  {
@@ -268,8 +269,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECONNABORTED",
   "description": "エラー番号定数 ECONNABORTED（Software caused connection abort）。",
   "example": "import errno\nprint(errno.ECONNABORTED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECONNABORTED"
  },
  {
@@ -278,8 +279,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECONNREFUSED",
   "description": "エラー番号定数 ECONNREFUSED（Connection refused（接続が拒否された））。",
   "example": "import errno\nprint(errno.ECONNREFUSED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECONNREFUSED"
  },
  {
@@ -288,8 +289,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ECONNRESET",
   "description": "エラー番号定数 ECONNRESET（Connection reset by peer（接続がリセットされた））。",
   "example": "import errno\nprint(errno.ECONNRESET)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ECONNRESET"
  },
  {
@@ -298,8 +299,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDEADLK",
   "description": "エラー番号定数 EDEADLK（Resource deadlock avoided（デッドロック））。",
   "example": "import errno\nprint(errno.EDEADLK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDEADLK"
  },
  {
@@ -308,8 +309,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDEADLOCK",
   "description": "エラー番号定数 EDEADLOCK（EDEADLK の別名）。",
   "example": "import errno\nprint(errno.EDEADLOCK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDEADLOCK"
  },
  {
@@ -318,8 +319,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDESTADDRREQ",
   "description": "エラー番号定数 EDESTADDRREQ（Destination address required）。",
   "example": "import errno\nprint(errno.EDESTADDRREQ)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDESTADDRREQ"
  },
  {
@@ -328,8 +329,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDEVERR",
   "description": "エラー番号定数 EDEVERR（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EDEVERR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDEVERR"
  },
  {
@@ -338,8 +339,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDOM",
   "description": "エラー番号定数 EDOM（Numerical argument out of domain（数値引数の定義域外））。",
   "example": "import errno\nprint(errno.EDOM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDOM"
  },
  {
@@ -348,8 +349,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDOTDOT",
   "description": "エラー番号定数 EDOTDOT（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EDOTDOT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDOTDOT"
  },
  {
@@ -358,8 +359,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EDQUOT",
   "description": "エラー番号定数 EDQUOT（Disk quota exceeded（クォータ超過））。",
   "example": "import errno\nprint(errno.EDQUOT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EDQUOT"
  },
  {
@@ -368,8 +369,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EEXIST",
   "description": "エラー番号定数 EEXIST（File exists（ファイルが存在する））。",
   "example": "import errno\nprint(errno.EEXIST)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EEXIST"
  },
  {
@@ -378,8 +379,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EFAULT",
   "description": "エラー番号定数 EFAULT（Bad address（不正なアドレス））。",
   "example": "import errno\nprint(errno.EFAULT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EFAULT"
  },
  {
@@ -388,8 +389,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EFBIG",
   "description": "エラー番号定数 EFBIG（File too large（ファイルが大きすぎる））。",
   "example": "import errno\nprint(errno.EFBIG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EFBIG"
  },
  {
@@ -398,8 +399,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EFTYPE",
   "description": "エラー番号定数 EFTYPE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EFTYPE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EFTYPE"
  },
  {
@@ -408,8 +409,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EHOSTDOWN",
   "description": "エラー番号定数 EHOSTDOWN（Host is down）。",
   "example": "import errno\nprint(errno.EHOSTDOWN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EHOSTDOWN"
  },
  {
@@ -418,8 +419,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EHOSTUNREACH",
   "description": "エラー番号定数 EHOSTUNREACH（No route to host）。",
   "example": "import errno\nprint(errno.EHOSTUNREACH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EHOSTUNREACH"
  },
  {
@@ -428,8 +429,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EHWPOISON",
   "description": "エラー番号定数 EHWPOISON（Memory page has hardware error）。",
   "example": "import errno\nprint(errno.EHWPOISON)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EHWPOISON"
  },
  {
@@ -438,8 +439,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EIDRM",
   "description": "エラー番号定数 EIDRM（Identifier removed）。",
   "example": "import errno\nprint(errno.EIDRM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EIDRM"
  },
  {
@@ -448,8 +449,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EILSEQ",
   "description": "エラー番号定数 EILSEQ（Invalid or incomplete multibyte or wide character（不正なマルチバイト文字））。",
   "example": "import errno\nprint(errno.EILSEQ)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EILSEQ"
  },
  {
@@ -458,8 +459,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EINPROGRESS",
   "description": "エラー番号定数 EINPROGRESS（Operation now in progress）。",
   "example": "import errno\nprint(errno.EINPROGRESS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EINPROGRESS"
  },
  {
@@ -468,8 +469,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EINTR",
   "description": "エラー番号定数 EINTR（Interrupted system call（システムコールの中断））。",
   "example": "import errno\nprint(errno.EINTR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EINTR"
  },
  {
@@ -478,8 +479,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EINVAL",
   "description": "エラー番号定数 EINVAL（Invalid argument（不正な引数））。",
   "example": "import errno\nprint(errno.EINVAL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EINVAL"
  },
  {
@@ -488,8 +489,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EIO",
   "description": "エラー番号定数 EIO（Input/output error（入出力エラー））。",
   "example": "import errno\nprint(errno.EIO)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EIO"
  },
  {
@@ -498,8 +499,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EISCONN",
   "description": "エラー番号定数 EISCONN（Transport endpoint is already connected）。",
   "example": "import errno\nprint(errno.EISCONN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EISCONN"
  },
  {
@@ -508,8 +509,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EISDIR",
   "description": "エラー番号定数 EISDIR（Is a directory（ディレクトリである））。",
   "example": "import errno\nprint(errno.EISDIR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EISDIR"
  },
  {
@@ -518,8 +519,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EISNAM",
   "description": "エラー番号定数 EISNAM（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EISNAM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EISNAM"
  },
  {
@@ -528,8 +529,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EKEYEXPIRED",
   "description": "エラー番号定数 EKEYEXPIRED（Key has expired）。",
   "example": "import errno\nprint(errno.EKEYEXPIRED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EKEYEXPIRED"
  },
  {
@@ -538,8 +539,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EKEYREJECTED",
   "description": "エラー番号定数 EKEYREJECTED（Key was rejected by service）。",
   "example": "import errno\nprint(errno.EKEYREJECTED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EKEYREJECTED"
  },
  {
@@ -548,8 +549,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EKEYREVOKED",
   "description": "エラー番号定数 EKEYREVOKED（Key has been revoked）。",
   "example": "import errno\nprint(errno.EKEYREVOKED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EKEYREVOKED"
  },
  {
@@ -558,8 +559,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EL2HLT",
   "description": "エラー番号定数 EL2HLT（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EL2HLT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EL2HLT"
  },
  {
@@ -568,8 +569,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EL2NSYNC",
   "description": "エラー番号定数 EL2NSYNC（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EL2NSYNC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EL2NSYNC"
  },
  {
@@ -578,8 +579,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EL3HLT",
   "description": "エラー番号定数 EL3HLT（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EL3HLT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EL3HLT"
  },
  {
@@ -588,8 +589,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EL3RST",
   "description": "エラー番号定数 EL3RST（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EL3RST)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EL3RST"
  },
  {
@@ -598,8 +599,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELIBACC",
   "description": "エラー番号定数 ELIBACC（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELIBACC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELIBACC"
  },
  {
@@ -608,8 +609,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELIBBAD",
   "description": "エラー番号定数 ELIBBAD（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELIBBAD)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELIBBAD"
  },
  {
@@ -618,8 +619,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELIBEXEC",
   "description": "エラー番号定数 ELIBEXEC（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELIBEXEC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELIBEXEC"
  },
  {
@@ -628,8 +629,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELIBMAX",
   "description": "エラー番号定数 ELIBMAX（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELIBMAX)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELIBMAX"
  },
  {
@@ -638,8 +639,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELIBSCN",
   "description": "エラー番号定数 ELIBSCN（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELIBSCN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELIBSCN"
  },
  {
@@ -648,8 +649,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELNRNG",
   "description": "エラー番号定数 ELNRNG（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELNRNG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELNRNG"
  },
  {
@@ -658,8 +659,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELOCKUNMAPPED",
   "description": "エラー番号定数 ELOCKUNMAPPED（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ELOCKUNMAPPED)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELOCKUNMAPPED"
  },
  {
@@ -668,8 +669,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ELOOP",
   "description": "エラー番号定数 ELOOP（Too many levels of symbolic links（シンボリックリンクのループ））。",
   "example": "import errno\nprint(errno.ELOOP)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ELOOP"
  },
  {
@@ -678,8 +679,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EMEDIUMTYPE",
   "description": "エラー番号定数 EMEDIUMTYPE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EMEDIUMTYPE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EMEDIUMTYPE"
  },
  {
@@ -688,8 +689,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EMFILE",
   "description": "エラー番号定数 EMFILE（Too many open files（開きすぎ））。",
   "example": "import errno\nprint(errno.EMFILE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EMFILE"
  },
  {
@@ -698,8 +699,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EMLINK",
   "description": "エラー番号定数 EMLINK（Too many links）。",
   "example": "import errno\nprint(errno.EMLINK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EMLINK"
  },
  {
@@ -708,8 +709,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EMSGSIZE",
   "description": "エラー番号定数 EMSGSIZE（Message too long）。",
   "example": "import errno\nprint(errno.EMSGSIZE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EMSGSIZE"
  },
  {
@@ -718,8 +719,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EMULTIHOP",
   "description": "エラー番号定数 EMULTIHOP（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EMULTIHOP)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EMULTIHOP"
  },
  {
@@ -728,8 +729,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENAMETOOLONG",
   "description": "エラー番号定数 ENAMETOOLONG（File name too long（名前が長すぎる））。",
   "example": "import errno\nprint(errno.ENAMETOOLONG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENAMETOOLONG"
  },
  {
@@ -738,8 +739,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENAVAIL",
   "description": "エラー番号定数 ENAVAIL（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENAVAIL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENAVAIL"
  },
  {
@@ -748,8 +749,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENEEDAUTH",
   "description": "エラー番号定数 ENEEDAUTH（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENEEDAUTH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENEEDAUTH"
  },
  {
@@ -758,8 +759,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENETDOWN",
   "description": "エラー番号定数 ENETDOWN（Network is down）。",
   "example": "import errno\nprint(errno.ENETDOWN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENETDOWN"
  },
  {
@@ -768,8 +769,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENETRESET",
   "description": "エラー番号定数 ENETRESET（Network dropped connection on reset）。",
   "example": "import errno\nprint(errno.ENETRESET)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENETRESET"
  },
  {
@@ -778,8 +779,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENETUNREACH",
   "description": "エラー番号定数 ENETUNREACH（Network is unreachable）。",
   "example": "import errno\nprint(errno.ENETUNREACH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENETUNREACH"
  },
  {
@@ -788,8 +789,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENFILE",
   "description": "エラー番号定数 ENFILE（Too many open files in system）。",
   "example": "import errno\nprint(errno.ENFILE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENFILE"
  },
  {
@@ -798,8 +799,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOANO",
   "description": "エラー番号定数 ENOANO（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOANO)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOANO"
  },
  {
@@ -808,8 +809,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOATTR",
   "description": "エラー番号定数 ENOATTR（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOATTR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOATTR"
  },
  {
@@ -818,8 +819,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOBUFS",
   "description": "エラー番号定数 ENOBUFS（No buffer space available）。",
   "example": "import errno\nprint(errno.ENOBUFS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOBUFS"
  },
  {
@@ -828,8 +829,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOCSI",
   "description": "エラー番号定数 ENOCSI（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOCSI)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOCSI"
  },
  {
@@ -838,8 +839,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENODATA",
   "description": "エラー番号定数 ENODATA（No data available）。",
   "example": "import errno\nprint(errno.ENODATA)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENODATA"
  },
  {
@@ -848,8 +849,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENODEV",
   "description": "エラー番号定数 ENODEV（No such device（デバイスが無い））。",
   "example": "import errno\nprint(errno.ENODEV)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENODEV"
  },
  {
@@ -858,8 +859,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOENT",
   "description": "エラー番号定数 ENOENT（No such file or directory（ファイルやディレクトリが無い））。",
   "example": "import errno\nprint(errno.ENOENT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOENT"
  },
  {
@@ -868,8 +869,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOEXEC",
   "description": "エラー番号定数 ENOEXEC（Exec format error（実行形式エラー））。",
   "example": "import errno\nprint(errno.ENOEXEC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOEXEC"
  },
  {
@@ -878,8 +879,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOKEY",
   "description": "エラー番号定数 ENOKEY（Required key not available）。",
   "example": "import errno\nprint(errno.ENOKEY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOKEY"
  },
  {
@@ -888,8 +889,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOLCK",
   "description": "エラー番号定数 ENOLCK（No locks available）。",
   "example": "import errno\nprint(errno.ENOLCK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOLCK"
  },
  {
@@ -898,8 +899,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOLINK",
   "description": "エラー番号定数 ENOLINK（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOLINK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOLINK"
  },
  {
@@ -908,8 +909,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOMEDIUM",
   "description": "エラー番号定数 ENOMEDIUM（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOMEDIUM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOMEDIUM"
  },
  {
@@ -918,8 +919,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOMEM",
   "description": "エラー番号定数 ENOMEM（Out of memory（メモリ不足））。",
   "example": "import errno\nprint(errno.ENOMEM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOMEM"
  },
  {
@@ -928,8 +929,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOMSG",
   "description": "エラー番号定数 ENOMSG（No message of desired type）。",
   "example": "import errno\nprint(errno.ENOMSG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOMSG"
  },
  {
@@ -938,8 +939,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENONET",
   "description": "エラー番号定数 ENONET（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENONET)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENONET"
  },
  {
@@ -948,8 +949,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOPKG",
   "description": "エラー番号定数 ENOPKG（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOPKG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOPKG"
  },
  {
@@ -958,8 +959,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOPOLICY",
   "description": "エラー番号定数 ENOPOLICY（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOPOLICY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOPOLICY"
  },
  {
@@ -968,8 +969,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOPROTOOPT",
   "description": "エラー番号定数 ENOPROTOOPT（Protocol not available）。",
   "example": "import errno\nprint(errno.ENOPROTOOPT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOPROTOOPT"
  },
  {
@@ -978,8 +979,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOSPC",
   "description": "エラー番号定数 ENOSPC（No space left on device（空き容量が無い））。",
   "example": "import errno\nprint(errno.ENOSPC)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOSPC"
  },
  {
@@ -988,8 +989,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOSR",
   "description": "エラー番号定数 ENOSR（Out of streams resources）。",
   "example": "import errno\nprint(errno.ENOSR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOSR"
  },
  {
@@ -998,8 +999,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOSTR",
   "description": "エラー番号定数 ENOSTR（Device not a stream）。",
   "example": "import errno\nprint(errno.ENOSTR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOSTR"
  },
  {
@@ -1008,8 +1009,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOSYS",
   "description": "エラー番号定数 ENOSYS（Function not implemented（未実装の機能））。",
   "example": "import errno\nprint(errno.ENOSYS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOSYS"
  },
  {
@@ -1018,8 +1019,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTACTIVE",
   "description": "エラー番号定数 ENOTACTIVE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOTACTIVE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTACTIVE"
  },
  {
@@ -1028,8 +1029,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTBLK",
   "description": "エラー番号定数 ENOTBLK（Block device required）。",
   "example": "import errno\nprint(errno.ENOTBLK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTBLK"
  },
  {
@@ -1038,8 +1039,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTCAPABLE",
   "description": "エラー番号定数 ENOTCAPABLE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOTCAPABLE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTCAPABLE"
  },
  {
@@ -1048,8 +1049,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTCONN",
   "description": "エラー番号定数 ENOTCONN（Transport endpoint is not connected）。",
   "example": "import errno\nprint(errno.ENOTCONN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTCONN"
  },
  {
@@ -1058,8 +1059,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTDIR",
   "description": "エラー番号定数 ENOTDIR（Not a directory（ディレクトリでない））。",
   "example": "import errno\nprint(errno.ENOTDIR)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTDIR"
  },
  {
@@ -1068,8 +1069,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTEMPTY",
   "description": "エラー番号定数 ENOTEMPTY（Directory not empty（ディレクトリが空でない））。",
   "example": "import errno\nprint(errno.ENOTEMPTY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTEMPTY"
  },
  {
@@ -1078,8 +1079,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTNAM",
   "description": "エラー番号定数 ENOTNAM（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOTNAM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTNAM"
  },
  {
@@ -1088,8 +1089,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTRECOVERABLE",
   "description": "エラー番号定数 ENOTRECOVERABLE（State not recoverable）。",
   "example": "import errno\nprint(errno.ENOTRECOVERABLE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTRECOVERABLE"
  },
  {
@@ -1098,8 +1099,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTSOCK",
   "description": "エラー番号定数 ENOTSOCK（Socket operation on non-socket）。",
   "example": "import errno\nprint(errno.ENOTSOCK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTSOCK"
  },
  {
@@ -1108,8 +1109,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTSUP",
   "description": "エラー番号定数 ENOTSUP（EOPNOTSUPP と同じ意味の別名）。",
   "example": "import errno\nprint(errno.ENOTSUP)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTSUP"
  },
  {
@@ -1118,8 +1119,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTTY",
   "description": "エラー番号定数 ENOTTY（Inappropriate ioctl for device）。",
   "example": "import errno\nprint(errno.ENOTTY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTTY"
  },
  {
@@ -1128,8 +1129,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENOTUNIQ",
   "description": "エラー番号定数 ENOTUNIQ（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ENOTUNIQ)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENOTUNIQ"
  },
  {
@@ -1138,8 +1139,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ENXIO",
   "description": "エラー番号定数 ENXIO（No such device or address）。",
   "example": "import errno\nprint(errno.ENXIO)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ENXIO"
  },
  {
@@ -1148,8 +1149,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EOPNOTSUPP",
   "description": "エラー番号定数 EOPNOTSUPP（Operation not supported）。",
   "example": "import errno\nprint(errno.EOPNOTSUPP)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EOPNOTSUPP"
  },
  {
@@ -1158,8 +1159,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EOVERFLOW",
   "description": "エラー番号定数 EOVERFLOW（Value too large for defined data type）。",
   "example": "import errno\nprint(errno.EOVERFLOW)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EOVERFLOW"
  },
  {
@@ -1168,8 +1169,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EOWNERDEAD",
   "description": "エラー番号定数 EOWNERDEAD（Owner died）。",
   "example": "import errno\nprint(errno.EOWNERDEAD)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EOWNERDEAD"
  },
  {
@@ -1178,8 +1179,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPERM",
   "description": "エラー番号定数 EPERM（Operation not permitted（操作が許可されていない））。",
   "example": "import errno\nprint(errno.EPERM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPERM"
  },
  {
@@ -1188,8 +1189,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPFNOSUPPORT",
   "description": "エラー番号定数 EPFNOSUPPORT（Protocol family not supported）。",
   "example": "import errno\nprint(errno.EPFNOSUPPORT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPFNOSUPPORT"
  },
  {
@@ -1198,8 +1199,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPIPE",
   "description": "エラー番号定数 EPIPE（Broken pipe）。",
   "example": "import errno\nprint(errno.EPIPE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPIPE"
  },
  {
@@ -1208,8 +1209,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROCLIM",
   "description": "エラー番号定数 EPROCLIM（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EPROCLIM)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROCLIM"
  },
  {
@@ -1218,8 +1219,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROCUNAVAIL",
   "description": "エラー番号定数 EPROCUNAVAIL（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EPROCUNAVAIL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROCUNAVAIL"
  },
  {
@@ -1228,8 +1229,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROGMISMATCH",
   "description": "エラー番号定数 EPROGMISMATCH（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EPROGMISMATCH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROGMISMATCH"
  },
  {
@@ -1238,8 +1239,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROGUNAVAIL",
   "description": "エラー番号定数 EPROGUNAVAIL（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EPROGUNAVAIL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROGUNAVAIL"
  },
  {
@@ -1248,8 +1249,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROTO",
   "description": "エラー番号定数 EPROTO（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EPROTO)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROTO"
  },
  {
@@ -1258,8 +1259,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROTONOSUPPORT",
   "description": "エラー番号定数 EPROTONOSUPPORT（Protocol not supported）。",
   "example": "import errno\nprint(errno.EPROTONOSUPPORT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROTONOSUPPORT"
  },
  {
@@ -1268,8 +1269,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPROTOTYPE",
   "description": "エラー番号定数 EPROTOTYPE（Protocol wrong type for socket）。",
   "example": "import errno\nprint(errno.EPROTOTYPE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPROTOTYPE"
  },
  {
@@ -1278,8 +1279,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EPWROFF",
   "description": "エラー番号定数 EPWROFF（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EPWROFF)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EPWROFF"
  },
  {
@@ -1288,8 +1289,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EQFULL",
   "description": "エラー番号定数 EQFULL（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EQFULL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EQFULL"
  },
  {
@@ -1298,8 +1299,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ERANGE",
   "description": "エラー番号定数 ERANGE（Numerical result out of range（数値結果の範囲外））。",
   "example": "import errno\nprint(errno.ERANGE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ERANGE"
  },
  {
@@ -1308,8 +1309,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EREMCHG",
   "description": "エラー番号定数 EREMCHG（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EREMCHG)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EREMCHG"
  },
  {
@@ -1318,8 +1319,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EREMOTE",
   "description": "エラー番号定数 EREMOTE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EREMOTE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EREMOTE"
  },
  {
@@ -1328,8 +1329,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EREMOTEIO",
   "description": "エラー番号定数 EREMOTEIO（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EREMOTEIO)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EREMOTEIO"
  },
  {
@@ -1338,8 +1339,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ERESTART",
   "description": "エラー番号定数 ERESTART（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ERESTART)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ERESTART"
  },
  {
@@ -1348,8 +1349,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ERFKILL",
   "description": "エラー番号定数 ERFKILL（Operation not possible due to RF-kill）。",
   "example": "import errno\nprint(errno.ERFKILL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ERFKILL"
  },
  {
@@ -1358,8 +1359,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EROFS",
   "description": "エラー番号定数 EROFS（Read-only file system（読み取り専用））。",
   "example": "import errno\nprint(errno.EROFS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EROFS"
  },
  {
@@ -1368,8 +1369,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ERPCMISMATCH",
   "description": "エラー番号定数 ERPCMISMATCH（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ERPCMISMATCH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ERPCMISMATCH"
  },
  {
@@ -1378,8 +1379,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESHLIBVERS",
   "description": "エラー番号定数 ESHLIBVERS（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ESHLIBVERS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESHLIBVERS"
  },
  {
@@ -1388,8 +1389,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESHUTDOWN",
   "description": "エラー番号定数 ESHUTDOWN（Cannot send after transport endpoint shutdown）。",
   "example": "import errno\nprint(errno.ESHUTDOWN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESHUTDOWN"
  },
  {
@@ -1398,8 +1399,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESOCKTNOSUPPORT",
   "description": "エラー番号定数 ESOCKTNOSUPPORT（Socket type not supported）。",
   "example": "import errno\nprint(errno.ESOCKTNOSUPPORT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESOCKTNOSUPPORT"
  },
  {
@@ -1408,8 +1409,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESPIPE",
   "description": "エラー番号定数 ESPIPE（Illegal seek）。",
   "example": "import errno\nprint(errno.ESPIPE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESPIPE"
  },
  {
@@ -1418,8 +1419,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESRCH",
   "description": "エラー番号定数 ESRCH（No such process（プロセスが無い））。",
   "example": "import errno\nprint(errno.ESRCH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESRCH"
  },
  {
@@ -1428,8 +1429,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESRMNT",
   "description": "エラー番号定数 ESRMNT（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ESRMNT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESRMNT"
  },
  {
@@ -1438,8 +1439,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESTALE",
   "description": "エラー番号定数 ESTALE（Stale file handle）。",
   "example": "import errno\nprint(errno.ESTALE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESTALE"
  },
  {
@@ -1448,8 +1449,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ESTRPIPE",
   "description": "エラー番号定数 ESTRPIPE（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.ESTRPIPE)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ESTRPIPE"
  },
  {
@@ -1458,8 +1459,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ETIME",
   "description": "エラー番号定数 ETIME（Timer expired）。",
   "example": "import errno\nprint(errno.ETIME)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ETIME"
  },
  {
@@ -1468,8 +1469,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ETIMEDOUT",
   "description": "エラー番号定数 ETIMEDOUT（Connection timed out（接続タイムアウト））。",
   "example": "import errno\nprint(errno.ETIMEDOUT)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ETIMEDOUT"
  },
  {
@@ -1478,8 +1479,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ETOOMANYREFS",
   "description": "エラー番号定数 ETOOMANYREFS（Too many references）。",
   "example": "import errno\nprint(errno.ETOOMANYREFS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ETOOMANYREFS"
  },
  {
@@ -1488,8 +1489,8 @@ export const referenceAdvanced = [
   "syntax": "errno.ETXTBSY",
   "description": "エラー番号定数 ETXTBSY（Text file busy）。",
   "example": "import errno\nprint(errno.ETXTBSY)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.ETXTBSY"
  },
  {
@@ -1498,8 +1499,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EUCLEAN",
   "description": "エラー番号定数 EUCLEAN（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EUCLEAN)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EUCLEAN"
  },
  {
@@ -1508,8 +1509,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EUNATCH",
   "description": "エラー番号定数 EUNATCH（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EUNATCH)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EUNATCH"
  },
  {
@@ -1518,8 +1519,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EUSERS",
   "description": "エラー番号定数 EUSERS（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EUSERS)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EUSERS"
  },
  {
@@ -1528,8 +1529,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EWOULDBLOCK",
   "description": "エラー番号定数 EWOULDBLOCK（EAGAIN と同じ意味の別名）。",
   "example": "import errno\nprint(errno.EWOULDBLOCK)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EWOULDBLOCK"
  },
  {
@@ -1538,8 +1539,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EXDEV",
   "description": "エラー番号定数 EXDEV（Cross-device link（デバイスをまたぐリンク））。",
   "example": "import errno\nprint(errno.EXDEV)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EXDEV"
  },
  {
@@ -1548,8 +1549,8 @@ export const referenceAdvanced = [
   "syntax": "errno.EXFULL",
   "description": "エラー番号定数 EXFULL（プラットフォーム固有のエラー番号）。",
   "example": "import errno\nprint(errno.EXFULL)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.EXFULL"
  },
  {
@@ -1558,8 +1559,8 @@ export const referenceAdvanced = [
   "syntax": "errno.errorcode",
   "description": "エラー番号から定数名への対応を表す辞書。",
   "example": "import errno\nprint(errno.errorcode)",
-  "caution": "未検証です。エラー番号の値はプラットフォーム依存であり（公式ドキュメントもプラットフォーム依存と明記）、単一の値を正として固定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "内容はモデルプラットフォーム（Linux／CPython 3.12.3）の errno.errorcode の実測に固定しています。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/errno.html#errno.errorcode"
  }
 ];

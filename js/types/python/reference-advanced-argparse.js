@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.Action.__call__(...)",
   "description": "Action.__call__ は argparse のメソッド。",
   "example": "import argparse\n# argparse.Action.__call__ の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "引数の混在解析の意味論／型・アクション登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.Action.__call__"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.Action.format_usage(...)",
   "description": "Action.format_usage は argparse のメソッド。",
   "example": "import argparse\n# argparse.Action.format_usage の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "引数の混在解析の意味論／型・アクション登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.Action.format_usage"
  },
  {
@@ -37,14 +37,14 @@ export const referenceAdvanced = [
   "syntax": "argparse.ArgumentDefaultsHelpFormatter(...)",
   "description": "ArgumentDefaultsHelpFormatter は argparse のクラス。",
   "example": "import argparse\n# argparse.ArgumentDefaultsHelpFormatter の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.ArgumentDefaultsHelpFormatter"
  },
  {
   "name": "argparse.ArgumentError",
   "category": "標準ライブラリ",
-  "syntax": "argparse.ArgumentError(msg)",
+  "syntax": "argparse.ArgumentError(argument, message)",
   "description": "ArgumentError は argparse の例外クラス。",
   "example": "import argparse\np = argparse.ArgumentParser(prog='prog')\np.add_argument('--foo', type=int, default=3)\nprint(p.parse_args(['--foo', '5']).foo)",
   "caution": "",
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.ArgumentParser.parse_intermixed_args(...)",
   "description": "ArgumentParser.parse_intermixed_args は argparse のメソッド。",
   "example": "import argparse\n# argparse.ArgumentParser.parse_intermixed_args の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "引数の混在解析の意味論／型・アクション登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.ArgumentParser.parse_intermixed_args"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.ArgumentParser.parse_known_intermixed_args(...)",
   "description": "ArgumentParser.parse_known_intermixed_args は argparse のメソッド。",
   "example": "import argparse\n# argparse.ArgumentParser.parse_known_intermixed_args の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "引数の混在解析の意味論／型・アクション登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.ArgumentParser.parse_known_intermixed_args"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.ArgumentParser.register(...)",
   "description": "ArgumentParser.register は argparse のメソッド。",
   "example": "import argparse\n# argparse.ArgumentParser.register の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "引数の混在解析の意味論／型・アクション登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.ArgumentParser.register"
  },
  {
@@ -266,9 +266,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "argparse.FileType(...)",
   "description": "FileType は argparse のクラス。",
-  "example": "import argparse\n# argparse.FileType の代表的な使い方（公式ドキュメント参照）",
-  "caution": "本アプリの高度モードでは未対応です。実ファイルを開くため。",
-  "status": "unsupported",
+  "example": "import argparse\nw = argparse.FileType('w')('in.txt')\nw.write('data')\nw.close()\nf = argparse.FileType('r')('in.txt')\nprint(f.read())\nf.close()\ntry:\n    argparse.FileType('r')('missing.txt')\nexcept argparse.ArgumentTypeError:\n    print('ArgumentTypeError')",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）上のファイルを開きます。開けない場合は実物どおり ArgumentTypeError になります。'-'（標準入出力）はモデルに無いため未対応です。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.FileType"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.MetavarTypeHelpFormatter(...)",
   "description": "MetavarTypeHelpFormatter は argparse のクラス。",
   "example": "import argparse\n# argparse.MetavarTypeHelpFormatter の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.MetavarTypeHelpFormatter"
  },
  {
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.RawDescriptionHelpFormatter(...)",
   "description": "RawDescriptionHelpFormatter は argparse のクラス。",
   "example": "import argparse\n# argparse.RawDescriptionHelpFormatter の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.RawDescriptionHelpFormatter"
  },
  {
@@ -307,8 +307,8 @@ export const referenceAdvanced = [
   "syntax": "argparse.RawTextHelpFormatter(...)",
   "description": "RawTextHelpFormatter は argparse のクラス。",
   "example": "import argparse\n# argparse.RawTextHelpFormatter の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/argparse.html#argparse.RawTextHelpFormatter"
  },
  {

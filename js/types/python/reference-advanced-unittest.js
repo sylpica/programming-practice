@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.FunctionTestCase(...)",
   "description": "FunctionTestCase は unittest のクラス。",
   "example": "import unittest\n# unittest.FunctionTestCase の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.FunctionTestCase"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase(...)",
   "description": "IsolatedAsyncioTestCase は unittest のクラス。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase.addAsyncCleanup(...)",
   "description": "IsolatedAsyncioTestCase.addAsyncCleanup は unittest のメソッド。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase.addAsyncCleanup の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase.addAsyncCleanup"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase.asyncSetUp(...)",
   "description": "IsolatedAsyncioTestCase.asyncSetUp は unittest のメソッド。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase.asyncSetUp の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase.asyncSetUp"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase.asyncTearDown(...)",
   "description": "IsolatedAsyncioTestCase.asyncTearDown は unittest のメソッド。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase.asyncTearDown の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase.asyncTearDown"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase.enterAsyncContext(...)",
   "description": "IsolatedAsyncioTestCase.enterAsyncContext は unittest のメソッド。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase.enterAsyncContext の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase.enterAsyncContext"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase.loop_factory",
   "description": "IsolatedAsyncioTestCase.loop_factory は unittest の属性。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase.loop_factory の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase.loop_factory"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.IsolatedAsyncioTestCase.run(...)",
   "description": "IsolatedAsyncioTestCase.run は unittest のメソッド。",
   "example": "import unittest\n# unittest.IsolatedAsyncioTestCase.run の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.IsolatedAsyncioTestCase.run"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.addClassCleanup(...)",
   "description": "TestCase.addClassCleanup は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.addClassCleanup の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "TestCase のサブクラス上でのみ意味を持ちますが、標準ライブラリクラスの継承はエンジンが対応していないため未対応です（基底 TestCase 上では CPython でも _class_cleanups が無く AttributeError になります）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.addClassCleanup"
  },
  {
@@ -167,7 +167,7 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertEndsWith(...)",
   "description": "TestCase.assertEndsWith は unittest のメソッド。",
   "example": "import unittest\ntc = unittest.TestCase()\ntc.assertEqual(1, 1)\nprint('ok')",
-  "caution": "",
+  "caution": "3.14 で追加されたメソッドのため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertEndsWith"
  },
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertHasAttr(...)",
   "description": "TestCase.assertHasAttr は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertHasAttr の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertHasAttr"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertIsSubclass(...)",
   "description": "TestCase.assertIsSubclass は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertIsSubclass の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertIsSubclass"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertLogs(...)",
   "description": "TestCase.assertLogs は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertLogs の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ログの捕捉機構が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertLogs"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertNoLogs(...)",
   "description": "TestCase.assertNoLogs は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertNoLogs の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ログの捕捉機構が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertNoLogs"
  },
  {
@@ -367,7 +367,7 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertNotEndsWith(...)",
   "description": "TestCase.assertNotEndsWith は unittest のメソッド。",
   "example": "import unittest\ntc = unittest.TestCase()\ntc.assertEqual(1, 1)\nprint('ok')",
-  "caution": "",
+  "caution": "3.14 で追加されたメソッドのため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertNotEndsWith"
  },
@@ -387,8 +387,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertNotHasAttr(...)",
   "description": "TestCase.assertNotHasAttr は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertNotHasAttr の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertNotHasAttr"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertNotIsSubclass(...)",
   "description": "TestCase.assertNotIsSubclass は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertNotIsSubclass の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertNotIsSubclass"
  },
  {
@@ -437,7 +437,7 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertNotStartsWith(...)",
   "description": "TestCase.assertNotStartsWith は unittest のメソッド。",
   "example": "import unittest\ntc = unittest.TestCase()\ntc.assertEqual(1, 1)\nprint('ok')",
-  "caution": "",
+  "caution": "3.14 で追加されたメソッドのため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertNotStartsWith"
  },
@@ -447,8 +447,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertRaises(...)",
   "description": "TestCase.assertRaises は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertRaises の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "呼び出し可能オブジェクトを渡す形式のみ実装しています。コンテキストマネージャ形式は未対応です（名前付きで停止します）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertRaises"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertRaisesRegex(...)",
   "description": "TestCase.assertRaisesRegex は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertRaisesRegex の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "呼び出し可能オブジェクトを渡す形式のみ実装しています。コンテキストマネージャ形式は未対応です（名前付きで停止します）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertRaisesRegex"
  },
  {
@@ -497,7 +497,7 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertStartsWith(...)",
   "description": "TestCase.assertStartsWith は unittest のメソッド。",
   "example": "import unittest\ntc = unittest.TestCase()\ntc.assertEqual(1, 1)\nprint('ok')",
-  "caution": "",
+  "caution": "3.14 で追加されたメソッドのため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertStartsWith"
  },
@@ -527,8 +527,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertWarns(...)",
   "description": "TestCase.assertWarns は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertWarns の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "警告の捕捉機構が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertWarns"
  },
  {
@@ -537,8 +537,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.assertWarnsRegex(...)",
   "description": "TestCase.assertWarnsRegex は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.assertWarnsRegex の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "警告の捕捉機構が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.assertWarnsRegex"
  },
  {
@@ -557,8 +557,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.debug(...)",
   "description": "TestCase.debug は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.debug の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.debug"
  },
  {
@@ -577,8 +577,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.doClassCleanups(...)",
   "description": "TestCase.doClassCleanups は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.doClassCleanups の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "TestCase のサブクラス上でのみ意味を持ちますが、標準ライブラリクラスの継承はエンジンが対応していないため未対応です（基底 TestCase 上では CPython でも _class_cleanups が無く AttributeError になります）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.doClassCleanups"
  },
  {
@@ -597,8 +597,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.enterClassContext(...)",
   "description": "TestCase.enterClassContext は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.enterClassContext の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "コンテキストマネージャの登録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.enterClassContext"
  },
  {
@@ -607,8 +607,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.enterContext(...)",
   "description": "TestCase.enterContext は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.enterContext の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "コンテキストマネージャの登録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.enterContext"
  },
  {
@@ -627,8 +627,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.failureException",
   "description": "TestCase.failureException は unittest の属性。",
   "example": "import unittest\n# unittest.TestCase.failureException の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例外クラス（AssertionError）を値として返す基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.failureException"
  },
  {
@@ -667,8 +667,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.output",
   "description": "TestCase.output は unittest の属性。",
   "example": "import unittest\n# unittest.TestCase.output の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "assertLogs のコンテキストオブジェクトの属性で、ログ捕捉機構が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.output"
  },
  {
@@ -677,8 +677,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.records",
   "description": "TestCase.records は unittest の属性。",
   "example": "import unittest\n# unittest.TestCase.records の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "assertLogs のコンテキストオブジェクトの属性で、ログ捕捉機構が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.records"
  },
  {
@@ -687,8 +687,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.run(...)",
   "description": "TestCase.run は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.run の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.run"
  },
  {
@@ -737,8 +737,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestCase.subTest(...)",
   "description": "TestCase.subTest は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestCase.subTest の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "コンテキストマネージャの登録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestCase.subTest"
  },
  {
@@ -767,8 +767,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader(...)",
   "description": "TestLoader は unittest のクラス。",
   "example": "import unittest\n# unittest.TestLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader"
  },
  {
@@ -797,8 +797,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.getTestCaseNames(...)",
   "description": "TestLoader.getTestCaseNames は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestLoader.getTestCaseNames の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.getTestCaseNames"
  },
  {
@@ -807,8 +807,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.loadTestsFromModule(...)",
   "description": "TestLoader.loadTestsFromModule は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestLoader.loadTestsFromModule の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.loadTestsFromModule"
  },
  {
@@ -817,8 +817,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.loadTestsFromName(...)",
   "description": "TestLoader.loadTestsFromName は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestLoader.loadTestsFromName の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.loadTestsFromName"
  },
  {
@@ -827,8 +827,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.loadTestsFromNames(...)",
   "description": "TestLoader.loadTestsFromNames は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestLoader.loadTestsFromNames の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.loadTestsFromNames"
  },
  {
@@ -837,8 +837,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.loadTestsFromTestCase(...)",
   "description": "TestLoader.loadTestsFromTestCase は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestLoader.loadTestsFromTestCase の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.loadTestsFromTestCase"
  },
  {
@@ -847,8 +847,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.sortTestMethodsUsing",
   "description": "TestLoader.sortTestMethodsUsing は unittest の属性。",
   "example": "import unittest\n# unittest.TestLoader.sortTestMethodsUsing の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.sortTestMethodsUsing"
  },
  {
@@ -877,8 +877,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestLoader.testNamePatterns",
   "description": "TestLoader.testNamePatterns は unittest の属性。",
   "example": "import unittest\n# unittest.TestLoader.testNamePatterns の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestLoader.testNamePatterns"
  },
  {
@@ -1197,8 +1197,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestSuite.debug(...)",
   "description": "TestSuite.debug は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestSuite.debug の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestSuite.debug"
  },
  {
@@ -1207,8 +1207,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TestSuite.run(...)",
   "description": "TestSuite.run は unittest のメソッド。",
   "example": "import unittest\n# unittest.TestSuite.run の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TestSuite.run"
  },
  {
@@ -1227,8 +1227,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TextTestRunner(...)",
   "description": "TextTestRunner は unittest のクラス。",
   "example": "import unittest\n# unittest.TextTestRunner の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TextTestRunner"
  },
  {
@@ -1237,8 +1237,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TextTestRunner._makeResult(...)",
   "description": "TextTestRunner._makeResult は unittest のメソッド。",
   "example": "import unittest\n# unittest.TextTestRunner._makeResult の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テスト実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TextTestRunner._makeResult"
  },
  {
@@ -1247,8 +1247,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.TextTestRunner.run(...)",
   "description": "TextTestRunner.run は unittest のメソッド。",
   "example": "import unittest\n# unittest.TextTestRunner.run の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "テストの収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.TextTestRunner.run"
  },
  {
@@ -1287,8 +1287,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.enterModuleContext(...)",
   "description": "enterModuleContext は unittest の関数。",
   "example": "import unittest\n# unittest.enterModuleContext の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モジュールフィクスチャの基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.enterModuleContext"
  },
  {
@@ -1307,8 +1307,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.installHandler(...)",
   "description": "installHandler は unittest の関数。",
   "example": "import unittest\n# unittest.installHandler の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "シグナル処理が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.installHandler"
  },
  {
@@ -1337,8 +1337,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.removeHandler(...)",
   "description": "removeHandler は unittest の関数。",
   "example": "import unittest\n# unittest.removeHandler の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "シグナル処理が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.removeHandler"
  },
  {
@@ -1357,8 +1357,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.setUpModule(...)",
   "description": "setUpModule は unittest の関数。",
   "example": "import unittest\n# unittest.setUpModule の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.setUpModule"
  },
  {
@@ -1397,8 +1397,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.tearDownModule(...)",
   "description": "tearDownModule は unittest の関数。",
   "example": "import unittest\n# unittest.tearDownModule の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.html#unittest.tearDownModule"
  }
 ];

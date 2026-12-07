@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "logging.Logger.findCaller(...)",
   "description": "Logger.findCaller は logging のメソッド。",
   "example": "import logging\n# logging.Logger.findCaller の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.html#logging.Logger.findCaller"
  },
  {
@@ -477,8 +477,8 @@ export const referenceAdvanced = [
   "syntax": "logging.Logger.getChildren(...)",
   "description": "Logger.getChildren は logging のメソッド。",
   "example": "import logging\n# logging.Logger.getChildren の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.html#logging.Logger.getChildren"
  },
  {
@@ -667,8 +667,8 @@ export const referenceAdvanced = [
   "syntax": "logging.LoggerAdapter.manager",
   "description": "LoggerAdapter.manager は logging の属性。",
   "example": "import logging\n# logging.LoggerAdapter.manager の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.html#logging.LoggerAdapter.manager"
  },
  {
@@ -817,8 +817,8 @@ export const referenceAdvanced = [
   "syntax": "logging.captureWarnings(...)",
   "description": "captureWarnings は logging の関数。",
   "example": "import logging\n# logging.captureWarnings の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.html#logging.captureWarnings"
  },
  {
@@ -877,8 +877,8 @@ export const referenceAdvanced = [
   "syntax": "logging.getHandlerByName(...)",
   "description": "getHandlerByName は logging の関数。",
   "example": "import logging\n# logging.getHandlerByName の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.html#logging.getHandlerByName"
  },
  {
@@ -887,8 +887,8 @@ export const referenceAdvanced = [
   "syntax": "logging.getHandlerNames(...)",
   "description": "getHandlerNames は logging の関数。",
   "example": "import logging\n# logging.getHandlerNames の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.html#logging.getHandlerNames"
  },
  {

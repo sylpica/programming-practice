@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "cmd.Cmd.columnize(...)",
   "description": "Cmd.columnize は cmd のメソッド。",
   "example": "import cmd\n# cmd.Cmd.columnize の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "引数のリストを列組みして表示します。本アプリでも表示され、出力が実機 CPython と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmd.html#cmd.Cmd.columnize"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "cmd.Cmd.do_help(...)",
   "description": "Cmd.do_help は cmd のメソッド。",
   "example": "import cmd\n# cmd.Cmd.do_help の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "対話コマンドディスパッチのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/cmd.html#cmd.Cmd.do_help"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "cmd.Cmd.emptyline(...)",
   "description": "Cmd.emptyline は cmd のメソッド。",
   "example": "import cmd\n# cmd.Cmd.emptyline の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "対話コマンドディスパッチのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/cmd.html#cmd.Cmd.emptyline"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "cmd.Cmd.onecmd(...)",
   "description": "Cmd.onecmd は cmd のメソッド。",
   "example": "import cmd\n# cmd.Cmd.onecmd の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "対話コマンドディスパッチのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/cmd.html#cmd.Cmd.onecmd"
  },
  {

@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.C14NWriterTarget",
   "description": "xml.etree.ElementTree のクラス「C14NWriterTarget」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "XML 正規化（C14N）の仕様実装は本エンジンの範囲外のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.C14NWriterTarget"
  },
  {
@@ -347,7 +347,7 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.ParseError.code",
   "description": "xml.etree.ElementTree の属性「ParseError.code」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "caution": "シリアライズ結果のリスト分割粒度が CPython と一致しないため未検証です（CPython では開始タグと残りが別要素に分かれますが、本アプリでは1要素にまとまります）。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.ParseError.code"
  },
@@ -357,7 +357,7 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.ParseError.position",
   "description": "xml.etree.ElementTree の属性「ParseError.position」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "caution": "シリアライズ結果のリスト分割粒度が CPython と一致しないため未検証です（CPython では開始タグと残りが別要素に分かれますが、本アプリでは1要素にまとまります）。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.ParseError.position"
  },
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.TreeBuilder.doctype()",
   "description": "xml.etree.ElementTree のメソッド「TreeBuilder.doctype」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "",
-  "status": "supported",
+  "caution": "カスタムターゲットが提供できるプロトコルメソッドで、デフォルトの TreeBuilder クラスには存在しません（公式ドキュメント 3.15 に明記。実 CPython 3.12.3 でも不在を実測）。本アプリの高度モードでは未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.TreeBuilder.doctype"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.TreeBuilder.end_ns()",
   "description": "xml.etree.ElementTree のメソッド「TreeBuilder.end_ns」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "",
-  "status": "supported",
+  "caution": "カスタムターゲットが提供できるプロトコルメソッドで、デフォルトの TreeBuilder クラスには存在しません（公式ドキュメント 3.15 に明記。実 CPython 3.12.3 でも不在を実測）。本アプリの高度モードでは未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.TreeBuilder.end_ns"
  },
  {
@@ -487,8 +487,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.TreeBuilder.start_ns()",
   "description": "xml.etree.ElementTree のメソッド「TreeBuilder.start_ns」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "",
-  "status": "supported",
+  "caution": "カスタムターゲットが提供できるプロトコルメソッドで、デフォルトの TreeBuilder クラスには存在しません（公式ドキュメント 3.15 に明記。実 CPython 3.12.3 でも不在を実測）。本アプリの高度モードでは未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.TreeBuilder.start_ns"
  },
  {
@@ -607,8 +607,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.canonicalize()",
   "description": "xml.etree.ElementTree の関数「canonicalize」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "XML 正規化（C14N）の仕様実装は本エンジンの範囲外のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.canonicalize"
  },
  {
@@ -617,8 +617,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementTree.dump()",
   "description": "xml.etree.ElementTree の関数「dump」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "標準出力（またはファイル）への書き出しであり、エンジンの出力モデルでは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.dump"
  },
  {
@@ -696,9 +696,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "xml.etree.ElementTree.tostring()",
   "description": "xml.etree.ElementTree の関数「tostring」。詳細は公式ドキュメントを参照。",
-  "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "example": "import xml.etree.ElementTree as ET\ne = ET.Element('a')\ne.text = 'hi'\nprint(ET.tostring(e))",
+  "caution": "本アプリでも動作します（要素を bytes の XML 文字列に変換し、実機と一致することを確認済み）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.tostring"
  },
  {
@@ -706,8 +706,8 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "xml.etree.ElementTree.tostringlist()",
   "description": "xml.etree.ElementTree の関数「tostringlist」。詳細は公式ドキュメントを参照。",
-  "example": "import xml.etree.ElementTree",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "example": "import xml.etree.ElementTree as ET\nprint(ET.tostringlist(ET.Element('a')))",
+  "caution": "シリアライズ結果のリスト分割粒度が CPython と一致しないため未検証です（CPython では開始タグと残りが別要素に分かれますが、本アプリでは1要素にまとまります）。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementTree.tostringlist"
  }

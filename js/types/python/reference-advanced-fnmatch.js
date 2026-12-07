@@ -39,8 +39,8 @@ export const referenceAdvanced = [
   "syntax": "fnmatch.filterfalse(names, pat)",
   "description": "文字列のリスト names のうち、パターン pat にマッチしないものだけのリストを返す（3.14 で追加）。",
   "example": "import fnmatch\nprint(fnmatch.filterfalse(['a.py', 'b.txt', 'c.py'], '*.py'))",
-  "caution": "filter の補集合版。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。fnmatch.filterfalse は Python 3.14 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/fnmatch.html#fnmatch.filterfalse"
  },
  {

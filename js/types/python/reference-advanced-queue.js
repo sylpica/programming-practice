@@ -137,7 +137,7 @@ export const referenceAdvanced = [
   "syntax": "queue.Queue.shutdown(...)",
   "description": "Queue.shutdown は queue のメソッド。",
   "example": "import queue\nq = queue.Queue()\nq.put(1)\nprint(q.get())",
-  "caution": "",
+  "caution": "3.13 で追加されたメソッドのため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメント（3.13 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/queue.html#queue.Queue.shutdown"
  },
@@ -157,7 +157,7 @@ export const referenceAdvanced = [
   "syntax": "queue.ShutDown(msg)",
   "description": "ShutDown は queue の例外クラス。",
   "example": "import queue\nq = queue.Queue()\nq.put(1)\nprint(q.get())",
-  "caution": "",
+  "caution": "3.13 で追加された例外クラスのため、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.13 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/queue.html#queue.ShutDown"
  },

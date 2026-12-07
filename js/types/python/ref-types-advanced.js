@@ -76,7 +76,7 @@ export const referenceAdvanced = [
   "syntax": "frozendict(mapping, **kwargs)",
   "description": "dict の不変版（Python 3.15・PEP 814）。読み取りは dict と同じで、変更はできない。",
   "example": "print(frozendict({'a': 1})['a'])",
-  "caution": "変更系のメソッド（update や pop など）は無い（AttributeError）。添字代入は TypeError。値は全てハッシュ可能なら frozendict 自身もハッシュできる。",
+  "caution": "frozendict は Python 3.15 で追加された組み込み型で、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.15）に基づいて再現しています。変更系のメソッド（update や pop など）は無い（AttributeError）。添字代入は TypeError。値は全てハッシュ可能なら frozendict 自身もハッシュできる。",
   "status": "supported",
   "returns": "frozendict: 凍結した辞書",
   "source": "https://docs.python.org/3/library/stdtypes.html#frozendict"
@@ -153,7 +153,7 @@ export const referenceAdvanced = [
   "syntax": "float.from_number(x)",
   "description": "数値を float に変換するクラスメソッド形（float(x) と同じ）。",
   "example": "print(float.from_number(3))",
-  "caution": "文字列は渡せない（TypeError）。文字列の変換は float() を使う。",
+  "caution": "文字列は渡せない（TypeError）。文字列の変換は float() を使う。このメソッドは Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しない（3.12.3 では AttributeError になる）。",
   "status": "supported",
   "returns": "float: 変換した小数",
   "source": "https://docs.python.org/3/library/stdtypes.html#float.from_number"
@@ -208,7 +208,7 @@ export const referenceAdvanced = [
   "syntax": "complex.from_number(x)",
   "description": "数値を複素数に変換するクラスメソッド形（虚部は 0）。",
   "example": "print(complex.from_number(2))",
-  "caution": "文字列は渡せない。文字列の変換は complex() を使う。",
+  "caution": "文字列は渡せない。文字列の変換は complex() を使う。このメソッドは Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しない（3.12.3 では AttributeError になる）。",
   "status": "supported",
   "returns": "complex: 変換した複素数",
   "source": "https://docs.python.org/3/library/stdtypes.html#complex.from_number"
@@ -340,7 +340,7 @@ export const referenceAdvanced = [
   "syntax": "str.encode(encoding='utf-8', errors='strict')",
   "description": "文字列をバイト列（bytes）に変換する。",
   "example": "print('ab'.encode('utf-8'))",
-  "caution": "この説明で対応するエンコーディングは utf-8／ascii／latin-1 だけ（他は未対応として停止し、未知の名前は LookupError）。",
+  "caution": "この説明で対応するエンコーディングは utf-8／utf-8-sig／utf-16／utf-16-le／utf-16-be／utf-32／utf-32-le／utf-32-be／ascii／latin-1／cp932／shift_jis（他は未対応として停止し、未知の名前は LookupError）。errors は strict／ignore／replace／backslashreplace／xmlcharrefreplace／surrogateescape／surrogatepass に対応します（namereplace は文字名データが無いため、必要な場面では未対応として停止します）。",
   "status": "supported",
   "returns": "bytes: バイト列",
   "source": "https://docs.python.org/3/library/stdtypes.html#str.encode"
@@ -626,7 +626,7 @@ export const referenceAdvanced = [
   "syntax": "bytes.decode(encoding='utf-8', errors='strict')",
   "description": "バイト列を文字列に変換する。",
   "example": "print(b'abc'.decode())",
-  "caution": "この説明で対応するエンコーディングは utf-8／ascii／latin-1 だけ（他は未対応として停止し、未知の名前は LookupError）。不正なバイト列は strict では UnicodeDecodeError。",
+  "caution": "この説明で対応するエンコーディングは utf-8／utf-8-sig／utf-16／utf-16-le／utf-16-be／utf-32／utf-32-le／utf-32-be／ascii／latin-1／cp932／shift_jis（他は未対応として停止し、未知の名前は LookupError）。errors は strict／ignore／replace／backslashreplace／xmlcharrefreplace／surrogateescape／surrogatepass に対応します（namereplace は文字名データが無いため、必要な場面では未対応として停止します）。不正なバイト列は strict では UnicodeDecodeError。",
   "status": "supported",
   "returns": "str: 文字列",
   "source": "https://docs.python.org/3/library/stdtypes.html#bytes.decode"
@@ -637,7 +637,7 @@ export const referenceAdvanced = [
   "syntax": "bytearray.decode(encoding='utf-8', errors='strict')",
   "description": "バイト列を文字列に変換する。（bytearray 版：結果は bytearray で返る）",
   "example": "print(bytearray(b'abc').decode())",
-  "caution": "この説明で対応するエンコーディングは utf-8／ascii／latin-1 だけ（他は未対応として停止し、未知の名前は LookupError）。不正なバイト列は strict では UnicodeDecodeError。",
+  "caution": "この説明で対応するエンコーディングは utf-8／utf-8-sig／utf-16／utf-16-le／utf-16-be／utf-32／utf-32-le／utf-32-be／ascii／latin-1／cp932／shift_jis（他は未対応として停止し、未知の名前は LookupError）。errors は strict／ignore／replace／backslashreplace／xmlcharrefreplace／surrogateescape／surrogatepass に対応します（namereplace は文字名データが無いため、必要な場面では未対応として停止します）。不正なバイト列は strict では UnicodeDecodeError。",
   "status": "supported",
   "returns": "str: 文字列",
   "source": "https://docs.python.org/3/library/stdtypes.html#bytearray.decode"
@@ -1440,8 +1440,8 @@ export const referenceAdvanced = [
   "syntax": "bytearray.resize(size)",
   "description": "長さを size に変える（切り捨て、または 0 で埋めて伸ばす）。Python 3.14 で追加。",
   "example": "ba = bytearray(b'ab')\nba.resize(4)\nprint(ba)",
-  "caution": "負の大きさは ValueError。戻り値は None。",
-  "status": "supported",
+  "caution": "モデル対象の CPython 3.12.3 には存在しない（3.14 で追加）ため、本アプリの高度モードでは未対応です。負の大きさは ValueError、戻り値は None（3.14 以降の仕様）。",
+  "status": "unsupported",
   "returns": "None",
   "source": "https://docs.python.org/3/library/stdtypes.html#bytearray.resize"
  },
@@ -1451,8 +1451,8 @@ export const referenceAdvanced = [
   "syntax": "bytearray.take_bytes(n=None)",
   "description": "先頭から n バイト（省略時は全部）を取り出して bytes として返し、取り出した分は bytearray から無くなる。Python 3.15 で追加。",
   "example": "ba = bytearray(b'abcd')\nprint(ba.take_bytes(2), ba)",
-  "caution": "n が長さを超える場合と、負数で長さを超えて戻る場合は IndexError。負数は末尾から数える（長さ4で n=-1 なら先頭3バイトを取り出す）。",
-  "status": "supported",
+  "caution": "モデル対象の CPython 3.12.3 には存在しない（3.15 で追加）ため、本アプリの高度モードでは未対応です。n が長さを超える場合と、負数で長さを超えて戻る場合は IndexError、負数は末尾から数える（3.15 の仕様）。",
+  "status": "unsupported",
   "returns": "bytes: 取り出したバイト列",
   "source": "https://docs.python.org/3/library/stdtypes.html#bytearray.take_bytes"
  },
@@ -1594,7 +1594,7 @@ export const referenceAdvanced = [
   "syntax": "frozendict.fromkeys(iterable, value=None)",
   "description": "キーの並びから、全て同じ値を持つ新しい frozendict を作るクラスメソッド。",
   "example": "print(frozendict.fromkeys(['a'], 5))",
-  "caution": "value は全キーで同じオブジェクトを共有する。",
+  "caution": "frozendict は Python 3.15 で追加された組み込み型で、モデル対象の CPython 3.12.3 には存在しない。",
   "status": "supported",
   "returns": "frozendict: 新しい frozendict",
   "source": "https://docs.python.org/3/library/stdtypes.html#frozendict.fromkeys"
@@ -1748,8 +1748,8 @@ export const referenceAdvanced = [
   "syntax": "memoryview.count(sub, start=0, end=len)",
   "description": "sub と等しい要素の個数を数える（部分列の出現回数ではない）。",
   "example": "print(memoryview(b'hello').count(108))",
-  "caution": "バイト列の引数は要素との一致で判定されるため、1 バイト要素の並びとは一致せず 0 になる（公式ドキュメント 3.14／gh-125420 の裁定。bytes.count の部分列意味論とは異なる）。ローカルの Python 3.12 の memoryview には無いメソッドで、インベントリ（3.15 系ドキュメント）に基づいて実装している。",
-  "status": "supported",
+  "caution": "モデル対象の CPython 3.12.3 には存在しないため、本アプリの高度モードでは未対応です。バイト列の引数は要素との一致で判定されるため、1 バイト要素の並びとは一致せず 0 になる（公式ドキュメント 3.14／gh-125420 の判断。bytes.count の部分列意味論とは異なる）。",
+  "status": "unsupported",
   "returns": "int",
   "source": "https://docs.python.org/3/library/stdtypes.html#memoryview.count"
  },
@@ -1759,8 +1759,8 @@ export const referenceAdvanced = [
   "syntax": "memoryview.index(sub, start=0, end=len)",
   "description": "sub（整数かバイト列）が最初に現れる位置を返す。無ければ ValueError。",
   "example": "print(memoryview(b'hello').index(101))",
-  "caution": "ローカルの Python 3.12 の memoryview には無いメソッドで、インベントリ（3.15 系ドキュメント）に基づいて実装している。",
-  "status": "supported",
+  "caution": "モデル対象の CPython 3.12.3 には存在しないため、本アプリの高度モードでは未対応です。意味論は 3.15 系のドキュメントに基づきます。",
+  "status": "unsupported",
   "returns": "int",
   "source": "https://docs.python.org/3/library/stdtypes.html#memoryview.index"
  },
@@ -1903,7 +1903,7 @@ export const referenceOverrides = [
   "name": "str.format",
   "category": "文字列メソッド",
   "syntax": "str.format(*args, **kwargs)",
-  "description": "波括弧 {} の位置に値を差し込んで文字列を作る（高度モードで対応）。",
+  "description": "波括弧 {} の位置に値を差し込んで文字列を作る。",
   "example": "print('{} + {} = {}'.format(2, 3, 5))",
   "caution": "自動番号（{}）と手動番号（{0}）を混ぜると ValueError。対応できない書式指定は未対応として停止する（捏造しない）。f文字列の方が簡潔な場面が多い。",
   "status": "supported",

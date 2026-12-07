@@ -15,7 +15,7 @@ export const referenceAdvanced = [
  {
   "name": "configparser.ConfigParser",
   "category": "設定ファイル",
-  "syntax": "ConfigParser(defaults=None, dict_type=dict, allow_no_value=False, *, delimiters=('=', ':'), comment_prefixes=('#', ';'), inline_comment_prefixes=None, strict=True, empty_lines_in_values=True, default_section='DEFAULT', interpolation=BasicInterpolation(), converters=None)",
+  "syntax": "ConfigParser(defaults=None, dict_type=dict, allow_no_value=False, *, delimiters=('=', ':'), comment_prefixes=('#', ';'), inline_comment_prefixes=None, strict=True, empty_lines_in_values=True, default_section='DEFAULT', interpolation=BasicInterpolation(), converters=_UNSET)",
   "description": "INI 形式の設定を読み書きするクラス。キーは小文字化され（optionxform）、%(name)s 形式の補間が既定で有効。",
   "example": "import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\na = 1')\nprint(cp.getint('s', 'a'))",
   "caution": "ファイル入出力（read/write）は未対応。文字列で完結する read_string/read_dict/get/set 等を使う。",
@@ -40,8 +40,8 @@ export const referenceAdvanced = [
   "syntax": "ConfigParser.SECTCRE",
   "description": "セクションヘッダを認識する正規表現オブジェクト。",
   "example": "import configparser\nconfigparser.ConfigParser.SECTCRE",
-  "caution": "正規表現オブジェクトをこの環境の値として表せないため未検証。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/configparser.html",
   "returns": "re.Pattern"
  },
@@ -70,7 +70,7 @@ export const referenceAdvanced = [
  {
   "name": "configparser.ConfigParser.get",
   "category": "設定ファイル",
-  "syntax": "get(section, option, *, raw=False, vars=None, fallback=None)",
+  "syntax": "get(section, option, *, raw=False, vars=None, fallback=_UNSET)",
   "description": "オプションの文字列値を返す。補間（%(name)s）が適用される。無い場合は fallback を返し、fallback が無ければ NoSectionError/NoOptionError。",
   "example": "import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\na = hello')\nprint(cp.get('s', 'a'))",
   "caution": "キーは大文字小文字を区別しない（小文字化される）。",
@@ -81,7 +81,7 @@ export const referenceAdvanced = [
  {
   "name": "configparser.ConfigParser.getboolean",
   "category": "設定ファイル",
-  "syntax": "getboolean(section, option, *, raw=False, vars=None, fallback=None)",
+  "syntax": "getboolean(section, option, *, raw=False, vars=None, fallback=_UNSET)",
   "description": "値を真偽値として返す。1/yes/true/on が True、0/no/false/off が False（大文字小文字不問）。それ以外は ValueError。",
   "example": "import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\nb = yes')\nprint(cp.getboolean('s', 'b'))",
   "caution": "",
@@ -92,7 +92,7 @@ export const referenceAdvanced = [
  {
   "name": "configparser.ConfigParser.getfloat",
   "category": "設定ファイル",
-  "syntax": "getfloat(section, option, *, raw=False, vars=None, fallback=None)",
+  "syntax": "getfloat(section, option, *, raw=False, vars=None, fallback=_UNSET)",
   "description": "値を浮動小数点数として返す。",
   "example": "import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\nn = 1.5')\nprint(cp.getfloat('s', 'n'))",
   "caution": "",
@@ -103,7 +103,7 @@ export const referenceAdvanced = [
  {
   "name": "configparser.ConfigParser.getint",
   "category": "設定ファイル",
-  "syntax": "getint(section, option, *, raw=False, vars=None, fallback=None)",
+  "syntax": "getint(section, option, *, raw=False, vars=None, fallback=_UNSET)",
   "description": "値を整数として返す。変換できない場合は ValueError。",
   "example": "import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\nn = 42')\nprint(cp.getint('s', 'n'))",
   "caution": "",
@@ -136,7 +136,7 @@ export const referenceAdvanced = [
  {
   "name": "configparser.ConfigParser.items",
   "category": "設定ファイル",
-  "syntax": "items(section=None, raw=False, vars=None)",
+  "syntax": "items(section=_UNSET, raw=False, vars=None)",
   "description": "セクションの (キー, 値) 一覧を返す。section を省略すると全セクション分を返す。",
   "example": "import configparser\ncp = configparser.ConfigParser()\ncp.read_string('[s]\\na = 1')\nprint(cp.items('s'))",
   "caution": "",
@@ -359,8 +359,8 @@ export const referenceAdvanced = [
   "syntax": "class InvalidWriteError(Error)",
   "description": "書き出し時に不正な状態（名前なしセクション等）を検出した場合の例外クラス。",
   "example": "import configparser\nissubclass(configparser.InvalidWriteError, configparser.Error)",
-  "caution": "write 自体は未対応のため、この例外が実際に送出される経路はこの環境には無い（クラス対応付けのみ）。",
-  "status": "supported",
+  "caution": "本アプリでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。Python 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/configparser.html",
   "returns": "例外クラス"
  },
@@ -392,7 +392,7 @@ export const referenceAdvanced = [
   "syntax": "class MultilineContinuationError(ParsingError)",
   "description": "値の継続行の形式が不正な場合の例外。",
   "example": "import configparser\nissubclass(configparser.MultilineContinuationError, configparser.ParsingError)",
-  "caution": "",
+  "caution": "この例外は Python 3.13 で追加されたもので、モデル対象の CPython 3.12.3 には存在しない。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/configparser.html",
   "returns": "例外クラス"
@@ -469,8 +469,8 @@ export const referenceAdvanced = [
   "syntax": "UNNAMED_SECTION",
   "description": "3.13 以降で、セクションヘッダを持たない内容を表す特殊なセンチネル。",
   "example": "import configparser\nconfigparser.UNNAMED_SECTION",
-  "caution": "特殊センチネルの同一性をこの環境で表せないため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/configparser.html",
   "returns": "センチネルオブジェクト"
  },
@@ -480,8 +480,8 @@ export const referenceAdvanced = [
   "syntax": "class UnnamedSectionDisabledError(Error)",
   "description": "名前なしセクションが無効な状態で使われた場合の例外クラス（3.13 以降）。",
   "example": "import configparser\nissubclass(configparser.UnnamedSectionDisabledError, configparser.Error)",
-  "caution": "UNNAMED_SECTION 自体が未検証のため、この例外が送出される経路はこの環境には無い（クラス対応付けのみ）。",
-  "status": "supported",
+  "caution": "本アプリでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。Python 3.13 で追加。UNNAMED_SECTION 自体も未対応）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/configparser.html",
   "returns": "例外クラス"
  }

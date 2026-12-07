@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementInclude.default_loader()",
   "description": "xml.etree.ElementInclude の関数「default_loader」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementInclude",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "実ファイルの読み込みを前提とするため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementInclude.default_loader"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "xml.etree.ElementInclude.include()",
   "description": "xml.etree.ElementInclude の関数「include」。詳細は公式ドキュメントを参照。",
   "example": "import xml.etree.ElementInclude",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "実ファイルの読み込みを前提とするため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.etree.elementtree.html#xml.etree.ElementInclude.include"
  }
 ];

@@ -178,7 +178,7 @@ export const referenceAdvanced = [
   "syntax": "operator.__imatmul__(a, b)",
   "description": "imatmul と同一の関数（特殊メソッド名の別名）。",
   "example": "import operator\nclass V:\n    def __matmul__(self, other):\n        return 42\nprint(operator.__imatmul__(V(), V()))",
-  "caution": "この学習環境では @ 演算子自体が未対応のため、ユーザー定義クラスの __matmul__ は再現されない。",
+  "caution": "@= も使えます。__imatmul__ が無いクラスでは __matmul__ の結果で再現されます。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/operator.html#operator.__imatmul__"
  },
@@ -328,7 +328,7 @@ export const referenceAdvanced = [
   "syntax": "operator.__matmul__(a, b)",
   "description": "matmul と同一の関数（特殊メソッド名の別名）。",
   "example": "import operator\nclass V:\n    def __matmul__(self, other):\n        return 42\nprint(operator.__matmul__(V(), V()))",
-  "caution": "この学習環境では @ 演算子自体が未対応のため、ユーザー定義クラスの __matmul__ は再現されない。リスト同士など未対応の型では TypeError。",
+  "caution": "@ 演算子は本アプリでも使えます（ユーザー定義クラスの __matmul__ が呼ばれます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/operator.html#operator.__matmul__"
  },
@@ -658,7 +658,7 @@ export const referenceAdvanced = [
   "syntax": "operator.imatmul(a, b)",
   "description": "a @= b の結果を返す。",
   "example": "import operator\nclass V:\n    def __matmul__(self, other):\n        return 42\nprint(operator.imatmul(V(), V()))",
-  "caution": "この学習環境では @ 演算子自体が未対応のため、ユーザー定義クラスの __matmul__ は再現されない。",
+  "caution": "@= も使えます。__imatmul__ が無いクラスでは __matmul__ の結果で再現されます。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/operator.html#operator.imatmul"
  },
@@ -878,7 +878,7 @@ export const referenceAdvanced = [
   "syntax": "operator.matmul(a, b)",
   "description": "a @ b を返す（行列積演算子）。",
   "example": "import operator\nclass V:\n    def __matmul__(self, other):\n        return 42\nprint(operator.matmul(V(), V()))",
-  "caution": "この学習環境では @ 演算子自体が未対応のため、ユーザー定義クラスの __matmul__ は再現されない。リスト同士など未対応の型では TypeError。",
+  "caution": "@ 演算子は本アプリでも使えます（ユーザー定義クラスの __matmul__ が呼ばれます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/operator.html#operator.matmul"
  },

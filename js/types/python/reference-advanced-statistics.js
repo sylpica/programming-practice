@@ -232,6 +232,36 @@ export const referenceAdvanced = [
   "source": "https://docs.python.org/ja/3.15/library/statistics.html#statistics.linear_regression"
  },
  {
+  "name": "statistics.LinearRegression",
+  "category": "標準ライブラリ",
+  "syntax": "statistics.LinearRegression(slope, intercept)",
+  "description": "単回帰の結果を表す名前付きタプル。linear_regression が返す。",
+  "example": "import statistics\nprint(statistics.LinearRegression(2.0, 0.5))",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/statistics.html#statistics.LinearRegression"
+ },
+ {
+  "name": "statistics.LinearRegression.slope",
+  "category": "標準ライブラリ",
+  "syntax": "statistics.LinearRegression.slope",
+  "description": "LinearRegression のフィールド：回帰直線の傾き。",
+  "example": "import statistics\np = statistics.linear_regression([1, 2, 3], [2, 4, 6])\nprint(p.slope)",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/statistics.html#statistics.LinearRegression"
+ },
+ {
+  "name": "statistics.LinearRegression.intercept",
+  "category": "標準ライブラリ",
+  "syntax": "statistics.LinearRegression.intercept",
+  "description": "LinearRegression のフィールド：回帰直線の切片。",
+  "example": "import statistics\np = statistics.linear_regression([1, 2, 3], [2, 4, 6])\nprint(p.intercept)",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/statistics.html#statistics.LinearRegression"
+ },
+ {
   "name": "statistics.mean",
   "category": "標準ライブラリ",
   "syntax": "statistics.mean(data)",

@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.AppleFrameworkLoader(...)",
   "description": "AppleFrameworkLoader は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.AppleFrameworkLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.AppleFrameworkLoader"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.AppleFrameworkLoader.name",
   "description": "AppleFrameworkLoader.name は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.AppleFrameworkLoader.name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.AppleFrameworkLoader.name"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.AppleFrameworkLoader.path",
   "description": "AppleFrameworkLoader.path は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.AppleFrameworkLoader.path の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.AppleFrameworkLoader.path"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.BYTECODE_SUFFIXES",
   "description": "BYTECODE_SUFFIXES は importlib.machinery のデータ。",
   "example": "import importlib.machinery\n# importlib.machinery.BYTECODE_SUFFIXES の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.BYTECODE_SUFFIXES"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.BuiltinImporter(...)",
   "description": "BuiltinImporter は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.BuiltinImporter の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.BuiltinImporter"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.DEBUG_BYTECODE_SUFFIXES",
   "description": "DEBUG_BYTECODE_SUFFIXES は importlib.machinery のデータ。",
   "example": "import importlib.machinery\n# importlib.machinery.DEBUG_BYTECODE_SUFFIXES の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.DEBUG_BYTECODE_SUFFIXES"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.EXTENSION_SUFFIXES",
   "description": "EXTENSION_SUFFIXES は importlib.machinery のデータ。",
   "example": "import importlib.machinery\n# importlib.machinery.EXTENSION_SUFFIXES の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.EXTENSION_SUFFIXES"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader(...)",
   "description": "ExtensionFileLoader は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.create_module(...)",
   "description": "ExtensionFileLoader.create_module は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.create_module の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.create_module"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.exec_module(...)",
   "description": "ExtensionFileLoader.exec_module は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.exec_module の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.exec_module"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.get_code(...)",
   "description": "ExtensionFileLoader.get_code は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.get_code の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.get_code"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.get_filename(...)",
   "description": "ExtensionFileLoader.get_filename は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.get_filename の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.get_filename"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.get_source(...)",
   "description": "ExtensionFileLoader.get_source は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.get_source の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.get_source"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.is_package(...)",
   "description": "ExtensionFileLoader.is_package は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.is_package の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.is_package"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.name",
   "description": "ExtensionFileLoader.name は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.name"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.ExtensionFileLoader.path",
   "description": "ExtensionFileLoader.path は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.ExtensionFileLoader.path の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.ExtensionFileLoader.path"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.FileFinder(...)",
   "description": "FileFinder は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.FileFinder の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.FileFinder"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.FileFinder.find_spec(...)",
   "description": "FileFinder.find_spec は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.FileFinder.find_spec の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.FileFinder.find_spec"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.FileFinder.invalidate_caches(...)",
   "description": "FileFinder.invalidate_caches は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.FileFinder.invalidate_caches の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.FileFinder.invalidate_caches"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.FileFinder.path",
   "description": "FileFinder.path は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.FileFinder.path の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.FileFinder.path"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.FileFinder.path_hook(...)",
   "description": "FileFinder.path_hook は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.FileFinder.path_hook の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.FileFinder.path_hook"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.FrozenImporter(...)",
   "description": "FrozenImporter は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.FrozenImporter の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.FrozenImporter"
  },
  {
@@ -317,8 +317,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.NamespaceLoader(...)",
   "description": "NamespaceLoader は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.NamespaceLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.NamespaceLoader"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.NamespacePath(...)",
   "description": "NamespacePath は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.NamespacePath の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.NamespacePath"
  },
  {
@@ -337,8 +337,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.OPTIMIZED_BYTECODE_SUFFIXES",
   "description": "OPTIMIZED_BYTECODE_SUFFIXES は importlib.machinery のデータ。",
   "example": "import importlib.machinery\n# importlib.machinery.OPTIMIZED_BYTECODE_SUFFIXES の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.OPTIMIZED_BYTECODE_SUFFIXES"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.PathFinder(...)",
   "description": "PathFinder は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.PathFinder の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.PathFinder"
  },
  {
@@ -357,8 +357,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.PathFinder.find_spec(...)",
   "description": "PathFinder.find_spec は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.PathFinder.find_spec の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.PathFinder.find_spec"
  },
  {
@@ -367,8 +367,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.PathFinder.invalidate_caches(...)",
   "description": "PathFinder.invalidate_caches は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.PathFinder.invalidate_caches の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.PathFinder.invalidate_caches"
  },
  {
@@ -387,8 +387,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourceFileLoader(...)",
   "description": "SourceFileLoader は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.SourceFileLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourceFileLoader"
  },
  {
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourceFileLoader.is_package(...)",
   "description": "SourceFileLoader.is_package は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.SourceFileLoader.is_package の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourceFileLoader.is_package"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourceFileLoader.name",
   "description": "SourceFileLoader.name は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.SourceFileLoader.name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourceFileLoader.name"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourceFileLoader.path",
   "description": "SourceFileLoader.path は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.SourceFileLoader.path の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourceFileLoader.path"
  },
  {
@@ -427,8 +427,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourceFileLoader.path_stats(...)",
   "description": "SourceFileLoader.path_stats は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.SourceFileLoader.path_stats の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourceFileLoader.path_stats"
  },
  {
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourceFileLoader.set_data(...)",
   "description": "SourceFileLoader.set_data は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.SourceFileLoader.set_data の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourceFileLoader.set_data"
  },
  {
@@ -447,8 +447,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourcelessFileLoader(...)",
   "description": "SourcelessFileLoader は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.SourcelessFileLoader の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourcelessFileLoader"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourcelessFileLoader.get_code(...)",
   "description": "SourcelessFileLoader.get_code は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.SourcelessFileLoader.get_code の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourcelessFileLoader.get_code"
  },
  {
@@ -467,8 +467,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourcelessFileLoader.get_source(...)",
   "description": "SourcelessFileLoader.get_source は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.SourcelessFileLoader.get_source の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourcelessFileLoader.get_source"
  },
  {
@@ -477,8 +477,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourcelessFileLoader.is_package(...)",
   "description": "SourcelessFileLoader.is_package は importlib.machinery のメソッド。",
   "example": "import importlib.machinery\n# importlib.machinery.SourcelessFileLoader.is_package の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourcelessFileLoader.is_package"
  },
  {
@@ -487,8 +487,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourcelessFileLoader.name",
   "description": "SourcelessFileLoader.name は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.SourcelessFileLoader.name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourcelessFileLoader.name"
  },
  {
@@ -497,8 +497,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.SourcelessFileLoader.path",
   "description": "SourcelessFileLoader.path は importlib.machinery の属性。",
   "example": "import importlib.machinery\n# importlib.machinery.SourcelessFileLoader.path の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.SourcelessFileLoader.path"
  },
  {
@@ -507,8 +507,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.WindowsRegistryFinder(...)",
   "description": "WindowsRegistryFinder は importlib.machinery のクラス。",
   "example": "import importlib.machinery\n# importlib.machinery.WindowsRegistryFinder の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "エンジンの import 機構は固定の組み込みモジュール表であり、ファインダ／ローダ／スペックの生成・差し替えは再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.WindowsRegistryFinder"
  },
  {
@@ -517,8 +517,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.machinery.all_suffixes(...)",
   "description": "all_suffixes は importlib.machinery の関数。",
   "example": "import importlib.machinery\n# importlib.machinery.all_suffixes の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "拡張子サフィックスのリストを返します。本アプリの値は CPython 3.12（Linux）の実機と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.html#importlib.machinery.all_suffixes"
  }
 ];

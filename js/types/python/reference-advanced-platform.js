@@ -8,8 +8,8 @@ export const referenceAdvanced = [
   "syntax": "platform.android_ver()",
   "description": "Android のバージョン情報を返す。",
   "example": "import platform\nplatform.android_ver()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython 3.13 以降で追加された関数で、モデルプラットフォーム（CPython 3.12.3）には存在しません。呼び出すと AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.android_ver"
  },
  {
@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "platform.architecture()",
   "description": "実行ファイルのアーキテクチャ情報を返す。",
   "example": "import platform\nplatform.architecture()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.architecture"
  },
  {
@@ -28,7 +28,7 @@ export const referenceAdvanced = [
   "syntax": "platform.freedesktop_os_release()",
   "description": "freedesktop OS リリース情報を返す。",
   "example": "import platform\nplatform.freedesktop_os_release()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.freedesktop_os_release"
  },
@@ -38,8 +38,8 @@ export const referenceAdvanced = [
   "syntax": "platform.invalidate_caches()",
   "description": "プラットフォーム情報のキャッシュを消去する。",
   "example": "import platform\nplatform.invalidate_caches()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython 3.13 以降で追加された関数で、モデルプラットフォーム（CPython 3.12.3）には存在しません。呼び出すと AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.invalidate_caches"
  },
  {
@@ -48,8 +48,8 @@ export const referenceAdvanced = [
   "syntax": "platform.ios_ver()",
   "description": "iOS のバージョン情報を返す。",
   "example": "import platform\nplatform.ios_ver()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "CPython 3.13 以降で追加された関数で、モデルプラットフォーム（CPython 3.12.3）には存在しません。呼び出すと AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.ios_ver"
  },
  {
@@ -58,8 +58,8 @@ export const referenceAdvanced = [
   "syntax": "platform.libc_ver()",
   "description": "C ライブラリのバージョンを返す。",
   "example": "import platform\nplatform.libc_ver()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.libc_ver"
  },
  {
@@ -68,8 +68,8 @@ export const referenceAdvanced = [
   "syntax": "platform.mac_ver()",
   "description": "macOS のバージョン情報を返す。",
   "example": "import platform\nplatform.mac_ver()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.mac_ver"
  },
  {
@@ -78,8 +78,8 @@ export const referenceAdvanced = [
   "syntax": "platform.machine()",
   "description": "マシン種別文字列を返す。",
   "example": "import platform\nplatform.machine()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.machine"
  },
  {
@@ -88,7 +88,7 @@ export const referenceAdvanced = [
   "syntax": "platform.node()",
   "description": "ネットワーク上のマシン名を返す。",
   "example": "import platform\nplatform.node()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.node"
  },
@@ -98,7 +98,7 @@ export const referenceAdvanced = [
   "syntax": "platform.platform()",
   "description": "プラットフォーム識別文字列を返す。",
   "example": "import platform\nplatform.platform()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.platform"
  },
@@ -108,7 +108,7 @@ export const referenceAdvanced = [
   "syntax": "platform.processor()",
   "description": "プロセッサ名を返す。",
   "example": "import platform\nplatform.processor()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.processor"
  },
@@ -118,8 +118,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_branch()",
   "description": "Python のブランチ名を返す。",
   "example": "import platform\nplatform.python_branch()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_branch"
  },
  {
@@ -128,8 +128,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_build()",
   "description": "Python のビルド情報を返す。",
   "example": "import platform\nplatform.python_build()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（CPython 3.12.3 のビルド情報）の実測値に固定しています。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_build"
  },
  {
@@ -138,8 +138,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_compiler()",
   "description": "Python のビルドに使ったコンパイラを返す。",
   "example": "import platform\nplatform.python_compiler()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_compiler"
  },
  {
@@ -148,8 +148,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_implementation()",
   "description": "Python 実装名を返す。",
   "example": "import platform\nplatform.python_implementation()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_implementation"
  },
  {
@@ -158,8 +158,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_revision()",
   "description": "Python のリビジョンを返す。",
   "example": "import platform\nplatform.python_revision()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_revision"
  },
  {
@@ -168,8 +168,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_version()",
   "description": "Python バージョン文字列を返す。",
   "example": "import platform\nplatform.python_version()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_version"
  },
  {
@@ -178,8 +178,8 @@ export const referenceAdvanced = [
   "syntax": "platform.python_version_tuple()",
   "description": "Python バージョンをタプルで返す。",
   "example": "import platform\nplatform.python_version_tuple()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.python_version_tuple"
  },
  {
@@ -188,7 +188,7 @@ export const referenceAdvanced = [
   "syntax": "platform.release()",
   "description": "OS のリリース文字列を返す。",
   "example": "import platform\nplatform.release()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.release"
  },
@@ -198,8 +198,8 @@ export const referenceAdvanced = [
   "syntax": "platform.system()",
   "description": "OS 名を返す。",
   "example": "import platform\nplatform.system()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.system"
  },
  {
@@ -207,9 +207,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "platform.system_alias()",
   "description": "OS 名の別名情報を返す。",
-  "example": "import platform\nplatform.system_alias()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import platform\nprint(platform.system_alias('Linux', 'localhost', '6.0'))",
+  "caution": "SunOS から Solaris への別名変換を含む動作を確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.system_alias"
  },
  {
@@ -218,7 +218,7 @@ export const referenceAdvanced = [
   "syntax": "platform.uname()",
   "description": "プラットフォーム情報（名前空間）を返す。",
   "example": "import platform\nplatform.uname()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.uname"
  },
@@ -228,7 +228,7 @@ export const referenceAdvanced = [
   "syntax": "platform.version()",
   "description": "OS のバージョン文字列を返す。",
   "example": "import platform\nplatform.version()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ホストの識別情報は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.version"
  },
@@ -238,8 +238,8 @@ export const referenceAdvanced = [
   "syntax": "platform.win32_edition()",
   "description": "Windows のエディションを返す。",
   "example": "import platform\nplatform.win32_edition()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.win32_edition"
  },
  {
@@ -248,8 +248,8 @@ export const referenceAdvanced = [
   "syntax": "platform.win32_is_iot()",
   "description": "Windows IoT かを返す。",
   "example": "import platform\nplatform.win32_is_iot()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.win32_is_iot"
  },
  {
@@ -258,8 +258,8 @@ export const referenceAdvanced = [
   "syntax": "platform.win32_ver()",
   "description": "Windows のバージョン情報を返す。",
   "example": "import platform\nplatform.win32_ver()",
-  "caution": "未検証です。実行環境（OS・CPU・インタプリタビルド）の識別情報であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/platform.html#platform.win32_ver"
  }
 ];

@@ -7,7 +7,7 @@ export const referenceAdvanced = [
   "syntax": "MAX",
   "description": "全ビット1の UUID（3.14 で追加）。",
   "example": "import uuid\nprint(uuid.MAX)",
-  "caution": "",
+  "caution": "この名前は Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "UUID 定数"
@@ -62,7 +62,7 @@ export const referenceAdvanced = [
   "syntax": "NIL",
   "description": "全ビット0の UUID（3.14 で追加）。",
   "example": "import uuid\nprint(uuid.NIL)",
-  "caution": "",
+  "caution": "この名前は Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "UUID 定数"
@@ -116,7 +116,7 @@ export const referenceAdvanced = [
   "category": "UUID",
   "syntax": "class SafeUUID(Enum)",
   "description": "UUID の生成方法の安全性を表す列挙型。safe（0）/unsafe（-1）/unknown（None）。",
-  "example": "import uuid\nprint(uuid.SafeUUID.safe.value if hasattr(uuid.SafeUUID, 'safe') else uuid.SafeUUID.safe)",
+  "example": "import uuid\nprint(uuid.SafeUUID.safe.value)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
@@ -159,9 +159,9 @@ export const referenceAdvanced = [
   "name": "uuid.UUID",
   "category": "UUID",
   "syntax": "UUID(hex=None, bytes=None, bytes_le=None, fields=None, int=None, version=None, *, is_safe=None)",
-  "description": "128ビットの UUID を表すクラス。hex/bytes/bytes_le/fields/int のいずれか1つから構築する。引数なしではランダムな version 4 相当を生成する。等価比較とハッシュに対応する。",
+  "description": "128ビットの UUID を表すクラス。hex/bytes/bytes_le/fields/int のいずれか1つから構築する。引数を1つも与えない（または全て None）と TypeError になる。等価比較とハッシュに対応する。",
   "example": "import uuid\nprint(uuid.UUID('886313e1-3b8a-5372-9b90-0c9aee199e5d'))",
-  "caution": "モジュール経由の構築（uuid.UUID(int=0)）ではキーワード引数がこの環境の制約で未確定値になる。from uuid import UUID の形で取り込んで使うこと（基盤要請として報告済み）。",
+  "caution": "モジュール経由の構築でもキーワード引数が使え、uuid.UUID(int=0) は全ゼロの UUID になります。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "UUID インスタンス"
@@ -249,7 +249,7 @@ export const referenceAdvanced = [
   "syntax": "UUID.int",
   "description": "128ビット整数としての値。",
   "example": "import uuid\nuuid.UUID('886313e1-3b8a-5372-9b90-0c9aee199e5d').int",
-  "caution": "128ビット整数はこの環境の安全整数範囲を超えるため、値が確定できない（未検証）。",
+  "caution": "128 ビット整数／60 ビット時刻でエンジンの安全整数範囲を超えるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "int"
@@ -282,7 +282,7 @@ export const referenceAdvanced = [
   "syntax": "UUID.time",
   "description": "時刻フィールドの値。version 7 では Unix ミリ秒（正確）、version 1/6 ではグレゴリオ暦の100ナノ秒単位。",
   "example": "import uuid\nuuid.uuid7().time",
-  "caution": "version 1/6 の値は60ビットで安全整数範囲を超える場合があり確定できないため、項目としては未検証（version 7 のミリ秒は正確に得られる）。",
+  "caution": "128 ビット整数／60 ビット時刻でエンジンの安全整数範囲を超えるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "int"
@@ -414,7 +414,7 @@ export const referenceAdvanced = [
   "syntax": "uuid6(node=None, clock_seq=None)",
   "description": "時刻順に並ぶ version 6 の UUID を生成する（3.14 で追加）。",
   "example": "import uuid\nprint(uuid.uuid6(node=0x123456789abc, clock_seq=0x1234).version)",
-  "caution": "時刻部分は実行時刻に依存する。",
+  "caution": "この名前は Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。時刻部分は実行時刻に依存する。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "UUID"
@@ -425,7 +425,7 @@ export const referenceAdvanced = [
   "syntax": "uuid7()",
   "description": "ミリ秒時刻に基づく version 7 の UUID を生成する（3.14 で追加）。.time は Unix ミリ秒と一致する。",
   "example": "import uuid\nprint(uuid.uuid7().version)",
-  "caution": "時刻部分は実行時刻に依存する。乱数部分は暗号学的に安全ではない。",
+  "caution": "この名前は Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。時刻部分は実行時刻に依存する。乱数部分は暗号学的に安全ではない。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "UUID"
@@ -436,7 +436,7 @@ export const referenceAdvanced = [
   "syntax": "uuid8(a=0, b=0, c=0)",
   "description": "任意のビットパターンから version 8 の UUID を作る。a は48ビット、b は12ビット、c は62ビットとして扱われ、超えた分は下位ビットのみ保持される。",
   "example": "import uuid\nprint(uuid.uuid8(0x12345678, 0x9abcdef0, 0x11223344))",
-  "caution": "公式ドキュメントの例と照合済み。",
+  "caution": "公式ドキュメントの例と照合済み。この関数は Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しない。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/uuid.html",
   "returns": "UUID"

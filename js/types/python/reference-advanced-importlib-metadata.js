@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution(...)",
   "description": "Distribution は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution"
  },
  {
@@ -17,7 +17,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.at(...)",
   "description": "Distribution.at は importlib.metadata のメソッド。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.at の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.at"
  },
@@ -27,7 +27,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.discover(...)",
   "description": "Distribution.discover は importlib.metadata のメソッド。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.discover の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.discover"
  },
@@ -37,7 +37,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.entry_points",
   "description": "Distribution.entry_points は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.entry_points の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.entry_points"
  },
@@ -47,7 +47,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.files",
   "description": "Distribution.files は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.files の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.files"
  },
@@ -57,7 +57,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.from_name(...)",
   "description": "Distribution.from_name は importlib.metadata のメソッド。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.from_name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.from_name"
  },
@@ -67,7 +67,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.locate_file(...)",
   "description": "Distribution.locate_file は importlib.metadata のメソッド。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.locate_file の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.locate_file"
  },
@@ -77,7 +77,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.metadata",
   "description": "Distribution.metadata は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.metadata の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.metadata"
  },
@@ -87,7 +87,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.name",
   "description": "Distribution.name は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.name"
  },
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.origin",
   "description": "Distribution.origin は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.origin の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.origin"
  },
  {
@@ -107,7 +107,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.read_text(...)",
   "description": "Distribution.read_text は importlib.metadata のメソッド。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.read_text の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.read_text"
  },
@@ -117,7 +117,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.requires",
   "description": "Distribution.requires は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.requires の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.requires"
  },
@@ -127,7 +127,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.Distribution.version",
   "description": "Distribution.version は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.Distribution.version の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.Distribution.version"
  },
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.DistributionFinder(...)",
   "description": "DistributionFinder は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.DistributionFinder の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.DistributionFinder"
  },
  {
@@ -147,7 +147,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.DistributionFinder.Context(...)",
   "description": "DistributionFinder.Context は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.DistributionFinder.Context の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.DistributionFinder.Context"
  },
@@ -157,7 +157,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.DistributionFinder.Context.name",
   "description": "DistributionFinder.Context.name は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.DistributionFinder.Context.name の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.DistributionFinder.Context.name"
  },
@@ -167,7 +167,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.DistributionFinder.Context.path",
   "description": "DistributionFinder.Context.path は importlib.metadata の属性。",
   "example": "import importlib.metadata\n# importlib.metadata.DistributionFinder.Context.path の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.DistributionFinder.Context.path"
  },
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.EntryPoint(...)",
   "description": "EntryPoint は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.EntryPoint の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.EntryPoint"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.EntryPoints(...)",
   "description": "EntryPoints は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.EntryPoints の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.EntryPoints"
  },
  {
@@ -197,7 +197,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.MetadataNotFound(msg)",
   "description": "MetadataNotFound は importlib.metadata の例外クラス。",
   "example": "import importlib.metadata",
-  "caution": "",
+  "caution": "3.15 で追加された例外クラス（METADATA ファイルのない配布物で送出）のため、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.15）に基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.MetadataNotFound"
  },
@@ -207,7 +207,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.PackageMetadata(...)",
   "description": "PackageMetadata は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.PackageMetadata の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.PackageMetadata"
  },
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.PackagePath(...)",
   "description": "PackagePath は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.PackagePath の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.PackagePath"
  },
  {
@@ -237,7 +237,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.PackagePath.locate(...)",
   "description": "PackagePath.locate は importlib.metadata のメソッド。",
   "example": "import importlib.metadata\n# importlib.metadata.PackagePath.locate の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.PackagePath.locate"
  },
@@ -247,7 +247,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.SimplePath(...)",
   "description": "SimplePath は importlib.metadata のクラス。",
   "example": "import importlib.metadata\n# importlib.metadata.SimplePath の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.SimplePath"
  },
@@ -257,7 +257,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.distribution(...)",
   "description": "distribution は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.distribution の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.distribution"
  },
@@ -267,7 +267,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.distributions(...)",
   "description": "distributions は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.distributions の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.distributions"
  },
@@ -277,7 +277,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.entry_points(...)",
   "description": "entry_points は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.entry_points の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.entry_points"
  },
@@ -287,7 +287,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.files(...)",
   "description": "files は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.files の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.files"
  },
@@ -297,7 +297,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.metadata(...)",
   "description": "metadata は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.metadata の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.metadata"
  },
@@ -307,7 +307,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.packages_distributions(...)",
   "description": "packages_distributions は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.packages_distributions の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.packages_distributions"
  },
@@ -317,7 +317,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.requires(...)",
   "description": "requires は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.requires の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.requires"
  },
@@ -327,7 +327,7 @@ export const referenceAdvanced = [
   "syntax": "importlib.metadata.version(...)",
   "description": "version は importlib.metadata の関数。",
   "example": "import importlib.metadata\n# importlib.metadata.version の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "インストール済み配布物（dist-info）の有無と内容は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/importlib.metadata.html#importlib.metadata.version"
  }

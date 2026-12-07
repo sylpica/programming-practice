@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_BOOTTIME",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_BOOTTIME)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_BOOTTIME"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_HIGHRES",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_HIGHRES)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）には存在しないクロック ID です（macOS／BSD 系の定数）。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_HIGHRES"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_MONOTONIC",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_MONOTONIC)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_MONOTONIC"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_MONOTONIC_RAW",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_MONOTONIC_RAW)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_MONOTONIC_RAW"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_MONOTONIC_RAW_APPROX",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_MONOTONIC_RAW_APPROX)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）には存在しないクロック ID です（macOS／BSD 系の定数）。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_MONOTONIC_RAW_APPROX"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_PROCESS_CPUTIME_ID",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_PROCESS_CPUTIME_ID)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_PROCESS_CPUTIME_ID"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_PROF",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_PROF)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）には存在しないクロック ID です（macOS／BSD 系の定数）。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_PROF"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_REALTIME",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_REALTIME)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_REALTIME"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_TAI",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_TAI)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_TAI"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_THREAD_CPUTIME_ID",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_THREAD_CPUTIME_ID)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux）のクロック ID の実測値に固定しています。他のプラットフォームでは値や有無が異なります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_THREAD_CPUTIME_ID"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_UPTIME",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_UPTIME)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）には存在しないクロック ID です（macOS／BSD 系の定数）。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_UPTIME"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_UPTIME_RAW",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_UPTIME_RAW)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）には存在しないクロック ID です（macOS／BSD 系の定数）。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_UPTIME_RAW"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "time.CLOCK_UPTIME_RAW_APPROX",
   "description": "clock_gettime 等で使うクロック識別子（int）。",
   "example": "import time\nprint(time.CLOCK_UPTIME_RAW_APPROX)",
-  "caution": "本アプリの高度モードでは未検証です。具体的な整数値はプラットフォーム依存のため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux）には存在しないクロック ID です（macOS／BSD 系の定数）。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.CLOCK_UPTIME_RAW_APPROX"
  },
  {
@@ -137,7 +137,7 @@ export const referenceAdvanced = [
   "syntax": "time.altzone",
   "description": "夏時間適用時のローカルタイムゾーンの UTC オフセット（秒、西向きが正）。",
   "example": "import time\nprint(time.altzone)",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.altzone"
  },
@@ -147,7 +147,7 @@ export const referenceAdvanced = [
   "syntax": "time.asctime([t])",
   "description": "struct_time や9要素タプルを「Tue Jan  2 03:04:05 2024」形式の文字列にする。",
   "example": "import time\nprint(time.asctime((2024, 1, 2, 3, 4, 5, 1, 2, -1)))",
-  "caution": "引数を省略すると現在のローカル時刻を使うため、本アプリでは未検証として停止する。曜日・月名は英語（C ロケール）。",
+  "caution": "引数を省略すると現在のローカル時刻を使うため、本アプリでは結果が未確定値として扱われます。曜日・月名は英語（C ロケール）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.asctime"
  },
@@ -157,7 +157,7 @@ export const referenceAdvanced = [
   "syntax": "time.clock_getres(clk_id)",
   "description": "指定クロックの分解能（秒、float）を返す。",
   "example": "import time\nprint(time.clock_getres(time.CLOCK_MONOTONIC))",
-  "caution": "本アプリの高度モードでは未検証です。クロックの分解能は OS・実行環境に依存するため。",
+  "caution": "時刻源の分解能はプラットフォームで決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.clock_getres"
  },
@@ -167,7 +167,7 @@ export const referenceAdvanced = [
   "syntax": "time.clock_gettime(clk_id)",
   "description": "指定クロックの現在値（秒、float）を返す。",
   "example": "import time\nprint(time.clock_gettime(time.CLOCK_REALTIME))",
-  "caution": "本アプリの高度モードでは未検証です。クロックの現在値は実行時の時刻源に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.clock_gettime"
  },
@@ -177,7 +177,7 @@ export const referenceAdvanced = [
   "syntax": "time.clock_gettime_ns(clk_id)",
   "description": "指定クロックの現在値をナノ秒（int）で返す。",
   "example": "import time\nprint(time.clock_gettime_ns(time.CLOCK_REALTIME))",
-  "caution": "本アプリの高度モードでは未検証です。クロックの現在値は実行時の時刻源に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.clock_gettime_ns"
  },
@@ -207,7 +207,7 @@ export const referenceAdvanced = [
   "syntax": "time.ctime([secs])",
   "description": "タイムスタンプをローカル時刻の文字列にする。",
   "example": "import time\nprint(time.ctime(0))",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため（引数を与えても環境で結果が変わる）。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.ctime"
  },
@@ -217,7 +217,7 @@ export const referenceAdvanced = [
   "syntax": "time.daylight",
   "description": "ローカルタイムゾーンに夏時間があるか（0／非0）。",
   "example": "import time\nprint(time.daylight)",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.daylight"
  },
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "time.get_clock_info(name)",
   "description": "クロックの実装情報（implementation／monotonic／adjustable／resolution）を返す。",
   "example": "import time\nprint(time.get_clock_info('monotonic'))",
-  "caution": "本アプリの高度モードでは未検証です。実装情報は実行環境に依存するため。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。resolution は clock_gettime の分解能です。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.get_clock_info"
  },
  {
@@ -237,7 +237,7 @@ export const referenceAdvanced = [
   "syntax": "time.gmtime([secs])",
   "description": "タイムスタンプを UTC の struct_time に変換する。秒の小数部は切り捨て方向に処理される。",
   "example": "import time\nprint(time.gmtime(0).tm_year)",
-  "caution": "引数を省略すると現在の時刻を使うため、本アプリでは未検証として停止する。",
+  "caution": "引数を省略すると現在の時刻を使うため、本アプリでは結果が未確定値として扱われます。",
   "status": "supported",
   "returns": "struct_time",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.gmtime"
@@ -248,7 +248,7 @@ export const referenceAdvanced = [
   "syntax": "time.localtime([secs])",
   "description": "タイムスタンプをローカル時刻の struct_time に変換する。",
   "example": "import time\nprint(time.localtime(0))",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため（引数を与えても環境で結果が変わる）。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.localtime"
  },
@@ -258,7 +258,7 @@ export const referenceAdvanced = [
   "syntax": "time.mktime(t)",
   "description": "ローカル時刻の struct_time から POSIX タイムスタンプを返す。",
   "example": "import time\nprint(time.mktime((2024, 1, 2, 3, 4, 5, 1, 2, -1)))",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.mktime"
  },
@@ -268,7 +268,7 @@ export const referenceAdvanced = [
   "syntax": "time.monotonic()",
   "description": "単調クロックの現在値を返す。",
   "example": "import time\nprint(time.monotonic())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.monotonic"
  },
@@ -278,7 +278,7 @@ export const referenceAdvanced = [
   "syntax": "time.monotonic_ns()",
   "description": "単調クロック（ナノ秒）の現在値を返す。",
   "example": "import time\nprint(time.monotonic_ns())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.monotonic_ns"
  },
@@ -288,7 +288,7 @@ export const referenceAdvanced = [
   "syntax": "time.perf_counter()",
   "description": "性能カウンタの現在値を返す。",
   "example": "import time\nprint(time.perf_counter())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.perf_counter"
  },
@@ -298,7 +298,7 @@ export const referenceAdvanced = [
   "syntax": "time.perf_counter_ns()",
   "description": "性能カウンタ（ナノ秒）の現在値を返す。",
   "example": "import time\nprint(time.perf_counter_ns())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.perf_counter_ns"
  },
@@ -308,7 +308,7 @@ export const referenceAdvanced = [
   "syntax": "time.process_time()",
   "description": "プロセス CPU 時間の現在値を返す。",
   "example": "import time\nprint(time.process_time())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.process_time"
  },
@@ -318,7 +318,7 @@ export const referenceAdvanced = [
   "syntax": "time.process_time_ns()",
   "description": "プロセス CPU 時間（ナノ秒）の現在値を返す。",
   "example": "import time\nprint(time.process_time_ns())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.process_time_ns"
  },
@@ -328,7 +328,7 @@ export const referenceAdvanced = [
   "syntax": "time.thread_time()",
   "description": "スレッド CPU 時間の現在値を返す。",
   "example": "import time\nprint(time.thread_time())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.thread_time"
  },
@@ -338,7 +338,7 @@ export const referenceAdvanced = [
   "syntax": "time.thread_time_ns()",
   "description": "スレッド CPU 時間（ナノ秒）の現在値を返す。",
   "example": "import time\nprint(time.thread_time_ns())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.thread_time_ns"
  },
@@ -348,7 +348,7 @@ export const referenceAdvanced = [
   "syntax": "time.time()",
   "description": "現在の時刻（POSIX タイムスタンプ）の現在値を返す。",
   "example": "import time\nprint(time.time())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.time"
  },
@@ -358,7 +358,7 @@ export const referenceAdvanced = [
   "syntax": "time.time_ns()",
   "description": "現在の時刻（ナノ秒）の現在値を返す。",
   "example": "import time\nprint(time.time_ns())",
-  "caution": "本アプリの高度モードでは未検証です。現在値は実行時の時刻源・実行環境に依存するため。",
+  "caution": "時刻源の実測値で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.time_ns"
  },
@@ -368,8 +368,8 @@ export const referenceAdvanced = [
   "syntax": "time.pthread_getcpuclockid(thread_id)",
   "description": "スレッドの CPU クロック ID を返す。",
   "example": "import time, threading\nprint(time.pthread_getcpuclockid(threading.get_ident()))",
-  "caution": "本アプリの高度モードでは未検証です。OS のスレッドクロック ID は実行環境に依存するため。",
-  "status": "unverified",
+  "caution": "スレッドの CPU 時間クロック ID の取得は本アプリの高度モードでは未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.pthread_getcpuclockid"
  },
  {
@@ -388,7 +388,7 @@ export const referenceAdvanced = [
   "syntax": "time.strftime(format[, t])",
   "description": "struct_time や9要素タプルを書式文字列で整形する。%z／%Z はタプルの tm_gmtoff／tm_zone を使う。名前は C ロケール（英語）。",
   "example": "import time\nprint(time.strftime('%Y-%m-%d %a', (2024, 1, 2, 3, 4, 5, 1, 2, -1)))",
-  "caution": "タプルを省略すると現在のローカル時刻を使うため、本アプリでは未検証として停止する。",
+  "caution": "タプルを省略すると現在のローカル時刻を使うため、本アプリでは結果が未確定値として扱われます。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.strftime"
  },
@@ -530,7 +530,7 @@ export const referenceAdvanced = [
   "syntax": "time.timezone",
   "description": "標準時のローカルタイムゾーンの UTC オフセット（秒、西向きが正）。",
   "example": "import time\nprint(time.timezone)",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.timezone"
  },
@@ -540,7 +540,7 @@ export const referenceAdvanced = [
   "syntax": "time.tzname",
   "description": "（標準時, 夏時間）のタイムゾーン名のタプル。",
   "example": "import time\nprint(time.tzname)",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/time.html#time.tzname"
  },

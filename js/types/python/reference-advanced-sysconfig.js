@@ -8,8 +8,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig._get_preferred_schemes()",
   "description": "優先スキームを返す（内部用）。",
   "example": "import sysconfig\nsysconfig._get_preferred_schemes()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig._get_preferred_schemes"
  },
  {
@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_config_h_filename()",
   "description": "pyconfig.h のパスを返す。",
   "example": "import sysconfig\nsysconfig.get_config_h_filename()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_config_h_filename"
  },
  {
@@ -27,9 +27,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "sysconfig.get_config_var()",
   "description": "設定変数1件を返す。",
-  "example": "import sysconfig\nsysconfig.get_config_var()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import sysconfig\nprint(sysconfig.get_config_var('prefix'))",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_config_var"
  },
  {
@@ -38,8 +38,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_config_vars()",
   "description": "設定変数を辞書で返す。",
   "example": "import sysconfig\nsysconfig.get_config_vars()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_config_vars"
  },
  {
@@ -48,8 +48,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_default_scheme()",
   "description": "デフォルトのインストールスキーム名を返す。",
   "example": "import sysconfig\nsysconfig.get_default_scheme()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_default_scheme"
  },
  {
@@ -58,8 +58,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_makefile_filename()",
   "description": "Makefile のパスを返す。",
   "example": "import sysconfig\nsysconfig.get_makefile_filename()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_makefile_filename"
  },
  {
@@ -67,9 +67,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "sysconfig.get_path()",
   "description": "スキーム内のパス1件を返す。",
-  "example": "import sysconfig\nsysconfig.get_path()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import sysconfig\nprint(sysconfig.get_path('stdlib'))",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_path"
  },
  {
@@ -88,8 +88,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_paths()",
   "description": "スキーム内の全パスを辞書で返す。",
   "example": "import sysconfig\nsysconfig.get_paths()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_paths"
  },
  {
@@ -98,8 +98,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_platform()",
   "description": "プラットフォーム識別文字列を返す。",
   "example": "import sysconfig\nsysconfig.get_platform()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_platform"
  },
  {
@@ -107,9 +107,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "sysconfig.get_preferred_scheme()",
   "description": "用途別の優先スキーム名を返す。",
-  "example": "import sysconfig\nsysconfig.get_preferred_scheme()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import sysconfig\nprint(sysconfig.get_preferred_scheme('prefix'))",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_preferred_scheme"
  },
  {
@@ -118,8 +118,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_python_version()",
   "description": "Python バージョン文字列を返す。",
   "example": "import sysconfig\nsysconfig.get_python_version()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_python_version"
  },
  {
@@ -128,8 +128,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.get_scheme_names()",
   "description": "スキーム名のタプルを返す。",
   "example": "import sysconfig\nsysconfig.get_scheme_names()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.get_scheme_names"
  },
  {
@@ -138,8 +138,8 @@ export const referenceAdvanced = [
   "syntax": "sysconfig.is_python_build()",
   "description": "Python ビルドツリー内かを返す。",
   "example": "import sysconfig\nsysconfig.is_python_build()",
-  "caution": "未検証です。インストールレイアウト・ビルド設定は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sysconfig.html#sysconfig.is_python_build"
  },
  {

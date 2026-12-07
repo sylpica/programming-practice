@@ -144,7 +144,7 @@ export const referenceAdvanced = [
   "syntax": "date.fromtimestamp(timestamp)",
   "description": "POSIX タイムスタンプからローカル日付を作るクラスメソッド。",
   "example": "import datetime\nd = datetime.date.fromtimestamp(1709164800)",
-  "caution": "本アプリの高度モードでは未検証です。ローカルタイムゾーンに依存するため。tz を持たない変換は環境で結果が変わります。",
+  "caution": "現地タイムゾーン設定に依存するため確定できません（tz 指定時は実装済みの項目があります）。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.date.fromtimestamp"
  },
@@ -157,6 +157,16 @@ export const referenceAdvanced = [
   "caution": "",
   "status": "supported",
   "returns": "IsoCalendarDate",
+  "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.date.isocalendar"
+ },
+ {
+  "name": "datetime.IsoCalendarDate",
+  "category": "標準ライブラリ",
+  "syntax": "datetime.IsoCalendarDate",
+  "description": "date.isocalendar()／datetime.isocalendar() が返す、ISO カレンダーの年・週・曜日を表す tuple のサブクラス。year／week／weekday 属性を持つ。モジュール属性としては公開されておらず、戻り値としてのみ得られる。",
+  "example": "import datetime\np = datetime.date(2024, 1, 2).isocalendar()\nprint(p.year, p.week, p.weekday)",
+  "caution": "名前付きタプルではないため _fields 等はありません（実 CPython どおり）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.date.isocalendar"
  },
  {
@@ -236,8 +246,8 @@ export const referenceAdvanced = [
   "syntax": "date.strptime(date_string, format)",
   "description": "CPython の datetime.date には strptime メソッドは存在しない（あるのは datetime.strptime のみ）。",
   "example": "import datetime\ndt = datetime.datetime.strptime(\"2024-02-29\", \"%Y-%m-%d\")",
-  "caution": "本アプリの高度モードでは未検証です。公式ドキュメントと CPython 実走（3.12.3）の両方で存在が確認できなかったため、項目としては未検証（実在しない可能性が高い）とし、実装していない。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.date.strptime"
  },
  {
@@ -257,7 +267,7 @@ export const referenceAdvanced = [
   "syntax": "date.today()",
   "description": "現在のローカル日付を返すクラスメソッド。",
   "example": "import datetime\nprint(datetime.date.today())",
-  "caution": "本アプリの高度モードでは未検証です。現在の日付は実行時の時刻源に依存するため。",
+  "caution": "現在時刻で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.date.today"
  },
@@ -320,7 +330,7 @@ export const referenceAdvanced = [
   "syntax": "datetime.astimezone(tz=None)",
   "description": "同じ瞬間を別のタイムゾーンで表した datetime を返す。",
   "example": "from datetime import datetime, timezone, timedelta\nutc = datetime(2024, 1, 2, 12, tzinfo=timezone.utc)\njst = timezone(timedelta(hours=9))\nprint(utc.astimezone(jst))",
-  "caution": "tz を省略した場合と、naive な datetime に対する呼び出しはローカルタイムゾーンに依存するため、本アプリでは未検証として停止する。",
+  "caution": "tz を省略した場合と、naive な datetime に対する呼び出しはローカルタイムゾーンに依存するため、本アプリでは結果が未確定値として扱われます。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.datetime.astimezone"
  },
@@ -488,8 +498,8 @@ export const referenceAdvanced = [
   "syntax": "datetime.fromtimestamp(timestamp, tz=None)",
   "description": "POSIX タイムスタンプから datetime を作るクラスメソッド。",
   "example": "import datetime\nprint(datetime.datetime.fromtimestamp(0, datetime.timezone.utc))",
-  "caution": "本アプリの高度モードでは未検証です。tz を省略するとローカルタイムゾーンに依存するため項目としては未検証。なお tz に固定オフセット timezone を渡す場合は本アプリでも決定論的に計算する。",
-  "status": "unverified",
+  "caution": "tz に固定オフセット（timezone.utc 等）を渡す範囲は決定論的に再現し。tz を省略した場合（ローカル時刻依存）は再現しません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.datetime.fromtimestamp"
  },
  {
@@ -550,7 +560,7 @@ export const referenceAdvanced = [
   "syntax": "datetime.now(tz=None)",
   "description": "現在の日時を返すクラスメソッド。",
   "example": "import datetime\nprint(datetime.datetime.now(datetime.timezone.utc))",
-  "caution": "本アプリの高度モードでは未検証です。現在の日時は実行時の時刻源に依存するため。",
+  "caution": "現在時刻で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.datetime.now"
  },
@@ -611,8 +621,8 @@ export const referenceAdvanced = [
   "syntax": "datetime.timestamp()",
   "description": "POSIX タイムスタンプ（float）を返す。",
   "example": "from datetime import datetime, timezone\nprint(datetime(1970, 1, 1, tzinfo=timezone.utc).timestamp())",
-  "caution": "本アプリの高度モードでは未検証です。naive な datetime はローカル時刻として解釈されるため項目としては未検証。aware な datetime については本アプリでも決定論的に計算する。",
-  "status": "unverified",
+  "caution": "aware な datetime の範囲は決定論的に再現し。naive な datetime（ローカル時刻としての解釈）は再現しません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.datetime.timestamp"
  },
  {
@@ -642,7 +652,7 @@ export const referenceAdvanced = [
   "syntax": "datetime.today()",
   "description": "現在のローカル日時を返すクラスメソッド。",
   "example": "import datetime\nprint(datetime.datetime.today())",
-  "caution": "本アプリの高度モードでは未検証です。現在の日時は実行時の時刻源とローカルタイムゾーンに依存するため。",
+  "caution": "現在時刻で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.datetime.today"
  },
@@ -693,7 +703,7 @@ export const referenceAdvanced = [
   "syntax": "datetime.utcnow()",
   "description": "現在の UTC 日時（naive）を返すクラスメソッド（非推奨）。",
   "example": "import datetime\nprint(datetime.datetime.utcnow())",
-  "caution": "本アプリの高度モードでは未検証です。現在の日時は実行時の時刻源に依存するため。",
+  "caution": "現在時刻で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.datetime.utcnow"
  },
@@ -901,8 +911,8 @@ export const referenceAdvanced = [
   "syntax": "time.strptime(time_string, format)",
   "description": "CPython の datetime.time には strptime メソッドは存在しない（あるのは datetime.strptime と time モジュールの strptime のみ）。",
   "example": "import datetime\ndt = datetime.datetime.strptime(\"15:04\", \"%H:%M\")",
-  "caution": "本アプリの高度モードでは未検証です。公式ドキュメントと CPython 実走（3.12.3）の両方で存在が確認できなかったため、項目としては未検証（実在しない可能性が高い）とし、実装していない。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/datetime.html#datetime.time.strptime"
  },
  {

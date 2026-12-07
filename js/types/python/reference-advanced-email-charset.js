@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset",
   "description": "email.charset のクラス「Charset」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.__eq__()",
   "description": "email.charset のメソッド「Charset.__eq__」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.__eq__"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.__ne__()",
   "description": "email.charset のメソッド「Charset.__ne__」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.__ne__"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.__str__()",
   "description": "email.charset のメソッド「Charset.__str__」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.__str__"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.body_encode()",
   "description": "email.charset のメソッド「Charset.body_encode」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.body_encode"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.body_encoding",
   "description": "email.charset の属性「Charset.body_encoding」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.body_encoding"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.get_body_encoding()",
   "description": "email.charset のメソッド「Charset.get_body_encoding」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.get_body_encoding"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.get_output_charset()",
   "description": "email.charset のメソッド「Charset.get_output_charset」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.get_output_charset"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.header_encode()",
   "description": "email.charset のメソッド「Charset.header_encode」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.header_encode"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.header_encode_lines()",
   "description": "email.charset のメソッド「Charset.header_encode_lines」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.header_encode_lines"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.header_encoding",
   "description": "email.charset の属性「Charset.header_encoding」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.header_encoding"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.input_charset",
   "description": "email.charset の属性「Charset.input_charset」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.input_charset"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.input_codec",
   "description": "email.charset の属性「Charset.input_codec」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.input_codec"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.output_charset",
   "description": "email.charset の属性「Charset.output_charset」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.output_charset"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.Charset.output_codec",
   "description": "email.charset の属性「Charset.output_codec」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.Charset.output_codec"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.add_alias()",
   "description": "email.charset の関数「add_alias」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.add_alias"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.add_charset()",
   "description": "email.charset の関数「add_charset」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.add_charset"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "email.charset.add_codec()",
   "description": "email.charset の関数「add_codec」。詳細は公式ドキュメントを参照。",
   "example": "import email.charset",
-  "caution": "未検証です。文字コード変換（codec）・ヘッダ符号化の詳細規則を一次情報で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "文字セット変換表とコーデック登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.charset.html#email.charset.add_codec"
  }
 ];

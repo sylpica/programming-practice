@@ -9,7 +9,7 @@ export const referenceAdvanced = [
    "description": "呼び出し可能なプロキシの型。弱参照の失効を観測できないため未検証。",
    "example": "import weakref\nprint('CallableProxyType は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.CallableProxyType"
   },
@@ -20,7 +20,7 @@ export const referenceAdvanced = [
    "description": "プロキシオブジェクトの型。弱参照の失効を観測できないため未検証。",
    "example": "import weakref\nprint('ProxyType は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.ProxyType"
   },
@@ -42,7 +42,7 @@ export const referenceAdvanced = [
    "description": "weakref.ref の別名。弱参照の失効を観測できないため未検証。",
    "example": "import weakref\nprint('ReferenceType は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.ReferenceType"
   },
@@ -53,7 +53,7 @@ export const referenceAdvanced = [
    "description": "キーへの弱参照を持つ辞書。キーの破棄を観測できないため未検証。",
    "example": "import weakref\nprint('WeakKeyDictionary は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.WeakKeyDictionary"
   },
@@ -64,7 +64,7 @@ export const referenceAdvanced = [
    "description": "キーへの弱参照のリストを返す。辞書自体が未検証のため未検証。",
    "example": "import weakref\nprint('keyrefs は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "list",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.WeakKeyDictionary.keyrefs"
   },
@@ -75,7 +75,7 @@ export const referenceAdvanced = [
    "description": "メソッドへの弱参照。対象の破棄を観測できないため未検証。",
    "example": "import weakref\nprint('WeakMethod は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.WeakMethod"
   },
@@ -86,7 +86,7 @@ export const referenceAdvanced = [
    "description": "要素への弱参照を持つ集合。要素の破棄を観測できないため未検証。",
    "example": "import weakref\nprint('WeakSet は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.WeakSet"
   },
@@ -97,7 +97,7 @@ export const referenceAdvanced = [
    "description": "値への弱参照を持つ辞書。値の破棄を観測できないため未検証。",
    "example": "import weakref\nprint('WeakValueDictionary は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.WeakValueDictionary"
   },
@@ -108,7 +108,7 @@ export const referenceAdvanced = [
    "description": "値への弱参照のリストを返す。辞書自体が未検証のため未検証。",
    "example": "import weakref\nprint('valuerefs は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "list",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.WeakValueDictionary.valuerefs"
   },
@@ -119,7 +119,7 @@ export const referenceAdvanced = [
    "description": "オブジェクトの破棄時にコールバックを実行する仕組み。破棄を観測できないため未検証。",
    "example": "import weakref\nprint('finalize は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.finalize"
   },
@@ -130,7 +130,7 @@ export const referenceAdvanced = [
    "description": "finalize のコールバックを今すぐ実行する。finalize 自体が未検証のため未検証。",
    "example": "import weakref\nprint('finalize.__call__ は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.finalize.__call__"
   },
   {
@@ -140,7 +140,7 @@ export const referenceAdvanced = [
    "description": "コールバックが未実行なら True の属性。finalize 自体が未検証のため未検証。",
    "example": "import weakref\nprint('finalize.alive は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "bool",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.finalize.alive"
   },
@@ -151,7 +151,7 @@ export const referenceAdvanced = [
    "description": "終了時にコールバックを実行するかを表す属性。finalize 自体が未検証のため未検証。",
    "example": "import weakref\nprint('finalize.atexit は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "bool",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.finalize.atexit"
   },
@@ -162,7 +162,7 @@ export const referenceAdvanced = [
    "description": "オブジェクトとの結びつけを外し、登録情報を返す。finalize 自体が未検証のため未検証。",
    "example": "import weakref\nprint('finalize.detach は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "tuple",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.finalize.detach"
   },
@@ -173,7 +173,7 @@ export const referenceAdvanced = [
    "description": "登録情報を外さずに返す。finalize 自体が未検証のため未検証。",
    "example": "import weakref\nprint('finalize.peek は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "tuple",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.finalize.peek"
   },
@@ -184,7 +184,7 @@ export const referenceAdvanced = [
    "description": "オブジェクトへの弱参照の数を返す。GC がないため未検証。",
    "example": "import weakref\nprint('getweakrefcount は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "int",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.getweakrefcount"
   },
@@ -195,7 +195,7 @@ export const referenceAdvanced = [
    "description": "オブジェクトへの弱参照のリストを返す。GC がないため未検証。",
    "example": "import weakref\nprint('getweakrefs は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "list",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.getweakrefs"
   },
@@ -206,7 +206,7 @@ export const referenceAdvanced = [
    "description": "オブジェクトへのプロキシを作る。対象の破棄を観測できないため未検証。",
    "example": "import weakref\nprint('proxy は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.proxy"
   },
   {
@@ -216,7 +216,7 @@ export const referenceAdvanced = [
    "description": "弱参照オブジェクト。対象の破棄を観測できないため未検証。",
    "example": "import weakref\nprint('ref は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.ref"
   },
@@ -227,7 +227,7 @@ export const referenceAdvanced = [
    "description": "弱参照に登録されたコールバック（属性）。ref 自体が未検証のため未検証。",
    "example": "import weakref\nprint('ref.__callback__ は未検証')",
    "status": "unverified",
-   "caution": "このエンジンには GC がなく、参照対象の破棄（弱参照の失効）を観測できないため、意味論を裏付けられず未検証。",
+   "caution": "弱参照の失効とファイナライザの発火はガベージコレクションのタイミングで決まるため確定できません。未検証です。",
    "source": "https://docs.python.org/ja/3.15/library/weakref.html#weakref.ref.__callback__"
   }
 ];

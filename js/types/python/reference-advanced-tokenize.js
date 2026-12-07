@@ -98,8 +98,8 @@ export const referenceAdvanced = [
   "syntax": "tokenize.detect_encoding(readline)",
   "description": "バイト列からエンコーディング宣言を検出する。",
   "example": "import tokenize\nprint(tokenize.detect_encoding)",
-  "caution": "未検証です。バイト列の読み取りが前提で、エンジンでは再現できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "readline を呼べるオブジェクトからコーディング宣言を読み取り、エンコーディング名と読み取った行のリストを返します。本アプリでも動作し、戻り値が実機と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/tokenize.html#tokenize.detect_encoding",
  },
  {
@@ -108,8 +108,8 @@ export const referenceAdvanced = [
   "syntax": "tokenize.generate_tokens(readline)",
   "description": "テキスト行からトークンを生成する。",
   "example": "import tokenize\nprint(tokenize.generate_tokens)",
-  "caution": "未検証です。エンジンの字句解析器は公開されていないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です。CPython トークナイザの出力との一致基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/tokenize.html#tokenize.generate_tokens",
  },
  {
@@ -118,8 +118,8 @@ export const referenceAdvanced = [
   "syntax": "tokenize.tokenize(readline)",
   "description": "バイト列からトークンを生成する。",
   "example": "import tokenize\nprint(tokenize.tokenize)",
-  "caution": "未検証です。エンジンの字句解析器は公開されていないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です。CPython トークナイザの出力との一致基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/tokenize.html#tokenize.tokenize",
  },
  {

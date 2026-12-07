@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "email.mime.audio.MIMEAudio",
   "description": "email.mime.audio のクラス「MIMEAudio」。詳細は公式ドキュメントを参照。",
   "example": "import email.mime.audio",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 部の内容推測と符号化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.mime.html#email.mime.audio.MIMEAudio"
  }
 ];

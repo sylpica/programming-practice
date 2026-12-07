@@ -1,6 +1,9 @@
 /* 高度モード B7 G8：annotationlib モジュールのリファレンス差分（全14件）。
  * 形式は高度モード契約（advanced-interface.md 第4章）の正規形。
- * 全件が新規収載（referenceAdvanced）。生成器：/tmp/g8gen/gen.py（作業用） */
+ * 全件が新規収載（referenceAdvanced）。生成器：/tmp/g8gen/gen.py（作業用）
+ * 拡張フェーズ3 Y4 の実測裁定：annotationlib は 3.14 で追加されたモジュールで、モデル対象の
+ * CPython 3.12.3 には存在しないため、全14件を unsupported に改めた（プラットフォーム事実は
+ * 3.12.3 実測に固定する既存裁定の適用。B7 時点の対応7件も含む）。 */
 export const referenceAdvanced = [
  {
   "name": "annotationlib.Format",
@@ -8,8 +11,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.Format",
   "description": "注釈の形式を表す IntEnum（3.14 以降）。",
   "example": "import annotationlib\nprint(annotationlib.Format.VALUE)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.Format",
  },
  {
@@ -18,8 +21,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.Format.VALUE",
   "description": "Format のメンバ。値は 1。",
   "example": "import annotationlib\nprint(annotationlib.Format.VALUE.value)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.Format",
  },
  {
@@ -28,8 +31,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.Format.VALUE_WITH_FAKE_GLOBALS",
   "description": "Format のメンバ。値は 2。",
   "example": "import annotationlib\nprint(annotationlib.Format.VALUE_WITH_FAKE_GLOBALS.value)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.Format",
  },
  {
@@ -38,8 +41,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.Format.FORWARDREF",
   "description": "Format のメンバ。値は 3。",
   "example": "import annotationlib\nprint(annotationlib.Format.FORWARDREF.value)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.Format",
  },
  {
@@ -48,8 +51,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.Format.STRING",
   "description": "Format のメンバ。値は 4。",
   "example": "import annotationlib\nprint(annotationlib.Format.STRING.value)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.Format",
  },
  {
@@ -58,8 +61,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.ForwardRef('name')",
   "description": "前方参照を表すクラス（3.14 以降）。",
   "example": "import annotationlib\nprint(annotationlib.ForwardRef('int'))",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.ForwardRef",
  },
  {
@@ -68,8 +71,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.ForwardRef.__forward_arg__",
   "description": "前方参照の元の文字列。",
   "example": "import annotationlib\nprint(annotationlib.ForwardRef('int').__forward_arg__)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.ForwardRef",
  },
  {
@@ -78,8 +81,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.ForwardRef.evaluate()",
   "description": "前方参照を評価するメソッド。",
   "example": "import annotationlib\nprint(annotationlib.ForwardRef('int').evaluate)",
-  "caution": "未検証です。前方参照の評価には評価コンテキストが必要で、エンジンでは再現できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.ForwardRef",
  },
  {
@@ -88,8 +91,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.annotations_to_string(...)",
   "description": "annotationlib の関数。詳細は公式ドキュメントを参照。",
   "example": "import annotationlib\nprint(annotationlib.annotations_to_string)",
-  "caution": "未検証です。注釈オブジェクトの文字列表現は対象の内部表現に依存し確定できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.annotations_to_string",
  },
  {
@@ -98,8 +101,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.call_annotate_function(...)",
   "description": "annotationlib の関数。詳細は公式ドキュメントを参照。",
   "example": "import annotationlib\nprint(annotationlib.call_annotate_function)",
-  "caution": "未検証です。__annotate__ 関数の呼び出しには対象の注釈機構が必要で再現できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.call_annotate_function",
  },
  {
@@ -108,8 +111,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.call_evaluate_function(...)",
   "description": "annotationlib の関数。詳細は公式ドキュメントを参照。",
   "example": "import annotationlib\nprint(annotationlib.call_evaluate_function)",
-  "caution": "未検証です。評価関数の呼び出しには評価コンテキストが必要で再現できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.call_evaluate_function",
  },
  {
@@ -118,8 +121,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.get_annotate_from_class_namespace(...)",
   "description": "annotationlib の関数。詳細は公式ドキュメントを参照。",
   "example": "import annotationlib\nprint(annotationlib.get_annotate_from_class_namespace)",
-  "caution": "未検証です。クラス名前空間の注釈情報はエンジンが保持していないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.get_annotate_from_class_namespace",
  },
  {
@@ -128,8 +131,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.get_annotations(...)",
   "description": "annotationlib の関数。詳細は公式ドキュメントを参照。",
   "example": "import annotationlib\nprint(annotationlib.get_annotations)",
-  "caution": "未検証です。対象の __annotate__／__annotations__ をエンジンは保持していないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.get_annotations",
  },
  {
@@ -138,8 +141,8 @@ export const referenceAdvanced = [
   "syntax": "annotationlib.type_repr(...)",
   "description": "annotationlib の関数。詳細は公式ドキュメントを参照。",
   "example": "import annotationlib\nprint(annotationlib.type_repr)",
-  "caution": "未検証です。型オブジェクトの文字列表現は対象の内部表現に依存し確定できないため、未検証として収載しています。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。annotationlib モジュールは 3.14 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/annotationlib.html#annotationlib.type_repr",
  },
 ];

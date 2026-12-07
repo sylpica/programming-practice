@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.robotparser.RobotFileParser.modified()",
   "description": "urllib.robotparser のメソッド「RobotFileParser.modified」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.robotparser",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "外部の robots.txt の取得・解析状態が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.robotparser.html#urllib.robotparser.RobotFileParser.modified"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.robotparser.RobotFileParser.mtime()",
   "description": "urllib.robotparser のメソッド「RobotFileParser.mtime」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.robotparser",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "外部の robots.txt の取得・解析状態が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.robotparser.html#urllib.robotparser.RobotFileParser.mtime"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "urllib.robotparser.RobotFileParser.request_rate()",
   "description": "urllib.robotparser のメソッド「RobotFileParser.request_rate」。詳細は公式ドキュメントを参照。",
   "example": "import urllib.robotparser",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "外部の robots.txt の取得・解析状態が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/urllib.robotparser.html#urllib.robotparser.RobotFileParser.request_rate"
  },
  {

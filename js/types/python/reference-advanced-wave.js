@@ -1,4 +1,5 @@
 /* 高度モード B7 G11 リファレンス：wave モジュール（39件）。定数と例外を対応、読み書きは未対応。
+ * WAVE_FORMAT_IEEE_FLOAT は CPython 3.12.3 に存在しないため、統合バッチ40で未対応へ改めた。
  * 一次情報：公式ドキュメント 3.15（docs.python.org/ja/3.15）と CPython 3.12.3 実走。 */
 export const referenceAdvanced = [
 {
@@ -29,8 +30,8 @@ export const referenceAdvanced = [
  "syntax": "wave.WAVE_FORMAT_IEEE_FLOAT",
  "description": "WAVE フォーマットタグ：IEEE 浮動小数点（値 3、3.13 で追加）。",
  "example": "import wave\nprint(wave.WAVE_FORMAT_IEEE_FLOAT)",
- "caution": "値は WAVE 形式の仕様で定まる値です。",
- "status": "supported",
+ "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加された定数です）。",
+ "status": "unsupported",
  "returns": "int（3）",
  "source": "https://docs.python.org/ja/3.15/library/wave.html#wave.WAVE_FORMAT_IEEE_FLOAT"
 },

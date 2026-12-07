@@ -17,9 +17,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "glob.glob(pathname, *, root_dir=None, dir_fd=None, recursive=False, include_hidden=False)",
   "description": "パターンにマッチするパス名のリストを返す。",
-  "example": "import glob\nprint(glob.glob('*.txt'))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムの走査が必要なため）。",
-  "status": "unsupported",
+  "example": "import os, glob\nos.makedirs('g/s')\nfor p in ['g/a.txt', 'g/b.log', 'g/s/c.txt']:\n    fd = os.open(p, os.O_WRONLY | os.O_CREAT)\n    os.close(fd)\nprint(sorted(glob.glob('g/*.txt')))\nprint(sorted(glob.glob('g/**', recursive=True)))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/glob.html#glob.glob"
  },
  {
@@ -27,9 +27,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "glob.iglob(pathname, *, ...)",
   "description": "glob と同じ結果をイテレータで返す。",
-  "example": "import glob\nprint(list(glob.iglob('*.txt')))",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムの走査が必要なため）。",
-  "status": "unsupported",
+  "example": "import os, glob\nos.mkdir('g')\nfor p in ['g/a.txt', 'g/b.txt']:\n    fd = os.open(p, os.O_WRONLY | os.O_CREAT)\n    os.close(fd)\nprint(sorted(glob.iglob('g/*.txt')))",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）に対する操作です。権限は固定ユーザ（uid=0／gid=0）と固定 umask 0o022 の前提で判定し、リンク・マウント・端末は再現しません。時刻はモデルの論理時計で決まります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/glob.html#glob.iglob"
  },
  {
@@ -38,8 +38,8 @@ export const referenceAdvanced = [
   "syntax": "glob.translate(pat, *, recursive=False, include_hidden=False, seps=None)",
   "description": "glob パターンを正規表現に変換する（3.13 追加）。変換自体は純粋な文字列処理。",
   "example": "import glob\nprint(glob.translate('**/*.txt', recursive=True, include_hidden=True, seps='/'))",
-  "caution": "seps を省略すると実行 OS の区切り文字を使うため、本アプリでは POSIX の / として扱う。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。glob.translate は Python 3.13 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/glob.html#glob.translate"
  },
 ];

@@ -7,8 +7,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.ContentManager",
   "description": "email.contentmanager のクラス「ContentManager」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.ContentManager"
  },
  {
@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.ContentManager.add_get_handler()",
   "description": "email.contentmanager のメソッド「ContentManager.add_get_handler」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.ContentManager.add_get_handler"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.ContentManager.add_set_handler()",
   "description": "email.contentmanager のメソッド「ContentManager.add_set_handler」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.ContentManager.add_set_handler"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.ContentManager.get_content()",
   "description": "email.contentmanager のメソッド「ContentManager.get_content」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.ContentManager.get_content"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.ContentManager.set_content()",
   "description": "email.contentmanager のメソッド「ContentManager.set_content」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.ContentManager.set_content"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.get_content()",
   "description": "email.contentmanager のメソッド「get_content」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.get_content"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.raw_data_manager",
   "description": "email.contentmanager のデータ「raw_data_manager」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.raw_data_manager"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "email.contentmanager.set_content()",
   "description": "email.contentmanager のメソッド「set_content」。詳細は公式ドキュメントを参照。",
   "example": "import email.contentmanager",
-  "caution": "未検証です。EmailMessage の content-manager 登録表に依存し、単独の意味論を確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "コンテンツマネージャのハンドラ登録表のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.contentmanager.html#email.contentmanager.set_content"
  }
 ];

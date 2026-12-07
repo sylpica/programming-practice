@@ -1,4 +1,4 @@
-/* 高度モード B7 G11 リファレンス：pkgutil モジュール（8件）。モジュール探索は環境依存のため未対応、ModuleInfo は未検証。
+/* 高度モード B7 G11 リファレンス：pkgutil モジュール（8件）。モジュール探索は環境依存のため未対応、ModuleInfo もそれに付随して未対応。
  * 一次情報：公式ドキュメント 3.15（docs.python.org/ja/3.15）と CPython 3.12.3 実走。 */
 export const referenceAdvanced = [
 {
@@ -7,8 +7,8 @@ export const referenceAdvanced = [
  "syntax": "class pkgutil.ModuleInfo(module_finder, name, ispkg)",
  "description": "iter_modules 等が返す (module_finder, name, ispkg) の namedtuple。",
  "example": "import pkgutil\nfor info in pkgutil.iter_modules():\n    print(info.name)",
- "caution": "未検証：namedtuple のタプルとしての振る舞いとインポータオブジェクトの保持を含み、その範囲の再現・照合ができません。",
- "status": "unverified",
+ "caution": "本アプリの高度モードでは未対応です。ModuleInfo はモジュール探索（iter_modules 等）が返す値で、その探索自体が未対応のため到達できません。",
+ "status": "unsupported",
  "returns": "ModuleInfo オブジェクト",
  "source": "https://docs.python.org/ja/3.15/library/pkgutil.html#pkgutil.ModuleInfo"
 },

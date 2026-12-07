@@ -18,7 +18,7 @@ export const referenceAdvanced = [
   "syntax": "itertools.batched(iterable, n, *, strict=False)",
   "description": "入力を最大 n 個ずつのタプルに区切って返すイテレータ（3.12 で追加）。strict=True（3.13 以降）では、最後のバッチが n 個未満だと ValueError になる。",
   "example": "import itertools\nprint(list(itertools.batched('ABCDEFG', 3)))",
-  "caution": "n が1未満だと ValueError。",
+  "caution": "n が1未満だと ValueError。strict 引数は Python 3.13 で追加されたもので、モデル対象の CPython 3.12.3 には存在せず、指定すると TypeError になります。本アプリでは 3.13 以降の公式ドキュメントに基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/itertools.html#itertools.batched"
  },

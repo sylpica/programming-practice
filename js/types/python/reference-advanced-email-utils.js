@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "email.utils.format_datetime()",
   "description": "email.utils の関数「format_datetime」。詳細は公式ドキュメントを参照。",
   "example": "import email.utils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "日付パーサは email.utils.parsedate と同じ簡略版です。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.utils.html#email.utils.format_datetime"
  },
  {
@@ -87,7 +87,7 @@ export const referenceAdvanced = [
   "syntax": "email.utils.localtime()",
   "description": "email.utils の関数「localtime」。詳細は公式ドキュメントを参照。",
   "example": "import email.utils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "caution": "現地タイムゾーン設定と現在時刻に依存するため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/email.utils.html#email.utils.localtime"
  },
@@ -97,7 +97,7 @@ export const referenceAdvanced = [
   "syntax": "email.utils.make_msgid()",
   "description": "email.utils の関数「make_msgid」。詳細は公式ドキュメントを参照。",
   "example": "import email.utils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
+  "caution": "時刻・乱数・ホスト名から生成される一意な ID で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/email.utils.html#email.utils.make_msgid"
  },
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "email.utils.parsedate_to_datetime()",
   "description": "email.utils の関数「parsedate_to_datetime」。詳細は公式ドキュメントを参照。",
   "example": "import email.utils",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "日付パーサは email.utils.parsedate と同じ簡略版です。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.utils.html#email.utils.parsedate_to_datetime"
  },
  {

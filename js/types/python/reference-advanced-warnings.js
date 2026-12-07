@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.deprecated()",
   "description": "非推奨を宣言するデコレータを作る（Python 3.13以降）。",
   "example": "import warnings\nwarnings.deprecated()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.deprecated"
  },
  {
@@ -28,8 +28,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.filterwarnings()",
   "description": "警告フィルタを（先頭へ）追加する。",
   "example": "import warnings\nwarnings.filterwarnings()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "警告の送出路／フィルタ登録表が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.filterwarnings"
  },
  {
@@ -48,8 +48,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.resetwarnings()",
   "description": "警告フィルタを初期状態へ戻す。",
   "example": "import warnings\nwarnings.resetwarnings()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "警告の送出路／フィルタ登録表が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.resetwarnings"
  },
  {
@@ -58,8 +58,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.showwarning()",
   "description": "警告を表示する（差し替え可能な関数）。",
   "example": "import warnings\nwarnings.showwarning()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "警告の送出路／フィルタ登録表が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.showwarning"
  },
  {
@@ -68,8 +68,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.simplefilter()",
   "description": "単純な警告フィルタを追加する。",
   "example": "import warnings\nwarnings.simplefilter()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "警告の送出路／フィルタ登録表が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.simplefilter"
  },
  {
@@ -78,8 +78,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.warn()",
   "description": "警告を送出する。",
   "example": "import warnings\nwarnings.warn()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "警告の送出路／フィルタ登録表が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.warn"
  },
  {
@@ -88,8 +88,8 @@ export const referenceAdvanced = [
   "syntax": "warnings.warn_explicit()",
   "description": "場所情報を明示して警告を送出する。",
   "example": "import warnings\nwarnings.warn_explicit()",
-  "caution": "未検証です。警告フィルタと警告レジストリはインタプリタ全体の状態であり、本アプリのエンジンの diag 機構は警告フィルタ意味論を持たないため、送出・抑制の結果を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "警告の送出路／フィルタ登録表が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/warnings.html#warnings.warn_explicit"
  }
 ];

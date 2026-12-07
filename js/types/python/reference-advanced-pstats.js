@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats(...)",
   "description": "Stats は pstats のクラス。",
   "example": "import pstats\n# pstats.Stats の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.add(...)",
   "description": "Stats.add は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.add の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.add"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.get_stats_profile(...)",
   "description": "Stats.get_stats_profile は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.get_stats_profile の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.get_stats_profile"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.print_callees(...)",
   "description": "Stats.print_callees は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.print_callees の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.print_callees"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.print_callers(...)",
   "description": "Stats.print_callers は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.print_callers の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.print_callers"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.print_stats(...)",
   "description": "Stats.print_stats は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.print_stats の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.print_stats"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.reverse_order(...)",
   "description": "Stats.reverse_order は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.reverse_order の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.reverse_order"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.sort_stats(...)",
   "description": "Stats.sort_stats は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.sort_stats の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.sort_stats"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "pstats.Stats.strip_dirs(...)",
   "description": "Stats.strip_dirs は pstats のメソッド。",
   "example": "import pstats\n# pstats.Stats.strip_dirs の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "プロファイル統計データの生成元が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pstats.html#pstats.Stats.strip_dirs"
  }
 ];

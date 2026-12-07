@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DebugRunner(...)",
   "description": "DebugRunner は doctest のクラス。",
   "example": "import doctest\n# doctest.DebugRunner の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DebugRunner"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocFileSuite(...)",
   "description": "DocFileSuite は doctest の関数。",
   "example": "import doctest\n# doctest.DocFileSuite の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocFileSuite"
  },
  {
@@ -124,7 +124,7 @@ export const referenceAdvanced = [
  {
   "name": "doctest.DocTestFailure",
   "category": "標準ライブラリ",
-  "syntax": "doctest.DocTestFailure(msg)",
+  "syntax": "doctest.DocTestFailure(test, example, got)",
   "description": "DocTestFailure は doctest の例外クラス。",
   "example": "import doctest\nprint(len(doctest.DocTestParser().get_examples('>>> 1 + 1\\n2\\n')))",
   "caution": "",
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestFailure.example",
   "description": "DocTestFailure.example は doctest の属性。",
   "example": "import doctest\n# doctest.DocTestFailure.example の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestFailure.example"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestFailure.got",
   "description": "DocTestFailure.got は doctest の属性。",
   "example": "import doctest\n# doctest.DocTestFailure.got の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestFailure.got"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestFailure.test",
   "description": "DocTestFailure.test は doctest の属性。",
   "example": "import doctest\n# doctest.DocTestFailure.test の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestFailure.test"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestFinder(...)",
   "description": "DocTestFinder は doctest のクラス。",
   "example": "import doctest\n# doctest.DocTestFinder の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestFinder"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestFinder.find(...)",
   "description": "DocTestFinder.find は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestFinder.find の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestFinder.find"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner(...)",
   "description": "DocTestRunner は doctest のクラス。",
   "example": "import doctest\n# doctest.DocTestRunner の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner"
  },
  {
@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.failures",
   "description": "DocTestRunner.failures は doctest の属性。",
   "example": "import doctest\n# doctest.DocTestRunner.failures の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.failures"
  },
  {
@@ -247,8 +247,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.report_failure(...)",
   "description": "DocTestRunner.report_failure は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.report_failure の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.report_failure"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.report_skip(...)",
   "description": "DocTestRunner.report_skip は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.report_skip の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.report_skip"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.report_start(...)",
   "description": "DocTestRunner.report_start は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.report_start の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.report_start"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.report_success(...)",
   "description": "DocTestRunner.report_success は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.report_success の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.report_success"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.report_unexpected_exception(...)",
   "description": "DocTestRunner.report_unexpected_exception は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.report_unexpected_exception の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.report_unexpected_exception"
  },
  {
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.run(...)",
   "description": "DocTestRunner.run は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.run の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.run"
  },
  {
@@ -307,8 +307,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.skips",
   "description": "DocTestRunner.skips は doctest の属性。",
   "example": "import doctest\n# doctest.DocTestRunner.skips の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.skips"
  },
  {
@@ -317,8 +317,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.summarize(...)",
   "description": "DocTestRunner.summarize は doctest のメソッド。",
   "example": "import doctest\n# doctest.DocTestRunner.summarize の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.summarize"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestRunner.tries",
   "description": "DocTestRunner.tries は doctest の属性。",
   "example": "import doctest\n# doctest.DocTestRunner.tries の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestRunner.tries"
  },
  {
@@ -337,8 +337,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.DocTestSuite(...)",
   "description": "DocTestSuite は doctest の関数。",
   "example": "import doctest\n# doctest.DocTestSuite の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.DocTestSuite"
  },
  {
@@ -575,16 +575,16 @@ export const referenceAdvanced = [
   "name": "doctest.TestResults.skipped",
   "category": "標準ライブラリ",
   "syntax": "doctest.TestResults.skipped",
-  "description": "TestResults.skipped は doctest の属性。",
+  "description": "TestResults.skipped は doctest の属性（3.13 追加）。",
   "example": "import doctest\nprint(len(doctest.DocTestParser().get_examples('>>> 1 + 1\\n2\\n')))",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。TestResults は namedtuple('TestResults', 'failed attempted') で、skipped は 3.13 で追加された属性）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.TestResults.skipped"
  },
  {
   "name": "doctest.UnexpectedException",
   "category": "標準ライブラリ",
-  "syntax": "doctest.UnexpectedException(msg)",
+  "syntax": "doctest.UnexpectedException(test, example, exc_info)",
   "description": "UnexpectedException は doctest の例外クラス。",
   "example": "import doctest\nprint(len(doctest.DocTestParser().get_examples('>>> 1 + 1\\n2\\n')))",
   "caution": "",
@@ -597,8 +597,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.UnexpectedException.example",
   "description": "UnexpectedException.example は doctest の属性。",
   "example": "import doctest\n# doctest.UnexpectedException.example の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.UnexpectedException.example"
  },
  {
@@ -607,8 +607,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.UnexpectedException.exc_info",
   "description": "UnexpectedException.exc_info は doctest の属性。",
   "example": "import doctest\n# doctest.UnexpectedException.exc_info の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.UnexpectedException.exc_info"
  },
  {
@@ -617,8 +617,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.UnexpectedException.test",
   "description": "UnexpectedException.test は doctest の属性。",
   "example": "import doctest\n# doctest.UnexpectedException.test の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.UnexpectedException.test"
  },
  {
@@ -627,8 +627,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.debug(...)",
   "description": "debug は doctest の関数。",
   "example": "import doctest\n# doctest.debug の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.debug"
  },
  {
@@ -637,8 +637,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.debug_src(...)",
   "description": "debug_src は doctest の関数。",
   "example": "import doctest\n# doctest.debug_src の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.debug_src"
  },
  {
@@ -647,8 +647,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.register_optionflag(...)",
   "description": "register_optionflag は doctest の関数。",
   "example": "import doctest\n# doctest.register_optionflag の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.register_optionflag"
  },
  {
@@ -657,8 +657,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.run_docstring_examples(...)",
   "description": "run_docstring_examples は doctest の関数。",
   "example": "import doctest\n# doctest.run_docstring_examples の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.run_docstring_examples"
  },
  {
@@ -677,8 +677,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.set_unittest_reportflags(...)",
   "description": "set_unittest_reportflags は doctest の関数。",
   "example": "import doctest\n# doctest.set_unittest_reportflags の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.set_unittest_reportflags"
  },
  {
@@ -697,8 +697,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.testmod(...)",
   "description": "testmod は doctest の関数。",
   "example": "import doctest\n# doctest.testmod の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.testmod"
  },
  {
@@ -707,8 +707,8 @@ export const referenceAdvanced = [
   "syntax": "doctest.testsource(...)",
   "description": "testsource は doctest の関数。",
   "example": "import doctest\n# doctest.testsource の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ドキュメント文字列の収集・実行基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/doctest.html#doctest.testsource"
  }
 ];

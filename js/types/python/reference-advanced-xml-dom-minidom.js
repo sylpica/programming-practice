@@ -36,9 +36,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "xml.dom.minidom.Node.writexml()",
   "description": "xml.dom.minidom のメソッド「Node.writexml」。詳細は公式ドキュメントを参照。",
-  "example": "import xml.dom.minidom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "example": "import io, xml.dom.minidom as md\ns = io.StringIO()\nmd.parseString('<a/>').documentElement.writexml(s)\nprint(s.getvalue())",
+  "caution": "書き込み先は write() を持つメモリ内ストリーム（io.StringIO 等）に限ります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.minidom.html#xml.dom.minidom.Node.writexml"
  },
  {
@@ -46,9 +46,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "xml.dom.minidom.parse()",
   "description": "xml.dom.minidom の関数「parse」。詳細は公式ドキュメントを参照。",
-  "example": "import xml.dom.minidom",
-  "caution": "本アプリの高度モードでは未対応です。ファイルが前提のため。",
-  "status": "unsupported",
+  "example": "import os\nfrom xml.dom import minidom\nfd = os.open('x.xml', os.O_WRONLY | os.O_CREAT)\nos.write(fd, b'<root><a>1</a></root>')\nos.close(fd)\ndoc = minidom.parse('x.xml')\nprint(doc.documentElement.tagName)",
+  "caution": "仮想ファイルシステム（実行開始時は空で、内容はメモリ内に保持され、実ファイルには触れません）上のファイルを読みます。復号は UTF-8 として行います。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.minidom.html#xml.dom.minidom.parse"
  },
  {

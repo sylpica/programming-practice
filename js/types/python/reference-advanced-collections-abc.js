@@ -66,10 +66,10 @@ export const referenceAdvanced = [
    "name": "collections.abc.ByteString.index",
    "category": "標準ライブラリ",
    "syntax": "index(sub, start=0, stop=len)",
-   "description": "ByteString のミックスインメソッド。抽象クラス上のミックスインであり、このエンジンでは継承した具象クラスを作って検証する手段がないため未検証。",
+   "description": "ByteString のミックスインメソッド。抽象クラス上のミックスインであり、このエンジンでは継承した具象クラスを作って検証する手段がないため未対応。",
    "example": "from collections.abc import ByteString\nprint('ByteString.index はミックスイン')",
-   "status": "unverified",
-   "caution": "抽象クラス上のミックスインは、エンジンにユーザー定義クラスの継承機構がないため実行できない。この項目は未検証。",
+   "status": "unsupported",
+   "caution": "抽象シーケンスの混入メソッドは具体型側で実装されるため未対応です。",
    "returns": "int",
    "source": "https://docs.python.org/ja/3.15/library/collections.abc.html#collections.abc.ByteString.index"
   },

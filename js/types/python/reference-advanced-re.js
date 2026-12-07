@@ -169,7 +169,7 @@ export const referenceAdvanced = [
   "syntax": "re.compile(pattern, flags=0)",
   "description": "正規表現パターンを Pattern オブジェクトにコンパイルする。繰り返し使う場合はこちらが速い。",
   "example": "import re\np = re.compile(r'\\d+')\nprint(p.search('ab12').group())",
-  "caution": "不正なパターンは re.PatternError（ValueError のサブクラス）。",
+  "caution": "不正なパターンは re.PatternError（Exception の直接のサブクラスで、ValueError のサブクラスではない）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.compile"
  },
@@ -189,8 +189,8 @@ export const referenceAdvanced = [
   "syntax": "re.prefixmatch(pattern, string, flags=0)",
   "description": "re.match の別名（3.15 で追加）。文字列の先頭でマッチするか調べる。",
   "example": "import re\nprint(re.prefixmatch(r'\\d+', '123abc').group())",
-  "caution": "match と完全に同じ。",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。re.prefixmatch は Python 3.15 で追加された関数です）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.prefixmatch"
  },
  {
@@ -289,17 +289,17 @@ export const referenceAdvanced = [
   "syntax": "re.RegexFlag",
   "description": "フラグ定数の列挙型（IntFlag）。re.IGNORECASE などの実体。",
   "example": "import re\nprint(int(re.RegexFlag.IGNORECASE))",
-  "caution": "本アプリではフラグを整数として扱うため、RegexFlag の列挙体としての振る舞いは未検証。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.RegexFlag"
  },
  {
   "name": "re.PatternError",
   "category": "標準ライブラリ",
   "syntax": "re.PatternError",
-  "description": "不正なパターンのときに送出される例外。ValueError のサブクラス。旧名 re.error の後継（3.13 で改名）。",
-  "example": "import re\ntry:\n    re.compile('(')\nexcept ValueError as e:\n    print(type(e).__name__)",
-  "caution": "msg、pattern、pos、lineno、colno 属性を持つ。",
+  "description": "不正なパターンのときに送出される例外。Exception の直接のサブクラス（ValueError のサブクラスではない）。旧名 re.error の後継（3.13 で改名）。",
+  "example": "import re\ntry:\n    re.compile('(')\nexcept Exception as e:\n    print(type(e).__name__)",
+  "caution": "3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。msg、pattern、pos、lineno、colno 属性を持つ。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.PatternError"
  },
@@ -309,7 +309,7 @@ export const referenceAdvanced = [
   "syntax": "error.msg",
   "description": "エラーメッセージ文字列。",
   "example": "import re\ntry:\n    re.compile('(')\nexcept re.PatternError as e:\n    print(e.msg)",
-  "caution": "",
+  "caution": "PatternError は 3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.PatternError.msg"
  },
@@ -319,7 +319,7 @@ export const referenceAdvanced = [
   "syntax": "error.pattern",
   "description": "エラーになったパターン文字列。",
   "example": "import re\ntry:\n    re.compile('(')\nexcept re.PatternError as e:\n    print(e.pattern)",
-  "caution": "",
+  "caution": "PatternError は 3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.PatternError.pattern"
  },
@@ -329,7 +329,7 @@ export const referenceAdvanced = [
   "syntax": "error.pos",
   "description": "パターン中のエラー位置（インデックス）。",
   "example": "import re\ntry:\n    re.compile('a**')\nexcept re.PatternError as e:\n    print(e.pos)",
-  "caution": "",
+  "caution": "PatternError は 3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.PatternError.pos"
  },
@@ -339,7 +339,7 @@ export const referenceAdvanced = [
   "syntax": "error.lineno",
   "description": "エラー位置の行番号（pos から導出）。",
   "example": "import re\ntry:\n    re.compile('(')\nexcept re.PatternError as e:\n    print(e.lineno)",
-  "caution": "",
+  "caution": "PatternError は 3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.PatternError.lineno"
  },
@@ -349,9 +349,19 @@ export const referenceAdvanced = [
   "syntax": "error.colno",
   "description": "エラー位置の列番号（pos から導出）。",
   "example": "import re\ntry:\n    re.compile('(')\nexcept re.PatternError as e:\n    print(e.colno)",
-  "caution": "",
+  "caution": "PatternError は 3.13 で追加された名称のため、モデル対象の CPython 3.12.3 には存在しません（3.12.3 では re.error）。本アプリでは re.error と同じ例外として両名で解決します。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.PatternError.colno"
+ },
+ {
+  "name": "re.error",
+  "category": "標準ライブラリ",
+  "syntax": "re.error",
+  "description": "不正なパターンのときに送出される例外。re.PatternError と同じ例外（モデル対象の CPython 3.12.3 での正式名で、PatternError は 3.13 での改名後の名称）。msg、pattern、pos、lineno、colno 属性を持つ。",
+  "example": "import re\ntry:\n    re.compile('(')\nexcept re.error as e:\n    print(e.msg)",
+  "caution": "本アプリでは re.PatternError と同じ例外として両名で解決します。",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/re.html#re.error"
  },
  {
   "name": "re.Pattern",
@@ -419,8 +429,8 @@ export const referenceAdvanced = [
   "syntax": "pattern.prefixmatch(string[, pos[, endpos]])",
   "description": "pattern.match の別名（3.15 で追加）。",
   "example": "import re\nprint(re.compile(r'\\d+').prefixmatch('123').group())",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。re.Pattern.prefixmatch は Python 3.15 で追加されたメソッドです）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/re.html#re.Pattern.prefixmatch"
  },
  {

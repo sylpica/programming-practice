@@ -17,7 +17,7 @@ export const referenceAdvanced = [
   "syntax": "Fraction.__ceil__()",
   "description": "天井（以上で最小の整数）を int で返す。",
   "example": "from fractions import Fraction\nprint(Fraction(7, 2).__ceil__())",
-  "caution": "組み込みの math.ceil からも同じ結果になるが、本エンジンでは math.ceil が Fraction を受け付けないため、メソッド経由で使う（基盤要請として報告済み）。",
+  "caution": "組み込みの math.ceil からも同じ結果になるが、本エンジンでは math.ceil が Fraction を受け付けないため、メソッド経由で使う。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/fractions.html#fractions.Fraction.__ceil__"
  },
@@ -27,7 +27,7 @@ export const referenceAdvanced = [
   "syntax": "Fraction.__floor__()",
   "description": "床（以下で最大の整数）を int で返す。",
   "example": "from fractions import Fraction\nprint(Fraction(7, 2).__floor__())",
-  "caution": "組み込みの math.floor からも同じ結果になるが、本エンジンでは math.floor が Fraction を受け付けないため、メソッド経由で使う（基盤要請として報告済み）。",
+  "caution": "組み込みの math.floor からも同じ結果になるが、本エンジンでは math.floor が Fraction を受け付けないため、メソッド経由で使う。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/fractions.html#fractions.Fraction.__floor__"
  },
@@ -37,7 +37,7 @@ export const referenceAdvanced = [
   "syntax": "Fraction.__format__(spec)",
   "description": "書式指定 spec で書式化した文字列を返す。float と同じ e/f/g/% 書式が使える。",
   "example": "from fractions import Fraction\nprint(Fraction(1, 3).__format__('.2f'))",
-  "caution": "組み込みの format() 経由では本エンジンが書式指定を Fraction に渡せないため、メソッド経由で使う（基盤要請として報告済み）。",
+  "caution": "組み込みの format() 経由でも書式指定が Fraction に渡り、メソッド経由と同じ結果になります。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/fractions.html#fractions.Fraction.__format__"
  },
@@ -47,7 +47,7 @@ export const referenceAdvanced = [
   "syntax": "Fraction.__round__(ndigits=None)",
   "description": "ndigits なしでは最近接の整数（同点は偶数）へ、ndigits 指定ではその桁へ丸めた Fraction を返す。",
   "example": "from fractions import Fraction\nprint(Fraction(5, 2).__round__())",
-  "caution": "組み込みの round() は本エンジンでは Fraction に委譲されないため、メソッド経由で使う（基盤要請として報告済み）。",
+  "caution": "組み込みの round() は本エンジンでは Fraction に委譲されないため、メソッド経由で使う。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/fractions.html#fractions.Fraction.__round__"
  },
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "Fraction.from_decimal(dec)",
   "description": "Decimal（または int）から正確な Fraction を作るクラスメソッド。",
   "example": "from fractions import Fraction\nfrom decimal import Decimal\nprint(Fraction.from_decimal(Decimal('1.1')))",
-  "caution": "Decimal 本体の実装は他群の担当で、本群では Decimal 値からの変換を実走照合できていないため未検証です（int の入力は動作します）。",
-  "status": "unverified",
+  "caution": "Decimal 値からの変換も動作します（Decimal('1.5') から 3/2 が得られることを確認済み）。int の入力も動作します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/fractions.html#fractions.Fraction.from_decimal"
  },
  {
@@ -97,7 +97,7 @@ export const referenceAdvanced = [
   "syntax": "Fraction.from_number(number)",
   "description": "as_integer_ratio を持つ数値全般から Fraction を作るクラスメソッド（Python 3.14 で追加）。",
   "example": "from fractions import Fraction\nprint(Fraction.from_number(0.5))",
-  "caution": "Python 3.14 で追加されたため、ローカルの CPython 3.12 では実走できず、公式ドキュメント 3.15 の受け入れ規則に基づいて実装した。",
+  "caution": "Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しない（3.12.3 では AttributeError になる）。本アプリでは公式ドキュメント 3.15 の受け入れ規則に基づいて実装した。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/fractions.html#fractions.Fraction.from_number"
  },

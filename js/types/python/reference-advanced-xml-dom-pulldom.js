@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.DOMEventStream",
   "description": "xml.dom.pulldom のクラス「DOMEventStream」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.DOMEventStream"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.DOMEventStream.clear()",
   "description": "xml.dom.pulldom のメソッド「DOMEventStream.clear」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.DOMEventStream.clear"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.DOMEventStream.expandNode()",
   "description": "xml.dom.pulldom のメソッド「DOMEventStream.expandNode」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.DOMEventStream.expandNode"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.DOMEventStream.getEvent()",
   "description": "xml.dom.pulldom のメソッド「DOMEventStream.getEvent」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.DOMEventStream.getEvent"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.DOMEventStream.reset()",
   "description": "xml.dom.pulldom のメソッド「DOMEventStream.reset」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.DOMEventStream.reset"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.PullDOM",
   "description": "xml.dom.pulldom のクラス「PullDOM」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.PullDOM"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.SAX2DOM",
   "description": "xml.dom.pulldom のクラス「SAX2DOM」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.SAX2DOM"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.parse()",
   "description": "xml.dom.pulldom の関数「parse」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.parse"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "xml.dom.pulldom.parseString()",
   "description": "xml.dom.pulldom の関数「parseString」。詳細は公式ドキュメントを参照。",
   "example": "import xml.dom.pulldom",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "SAX パーサを前提とするプルパーサであり、エンジンに SAX の値モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/xml.dom.pulldom.html#xml.dom.pulldom.parseString"
  }
 ];

@@ -8,7 +8,7 @@ export const referenceAdvanced = [
   "syntax": "site.ENABLE_USER_SITE",
   "description": "ユーザサイトが有効か（真偽値または None）。",
   "example": "import site\nprint(site.ENABLE_USER_SITE)",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.ENABLE_USER_SITE"
  },
@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "site.PREFIXES",
   "description": "サイトパッケージのプレフィックスのリスト。",
   "example": "import site\nprint(site.PREFIXES)",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.PREFIXES"
  },
  {
@@ -78,7 +78,7 @@ export const referenceAdvanced = [
   "syntax": "site.USER_BASE",
   "description": "ユーザベースディレクトリのパス。",
   "example": "import site\nprint(site.USER_BASE)",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.USER_BASE"
  },
@@ -88,7 +88,7 @@ export const referenceAdvanced = [
   "syntax": "site.USER_SITE",
   "description": "ユーザサイトパッケージのパス。",
   "example": "import site\nprint(site.USER_SITE)",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.USER_SITE"
  },
@@ -108,8 +108,8 @@ export const referenceAdvanced = [
   "syntax": "site.getsitepackages()",
   "description": "サイトパッケージのパス一覧を返す。",
   "example": "import site\nsite.getsitepackages()",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3 のインストールレイアウト）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.getsitepackages"
  },
  {
@@ -118,7 +118,7 @@ export const referenceAdvanced = [
   "syntax": "site.getuserbase()",
   "description": "ユーザベースのパスを返す。",
   "example": "import site\nsite.getuserbase()",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.getuserbase"
  },
@@ -128,7 +128,7 @@ export const referenceAdvanced = [
   "syntax": "site.getusersitepackages()",
   "description": "ユーザサイトパッケージのパスを返す。",
   "example": "import site\nsite.getusersitepackages()",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.getusersitepackages"
  },
@@ -138,7 +138,7 @@ export const referenceAdvanced = [
   "syntax": "site.main()",
   "description": "site の初期化処理を実行する。",
   "example": "import site\nsite.main()",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.main"
  },
@@ -148,7 +148,7 @@ export const referenceAdvanced = [
   "syntax": "site.makepath()",
   "description": "パスを絶対パスへ正規化する。",
   "example": "import site\nsite.makepath()",
-  "caution": "未検証です。サイト固有パスの情報は実行環境依存であり、本アプリのエンジンには対応する事実が存在しないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "サイトパス構成は実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/site.html#site.makepath"
  }

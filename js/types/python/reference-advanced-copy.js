@@ -36,10 +36,10 @@ export const referenceAdvanced = [
    "name": "copy.replace",
    "category": "標準ライブラリ",
    "syntax": "replace(obj, /, **changes)",
-   "description": "__replace__ を持つオブジェクトの属性を差し替えたコピーを返す（3.13+）。namedtuple と SimpleNamespace には最善努力で委譲するが、3.13+ の意味論をローカル環境で裏付けできないため未検証。",
+   "description": "__replace__ を持つオブジェクトの属性を差し替えたコピーを返す（3.13+）。モデル対象の CPython 3.12.3 には存在しないため未対応。",
    "example": "import copy\nfrom collections import namedtuple\nPoint = namedtuple('Point', ['x', 'y'])\nprint(copy.replace(Point(1, 2), y=3))",
-   "status": "unverified",
-   "caution": "ローカルの CPython 3.12 には存在しない関数のため実走で照合できない。この項目は未検証。",
+   "status": "unsupported",
+   "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）。",
    "source": "https://docs.python.org/ja/3.15/library/copy.html#copy.replace"
   }
 ];

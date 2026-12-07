@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "logging.config.stopListening(...)",
   "description": "stopListening は logging.config の関数。",
   "example": "import logging.config\n# logging.config.stopListening の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "ロガー・ハンドラ登録表／フレーム内省／警告機構との連携が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/logging.config.html#logging.config.stopListening"
  }
 ];

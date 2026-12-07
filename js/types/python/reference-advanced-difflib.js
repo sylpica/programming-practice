@@ -1,4 +1,4 @@
-/* 高度モード B7 G3：difflib モジュールのリファレンス差分（全26件）。
+/* 高度モード B7 G3：difflib モジュールのリファレンス差分（全30件。バッチ58で Match 4件を追加）。
  * 形式は高度モード契約（advanced-interface.md 第4章）の正規形。
  * SequenceMatcher／Differ／diff 生成は CPython 3.12 の difflib.py を移植。
  */
@@ -47,9 +47,9 @@ export const referenceAdvanced = [
   "name": "difflib.SequenceMatcher.find_longest_match",
   "category": "標準ライブラリ",
   "syntax": "matcher.find_longest_match(alo=0, ahi=None, blo=0, bhi=None)",
-  "description": "a[alo:ahi] と b[blo:bhi] の最長一致ブロックを Match(a, b, size) タプルで返す。",
+  "description": "a[alo:ahi] と b[blo:bhi] の最長一致ブロックを Match(a, b, size) で返す。",
   "example": "import difflib\nprint(tuple(difflib.SequenceMatcher(None, 'abxcd', 'abycd').find_longest_match()))",
-  "caution": "一致が無ければ (alo, blo, 0)。本アプリでは Match は通常のタプルとして返る。",
+  "caution": "一致が無ければ Match(alo, blo, 0)。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.SequenceMatcher.find_longest_match"
  },
@@ -59,7 +59,7 @@ export const referenceAdvanced = [
   "syntax": "matcher.get_matching_blocks()",
   "description": "重ならない一致ブロックのリストを返す。末尾に (len(a), len(b), 0) の番兵が付く。",
   "example": "import difflib\nprint([tuple(m) for m in difflib.SequenceMatcher(None, 'abxcd', 'abycd').get_matching_blocks()])",
-  "caution": "本アプリでは Match は通常のタプルとして返る。",
+  "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.SequenceMatcher.get_matching_blocks"
  },
@@ -112,6 +112,46 @@ export const referenceAdvanced = [
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.SequenceMatcher.real_quick_ratio"
+ },
+ {
+  "name": "difflib.Match",
+  "category": "標準ライブラリ",
+  "syntax": "difflib.Match(a, b, size)",
+  "description": "一致ブロックを表す名前付きタプル。find_longest_match や get_matching_blocks が返す。",
+  "example": "import difflib\nm = difflib.SequenceMatcher(None, 'abcd', 'bcde').find_longest_match()\nprint(m, m.a, m.b, m.size)",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.Match"
+ },
+ {
+  "name": "difflib.Match.a",
+  "category": "標準ライブラリ",
+  "syntax": "difflib.Match.a",
+  "description": "Match のフィールド：a 側の一致開始位置。",
+  "example": "import difflib\nm = difflib.SequenceMatcher(None, 'abcd', 'bcde').find_longest_match()\nprint(m.a)",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.Match"
+ },
+ {
+  "name": "difflib.Match.b",
+  "category": "標準ライブラリ",
+  "syntax": "difflib.Match.b",
+  "description": "Match のフィールド：b 側の一致開始位置。",
+  "example": "import difflib\nm = difflib.SequenceMatcher(None, 'abcd', 'bcde').find_longest_match()\nprint(m.b)",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.Match"
+ },
+ {
+  "name": "difflib.Match.size",
+  "category": "標準ライブラリ",
+  "syntax": "difflib.Match.size",
+  "description": "Match のフィールド：一致の長さ。",
+  "example": "import difflib\nm = difflib.SequenceMatcher(None, 'abcd', 'bcde').find_longest_match()\nprint(m.size)",
+  "caution": "",
+  "status": "supported",
+  "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.Match"
  },
  {
   "name": "difflib.get_close_matches",
@@ -259,7 +299,7 @@ export const referenceAdvanced = [
   "syntax": "difflib.diff_bytes(dformat, a, b, fromfile=b'', tofile=b'', fromfiledate=b'', tofiledate=b'', n=3, lineterm=b'\\n')",
   "description": "bytes の行リスト同士を比較する差分関数。",
   "example": "import difflib\nprint(difflib.diff_bytes(difflib.unified_diff, [b'a'], [b'b']))",
-  "caution": "本アプリは bytes 型を扱わないため未対応。",
+  "caution": "bytes の行同士の差分は本アプリでは再現していないため未対応です（文字列の差分は対応しています）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/difflib.html#difflib.diff_bytes"
  },

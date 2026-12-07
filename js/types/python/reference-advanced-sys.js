@@ -88,8 +88,8 @@ export const referenceAdvanced = [
   "syntax": "sys._clear_internal_caches()",
   "description": "内部キャッシュを消去する（内部用）。",
   "example": "import sys\nsys._clear_internal_caches()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._clear_internal_caches"
  },
  {
@@ -98,8 +98,8 @@ export const referenceAdvanced = [
   "syntax": "sys._clear_type_cache()",
   "description": "型キャッシュを消去する（内部用。旧名）。",
   "example": "import sys\nsys._clear_type_cache()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "エンジンには型キャッシュの実体がないため、呼び出しても何も起きません（実 CPython でも観測可能な効果はありません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._clear_type_cache"
  },
  {
@@ -138,8 +138,8 @@ export const referenceAdvanced = [
   "syntax": "sys._emscripten_info",
   "description": "Emscripten 上での実行情報（名前空間）。",
   "example": "import sys\nprint(sys._emscripten_info)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._emscripten_info"
  },
  {
@@ -148,8 +148,8 @@ export const referenceAdvanced = [
   "syntax": "sys._emscripten_info.emscripten_version",
   "description": "Emscripten 情報の属性「emscripten_version」。",
   "example": "import sys\nprint(sys._emscripten_info.emscripten_version)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._emscripten_info.emscripten_version"
  },
  {
@@ -158,8 +158,8 @@ export const referenceAdvanced = [
   "syntax": "sys._emscripten_info.pthreads",
   "description": "Emscripten 情報の属性「pthreads」。",
   "example": "import sys\nprint(sys._emscripten_info.pthreads)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._emscripten_info.pthreads"
  },
  {
@@ -168,8 +168,8 @@ export const referenceAdvanced = [
   "syntax": "sys._emscripten_info.runtime",
   "description": "Emscripten 情報の属性「runtime」。",
   "example": "import sys\nprint(sys._emscripten_info.runtime)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._emscripten_info.runtime"
  },
  {
@@ -178,8 +178,8 @@ export const referenceAdvanced = [
   "syntax": "sys._emscripten_info.shared_memory",
   "description": "Emscripten 情報の属性「shared_memory」。",
   "example": "import sys\nprint(sys._emscripten_info.shared_memory)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._emscripten_info.shared_memory"
  },
  {
@@ -218,8 +218,8 @@ export const referenceAdvanced = [
   "syntax": "sys._is_gil_enabled()",
   "description": "GIL が有効かを返す（内部用）。",
   "example": "import sys\nsys._is_gil_enabled()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._is_gil_enabled"
  },
  {
@@ -288,8 +288,8 @@ export const referenceAdvanced = [
   "syntax": "sys._path0",
   "description": "sys.path の先頭要素に対応する初期値。",
   "example": "import sys\nprint(sys._path0)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._path0"
  },
  {
@@ -298,7 +298,7 @@ export const referenceAdvanced = [
   "syntax": "sys._xoptions",
   "description": "-X オプションで渡された追加オプションの辞書。",
   "example": "import sys\nprint(sys._xoptions)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys._xoptions"
  },
@@ -308,8 +308,8 @@ export const referenceAdvanced = [
   "syntax": "sys.abi_info",
   "description": "ABI に関する情報（名前空間。Python 3.15以降）。",
   "example": "import sys\nprint(sys.abi_info)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.abi_info"
  },
  {
@@ -318,8 +318,8 @@ export const referenceAdvanced = [
   "syntax": "sys.abi_info.byteorder",
   "description": "ABI 情報の属性「byteorder」。",
   "example": "import sys\nprint(sys.abi_info.byteorder)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.abi_info.byteorder"
  },
  {
@@ -328,8 +328,8 @@ export const referenceAdvanced = [
   "syntax": "sys.abi_info.debug",
   "description": "ABI 情報の属性「debug」。",
   "example": "import sys\nprint(sys.abi_info.debug)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.abi_info.debug"
  },
  {
@@ -338,8 +338,8 @@ export const referenceAdvanced = [
   "syntax": "sys.abi_info.free_threaded",
   "description": "ABI 情報の属性「free_threaded」。",
   "example": "import sys\nprint(sys.abi_info.free_threaded)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.abi_info.free_threaded"
  },
  {
@@ -348,8 +348,8 @@ export const referenceAdvanced = [
   "syntax": "sys.abi_info.pointer_bits",
   "description": "ABI 情報の属性「pointer_bits」。",
   "example": "import sys\nprint(sys.abi_info.pointer_bits)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.abi_info.pointer_bits"
  },
  {
@@ -358,8 +358,8 @@ export const referenceAdvanced = [
   "syntax": "sys.abiflags",
   "description": "ビルドの ABI フラグ文字列。",
   "example": "import sys\nprint(sys.abiflags)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.abiflags"
  },
  {
@@ -388,8 +388,8 @@ export const referenceAdvanced = [
   "syntax": "sys.api_version",
   "description": "C API のバージョン番号。",
   "example": "import sys\nprint(sys.api_version)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.api_version"
  },
  {
@@ -398,7 +398,7 @@ export const referenceAdvanced = [
   "syntax": "sys.argv",
   "description": "コマンドライン引数のリスト。",
   "example": "import sys\nprint(sys.argv)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のコマンドライン引数で、実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.argv"
  },
@@ -418,8 +418,8 @@ export const referenceAdvanced = [
   "syntax": "sys.base_exec_prefix",
   "description": "仮想環境でない側の exec_prefix。",
   "example": "import sys\nprint(sys.base_exec_prefix)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.base_exec_prefix"
  },
  {
@@ -428,8 +428,8 @@ export const referenceAdvanced = [
   "syntax": "sys.base_prefix",
   "description": "仮想環境でない側の prefix。",
   "example": "import sys\nprint(sys.base_prefix)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.base_prefix"
  },
  {
@@ -448,7 +448,7 @@ export const referenceAdvanced = [
   "syntax": "sys.builtin_module_names",
   "description": "組み込みモジュール名のタプル。",
   "example": "import sys\nprint(sys.builtin_module_names)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "組み込みモジュールの一覧はビルド設定で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.builtin_module_names"
  },
@@ -458,8 +458,8 @@ export const referenceAdvanced = [
   "syntax": "sys.byteorder",
   "description": "ネイティブのバイト順（'little' または 'big'）。",
   "example": "import sys\nprint(sys.byteorder)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.byteorder"
  },
  {
@@ -478,8 +478,8 @@ export const referenceAdvanced = [
   "syntax": "sys.copyright",
   "description": "インタプリタの著作権表示文字列。",
   "example": "import sys\nprint(sys.copyright)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "本文はモデルプラットフォーム（CPython 3.12.3）の実測テキストに固定しています。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.copyright"
  },
  {
@@ -508,8 +508,8 @@ export const referenceAdvanced = [
   "syntax": "sys.dllhandle",
   "description": "Python DLL のハンドル（Windows のみ）。",
   "example": "import sys\nprint(sys.dllhandle)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.dllhandle"
  },
  {
@@ -518,7 +518,7 @@ export const referenceAdvanced = [
   "syntax": "sys.dont_write_bytecode",
   "description": "バイトコード書き出しを抑制するか（真偽値）。",
   "example": "import sys\nprint(sys.dont_write_bytecode)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.dont_write_bytecode"
  },
@@ -528,7 +528,7 @@ export const referenceAdvanced = [
   "syntax": "sys.exc_info()",
   "description": "現在処理中の例外の (型, 値, トレースバック) を返す。",
   "example": "import sys\nsys.exc_info()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "現在処理中の例外の状態は実行文脈で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.exc_info"
  },
@@ -548,7 +548,7 @@ export const referenceAdvanced = [
   "syntax": "sys.exception()",
   "description": "現在処理中の例外インスタンスを返す。",
   "example": "import sys\nsys.exception()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "現在処理中の例外の状態は実行文脈で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.exception"
  },
@@ -558,8 +558,8 @@ export const referenceAdvanced = [
   "syntax": "sys.exec_prefix",
   "description": "プラットフォーム固有ファイルのインストール先プレフィックス。",
   "example": "import sys\nprint(sys.exec_prefix)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.exec_prefix"
  },
  {
@@ -568,7 +568,7 @@ export const referenceAdvanced = [
   "syntax": "sys.executable",
   "description": "インタプリタ実行ファイルのパス。",
   "example": "import sys\nprint(sys.executable)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ実行ファイルのパスは実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.executable"
  },
@@ -588,7 +588,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags",
   "description": "コマンドライン引数の状態を表す名前空間。",
   "example": "import sys\nprint(sys.flags)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags"
  },
@@ -598,7 +598,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.bytes_warning",
   "description": "起動フラグの属性「bytes_warning」。",
   "example": "import sys\nprint(sys.flags.bytes_warning)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.bytes_warning"
  },
@@ -608,8 +608,8 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.context_aware_warnings",
   "description": "起動フラグの属性「context_aware_warnings」。",
   "example": "import sys\nprint(sys.flags.context_aware_warnings)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.context_aware_warnings"
  },
  {
@@ -618,7 +618,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.debug",
   "description": "起動フラグの属性「debug」。",
   "example": "import sys\nprint(sys.flags.debug)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.debug"
  },
@@ -628,7 +628,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.dev_mode",
   "description": "起動フラグの属性「dev_mode」。",
   "example": "import sys\nprint(sys.flags.dev_mode)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.dev_mode"
  },
@@ -638,7 +638,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.dont_write_bytecode",
   "description": "起動フラグの属性「dont_write_bytecode」。",
   "example": "import sys\nprint(sys.flags.dont_write_bytecode)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.dont_write_bytecode"
  },
@@ -648,8 +648,8 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.gil",
   "description": "起動フラグの属性「gil」。",
   "example": "import sys\nprint(sys.flags.gil)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。3.13 で追加）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.gil"
  },
  {
@@ -658,7 +658,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.hash_randomization",
   "description": "起動フラグの属性「hash_randomization」。",
   "example": "import sys\nprint(sys.flags.hash_randomization)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.hash_randomization"
  },
@@ -668,7 +668,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.ignore_environment",
   "description": "起動フラグの属性「ignore_environment」。",
   "example": "import sys\nprint(sys.flags.ignore_environment)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.ignore_environment"
  },
@@ -678,7 +678,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.inspect",
   "description": "起動フラグの属性「inspect」。",
   "example": "import sys\nprint(sys.flags.inspect)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.inspect"
  },
@@ -688,7 +688,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.int_max_str_digits",
   "description": "起動フラグの属性「int_max_str_digits」。",
   "example": "import sys\nprint(sys.flags.int_max_str_digits)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.int_max_str_digits"
  },
@@ -698,7 +698,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.interactive",
   "description": "起動フラグの属性「interactive」。",
   "example": "import sys\nprint(sys.flags.interactive)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.interactive"
  },
@@ -708,7 +708,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.isolated",
   "description": "起動フラグの属性「isolated」。",
   "example": "import sys\nprint(sys.flags.isolated)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.isolated"
  },
@@ -718,8 +718,8 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.lazy_imports",
   "description": "起動フラグの属性「lazy_imports」。",
   "example": "import sys\nprint(sys.flags.lazy_imports)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.lazy_imports"
  },
  {
@@ -728,7 +728,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.no_site",
   "description": "起動フラグの属性「no_site」。",
   "example": "import sys\nprint(sys.flags.no_site)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.no_site"
  },
@@ -738,7 +738,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.no_user_site",
   "description": "起動フラグの属性「no_user_site」。",
   "example": "import sys\nprint(sys.flags.no_user_site)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.no_user_site"
  },
@@ -748,7 +748,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.optimize",
   "description": "起動フラグの属性「optimize」。",
   "example": "import sys\nprint(sys.flags.optimize)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.optimize"
  },
@@ -758,7 +758,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.quiet",
   "description": "起動フラグの属性「quiet」。",
   "example": "import sys\nprint(sys.flags.quiet)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.quiet"
  },
@@ -768,7 +768,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.safe_path",
   "description": "起動フラグの属性「safe_path」。",
   "example": "import sys\nprint(sys.flags.safe_path)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.safe_path"
  },
@@ -778,8 +778,8 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.thread_inherit_context",
   "description": "起動フラグの属性「thread_inherit_context」。",
   "example": "import sys\nprint(sys.flags.thread_inherit_context)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.thread_inherit_context"
  },
  {
@@ -788,7 +788,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.utf8_mode",
   "description": "起動フラグの属性「utf8_mode」。",
   "example": "import sys\nprint(sys.flags.utf8_mode)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.utf8_mode"
  },
@@ -798,7 +798,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.verbose",
   "description": "起動フラグの属性「verbose」。",
   "example": "import sys\nprint(sys.flags.verbose)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.verbose"
  },
@@ -808,7 +808,7 @@ export const referenceAdvanced = [
   "syntax": "sys.flags.warn_default_encoding",
   "description": "起動フラグの属性「warn_default_encoding」。",
   "example": "import sys\nprint(sys.flags.warn_default_encoding)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動オプション（sys.flags）は起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.flags.warn_default_encoding"
  },
@@ -938,8 +938,8 @@ export const referenceAdvanced = [
   "syntax": "sys.float_repr_style",
   "description": "float の repr の形式（'short' または 'legacy'）。",
   "example": "import sys\nprint(sys.float_repr_style)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.float_repr_style"
  },
  {
@@ -958,7 +958,7 @@ export const referenceAdvanced = [
   "syntax": "sys.get_coroutine_origin_tracking_depth()",
   "description": "コルーチンの生成元追跡の深さを返す。",
   "example": "import sys\nsys.get_coroutine_origin_tracking_depth()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.get_coroutine_origin_tracking_depth"
  },
@@ -968,7 +968,7 @@ export const referenceAdvanced = [
   "syntax": "sys.get_int_max_str_digits()",
   "description": "int と文字列の変換桁数上限を返す。",
   "example": "import sys\nsys.get_int_max_str_digits()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.get_int_max_str_digits"
  },
@@ -978,8 +978,8 @@ export const referenceAdvanced = [
   "syntax": "sys.get_lazy_imports()",
   "description": "遅延 import の設定を返す（Python 3.15以降）。",
   "example": "import sys\nsys.get_lazy_imports()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.get_lazy_imports"
  },
  {
@@ -988,8 +988,8 @@ export const referenceAdvanced = [
   "syntax": "sys.get_lazy_imports_filter()",
   "description": "遅延 import のフィルタを返す（Python 3.15以降）。",
   "example": "import sys\nsys.get_lazy_imports_filter()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.get_lazy_imports_filter"
  },
  {
@@ -998,7 +998,7 @@ export const referenceAdvanced = [
   "syntax": "sys.getallocatedblocks()",
   "description": "確保済みブロック数を返す。",
   "example": "import sys\nsys.getallocatedblocks()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "割り当てブロック数のカウンタは実行過程で変わるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getallocatedblocks"
  },
@@ -1018,8 +1018,8 @@ export const referenceAdvanced = [
   "syntax": "sys.getdefaultencoding()",
   "description": "デフォルト文字列エンコーディング名を返す。",
   "example": "import sys\nsys.getdefaultencoding()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getdefaultencoding"
  },
  {
@@ -1028,7 +1028,7 @@ export const referenceAdvanced = [
   "syntax": "sys.getdlopenflags()",
   "description": "動的ロード用フラグを返す（Unix）。",
   "example": "import sys\nsys.getdlopenflags()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getdlopenflags"
  },
@@ -1038,8 +1038,8 @@ export const referenceAdvanced = [
   "syntax": "sys.getfilesystemencodeerrors()",
   "description": "ファイルシステム用エラーハンドラ名を返す。",
   "example": "import sys\nsys.getfilesystemencodeerrors()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getfilesystemencodeerrors"
  },
  {
@@ -1048,8 +1048,8 @@ export const referenceAdvanced = [
   "syntax": "sys.getfilesystemencoding()",
   "description": "ファイルシステムエンコーディング名を返す。",
   "example": "import sys\nsys.getfilesystemencoding()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getfilesystemencoding"
  },
  {
@@ -1068,8 +1068,8 @@ export const referenceAdvanced = [
   "syntax": "sys.getprofile()",
   "description": "現在のプロファイル関数を返す。",
   "example": "import sys\nsys.getprofile()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "エンジンにはプロファイル関数の実体がないため、実 CPython の初期状態と同じく常に None を返します（対応する setter は未対応です）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getprofile"
  },
  {
@@ -1108,7 +1108,7 @@ export const referenceAdvanced = [
   "syntax": "sys.getswitchinterval()",
   "description": "スレッド切替間隔（秒）を返す。",
   "example": "import sys\nsys.getswitchinterval()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getswitchinterval"
  },
@@ -1118,8 +1118,8 @@ export const referenceAdvanced = [
   "syntax": "sys.gettrace()",
   "description": "現在のトレース関数を返す。",
   "example": "import sys\nsys.gettrace()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "エンジンにはトレース関数の実体がないため、実 CPython の初期状態と同じく常に None を返します（対応する setter は未対応です）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.gettrace"
  },
  {
@@ -1128,7 +1128,7 @@ export const referenceAdvanced = [
   "syntax": "sys.getunicodeinternedsize()",
   "description": "intern された文字列の総量を返す。",
   "example": "import sys\nsys.getunicodeinternedsize()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インターン済み文字列のカウンタは実行過程で変わるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.getunicodeinternedsize"
  },
@@ -1148,7 +1148,7 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info",
   "description": "ハッシュアルゴリズムに関する情報（名前空間）。",
   "example": "import sys\nprint(sys.hash_info)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "ハッシュ実装のパラメータはビルドで決まり、modulus はエンジンの整数範囲を超えるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info"
  },
@@ -1158,8 +1158,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.algorithm",
   "description": "ハッシュ情報の属性「algorithm」。",
   "example": "import sys\nprint(sys.hash_info.algorithm)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.algorithm"
  },
  {
@@ -1168,8 +1168,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.cutoff",
   "description": "ハッシュ情報の属性「cutoff」。",
   "example": "import sys\nprint(sys.hash_info.cutoff)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.cutoff"
  },
  {
@@ -1178,8 +1178,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.hash_bits",
   "description": "ハッシュ情報の属性「hash_bits」。",
   "example": "import sys\nprint(sys.hash_info.hash_bits)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.hash_bits"
  },
  {
@@ -1188,8 +1188,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.imag",
   "description": "ハッシュ情報の属性「imag」。",
   "example": "import sys\nprint(sys.hash_info.imag)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.imag"
  },
  {
@@ -1198,8 +1198,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.inf",
   "description": "ハッシュ情報の属性「inf」。",
   "example": "import sys\nprint(sys.hash_info.inf)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.inf"
  },
  {
@@ -1208,7 +1208,7 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.modulus",
   "description": "ハッシュ情報の属性「modulus」。",
   "example": "import sys\nprint(sys.hash_info.modulus)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "2305843009213693951 はエンジンの整数モデルの安全範囲を超えるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.modulus"
  },
@@ -1218,8 +1218,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.nan",
   "description": "ハッシュ情報の属性「nan」。",
   "example": "import sys\nprint(sys.hash_info.nan)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.nan"
  },
  {
@@ -1228,8 +1228,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.seed_bits",
   "description": "ハッシュ情報の属性「seed_bits」。",
   "example": "import sys\nprint(sys.hash_info.seed_bits)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.seed_bits"
  },
  {
@@ -1238,8 +1238,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hash_info.width",
   "description": "ハッシュ情報の属性「width」。",
   "example": "import sys\nprint(sys.hash_info.width)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hash_info.width"
  },
  {
@@ -1248,8 +1248,8 @@ export const referenceAdvanced = [
   "syntax": "sys.hexversion",
   "description": "バージョンを単一整数で表した値。",
   "example": "import sys\nprint(sys.hexversion)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.hexversion"
  },
  {
@@ -1258,8 +1258,8 @@ export const referenceAdvanced = [
   "syntax": "sys.implementation",
   "description": "インタプリタ実装の情報（名前空間）。",
   "example": "import sys\nprint(sys.implementation)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.implementation"
  },
  {
@@ -1268,8 +1268,8 @@ export const referenceAdvanced = [
   "syntax": "sys.int_info",
   "description": "int 型の内部表現に関する情報（名前空間）。",
   "example": "import sys\nprint(sys.int_info)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.int_info"
  },
  {
@@ -1278,8 +1278,8 @@ export const referenceAdvanced = [
   "syntax": "sys.int_info.bits_per_digit",
   "description": "int の内部表現情報の属性「bits_per_digit」。",
   "example": "import sys\nprint(sys.int_info.bits_per_digit)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.int_info.bits_per_digit"
  },
  {
@@ -1288,8 +1288,8 @@ export const referenceAdvanced = [
   "syntax": "sys.int_info.default_max_str_digits",
   "description": "int の内部表現情報の属性「default_max_str_digits」。",
   "example": "import sys\nprint(sys.int_info.default_max_str_digits)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.int_info.default_max_str_digits"
  },
  {
@@ -1298,8 +1298,8 @@ export const referenceAdvanced = [
   "syntax": "sys.int_info.sizeof_digit",
   "description": "int の内部表現情報の属性「sizeof_digit」。",
   "example": "import sys\nprint(sys.int_info.sizeof_digit)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.int_info.sizeof_digit"
  },
  {
@@ -1308,8 +1308,8 @@ export const referenceAdvanced = [
   "syntax": "sys.int_info.str_digits_check_threshold",
   "description": "int の内部表現情報の属性「str_digits_check_threshold」。",
   "example": "import sys\nprint(sys.int_info.str_digits_check_threshold)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.int_info.str_digits_check_threshold"
  },
  {
@@ -1317,9 +1317,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "sys.intern()",
   "description": "文字列を intern（内部登録）して返す。",
-  "example": "import sys\nsys.intern()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import sys\nprint(sys.intern('hello'))",
+  "caution": "文字列をそのまま返す動作と引数エラーを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.intern"
  },
  {
@@ -1328,8 +1328,8 @@ export const referenceAdvanced = [
   "syntax": "sys.is_finalizing()",
   "description": "インタプリタが終了処理中かを返す。",
   "example": "import sys\nsys.is_finalizing()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "プログラムの実行中は常に False です（True になるのはインタプリタの終了処理中だけのため、モデルでは False に固定しています）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.is_finalizing"
  },
  {
@@ -1348,8 +1348,8 @@ export const referenceAdvanced = [
   "syntax": "sys.last_exc",
   "description": "対話モードで最後に発生した例外。",
   "example": "import sys\nprint(sys.last_exc)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "非対話（スクリプト）実行では存在しない属性です。モデルではスクリプト実行として扱うため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.last_exc"
  },
  {
@@ -1358,8 +1358,8 @@ export const referenceAdvanced = [
   "syntax": "sys.last_traceback",
   "description": "対話モードで最後の例外のトレースバック。",
   "example": "import sys\nprint(sys.last_traceback)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "非対話（スクリプト）実行では存在しない属性です。モデルではスクリプト実行として扱うため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.last_traceback"
  },
  {
@@ -1368,8 +1368,8 @@ export const referenceAdvanced = [
   "syntax": "sys.last_type",
   "description": "対話モードで最後の例外の型。",
   "example": "import sys\nprint(sys.last_type)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "非対話（スクリプト）実行では存在しない属性です。モデルではスクリプト実行として扱うため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.last_type"
  },
  {
@@ -1378,8 +1378,8 @@ export const referenceAdvanced = [
   "syntax": "sys.last_value",
   "description": "対話モードで最後の例外の値。",
   "example": "import sys\nprint(sys.last_value)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "非対話（スクリプト）実行では存在しない属性です。モデルではスクリプト実行として扱うため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.last_value"
  },
  {
@@ -1388,8 +1388,8 @@ export const referenceAdvanced = [
   "syntax": "sys.lazy_modules",
   "description": "遅延読み込み対象モジュール名（Python 3.15以降）。",
   "example": "import sys\nprint(sys.lazy_modules)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.lazy_modules"
  },
  {
@@ -1398,7 +1398,7 @@ export const referenceAdvanced = [
   "syntax": "sys.maxsize",
   "description": "Py_ssize_t の最大値（リスト等の最大サイズの目安）。",
   "example": "import sys\nprint(sys.maxsize)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "sys.maxsize（9223372036854775807）はエンジンの整数モデルの安全範囲を超えるため値を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.maxsize"
  },
@@ -1418,7 +1418,7 @@ export const referenceAdvanced = [
   "syntax": "sys.meta_path",
   "description": "モジュール検索用ファインダのリスト。",
   "example": "import sys\nprint(sys.meta_path)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.meta_path"
  },
@@ -1428,7 +1428,7 @@ export const referenceAdvanced = [
   "syntax": "sys.modules",
   "description": "読み込み済みモジュールの辞書。",
   "example": "import sys\nprint(sys.modules)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.modules"
  },
@@ -1438,7 +1438,7 @@ export const referenceAdvanced = [
   "syntax": "sys.orig_argv",
   "description": "インタプリタへ渡された元のコマンドライン引数。",
   "example": "import sys\nprint(sys.orig_argv)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時の元のコマンドライン引数で、実行環境で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.orig_argv"
  },
@@ -1448,7 +1448,7 @@ export const referenceAdvanced = [
   "syntax": "sys.path",
   "description": "モジュール検索パスのリスト。",
   "example": "import sys\nprint(sys.path)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.path"
  },
@@ -1458,7 +1458,7 @@ export const referenceAdvanced = [
   "syntax": "sys.path_hooks",
   "description": "パスエントリ用フックのリスト。",
   "example": "import sys\nprint(sys.path_hooks)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.path_hooks"
  },
@@ -1468,7 +1468,7 @@ export const referenceAdvanced = [
   "syntax": "sys.path_importer_cache",
   "description": "パスインポータのキャッシュ。",
   "example": "import sys\nprint(sys.path_importer_cache)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.path_importer_cache"
  },
@@ -1478,8 +1478,8 @@ export const referenceAdvanced = [
   "syntax": "sys.platform",
   "description": "プラットフォーム識別文字列。",
   "example": "import sys\nprint(sys.platform)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.platform"
  },
  {
@@ -1488,8 +1488,8 @@ export const referenceAdvanced = [
   "syntax": "sys.platlibdir",
   "description": "プラットフォームライブラリのディレクトリ名。",
   "example": "import sys\nprint(sys.platlibdir)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.platlibdir"
  },
  {
@@ -1498,8 +1498,8 @@ export const referenceAdvanced = [
   "syntax": "sys.prefix",
   "description": "プレフィックス（インストール先）。",
   "example": "import sys\nprint(sys.prefix)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.prefix"
  },
  {
@@ -1508,8 +1508,8 @@ export const referenceAdvanced = [
   "syntax": "sys.ps1",
   "description": "対話モードの一次プロンプト文字列。",
   "example": "import sys\nprint(sys.ps1)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "非対話（スクリプト）実行では存在しない属性です。モデルではスクリプト実行として扱うため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.ps1"
  },
  {
@@ -1518,8 +1518,8 @@ export const referenceAdvanced = [
   "syntax": "sys.ps2",
   "description": "対話モードの二次プロンプト文字列。",
   "example": "import sys\nprint(sys.ps2)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "非対話（スクリプト）実行では存在しない属性です。モデルではスクリプト実行として扱うため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.ps2"
  },
  {
@@ -1528,7 +1528,7 @@ export const referenceAdvanced = [
   "syntax": "sys.pycache_prefix",
   "description": "バイトコードキャッシュの配置先プレフィックス。",
   "example": "import sys\nprint(sys.pycache_prefix)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.pycache_prefix"
  },
@@ -1558,7 +1558,7 @@ export const referenceAdvanced = [
   "syntax": "sys.set_coroutine_origin_tracking_depth()",
   "description": "コルーチンの生成元追跡の深さを設定する。",
   "example": "import sys\nsys.set_coroutine_origin_tracking_depth()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.set_coroutine_origin_tracking_depth"
  },
@@ -1568,7 +1568,7 @@ export const referenceAdvanced = [
   "syntax": "sys.set_int_max_str_digits()",
   "description": "int と文字列の変換桁数上限を設定する。",
   "example": "import sys\nsys.set_int_max_str_digits()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.set_int_max_str_digits"
  },
@@ -1578,8 +1578,8 @@ export const referenceAdvanced = [
   "syntax": "sys.set_lazy_imports()",
   "description": "遅延 import の設定を変更する（Python 3.15以降）。",
   "example": "import sys\nsys.set_lazy_imports()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.set_lazy_imports"
  },
  {
@@ -1588,8 +1588,8 @@ export const referenceAdvanced = [
   "syntax": "sys.set_lazy_imports_filter()",
   "description": "遅延 import のフィルタを設定する（Python 3.15以降）。",
   "example": "import sys\nsys.set_lazy_imports_filter()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（CPython 3.12.3）には存在しない新しいバージョンの属性／関数です。アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.set_lazy_imports_filter"
  },
  {
@@ -1598,7 +1598,7 @@ export const referenceAdvanced = [
   "syntax": "sys.setdlopenflags()",
   "description": "動的ロード用フラグを設定する（Unix）。",
   "example": "import sys\nsys.setdlopenflags()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.setdlopenflags"
  },
@@ -1618,7 +1618,7 @@ export const referenceAdvanced = [
   "syntax": "sys.setrecursionlimit()",
   "description": "再帰の深さの上限を設定する。",
   "example": "import sys\nsys.setrecursionlimit()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.setrecursionlimit"
  },
@@ -1628,7 +1628,7 @@ export const referenceAdvanced = [
   "syntax": "sys.setswitchinterval()",
   "description": "スレッド切替間隔（秒）を設定する。",
   "example": "import sys\nsys.setswitchinterval()",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "インタプリタ制御の設定値で、エンジンの実行制限と対応付けできないため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.setswitchinterval"
  },
@@ -1667,9 +1667,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "sys.stdlib_module_names",
   "description": "標準ライブラリのモジュール名の集合。",
-  "example": "import sys\nprint(sys.stdlib_module_names)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import sys\nprint(len(sys.stdlib_module_names))\nprint('os' in sys.stdlib_module_names)\nprint('numpy' in sys.stdlib_module_names)",
+  "caution": "内容はモデルプラットフォーム（Linux／CPython 3.12.3）の実測（300件）に固定しています。集合の表示順は実行環境のハッシュ順に依存するため再現しません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.stdlib_module_names"
  },
  {
@@ -1688,8 +1688,8 @@ export const referenceAdvanced = [
   "syntax": "sys.thread_info",
   "description": "スレッド実装に関する情報（名前空間）。",
   "example": "import sys\nprint(sys.thread_info)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.thread_info"
  },
  {
@@ -1698,8 +1698,8 @@ export const referenceAdvanced = [
   "syntax": "sys.thread_info.lock",
   "description": "スレッド情報の属性「lock」。",
   "example": "import sys\nprint(sys.thread_info.lock)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.thread_info.lock"
  },
  {
@@ -1708,8 +1708,8 @@ export const referenceAdvanced = [
   "syntax": "sys.thread_info.name",
   "description": "スレッド情報の属性「name」。",
   "example": "import sys\nprint(sys.thread_info.name)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.thread_info.name"
  },
  {
@@ -1718,8 +1718,8 @@ export const referenceAdvanced = [
   "syntax": "sys.thread_info.version",
   "description": "スレッド情報の属性「version」。",
   "example": "import sys\nprint(sys.thread_info.version)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.thread_info.version"
  },
  {
@@ -1728,8 +1728,8 @@ export const referenceAdvanced = [
   "syntax": "sys.tracebacklimit",
   "description": "表示するトレースバックの最大レベル数。",
   "example": "import sys\nprint(sys.tracebacklimit)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "既定では存在しない属性です（ユーザーが代入した場合だけ存在します）。モデルでも存在せず、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.tracebacklimit"
  },
  {
@@ -1748,8 +1748,8 @@ export const referenceAdvanced = [
   "syntax": "sys.version",
   "description": "インタプリタのバージョン文字列。",
   "example": "import sys\nprint(sys.version)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "文字列はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています（ビルド日時・コンパイラ表示を含みます）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.version"
  },
  {
@@ -1758,8 +1758,8 @@ export const referenceAdvanced = [
   "syntax": "sys.version_info",
   "description": "バージョン情報（名前空間）。",
   "example": "import sys\nprint(sys.version_info)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他の環境では異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.version_info"
  },
  {
@@ -1768,7 +1768,7 @@ export const referenceAdvanced = [
   "syntax": "sys.warnoptions",
   "description": "警告オプションのリスト。",
   "example": "import sys\nprint(sys.warnoptions)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
+  "caution": "起動時のパス・モジュール・警告設定は実行環境と起動方法で決まるため確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.warnoptions"
  },
@@ -1778,8 +1778,8 @@ export const referenceAdvanced = [
   "syntax": "sys.winver",
   "description": "Windows 用バージョン識別文字列（Windows）。",
   "example": "import sys\nprint(sys.winver)",
-  "caution": "未検証です。CPython の実行環境・ビルド・起動状態に依存する値であり、本アプリのエンジン自身の事実ではないため、値を確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しないため、アクセスすると AttributeError になります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/sys.html#sys.winver"
  }
 ];

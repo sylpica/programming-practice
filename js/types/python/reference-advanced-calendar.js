@@ -481,8 +481,8 @@ export const referenceAdvanced = [
   "syntax": "HTMLCalendar.formatyearpage(theyear, width=3, css=\"calendar.css\", encoding=None)",
   "description": "1年分の完全な HTML ページを bytes で返す。",
   "example": "import calendar\nprint(type(calendar.HTMLCalendar().formatyearpage(2024)))",
-  "caution": "本アプリの高度モードでは未検証です。戻り値が bytes で、既定エンコーディングが実行環境に依存するため。",
-  "status": "unverified",
+  "caution": "戻り値は bytes です。エンコーディングは実機 CPython の既定と同じ utf-8 で再現します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.HTMLCalendar.formatyearpage"
  },
  {
@@ -501,8 +501,8 @@ export const referenceAdvanced = [
   "syntax": "IllegalMonthError.month",
   "description": "例外が保持する不正な月の値。",
   "example": "import calendar\ntry:\n    calendar.monthrange(2024, 13)\nexcept calendar.IllegalMonthError as e:\n    print(e.month)",
-  "caution": "本アプリの高度モードでは未検証です。本アプリのエンジンでは例外値が属性を保持できないため。例外そのものの送出・捕捉は対応している。",
-  "status": "unverified",
+  "caution": "例外そのものの送出・捕捉は対応しています。monthrange などカレンダー関数が送出した例外を捕捉した場合、month には問題の月番号が入ります（例の形で確認済み）。ただし例外クラスを直接生成した場合は month は確定しません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.IllegalMonthError.month"
  },
  {
@@ -521,8 +521,8 @@ export const referenceAdvanced = [
   "syntax": "IllegalWeekdayError.weekday",
   "description": "例外が保持する不正な曜日の値。",
   "example": "import calendar\ntry:\n    calendar.setfirstweekday(7)\nexcept calendar.IllegalWeekdayError as e:\n    print(e.weekday)",
-  "caution": "本アプリの高度モードでは未検証です。本アプリのエンジンでは例外値が属性を保持できないため。例外そのものの送出・捕捉は対応している。",
-  "status": "unverified",
+  "caution": "例外そのものの送出・捕捉は対応しています。setfirstweekday などカレンダー関数が送出した例外を捕捉した場合、weekday には問題の曜日番号が入ります（例の形で確認済み）。ただし例外クラスを直接生成した場合は weekday は確定しません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.IllegalWeekdayError.weekday"
  },
  {
@@ -531,8 +531,8 @@ export const referenceAdvanced = [
   "syntax": "calendar.LocaleHTMLCalendar(firstweekday=0, locale=None)",
   "description": "ロケールの月名・曜日名で HTML カレンダーを生成するクラス。",
   "example": "import calendar\nprint(calendar.LocaleHTMLCalendar(0, \"en_US\").formatmonth(2024, 2)[:40])",
-  "caution": "本アプリの高度モードでは未検証です。月名・曜日名がロケール依存のため。",
-  "status": "unverified",
+  "caution": "OS ロケールの月名・曜日名の表を持たないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.LocaleHTMLCalendar"
  },
  {
@@ -541,8 +541,8 @@ export const referenceAdvanced = [
   "syntax": "calendar.LocaleTextCalendar(firstweekday=0, locale=None)",
   "description": "ロケールの月名・曜日名でテキストカレンダーを生成するクラス。",
   "example": "import calendar\nprint(calendar.LocaleTextCalendar(0, \"en_US\").formatmonth(2024, 2))",
-  "caution": "本アプリの高度モードでは未検証です。月名・曜日名がロケール依存のため。",
-  "status": "unverified",
+  "caution": "OS ロケールの月名・曜日名の表を持たないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.LocaleTextCalendar"
  },
  {
@@ -642,8 +642,8 @@ export const referenceAdvanced = [
   "syntax": "TextCalendar.prmonth(theyear, themonth, w=0, l=0)",
   "description": "formatmonth の結果を標準出力へ表示する。",
   "example": "import calendar\ncalendar.TextCalendar().prmonth(2024, 2)",
-  "caution": "本アプリの高度モードでは未検証です。標準出力への表示はエンジンから再現できないため。文字列が要る場合は formatmonth を使うこと。",
-  "status": "unverified",
+  "caution": "formatmonth の結果をそのまま表示します（表示も再現されます）。文字列として取り出したい場合は formatmonth を使ってください。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.TextCalendar.prmonth"
  },
  {
@@ -652,8 +652,8 @@ export const referenceAdvanced = [
   "syntax": "TextCalendar.prweek(theweek, width)",
   "description": "formatweek の結果を改行なしで標準出力へ表示する。",
   "example": "import calendar\ncal = calendar.TextCalendar()\ncal.prweek(cal.monthdays2calendar(2024, 2)[0], 2)",
-  "caution": "本アプリの高度モードでは未検証です。標準出力への表示はエンジンから再現できないため。",
-  "status": "unverified",
+  "caution": "formatweek の結果をそのまま表示します（表示も再現されます）。文字列として取り出したい場合は formatweek を使ってください。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.TextCalendar.prweek"
  },
  {
@@ -662,8 +662,8 @@ export const referenceAdvanced = [
   "syntax": "TextCalendar.pryear(theyear, w=0, l=0, c=6, m=3)",
   "description": "formatyear の結果を標準出力へ表示する。",
   "example": "import calendar\ncalendar.TextCalendar().pryear(2024)",
-  "caution": "本アプリの高度モードでは未検証です。標準出力への表示はエンジンから再現できないため。文字列が要る場合は formatyear を使うこと。",
-  "status": "unverified",
+  "caution": "formatyear の結果をそのまま表示します（表示も再現されます）。文字列として取り出したい場合は formatyear を使ってください。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.TextCalendar.pryear"
  },
  {
@@ -785,8 +785,8 @@ export const referenceAdvanced = [
   "syntax": "calendar.prcal(year, w=0, l=0, c=6, m=3)",
   "description": "calendar.calendar() の結果を標準出力へ表示する。",
   "example": "import calendar\ncalendar.prcal(2024)",
-  "caution": "本アプリの高度モードでは未検証です。標準出力への表示はエンジンから再現できないため。",
-  "status": "unverified",
+  "caution": "calendar.calendar() の結果をそのまま表示します（表示も再現されます）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.prcal"
  },
  {
@@ -795,8 +795,8 @@ export const referenceAdvanced = [
   "syntax": "calendar.prmonth(theyear, themonth, w=0, l=0)",
   "description": "calendar.month() の結果を標準出力へ表示する。",
   "example": "import calendar\ncalendar.prmonth(2024, 2)",
-  "caution": "本アプリの高度モードでは未検証です。標準出力への表示はエンジンから再現できないため。文字列が要る場合は calendar.month を使うこと。",
-  "status": "unverified",
+  "caution": "calendar.month() の結果をそのまま表示します（表示も再現されます）。文字列として取り出したい場合は calendar.month を使ってください。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.prmonth"
  },
  {
@@ -815,7 +815,7 @@ export const referenceAdvanced = [
   "syntax": "calendar.standalone_month_abbr",
   "description": "単独形の月名略称の配列。C ロケールでは month_abbr と同じ。",
   "example": "import calendar\nprint(calendar.standalone_month_abbr[2])",
-  "caution": "実物はロケール依存。本アプリでは C ロケール（英語）固定。",
+  "caution": "実物はロケール依存。本アプリでは C ロケール（英語）固定。この名前はモデル対象の CPython 3.12.3 には存在しない（新しい版で追加されたもの。3.12.3 では AttributeError になる）。本アプリでは新しい版の公式ドキュメントに基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.standalone_month_abbr"
  },
@@ -825,7 +825,7 @@ export const referenceAdvanced = [
   "syntax": "calendar.standalone_month_name",
   "description": "単独形の月名の配列。C ロケールでは month_name と同じ。",
   "example": "import calendar\nprint(calendar.standalone_month_name[2])",
-  "caution": "実物はロケール依存。本アプリでは C ロケール（英語）固定。",
+  "caution": "実物はロケール依存。本アプリでは C ロケール（英語）固定。この名前はモデル対象の CPython 3.12.3 には存在しない（新しい版で追加されたもの。3.12.3 では AttributeError になる）。本アプリでは新しい版の公式ドキュメントに基づいて再現しています。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/calendar.html#calendar.standalone_month_name"
  },

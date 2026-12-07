@@ -9,7 +9,7 @@ export const referenceAdvanced = [
    "description": "フィールドのメタデータを表すクラス。通常は field() の戻り値として得られ、fields() で取り出せる。直接の実体化はできない。",
    "example": "from dataclasses import make_dataclass, fields\nP = make_dataclass('P', ['x'])\nprint(fields(P)[0].name)",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.Field"
   },
@@ -27,10 +27,10 @@ export const referenceAdvanced = [
    "name": "dataclasses.InitVar",
    "category": "標準ライブラリ",
    "syntax": "class InitVar",
-   "description": "InitVar は型注釈専用のマーカーで、実行時の振る舞いを持たない。エンジンでは注釈が評価されないため未検証。",
-   "example": "import dataclasses\nprint('InitVar は未検証')",
-   "status": "unverified",
-   "caution": "型注釈はこのエンジンでは評価されない。この項目は未検証。",
+   "description": "InitVar は型注釈専用のマーカーで、実行時の振る舞いを持たない。",
+   "example": "from dataclasses import InitVar\nprint(InitVar)",
+   "status": "supported",
+   "caution": "クラス自体（型オブジェクト）は再現済みです。そのクラスを基底クラスやメタクラスとして使う高度な範囲は、各項目の対応状況の範囲に限ります。",
    "returns": "type",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.InitVar"
   },
@@ -39,9 +39,9 @@ export const referenceAdvanced = [
    "category": "標準ライブラリ",
    "syntax": "dataclasses.KW_ONLY",
    "description": "make_dataclass のフィールド列に置くと、以降のフィールドがキーワード専用になる単例のマーカー（束ね値）。",
-   "example": "from dataclasses import make_dataclass, KW_ONLY\nP = make_dataclass('P', ['x', KW_ONLY, 'y'])\np = P(1, y=2)\nprint(p.y)",
+   "example": "from dataclasses import make_dataclass, KW_ONLY\nP = make_dataclass('P', [('x', int), ('_', KW_ONLY), ('y', int)])\np = P(1, y=2)\nprint(p.x, p.y)",
    "status": "supported",
-   "caution": "フィールド列に置く形式は 3.13+ のもので、ローカルの CPython 3.12 では再現できないため、公式ドキュメント（3.15）で意味論を照合した。",
+   "caution": "KW_ONLY は (名前, KW_ONLY) のタプル形で置くのが CPython 3.12.3 でも有効な正規の綴り。マーカーより後ろのフィールドはキーワード専用になる。フィールド列に裸で置くと TypeError になる。",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.KW_ONLY"
   },
   {
@@ -71,7 +71,7 @@ export const referenceAdvanced = [
    "description": "データクラスのインスタンスを辞書に変換する（入れ子も再帰的に変換）。",
    "example": "from dataclasses import make_dataclass, asdict\nP = make_dataclass('P', ['x', 'y'])\nprint(asdict(P(1, 2)))",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "returns": "dict",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.asdict"
   },
@@ -82,7 +82,7 @@ export const referenceAdvanced = [
    "description": "データクラスのインスタンスをタプルに変換する（入れ子も再帰的に変換）。",
    "example": "from dataclasses import make_dataclass, astuple\nP = make_dataclass('P', ['x', 'y'])\nprint(astuple(P(1, 2)))",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "returns": "tuple",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.astuple"
   },
@@ -90,20 +90,20 @@ export const referenceAdvanced = [
    "name": "dataclasses.dataclass",
    "category": "標準ライブラリ",
    "syntax": "dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False, unsafe_hash=False, frozen=False, match_args=True, kw_only=False, slots=False, weakref_slot=False)",
-   "description": "クラスに __init__ などを生成するデコレータ。ユーザー定義クラスの内部へメソッドを注入するフックが基盤にないため未検証。",
+   "description": "クラスに __init__ などを生成するデコレータ。ユーザー定義クラスの内部へメソッドを注入するフックが基盤にないため未対応。",
    "example": "import dataclasses\nprint('dataclass デコレータは未検証')",
-   "status": "unverified",
-   "caution": "基盤要請：ユーザー定義クラスへのメソッド注入（クラス内部への介入フック）が必要。この項目は未検証。",
+   "status": "unsupported",
+   "caution": "ユーザー定義クラスの内部へ __init__ 等を合成・注入する基盤が無いため未対応です（make_dataclass で動的に作るクラスは実装済みです）。",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.dataclass"
   },
   {
    "name": "dataclasses.field",
    "category": "標準ライブラリ",
-   "syntax": "field(*, default=MISSING, default_factory=MISSING, init=True, repr=True, hash=None, compare=True, metadata=None, kw_only=False)",
+   "syntax": "field(*, default=MISSING, default_factory=MISSING, init=True, repr=True, hash=None, compare=True, metadata=None, kw_only=MISSING)",
    "description": "フィールドの既定値や振る舞いを指定する。default と default_factory の併用は ValueError。",
    "example": "from dataclasses import make_dataclass, field\nP = make_dataclass('P', [('y', int, field(default=5))])\nprint(P().y)",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "returns": "Field",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.field"
   },
@@ -114,7 +114,7 @@ export const referenceAdvanced = [
    "description": "フィールドのメタデータ（Field）のタプルを返す。データクラスでなければ TypeError。",
    "example": "from dataclasses import make_dataclass, fields\nP = make_dataclass('P', ['x', 'y'])\nprint([f.name for f in fields(P)])",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "returns": "tuple",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.fields"
   },
@@ -125,7 +125,7 @@ export const referenceAdvanced = [
    "description": "データクラス（またはそのインスタンス）なら True。",
    "example": "from dataclasses import make_dataclass, is_dataclass\nP = make_dataclass('P', ['x'])\nprint(is_dataclass(P), is_dataclass(3))",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "returns": "bool",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.is_dataclass"
   },
@@ -144,10 +144,10 @@ export const referenceAdvanced = [
    "name": "dataclasses.replace",
    "category": "標準ライブラリ",
    "syntax": "replace(instance, **changes)",
-   "description": "指定したフィールドだけを差し替えた新しいインスタンスを返す。存在しないフィールドでは ValueError。",
+   "description": "指定したフィールドだけを差し替えた新しいインスタンスを返す。存在しないフィールドでは TypeError、init=False のフィールドを指定すると ValueError。",
    "example": "from dataclasses import make_dataclass, replace\nP = make_dataclass('P', ['x', 'y'])\nprint(replace(P(1, 2), y=9))",
    "status": "supported",
-   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未検証）。",
+   "caution": "この項目は make_dataclass で作ったクラスに対して再現する（ユーザー定義クラスへの @dataclass 適用は基盤にクラス内部への介入フックがないため未対応）。",
    "source": "https://docs.python.org/ja/3.15/library/dataclasses.html#dataclasses.replace"
   }
 ];

@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.__bytes__()",
   "description": "email.message のメソッド「EmailMessage.__bytes__」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.__bytes__"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.__delitem__()",
   "description": "email.message のメソッド「EmailMessage.__delitem__」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリでも動作します（del でヘッダーが削除されることを確認済み）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.__delitem__"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.add_alternative()",
   "description": "email.message のメソッド「EmailMessage.add_alternative」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.add_alternative"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.add_attachment()",
   "description": "email.message のメソッド「EmailMessage.add_attachment」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.add_attachment"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.add_related()",
   "description": "email.message のメソッド「EmailMessage.add_related」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.add_related"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.as_bytes()",
   "description": "email.message のメソッド「EmailMessage.as_bytes」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.as_bytes"
  },
  {
@@ -166,7 +166,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.message.EmailMessage.defects",
   "description": "email.message の属性「EmailMessage.defects」。詳細は公式ドキュメントを参照。",
-  "example": "import email.message\nprint(email.message.EmailMessage.defects)",
+  "example": "import email.message\nprint(email.message.EmailMessage().defects)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.defects"
@@ -186,7 +186,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.message.EmailMessage.epilogue",
   "description": "email.message の属性「EmailMessage.epilogue」。詳細は公式ドキュメントを参照。",
-  "example": "import email.message\nprint(email.message.EmailMessage.epilogue)",
+  "example": "import email.message\nprint(email.message.EmailMessage().epilogue)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.epilogue"
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.make_alternative()",
   "description": "email.message のメソッド「EmailMessage.make_alternative」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.make_alternative"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.make_mixed()",
   "description": "email.message のメソッド「EmailMessage.make_mixed」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.make_mixed"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.EmailMessage.make_related()",
   "description": "email.message のメソッド「EmailMessage.make_related」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.make_related"
  },
  {
@@ -426,7 +426,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.message.EmailMessage.preamble",
   "description": "email.message の属性「EmailMessage.preamble」。詳細は公式ドキュメントを参照。",
-  "example": "import email.message\nprint(email.message.EmailMessage.preamble)",
+  "example": "import email.message\nprint(email.message.EmailMessage().preamble)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.EmailMessage.preamble"
@@ -517,8 +517,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.MIMEPart",
   "description": "email.message のクラス「MIMEPart」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.message.html#email.message.MIMEPart"
  },
  {
@@ -537,8 +537,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.Message.__bytes__()",
   "description": "email.message のメソッド「Message.__bytes__」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.compat32-message.html#email.message.Message.__bytes__"
  },
  {
@@ -557,8 +557,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.Message.__delitem__()",
   "description": "email.message のメソッド「Message.__delitem__」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリでも動作します（del でヘッダーが削除されることを確認済み）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.compat32-message.html#email.message.Message.__delitem__"
  },
  {
@@ -617,8 +617,8 @@ export const referenceAdvanced = [
   "syntax": "email.message.Message.as_bytes()",
   "description": "email.message のメソッド「Message.as_bytes」。詳細は公式ドキュメントを参照。",
   "example": "import email.message",
-  "caution": "未検証です。bytes をエンジンの値として表せない（bytes リテラルは未確定値になる）ため未検証。",
-  "status": "unverified",
+  "caution": "MIME 構造の組み立て／バイト直列化は再現できないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.compat32-message.html#email.message.Message.as_bytes"
  },
  {
@@ -646,7 +646,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.message.Message.defects",
   "description": "email.message の属性「Message.defects」。詳細は公式ドキュメントを参照。",
-  "example": "import email.message\nprint(email.message.Message.defects)",
+  "example": "import email.message\nprint(email.message.Message().defects)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.compat32-message.html#email.message.Message.defects"
@@ -666,7 +666,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.message.Message.epilogue",
   "description": "email.message の属性「Message.epilogue」。詳細は公式ドキュメントを参照。",
-  "example": "import email.message\nprint(email.message.Message.epilogue)",
+  "example": "import email.message\nprint(email.message.Message().epilogue)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.compat32-message.html#email.message.Message.epilogue"
@@ -866,7 +866,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.message.Message.preamble",
   "description": "email.message の属性「Message.preamble」。詳細は公式ドキュメントを参照。",
-  "example": "import email.message\nprint(email.message.Message.preamble)",
+  "example": "import email.message\nprint(email.message.Message().preamble)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.compat32-message.html#email.message.Message.preamble"

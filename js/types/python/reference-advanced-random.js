@@ -4,10 +4,10 @@ export const referenceAdvanced = [
  {
   "name": "random.Random",
   "category": "標準ライブラリ",
-  "syntax": "class random.Random(a=None)",
+  "syntax": "class random.Random(x=None)",
   "description": "Mersenne Twister を中核とする乱数生成器クラス。インスタンスごとに独立した状態を持つ。",
   "example": "import random\nprint(random.Random(42).random())",
-  "caution": "seed を与えないインスタンスは時刻等で初期化されるため値は確定しない。",
+  "caution": "seed を与えないインスタンスは時刻等で初期化されるため値は確定しない。シードをキーワードで渡すときの引数名は、モデル対象の CPython 3.12.3 では x です（a という名前の引数はなく、a= と書くと TypeError になります）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.Random"
  },
@@ -37,7 +37,7 @@ export const referenceAdvanced = [
   "syntax": "Random.randbytes(n)",
   "description": "n バイトのランダムな bytes を返すメソッド。",
   "example": "import random\nr = random.Random(42)\nprint(r.randbytes(4))",
-  "caution": "bytes 値は本エンジンで表現できないため、結果の値は未検証です（乱数列の消費だけは再現します）。",
+  "caution": "乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.Random.randbytes"
  },
@@ -57,7 +57,7 @@ export const referenceAdvanced = [
   "syntax": "Random.seed(a=None, version=2)",
   "description": "生成器をシードで初期化するメソッド。",
   "example": "import random\nr = random.Random()\nr.seed(42)\nprint(r.random())",
-  "caution": "bytes のシードは本エンジンで表現できないため未対応（値は確定しない）。",
+  "caution": "bytes のシードは本エンジンでは TypeError で停止します（実 CPython 3.12.3 では受理されます）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.Random.seed"
  },
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "class random.SystemRandom",
   "description": "OS の乱数源を使う生成器クラス。状態の取得・設定は NotImplementedError。",
   "example": "import random\nprint(random.SystemRandom().getstate())",
-  "caution": "乱数源が OS のため再現性がなく、値は確定できないため未検証です。",
-  "status": "unverified",
+  "caution": "クラス自体は再現済みです。ただし乱数値は OS の乱数源に依存するため再現できません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.SystemRandom"
  },
  {
@@ -87,7 +87,7 @@ export const referenceAdvanced = [
   "syntax": "random.betavariate(alpha, beta)",
   "description": "ベータ分布の乱数。",
   "example": "import random\nrandom.seed(5)\nprint(round(random.betavariate(2, 5), 10))",
-  "caution": "超越関数の評価で CPython（libm）と最終桁が 1ulp ずれる場合がある（実測範囲は報告書に記載）。",
+  "caution": "超越関数の評価で CPython（libm）と最終桁が 1ulp ずれる場合がある。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.betavariate"
  },
@@ -207,7 +207,7 @@ export const referenceAdvanced = [
   "syntax": "random.randbytes(n)",
   "description": "n バイトのランダムな bytes を返す。",
   "example": "import random\nrandom.seed(42)\nprint(random.randbytes(4))",
-  "caution": "bytes 値は本エンジンで表現できないため、結果の値は未検証です（乱数列の消費だけは再現します）。",
+  "caution": "乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.randbytes"
  },
@@ -257,7 +257,7 @@ export const referenceAdvanced = [
   "syntax": "random.seed(a=None, version=2)",
   "description": "共有生成器をシードで初期化する。int／float／str／bytes が使える。",
   "example": "import random\nrandom.seed(42)\nprint(random.random())",
-  "caution": "bytes のシードは本エンジンで表現できないため未対応（値は確定しない）。文字列シード（version 2）は SHA-512 経由で処理し CPython と一致する。",
+  "caution": "bytes のシードは本エンジンでは TypeError で停止します（実 CPython 3.12.3 では受理されます）。文字列シード（version 2）は SHA-512 経由で処理し CPython と一致する。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.seed"
  },
@@ -307,7 +307,7 @@ export const referenceAdvanced = [
   "syntax": "random.vonmisesvariate(mu, kappa)",
   "description": "フォン・ミーゼス分布（円周上の分布）の乱数。",
   "example": "import random\nrandom.seed(5)\nprint(round(random.vonmisesvariate(0, 1), 10))",
-  "caution": "超越関数の評価で CPython（libm）と最終桁が 1ulp ずれる場合がある（実測範囲は報告書に記載）。",
+  "caution": "超越関数の評価で CPython（libm）と最終桁が 1ulp ずれる場合がある。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/random.html#random.vonmisesvariate"
  },

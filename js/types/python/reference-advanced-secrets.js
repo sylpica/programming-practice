@@ -18,7 +18,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.SystemRandom()",
   "description": "OS の乱数源を使う乱数クラス（random.SystemRandom の別名）。生成値は再現・検証できない。",
   "example": "import secrets\nr = secrets.SystemRandom()\nprint(type(r).__name__)",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.SystemRandom"
  },
@@ -28,7 +28,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.choice(sequence)",
   "description": "シーケンスから要素を 1 つ無作為に選ぶ。空シーケンスでは IndexError。単一要素ならその要素が決定的に返る。",
   "example": "import secrets\nprint(secrets.choice(['a', 'b', 'c']))",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.choice"
  },
@@ -48,7 +48,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.randbelow(n)",
   "description": "0 <= x < n のランダムな整数を返す。n <= 0 では ValueError。n == 1 では決定的に 0。",
   "example": "import secrets\nprint(secrets.randbelow(10))",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.randbelow"
  },
@@ -58,7 +58,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.randbits(k)",
   "description": "k ビットのランダムな整数を返す。k == 0 では決定的に 0、負数では ValueError。",
   "example": "import secrets\nprint(secrets.randbits(8))",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.randbits"
  },
@@ -68,7 +68,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.token_bytes(nbytes=None)",
   "description": "ランダムなバイト列を返す。nbytes=0 では空の bytes が決定的に返る。",
   "example": "import secrets\nprint(len(secrets.token_bytes(16)))",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.token_bytes"
  },
@@ -78,7 +78,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.token_hex(nbytes=None)",
   "description": "ランダムなバイト列を16進文字列で返す（長さは nbytes の2倍）。",
   "example": "import secrets\nprint(len(secrets.token_hex(16)))",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.token_hex"
  },
@@ -88,7 +88,7 @@ export const referenceAdvanced = [
   "syntax": "secrets.token_urlsafe(nbytes=None)",
   "description": "ランダムなバイト列を URL-safe な Base64 テキストで返す。",
   "example": "import secrets\nprint(len(secrets.token_urlsafe(16)))",
-  "caution": "生成される値そのものは OS の乱数源に依存し再現・検証できないため未検証。引数エラーや空シーケンスなど、値に依らない決定論的な振る舞いだけを再現する。",
+  "caution": "OS の乱数源の出力で、値が確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/secrets.html#secrets.token_urlsafe"
  },

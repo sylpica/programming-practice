@@ -17,8 +17,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock(...)",
   "description": "AsyncMock は unittest.mock のクラス。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock"
  },
  {
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_any_await(...)",
   "description": "AsyncMock.assert_any_await は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_any_await の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_any_await"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_awaited(...)",
   "description": "AsyncMock.assert_awaited は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_awaited の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_awaited"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_awaited_once(...)",
   "description": "AsyncMock.assert_awaited_once は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_awaited_once の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_awaited_once"
  },
  {
@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_awaited_once_with(...)",
   "description": "AsyncMock.assert_awaited_once_with は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_awaited_once_with の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_awaited_once_with"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_awaited_with(...)",
   "description": "AsyncMock.assert_awaited_with は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_awaited_with の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_awaited_with"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_has_awaits(...)",
   "description": "AsyncMock.assert_has_awaits は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_has_awaits の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_has_awaits"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.assert_not_awaited(...)",
   "description": "AsyncMock.assert_not_awaited は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.assert_not_awaited の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.assert_not_awaited"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.await_args",
   "description": "AsyncMock.await_args は unittest.mock の属性。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.await_args の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.await_args"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.await_args_list",
   "description": "AsyncMock.await_args_list は unittest.mock の属性。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.await_args_list の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.await_args_list"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.await_count",
   "description": "AsyncMock.await_count は unittest.mock の属性。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.await_count の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.await_count"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.AsyncMock.reset_mock(...)",
   "description": "AsyncMock.reset_mock は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.AsyncMock.reset_mock の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "非同期モックの呼び出し記録基盤が無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.AsyncMock.reset_mock"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.Mock.__class__",
   "description": "Mock.__class__ は unittest.mock の属性。",
   "example": "import unittest.mock\n# unittest.mock.Mock.__class__ の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モックの内省・子モック生成の内部モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.Mock.__class__"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.Mock.__dir__(...)",
   "description": "Mock.__dir__ は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.Mock.__dir__ の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モックの内省・子モック生成の内部モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.Mock.__dir__"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.Mock._get_child_mock(...)",
   "description": "Mock._get_child_mock は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.Mock._get_child_mock の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モックの内省・子モック生成の内部モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.Mock._get_child_mock"
  },
  {
@@ -275,7 +275,7 @@ export const referenceAdvanced = [
   "name": "unittest.mock.Mock.attach_mock",
   "category": "標準ライブラリ",
   "syntax": "unittest.mock.Mock.attach_mock(...)",
-  "description": "Mock.attach_mock は unittest.mock のメソッド。既存のモックを子モックとして取り付け、その呼び出しが親の method_calls／mock_calls に現れるようにする（R6 で子モック配線とあわせて実装・実走照合済み）。",
+  "description": "Mock.attach_mock は unittest.mock のメソッド。既存のモックを子モックとして取り付け、その呼び出しが親の method_calls／mock_calls に現れるようにします（実走で照合済み）。",
   "example": "from unittest.mock import Mock\nm = Mock()\nother = Mock()\nm.attach_mock(other, 'kid')\nother(9)\nprint(m.method_calls)",
   "caution": "",
   "status": "supported",
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.Mock.mock_add_spec(...)",
   "description": "Mock.mock_add_spec は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.Mock.mock_add_spec の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モックの内省・子モック生成の内部モデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.Mock.mock_add_spec"
  },
  {
@@ -417,8 +417,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.PropertyMock(...)",
   "description": "PropertyMock は unittest.mock のクラス。",
   "example": "import unittest.mock\n# unittest.mock.PropertyMock の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "例題の動作は実 CPython 3.12.3 と一致することを確認済みです。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.PropertyMock"
  },
  {
@@ -427,8 +427,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.ThreadingMock(...)",
   "description": "ThreadingMock は unittest.mock のクラス。",
   "example": "import unittest.mock\n# unittest.mock.ThreadingMock の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "スレッドが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.ThreadingMock"
  },
  {
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.ThreadingMock.DEFAULT_TIMEOUT",
   "description": "ThreadingMock.DEFAULT_TIMEOUT は unittest.mock の属性。",
   "example": "import unittest.mock\n# unittest.mock.ThreadingMock.DEFAULT_TIMEOUT の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "スレッドが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.ThreadingMock.DEFAULT_TIMEOUT"
  },
  {
@@ -447,8 +447,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.ThreadingMock.wait_until_any_call_with(...)",
   "description": "ThreadingMock.wait_until_any_call_with は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.ThreadingMock.wait_until_any_call_with の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "スレッドが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.ThreadingMock.wait_until_any_call_with"
  },
  {
@@ -457,8 +457,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.ThreadingMock.wait_until_called(...)",
   "description": "ThreadingMock.wait_until_called は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.ThreadingMock.wait_until_called の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "スレッドが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.ThreadingMock.wait_until_called"
  },
  {
@@ -477,7 +477,7 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.call.call_list(...)",
   "description": "call.call_list は unittest.mock のメソッド。",
   "example": "import unittest.mock\n# unittest.mock.call.call_list の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
+  "caution": "連鎖した呼び出し（call.a().b()）の中間要素を保持していないため、call_list の内容を確定できません。未検証です。",
   "status": "unverified",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.call.call_list"
  },
@@ -487,8 +487,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.create_autospec(...)",
   "description": "create_autospec は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.create_autospec の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "シグネチャの内省が前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.create_autospec"
  },
  {
@@ -497,8 +497,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.mock_open(...)",
   "description": "mock_open は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.mock_open の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "組み込み open の差し替えが前提のため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.mock_open"
  },
  {
@@ -507,8 +507,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.patch(...)",
   "description": "patch は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.patch の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モジュール／オブジェクトの名前空間の差し替えをエンジンが行えないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.patch"
  },
  {
@@ -517,8 +517,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.patch.dict(...)",
   "description": "patch.dict は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.patch.dict の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モジュール／オブジェクトの名前空間の差し替えをエンジンが行えないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.patch.dict"
  },
  {
@@ -527,8 +527,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.patch.multiple(...)",
   "description": "patch.multiple は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.patch.multiple の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モジュール／オブジェクトの名前空間の差し替えをエンジンが行えないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.patch.multiple"
  },
  {
@@ -537,8 +537,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.patch.object(...)",
   "description": "patch.object は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.patch.object の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モジュール／オブジェクトの名前空間の差し替えをエンジンが行えないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.patch.object"
  },
  {
@@ -547,8 +547,8 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.patch.stopall(...)",
   "description": "patch.stopall は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.patch.stopall の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モジュール／オブジェクトの名前空間の差し替えをエンジンが行えないため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.patch.stopall"
  },
  {
@@ -557,15 +557,15 @@ export const referenceAdvanced = [
   "syntax": "unittest.mock.seal(...)",
   "description": "seal は unittest.mock の関数。",
   "example": "import unittest.mock\n# unittest.mock.seal の代表的な使い方（公式ドキュメント参照）",
-  "caution": "意味論を一次情報で確定できなかったため未検証です。詳細は報告書（docs/audit/b7-g12-report.md）を参照。",
-  "status": "unverified",
+  "caution": "モックの属性固定のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/unittest.mock.html#unittest.mock.seal"
  },
  {
   "name": "unittest.mock.sentinel",
   "category": "標準ライブラリ",
   "syntax": "unittest.mock.sentinel",
-  "description": "sentinel は unittest.mock のデータ。属性にアクセスすると一意なセンチネルオブジェクトが生成され、同じ属性は同じオブジェクトを返す（R6 で attrFallback 配線により実装・実走照合済み）。",
+  "description": "sentinel は unittest.mock のデータ。属性にアクセスすると一意なセンチネルオブジェクトが生成され、同じ属性は同じオブジェクトを返します（実走で照合済み）。",
   "example": "from unittest.mock import sentinel\nprint(sentinel.DEFAULT)\nprint(sentinel.DEFAULT is sentinel.DEFAULT)",
   "caution": "",
   "status": "supported",

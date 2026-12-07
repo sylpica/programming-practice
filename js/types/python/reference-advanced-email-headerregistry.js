@@ -26,7 +26,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.headerregistry.Address.addr_spec",
   "description": "email.headerregistry の属性「Address.addr_spec」。詳細は公式ドキュメントを参照。",
-  "example": "import email.headerregistry\nprint(email.headerregistry.Address.addr_spec)",
+  "example": "import email.headerregistry\nprint(email.headerregistry.Address('Alice', 'alice', 'example.com').addr_spec)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.Address.addr_spec"
@@ -36,7 +36,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.headerregistry.Address.display_name",
   "description": "email.headerregistry の属性「Address.display_name」。詳細は公式ドキュメントを参照。",
-  "example": "import email.headerregistry\nprint(email.headerregistry.Address.display_name)",
+  "example": "import email.headerregistry\nprint(email.headerregistry.Address('Alice', 'alice', 'example.com').display_name)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.Address.display_name"
@@ -46,7 +46,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.headerregistry.Address.domain",
   "description": "email.headerregistry の属性「Address.domain」。詳細は公式ドキュメントを参照。",
-  "example": "import email.headerregistry\nprint(email.headerregistry.Address.domain)",
+  "example": "import email.headerregistry\nprint(email.headerregistry.Address('Alice', 'alice', 'example.com').domain)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.Address.domain"
@@ -56,7 +56,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.headerregistry.Address.username",
   "description": "email.headerregistry の属性「Address.username」。詳細は公式ドキュメントを参照。",
-  "example": "import email.headerregistry\nprint(email.headerregistry.Address.username)",
+  "example": "import email.headerregistry\nprint(email.headerregistry.Address('Alice', 'alice', 'example.com').username)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.Address.username"
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.AddressHeader",
   "description": "email.headerregistry のクラス「AddressHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.AddressHeader"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.AddressHeader.addresses",
   "description": "email.headerregistry の属性「AddressHeader.addresses」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.AddressHeader.addresses"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.AddressHeader.groups",
   "description": "email.headerregistry の属性「AddressHeader.groups」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.AddressHeader.groups"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.BaseHeader",
   "description": "email.headerregistry のクラス「BaseHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.BaseHeader"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.BaseHeader.defects",
   "description": "email.headerregistry の属性「BaseHeader.defects」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.BaseHeader.defects"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.BaseHeader.fold()",
   "description": "email.headerregistry のメソッド「BaseHeader.fold」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.BaseHeader.fold"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.BaseHeader.max_count",
   "description": "email.headerregistry の属性「BaseHeader.max_count」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.BaseHeader.max_count"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.BaseHeader.name",
   "description": "email.headerregistry の属性「BaseHeader.name」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.BaseHeader.name"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentDispositionHeader",
   "description": "email.headerregistry のクラス「ContentDispositionHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentDispositionHeader"
  },
  {
@@ -157,8 +157,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentDispositionHeader.content_disposition",
   "description": "email.headerregistry の属性「ContentDispositionHeader.content_disposition」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentDispositionHeader.content_disposition"
  },
  {
@@ -167,8 +167,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentTransferEncodingHeader",
   "description": "email.headerregistry のクラス「ContentTransferEncodingHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentTransferEncodingHeader"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentTransferEncodingHeader.cte",
   "description": "email.headerregistry の属性「ContentTransferEncodingHeader.cte」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentTransferEncodingHeader.cte"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentTypeHeader",
   "description": "email.headerregistry のクラス「ContentTypeHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentTypeHeader"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentTypeHeader.content_type",
   "description": "email.headerregistry の属性「ContentTypeHeader.content_type」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentTypeHeader.content_type"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentTypeHeader.maintype",
   "description": "email.headerregistry の属性「ContentTypeHeader.maintype」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentTypeHeader.maintype"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ContentTypeHeader.subtype",
   "description": "email.headerregistry の属性「ContentTypeHeader.subtype」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ContentTypeHeader.subtype"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.DateHeader",
   "description": "email.headerregistry のクラス「DateHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.DateHeader"
  },
  {
@@ -237,8 +237,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.DateHeader.datetime",
   "description": "email.headerregistry の属性「DateHeader.datetime」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.DateHeader.datetime"
  },
  {
@@ -266,7 +266,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.headerregistry.Group.addresses",
   "description": "email.headerregistry の属性「Group.addresses」。詳細は公式ドキュメントを参照。",
-  "example": "import email.headerregistry\nprint(email.headerregistry.Group.addresses)",
+  "example": "import email.headerregistry\nprint(email.headerregistry.Group('Team', ()).addresses)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.Group.addresses"
@@ -276,7 +276,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "email.headerregistry.Group.display_name",
   "description": "email.headerregistry の属性「Group.display_name」。詳細は公式ドキュメントを参照。",
-  "example": "import email.headerregistry\nprint(email.headerregistry.Group.display_name)",
+  "example": "import email.headerregistry\nprint(email.headerregistry.Group('Team', ()).display_name)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.Group.display_name"
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.HeaderRegistry.__call__()",
   "description": "email.headerregistry のメソッド「HeaderRegistry.__call__」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.HeaderRegistry.__call__"
  },
  {
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.MIMEVersionHeader",
   "description": "email.headerregistry のクラス「MIMEVersionHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.MIMEVersionHeader"
  },
  {
@@ -337,8 +337,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.MIMEVersionHeader.major",
   "description": "email.headerregistry の属性「MIMEVersionHeader.major」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.MIMEVersionHeader.major"
  },
  {
@@ -347,8 +347,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.MIMEVersionHeader.minor",
   "description": "email.headerregistry の属性「MIMEVersionHeader.minor」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.MIMEVersionHeader.minor"
  },
  {
@@ -357,8 +357,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.MIMEVersionHeader.version",
   "description": "email.headerregistry の属性「MIMEVersionHeader.version」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.MIMEVersionHeader.version"
  },
  {
@@ -367,8 +367,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ParameterizedMIMEHeader",
   "description": "email.headerregistry のクラス「ParameterizedMIMEHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ParameterizedMIMEHeader"
  },
  {
@@ -377,8 +377,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.ParameterizedMIMEHeader.params",
   "description": "email.headerregistry の属性「ParameterizedMIMEHeader.params」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.ParameterizedMIMEHeader.params"
  },
  {
@@ -387,8 +387,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.SingleAddressHeader",
   "description": "email.headerregistry のクラス「SingleAddressHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.SingleAddressHeader"
  },
  {
@@ -397,8 +397,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.SingleAddressHeader.address",
   "description": "email.headerregistry の属性「SingleAddressHeader.address」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.SingleAddressHeader.address"
  },
  {
@@ -407,8 +407,8 @@ export const referenceAdvanced = [
   "syntax": "email.headerregistry.UnstructuredHeader",
   "description": "email.headerregistry のクラス「UnstructuredHeader」。詳細は公式ドキュメントを参照。",
   "example": "import email.headerregistry",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "ヘッダレジストリ／ポリシーのモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/email.headerregistry.html#email.headerregistry.UnstructuredHeader"
  }
 ];

@@ -57,8 +57,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.infj",
   "description": "虚部が無限大の複素数 0+infj。",
   "example": "import cmath\nprint(cmath.infj)",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "複素数の定数です。エンジンの複素数値として正確に解決できます。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.infj"
  },
  {
@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.nanj",
   "description": "虚部が NaN の複素数 0+nanj。",
   "example": "import cmath\nprint(cmath.nanj)",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "複素数の定数です。エンジンの複素数値として正確に解決できます。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.nanj"
  },
  {
@@ -76,9 +76,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "cmath.acos(x)",
   "description": "逆余弦を複素数で返す。",
-  "example": "import cmath\nprint(cmath.acos(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "example": "import cmath\nprint(cmath.acos(0.5+0.5j))",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.acos"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.acosh(x)",
   "description": "逆双曲線余弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.acosh(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.acosh"
  },
  {
@@ -97,8 +97,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.asin(x)",
   "description": "逆正弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.asin(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.asin"
  },
  {
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.asinh(x)",
   "description": "逆双曲線正弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.asinh(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.asinh"
  },
  {
@@ -117,8 +117,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.atan(x)",
   "description": "逆正接を複素数で返す。",
   "example": "import cmath\nprint(cmath.atan(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.atan"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.atanh(x)",
   "description": "逆双曲線正接を複素数で返す。",
   "example": "import cmath\nprint(cmath.atanh(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.atanh"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.cos(x)",
   "description": "余弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.cos(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.cos"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.cosh(x)",
   "description": "双曲線余弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.cosh(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.cosh"
  },
  {
@@ -157,18 +157,18 @@ export const referenceAdvanced = [
   "syntax": "cmath.exp(x)",
   "description": "e の x 乗を複素数で返す。",
   "example": "import cmath\nprint(cmath.exp(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.exp"
  },
  {
   "name": "cmath.isclose",
   "category": "標準ライブラリ",
-  "syntax": "cmath.isclose(x)",
+  "syntax": "cmath.isclose(a, b)",
   "description": "2つの複素数が近いかどうかを判定する。",
-  "example": "import cmath\nprint(cmath.isclose(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "example": "import cmath\nprint(cmath.isclose(1+1j, 1+1j))",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.isclose"
  },
  {
@@ -177,8 +177,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.isfinite(x)",
   "description": "実部と虚部が両方とも有限かどうかを判定する。",
   "example": "import cmath\nprint(cmath.isfinite(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.isfinite"
  },
  {
@@ -187,8 +187,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.isinf(x)",
   "description": "実部または虚部が無限大かどうかを判定する。",
   "example": "import cmath\nprint(cmath.isinf(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.isinf"
  },
  {
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.isnan(x)",
   "description": "実部または虚部が NaN かどうかを判定する。",
   "example": "import cmath\nprint(cmath.isnan(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.isnan"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.log(x)",
   "description": "複素数の自然対数（底や第2引数で底の指定も可）。",
   "example": "import cmath\nprint(cmath.log(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.log"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.log10(x)",
   "description": "複素数の常用対数。",
   "example": "import cmath\nprint(cmath.log10(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.log10"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.phase(x)",
   "description": "複素数の偏角（位相）を float で返す。",
   "example": "import cmath\nprint(cmath.phase(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.phase"
  },
  {
@@ -237,18 +237,18 @@ export const referenceAdvanced = [
   "syntax": "cmath.polar(x)",
   "description": "複素数を極形式 (r, φ) の組で返す。",
   "example": "import cmath\nprint(cmath.polar(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.polar"
  },
  {
   "name": "cmath.rect",
   "category": "標準ライブラリ",
-  "syntax": "cmath.rect(x)",
+  "syntax": "cmath.rect(r, phi)",
   "description": "極形式 (r, φ) から複素数を作る。",
-  "example": "import cmath\nprint(cmath.rect(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "example": "import cmath\nprint(cmath.rect(1, 0.5))",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.rect"
  },
  {
@@ -257,8 +257,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.sin(x)",
   "description": "正弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.sin(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.sin"
  },
  {
@@ -267,8 +267,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.sinh(x)",
   "description": "双曲線正弦を複素数で返す。",
   "example": "import cmath\nprint(cmath.sinh(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.sinh"
  },
  {
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.sqrt(x)",
   "description": "平方根を複素数で返す。",
   "example": "import cmath\nprint(cmath.sqrt(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.sqrt"
  },
  {
@@ -287,8 +287,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.tan(x)",
   "description": "正接を複素数で返す。",
   "example": "import cmath\nprint(cmath.tan(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.tan"
  },
  {
@@ -297,8 +297,8 @@ export const referenceAdvanced = [
   "syntax": "cmath.tanh(x)",
   "description": "双曲線正接を複素数で返す。",
   "example": "import cmath\nprint(cmath.tanh(1+1j))",
-  "caution": "本アプリの高度モードでは未対応です。エンジンに複素数値型がないため、複素数を返す・受け取る項目は表現できません。",
-  "status": "unsupported",
+  "caution": "CPython 3.12.3（Linux）の cmath 実装（cmathmodule.c）のアルゴリズムと特殊値表を転記して計算します。特殊値（inf/nan・符号付きゼロ）と例外は実 CPython とビット単位で一致します。有限値では基盤の数学ライブラリ差（JS の Math と glibc）により、入力の一部で最終桁が数 ulp ずれることがあります（実測の完全一致率は関数ごとに 78–97%、乖離は最大 5ulp）。Decimal と、自作クラスの __complex__/__float__ による引数変換には対応していません（値は確定しません）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/cmath.html#cmath.tanh"
  }
 ];

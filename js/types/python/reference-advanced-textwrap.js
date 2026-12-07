@@ -39,7 +39,7 @@ export const referenceAdvanced = [
   "syntax": "wrapper.tabsize",
   "description": "タブ展開の幅。デフォルトは 8。expand_tabs が True のとき使われる。",
   "example": "import textwrap\nprint(textwrap.TextWrapper().tabsize)",
-  "caution": "textwrap 3.13 以降の属性（旧来は expand_tabs の内部処理）。",
+  "caution": "属性とコンストラクタ引数 tabsize は CPython 3.12.3 にも存在し、既定値は 8 です（実走で確認）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/textwrap.html#textwrap.TextWrapper.tabsize"
  },

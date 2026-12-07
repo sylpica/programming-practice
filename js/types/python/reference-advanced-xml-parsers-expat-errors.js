@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "xml.parsers.expat.errors.XML_ERROR_NOT_STARTED",
   "description": "xml.parsers.expat.errors のデータ「XML_ERROR_NOT_STARTED」。詳細は公式ドキュメントを参照。",
   "example": "import xml.parsers.expat.errors",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pyexpat.html#xml.parsers.expat.errors.XML_ERROR_NOT_STARTED"
  },
  {

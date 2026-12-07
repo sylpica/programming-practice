@@ -8,8 +8,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_ARCHIVE",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_ARCHIVE。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_ARCHIVE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_ARCHIVE"
  },
  {
@@ -18,8 +18,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_COMPRESSED",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_COMPRESSED。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_COMPRESSED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_COMPRESSED"
  },
  {
@@ -28,8 +28,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_DEVICE",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_DEVICE。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_DEVICE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_DEVICE"
  },
  {
@@ -38,8 +38,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_DIRECTORY",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_DIRECTORY。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_DIRECTORY)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_DIRECTORY"
  },
  {
@@ -48,8 +48,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_ENCRYPTED",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_ENCRYPTED。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_ENCRYPTED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_ENCRYPTED"
  },
  {
@@ -58,8 +58,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_HIDDEN",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_HIDDEN。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_HIDDEN)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_HIDDEN"
  },
  {
@@ -68,8 +68,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_INTEGRITY_STREAM",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_INTEGRITY_STREAM。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_INTEGRITY_STREAM)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_INTEGRITY_STREAM"
  },
  {
@@ -78,8 +78,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_NORMAL",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_NORMAL。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_NORMAL)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_NORMAL"
  },
  {
@@ -88,8 +88,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_NOT_CONTENT_INDEXED",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_NOT_CONTENT_INDEXED。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_NOT_CONTENT_INDEXED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_NOT_CONTENT_INDEXED"
  },
  {
@@ -98,8 +98,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_NO_SCRUB_DATA",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_NO_SCRUB_DATA。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_NO_SCRUB_DATA)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_NO_SCRUB_DATA"
  },
  {
@@ -108,8 +108,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_OFFLINE",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_OFFLINE。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_OFFLINE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_OFFLINE"
  },
  {
@@ -118,8 +118,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_READONLY",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_READONLY。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_READONLY)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_READONLY"
  },
  {
@@ -128,8 +128,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_REPARSE_POINT",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_REPARSE_POINT。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_REPARSE_POINT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_REPARSE_POINT"
  },
  {
@@ -138,8 +138,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_SPARSE_FILE",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_SPARSE_FILE。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_SPARSE_FILE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_SPARSE_FILE"
  },
  {
@@ -148,8 +148,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_SYSTEM",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_SYSTEM。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_SYSTEM)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_SYSTEM"
  },
  {
@@ -158,8 +158,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_TEMPORARY",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_TEMPORARY。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_TEMPORARY)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_TEMPORARY"
  },
  {
@@ -168,8 +168,8 @@ export const referenceAdvanced = [
   "syntax": "stat.FILE_ATTRIBUTE_VIRTUAL",
   "description": "Windows のファイル属性ビット FILE_ATTRIBUTE_VIRTUAL。",
   "example": "import stat\nprint(stat.FILE_ATTRIBUTE_VIRTUAL)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.FILE_ATTRIBUTE_VIRTUAL"
  },
  {
@@ -178,8 +178,8 @@ export const referenceAdvanced = [
   "syntax": "stat.IO_REPARSE_TAG_APPEXECLINK",
   "description": "Windows のリパースポイントタグ IO_REPARSE_TAG_APPEXECLINK。",
   "example": "import stat\nprint(stat.IO_REPARSE_TAG_APPEXECLINK)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.IO_REPARSE_TAG_APPEXECLINK"
  },
  {
@@ -188,8 +188,8 @@ export const referenceAdvanced = [
   "syntax": "stat.IO_REPARSE_TAG_MOUNT_POINT",
   "description": "Windows のリパースポイントタグ IO_REPARSE_TAG_MOUNT_POINT。",
   "example": "import stat\nprint(stat.IO_REPARSE_TAG_MOUNT_POINT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.IO_REPARSE_TAG_MOUNT_POINT"
  },
  {
@@ -198,8 +198,8 @@ export const referenceAdvanced = [
   "syntax": "stat.IO_REPARSE_TAG_SYMLINK",
   "description": "Windows のリパースポイントタグ IO_REPARSE_TAG_SYMLINK。",
   "example": "import stat\nprint(stat.IO_REPARSE_TAG_SYMLINK)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.IO_REPARSE_TAG_SYMLINK"
  },
  {
@@ -208,8 +208,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_APPEND",
   "description": "BSD 系のファイルフラグ SF_APPEND。",
   "example": "import stat\nprint(stat.SF_APPEND)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_APPEND"
  },
  {
@@ -218,8 +218,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_ARCHIVED",
   "description": "BSD 系のファイルフラグ SF_ARCHIVED。",
   "example": "import stat\nprint(stat.SF_ARCHIVED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_ARCHIVED"
  },
  {
@@ -228,8 +228,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_DATALESS",
   "description": "BSD 系のファイルフラグ SF_DATALESS。",
   "example": "import stat\nprint(stat.SF_DATALESS)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_DATALESS"
  },
  {
@@ -238,8 +238,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_FIRMLINK",
   "description": "BSD 系のファイルフラグ SF_FIRMLINK。",
   "example": "import stat\nprint(stat.SF_FIRMLINK)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_FIRMLINK"
  },
  {
@@ -248,8 +248,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_IMMUTABLE",
   "description": "BSD 系のファイルフラグ SF_IMMUTABLE。",
   "example": "import stat\nprint(stat.SF_IMMUTABLE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_IMMUTABLE"
  },
  {
@@ -258,8 +258,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_NOUNLINK",
   "description": "BSD 系のファイルフラグ SF_NOUNLINK。",
   "example": "import stat\nprint(stat.SF_NOUNLINK)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_NOUNLINK"
  },
  {
@@ -268,8 +268,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_RESTRICTED",
   "description": "BSD 系のファイルフラグ SF_RESTRICTED。",
   "example": "import stat\nprint(stat.SF_RESTRICTED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_RESTRICTED"
  },
  {
@@ -278,8 +278,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_SETTABLE",
   "description": "BSD 系のファイルフラグ SF_SETTABLE。",
   "example": "import stat\nprint(stat.SF_SETTABLE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_SETTABLE"
  },
  {
@@ -288,8 +288,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_SNAPSHOT",
   "description": "BSD 系のファイルフラグ SF_SNAPSHOT。",
   "example": "import stat\nprint(stat.SF_SNAPSHOT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_SNAPSHOT"
  },
  {
@@ -298,8 +298,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_SUPPORTED",
   "description": "BSD 系のファイルフラグ SF_SUPPORTED。",
   "example": "import stat\nprint(stat.SF_SUPPORTED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_SUPPORTED"
  },
  {
@@ -308,8 +308,8 @@ export const referenceAdvanced = [
   "syntax": "stat.SF_SYNTHETIC",
   "description": "BSD 系のファイルフラグ SF_SYNTHETIC。",
   "example": "import stat\nprint(stat.SF_SYNTHETIC)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.SF_SYNTHETIC"
  },
  {
@@ -318,8 +318,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_APPEND",
   "description": "Linux statx の属性ビット STATX_ATTR_APPEND。",
   "example": "import stat\nprint(stat.STATX_ATTR_APPEND)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_APPEND"
  },
  {
@@ -328,8 +328,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_AUTOMOUNT",
   "description": "Linux statx の属性ビット STATX_ATTR_AUTOMOUNT。",
   "example": "import stat\nprint(stat.STATX_ATTR_AUTOMOUNT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_AUTOMOUNT"
  },
  {
@@ -338,8 +338,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_COMPRESSED",
   "description": "Linux statx の属性ビット STATX_ATTR_COMPRESSED。",
   "example": "import stat\nprint(stat.STATX_ATTR_COMPRESSED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_COMPRESSED"
  },
  {
@@ -348,8 +348,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_DAX",
   "description": "Linux statx の属性ビット STATX_ATTR_DAX。",
   "example": "import stat\nprint(stat.STATX_ATTR_DAX)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_DAX"
  },
  {
@@ -358,8 +358,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_ENCRYPTED",
   "description": "Linux statx の属性ビット STATX_ATTR_ENCRYPTED。",
   "example": "import stat\nprint(stat.STATX_ATTR_ENCRYPTED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_ENCRYPTED"
  },
  {
@@ -368,8 +368,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_IMMUTABLE",
   "description": "Linux statx の属性ビット STATX_ATTR_IMMUTABLE。",
   "example": "import stat\nprint(stat.STATX_ATTR_IMMUTABLE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_IMMUTABLE"
  },
  {
@@ -378,8 +378,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_MOUNT_ROOT",
   "description": "Linux statx の属性ビット STATX_ATTR_MOUNT_ROOT。",
   "example": "import stat\nprint(stat.STATX_ATTR_MOUNT_ROOT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_MOUNT_ROOT"
  },
  {
@@ -388,8 +388,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_NODUMP",
   "description": "Linux statx の属性ビット STATX_ATTR_NODUMP。",
   "example": "import stat\nprint(stat.STATX_ATTR_NODUMP)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_NODUMP"
  },
  {
@@ -398,8 +398,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_VERITY",
   "description": "Linux statx の属性ビット STATX_ATTR_VERITY。",
   "example": "import stat\nprint(stat.STATX_ATTR_VERITY)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_VERITY"
  },
  {
@@ -408,8 +408,8 @@ export const referenceAdvanced = [
   "syntax": "stat.STATX_ATTR_WRITE_ATOMIC",
   "description": "Linux statx の属性ビット STATX_ATTR_WRITE_ATOMIC。",
   "example": "import stat\nprint(stat.STATX_ATTR_WRITE_ATOMIC)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.STATX_ATTR_WRITE_ATOMIC"
  },
  {
@@ -568,8 +568,8 @@ export const referenceAdvanced = [
   "syntax": "stat.S_IFDOOR",
   "description": "ファイル種別を表すビット値 S_IFDOOR（S_IFMT の結果と比較する）。",
   "example": "import stat\nprint(stat.S_IFDOOR)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.S_IFDOOR"
  },
  {
@@ -608,8 +608,8 @@ export const referenceAdvanced = [
   "syntax": "stat.S_IFPORT",
   "description": "ファイル種別を表すビット値 S_IFPORT（S_IFMT の結果と比較する）。",
   "example": "import stat\nprint(stat.S_IFPORT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.S_IFPORT"
  },
  {
@@ -638,8 +638,8 @@ export const referenceAdvanced = [
   "syntax": "stat.S_IFWHT",
   "description": "ファイル種別を表すビット値 S_IFWHT（S_IFMT の結果と比較する）。",
   "example": "import stat\nprint(stat.S_IFWHT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.S_IFWHT"
  },
  {
@@ -757,9 +757,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "stat.S_ISDOOR(mode)",
   "description": "st_mode が該当する種類かどうかを判定する関数 S_ISDOOR。",
-  "example": "import stat\nstat.S_ISDOOR()",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import stat\nprint(stat.S_ISDOOR(0))",
+  "caution": "モデルプラットフォーム（Linux）では対応するファイル型が存在しないため、常に False を返します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.S_ISDOOR"
  },
  {
@@ -797,9 +797,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "stat.S_ISPORT(mode)",
   "description": "st_mode が該当する種類かどうかを判定する関数 S_ISPORT。",
-  "example": "import stat\nstat.S_ISPORT()",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import stat\nprint(stat.S_ISPORT(0))",
+  "caution": "モデルプラットフォーム（Linux）では対応するファイル型が存在しないため、常に False を返します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.S_ISPORT"
  },
  {
@@ -847,9 +847,9 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "stat.S_ISWHT(mode)",
   "description": "st_mode が該当する種類かどうかを判定する関数 S_ISWHT。",
-  "example": "import stat\nstat.S_ISWHT()",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "example": "import stat\nprint(stat.S_ISWHT(0))",
+  "caution": "モデルプラットフォーム（Linux）では対応するファイル型が存在しないため、常に False を返します。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.S_ISWHT"
  },
  {
@@ -928,8 +928,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_APPEND",
   "description": "BSD 系のユーザファイルフラグ UF_APPEND。",
   "example": "import stat\nprint(stat.UF_APPEND)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_APPEND"
  },
  {
@@ -938,8 +938,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_COMPRESSED",
   "description": "BSD 系のユーザファイルフラグ UF_COMPRESSED。",
   "example": "import stat\nprint(stat.UF_COMPRESSED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_COMPRESSED"
  },
  {
@@ -948,8 +948,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_DATAVAULT",
   "description": "BSD 系のユーザファイルフラグ UF_DATAVAULT。",
   "example": "import stat\nprint(stat.UF_DATAVAULT)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_DATAVAULT"
  },
  {
@@ -958,8 +958,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_HIDDEN",
   "description": "BSD 系のユーザファイルフラグ UF_HIDDEN。",
   "example": "import stat\nprint(stat.UF_HIDDEN)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_HIDDEN"
  },
  {
@@ -968,8 +968,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_IMMUTABLE",
   "description": "BSD 系のユーザファイルフラグ UF_IMMUTABLE。",
   "example": "import stat\nprint(stat.UF_IMMUTABLE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_IMMUTABLE"
  },
  {
@@ -978,8 +978,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_NODUMP",
   "description": "BSD 系のユーザファイルフラグ UF_NODUMP。",
   "example": "import stat\nprint(stat.UF_NODUMP)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_NODUMP"
  },
  {
@@ -988,8 +988,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_NOUNLINK",
   "description": "BSD 系のユーザファイルフラグ UF_NOUNLINK。",
   "example": "import stat\nprint(stat.UF_NOUNLINK)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_NOUNLINK"
  },
  {
@@ -998,8 +998,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_OPAQUE",
   "description": "BSD 系のユーザファイルフラグ UF_OPAQUE。",
   "example": "import stat\nprint(stat.UF_OPAQUE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "値はモデルプラットフォーム（Linux／CPython 3.12.3）の実測値に固定しています。他のプラットフォームでは値が異なる場合があります。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_OPAQUE"
  },
  {
@@ -1008,8 +1008,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_SETTABLE",
   "description": "BSD 系のユーザファイルフラグ UF_SETTABLE。",
   "example": "import stat\nprint(stat.UF_SETTABLE)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_SETTABLE"
  },
  {
@@ -1018,8 +1018,8 @@ export const referenceAdvanced = [
   "syntax": "stat.UF_TRACKED",
   "description": "BSD 系のユーザファイルフラグ UF_TRACKED。",
   "example": "import stat\nprint(stat.UF_TRACKED)",
-  "caution": "未検証です。この定数の値は特定の OS（Windows／BSD／Linux 拡張）に固有であり、プラットフォームを問う単一の値として確定できないため、この項目の意味論は確定していません。",
-  "status": "unverified",
+  "caution": "モデルプラットフォーム（Linux／CPython 3.12.3）には存在しない定数です。アクセスすると AttributeError になります（他のプラットフォームには存在する場合があります）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/stat.html#stat.UF_TRACKED"
  },
  {

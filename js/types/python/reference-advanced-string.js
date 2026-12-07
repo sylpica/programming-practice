@@ -179,7 +179,7 @@ export const referenceAdvanced = [
   "syntax": "formatter.format(format_string, /, *args, **kwargs)",
   "description": "書式文字列を整形する。str.format と同じ結果になる。",
   "example": "import string\nprint(string.Formatter().format('{name} is {age}', name='Ann', age=7))",
-  "caution": "基礎モードの str.format と共通のミニ言語実装に合わせている。",
+  "caution": "組み込みの str.format と共通のミニ言語実装に合わせている。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/string.html#string.Formatter.format"
  },

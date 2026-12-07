@@ -17,7 +17,7 @@ export const referenceAdvanced = [
   "syntax": "class numbers.Complex",
   "description": "複素数の抽象基底クラス。抽象メソッドを持つため直接インスタンス化は TypeError。",
   "example": "from fractions import Fraction\nimport numbers\nprint(isinstance(Fraction(1, 2), numbers.Complex))",
-  "caution": "組み込みの int／float がこの階層に属するかどうかは、本エンジンの isinstance が組み込み型を ABC に登録していないため判定できない（基盤要請として報告済み）。",
+  "caution": "本エンジンは CPython の数値塔どおりに組み込み型を登録している：int／float／complex／bool は Complex のインスタンスとして判定される（Decimal は Number まで、Fraction は Rational まで）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Complex"
  },
@@ -27,8 +27,8 @@ export const referenceAdvanced = [
   "syntax": "Complex.conjugate()",
   "description": "共役複素数を返す抽象メソッド。",
   "example": "import numbers\nprint(numbers.Complex.conjugate)",
-  "caution": "抽象基底クラス上の property／抽象メソッドそのものは、本エンジンでは値として確定できないため未検証です。具体的な値は Fraction 等の具象クラスで得られます。",
-  "status": "unverified",
+  "caution": "抽象基底の属性・メソッドで、具体型 complex 側で実装されるため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Complex.conjugate"
  },
  {
@@ -37,8 +37,8 @@ export const referenceAdvanced = [
   "syntax": "Complex.imag",
   "description": "虚部を表す抽象 property。",
   "example": "import numbers\nprint(numbers.Complex.imag)",
-  "caution": "抽象基底クラス上の property そのものは、本エンジンでは値として確定できないため未検証です。",
-  "status": "unverified",
+  "caution": "抽象基底の属性・メソッドで、具体型 complex 側で実装されるため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Complex.imag"
  },
  {
@@ -47,8 +47,8 @@ export const referenceAdvanced = [
   "syntax": "Complex.real",
   "description": "実部を表す抽象 property。",
   "example": "import numbers\nprint(numbers.Complex.real)",
-  "caution": "抽象基底クラス上の property そのものは、本エンジンでは値として確定できないため未検証です。",
-  "status": "unverified",
+  "caution": "抽象基底の属性・メソッドで、具体型 complex 側で実装されるため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Complex.real"
  },
  {
@@ -57,7 +57,7 @@ export const referenceAdvanced = [
   "syntax": "class numbers.Integral",
   "description": "整数の抽象基底クラス。抽象メソッドを持つため直接インスタンス化は TypeError。",
   "example": "import numbers\ntry:\n    numbers.Integral()\nexcept TypeError:\n    print('abstract')",
-  "caution": "組み込みの int がこの階層に属するかどうかは、本エンジンの isinstance が組み込み型を ABC に登録していないため判定できない（基盤要請として報告済み）。",
+  "caution": "本エンジンは CPython の数値塔どおりに組み込み型を登録している：int／bool は Integral のインスタンスとして判定される。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Integral"
  },
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "Rational.denominator",
   "description": "分母を表す抽象 property。",
   "example": "from fractions import Fraction\nprint(Fraction(3, 4).denominator)",
-  "caution": "抽象基底クラス上の property そのものは、本エンジンでは値として確定できないため未検証です（例は具象クラス Fraction での値）。",
-  "status": "unverified",
+  "caution": "具象クラス（Fraction 等）経由の値は再現済みです。抽象クラス上の property 自体は値を持ちません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Rational.denominator"
  },
  {
@@ -87,8 +87,8 @@ export const referenceAdvanced = [
   "syntax": "Rational.numerator",
   "description": "分子を表す抽象 property。",
   "example": "from fractions import Fraction\nprint(Fraction(3, 4).numerator)",
-  "caution": "抽象基底クラス上の property そのものは、本エンジンでは値として確定できないため未検証です（例は具象クラス Fraction での値）。",
-  "status": "unverified",
+  "caution": "具象クラス（Fraction 等）経由の値は再現済みです。抽象クラス上の property 自体は値を持ちません。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Rational.numerator"
  },
  {
@@ -97,7 +97,7 @@ export const referenceAdvanced = [
   "syntax": "class numbers.Real",
   "description": "実数の抽象基底クラス。抽象メソッドを持つため直接インスタンス化は TypeError。",
   "example": "from fractions import Fraction\nimport numbers\nprint(isinstance(Fraction(1, 2), numbers.Real))",
-  "caution": "組み込みの float がこの階層に属するかどうかは、本エンジンの isinstance が組み込み型を ABC に登録していないため判定できない（基盤要請として報告済み）。",
+  "caution": "本エンジンは CPython の数値塔どおりに組み込み型を登録している：int／float／bool は Real のインスタンスとして判定される（complex は Real ではない）。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/numbers.html#numbers.Real"
  }

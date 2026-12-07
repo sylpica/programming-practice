@@ -191,11 +191,11 @@ export const referenceAdvanced = [
   {
    "name": "collections.UserList",
    "category": "標準ライブラリ",
-   "syntax": "UserList(iterable=None)",
+   "syntax": "UserList(initlist=None)",
    "description": "リストをラップするクラス。実データは data 属性（通常のリスト）にある。スライスすると UserList が返る。",
    "example": "from collections import UserList\nu = UserList([1, 2])\nu.append(3)\nprint(u)",
    "status": "supported",
-   "caution": "",
+   "caution": "キーワードで渡す場合の引数名は、モデル対象の CPython 3.12.3 では initlist です（iterable= と書くと TypeError になります）。",
    "returns": "UserList",
    "source": "https://docs.python.org/ja/3.15/library/collections.html#collections.UserList"
   },

@@ -96,7 +96,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookies.Morsel.coded_value",
   "description": "http.cookies の属性「Morsel.coded_value」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookies\nprint(http.cookies.Morsel.coded_value)",
+  "example": "import http.cookies\nprint(http.cookies.SimpleCookie('a=1')['a'].coded_value)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.coded_value"
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.comment",
   "description": "http.cookies の属性「Morsel.comment」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.comment"
  },
  {
@@ -127,8 +127,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.domain",
   "description": "http.cookies の属性「Morsel.domain」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.domain"
  },
  {
@@ -137,8 +137,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.expires",
   "description": "http.cookies の属性「Morsel.expires」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.expires"
  },
  {
@@ -147,8 +147,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.httponly",
   "description": "http.cookies の属性「Morsel.httponly」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.httponly"
  },
  {
@@ -176,7 +176,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookies.Morsel.key",
   "description": "http.cookies の属性「Morsel.key」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookies\nprint(http.cookies.Morsel.key)",
+  "example": "import http.cookies\nprint(http.cookies.SimpleCookie('a=1')['a'].key)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.key"
@@ -197,8 +197,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.partitioned",
   "description": "http.cookies の属性「Morsel.partitioned」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.partitioned"
  },
  {
@@ -207,8 +207,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.path",
   "description": "http.cookies の属性「Morsel.path」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.path"
  },
  {
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.samesite",
   "description": "http.cookies の属性「Morsel.samesite」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.samesite"
  },
  {
@@ -227,8 +227,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.secure",
   "description": "http.cookies の属性「Morsel.secure」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.secure"
  },
  {
@@ -266,7 +266,7 @@ export const referenceAdvanced = [
   "category": "標準ライブラリ",
   "syntax": "http.cookies.Morsel.value",
   "description": "http.cookies の属性「Morsel.value」。詳細は公式ドキュメントを参照。",
-  "example": "import http.cookies\nprint(http.cookies.Morsel.value)",
+  "example": "import http.cookies\nprint(http.cookies.SimpleCookie('a=1')['a'].value)",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.value"
@@ -277,8 +277,8 @@ export const referenceAdvanced = [
   "syntax": "http.cookies.Morsel.version",
   "description": "http.cookies の属性「Morsel.version」。詳細は公式ドキュメントを参照。",
   "example": "import http.cookies",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/http.cookies.html#http.cookies.Morsel.version"
  },
  {

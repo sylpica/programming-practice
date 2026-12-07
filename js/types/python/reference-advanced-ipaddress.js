@@ -68,8 +68,8 @@ export const referenceAdvanced = [
   "syntax": "addr.ipv6_mapped",
   "description": "この IPv4 アドレスに対応する IPv4 射影 IPv6 アドレス（::ffff:a.b.c.d）。3.13 で追加。",
   "example": "import ipaddress\nprint(ipaddress.IPv4Address('192.0.2.1').ipv6_mapped)",
-  "caution": "",
-  "status": "supported",
+  "caution": "本アプリの高度モードでは未対応です（モデル対象の CPython 3.12.3 には存在しないため。ipaddress.IPv4Address.ipv6_mapped は Python 3.13 で追加されたプロパティです）。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/ipaddress.html#ipaddress.IPv4Address.ipv6_mapped"
  },
  {

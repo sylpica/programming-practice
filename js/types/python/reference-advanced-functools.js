@@ -8,7 +8,7 @@ export const referenceAdvanced = [
   "syntax": "functools.Placeholder",
   "description": "partial の位置引数の空きスロットを表す単一の番兵（3.14 で追加）。partial の引数に置くと、その位置は呼び出し時の位置引数で埋められる。",
   "example": "import functools\nprint(functools.Placeholder)",
-  "caution": "キーワード引数の値にはできない。呼び出し時にはすべてのスロットを埋める必要がある。",
+  "caution": "この名前は Python 3.14 で追加されたもので、モデル対象の CPython 3.12.3 には存在しません。本アプリでは公式ドキュメント（3.14 以降）に基づいて再現しています。キーワード引数の値にはできない。呼び出し時にはすべてのスロットを埋める必要がある。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.Placeholder"
  },
@@ -28,8 +28,8 @@ export const referenceAdvanced = [
   "syntax": "functools.cached_property(func)",
   "description": "プロパティのように振る舞うが、値を一度だけ計算してインスタンスの辞書に保存し、以後はそれを返すデコレータ。",
   "example": "import functools\nclass C:\n    @functools.cached_property\n    def value(self):\n        return 42\nprint(C().value)",
-  "caution": "この学習環境では未検証（エンジンに必要な仕組みがない）ため、呼び出すと未検証である旨が表示され、結果は確定しません。",
-  "status": "unverified",
+  "caution": "ディスクリプタ機構／関数オブジェクトへの属性代入のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.cached_property"
  },
  {
@@ -45,10 +45,10 @@ export const referenceAdvanced = [
  {
   "name": "functools.lru_cache",
   "category": "標準ライブラリ",
-  "syntax": "functools.lru_cache(user_function=None, *, maxsize=128, typed=False)",
+  "syntax": "functools.lru_cache(maxsize=128, typed=False)",
   "description": "最近使われていないエントリから捨てるキャッシュで関数をラップするデコレータ。同じ引数での再呼び出しは計算を省く。",
   "example": "import functools\n@functools.lru_cache(maxsize=None)\ndef f(x):\n    return x + 1\nprint(f(1), f(1), f.cache_info())",
-  "caution": "引数はハッシュ可能でなければならない。typed=True では 1 と 1.0 を別々にキャッシュする。キーワード引数の並び順もキャッシュの区別に含まれる。",
+  "caution": "引数はハッシュ可能でなければならない。typed=True では 1 と 1.0 を別々にキャッシュする。キーワード引数の並び順もキャッシュの区別に含まれる。関数を直接渡す形（@lru_cache と括弧なしで使う形）もあるが、user_function= というキーワード引数は無く、モデル対象の CPython 3.12.3 では TypeError になる。",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.lru_cache"
  },
@@ -118,8 +118,8 @@ export const referenceAdvanced = [
   "syntax": "functools.partialmethod(func, /, *args, **keywords)",
   "description": "メソッド定義のための partial。クラス属性として置くとディスクリプタとして働き、インスタンスやクラスから呼び出せる。",
   "example": "import functools\nclass C:\n    def _impl(self, x):\n        return x * 2\n    double = functools.partialmethod(_impl)\nprint(C().double(21))",
-  "caution": "この学習環境では未検証（エンジンに必要な仕組みがない）ため、呼び出すと未検証である旨が表示され、結果は確定しません。",
-  "status": "unverified",
+  "caution": "ディスクリプタ機構／関数オブジェクトへの属性代入のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.partialmethod"
  },
  {
@@ -158,8 +158,8 @@ export const referenceAdvanced = [
   "syntax": "functools.singledispatchmethod(func)",
   "description": "メソッド版の singledispatch。第一引数（self の次）ではなく、メソッドの第一引数の型で実装を切り替える。",
   "example": "import functools\nclass C:\n    @functools.singledispatchmethod\n    def f(self, x):\n        return 'default'\nprint(C().f(1))",
-  "caution": "この学習環境では未検証（エンジンに必要な仕組みがない）ため、呼び出すと未検証である旨が表示され、結果は確定しません。",
-  "status": "unverified",
+  "caution": "ディスクリプタ機構／関数オブジェクトへの属性代入のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.singledispatchmethod"
  },
  {
@@ -168,8 +168,8 @@ export const referenceAdvanced = [
   "syntax": "functools.total_ordering(cls)",
   "description": "等価演算と1つの順序付けメソッド（__lt__ など）を定義したクラスに、残りの比較演算子を補うクラスデコレータ。",
   "example": "import functools\n@functools.total_ordering\nclass C:\n    def __init__(self, v):\n        self.v = v\n    def __eq__(self, other):\n        return self.v == other.v\n    def __lt__(self, other):\n        return self.v < other.v\nprint(C(1) < C(2), C(2) >= C(1))",
-  "caution": "この学習環境では未検証（エンジンに必要な仕組みがない）ため、呼び出すと未検証である旨が表示され、結果は確定しません。",
-  "status": "unverified",
+  "caution": "ディスクリプタ機構／関数オブジェクトへの属性代入のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.total_ordering"
  },
  {
@@ -178,8 +178,8 @@ export const referenceAdvanced = [
   "syntax": "functools.update_wrapper(wrapper, wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES)",
   "description": "ラッパー関数へ、元の関数の __name__ や __doc__ などの属性をコピーし、__wrapped__ を設定する。",
   "example": "import functools\ndef deco(f):\n    def inner(*a, **k):\n        return f(*a, **k)\n    return functools.update_wrapper(inner, f)\n@deco\ndef g():\n    pass\nprint(g.__name__)",
-  "caution": "この学習環境では未検証（エンジンに必要な仕組みがない）ため、呼び出すと未検証である旨が表示され、結果は確定しません。",
-  "status": "unverified",
+  "caution": "ディスクリプタ機構／関数オブジェクトへの属性代入のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.update_wrapper"
  },
  {
@@ -188,8 +188,8 @@ export const referenceAdvanced = [
   "syntax": "functools.wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES)",
   "description": "update_wrapper を呼び出すデコレータ。ラッパー関数を定義するときに元の関数の属性を引き継ぐ。",
   "example": "import functools\ndef deco(f):\n    @functools.wraps(f)\n    def inner(*a, **k):\n        return f(*a, **k)\n    return inner\n@deco\ndef g():\n    pass\nprint(g.__name__)",
-  "caution": "この学習環境では未検証（エンジンに必要な仕組みがない）ため、呼び出すと未検証である旨が表示され、結果は確定しません。",
-  "status": "unverified",
+  "caution": "ディスクリプタ機構／関数オブジェクトへの属性代入のモデルが無いため未対応です。",
+  "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/functools.html#functools.wraps"
  }
 ];

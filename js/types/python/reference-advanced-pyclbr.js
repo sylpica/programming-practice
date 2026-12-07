@@ -5,7 +5,7 @@ export const referenceAdvanced = [
  {
   "name": "pyclbr.Class",
   "category": "標準ライブラリ",
-  "syntax": "pyclbr.Class(module, name, super, file, lineno, parent=None)",
+  "syntax": "pyclbr.Class(module, name, super_, file, lineno, parent=None, *, end_lineno=None)",
   "description": "クラス定義の情報を保持するクラス。",
   "example": "import pyclbr\nc = pyclbr.Class('m', 'C', None, 'f.py', 3)\nprint(c.name)",
   "caution": "",

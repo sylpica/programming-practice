@@ -28,7 +28,7 @@ export const referenceAdvanced = [
   "category": "プロパティリスト",
   "syntax": "class InvalidFileException(ValueError)",
   "description": "plist として不正な入力の場合の例外（ValueError のサブクラス）。",
-  "example": "import plistlib\ntry:\n    plistlib.loads(plistlib.dumps({'a': 1})[:10])\nexcept plistlib.InvalidFileException:\n    print('error')",
+  "example": "import plistlib\ntry:\n    plistlib.loads(b'not a plist')\nexcept plistlib.InvalidFileException:\n    print('error')",
   "caution": "",
   "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/plistlib.html",

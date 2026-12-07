@@ -20,7 +20,7 @@ export const referenceAdvanced = [
    "description": "リスト x をその場で最大ヒープ化する（3.14+）。heapify の鏡像で、比較は < のみを使う。",
    "example": "import heapq\nh = [3, 1, 2]\nheapq.heapify_max(h)\nprint(h)",
    "status": "supported",
-   "caution": "3.14 で追加された関数のため、ローカルの CPython 3.12 では実走できず、公式ドキュメントの意味論で照合した。",
+   "caution": "3.14 で追加された関数のため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメントの意味論に基づいて再現しています。",
    "returns": "None",
    "source": "https://docs.python.org/ja/3.15/library/heapq.html#heapq.heapify_max"
   },
@@ -41,7 +41,7 @@ export const referenceAdvanced = [
    "description": "最大ヒープから最大の要素を取り出して返す（3.14+）。",
    "example": "import heapq\nh = [2, 3, 1]\nheapq.heapify_max(h)\nprint(heapq.heappop_max(h), h)",
    "status": "supported",
-   "caution": "3.14 で追加された関数のため、公式ドキュメントの意味論で照合した。",
+   "caution": "3.14 で追加された関数のため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメントの意味論に基づいて再現しています。",
    "source": "https://docs.python.org/ja/3.15/library/heapq.html#heapq.heappop_max"
   },
   {
@@ -62,7 +62,7 @@ export const referenceAdvanced = [
    "description": "最大ヒープへ item を追加する（3.14+）。",
    "example": "import heapq\nh = [3, 1, 2]\nheapq.heapify_max(h)\nheapq.heappush_max(h, 5)\nprint(h)",
    "status": "supported",
-   "caution": "3.14 で追加された関数のため、公式ドキュメントの意味論で照合した。",
+   "caution": "3.14 で追加された関数のため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメントの意味論に基づいて再現しています。",
    "returns": "None",
    "source": "https://docs.python.org/ja/3.15/library/heapq.html#heapq.heappush_max"
   },
@@ -83,7 +83,7 @@ export const referenceAdvanced = [
    "description": "最大ヒープ版の heappushpop（3.14+）。",
    "example": "import heapq\nh = [3, 1, 2]\nheapq.heapify_max(h)\nprint(heapq.heappushpop_max(h, 9), h)",
    "status": "supported",
-   "caution": "3.14 で追加された関数のため、公式ドキュメントの意味論で照合した。",
+   "caution": "3.14 で追加された関数のため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメントの意味論に基づいて再現しています。",
    "source": "https://docs.python.org/ja/3.15/library/heapq.html#heapq.heappushpop_max"
   },
   {
@@ -103,7 +103,7 @@ export const referenceAdvanced = [
    "description": "最大ヒープ版の heapreplace（3.14+）。",
    "example": "import heapq\nh = [3, 1, 2]\nheapq.heapify_max(h)\nprint(heapq.heapreplace_max(h, 0), h)",
    "status": "supported",
-   "caution": "3.14 で追加された関数のため、公式ドキュメントの意味論で照合した。",
+   "caution": "3.14 で追加された関数のため、モデル対象の CPython 3.12.3 には存在せず、呼び出すと AttributeError になります。本アプリでは公式ドキュメントの意味論に基づいて再現しています。",
    "source": "https://docs.python.org/ja/3.15/library/heapq.html#heapq.heapreplace_max"
   },
   {

@@ -8,7 +8,7 @@ export const referenceAdvanced = [
   "syntax": "PathInfo()",
   "description": "パスのメタ情報へのプロトコル（3.14 追加）。pathlib の Path.info が返す型で、実ファイルの状態を問い合わせる。",
   "example": "from pathlib.types import PathInfo\ninfo = PathInfo()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへの問い合わせが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には pathlib.types モジュール自体が存在しないため（3.14 以降で追加）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.types.PathInfo"
  },
@@ -18,7 +18,7 @@ export const referenceAdvanced = [
   "syntax": "info.exists(*, follow_symlinks=True)",
   "description": "パスが存在すれば True。",
   "example": "from pathlib.types import PathInfo\ninfo = PathInfo()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへの問い合わせが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には pathlib.types モジュール自体が存在しないため（3.14 以降で追加）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.types.PathInfo.exists"
  },
@@ -28,7 +28,7 @@ export const referenceAdvanced = [
   "syntax": "info.is_dir(*, follow_symlinks=True)",
   "description": "ディレクトリなら True。",
   "example": "from pathlib.types import PathInfo\ninfo = PathInfo()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへの問い合わせが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には pathlib.types モジュール自体が存在しないため（3.14 以降で追加）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.types.PathInfo.is_dir"
  },
@@ -38,7 +38,7 @@ export const referenceAdvanced = [
   "syntax": "info.is_file(*, follow_symlinks=True)",
   "description": "通常ファイルなら True。",
   "example": "from pathlib.types import PathInfo\ninfo = PathInfo()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへの問い合わせが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には pathlib.types モジュール自体が存在しないため（3.14 以降で追加）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.types.PathInfo.is_file"
  },
@@ -48,7 +48,7 @@ export const referenceAdvanced = [
   "syntax": "info.is_symlink()",
   "description": "シンボリックリンクなら True。",
   "example": "from pathlib.types import PathInfo\ninfo = PathInfo()",
-  "caution": "本アプリの高度モードでは未対応です（ファイルシステムへの問い合わせが必要なため）。",
+  "caution": "本アプリの高度モードでは未対応です。モデルプラットフォーム（Linux／CPython 3.12.3）には pathlib.types モジュール自体が存在しないため（3.14 以降で追加）。",
   "status": "unsupported",
   "source": "https://docs.python.org/ja/3.15/library/pathlib.html#pathlib.types.PathInfo.is_symlink"
  },
