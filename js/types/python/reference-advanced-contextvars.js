@@ -146,7 +146,7 @@ export const referenceAdvanced = [
    "description": "set() の前に値がなかったことを表す単例のマーカー。",
    "example": "from contextvars import ContextVar, Token\nv = ContextVar('v')\nt = v.set(1)\nprint(t.old_value == Token.MISSING)",
    "status": "supported",
-   "caution": "エンジンに文脈伝播の概念はないため、モジュールレベルの単一の現在文脈として再現する（非同期タスク間の伝播は再現できない）。 このエンジンでは is による同一性判定がネイティブ値で未確定になるため、同一性の確認はできない。",
+   "caution": "エンジンに文脈伝播の概念はないため、モジュールレベルの単一の現在文脈として再現する（非同期タスク間の伝播は再現できない）。 is による同一性判定も使えます。",
    "source": "https://docs.python.org/ja/3.15/library/contextvars.html#contextvars.Token.MISSING"
   },
   {

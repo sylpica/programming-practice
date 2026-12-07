@@ -30,7 +30,7 @@ export const referenceAdvanced = [
   "name": "Array.deleteValue",
   "category": "文字列と配列",
   "syntax": "Array.deleteValue(array, value)",
-  "description": "配列の要素のうち、value を含む数値要素・文字列要素をすべて削除した配列を返す。",
+  "description": "配列の要素のうち、value と完全に一致する数値要素・文字列要素をすべて削除した配列を返す。",
   "returns": "削除後の配列",
   "example": "b = Array.deleteValue(a, 0);",
   "caution": "",
@@ -77,7 +77,7 @@ export const referenceAdvanced = [
   "description": "ピーク位置を強さの降順に並べた配列を返す。tolerance は2つのピークを分けるのに必要な最小の振幅差。1.51n 以降は省略可能な edgeMode 引数（0=端を含める（既定）、1=端を除く、2=循環配列）も指定できる。",
   "returns": "ピーク位置の配列",
   "example": "p = Array.findMaxima(vals, 10);",
-  "caution": "高度モードでは MaximumFinder.findMaxima 本体のアルゴリズム（tolerance によるピーク分離、平坦部は中央位置、NaN はスキップ、結果は振幅降順）をそのまま再現する。edgeMode の既定 0 は Functions.java による（公式HTMLの「1=端を除く（既定）」は誤記）。",
+  "caution": "本アプリでは MaximumFinder.findMaxima 本体のアルゴリズム（tolerance によるピーク分離、平坦部は中央位置、NaN はスキップ、結果は振幅降順）をそのまま再現する。edgeMode の既定 0 は Functions.java による（公式HTMLの「1=端を除く（既定）」は誤記）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Array.findMaxima",
   "status": "supported"
  },
@@ -88,7 +88,7 @@ export const referenceAdvanced = [
   "description": "極小位置を保持する配列を返す。",
   "returns": "極小位置の配列",
   "example": "p = Array.findMinima(vals, 10);",
-  "caution": "高度モードでは、配列を符号反転して findMaxima へ委譲する MaximumFinder.findMinima 本体の経路をそのまま再現する。edgeMode の既定は 0（端を含む）。",
+  "caution": "本アプリでは、配列を符号反転して findMaxima へ委譲する MaximumFinder.findMinima 本体の経路をそのまま再現する。edgeMode の既定は 0（端を含む）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Array.findMinima",
   "status": "supported"
  },
@@ -99,7 +99,7 @@ export const referenceAdvanced = [
   "description": "配列のフーリエ振幅を計算して返す。windowType は \"none\"、\"Hamming\"、\"Hann\"、\"flat-top\" のいずれかで、省略すると \"none\" を意味する。",
   "returns": "フーリエ振幅の配列",
   "example": "f = Array.fourier(vals, \"Hann\");",
-  "caution": "高度モードでは FHT.fourier1D 本体を float32 演算まで含めて再現する（2の冪へゼロ埋め、窓関数の適用、窓和による正規化、FHT 変換）。入力が2の冪でない長さでもゼロ埋めして計算する。",
+  "caution": "本アプリでは FHT.fourier1D 本体を float32 演算まで含めて再現する（2の冪へゼロ埋め、窓関数の適用、窓和による正規化、FHT 変換）。入力が2の冪でない長さでもゼロ埋めして計算する。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Array.fourier",
   "status": "supported"
  },
@@ -231,7 +231,7 @@ export const referenceAdvanced = [
   "description": "可聴ビープ音を鳴らす。",
   "returns": "戻り値なし（音の再生）",
   "example": "",
-  "caution": "システム音の再生（ハードウェア出力）が必要で、モデル上に定義できない。",
+  "caution": "音は実際には鳴らないが、呼び出しは受理され、モデル状態は変わらない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#beep",
   "status": "supported"
  },
@@ -384,10 +384,10 @@ export const referenceAdvanced = [
   "syntax": "doCommand(\"Command\")",
   "description": "ImageJのメニューコマンドを別スレッドで実行し、直ちに戻る。例えば doCommand(\"Start Animation\") は現在のスタックのアニメーションを別スレッドで開始し、マクロは実行を続ける（run(\"Start Animation\") ではユーザーがアニメーションを止めるまでマクロが止まる）。",
   "returns": "戻り値なし（コマンドの非同期実行）",
-  "example": "doCommand(\"Start Animation\");",
-  "caution": "任意のメニューコマンド／プラグインを別スレッドで実行するもので、基礎の run() 相当の委譲経路が高度ハンドラには公開されていないため。",
+  "example": "doCommand(\"Measure\");",
+  "caution": "モデルでは基礎の run() と同じコマンド実行として扱います。実物との差は実行スレッドだけ（別スレッドで実行し直ちに戻る）で、その差はモデルの逐次実行では観測できないため、実行結果は run() と同一になります。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#doCommand",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "doWand",
@@ -396,9 +396,9 @@ export const referenceAdvanced = [
   "description": "現在の画像の (x, y) をワンドツールでクリックするのと等価。4引数形式では、(x, y) の画素値から tolerance 以内にある画素値の領域の境界をたどる。mode は \"4-connected\"、\"8-connected\"、\"Legacy\" のいずれか（\"Legacy\" は互換用で tolerance>0 では無視される）。mode に 'smooth' を含めると輪郭が補間で滑らかになる。",
   "returns": "戻り値なし（選択の作成）",
   "example": "",
-  "caution": "ワンドの輪郭は画像の全画素値から決まるが、モデル画像は画素を疎にしか持たない（pix／buckets）ため、生成される選択範囲の形状を確定できない。 他の形式: doWand(x, y, tolerance, mode)。",
+  "caution": "ワンドの輪郭トレースの意味論は公式ドキュメントで確定しているが、得られる選択の形状は画像の全画素値から決まり、モデル画像は画素を疎にしか持たない（pix／buckets）ため再現できない。 他の形式: doWand(x, y, tolerance, mode)。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#doWand",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "drawOval",
@@ -429,7 +429,7 @@ export const referenceAdvanced = [
   "description": "指定した位置にテキストを描く。最初の文字は (x, y) の上・右に描かれる。フォントは setFont()、位置揃えは setJustification()、文字列の幅は getStringWidth() で扱う。背景付き形式では背景を塗って描く。",
   "returns": "戻り値なし（画像への描画）",
   "example": "",
-  "caution": "文字列のグリフ描画はホストのフォントレンダリングに依存し、どの画素が変わるかをモデルで定義できない。 他の形式: drawString(\"text\", x, y, background)。",
+  "caution": "描画された画素そのものはモデルで保持しないため、getPixel 等の画素読み取りには反映されない。 他の形式: drawString(\"text\", x, y, background)。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#drawString",
   "status": "supported"
  },
@@ -462,7 +462,7 @@ export const referenceAdvanced = [
   "description": "指定したファイルを閉じる。ファイルは File.open() で開かれたものでなければならない。",
   "returns": "戻り値なし（ファイルを閉じる）",
   "example": "",
-  "caution": "File.open() で開いた実ファイルの操作であり、実ファイル入出力はモデルに無い。",
+  "caution": "File.open で開いたモデルFS内のファイルのハンドルを閉じます。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.close",
   "status": "supported"
  },
@@ -473,7 +473,7 @@ export const referenceAdvanced = [
   "description": "ファイルをコピーする。",
   "returns": "戻り値なし（ファイルのコピー）",
   "example": "",
-  "caution": "実ファイルのコピーであり、実ファイル入出力はモデルに無い。",
+  "caution": "モデルFS内のファイルをコピーします（実ファイルには触れません）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.copy",
   "status": "supported"
  },
@@ -495,7 +495,7 @@ export const referenceAdvanced = [
   "description": "指定したファイルまたはディレクトリを削除する。1.41e 以降は、削除に成功すると \"1\"（true）を返す。ディレクトリの場合は空でなければならない。ファイルはユーザーのホームディレクトリ、ImageJディレクトリ、または一時ディレクトリ内になければならない。",
   "returns": "\"1\"（成功時）",
   "example": "",
-  "caution": "実ファイル／ディレクトリの削除であり、実ファイル入出力はモデルに無い。",
+  "caution": "モデルFS内のファイル／ディレクトリを削除します（実ファイルには触れません）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.delete",
   "status": "supported"
  },
@@ -506,7 +506,7 @@ export const referenceAdvanced = [
   "description": "ファイルを開くダイアログ、保存ダイアログ、ドラッグ＆ドロップ、open(path)、runMacro(path) で最後に開いたファイルのディレクトリパス。",
   "returns": "ディレクトリパス（文字列）",
   "example": "",
-  "caution": "直前に実ファイルを開いた操作（ダイアログ・ドラッグ＆ドロップ・open等）に付随する状態を返すもので、モデルに無い。",
+  "caution": "File.open で最後に開いたモデルFS内ファイルのディレクトリを返します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.directory",
   "status": "supported"
  },
@@ -583,7 +583,7 @@ export const referenceAdvanced = [
   "description": "指定したファイルがディレクトリでなければ \"1\"（true）を返す。",
   "returns": "\"1\" または \"0\"（文字列）",
   "example": "",
-  "caution": "任意のパスに対する実ファイルシステム上の種別判定が必要で、モデルの仮想ファイルでは定義できない。",
+  "caution": "モデルFS内のパスがファイルかどうかを返します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.isFile",
   "status": "supported"
  },
@@ -594,7 +594,7 @@ export const referenceAdvanced = [
   "description": "指定したファイルがディレクトリなら \"1\"（true）を返す。",
   "returns": "\"1\" または \"0\"（文字列）",
   "example": "",
-  "caution": "任意のパスに対する実ファイルシステム上の種別判定が必要で、モデルの仮想ファイルでは定義できない。",
+  "caution": "モデルFS内のパスがディレクトリかどうかを返します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.isDirectory",
   "status": "supported"
  },
@@ -616,7 +616,7 @@ export const referenceAdvanced = [
   "description": "指定したファイルの長さをバイト数で返す。代入文で使うと数値として、それ以外では文字列として返る。",
   "returns": "ファイルの長さ（バイト数）",
   "example": "",
-  "caution": "実ファイルのバイト数は実ファイルシステムの状態であり、モデルに無い。",
+  "caution": "モデルFS内のテキストファイルについては UTF-8 のバイト数を返します。それ以外の場合は未確定値として扱います。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.length",
   "status": "supported"
  },
@@ -627,7 +627,7 @@ export const referenceAdvanced = [
   "description": "ディレクトリを作成する。",
   "returns": "戻り値なし（ディレクトリの作成）",
   "example": "",
-  "caution": "実ファイルシステムへのディレクトリ作成であり、モデルに無い。",
+  "caution": "モデルFS内にディレクトリを作成します（実ファイルシステムには作成しません）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.makeDirectory",
   "status": "supported"
  },
@@ -638,7 +638,7 @@ export const referenceAdvanced = [
   "description": "ファイルを開くダイアログ、保存ダイアログ、ドラッグ＆ドロップ、open(path) 関数で最後に開いたファイルの名前。",
   "returns": "ファイル名（文字列）",
   "example": "",
-  "caution": "直前に実ファイルを開いた操作に付随する状態を返すもので、モデルに無い。",
+  "caution": "File.open で最後に開いたモデルFS内ファイルの名前を返します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.name",
   "status": "supported"
  },
@@ -649,7 +649,7 @@ export const referenceAdvanced = [
   "description": "最後に開いたファイルの名前から拡張子を取り除いたもの。",
   "returns": "拡張子を除いた名前（文字列）",
   "example": "",
-  "caution": "直前に実ファイルを開いた操作に付随する状態を返すもので、モデルに無い。",
+  "caution": "File.open で最後に開いたモデルFS内ファイルの名前（拡張子なし）を返します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.nameWithoutExtension",
   "status": "supported"
  },
@@ -660,7 +660,7 @@ export const referenceAdvanced = [
   "description": "テキストファイルを開き、内容を文字列として返す。path が空文字列の場合はファイルを開くダイアログを表示する。",
   "returns": "ファイルの内容（文字列）",
   "example": "",
-  "caution": "実ファイルの読み込みであり、実ファイル入出力はモデルに無い。",
+  "caution": "モデルFS内のファイルの内容を文字列として読み出します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.openAsString",
   "status": "supported"
  },
@@ -671,7 +671,7 @@ export const referenceAdvanced = [
   "description": "ファイルを開き、最初の最大5,000バイトを文字列として返す。名前が \".txt\" で終わる場合はファイルの全バイトを返す。2引数形式では最初の count バイトまでを返す。",
   "returns": "ファイルの内容（文字列）",
   "example": "",
-  "caution": "実ファイルの読み込みであり、実ファイル入出力はモデルに無い。 他の形式: File.openAsRawString(path, count)。",
+  "caution": "モデルFS内のファイルの内容を文字列として読み出します。 他の形式: File.openAsRawString(path, count)。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.openAsRawString",
   "status": "supported"
  },
@@ -715,7 +715,7 @@ export const referenceAdvanced = [
   "description": "ファイルまたはディレクトリの名前を変更（移動）する。成功すると \"1\"（true）を返す。",
   "returns": "\"1\"（成功時）",
   "example": "",
-  "caution": "実ファイル／ディレクトリの名前変更・移動であり、実ファイル入出力はモデルに無い。",
+  "caution": "モデルFS内のファイル／ディレクトリの名前変更・移動をします（実ファイルには触れません）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.rename",
   "status": "supported"
  },
@@ -726,7 +726,7 @@ export const referenceAdvanced = [
   "description": "文字列をファイルとして保存する。",
   "returns": "戻り値なし（ファイルの保存）",
   "example": "",
-  "caution": "実ファイルへの書き込みであり、実ファイル入出力はモデルに無い。",
+  "caution": "モデルFS内のファイルへ文字列を書き込みます。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#File.saveString",
   "status": "supported"
  },
@@ -858,9 +858,9 @@ export const referenceAdvanced = [
   "description": "現在のカーブフィットをプロットする。",
   "returns": "戻り値なし（プロットの表示）",
   "example": "Fit.plot();",
-  "caution": "Fit.plot は Fitter.plot が新規プロットウィンドウを構築する処理であり、その構築仕様（Fitter.java）が未取得のため、表示内容を確定できない。",
+  "caution": "Fitter.plot（ij/plugin/frame/Fitter.java）は CurveFitter.getPlot(100)（ij/measure/CurveFitter.java）のプロットを表示する。タイトル＝式、軸ラベル X／Y、データ列0＝当てはめ曲線（データ x 範囲を等間隔にサンプリングした float 精度の点列、ラベル \"fit\"）、データ列1＝データ点（丸印、ラベル \"data\"）、軸範囲はデータ範囲を曲線側へ最大でデータ幅まで拡張したもの、枠サイズ 600x350、凡例（名前・式・係数・R^2）を相対座標 (0.02, 0.1) に配置、という構成を一次情報で確定し、そのとおり再現する。サンプリング点数は 100（データ点数が多い場合はその点数、上限 1000）。対応範囲の当てはめ（閉形式の式種）でのみ表示できる。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Fit.plot",
-  "status": "unverified"
+  "status": "supported"
  },
  {
   "name": "Fit.logResults",
@@ -891,9 +891,9 @@ export const referenceAdvanced = [
   "description": "(x, y) の画素とつながっていて同じ色の画素を、前景色で塗りつぶす。省略可能な文字列引数に \"8\" を含めると（例: floodFill(x, y, \"8-connected\")）8連結で塗る。塗りつぶし（バケツ）マクロツールの実装に使われる関数。",
   "returns": "戻り値なし（画像への描画）",
   "example": "floodFill(10, 10);",
-  "caution": "塗りつぶし範囲は連結した実際の画素値に依存し、モデルの分布情報からは確定できないため。",
+  "caution": "塗りつぶしの意味論は公式ドキュメントで確定しているが、塗りつぶし範囲は連結した実際の画素値で決まり、モデルの分布情報からは再現できないため。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#floodFill",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "getBoolean",
@@ -935,7 +935,7 @@ export const referenceAdvanced = [
   "description": "Image>Show Info コマンドで表示されるテキストを含む文字列を返す。テキストウィンドウの内容を取得するには getInfo(\"window.contents\") を使う。",
   "returns": "情報テキスト（文字列）",
   "example": "",
-  "caution": "Image>Show Info と同じ文字列を返すが、その全内容（DICOMタグ等のメタデータを含む）はモデルに無い画像情報に依存し、返す文字列を確定できない。",
+  "caution": "Image>Show Info と同じ文字列を返す。生成手順は ij/plugin/ImageInfo.java（公式ソース）で確定したが、本文にはモデルで再現できない実行環境・GUI 状態の値がそのまま混入する: 先頭の ImageJ インスタンス行（Java のバージョンとヒープ使用量を含む）、画像ウィンドウの画面位置（Screen location）、キャンバスの倍率と ScaleToFit、セッションで割り当てられる画像 ID、さらに画像の \"Info\" プロパティ／DICOM メタデータ／JPEG の EXIF（プラグイン読み取り）があれば区切り線付きで前置される。これらを推測で埋めることはしないため、返す文字列を確定できない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#getImageInfo",
   "status": "unverified"
  },
@@ -1022,10 +1022,10 @@ export const referenceAdvanced = [
   "syntax": "IJ.getToolName()",
   "description": "現在選択されているツールの名前を返す。",
   "returns": "ツール名（文字列）",
-  "example": "",
-  "caution": "ツールバーの現在のツールはGUIの操作状態であり、モデル上の意味を持たない（setTool／toolIDも同じ理由で未対応）。",
+  "example": "setTool(\"wand\"); name = IJ.getToolName();",
+  "caution": "setTool で切り替えたツールはモデルでも保持され、その名前を返す（「elliptical」で切り替えた楕円は Toolbar.java の getName どおり「ellipse」と返る）。setTool を一度も使っていない場合は、実行開始時点のツール（GUI の操作状態）が分からないため未確定値になる。ID で指定した場合、同じ実行内で先に名前で切り替えていればそのバリアント名が返るが、楕円（1）と直線（4）の素の ID 指定は GUI のバリアント状態に依存するため未確定値になる。意味論は公式 functions.html と Functions.java／Toolbar.java に基づく（実 ImageJ での照合はしていない）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#IJ.getToolName",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "IJ.getFullVersion",
@@ -1034,9 +1034,9 @@ export const referenceAdvanced = [
   "description": "ImageJのバージョンとビルド番号を文字列として返す（例: \"1.52d11\"）。",
   "returns": "バージョン文字列",
   "example": "",
-  "caution": "書式は VERSION+BUILD と確定するが、モデルの runtime にはビルド番号が無く、返す文字列が確定しない。",
+  "caution": "IJ.java の getFullVersion() は VERSION+BUILD（ビルド番号が無い場合は 99、1桁は 0 埋め）を返す。モデルの対象版 1.54p は公式リポジトリのタグ v1.54p の ImageJ.java で VERSION=\"1.54p\"／BUILD=\"\"（空）と確認できたため、返す文字列は \"1.54p99\" に確定する（他のバージョンの値はモデルに無い）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#IJ.getFullVersion",
-  "status": "unverified"
+  "status": "supported"
  },
  {
   "name": "IJ.freeMemory",
@@ -1056,7 +1056,7 @@ export const referenceAdvanced = [
   "description": "文字列形式では、文字列に対する MD5（または SHA-256）チェックサムを返す。ファイル形式ではファイルに対するチェックサムを返し、filepath がディレクトリまたは無効な場合は \"0\" を返す。",
   "returns": "チェックサム（文字列）",
   "example": "h = IJ.checksum(\"MD5 string\", \"sample\");",
-  "caution": "対応は文字列形式（\"MD5 string\" / \"SHA-256 string\"）のみ。ファイル形式は実ファイルの読み取りが必要なため未対応として停止する。 他の形式: IJ.checksum(\"MD5 file\", filepath)。",
+  "caution": "文字列形式（\"MD5 string\" / \"SHA-256 string\"）とファイル形式（\"MD5 file\" / \"SHA-256 file\"）の両方に対応する。ファイル形式はモデルFS内のファイルを対象に計算する。 他の形式: IJ.checksum(\"MD5 file\", filepath)。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#IJ.checksum",
   "status": "supported"
  },
@@ -1177,9 +1177,9 @@ export const referenceAdvanced = [
   "description": "内部クリップボードの内容をアクティブ画像の指定位置に挿入する。3引数形式では転送モード（\"Copy\"、\"Blend\"、\"Average\"、\"Difference\"、\"Transparent\"、\"Transparent2\"、\"AND\"、\"OR\"、\"XOR\"、\"Add\"、\"Subtract\"、\"Multiply\"、\"Divide\"）を指定する。",
   "returns": "戻り値なし（画像への貼り付け）",
   "example": "Image.paste(10, 10);",
-  "caution": "貼り付け位置の画素合成（貼り付けモードによる混合を含む）は、全画素の値がモデルで確定しないため。",
+  "caution": "貼り付け位置の画素合成（貼り付けモードによる混合を含む）は、全画素の値がモデルで確定しないため再現できない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Image.paste",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "imageCalculator",
@@ -1188,9 +1188,9 @@ export const referenceAdvanced = [
   "description": "Process>Image Calculator ツールを実行する。operator（\"add\"、\"subtract\"、\"multiply\"、\"divide\"、\"and\"、\"or\"、\"xor\"、\"min\"、\"max\"、\"average\"、\"difference\"、\"copy\"）が演算を指定し、img1 と img2 が被演算画像（画像タイトル（文字列）または画像ID（整数））を指定する。operator 文字列には修飾子を最大3つまで含められる: \"create\"（結果を新しいウィンドウに格納）、\"32-bit\"（結果を32ビット浮動小数点にする）、\"stack\"（スタック全体を処理）。",
   "returns": "戻り値なし（画像演算）",
   "example": "imageCalculator(\"add create\", \"image1.tif\", \"image2.tif\");",
-  "caution": "2画像間の画素演算の結果は全画素の値に依存し、モデルの分布情報（buckets／標本画素）からは確定できないため。",
+  "caution": "2画像間の画素演算の意味論は公式ドキュメントで確定しているが、結果は全画素の値で決まり、モデルの分布情報（buckets／標本画素）からは再現できないため。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#imageCalculator",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "is",
@@ -1322,7 +1322,7 @@ export const referenceAdvanced = [
   "example": "List.setMeasurements;\nv = List.getValue(\"Mean\");",
   "caution": "列集合は ALL_STATS+SLICE に固定され確定するが、重心・楕円フィット・Feret 等の空間モーメント系の値はモデルの画素分布表現からは導出できないため。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#List.setMeasurements",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "List.setCommands",
@@ -1331,9 +1331,9 @@ export const referenceAdvanced = [
   "description": "ImageJのメニューコマンド（キー）と、それを実装するプラグイン（値）を読み込む。",
   "returns": "戻り値なし（リストへの読み込み）",
   "example": "",
-  "caution": "メニューコマンドとそれを実装するプラグインの一覧は、インストール済みプラグイン（ホスト環境）に依存し、リストの内容を確定できない。",
+  "caution": "メニューコマンドとそれを実装するプラグインの対応表は、実行環境にインストールされたプラグインで決まる実行環境依存の情報であり、モデルには無いため。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#List.setCommands",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "List.toArrays",
@@ -1903,7 +1903,7 @@ export const referenceAdvanced = [
   "description": "オーバーレイ内の、array にインデックスがある全選択を XOR した結果の選択を作成する。1.53h 以降が必要。",
   "returns": "戻り値なし（選択の作成）",
   "example": "Overlay.xor(newArray(0, 1));",
-  "caution": "複数 ROI の XOR 形状の幾何計算は Roi.java 側にあり、提供された一次情報からは確定できないため。",
+  "caution": "手順は一次情報で確定した: Overlay.xor は ij/gui/Overlay.java から Roi.xor(Roi[])（ij/gui/Roi.java）を呼び、各 ROI を ShapeRoi 化して java.awt.geom.Area の exclusiveOr で順に結合し、最後に trySimplify で単純化した合成 ROI を選択にする。しかし結果の輪郭は AWT の Area 幾何演算（曲線の平坦化を含む）そのもので決まり、モデルの ROI 表現（種類＋座標列）ではその輪郭・種類・座標列を厳密に再現できない。近似形状を返すことはしないため確定できない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Overlay.xor",
   "status": "unverified"
  },
@@ -2090,9 +2090,9 @@ export const referenceAdvanced = [
   "description": "プロット枠の境界を返す（引数の変数へ書き込む）。",
   "returns": "戻り値なし（引数の変数への書き込み）",
   "example": "Plot.getFrameBounds(x, y, w, h);",
-  "caution": "描画枠はフォントメトリクス等に依存するレイアウト計算で決まり、モデルに描画メトリクスが無いため。REF_FNS の拡張だけでは確定しない。",
+  "caution": "描画枠はフォントメトリクス等に依存するレイアウト計算で決まり、モデルに描画メトリクスが無いため。REF_FNS の拡張でも再現できない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Plot.getFrameBounds",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "Plot.setLogScaleX",
@@ -2211,7 +2211,7 @@ export const referenceAdvanced = [
   "description": "開いているプロットウィンドウの書式を現在のプロットへ転用する。",
   "returns": "戻り値なし（書式の転用）",
   "example": "",
-  "caution": "開いている別の実プロットウィンドウから書式を転用する操作であり、モデルは現在のプロットしか持たないため定義できない。",
+  "caution": "モデルでは現在のプロットしか対象にできず、別のプロットウィンドウからの書式転用は再現しない（現在のプロットの表示設定の保存として扱う）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Plot.useTemplate",
   "status": "supported"
  },
@@ -2337,15 +2337,15 @@ export const referenceAdvanced = [
   "status": "supported"
  },
  {
-  "name": "Plot.eneableLive",
+  "name": "Plot.enableLive",
   "category": "測定と結果",
-  "syntax": "Plot.eneableLive(boolean)",
+  "syntax": "Plot.enableLive(boolean)",
   "description": "アクティブなプロットの \"Live\" モードを有効化／無効化する。1.54e 以降が必要。",
   "returns": "戻り値なし（設定）",
-  "example": "",
-  "caution": "公式HTMLの綴り誤り。本体 Functions.java が受理するのは Plot.enableLive で、eneableLive は \"Unrecognized plot function\" になるため。",
+  "example": "Plot.create(\"P\", \"X\", \"Y\"); Plot.enableLive(true);",
+  "caution": "公式HTMLでは Plot.eneableLive と綴りが誤っているが、実在する関数はこちら（Functions.java の doPlot が受理する）。eneableLive は実機でも \"Unrecognized plot function\" になる。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Plot.eneableLive",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "Property.get",
@@ -2585,9 +2585,9 @@ export const referenceAdvanced = [
   "description": "スプラインでフィットした多角形選択を作成または更新する。",
   "returns": "戻り値なし（選択の作成／更新）",
   "example": "Roi.setPolygonSplineAnchors(xs, ys);",
-  "caution": "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列が確定しない。",
+  "caution": "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列を再現できない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Roi.setPolygonSplineAnchors",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "Roi.setPolylineSplineAnchors",
@@ -2596,9 +2596,9 @@ export const referenceAdvanced = [
   "description": "スプラインでフィットした折れ線選択を作成または更新する。",
   "returns": "戻り値なし（選択の作成／更新）",
   "example": "Roi.setPolylineSplineAnchors(xs, ys);",
-  "caution": "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列が確定しない。",
+  "caution": "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列を再現できない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Roi.setPolylineSplineAnchors",
-  "status": "unverified"
+  "status": "unsupported"
  },
  {
   "name": "Roi.getType",
@@ -2959,7 +2959,7 @@ export const referenceAdvanced = [
   "description": "画像、ルックアップテーブル、選択、またはテキストウィンドウを指定したファイルパスへ保存する。パスは \".tif\"、\".jpg\"、\".gif\"、\".zip\"、\".raw\"、\".avi\"、\".bmp\"、\".fits\"、\".png\"、\".pgm\"、\".lut\"、\".roi\"、\".txt\" のいずれかで終わらなければならない。",
   "returns": "戻り値なし（ファイルの保存）",
   "example": "",
-  "caution": "画像・LUT・選択・テキストウィンドウの実ファイルへの保存であり、実ファイル入出力はモデルに無い。",
+  "caution": "画像・LUT・選択・テキストウィンドウをモデル上のファイルとして保存します（実ファイルには保存しません）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#save",
   "status": "supported"
  },
@@ -3036,7 +3036,7 @@ export const referenceAdvanced = [
   "description": "drawString 関数で使うフォントを設定する。第1引数はフォント名で \"SansSerif\"、\"Serif\"、\"Monospaced\" のいずれかにする。第2引数はポイントサイズ。省略可能な第3引数は \"bold\" または \"italic\"（両方も可）を含む文字列で、\"antialiased\" キーワードも含められる。1.54e 以降はテキストのアンチエイリアスが既定で有効で、'no-smoothing' キーワードで無効化する。setFont(\"user\") では Edit>Options>Fonts ウィンドウで定義されたフォントに設定する。",
   "returns": "戻り値なし（フォントの設定）",
   "example": "setFont(\"SansSerif\", 12);",
-  "caution": "フォント名・サイズ・スタイルの設定として扱う。グリフの描画・計測そのもの（drawString／getStringWidth）は未対応。 他の形式: setFont(\"user\")。",
+  "caution": "フォント名・サイズ・スタイルの設定として扱う。グリフの計測そのもの（getStringWidth）は未対応だが、描画（drawString）は対応している。 他の形式: setFont(\"user\")。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#setFont",
   "status": "supported"
  },
@@ -3080,7 +3080,7 @@ export const referenceAdvanced = [
   "description": "アクティブウィンドウを新しい位置へ移動する。4引数形式ではアクティブ画像ウィンドウを移動しサイズ変更する（左上隅が x, y、サイズが width, height）。",
   "returns": "戻り値なし（ウィンドウの移動）",
   "example": "",
-  "caution": "ウィンドウの画面上の位置・サイズはGUIの表示状態であり、モデルに無い。 他の形式: setLocation(x, y, width, height)。",
+  "caution": "位置・サイズはモデル内に記録され、getLocationAndSize で読み戻せる。 他の形式: setLocation(x, y, width, height)。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#setLocation",
   "status": "supported"
  },
@@ -3157,7 +3157,7 @@ export const referenceAdvanced = [
   "description": "指定したツールに切り替える。name は \"rectangle\"、\"roundrect\"、\"elliptical\"、\"brush\"、\"polygon\"、\"freehand\"、\"line\"、\"polyline\"、\"freeline\"、\"arrow\"、\"angle\"、\"point\"、\"multipoint\"、\"wand\"、\"text\"、\"zoom\"、\"hand\"、\"dropper\" のいずれか。ID形式では 0=rectangle、1=oval、2=polygon、3=freehand、4=straight line、5=polyline、6=freeline、7=point、8=wand、9=text、10=unused、11=zoom、12=hand、13=dropper、14=angle、15...21=カスタムツール。",
   "returns": "戻り値なし（ツールの切り替え）",
   "example": "",
-  "caution": "ツールバーのツール切り替えはGUIの操作状態であり、モデル上の意味を持たない（IJ.getToolName／toolIDも同じ理由で未対応）。 他の形式: setTool(id)。",
+  "caution": "切り替えたツールはモデルでも保持され、toolID／IJ.getToolName で読み戻せる。表に無い名称は実 ImageJ と同様にエラー（Unrecognized tool name）になる。大文字小文字は区別しない。他の形式: setTool(id)。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#setTool",
   "status": "supported"
  },
@@ -3454,7 +3454,7 @@ export const referenceAdvanced = [
   "description": "Orthogonal Views がアクティブな場合、その交点を x, y, z に設定する。",
   "returns": "戻り値なし（設定）",
   "example": "",
-  "caution": "直交ビュー（Orthogonal Views）は3つの連動ウィンドウを持つGUI表示機能であり、モデルに無い。",
+  "caution": "Orthogonal Views はモデルで起動できないため、未起動時の実分岐どおり常に 0 を返す。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Stack.setOrthoViews",
   "status": "unsupported"
  },
@@ -3476,7 +3476,7 @@ export const referenceAdvanced = [
   "description": "現在の Orthogonal Views の画像 ID を返し、アクティブなものが無い場合は 0 を返す。",
   "returns": "画像ID（数値）",
   "example": "",
-  "caution": "直交ビュー（Orthogonal Views）は3つの連動ウィンドウを持つGUI表示機能であり、モデルに無い。",
+  "caution": "Orthogonal Views はモデルで起動できないため、未起動時の実分岐どおり常に 0 を返す。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Stack.getOrthoViewsID",
   "status": "supported"
  },
@@ -3552,10 +3552,10 @@ export const referenceAdvanced = [
   "syntax": "String.copy(str)",
   "description": "str をクリップボードにコピーする。",
   "returns": "戻り値なし（コピー）",
-  "example": "",
-  "caution": "OSのクリップボードへのコピーであり、モデルに無い。",
+  "example": "String.copy(\"abc\"); s = String.paste();",
+  "caution": "コピー先は OS のクリップボードではなくモデル内のクリップボード（この実行の中だけ有効）で、String.paste で読み戻せる。意味論は Functions.java に基づく（実 ImageJ での照合はしていない）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#String.copy",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "String.copyResults",
@@ -3564,7 +3564,7 @@ export const referenceAdvanced = [
   "description": "Results テーブル（または選択された行）をクリップボードにコピーする。列見出しは Edit>Options>Input/Output ダイアログの \"Copy column headers\" オプションが有効な場合に含まれる。SetOption(\"CopyHeaders\", boolean) でプログラムから有効／無効を設定できる。",
   "returns": "戻り値なし（コピー）",
   "example": "",
-  "caution": "OSのクリップボードへのコピーであり、モデルに無い。",
+  "caution": "結果表の選択範囲のコピーであり、コピー内容が選択状態と Input/Output オプション（列見出しの有無）に依存するため、モデルでは再現しない。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#String.copyResults",
   "status": "unsupported"
  },
@@ -3585,7 +3585,7 @@ export const referenceAdvanced = [
   "syntax": "String.format(format, n1, n2, ...)",
   "description": "指定した書式と数値を使って書式化した文字列を返す。",
   "returns": "書式化した文字列",
-  "example": "s = String.format(\"%d\", 42);",
+  "example": "s = String.format(\"%.2f\", 3.14159);",
   "caution": "",
   "source": "https://imagej.net/ij/developer/macro/functions.html#String.format",
   "status": "supported"
@@ -3596,10 +3596,10 @@ export const referenceAdvanced = [
   "syntax": "String.paste",
   "description": "クリップボードの内容を返す。",
   "returns": "クリップボードの内容（文字列）",
-  "example": "",
-  "caution": "OSのクリップボードの読み取りであり、モデルに無い。",
+  "example": "String.copy(\"abc\"); s = String.paste();",
+  "caution": "この実行で String.copy が呼ばれていれば、その文字列を返す。呼ばれていない場合は OS のクリップボードの内容（実行環境の状態）が分からないため未確定値になる。括弧なしの String.paste は基礎エンジンの評価経路では未確定値になるため、String.paste() の形で使うこと。意味論は Functions.java に基づく（実 ImageJ での照合はしていない）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#String.paste",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "String.show",
@@ -3839,7 +3839,7 @@ export const referenceAdvanced = [
   "description": "テーブルを保存する。",
   "returns": "戻り値なし（ファイルの保存）",
   "example": "",
-  "caution": "実ファイルへの保存であり、実ファイル入出力はモデルに無い。",
+  "caution": "テーブルをモデルFS内のファイルへ保存します。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Table.save",
   "status": "supported"
  },
@@ -3850,7 +3850,7 @@ export const referenceAdvanced = [
   "description": "テーブルを開く。",
   "returns": "戻り値なし（ファイルを開く）",
   "example": "",
-  "caution": "実ファイルからの読み込みであり、実ファイル入出力はモデルに無い。",
+  "caution": "モデルFS内のファイルからテーブルを読み込みます。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Table.open",
   "status": "supported"
  },
@@ -3905,7 +3905,7 @@ export const referenceAdvanced = [
   "description": "引数が 'false' の場合、列見出し行は保存されない（既定は 'true'）。",
   "returns": "戻り値なし（設定）",
   "example": "Table.saveColumnHeader(false);",
-  "caution": "保存そのもの（Table.save）は未対応。設定の記録として扱う。",
+  "caution": "列見出しを保存するかどうかの設定を記録として扱います。保存そのもの（Table.save）は対応しています。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Table.saveColumnHeader",
   "status": "supported"
  },
@@ -3938,7 +3938,7 @@ export const referenceAdvanced = [
   "description": "現在のテーブルの位置とサイズを設定する。第5引数にタイトルを指定すると他の種類のウィンドウにも働く。",
   "returns": "戻り値なし（ウィンドウの設定）",
   "example": "",
-  "caution": "ウィンドウの画面上の位置・サイズはGUIの表示状態であり、モデルに無い。",
+  "caution": "位置・サイズはテーブルのメタ情報としてモデル内に記録される（表示だけの設定）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#Table.setLocationAndSize",
   "status": "supported"
  },
@@ -3981,10 +3981,10 @@ export const referenceAdvanced = [
   "syntax": "toolID",
   "description": "現在選択されているツールの ID を返す。",
   "returns": "ツールID（数値）",
-  "example": "",
-  "caution": "ツールバーの現在のツールはGUIの操作状態であり、モデル上の意味を持たない（setTool／IJ.getToolNameも同じ理由で未対応）。",
+  "example": "setTool(\"wand\"); id = toolID;",
+  "caution": "setTool で切り替えたツールはモデルでも保持され、その ID を返す。setTool を一度も使っていない場合は、実行開始時点のツール（GUI の操作状態）が分からないため未確定値になる。意味論は公式 functions.html と Functions.java に基づく（実 ImageJ での照合はしていない）。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#toolID",
-  "status": "unsupported"
+  "status": "supported"
  },
  {
   "name": "toScaled",
@@ -4051,7 +4051,7 @@ export const referenceOverrides = [
   "description": "現在の日時を分解して、指定した変数に書き込む。ログへの時刻記録や、処理の所要時間の計測の起点などに使う。",
   "returns": "戻り値なし（処理または引数の変数への書き込み）",
   "example": "getDateAndTime(y, mo, dow, d, h, mi, s, ms);\nprint(h, mi);",
-  "caution": "引数はすべて書き込み先の変数名。month と dayOfWeek は 0 始まりの番号で返る。経過時間の計測には getTime のほうが向く。 高度モードでは、実行時に決まる値（未確定）として扱い対応する。",
+  "caution": "引数はすべて書き込み先の変数名。month と dayOfWeek は 0 始まりの番号で返る。経過時間の計測には getTime のほうが向く。 本アプリでは、実行時に決まる値（未確定）として扱い対応する。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#getDateAndTime",
   "status": "supported"
  },
@@ -4106,7 +4106,7 @@ export const referenceOverrides = [
   "description": "アクティブ画像の座標 (x, y) の画素について、校正済みの値（物理量）を返す。getPixel と異なり密度キャリブレーションが適用される値で、校正されていない画像では生値と一致する。RGB 画像では輝度（グレースケール）値を返し、画像外の座標を指定すると NaN を返す。",
   "returns": "校正済みの画素値（数値）",
   "example": "v = getValue(100, 50);",
-  "caution": "第1引数に \"Mean\" のような測定項目名の文字列を与えると、現在の画像・選択についてのその測定値を返す形式もある（例: getValue(\"Mean\")）。生の格納値が欲しい場合は getPixel を使う。 高度モードでは校正済み画素値と測定項目名形式の両方に対応する。",
+  "caution": "第1引数に \"Mean\" のような測定項目名の文字列を与えると、現在の画像・選択についてのその測定値を返す形式もある（例: getValue(\"Mean\")）。生の格納値が欲しい場合は getPixel を使う。 本アプリでは校正済み画素値と測定項目名形式の両方に対応する。",
   "source": "https://imagej.net/ij/developer/macro/functions.html#getValue",
   "status": "supported"
  },

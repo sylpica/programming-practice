@@ -19,7 +19,7 @@
  *   Stack.getUnits, Stack.getDisplayMode, Stack.getActiveChannels,
  *   Stack.getOrthoViews, Stack.getOrthoViewsIDs, toScaled, toUnscaled,
  *   Table.showArrays。Plot.getFrameBounds は描画メトリクス依存のため
- *   REF 拡張でも確定せず未検証のまま（理由は当該エントリ参照）。
+ *   REF 拡張でも再現できず未対応（E2 で裁定。理由は当該エントリ参照）。
  * - プロパティ形式（File.name, Image.title 等）は基礎のパーサがパス式として
  *   評価し SIM_UNK を返すため到達しない。呼び出し形式で登録したものは、
  *   File.open 等で本ファイルが記録した直近ファイルに対してのみ働く。
@@ -520,11 +520,14 @@ Object.assign(STATE, {
     }
     throw H.err("setMetadata のキー「" + key + "」は使えません", "setMetadata で設定できるのは \"Info\" と \"Label\" だけです。ImageJ ではここでエラーになり止まります。");
   },
-  "getImageInfo": { unverified: "Show Info が生成するテキストの正確な構成（ImagePlus の Info プラグイン側の整形規則）が、提供された一次情報（Functions.java／functions.html）からは確定できないため。" },
+  "getImageInfo": { unverified: "生成手順は ij/plugin/ImageInfo.java（公式ソース）で確定したが、本文には ImageJ インスタンス行（Java のバージョン・ヒープ使用量）、画像ウィンドウの画面位置、キャンバスの倍率・ScaleToFit、セッションで割り当てられる画像 ID などモデルに無い実行環境・GUI 状態の値が混入し、さらに \"Info\" プロパティ／DICOM／EXIF のブロックが前置されうるため、返す文字列を確定できない。" },
   /* ダイアログ入力: 基礎の getNumber／getString／Dialog.getNumber と同じく
    * 「ユーザー入力依存＝未確定値」の慣行に従う（Cancel での終了も基礎は扱わない） */
   "getBoolean": (S, e, args, refs, H) => {
     arity(H, e, "getBoolean", args, 1, 3, "getBoolean(message[, yesLabel, noLabel])");
+    /* D-R10-IJ-9: 公式 getBoolean はカンマがある場合は yes／no 両ラベルを
+       読むため、2引数はエラーになる（1引数か3引数だけ） */
+    if (args.length === 2) throw H.err("getBoolean の引数の数が違います", "書式は getBoolean(message) または getBoolean(message, yesLabel, noLabel) で、引数は1個か3個ですが、2個渡しています。");
     H.step(e.line, "「はい／いいえ」ダイアログを表示します（答えはユーザの入力依存です）");
     return H.unk;
   },
@@ -623,6 +626,19 @@ Object.assign(STATE, {
       H.step(e.line, "getValue：(" + x + ", " + y + ") の画素値はモデルで与えられていないため、値は省略します");
       return H.unk;
     }
+    /* UC-IJ-R16-01 決着・是正（バッチ59）: 公式 Functions.java の
+       getValue() は第1引数のトークン種別（isStringArg: 文字列定数・
+       文字列関数・文字列変数）でキー形／座標形を決めるため、第1引数
+       が文字列の2引数呼び出しはキー形に解釈され、公式では
+       "')' expected" で止まる。従来はこの経路が1引数形の個数
+       エラー（「引数の数が違います」）という虚偽の原因で止まって
+       いたため、真の原因で止める。第1引数が具体的な数値の1引数
+       呼び出しも、キー形（文字列必須）・座標形（2引数必須）の
+       どちらにもならず公式ではエラーになるため同じく止める */
+    if (args.length === 2 && typeof args[0] === "string")
+      throw H.err("getValue の第1引数が文字列のため、キー形 getValue(\"key\") として解釈されます", "実 ImageJ では第1引数が文字列だとキー形になり、2つ目の引数があるとエラーで止まります。座標で画素値を取る場合は getValue(x, y) の両方を数値にしてください。");
+    if (args.length === 1 && typeof args[0] === "number")
+      throw H.err("getValue の第1引数が数値のため、キー形にはなりません", "実 ImageJ では getValue は文字列キー（1引数）か座標（2引数）で使い、第1引数が数値の1引数呼び出しはエラーで止まります。");
     arity(H, e, "getValue", args, 1, 1, "getValue(\"key\") または getValue(x, y)");
     const key = strA(H, args[0]);
     if (key === null) { H.step(e.line, "getValue：キーが未確定のため、値は省略します"); return H.unk; }
@@ -692,6 +708,9 @@ Object.assign(STATE, {
   },
   "setLocation": (S, e, args, refs, H) => {
     arity(H, e, "setLocation", args, 2, 4, "setLocation(x, y[, width, height])");
+    /* D-R10-IJ-9: 公式 setLocation は2引数か4引数だけ（3引数は高さの
+       読み取りでエラーになる） */
+    if (args.length === 3) throw H.err("setLocation の引数の数が違います", "書式は setLocation(x, y) または setLocation(x, y, width, height) で、引数は2個か4個ですが、3個渡しています。");
     guardUnk(H, "setLocation", args.slice(0, 2));
     S.__winLoc = { x: H.numArg(args[0]), y: H.numArg(args[1]), w: args.length > 2 ? H.numArg(args[2]) : undefined, h: args.length > 3 ? H.numArg(args[3]) : undefined };
     H.step(e.line, "アクティブ画像のウィンドウ位置を設定します");
@@ -805,15 +824,25 @@ Object.assign(STATE, {
   /* ---- モデル外の実行・設定系 ---- */
   "exec": { unsupported: "OS コマンドの実行はモデルの外側の副作用であり、標準出力もモデルに保持できないため。" },
   "runMacro": { unsupported: "外部マクロの動的実行は、基礎エンジンの eval／call と同じくモデルで扱わないため。" },
-  "doCommand": { unsupported: "任意のメニューコマンド／プラグインを別スレッドで実行するもので、基礎の run() 相当の委譲経路が高度ハンドラには公開されていないため。" },
+  /* EXP3-Y5: doCommand は基礎の run() と同一のコマンド実行であり、
+     公式関数リファレンスが示す差は実行スレッドだけ（別スレッドで
+     実行し直ちに戻る）。その差はモデルの逐次実行では観測できない
+     ため、H.runCommand（基礎 simRunCmd への委譲口）で run() と
+     同じに実行する。 */
+  "doCommand": (S, e, args, refs, H) => {
+    arity(H, e, "doCommand", args, 1, 1, "doCommand(\"Command\")");
+    if (H.isUnk(args[0]) || typeof args[0] !== "string") throw H.err("未確認：doCommand のコマンド名が未確定です", "後続の画像状態を確定できないため停止します。");
+    H.runCommand(args[0], "");
+    return H.unk;
+  },
   "debug": { unsupported: "マクロデバッガの起動と debug(\"dump\") のシンボル表出力は、インタプリタ内部状態の表示でありモデルに保持できないため。" },
   "dump": { unsupported: "シンボル表・トークン化コード・変数スタックの Log 出力はインタプリタ内部状態の表示であり、モデルに保持できないため。" },
   "saveSettings": { unsupported: "基礎エンジンは ImageJ のオプション／設定状態を保持しておらず、保存すべき設定がモデルに無いため。" },
   "restoreSettings": { unsupported: "基礎エンジンは ImageJ のオプション／設定状態を保持しておらず、復元すべき設定がモデルに無いため。" },
   "newMenu": { unsupported: "カスタムメニューの作成はウィンドウ／メニュー状態の変更であり、モデルに保持できないため。" },
-  "doWand": { unverified: "輪郭トレースで得られる選択の形状は、実際の画素の近傍値の分布に依存し、モデルの分布情報（buckets／標本画素）からは確定できないため。" },
-  "floodFill": { unverified: "塗りつぶし範囲は連結した実際の画素値に依存し、モデルの分布情報からは確定できないため。" },
-  "imageCalculator": { unverified: "2画像間の画素演算の結果は全画素の値に依存し、モデルの分布情報（buckets／標本画素）からは確定できないため。" },
+  "doWand": { unsupported: "ワンドの輪郭トレースの意味論は公式ドキュメントで確定しているが、得られる選択の形状は実際の画素の近傍値の分布で決まり、モデルの分布情報（buckets／標本画素）からは再現できないため。" },
+  "floodFill": { unsupported: "塗りつぶしの意味論は公式ドキュメントで確定しているが、塗りつぶし範囲は連結した実際の画素値で決まり、モデルの分布情報からは再現できないため。" },
+  "imageCalculator": { unsupported: "2画像間の画素演算の意味論は公式ドキュメントで確定しているが、結果は全画素の値で決まり、モデルの分布情報（buckets／標本画素）からは再現できないため。" },
 });
 
 /* ================= Table.* ================= */
@@ -1006,11 +1035,74 @@ Object.assign(STATE, {
     if (H.isUnk(args[0]) || typeof args[0] !== "string") throw H.err("未確認：保存先のパスが未確定です", "モデルに保存先を明示してください。");
     const t = resolveTable(S, e, H, "Table.save", args.length > 1 ? optTitle(H, args[1]) : null, false);
     H.step(e.line, "結果表「" + t.title + "」（" + t.rows.length + " 行）を「" + args[0] + "」に保存します");
-    S.files[args[0]] = { kind: "unknown", source: "測定表の保存内容（整形は未確認）" };
+    /* D-R8-5（収束判定ラウンド第7試行）: 保存形式は ResultsTable.saveAs で
+       確定できる（見出し行＋タブ区切り行。saveColumnHeaders の既定は有効＝
+       !Prefs.dontSaveHeaders）。従来は「整形は未確認」として内容を持たず、
+       直後の Table.open が読み戻せないのに現在の表が残り、別の表が現在の
+       状態では誤った値が読める／範囲外エラーになっていた。テキストとして
+       書き出し、Table.open で読み戻せるようにする。未確定のセル・区切り
+       文字を含む文字列がある場合は、推測で書かず内容を持たない形にする。
+       D-R9-5（第8試行）: 第7試行で「一次情報で確定できない」として残した
+       形式の詳細を ResultsTable.java 原典（v1.54p）で確定し是正する:
+       (1) 見出し行の先頭セルは空文字ではなく半角スペース（getColumnHeadings
+       が " " + 区切りを書く）。(2) パスが .csv/.CSV で終わる場合はカンマ
+       区切りになり、カンマを含む値と空の値は引用符で囲まれる（quoteCommas。
+       Label 列は引用せずカンマを「;」に置換）。(3) saveColumnHeader(false)
+       の見出しなし保存も直列化できる（open 側の全数値見出し規則と対）。
+       (4) Table.showRowNumbers(false) は行番号列を省き、
+       Table.showRowIndexes(true) は行番号を 0 始まりにする（baseRowNumber）。
+       行番号の既定は表示中の表のモデルとして表示あり・1始まり */
+    const m = tmeta(S, t.title);
+    const heads = headingsOf(S, t.title, t.rows);
+    const csv = /\.csv$/i.test(args[0]);
+    let serializable = !H.isUnk(m.saveColumnHeader);
+    if (serializable) {
+      outer: for (const row of t.rows) {
+        if (!row) continue;
+        for (const h of heads) {
+          const v = row[h];
+          if (v === undefined || v === null) continue;
+          if (H.isUnk(v) || (typeof v === "string" && (/[\r\n]/.test(v) || (!csv && v.includes("\t"))))) { serializable = false; break outer; }
+        }
+      }
+    }
+    if (serializable) {
+      const delim = csv ? "," : "\t";
+      const showNums = m.showRowNumbers !== 0;
+      const base = m.showRowIndexes === 1 ? 0 : 1;
+      const lines = [];
+      if (m.saveColumnHeader !== 0 && !(t.rows.length === 0 && heads.length === 0)) {
+        const hc = showNums ? [" "].concat(heads) : heads.slice();
+        lines.push(hc.join(delim));
+      }
+      t.rows.forEach((row, i) => {
+        const cells = [];
+        if (showNums) cells.push(String(i + base));
+        for (const h of heads) {
+          const v = row ? row[h] : undefined;
+          let s = (v === undefined || v === null || (typeof v === "number" && Number.isNaN(v))) ? "" : String(v);
+          if (csv) {
+            if (h === "Label") s = s.replace(/,/g, ";");
+            else if (s.includes(",") || s === "") s = "\"" + s + "\"";
+          }
+          cells.push(s);
+        }
+        lines.push(cells.join(delim));
+      });
+      S.files[args[0]] = { text: lines.length ? lines.join("\n") + "\n" : "", source: "Table.save（結果表の保存）" };
+    } else {
+      S.files[args[0]] = { kind: "unknown", source: "測定表の保存内容（整形は未確認）" };
+    }
     return H.unk;
   },
-  /* モデルファイルのテキストをタブ区切り表として読み込む（結果表の保存形式）。
-   * 先頭列の見出しが空の行は行番号列として読み飛ばす */
+  /* モデルファイルのテキストを区切り表として読み込む（ResultsTable.open）。
+   * D-R9-5（収束判定ラウンド第8試行）: ResultsTable.open 原典（v1.54p）に
+   * 合わせ、(1) 区切りは拡張子で決まる（.csv/.CSV はカンマ、それ以外はタブ。
+   * CSV では引用符内のカンマは区切りにならない）、(2) 1行目の全セルが数値
+   * （または "NaN"）なら見出しではなくデータであり、見出しは C1..Cn に
+   * なる、(3) 行番号列の印は先頭セルの半角スペース、またはタブで始まる行、
+   * (4) 見出しは前後の空白を取り除く、とした。行番号列があり最初の列が
+   * Label のときだけ Label 列を文字列として扱う（open の labels 条件） */
   "Table.open": (S, e, args, refs, H) => {
     arity(H, e, "Table.open", args, 1, 2, "Table.open(path[, title])");
     const path = strA(H, args[0]);
@@ -1027,19 +1119,47 @@ Object.assign(STATE, {
     if (typeof entry.text !== "string") { H.step(e.line, "Table.open：ファイル「" + path + "」の内容がテキストとしてモデルに無いため、表の内容は省略します"); return H.unk; }
     const lines = entry.text.split(/\r\n|\r|\n/).filter((l) => l.length > 0);
     if (!lines.length) { H.step(e.line, "Table.open：ファイルが空のため、空の表「" + title + "」を開きます"); }
-    let heads = lines.length ? lines[0].split("\t") : [];
-    const dropFirst = heads.length > 0 && heads[0] === "";
-    if (dropFirst) heads = heads.slice(1);
+    const csv = /\.csv$/i.test(path);
+    const splitCsvLine = (l) => {
+      const out = []; let cur = "", inQ = false;
+      for (let i = 0; i < l.length; i++) {
+        const ch = l[i];
+        if (ch === "\"") { inQ = !inQ; cur += ch; }
+        else if (ch === "," && !inQ) { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    };
+    const splitLine = csv ? splitCsvLine : (l) => l.split("\t");
+    const unquote = (c) => (csv && c.length >= 2 && c.startsWith("\"") && c.endsWith("\"")) ? c.slice(1, -1) : c;
+    let heads = lines.length ? splitLine(lines[0]) : [];
+    if (heads.length && heads[0].startsWith("\uFEFF")) heads[0] = heads[0].slice(1);
+    const isNumCell = (c) => c === "NaN" || (typeof H.numArg(c) === "number" && !Number.isNaN(H.numArg(c)));
+    let dropFirst = false, firstRow = 1;
+    if (heads.length && heads.every(isNumCell)) {
+      /* 全数値の1行目は見出しではなくデータ（見出しは C1..Cn） */
+      heads = heads.map((_, i) => "C" + (i + 1));
+      firstRow = 0;
+    } else {
+      dropFirst = heads.length > 0 && (heads[0] === " " || lines[0].startsWith("\t"));
+      heads = heads.map((h) => unquote(h.trim()));
+      if (dropFirst) heads = heads.slice(1);
+    }
     const rows = [];
-    for (let i = 1; i < lines.length; i++) {
-      let cells = lines[i].split("\t");
+    for (let i = firstRow; i < lines.length; i++) {
+      let cells = splitLine(lines[i]);
       if (dropFirst) cells = cells.slice(1);
       const row = {};
       heads.forEach((h, j) => {
         const c = j < cells.length ? cells[j] : "";
-        if (h === "Label") row[h] = c;
+        if (dropFirst && j === 0 && h === "Label") row[h] = unquote(c);
         else if (c === "") row[h] = NaN;
-        else { const n = H.numArg(c); row[h] = typeof n === "number" ? n : c; }
+        /* 数値として読めるセルだけを数値にする。読めないセルは実 ImageJ
+           （ResultsTable.open が parseDouble の失敗を番兵値で判定）と同じく
+           文字列の値として保持する。H.numArg は読めない文字列にも NaN
+           （数値型）を返すため、NaN かどうかで判定する */
+        else { const n = H.numArg(c); row[h] = (typeof n === "number" && !Number.isNaN(n)) || c === "NaN" ? n : unquote(c); }
       });
       rows.push(row);
     }
@@ -1237,16 +1357,21 @@ Object.assign(STATE, {
   },
   "List.toArrays": (S, e, args, refs, H) => {
     arity(H, e, "List.toArrays", args, 2, 2, "List.toArrays(keysArray, valuesArray)");
-    if (!Array.isArray(args[0]) || !Array.isArray(args[1])) throw H.err("List.toArrays の引数は2つの配列が必要です", "書式は List.toArrays(keys, values) です。");
+    /* D-R10-IJ-5: REF 接続時は書き戻し先変数へ新しい配列を書き戻す
+       （未宣言変数も実物どおり自動作成される）。REF でない引数（配列
+       リテラル等）は従来どおり中身を置き換える */
+    if (!refs[0] && !Array.isArray(args[0])) throw H.err("List.toArrays の引数は2つの配列が必要です", "書式は List.toArrays(keys, values) です。");
+    if (!refs[1] && !Array.isArray(args[1])) throw H.err("List.toArrays の引数は2つの配列が必要です", "書式は List.toArrays(keys, values) です。");
     const o = listObj(S);
     const keys = Object.keys(o).sort();
-    args[0].length = 0; args[1].length = 0;
-    for (const k of keys) { args[0].push(k); args[1].push(o[k]); }
+    const vals = keys.map((k) => o[k]);
+    if (refs[0]) H.writeRef(refs[0], keys.slice()); else { args[0].length = 0; for (const k of keys) args[0].push(k); }
+    if (refs[1]) H.writeRef(refs[1], vals.slice()); else { args[1].length = 0; for (const v of vals) args[1].push(v); }
     H.step(e.line, "リストのキーと値を辞書順に配列へ書き出します（" + keys.length + " 件）");
     return H.unk;
   },
-  "List.setMeasurements": { unverified: "列集合は ALL_STATS+SLICE に固定され確定するが、重心・楕円フィット・Feret 等の空間モーメント系の値はモデルの画素分布表現からは導出できないため。" },
-  "List.setCommands": { unverified: "メニューコマンドとプラグインの対応表は実行環境（インストール済みプラグイン）に依存し、モデルでは確定できないため。" },
+  "List.setMeasurements": { unsupported: "列集合は ALL_STATS+SLICE に固定され確定するが、重心・楕円フィット・Feret 等の空間モーメント系の値はモデルの画素分布表現からは導出できないため。" },
+  "List.setCommands": { unsupported: "メニューコマンドとプラグインの対応表は、実行環境にインストールされたプラグインで決まる実行環境依存の情報であり、モデルには無いため。" },
 });
 
 /* ================= Property.*（画像ごとのプロパティ） ================= */
@@ -1372,7 +1497,17 @@ Object.assign(STATE, {
     arity(H, e, "Stack.setDimensions", args, 3, 3, "Stack.setDimensions(channels, slices, frames)");
     guardUnk(H, "Stack.setDimensions", args);
     const im = needStack(S, e, H, "Stack.setDimensions");
-    im.channels = intA(H, args[0]); im.zdim = intA(H, args[1]); im.frames = intA(H, args[2]);
+    const nc = intA(H, args[0]), nz = intA(H, args[1]), nt = intA(H, args[2]);
+    /* D-R10-IJ-10: ImagePlus.setDimensions は c*z*t がスタック総数と
+       一致しない場合、次元を (1, 総数, 1) にリセットする。従来は矛盾した
+       次元をそのまま適用していた */
+    const total = stackSizeOf(im);
+    if (nc * nz * nt !== total) {
+      im.channels = 1; im.zdim = total; im.frames = 1;
+      H.step(e.line, "指定された次元の積（" + (nc * nz * nt) + "）がスタックの総数（" + total + "）と一致しないため、次元をチャンネル 1、スライス " + total + "、フレーム 1 にリセットします");
+      return H.unk;
+    }
+    im.channels = nc; im.zdim = nz; im.frames = nt;
     H.step(e.line, "スタックの次元をチャンネル " + im.channels + "、スライス " + im.zdim + "、フレーム " + im.frames + " に設定します");
     return H.unk;
   },
@@ -1637,8 +1772,8 @@ Object.assign(STATE, {
     H.step(e.line, "選択のアンカー点 " + xs.length + " 件を変数に入れます");
     return H.unk;
   },
-  "Roi.setPolygonSplineAnchors": { unverified: "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列が確定しない。" },
-  "Roi.setPolylineSplineAnchors": { unverified: "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列が確定しない。" },
+  "Roi.setPolygonSplineAnchors": { unsupported: "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列を再現できない。" },
+  "Roi.setPolylineSplineAnchors": { unsupported: "スプライン補間式は決定的だが、生成頂点数がキャンバス表示倍率に依存し、モデルに表示倍率の状態が無いため、結果の頂点列を再現できない。" },
   /* Roi の既定色はモデル内に変更経路が無いため、Roi.java の既定 "yellow" で確定 */
   "Roi.getDefaultColor": (S, e, args, refs, H) => {
     arity(H, e, "Roi.getDefaultColor", args, 0, 0, "Roi.getDefaultColor()");
@@ -1725,19 +1860,28 @@ Object.assign(STATE, {
   },
   "Roi.setStrokeColor": (S, e, args, refs, H) => {
     arity(H, e, "Roi.setStrokeColor", args, 1, 3, "Roi.setStrokeColor(color) または Roi.setStrokeColor(r, g, b)");
+    /* D-R10-IJ-9: 公式 getRoiColor は、文字列1引数／パック整数1引数
+       （new Color(rgb)）／RGB 3引数の3形式だけで、2引数は3値目の
+       読み取りでエラーになる。従来は2引数を誤受理して "#ff00NaN" の
+       ような破損色を作り、パック整数1引数も未対応だった */
+    if (args.length === 2) throw H.err("Roi.setStrokeColor の引数の数が違います", "書式は Roi.setStrokeColor(color)、Roi.setStrokeColor(rgb) または Roi.setStrokeColor(r, g, b) で、引数は1個か3個ですが、2個渡しています。");
     guardUnk(H, "Roi.setStrokeColor", args);
     const roi = needRoi(S, e, H, "Roi.setStrokeColor");
     /* 文字列形と RGB 形は排他（後から設定した形が残る） */
-    if (args.length === 1) { roi.strokeColorSpec = needStr(H, e, "Roi.setStrokeColor", args[0], "色"); delete roi.strokeColorRgb; }
+    if (args.length === 1 && typeof args[0] === "number") { const pv = intA(H, args[0]); roi.strokeColorRgb = [(pv >> 16) & 255, (pv >> 8) & 255, pv & 255]; delete roi.strokeColorSpec; }
+    else if (args.length === 1) { roi.strokeColorSpec = needStr(H, e, "Roi.setStrokeColor", args[0], "色"); delete roi.strokeColorRgb; }
     else { roi.strokeColorRgb = [intA(H, args[0]), intA(H, args[1]), intA(H, args[2])]; delete roi.strokeColorSpec; }
     H.step(e.line, "選択の輪郭色を設定します");
     return H.unk;
   },
   "Roi.setFillColor": (S, e, args, refs, H) => {
     arity(H, e, "Roi.setFillColor", args, 1, 3, "Roi.setFillColor(color) または Roi.setFillColor(r, g, b)");
+    /* D-R10-IJ-9: Roi.setStrokeColor と同じ getRoiColor の3形式だけ */
+    if (args.length === 2) throw H.err("Roi.setFillColor の引数の数が違います", "書式は Roi.setFillColor(color)、Roi.setFillColor(rgb) または Roi.setFillColor(r, g, b) で、引数は1個か3個ですが、2個渡しています。");
     guardUnk(H, "Roi.setFillColor", args);
     const roi = needRoi(S, e, H, "Roi.setFillColor");
-    if (args.length === 1) { roi.fillColorSpec = needStr(H, e, "Roi.setFillColor", args[0], "色"); delete roi.fillColorRgb; }
+    if (args.length === 1 && typeof args[0] === "number") { const pv = intA(H, args[0]); roi.fillColorRgb = [(pv >> 16) & 255, (pv >> 8) & 255, pv & 255]; delete roi.fillColorSpec; }
+    else if (args.length === 1) { roi.fillColorSpec = needStr(H, e, "Roi.setFillColor", args[0], "色"); delete roi.fillColorRgb; }
     else { roi.fillColorRgb = [intA(H, args[0]), intA(H, args[1]), intA(H, args[2])]; delete roi.fillColorSpec; }
     /* Roi.setFillColor の実副作用: 面 ROI に塗り色を設定すると線色は null に戻る */
     if (["rectangle", "oval", "polygon", "freehand", "traced", "composite"].includes(roi.type)) {
@@ -1811,6 +1955,8 @@ Object.assign(STATE, {
   },
   "Roi.setPosition": (S, e, args, refs, H) => {
     arity(H, e, "Roi.setPosition", args, 1, 3, "Roi.setPosition(slice) または Roi.setPosition(channel, slice, frame)");
+    /* D-R10-IJ-9: 公式 setRoiPosition は1引数か3引数だけ（2引数はエラー） */
+    if (args.length === 2) throw H.err("Roi.setPosition の引数の数が違います", "書式は Roi.setPosition(slice) または Roi.setPosition(channel, slice, frame) で、引数は1個か3個ですが、2個渡しています。");
     guardUnk(H, "Roi.setPosition", args);
     const roi = needRoi(S, e, H, "Roi.setPosition");
     if (args.length === 1) roi.zpos = intA(H, args[0]);
@@ -2023,6 +2169,8 @@ Object.assign(STATE, {
   },
   "RoiManager.setPosition": (S, e, args, refs, H) => {
     arity(H, e, "RoiManager.setPosition", args, 1, 3, "RoiManager.setPosition(slice) または RoiManager.setPosition(channel, slice, frame)");
+    /* D-R10-IJ-9: 公式 setRoiManagerPosition は1引数か3引数だけ（2引数はエラー） */
+    if (args.length === 2) throw H.err("RoiManager.setPosition の引数の数が違います", "書式は RoiManager.setPosition(slice) または RoiManager.setPosition(channel, slice, frame) で、引数は1個か3個ですが、2個渡しています。");
     guardUnk(H, "RoiManager.setPosition", args);
     for (const i of rmTargets(S)) {
       const r = S.roiList[i]; if (!r) continue;
@@ -2068,6 +2216,9 @@ Object.assign(STATE, {
    * 対応範囲は line／point／polygon／rectangle。それ以外は形状を挙げて停止 */
   "RoiManager.rotate": (S, e, args, refs, H) => {
     arity(H, e, "RoiManager.rotate", args, 1, 3, "RoiManager.rotate(angle[, xcenter, ycenter])");
+    /* D-R10-IJ-9: 公式 doRoiManager の rotate は角度のみか角度＋中心2値の
+       3引数だけで、2引数は最後の引数の読み取りでエラーになる */
+    if (args.length === 2) throw H.err("RoiManager.rotate の引数の数が違います", "書式は RoiManager.rotate(angle) または RoiManager.rotate(angle, xcenter, ycenter) で、引数は1個か3個ですが、2個渡しています。");
     guardUnk(H, "RoiManager.rotate", args);
     const angle = H.numArg(args[0]);
     const hasCenter = args.length === 3;
@@ -2251,8 +2402,14 @@ Object.assign(STATE, {
   },
   "Overlay.setPosition": (S, e, args, refs, H) => {
     arity(H, e, "Overlay.setPosition", args, 1, 3, "Overlay.setPosition(slice) または Overlay.setPosition(channel, slice, frame)");
+    /* D-R10-IJ-9: 公式 overlaySetPosition は1引数か3引数だけで、2引数は
+       区切り不足でエラーになる（中抜け受理の是正） */
+    if (args.length === 2) throw H.err("Overlay.setPosition の引数の数が違います", "書式は Overlay.setPosition(slice) または Overlay.setPosition(channel, slice, frame) で、引数は1個か3個ですが、2個渡しています。");
     guardUnk(H, "Overlay.setPosition", args);
     const im = needOverlay(S, e, H, "Overlay.setPosition");
+    /* D-R10-IJ-1: 公式 overlaySetPosition は要素数0なら何もせず戻る。
+       従来は末尾要素が undefined になり JS ホスト例外で落ちていた */
+    if (!im.__overlay || im.__overlay.length === 0) { H.step(e.line, "オーバーレイが空のため、位置は設定されません"); return H.unk; }
     const item = im.__overlay[im.__overlay.length - 1];
     if (args.length === 1) item.zpos = intA(H, args[0]);
     else { item.cpos = intA(H, args[0]); item.zpos = intA(H, args[1]); item.tpos = intA(H, args[2]); }
@@ -2376,7 +2533,9 @@ Object.assign(STATE, {
     return H.unk;
   },
   "Overlay.fill": (S, e, args, refs, H) => {
-    arity(H, e, "Overlay.fill", args, 0, 2, "Overlay.fill([foreground[, background]])");
+    /* D-R10-IJ-9: 公式 Overlay.fill は前景色（getColor）が必須で1〜2引数。
+       0引数は色の読み取りでエラーになる */
+    arity(H, e, "Overlay.fill", args, 1, 2, "Overlay.fill(foreground[, background])");
     const im = needOverlay(S, e, H, "Overlay.fill");
     H.step(e.line, "オーバーレイを画像へ焼き込みます（焼き込み後の個別画素値はモデルで確定しないため、画素の読み取りには反映しません）");
     return H.unk;
@@ -2456,7 +2615,7 @@ Object.assign(STATE, {
     H.step(e.line, "オーバーレイ要素 " + ix + " の外接矩形を変数に入れます");
     return H.unk;
   },
-  "Overlay.xor": { unverified: "複数 ROI の XOR 形状の幾何計算は Roi.java 側にあり、提供された一次情報からは確定できないため。" },
+  "Overlay.xor": { unverified: "手順は Roi.xor（ij/gui/Roi.java）で確定したが、結果の輪郭は各 ROI を ShapeRoi 化したうえでの java.awt.geom.Area の exclusiveOr と trySimplify で決まり、AWT の幾何演算（曲線の平坦化を含む）をモデルの ROI 表現では厳密に再現できないため。" },
   "Overlay.flatten": { unsupported: "オーバーレイを焼き込んだ新しい画像を生成する操作であり、その画素内容をモデルでは保持できないため。" },
   "Overlay.cropAndSave": { unsupported: "各 ROI の切り抜きを実ファイルへ書き出す操作であり、モデルファイル系では扱わないため。" },
 });
@@ -2614,14 +2773,18 @@ Object.assign(STATE, {
   },
   "Plot.getValues": (S, e, args, refs, H) => {
     arity(H, e, "Plot.getValues", args, 2, 2, "Plot.getValues(xArray, yArray)");
-    if (!Array.isArray(args[0]) || !Array.isArray(args[1])) throw H.err("Plot.getValues の引数は2つの配列が必要です", "書式は Plot.getValues(xvalues, yvalues) です。");
+    /* D-R10-IJ-5: REF 接続時は書き戻し先変数へ新しい配列を書き戻す
+       （未宣言変数も実物どおり自動作成される） */
+    if (!refs[0] && !Array.isArray(args[0])) throw H.err("Plot.getValues の引数は2つの配列が必要です", "書式は Plot.getValues(xvalues, yvalues) です。");
+    if (!refs[1] && !Array.isArray(args[1])) throw H.err("Plot.getValues の引数は2つの配列が必要です", "書式は Plot.getValues(xvalues, yvalues) です。");
     const p = S.__plotShown;
     if (!p) throw H.err("Plot.getValues には表示済みのプロットが必要です",
       "ImageJ では \"No plot or histogram window\" エラーになり止まります。Plot.show で表示したプロットのデータだけが対象です。");
     const ds = p.datasets[0];
-    args[0].length = 0; args[1].length = 0;
-    if (ds) { for (const v of ds.x) args[0].push(v); for (const v of ds.y) args[1].push(v); }
-    H.step(e.line, "表示済みプロットの最初のデータ列（" + (ds ? ds.y.length : 0) + " 点）を配列に入れます");
+    const xs = ds ? ds.x.slice() : [], ys = ds ? ds.y.slice() : [];
+    if (refs[0]) H.writeRef(refs[0], xs); else { args[0].length = 0; for (const v of xs) args[0].push(v); }
+    if (refs[1]) H.writeRef(refs[1], ys); else { args[1].length = 0; for (const v of ys) args[1].push(v); }
+    H.step(e.line, "表示済みプロットの最初のデータ列（" + ys.length + " 点）を配列に入れます");
     return H.unk;
   },
   "Plot.show": (S, e, args, refs, H) => {
@@ -2698,16 +2861,20 @@ Object.assign(STATE, {
     return H.unk;
   },
   "Plot.setColor": (S, e, args, refs, H) => {
-    arity(H, e, "Plot.setColor", args, 1, 3, "Plot.setColor(color) または Plot.setColor(r, g, b)");
+    /* D-R10-IJ-9: 公式 setPlotColor は getColor() の色文字列1〜2引数だけ
+       （2つ目は2色目の色文字列）。RGB 3引数形式は存在しない */
+    arity(H, e, "Plot.setColor", args, 1, 2, "Plot.setColor(color[, color2])");
     const p = needPlotAny(S, e, H, "Plot.setColor");
-    p.nextColor = args.length === 1 ? strA(H, args[0]) : [intA(H, args[0]), intA(H, args[1]), intA(H, args[2])];
+    p.nextColor = args.length === 1 ? strA(H, args[0]) : [strA(H, args[0]), strA(H, args[1])];
     H.step(e.line, "次に追加するデータ列の色を設定します（表示だけの設定です）");
     return H.unk;
   },
   "Plot.setBackgroundColor": (S, e, args, refs, H) => {
-    arity(H, e, "Plot.setBackgroundColor", args, 1, 3, "Plot.setBackgroundColor(color) または Plot.setBackgroundColor(r, g, b)");
+    /* D-R10-IJ-9: 公式 setPlotBackgroundColor は getColor() の色文字列
+       1引数だけ。RGB 3引数形式は存在しない */
+    arity(H, e, "Plot.setBackgroundColor", args, 1, 1, "Plot.setBackgroundColor(color)");
     const p = needPlotAny(S, e, H, "Plot.setBackgroundColor");
-    p.bgColor = args.length === 1 ? strA(H, args[0]) : [intA(H, args[0]), intA(H, args[1]), intA(H, args[2])];
+    p.bgColor = strA(H, args[0]);
     H.step(e.line, "プロットの背景色を設定します（表示だけの設定です）");
     return H.unk;
   },
@@ -2787,10 +2954,14 @@ Object.assign(STATE, {
     H.step(e.line, "プロットのオプションを設定します（表示だけの設定です）");
     return H.unk;
   },
+  /* IJ-R27-07（バッチ70）: 公式 fromPlot（Functions.java L2609〜）は
+   * ちょうど1引数（タイトル文字列、または画像ID）を必須とする。
+   * 従来の arity(0,0) は公式と反転していた（正当な1引数形が停止し、
+   * 引数なしが通っていた） */
   "Plot.useTemplate": (S, e, args, refs, H) => {
-    arity(H, e, "Plot.useTemplate", args, 0, 0, "Plot.useTemplate()");
+    arity(H, e, "Plot.useTemplate", args, 1, 1, "Plot.useTemplate(\"plot name\" or id)");
     needPlotAny(S, e, H, "Plot.useTemplate");
-    H.step(e.line, "現在のプロットの設定をテンプレートとして保存します（表示設定の保存のみで、データは変わりません）");
+    H.step(e.line, "指定したプロットの表示設定を、現在のプロットのテンプレートとして適用します（データは変わりません）");
     return H.unk;
   },
   "Plot.drawLine": (S, e, args, refs, H) => {
@@ -2840,7 +3011,7 @@ Object.assign(STATE, {
     H.step(e.line, "プロットの軸範囲（明示設定値）を変数に入れます");
     return H.unk;
   },
-  "Plot.getFrameBounds": { unverified: "描画枠はフォントメトリクス等に依存するレイアウト計算で決まり、モデルに描画メトリクスが無いため。REF_FNS の拡張だけでは確定しない。" },
+  "Plot.getFrameBounds": { unsupported: "描画枠はフォントメトリクス等に依存するレイアウト計算で決まり、モデルに描画メトリクスが無いため。REF_FNS の拡張でも再現できない。" },
   /* Plot.addHistogram: Plot.java の手順そのまま（NaN 除去→binWidth<=0 なら
    * 母標準偏差から Scott の式→modCenter で firstBin を決め 0.499 条件で
    * 両端を広げ、各値を round((val−firstBin)/binWidth) のビンへ）。
@@ -2895,10 +3066,33 @@ Object.assign(STATE, {
   "Plot.appendToStack": { unsupported: "プロットをスタックウィンドウへ追加する操作であり、そのウィンドウ状態をモデルでは保持できないため。" },
   "Plot.drawBoxes": { unsupported: "本体 Functions.java の doPlot に drawBoxes の分岐が無く、実機でも \"Unrecognized plot function\" になる（公式HTMLの記載は drawShapes の種別 'boxes' の説明）。箱ひげ図は Plot.drawShapes(\"boxes…\") で描く。" },
   "Plot.eneableLive": { unsupported: "公式HTMLの綴り誤り。本体 Functions.java が受理するのは Plot.enableLive で、eneableLive は \"Unrecognized plot function\" になるため。" },
+  /* D-R10-IJ-11(d): 実在する正綴り Plot.enableLive（Functions.java の
+     doPlot の enableLive 分岐）。従来はカタログにもエンジンにも無く
+     「定義されていない関数」という虚偽原因で止まっていた。Live モードは
+     表示済みプロットへのデータ追加を即時反映する表示設定で、モデルでは
+     プロットの状態として記録する */
+  "Plot.enableLive": (S, e, args, refs, H) => {
+    arity(H, e, "Plot.enableLive", args, 1, 1, "Plot.enableLive(boolean)");
+    const p = needPlotAny(S, e, H, "Plot.enableLive");
+    p.live = H.isUnk(args[0]) ? H.unk : (H.truthy(args[0]) ? 1 : 0);
+    H.step(e.line, "プロットの Live モードを" + (p.live === 1 ? "有効" : p.live === 0 ? "無効" : "設定") + "にします（表示だけの設定です）");
+    return H.unk;
+  },
 });
 
 /* ================= File.*（モデルFS上で定義できるものだけ） ================= */
 function fileEntry(S, path) { return Object.prototype.hasOwnProperty.call(S.files, path) ? S.files[path] : undefined; }
+/* 実 ImageJ の File.openAsRawString はバイト単位で読み、各バイトをそのまま
+ * 1文字として返す（Functions.openAsRawString）。モデルFSのテキストは
+ * UTF-8 でバイト化し、先頭 n バイトをバイト→文字で返す。全体が n バイト
+ * 以下なら、モデルのテキスト表現のまま返す */
+function rawBytesSlice(text, n) {
+  const bytes = new TextEncoder().encode(text);
+  if (bytes.length <= n) return text;
+  let s = "";
+  for (let i = 0; i < n; i++) s += String.fromCharCode(bytes[i]);
+  return s;
+}
 function knownPlace(S, path) { return Object.values(S.directories).some((d) => typeof d === "string" && path.startsWith(d)); }
 function isDirPath(S, path) {
   const nd = path.endsWith("/") ? path : path + "/";
@@ -3146,9 +3340,17 @@ Object.assign(STATE, {
     if (entry) {
       S.__lastFile = path;
       if (typeof entry.text === "string") {
+        /* D-R9-6（収束判定ラウンド第8試行）: 実 ImageJ の openAsRawString は
+           バイト数（第2引数）が明示された場合は .txt でも先頭 count バイト
+           だけを返す（Functions.openAsRawString: .txt を全量読むのは
+           !specifiedMax のときだけ。既定の上限は 5000 バイト）。従来は
+           .txt では個数を無視して全文を返していた */
+        if (args.length > 1) {
+          const max = intA(H, args[1]);
+          return typeof max === "number" ? rawBytesSlice(entry.text, Math.max(0, max)) : entry.text;
+        }
         if (path.toLowerCase().endsWith(".txt")) return entry.text;
-        const max = args.length > 1 ? intA(H, args[1]) : 5000;
-        return typeof max === "number" ? entry.text.slice(0, Math.max(0, max)) : entry.text;
+        return rawBytesSlice(entry.text, 5000);
       }
       H.step(e.line, "File.openAsRawString：ファイル「" + path + "」の内容はテキストとしてモデルに無いため、値は省略します");
       return H.unk;
@@ -3180,7 +3382,7 @@ Object.assign(STATE, {
     H.step(e.line, "選択範囲（なければ画像全体）を内部クリップボードにコピーします");
     return H.unk;
   },
-  "Image.paste": { unverified: "貼り付け位置の画素合成（貼り付けモードによる混合を含む）は、全画素の値がモデルで確定しないため。" },
+  "Image.paste": { unsupported: "貼り付け位置の画素合成（貼り付けモードによる混合を含む）は、全画素の値がモデルで確定しないため再現できない。" },
 });
 
 /* ================= Fit.* ================= */
@@ -3286,6 +3488,44 @@ function fitRSquared(fit) {
   const den = fit.sumY2 - fit.sumY * fit.sumY / fit.sumW;
   return den <= 0 ? 0 : 1 - fit.sse / den;
 }
+/* IJ.d2s(n, decimalPlaces) 相当（IJ.java）: DecimalFormat の df 配列
+ * （df[0] のみ HALF_UP、それ以外は HALF_EVEN）で小数部は指定桁ちょうど、
+ * 末尾ゼロは切り捨てない。基礎エンジンの simFmtFixed と同じ丸め方にする */
+function ijD2sFixed(x, d) {
+  if (typeof x !== "number" || Number.isNaN(x)) return "NaN";
+  if (!isFinite(x)) return x > 0 ? "Infinity" : "-Infinity";
+  if (x === 3.4028234663852886e+38) return "3.4e38"; /* Float.MAX_VALUE */
+  if (d > 9) d = 9;
+  if (d < 0) d = 0;
+  const neg = x < 0, ax = Math.abs(x), p = Math.pow(10, d);
+  let fl = Math.floor(ax * p);
+  const frac = ax * p - fl;
+  if (frac > 0.5 + 1e-9) fl++;
+  else if (frac >= 0.5 - 1e-9 && (d === 0 || fl % 2 === 1)) fl++;
+  let s = String(fl);
+  if (d > 0) { while (s.length <= d) s = "0" + s; s = s.slice(0, s.length - d) + "." + s.slice(s.length - d); }
+  return (neg ? "-" : "") + s;
+}
+/* DecimalFormat("0.000…E0") 相当（IJ.d2s で負の桁数＝有効数字を指定した
+ * ときの指数表記）。基礎エンジンの simSci2 と同じ作りにする */
+function ijD2sSci(x, k) {
+  if (x === 0) return "0." + "000000000".slice(0, k) + "E0";
+  let ex = Math.floor(Math.log10(Math.abs(x)));
+  let ms = ijD2sFixed(x / Math.pow(10, ex), k);
+  const ten = "10." + "000000000".slice(0, k);
+  if (ms === ten || ms === "-" + ten) { ms = (x < 0 ? "-1." : "1.") + "000000000".slice(0, k); ex++; }
+  return ms + "E" + ex;
+}
+/* IJ.d2s(x, significantDigits, maxDigits) 相当（IJ.java の3引数版） */
+function ijD2sSig(x, sig, max) {
+  if (typeof x !== "number" || Number.isNaN(x)) return "NaN";
+  if (!isFinite(x)) return x > 0 ? "Infinity" : "-Infinity";
+  const magnitude = Math.ceil(Math.log10(Math.abs(x)) + 0.223 * Math.pow(10, -max));
+  let decimals = x === 0 ? 0 : max - magnitude;
+  if (decimals < 0 || magnitude < sig + 1 - max) return ijD2sSci(x, sig);
+  if (decimals > sig) decimals = Math.max(sig, decimals - max + sig);
+  return ijD2sFixed(x, decimals);
+}
 function fitNeedFitter(S, e, H, name) {
   if (!S.__fit) throw H.err("No fit", "ImageJ では \"No fit\" エラーになり止まります。先に Fit.doFit で当てはめを行ってください。");
   return S.__fit;
@@ -3317,6 +3557,16 @@ function fitDoFit(S, e, H, name, args, weighted) {
   if (xs.length !== ys.length) throw H.err(name + "：x 配列と y 配列の長さが違います", "ImageJ では \"Arrays not same length\" エラーになり止まります。");
   if (xs.length === 0) throw H.err(name + "：データ点がありません", "ImageJ では \"Zero length array\" エラーになり止まります。");
   let weights = null;
+  /* CurveFitter のコンストラクタは NaN を含む点の組を除去して保持し、
+   * 回帰・合計・Fit.plot のすべてがこの除去済み点列を対象にする
+   * （CurveFitter.java コンストラクタ／doRegression／calculateSumYandY2）。
+   * CONV-R2-VBAIJ（RG-708 是正）: 以前は回帰だけが生の xs／ys を使って
+   * おり、NaN ペアがあるとパラメータが NaN に汚染されていた。重みは
+   * 実物どおり除去済み点列の位置で元の重み配列を引く（setWeights の
+   * 意味論: 重み配列はコンストラクタへ渡した生の配列のまま保持され、
+   * 除去済み添字で参照される）。 */
+  const cxs = [], cys = [];
+  for (let i = 0; i < xs.length; i++) if (!Number.isNaN(xs[i] + ys[i])) { cxs.push(xs[i]); cys.push(ys[i]); }
   if (args.length === 4) {
     const a3 = fitNumArr(H, e, name, args[3], weighted ? "重み配列" : "初期値配列");
     if (weighted) {
@@ -3329,24 +3579,24 @@ function fitDoFit(S, e, H, name, args, weighted) {
   let params = null, sumW = 0, sumY = 0, sumY2 = 0, sse = 0;
   if (index === 0) {
     /* Straight Line: 加重最小二乗の閉形式（CurveFitter.doRegression） */
-    const w = weights || xs.map(() => 1);
+    const w = weights || cxs.map(() => 1);
     let sx = 0, sxx = 0, sxy = 0;
-    for (let i = 0; i < xs.length; i++) {
-      sumW += w[i]; sx += w[i] * xs[i]; sumY += w[i] * ys[i];
-      sxx += w[i] * xs[i] * xs[i]; sxy += w[i] * xs[i] * ys[i]; sumY2 += w[i] * ys[i] * ys[i];
+    for (let i = 0; i < cxs.length; i++) {
+      sumW += w[i]; sx += w[i] * cxs[i]; sumY += w[i] * cys[i];
+      sxx += w[i] * cxs[i] * cxs[i]; sxy += w[i] * cxs[i] * cys[i]; sumY2 += w[i] * cys[i] * cys[i];
     }
     const slope = (sxy - sx * sumY / sumW) / (sxx - sx * sx / sumW);
     const offset = (sumY - slope * sx) / sumW;
     params = [offset, slope];
-    for (let i = 0; i < xs.length; i++) { const r = ys[i] - (offset + slope * xs[i]); sse += w[i] * r * r; }
+    for (let i = 0; i < cxs.length; i++) { const r = cys[i] - (offset + slope * cxs[i]); sse += w[i] * r * r; }
   } else if (index === 15 || index === 16) {
     /* modified fit types: 対数変換して直線回帰し、切片を元へ戻す。
      * rSquared 用の合計は変換後データで取る（CurveFitter の実挙動） */
     const tx = [], ty = [];
     let ySign = 0;
-    for (let i = 0; i < xs.length; i++) {
-      let x = xs[i];
-      const y = ys[i];
+    for (let i = 0; i < cxs.length; i++) {
+      let x = cxs[i];
+      const y = cys[i];
       if (index === 16) {
         if (x === 0 && y === 0) continue; /* restrictPower: (0,0) は読み飛ばす */
         if (x <= 0) throw H.err(name + "：Power 回帰では x が 0 以下の点は扱えません", "CurveFitter では対数が取れない点があると当てはめがエラーになります。");
@@ -3371,17 +3621,17 @@ function fitDoFit(S, e, H, name, args, weighted) {
   } else {
     /* 多項式: 正規方程式による厳密な最小二乗解（重み付きも閉形式） */
     const degree = FIT_NPARAMS[index] - 1;
-    if (xs.length < degree + 1)
-      throw H.err(name + "：データ点（" + xs.length + "）がパラメータ数（" + (degree + 1) + "）より少ないため当てはめできません", "点の数以上の係数は決まりません。");
-    params = fitPolyParams(xs, ys, degree, weights);
+    if (cxs.length < degree + 1)
+      throw H.err(name + "：データ点（" + cxs.length + "）がパラメータ数（" + (degree + 1) + "）より少ないため当てはめできません", "点の数以上の係数は決まりません。");
+    params = fitPolyParams(cxs, cys, degree, weights);
     if (!params) throw H.err(name + "：正規方程式が特異で解が決まりません", "x の値が重複している等、係数を一意に決められないデータです。");
-    for (let i = 0; i < xs.length; i++) {
+    for (let i = 0; i < cxs.length; i++) {
       const w = weights ? weights[i] : 1;
-      sumW += w; sumY += w * ys[i]; sumY2 += w * ys[i] * ys[i];
-      const r = ys[i] - fitEval(index, params, xs[i]); sse += w * r * r;
+      sumW += w; sumY += w * cys[i]; sumY2 += w * cys[i] * cys[i];
+      const r = cys[i] - fitEval(index, params, cxs[i]); sse += w * r * r;
     }
   }
-  const fit = { index, params, sumW, sumY, sumY2, sse };
+  const fit = { index, params, sumW, sumY, sumY2, sse, xs: cxs, ys: cys };
   S.__fit = fit;
   H.step(e.line, "「" + dispName + "」でカーブフィットを行います（a=" + H.fmt(params[0]) + (params.length > 1 ? ", b=" + H.fmt(params[1]) : "") + (params.length > 2 ? " ほか " + (params.length - 2) + " 個" : "") + "）");
   if (S.__fitLog) {
@@ -3448,11 +3698,57 @@ Object.assign(STATE, {
     H.step(e.line, "組み込み式 " + ix + " 番（" + FIT_LIST[ix] + "）の名前・式を変数に入れます");
     return NaN;
   },
+  /* EXP2-X6: Fitter.plot は cf.getPlot(100) のプロットを表示する
+   * （ij/plugin/frame/Fitter.java）。構築手順は CurveFitter.getPlot(100)
+   * （ij/measure/CurveFitter.java）の一次情報で確定した: タイトル＝式、
+   * 軸ラベル X／Y、データ列0＝当てはめ曲線（float 精度のサンプリング、
+   * ラベル "fit"）、データ列1＝データ点（CIRCLE、ラベル "data"）、
+   * 軸範囲はデータ範囲を曲線側へ最大でデータ幅まで拡張、枠 600x350、
+   * 凡例ラベル（名前・式・係数・R^2）を相対座標 (0.02, 0.1) に置く。
+   * INITIALIZATION_FAILURE 分岐はモデルの doFit 成功時には到達しない
+   * （対応式種は閉形式のみで初期化失敗にならない）。 */
   "Fit.plot": (S, e, args, refs, H) => {
     arity(H, e, "Fit.plot", args, 0, 0, "Fit.plot");
-    fitNeedFitter(S, e, H, "Fit.plot");
-    throw H.err("未検証：Fit.plot は意味論を一次情報で確定できていないため停止します",
-      "Fit.plot は Fitter.plot が新規プロットウィンドウを構築する処理であり、その構築仕様（Fitter.java）が未取得のため、表示内容を確定できない。");
+    const fit = fitNeedFitter(S, e, H, "Fit.plot");
+    const xs = fit.xs, ys = fit.ys;
+    let npoints = 100;
+    if (npoints < xs.length) npoints = xs.length;
+    if (npoints > 1000) npoints = 1000;
+    let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      if (xs[i] < xmin) xmin = xs[i];
+      if (xs[i] > xmax) xmax = xs[i];
+      if (ys[i] < ymin) ymin = ys[i];
+      if (ys[i] > ymax) ymax = ys[i];
+    }
+    /* px は float 配列: xmin から inc ずつ加算した値を float 化して格納し、
+     * py はその float 値で f を評価して float 化する（getPlot の手順どおり） */
+    const px = [], py = [];
+    const inc = (xmax - xmin) / (npoints - 1);
+    let tmp = xmin;
+    for (let i = 0; i < npoints; i++) { px.push(Math.fround(tmp)); tmp += inc; }
+    for (let i = 0; i < npoints; i++) py.push(Math.fround(fitEval(fit.index, fit.params, px[i])));
+    let pyMin = Infinity, pyMax = -Infinity;
+    for (const v of py) { if (v < pyMin) pyMin = v; if (v > pyMax) pyMax = v; }
+    const dataRange = ymax - ymin;
+    const ylo = Math.max(ymin - dataRange, Math.min(ymin, pyMin));
+    const yhi = Math.min(ymax + dataRange, Math.max(ymax, pyMax));
+    const letters = "abcdefghi";
+    let legend = FIT_LIST[fit.index] + "\n" + FIT_FORMULA[fit.index] + "\n";
+    for (let i = 0; i < fit.params.length; i++) legend += letters[i] + " = " + ijD2sSig(fit.params[i], 5, 9) + "\n";
+    legend += "R^2 = " + ijD2sFixed(fitRSquared(fit), 4) + "\n";
+    S.__plotShown = {
+      title: FIT_FORMULA[fit.index], xLabel: "X", yLabel: "Y",
+      datasets: [
+        { shape: "line", x: px, y: py, err: null, label: "fit" },
+        { shape: "circle", x: xs.slice(), y: ys.slice(), err: null, label: "data" },
+      ],
+      texts: [{ text: legend, x: 0.02, y: 0.1 }],
+      limits: [xmin, xmax, ylo, yhi], limitsAuto: false,
+      logX: 0, logY: 0, frozen: 0, frameSize: [600, 350],
+    };
+    H.step(e.line, "当てはめ結果のプロット「" + FIT_FORMULA[fit.index] + "」を表示します（曲線 " + npoints + " 点・データ " + xs.length + " 点）");
+    return NaN;
   },
   "Fit.logResults": (S, e, args, refs, H) => {
     arity(H, e, "Fit.logResults", args, 0, 0, "Fit.logResults");
@@ -3599,6 +3895,18 @@ Object.assign(STATE, {
   "setLut": (S, e, args, refs, H) => setLutImpl(S, e, H, "setLut", args),
   "Color.setLut": (S, e, args, refs, H) => setLutImpl(S, e, H, "Color.setLut", args),
   "setFont": (S, e, args, refs, H) => {
+    /* D-R9-7（収束判定ラウンド第8試行）: setFont("user") は公式ドキュメント
+       （Built-in Macro Functions）に載る1引数形式で、Edit>Options>Fonts で
+       定義されたフォントを使う。項目の caution 自身も「他の形式:
+       setFont("user")」と案内しているのに、従来は引数個数の虚偽原因で
+       拒否していた。フォント名・サイズは環境設定でありモデルでは確定
+       しないため、未確定として記録する（getValue("font.size") は
+       数値でない場合は既存どおり未確定値を返す） */
+    if (args.length === 1 && strA(H, args[0]) === "user") {
+      S.__font = { name: H.unk, size: H.unk, style: "" };
+      H.step(e.line, "描画用フォントを Fonts 設定で定義されたフォント（user）に設定します（フォント名・サイズは環境設定のためモデルでは確定しません）");
+      return H.unk;
+    }
     arity(H, e, "setFont", args, 2, 3, "setFont(name, size[, style])");
     S.__font = { name: strA(H, args[0]), size: H.numArg(args[1]), style: args.length > 2 ? strA(H, args[2]) : "" };
     H.step(e.line, "描画用フォントを " + H.fmt(args[0]) + " " + H.fmt(args[1]) + " に設定します");
@@ -3773,6 +4081,60 @@ Object.assign(STATE, {
   },
   "setTool": (S, e, args, refs, H) => {
     arity(H, e, "setTool", args, 1, 1, "setTool(idOrName)");
+    // E11: ツール状態を正規化して保持し、toolID／IJ.getToolName から
+    // 読み戻せるようにする（従来は保持するだけで読み手が無かった）。
+    // 名称→スロット ID の対応は公式 functions.html の setTool の表
+    // （名前一覧と ID 表、バリアントがスロットを共有する構造）による。
+    // 文字列で未知の名称は実 ImageJ と同様にエラーにする
+    // （Functions.java の setTool: IJ.setTool が false なら
+    // "Unrecognized tool name"）。モデルにはカスタムツールの導入手段が
+    // 無いため、組み込み名称以外は受理しない。大文字小文字は区別しない。
+    const TOOL_NAME_TO_ID = {
+      rectangle: 0, roundrect: 0, elliptical: 1, brush: 1, polygon: 2,
+      freehand: 3, line: 4, arrow: 4, polyline: 5, freeline: 6,
+      angle: 14, point: 7, multipoint: 7, wand: 8, text: 9,
+      zoom: 11, hand: 12, dropper: 13,
+    };
+    const v = args[0];
+    if (typeof v === "string") {
+      const name = v.toLowerCase();
+      if (!Object.hasOwn(TOOL_NAME_TO_ID, name))
+        throw H.err(
+          "ツール名「" + v + "」は認識できません（Unrecognized tool name）",
+          "使える名称は rectangle／roundrect／elliptical／brush／polygon／freehand／line／polyline／freeline／arrow／angle／point／multipoint／wand／text／zoom／hand／dropper です。",
+        );
+      const id = TOOL_NAME_TO_ID[name];
+      // CONV-R1: IJ.getToolName が返す名前の正本は Toolbar.java の
+      // getName で、入力名と異なる場合がある（"elliptical" で切り替えた
+      // 楕円バリアントは "ellipse" と返る）。getName はスロットを共有する
+      // バリアントの状態（rectType／ovalType／arrowMode／multiPointMode）
+      // で決まるため、名前指定で確定したバリアントを S.__toolSub に
+      // 保持し、後続の ID 指定での読み戻しにも使う。
+      const canonical = name === "elliptical" ? "ellipse" : name;
+      S.__toolRec = { id, name: canonical };
+      const sub = (S.__toolSub ??= {});
+      if (id === 0) sub.rect = canonical;
+      else if (id === 1) sub.oval = canonical;
+      else if (id === 4) sub.line = canonical;
+      else if (id === 7) sub.point = canonical;
+    } else if (typeof v === "number") {
+      const id = Math.trunc(v);
+      // Toolbar.setTool(int) の範囲ガード: 0〜21 以外は無言で無効に
+      // なり、現在のツールは変わらない（状態を上書きしない）。
+      if (id < 0 || id > 21) {
+        H.step(
+          e.line,
+          "ツール ID「" + H.fmt(args[0]) + "」は範囲外のため、ツールは切り替わりません",
+        );
+        S.__tool = args[0];
+        return H.unk;
+      }
+      S.__toolRec = { id, name: null };
+    } else if (H.isUnk(v)) {
+      S.__toolRec = null;
+    } else {
+      throw H.err("setTool の引数はツール名（文字列）か ID（数値）です", "文字列でも数値でもない値が渡されました。");
+    }
     S.__tool = args[0];
     H.step(e.line, "ツールを「" + H.fmt(args[0]) + "」に切り替えます");
     return H.unk;
