@@ -66,8 +66,8 @@ export const referenceAdvanced = [
   e("RoundDown", "数学", "RoundDown(Number, DecimalPlaces)", "指定した小数桁へ、0 へ向けて切り捨てます。桁数の指定は必須です。", "RoundDown(2.679, 2)", "", "数値", CANVAS),
   e("RoundUp", "数学", "RoundUp(Number, DecimalPlaces)", "指定した小数桁へ、0 から離れる向きに切り上げます。桁数の指定は必須です。", "RoundUp(2.671, 2)", "", "数値", CANVAS),
   e("Mod", "数学", "Mod(Number, Divisor)", "割り算の剰余を返します。結果の符号は除数と同じになります。", "Mod(11, 4)", "除数が 0 の場合はエラー値になるため、0除算として停止します。", "数値", CANVAS),
-  e("Dec2Hex", "数学", "Dec2Hex(Number [, Places])", "10進数を16進数の文字列に変換します。負の値は10桁の2の補数表記になります。", "Dec2Hex(255)", "", "文字列", CANVAS),
-  e("Hex2Dec", "数学", "Hex2Dec(HexString)", "16進数の文字列を10進数に変換します。10桁の場合は2の補数として解釈します。", 'Hex2Dec("FF")', "", "数値", CANVAS),
+  e("Dec2Hex", "数学", "Dec2Hex(Number [, Places])", "10進数を16進数の文字列に変換します。負の値は10桁の2の補数表記になります。変換できる範囲は -549755813888〜549755813887（40ビット）で、範囲外はエラー値になります。", "Dec2Hex(255)", "桁数（Places）は1〜10で指定し、範囲外はエラー値になります。負の値では Places は無視されます（Microsoft Learn）。", "文字列", CANVAS),
+  e("Hex2Dec", "数学", "Hex2Dec(HexString)", "16進数の文字列を10進数に変換します。10桁の場合は2の補数として解釈します。空文字列は 0 になります。", 'Hex2Dec("FF")', "", "数値", CANVAS),
   e("Rand", "数学", "Rand()", "0 以上 1 未満の一様乱数を返します。呼び出すたびに変わる揮発性関数です。", "Rand()", "実行時に決まる値のため、このモデルでは値を決めず未確定として扱います。", "数値（未確定）", CANVAS),
   e("RandBetween", "数学", "RandBetween(Bottom, Top)", "範囲内の整数の乱数を返します。呼び出すたびに変わる揮発性関数です。", "RandBetween(1, 6)", "実行時に決まる値のため、このモデルでは値を決めず未確定として扱います。", "数値（未確定）", CANVAS),
   // ================= 集計 =================
@@ -82,13 +82,13 @@ export const referenceAdvanced = [
   // ================= テキスト =================
   e("Char", "テキスト", "Char(CharacterCode)", "文字コード（1〜255）に対応する文字を返します。", "Char(65)", "255 を超えるコードは UniChar を使います。", "文字列", CANVAS),
   e("UniChar", "テキスト", "UniChar(CharacterCode)", "Unicode コードポイントに対応する文字を返します。", "UniChar(9731)", "サロゲート範囲など不正なコードポイントはエラー値になるため停止します。", "文字列", CANVAS),
-  e("Len", "テキスト", "Len(Text) または Len(Table)", "文字列の長さ、または単一列テーブルの行数を返します。", 'Len("Hello")', "", "数値", CANVAS),
+  e("Len", "テキスト", "Len(Text) または Len(Table)", "文字列の長さを返します。単一列テーブルを指定すると、各文字列の長さを持つ Value 列の単一列テーブルを返します。Blank（空文字列）は 0 です。", 'Len("Hello")', "公式例：Len([\"Hello\", \"to the\", \"World\", \"\"]) は 5, 6, 5, 0 のテーブルを返します。", "数値またはテーブル", CANVAS),
   e("Left", "テキスト", "Left(Text, NumberOfCharacters)", "文字列の先頭から指定した文字数を返します。", 'Left("Hello", 2)', "", "文字列", CANVAS),
   e("Right", "テキスト", "Right(Text, NumberOfCharacters)", "文字列の末尾から指定した文字数を返します。", 'Right("Hello", 2)', "", "文字列", CANVAS),
   e("Mid", "テキスト", "Mid(Text, StartPosition [, NumberOfCharacters])", "文字列の途中を返します。開始位置は1始まりです。", 'Mid("Hello", 2, 3)', "", "文字列", CANVAS),
-  e("Find", "テキスト", "Find(FindText, WithinText [, StartPosition])", "部分文字列の開始位置（1始まり）を返します。見つからなければ Blank です。比較は大文字と小文字を区別しません。", 'Find("l", "Hello")', "", "数値または Blank", CANVAS),
+  e("Find", "テキスト", "Find(FindText, WithinText [, StartPosition])", "部分文字列の開始位置（1始まり）を返します。見つからなければ Blank です。比較は大文字と小文字を区別します。", 'Find("l", "Hello")', "大文字小文字を区別しない検索には Lower 関数で両方の引数を小文字化してから使います（Microsoft Learn）。", "数値または Blank", CANVAS),
   e("Replace", "テキスト", "Replace(Text, StartPosition, NumberOfCharacters, ReplacementText)", "位置と文字数を指定して文字列の一部を置き換えます。", 'Replace("Hello", 1, 1, "J")', "", "文字列", CANVAS),
-  e("Substitute", "テキスト", "Substitute(Text, OldText, NewText [, InstanceNumber])", "部分文字列を置き換えます。出現番号を指定するとその出現だけを置き換えます。比較は大文字と小文字を区別しません。", 'Substitute("a-a-a", "a", "b", 2)', "", "文字列", CANVAS),
+  e("Substitute", "テキスト", "Substitute(Text, OldText, NewText [, InstanceNumber])", "部分文字列を置き換えます。出現番号を指定するとその出現だけを置き換えます。比較は大文字と小文字を区別します。", 'Substitute("a-a-a", "a", "b", 2)', "出現番号（InstanceNumber）は1以上で指定します（0以下はエラー値になります）。", "文字列", CANVAS),
   e("Split", "テキスト", "Split(Text, Separator)", "文字列を区切りで分割した単一列テーブル（Value列）を返します。", 'Split("a,b,c", ",")', "区切りが空文字列の場合は1文字ずつに分割します。", "テーブル", CANVAS),
   e("Lower", "テキスト", "Lower(Text) または Lower(Table)", "文字列を小文字に変換します。単一列テーブルにも適用できます。", 'Lower("HELLO")', "", "文字列またはテーブル", CANVAS),
   e("Upper", "テキスト", "Upper(Text) または Upper(Table)", "文字列を大文字に変換します。単一列テーブルにも適用できます。", 'Upper("hello")', "", "文字列またはテーブル", CANVAS),
@@ -98,14 +98,14 @@ export const referenceAdvanced = [
   e("StartsWith", "テキスト", "StartsWith(Text, StartText)", "文字列が指定した文字列で始まるかを返します。比較は大文字と小文字を区別しません。", 'StartsWith("Hello", "he")', "", "真偽値", CANVAS),
   e("EndsWith", "テキスト", "EndsWith(Text, EndText)", "文字列が指定した文字列で終わるかを返します。比較は大文字と小文字を区別しません。", 'EndsWith("Hello", "LO")', "", "真偽値", CANVAS),
   e("Concatenate", "テキスト", "Concatenate(Text1 [, Text2, ...])", "文字列を連結します。Blank は空文字列として扱います。", 'Concatenate("a", "b", "c")', "", "文字列", CANVAS),
-  e("Concat", "テキスト", "Concat(Table, Formula)", "各行で式を評価し、結果を連結した文字列を返します。", 'Concat(Split("a,b", ","), Value & ";")', "", "文字列", CANVAS),
+  e("Concat", "テキスト", "Concat(Table, Formula [, Separator])", "各行で式を評価し、結果を連結した文字列を返します。第3引数に区切り文字列を指定すると、各行の結果の間に挟みます。", 'Concat(Split("a,b", ","), Value & ";")', "", "文字列", CANVAS),
   e("EncodeUrl", "テキスト", "EncodeUrl(Text)", "URL として使えるように文字列をパーセントエンコードします。", 'EncodeUrl("a b&c")', "", "文字列", CANVAS),
   e("EncodeHTML", "テキスト", "EncodeHTML(Text)", "HTML の特殊文字（& < > \" '）を実体参照に置き換えます。", 'EncodeHTML("<a>")', "", "文字列", CANVAS),
   e("PlainText", "テキスト", "PlainText(Text)", "HTML タグを取り除き、プレーンなテキストを返します。", 'PlainText("<b>太字</b>")', "このモデルではタグ除去と基本的な実体参照の復元のみを行います。", "文字列", CANVAS),
   e("HashTags", "テキスト", "HashTags(Text)", "文字列中のハッシュタグ（#で始まる語）を単一列テーブルで返します。", 'HashTags("投稿 #PowerFx です")', "", "テーブル", CANVAS),
-  e("IsMatch", "テキスト", "IsMatch(Text, Pattern [, MatchOptions])", "文字列が正規表現パターンに一致するかを返します。オプションに IgnoreCase／BeginsWith／EndsWith／FullMatch を文字列で指定できます。", 'IsMatch("abc123", "[0-9]+")', "正規表現は JavaScript の構文で評価します（.NET 固有の記法は未対応です）。", "真偽値", CANVAS),
-  e("Match", "テキスト", "Match(Text, Pattern [, MatchOptions])", "最初の一致をレコード（FullMatch／Start／SubMatches）で返します。一致しなければ Blank です。", 'Match("abc123", "[0-9]+")', "正規表現は JavaScript の構文で評価します。Start は1始まりです。", "レコードまたは Blank", CANVAS),
-  e("MatchAll", "テキスト", "MatchAll(Text, Pattern [, MatchOptions])", "すべての一致を Match と同じ形のレコードのテーブルで返します。", 'MatchAll("a1 b2", "[a-z][0-9]")', "正規表現は JavaScript の構文で評価します。", "テーブル", CANVAS),
+  e("IsMatch", "テキスト", "IsMatch(Text, Pattern [, MatchOptions])", "文字列が正規表現パターンに一致するかを返します。既定は完全一致（Complete）で、部分一致には Contains を指定します。オプションには IgnoreCase／BeginsWith／EndsWith／Complete／Contains を文字列で指定できます。", 'IsMatch("abc123", "[0-9]+", "Contains")', "正規表現は JavaScript の構文で評価します（.NET 固有の記法は未対応です）。", "真偽値", CANVAS),
+  e("Match", "テキスト", "Match(Text, Pattern [, MatchOptions])", "最初の一致をレコード（FullMatch／StartMatch／SubMatches）で返します。一致しなければ Blank です。Match／MatchAll の既定の一致方法は Contains（部分一致）です。", 'Match("abc123", "[0-9]+")', "正規表現は JavaScript の構文で評価します。StartMatch は1始まりです。", "レコードまたは Blank", CANVAS),
+  e("MatchAll", "テキスト", "MatchAll(Text, Pattern [, MatchOptions])", "すべての一致を Match と同じ形のレコード（FullMatch／StartMatch／SubMatches）のテーブルで返します。Match／MatchAll の既定の一致方法は Contains（部分一致）です。", 'MatchAll("a1 b2", "[a-z][0-9]")', "正規表現は JavaScript の構文で評価します。StartMatch は1始まりです。", "テーブル", CANVAS),
   e("IsNumeric", "テキスト", "IsNumeric(Value)", "値が数値、または数値として解釈できる文字列かを返します。", 'IsNumeric("123")', "", "真偽値", CANVAS),
 
   // ================= テーブル操作 =================
@@ -114,28 +114,28 @@ export const referenceAdvanced = [
   e("FirstN", "テーブル", "FirstN(Table [, NumberOfRecords])", "先頭から指定した件数のレコードを返します。件数は省略すると 1 です。", "FirstN(Table({Value: 1}, {Value: 2}), 1)", "", "テーブル", CANVAS),
   e("LastN", "テーブル", "LastN(Table [, NumberOfRecords])", "末尾から指定した件数のレコードを、元の順序のまま返します。件数は省略すると 1 です。", "LastN(Table({Value: 1}, {Value: 2}), 1)", "", "テーブル", CANVAS),
   e("Index", "テーブル", "Index(Table, Index)", "1始まりの行番号でレコードを取り出します。範囲外（1未満・行数超過・空テーブル）ではエラー値になります。", "Index(Table({Value: 10}, {Value: 20}), 2)", "範囲外はエラー値になるため、このモデルでは名前を挙げて停止します（IfError で捕捉できます）。", "レコード", CANVAS),
-  e("AddColumns", "テーブル", "AddColumns(Table, ColumnName1, Formula1 [, ColumnName2, Formula2, ...])", "各行で式を評価し、新しい列として追加したテーブルを返します。元のテーブルは変更しません。列名は裸の名前でも文字列でも指定できます。", "AddColumns(Table({Price: 100, Qty: 2}), Total, Price * Qty)", "データソース自体の列は変更できません（結果は新しいテーブルです）。", "テーブル", REF("function-table-shaping")),
+  e("AddColumns", "テーブル", "AddColumns(Table, ColumnName1, Formula1 [, ColumnName2, Formula2, ...])", "各行で式を評価し、新しい列として追加したテーブルを返します。元のテーブルは変更しません。列名は裸の名前でも文字列でも指定できます。", "AddColumns(Table({Price: 100, Qty: 2}), Total, Price * Qty)", "データソース自体の列は変更できません（結果は新しいテーブルです）。既存の列と同じ名前の列は追加できず、名前を挙げて停止します。", "テーブル", REF("function-table-shaping")),
   e("DropColumns", "テーブル", "DropColumns(Table, ColumnName1 [, ColumnName2, ...])", "指定した列を取り除いたテーブルを返します。元のテーブルは変更しません。", "DropColumns(Table({A: 1, B: 2}), B)", "", "テーブル", REF("function-table-shaping")),
   e("ShowColumns", "テーブル", "ShowColumns(Table, ColumnName1 [, ColumnName2, ...])", "指定した列だけを残したテーブルを返します。元のテーブルは変更しません。", "ShowColumns(Table({A: 1, B: 2}), A)", "存在しない列は Blank として追加されます。", "テーブル", REF("function-table-shaping")),
-  e("RenameColumns", "テーブル", "RenameColumns(Table, OldName1, NewName1 [, OldName2, NewName2, ...])", "列の名前を変更したテーブルを返します。元のテーブルは変更しません。", "RenameColumns(Table({A: 1}), A, Amount)", "", "テーブル", REF("function-table-shaping")),
+  e("RenameColumns", "テーブル", "RenameColumns(Table, OldName1, NewName1 [, OldName2, NewName2, ...])", "列の名前を変更したテーブルを返します。元のテーブルは変更しません。", "RenameColumns(Table({A: 1}), A, Amount)", "存在しない列の改名や、既存の列への改名は名前を挙げて停止します。各列名は旧列名・新列名を通じて1回だけ指定できます（交換 A→B, B→A のような指定も名前を挙げて停止します）。", "テーブル", REF("function-table-shaping")),
   e("GroupBy", "テーブル", "GroupBy(Table, ColumnName1 [, ...], GroupColumnName)", "指定した列の値が同じ行をまとめ、残りの列をグループ列の中のテーブルとして返します。", 'GroupBy(Table({City: "東京", V: 1}, {City: "東京", V: 2}), City, Rows)', "", "テーブル（グループ列にテーブルを含む）", CANVAS),
   e("Ungroup", "テーブル", "Ungroup(Table, GroupColumnName)", "GroupBy でまとめたグループ列を展開し、平らなテーブルに戻します。", "Ungroup(GroupBy(Table({City: \"東京\", V: 1}), City, Rows), Rows)", "", "テーブル", CANVAS),
-  e("Sort", "テーブル", "Sort(Table, Formula [, SortOrder])", "各行で式を評価し、その値で並べ替えたテーブルを返します。並び順は文字列 \"Ascending\"（既定）／\"Descending\" で指定します。", "Sort(Table({Value: 3}, {Value: 1}), Value)", "SortOrder 列挙のメンバー参照（SortOrder.Descending）はこのモデルでは解決できないため、文字列で指定します。Blank の値は昇順では先頭に来ます。", "テーブル", CANVAS),
-  e("SortByColumns", "テーブル", "SortByColumns(Table, ColumnName1 [, Order1, ColumnName2, Order2, ...])", "列名と並び順（文字列 \"Ascending\"／\"Descending\"）の組で並べ替えたテーブルを返します。", 'SortByColumns(Table({Name: "b"}, {Name: "a"}), "Name")', "SortOrder 列挙のメンバー参照はこのモデルでは解決できないため、文字列で指定します。", "テーブル", CANVAS),
+  e("Sort", "テーブル", "Sort(Table, Formula [, SortOrder])", "各行で式を評価し、その値で並べ替えたテーブルを返します。並び順は文字列 \"Ascending\"（既定）／\"Descending\" で指定します。", "Sort(Table({Value: 3}, {Value: 1}), Value)", "SortOrder 列挙のメンバー参照（SortOrder.Descending）でも文字列でも指定できます。Blank の値は昇順では先頭に来ます。", "テーブル", CANVAS),
+  e("SortByColumns", "テーブル", "SortByColumns(Table, ColumnName1 [, Order1, ColumnName2, Order2, ...]) または SortByColumns(Table, ColumnName, SortOrderTable)", "列名と並び順（文字列 \"Ascending\"／\"Descending\"）の組で並べ替えたテーブルを返します。並び順の代わりに単一列テーブルを渡すと、その値の順序で並べ替え、表に無い値は末尾に来ます。", 'SortByColumns(Table({Name: "b"}, {Name: "a"}), "Name")', "SortOrder 列挙のメンバー参照でも文字列でも指定できます。並び順の位置に、並び順でも列名でもない文字列を指定すると名前を挙げて停止します。", "テーブル", CANVAS),
   e("Search", "テーブル", "Search(Table, SearchText, ColumnName1 [, ColumnName2, ...])", "指定した列のいずれかに検索文字列を含む行を返します。比較は大文字と小文字を区別しません。空の検索文字列では全行を返します。", 'Search(Table({Name: "Apple"}, {Name: "Banana"}), "app", Name)', "", "テーブル", REF("function-filter-lookup")),
   e("Distinct", "テーブル", "Distinct(Table, Formula)", "各行で式を評価し、重複を取り除いた単一列テーブル（Value列）を返します。順序は最初の出現順です。", "Distinct(Table({V: 1}, {V: 1}, {V: 2}), V)", "", "テーブル", CANVAS),
   e("Shuffle", "テーブル", "Shuffle(Table)", "テーブルの行をランダムな順序に並べ替えて返します。揮発性関数です。", "Shuffle(Table({Value: 1}, {Value: 2}))", "実行時に決まる並びのため、このモデルでは値を決めず未確定として扱います。", "テーブル（未確定）", CANVAS),
   e("ColumnNames", "テーブル", "ColumnNames(TableOrRecord)", "テーブルまたはレコードの列名を単一列テーブル（Value列）で返します。", "ColumnNames(Table({A: 1, B: 2}))", "このモデルでは値の形から列名を求めます（データソースのメタデータは持ちません）。", "テーブル", CANVAS),
   e("Column", "型", "Column(DynamicRecord, ColumnName)", "ParseJSON などで得た動的なレコードから、列名で値を取り出します。存在しない列は Blank です。", 'Column(ParseJSON("{""a"": 5}"), "a")', "このモデルでは動的な値を ParseJSON が返すレコードで表すため、レコード全般に適用します。レコードでない値（テーブル・スカラー）を渡すと名前を挙げて停止します。", "値または Blank", REF("function-columnnames-column")),
   e("IsEmpty", "テーブル", "IsEmpty(Table)", "テーブルにレコードが無いかを返します。Blank は空として扱います。", "IsEmpty(Table())", "", "真偽値", REF("function-isblank-isempty")),
-  e("Remove", "コレクション", "Remove(Collection, Record1 [, Record2, ...]) または Remove(Collection, All)", "コレクションまたはモデルデータソースから、指定したレコードと全項目が一致する行を削除します。All を指定すると全行を削除します。", "ClearCollect(Items, {Value: 1}, {Value: 2});\nRemove(Items, {Value: 1})", "ForAll や表示数式の中では使えません（基礎の副作用規則と同じ）。", "変更後のテーブル", CANVAS),
-  e("RemoveIf", "コレクション", "RemoveIf(Collection, Condition)", "条件を満たす行をコレクションまたはモデルデータソースから削除します。", "ClearCollect(Items, {Value: 1}, {Value: 2});\nRemoveIf(Items, Value > 1)", "ForAll や表示数式の中では使えません。", "変更後のテーブル", CANVAS),
-  e("Update", "レコード", "Update(Source, BaseRecord, ChangeRecord)", "既存レコードを変更レコードの内容で更新します。新規追加はしません。", "ClearCollect(Items, {Name: \"A\", Done: false});\nUpdate(Items, First(Items), {Done: true})", "対象レコードが見つからなければ名前を挙げて停止します。Defaults を渡した新規追加は Patch を使います。", "更新したレコード", CANVAS),
-  e("UpdateIf", "レコード", "UpdateIf(Source, Condition, ChangeRecord)", "条件を満たす全レコードを変更レコードの内容で更新します。", "ClearCollect(Items, {Name: \"A\", Done: false});\nUpdateIf(Items, Done = false, {Done: true})", "", "変更後のテーブル", CANVAS),
+  e("Remove", "コレクション", "Remove(Collection, Record1 [, Record2, ...] [, All])、Remove(Collection, Table [, All])", "コレクションまたはモデルデータソースから、指定したレコードと全体が一致する行を削除します（レコードの一部だけの一致では削除されません）。削除するレコードをテーブルで渡すこともできます。最後に All（RemoveFlags.All）を指定すると一致する全てのコピーを削除し、省略すると1件だけ削除します。", "ClearCollect(Items, {Value: 1}, {Value: 2});\nRemove(Items, {Value: 1})", "ForAll や表示数式の中では使えません（基礎の副作用規則と同じ）。全行の削除は Clear を使います（Remove(Collection, All) という形はありません）。", "変更後のテーブル", CANVAS),
+  e("RemoveIf", "コレクション", "RemoveIf(Collection, Condition1 [, Condition2, ...])", "条件を満たす行をコレクションまたはモデルデータソースから削除します。条件を複数指定すると、すべてを満たす（AND）行を削除します。", "ClearCollect(Items, {Value: 1}, {Value: 2});\nRemoveIf(Items, Value > 1)", "ForAll や表示数式の中では使えません。", "変更後のテーブル", CANVAS),
+  e("Update", "レコード", "Update(Source, OldRecord, NewRecord [, All])", "既存レコードを新しいレコードで置き換えます。新規追加はしません。レコード全体が置き換わるため、新しいレコードに無い項目は Blank になります。最後に All（RemoveFlags.All）を指定すると、一致する全てのコピーを置き換えます。", "ClearCollect(Items, {Name: \"A\", Done: false});\nUpdate(Items, First(Items), {Done: true})", "対象レコードが見つからなければ名前を挙げて停止します。Defaults を渡した新規追加は Patch を使います。", "変更後のテーブル", CANVAS),
+  e("UpdateIf", "レコード", "UpdateIf(Source, Condition1, ChangeRecord1 [, Condition2, ChangeRecord2, ...])", "条件を満たすレコードの、変更レコードで指定した値だけを更新します（指定しない値はそのままです）。条件と変更レコードの組を複数指定した場合、各行では最初に条件が真になった組だけが適用されます。変更レコードの中では既存レコードの項目を参照できます。", "ClearCollect(Items, {Name: \"A\", Done: false});\nUpdateIf(Items, Done = false, {Done: true})", "", "変更後のテーブル", CANVAS),
   // ================= 日時 =================
-  e("Date", "日時", "Date(Year, Month, Day)", "年・月・日から日付を作ります。範囲外の月・日は繰り上がります。", "Date(2026, 1, 15)", "このモデルでは日時を ISO 形式の文字列（YYYY-MM-DD）で表します。", "日付（文字列）", CANVAS),
-  e("DateTime", "日時", "DateTime(Year, Month, Day, Hour, Minute, Second [, Milliseconds])", "要素から日時を作ります。", "DateTime(2026, 1, 15, 13, 30, 0)", "このモデルでは日時を ISO 形式の文字列（YYYY-MM-DDTHH:MM:SS）で表します。", "日時（文字列）", CANVAS),
-  e("Time", "日時", "Time(Hour, Minute, Second)", "時・分・秒から時刻を作ります。24時を超える分は翌日へ繰り越さず、1日の中で正規化します。", "Time(13, 30, 0)", "このモデルでは時刻を HH:MM:SS 形式の文字列で表します。", "時刻（文字列）", CANVAS),
+  e("Date", "日時", "Date(Year, Month, Day)", "年・月・日から日付を作ります。範囲外の月・日は繰り上がります。年が0〜1899の場合は1900年からの相対として解釈します（例：Date(100, 1, 1) は2000年1月1日）。", "Date(2026, 1, 15)", "このモデルでは日時を ISO 形式の文字列（YYYY-MM-DD）で表します。", "日付（文字列）", CANVAS),
+  e("DateTime", "日時", "DateTime(Year, Month, Day, Hour, Minute, Second [, Milliseconds])", "要素から日時を作ります。年が0〜1899の場合は1900年からの相対として解釈します（Date と同じ規則です）。", "DateTime(2026, 1, 15, 13, 30, 0)", "このモデルでは日時を ISO 形式の文字列（YYYY-MM-DDTHH:MM:SS）で表します（ミリ秒が0でない場合は .fff が付きます）。", "日時（文字列）", CANVAS),
+  e("Time", "日時", "Time(Hour, Minute, Second [, Milliseconds])", "時・分・秒（と任意のミリ秒）から時刻を作ります。24時を超える分は翌日へ繰り越さず、1日の中で正規化します。", "Time(13, 30, 0)", "このモデルでは時刻を HH:MM:SS 形式の文字列で表します（ミリ秒が0でない場合は .fff が付きます）。", "時刻（文字列）", CANVAS),
   e("DateValue", "日時", "DateValue(DateTimeText [, LanguageTag])", "文字列を日付に変換します。ISO形式と en-US 形式（M/D/YYYY）に対応します。", 'DateValue("2026-01-15")', "言語タグは en-US のみ対応します。結果は ISO 形式の文字列です。", "日付（文字列）", CANVAS),
   e("TimeValue", "日時", "TimeValue(TimeText [, LanguageTag])", "文字列を時刻に変換します。AM／PM 表記にも対応します。", 'TimeValue("1:30 PM")', "言語タグは en-US のみ対応します。結果は HH:MM:SS 形式の文字列です。", "時刻（文字列）", CANVAS),
   e("DateTimeValue", "日時", "DateTimeValue(DateTimeText [, LanguageTag])", "文字列を日時に変換します。ISO形式と en-US 形式に対応します。", 'DateTimeValue("2026-01-15 13:30")', "言語タグは en-US のみ対応します。結果は ISO 形式の文字列です。", "日時（文字列）", CANVAS),
@@ -145,12 +145,12 @@ export const referenceAdvanced = [
   e("Hour", "日時", "Hour(DateTime)", "日時の時（0〜23）を返します。", "Hour(Time(13, 30, 0))", "引数はこのモデルの日時・時刻文字列で指定します。", "数値", CANVAS),
   e("Minute", "日時", "Minute(DateTime)", "日時の分（0〜59）を返します。", "Minute(Time(13, 30, 0))", "引数はこのモデルの日時・時刻文字列で指定します。", "数値", CANVAS),
   e("Second", "日時", "Second(DateTime)", "日時の秒（0〜59）を返します。", "Second(Time(13, 30, 45))", "引数はこのモデルの日時・時刻文字列で指定します。", "数値", CANVAS),
-  e("DateAdd", "日時", "DateAdd(DateTime, NumberOfUnits [, Units])", "日時に単位の増分を加えます。単位は Days（既定）／Months／Quarters／Years／Hours／Minutes／Seconds／Milliseconds を文字列で指定します。", 'DateAdd(Date(2026, 1, 15), 7)', "計算は UTC で行い、タイムゾーンによるずれは持ち込みません。月・四半期・年単位の加算では、対象月に同日が無ければ月末へクランプします（1月31日の1か月後は2月28日）。", "日時（文字列）", CANVAS),
-  e("DateDiff", "日時", "DateDiff(StartDateTime, EndDateTime [, Units])", "2つの日時の差を単位で返します。単位は Days（既定）／Months／Quarters／Years／Hours／Minutes／Seconds／Milliseconds を文字列で指定します。端数は切り捨てます。", "DateDiff(Date(2026, 1, 1), Date(2026, 2, 1))", "計算は UTC で行います。", "数値", CANVAS),
+  e("DateAdd", "日時", "DateAdd(DateTime, NumberOfUnits [, Units])", "日時に単位の増分を加えます。単位は Days（既定）／Months／Quarters／Years／Hours／Minutes／Seconds／Milliseconds を文字列で指定します。", 'DateAdd(Date(2026, 1, 15), 7)', "計算は UTC で行い、タイムゾーンによるずれは持ち込みません。月・四半期・年単位の加算では、対象月に同日が無ければ月末へクランプします（1月31日の1か月後は2月28日）。単位は列挙参照（TimeUnit.Days など）でも文字列でも指定できます。", "日時（文字列）", CANVAS),
+  e("DateDiff", "日時", "DateDiff(StartDateTime, EndDateTime [, Units])", "2つの日時の差を単位で返します。単位は Days（既定）／Months／Quarters／Years／Hours／Minutes／Seconds／Milliseconds を文字列で指定します。差は、両端を指定した単位で切り捨てた境界同士の差です（例：09:45 と 10:15:36 の Hours の差は 1）。", "DateDiff(Date(2026, 1, 1), Date(2026, 2, 1))", "計算は UTC で行います。単位は列挙参照（TimeUnit.Days など）でも文字列でも指定できます。", "数値", CANVAS),
   e("EDate", "日時", "EDate(StartDateTime, NumberOfMonths)", "開始日から指定した月数だけ前／後の同日を返します。月末に収まらない日は月末へ丸めます。", "EDate(Date(2026, 1, 15), 1)", "", "日付（文字列）", CANVAS),
   e("EOMonth", "日時", "EOMonth(StartDateTime, NumberOfMonths)", "開始日から指定した月数だけ前／後の月の末日を返します。", "EOMonth(Date(2026, 1, 15), 0)", "", "日付（文字列）", CANVAS),
-  e("Weekday", "日時", "Weekday(DateTime [, ReturnType])", "曜日を数値で返します。種類1（既定）は日曜=1〜土曜=7、種類2と11は月曜=1〜日曜=7、種類3は月曜=0〜日曜=6、種類12〜17は火曜〜日曜を1とする始まりです。", "Weekday(Date(2026, 1, 15))", "計算は UTC で行います。StartOfWeek 列挙のメンバー参照（StartOfWeek.Monday など）はこのモデルでは解決できないため、数値コードで指定します。", "数値", CANVAS),
-  e("WeekNum", "日時", "WeekNum(DateTime [, StartOfWeek])", "その年の中で何番目の週かを返します。週の開始は既定で日曜、文字列 \"Monday\" または数値2で月曜始まりにできます。", "WeekNum(Date(2026, 1, 15))", "StartOfWeek 列挙のメンバー参照はこのモデルでは解決できないため、文字列または数値で指定します。", "数値", CANVAS),
+  e("Weekday", "日時", "Weekday(DateTime [, ReturnType])", "曜日を数値で返します。種類1（既定）は日曜=1〜土曜=7、種類2と11は月曜=1〜日曜=7、種類3は月曜=0〜日曜=6、種類12〜17は火曜〜日曜を1とする始まりです。", "Weekday(Date(2026, 1, 15))", "計算は UTC で行います。StartOfWeek 列挙のメンバー参照（StartOfWeek.Monday など）でも数値コードでも指定できます。", "数値", CANVAS),
+  e("WeekNum", "日時", "WeekNum(DateTime [, StartOfWeek])", "その年の中で何番目の週かを返します。週の開始は既定で日曜、文字列 \"Monday\" または数値2で月曜始まりにできます。数値コード11〜17（月曜〜日曜始まり）も指定できます。", "WeekNum(Date(2026, 1, 15))", "StartOfWeek 列挙のメンバー参照でも文字列でも数値でも指定できます。数値コード3は指定できません。", "数値", CANVAS),
   e("ISOWeekNum", "日時", "ISOWeekNum(DateTime)", "ISO 8601 の週番号（木曜日を含む週をその年の週とする）を返します。", "ISOWeekNum(Date(2026, 1, 1))", "", "数値", CANVAS),
   e("Now", "日時", "Now()", "現在の日時（ローカル）を返します。揮発性関数です。", "Now()", "実行時に決まる値のため、このモデルでは値を決めず未確定として扱います。", "日時（未確定）", CANVAS),
   e("Today", "日時", "Today()", "今日の日付（時刻は午前0時）を返します。揮発性関数です。", "Today()", "実行時に決まる値のため、このモデルでは値を決めず未確定として扱います。", "日付（未確定）", CANVAS),
@@ -161,8 +161,8 @@ export const referenceAdvanced = [
   e("TimeZoneOffset", "日時", "TimeZoneOffset([DateTime])", "指定した日時におけるローカル時刻と UTC の差を分で返します（UTC より進んでいる場合は負）。", "TimeZoneOffset()", "デバイスのタイムゾーンで決まる値のため、このモデルでは値を決めず未確定として扱います。", "数値（未確定）", CANVAS),
   // ================= 型変換 =================
   e("Boolean", "型変換", "Boolean(Value)", "値を真偽値に変換します。数値は 0 が false、それ以外が true。文字列は \"true\"／\"false\" のみ変換できます。Blank は Blank のままです。", 'Boolean("true")', "変換できない文字列は、基礎の真偽変換と同じ文言で停止します。", "真偽値", CANVAS),
-  e("Decimal", "型変換", "Decimal(Value)", "値を Decimal 数値に変換します。文字列の指数表記と百分率（10%→0.1）も変換します。", 'Decimal("1.5")', "このモデルでは Decimal／Float／通常の数値を区別せず、すべて同じ数値として表します（精度の差は再現しません）。", "数値", COLUMNS),
-  e("Float", "型変換", "Float(Value)", "値を Float 数値に変換します。文字列の指数表記と百分率（10%→0.1）も変換します。", 'Float("1.5")', "このモデルでは Decimal／Float／通常の数値を区別せず、すべて同じ数値として表します（精度の差は再現しません）。", "数値", CANVAS),
+  e("Decimal", "型変換", "Decimal(Value [, LanguageTag])", "値を Decimal 数値に変換します。文字列の指数表記と百分率（10%→0.1）も変換します。en-USの書式として桁区切りのカンマと先頭の通貨記号も変換し、真偽値はtrue→1、false→0に変換します。", 'Decimal("1.5")', "このモデルでは Decimal／Float／通常の数値を区別せず、すべて同じ数値として表します（精度の差は再現しません）。言語タグはen-USのみ対応します。", "数値", COLUMNS),
+  e("Float", "型変換", "Float(Value [, LanguageTag])", "値を Float 数値に変換します。文字列の指数表記と百分率（10%→0.1）も変換します。en-USの書式として桁区切りのカンマと先頭の通貨記号も変換し、真偽値はtrue→1、false→0に変換します。", 'Float("1.5")', "このモデルでは Decimal／Float／通常の数値を区別せず、すべて同じ数値として表します（精度の差は再現しません）。言語タグはen-USのみ対応します。", "数値", CANVAS),
   e("GUID", "型変換", "GUID() または GUID(GuidText)", "引数なしでは新しい GUID を生成します。文字列を渡すと GUID として検証し、正規化して返します。", 'GUID("6F9619FF-8B86-D011-B42D-00C04FC964FF")', "生成結果は実行時に決まるため、このモデルでは未確定として扱います。", "文字列", CANVAS),
   e("JSON", "型変換", "JSON(Value [, Format])", "値を JSON 文字列に変換します。Format には IgnoreBinaryData／IncludeBinaryData を指定できます。", "JSON({Name: \"A\", Value: 1})", "このモデルにバイナリデータは無いため、Format は値の検証のみ行います。値全体が未確定の場合は未確定のまま伝播し、レコード等に含まれる未確定値は null として出力します。", "文字列", CANVAS),
   e("ParseJSON", "型変換", "ParseJSON(JsonText)", "JSON 文字列を値に変換します。オブジェクトはレコード、配列はテーブル、配列内のプリミティブは Value 列のレコードになります。", 'ParseJSON("{""a"": 5}").a', "型なしオブジェクトの動的なメンバー解決は、このモデルのレコード範囲内でのみ行います。", "値（レコード／テーブル／プリミティブ）", CANVAS),
@@ -180,13 +180,16 @@ export const referenceAdvanced = [
   e("exactin", "演算子", "部分文字列 exactin 文字列／値 exactin テーブル", "in と同じ包含判定ですが、文字列比較で大文字と小文字を区別します。基礎の演算子評価で対応しています。", '"ell" exactin "Hello"', "", "真偽値", REF("operators")),
   e("Language", "その他", "Language()", "現在のユーザーの言語タグを返します。", "Language()", "このモデルではモデルの language（既定は en-US）を返します。", "文字列", CANVAS),
   e("Trace", "その他", "Trace(Message [, Severity [, CustomRecord]])", "トレース情報を出力に記録します。戻り値は Blank です。", 'Trace("処理を開始しました")', "このモデルでは出力チャネル Trace に記録します。監視ツールへの送信は行いません。", "戻り値なし", CANVAS),
-  e("Confirm", "画面", "Confirm(Message)", "確認ダイアログを表示し、ユーザーの応答（真偽値）を返します。", 'Confirm("削除しますか？")', "ダイアログ自体は表示せず、応答は実行時に決まる値のため未確定として扱います。", "真偽値（未確定）", CANVAS),
+  e("Confirm", "画面", "Confirm(Message [, OptionsRecord])", "確認ダイアログを表示し、ユーザーの応答（真偽値）を返します。第2引数に Title／Subtitle／ConfirmButton／CancelButton を持つオプションレコードを指定できます。", 'Confirm("削除しますか？")', "ダイアログ自体は表示せず、応答は実行時に決まる値のため未確定として扱います。", "真偽値（未確定）", CANVAS),
   // ================= 色・列挙 =================
   e("ColorValue", "色", "ColorValue(ColorText)", "CSS の色名または #RRGGBB 形式の文字列を色値に変換します。", 'ColorValue("#FF0000")', "このモデルでは色値を \"#RRGGBB\"（不透明でない場合は \"#RRGGBBAA\"）の文字列で表します。対応する色名は基本色のみです。", "色値（文字列）", CANVAS),
   e("RGBA", "色", "RGBA(Red, Green, Blue, Alpha)", "赤・緑・青（0〜255）と不透明度（0〜1）から色値を作ります。", "RGBA(255, 0, 0, 1)", "このモデルでは色値を \"#RRGGBB\" 形式の文字列で表します。", "色値（文字列）", CANVAS),
   e("ColorFade", "色", "ColorFade(Color, FadeAmount)", "色を明るく（正の値）／暗く（負の値）します。変化量は -1〜1 です。", "ColorFade(RGBA(255, 0, 0, 1), -0.5)", "色の列挙メンバー（Color.Red 等）はこのモデルでは解決できないため、ColorValue／RGBA の戻り値を使います。", "色値（文字列）", CANVAS),
-  e("Calendar", "列挙", "Calendar.MonthsLong() など", "月名・曜日名のテーブルを返す関数群です。MonthsLong／MonthsShort／WeekdaysLong／WeekdaysShort が使えます。", "Calendar.MonthsLong()", "このモデルではモデルの language によらず en-US の名前を返します。LongDatePattern 等の書式パターン関数は未対応で、名前を挙げて停止します。", "テーブル", CANVAS),
-  e("Clock", "列挙", "Clock.AmPm() など", "午前／午後を表す文字列のテーブルを返す関数群です。AmPm／AmPmShort が使えます。", "Clock.AmPm()", "このモデルでは en-US の表記を返します。", "テーブル", CANVAS),
+  // CAT-R10-07 是正（バッチ53）：ドット付き正式名（Calendar.MonthsShort 等）
+  // が検索で到達できるよう、全6関数の正式名を inventoryNames に載せる
+  // （チップ走査は Calendar／Clock 項目名で到達する）。
+  { ...e("Calendar", "列挙", "Calendar.MonthsLong() など", "月名・曜日名のテーブルを返す関数群です。MonthsLong／MonthsShort／WeekdaysLong／WeekdaysShort が使えます。", "Calendar.MonthsLong()", "このモデルではモデルの language によらず en-US の名前を返します。LongDatePattern 等の書式パターン関数は未対応で、名前を挙げて停止します。", "テーブル", CANVAS), inventoryNames: ["Calendar.MonthsLong", "Calendar.MonthsShort", "Calendar.WeekdaysLong", "Calendar.WeekdaysShort"] },
+  { ...e("Clock", "列挙", "Clock.AmPm() など", "午前／午後を表す文字列のテーブルを返す関数群です。AmPm／AmPmShort が使えます。", "Clock.AmPm()", "このモデルでは en-US の表記を返します。", "テーブル", CANVAS), inventoryNames: ["Clock.AmPm", "Clock.AmPmShort"] },
 
   // ================= 未対応（unsupported） =================
   // 理由の型: センサー／ホスト／AIサービス／外部接続など、画面・変数・
@@ -245,12 +248,15 @@ export const referenceAdvanced = [
   e("Validate", "データソース", "Validate(DataSource, Record [, ColumnName])", "レコードがデータソースの検証規則を満たすかを調べ、問題を返します。", "Validate(Orders, ThisItem)", "未対応：このモデルはデータソースの検証規則を持たないため、再現できません。", "テーブル", CANVAS, "unsupported"),
   e("ViewForm", "フォーム", "ViewForm(Form)", "フォームコントロールを表示モードにします。", "ViewForm(Form1)", "未対応：このモデルはフォームコントロールを持たないため、再現できません。", "戻り値なし", CANVAS, "unsupported"),
   // ================= 未検証（unverified） =================
-  // 型オブジェクトを必要とする項目群。モデルの値には型の実体が無く、
-  // 意味論を一次情報だけで確定できないため、未対応と同様に正直に停止
-  // し、リファレンス上で未検証である旨を明記する。
-  e("AsType", "型", "AsType(Record, TableType)", "レコードを指定したデータソースの型として扱い（キャストし）ます。型が合わなければエラーです。", "AsType(ParseJSON(\"{}\"), Orders)", "未検証：データソースの型オブジェクトがこのモデルには無く、キャストの成否の意味論を確定できないため、未対応と同様に名前を挙げて停止します。", "レコード", CANVAS, "unverified"),
-  e("IsType", "型", "IsType(Record, TableType)", "レコードが指定したデータソースの型かどうかを返します。", "IsType(ThisItem, Orders)", "未検証：データソースの型オブジェクトがこのモデルには無く、判定の意味論を確定できないため、未対応と同様に名前を挙げて停止します。", "真偽値", CANVAS, "unverified"),
-  e("RecordOf", "型", "RecordOf(TableType)", "テーブル型からレコード型を表す値を返します（型レベルの操作）。", "RecordOf(Orders)", "未検証：型そのものを値として扱う仕組みがこのモデルには無く、意味論を確定できないため、未対応と同様に名前を挙げて停止します。", "型", CANVAS, "unverified"),
-  e("Summarize", "集計", "Summarize(Table, GroupByColumn1 [, ...], SummaryColumn1 As Name1 [, ...])", "グループ化と集計を1つの式で行い、集計列に As で名前を付けます（Dataverse プラグイン等）。", "Summarize(Orders, City, Sum(Amount) As Total)", "未検証：集計列の名前付けに As 構文が必要ですが、このモデルのパーサーは As を解釈できないため、意味論を確定できず、未対応と同様に停止します。同じ計算は GroupBy と AddColumns の組み合わせで書けます。", "テーブル", PLUGINS, "unverified"),
-  e("Type", "型", "Type(...)", "データソース等の型を表す値を取得します（型レベルの操作）。", "Type(Orders)", "未検証：型そのものを値として扱う仕組みがこのモデルには無く、意味論を確定できないため、未対応と同様に名前を挙げて停止します。", "型", CANVAS, "unverified"),
+  // 型オブジェクトを必要とする項目群。EXP2-X6 で Microsoft Learn の
+  // 一次資料（function-astype-istype／function-type／function-parsejson）
+  // と突き合わせ、各項目の「なぜ確定できないか」を caution に具体化した。
+  // いずれも前提（データソース／レコード参照、型値、App.Formulas の
+  // 名前付き型定義）がこのモデルの値の世界に存在しないため、未検証の
+  // まま据え置く（虚偽の確定をしない）。
+  e("AsType", "型", "AsType(Record, TableType)", "レコードを指定したデータソースの型として扱い（キャストし）ます。型が合わなければエラーです。", "AsType(ParseJSON(\"{}\"), Orders)", "未検証：Learn（function-astype-istype）には2形あります。(1) レコード参照の形は Dataverse の多態ルックアップとデータソースを前提とし、このモデルにはどちらもありません。(2) Dynamic 値の形は第2引数に Type 関数の型値を必要とし、変換規則（不足列は Blank・余分列は無視・要強制可能性）は ParseJSON の第2引数の規則としてのみ文書化されていますが、このモデルの ParseJSON は型引数を取らず Dynamic 値という値種も無いため、キャストの成否を確定できません。", "レコード", CANVAS, "unverified"),
+  e("IsType", "型", "IsType(Record, TableType)", "レコードが指定したデータソースの型かどうかを返します。", "IsType(ThisItem, Orders)", "未検証：AsType と同じ2形があり、前提（データソース／多態ルックアップ、または Type 関数の型値）がこのモデルにありません。さらに Dynamic 値の形について、適合の判定基準（強制変換できれば真か、余分／不足列があると真か）は Learn の AsType/IsType ページにも ParseJSON ページにも定義されておらず、確定できるのはレコード参照が Blank のとき false という規則と REPL の成功例1件のみのため、真偽を確定できません。", "真偽値", CANVAS, "unverified"),
+  e("RecordOf", "型", "RecordOf(TableType)", "テーブル型からレコード型を表す値を返します（型レベルの操作）。", "RecordOf(Orders)", "未検証：Learn（function-type）は「RecordOf は Type 関数の中でだけ使える」「引数は型指定ではなく、事前に定義されたテーブル型の名前でなければならない」と明記します。名前付き型定義は App.Formulas の := で行いますが、このモデルには App.Formulas も名前付き型も無いため、意味論を確定できません。", "型", CANVAS, "unverified"),
+  e("Summarize", "集計", "Summarize(Table, GroupByColumnName1 [, ...], SummarizeColumns As SummarizeNames [, ...])", "グループ化と集計を1つの式で行い、集計列に As で名前を付けます。集計式はグループのレコードだけを含むテーブル ThisGroup を対象に評価します。", "Summarize(Orders, City, Sum(ThisGroup, Amount) As Total)", "グループ列は最低1つ必要です。グループの並びは元データでの初出順です。", "テーブル", PLUGINS),
+  e("Type", "型", "Type(...)", "データソース等の型を表す値を取得します（型レベルの操作）。", "Type(Orders)", "未検証：Learn（function-type）は「Type 関数とそれが返す型値は、ParseJSON の第2引数のような特定の場所でだけ使える」「Canvas では App.Formulas の名前付き定義で使える」と明記します。型値それ自体に観測可能な値は無く、このモデルには App.Formulas が無く ParseJSON も型引数を取らないため、意味論を確定できません。", "型", CANVAS, "unverified"),
 ];
