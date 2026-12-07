@@ -93,8 +93,23 @@ export function decodeFile(buffer, name, extensions = [".bas", ".txt"]) {
     throw Error("バイナリファイルの可能性があるため取り込めません。");
   if (text.length > MAX_CODE_LENGTH)
     throw Error("コードは100000文字以内にしてください。");
+  // BOM の除去は1つだけが契約（上の正規表現も1つ分）。ただし TextDecoder は
+  // 先頭の BOM を復号時に1つ消費するため、原バイト列に BOM が2つ重なっていると
+  // 合成で2つ消えてしまう。2つ目は文字として復元する（CONV-R9-XPLAT）。
+  const bomBytes =
+    utf16 === "utf-16le"
+      ? [255, 254]
+      : utf16 === "utf-16be"
+        ? [254, 255]
+        : encoding === "UTF-8"
+          ? [239, 187, 191]
+          : null;
+  const doubleBom =
+    bomBytes !== null &&
+    bomBytes.every((b, i) => bytes[i] === b && bytes[i + bomBytes.length] === b);
   return {
-    text: text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"),
+    text: (doubleBom ? "\uFEFF" : "") +
+      text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"),
     encoding,
   };
 }
