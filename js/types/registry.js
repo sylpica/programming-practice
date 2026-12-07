@@ -40,6 +40,12 @@ export const definitions = [
 // getDefinition は両集合から引く（Worker が高度モードの実行で必要）。
 powerautomatecloud.advancedOnly = true;
 export const advancedOnlyDefinitions = [powerautomatecloud];
+// バッチ53（BROWSER#3）: 遅延高度ファイル（advanced-manifest.js や
+// *-advanced.js）を1件も持たず、全項目が静的 import で揃う種別。
+// ローダーはこの印がある種別では探査自体を省略する（存在しない
+// ファイルへの探査がオフライン時に虚偽の読込失敗注記を生んでいた）。
+for (const d of [powerautomate, pseudo, powerautomatecloud])
+  d.advancedFiles = false;
 export function getDefinition(id) {
   return (
     definitions.find((d) => d.id === id) ||
