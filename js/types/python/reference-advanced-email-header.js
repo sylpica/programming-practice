@@ -67,8 +67,8 @@ export const referenceAdvanced = [
   "syntax": "email.header.decode_header()",
   "description": "email.header の関数「decode_header」。詳細は公式ドキュメントを参照。",
   "example": "import email.header",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリでも動作します（プレーンなヘッダー文字列での戻り値が実機 CPython と一致することを確認済み）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.header.html#email.header.decode_header"
  },
  {
@@ -77,8 +77,8 @@ export const referenceAdvanced = [
   "syntax": "email.header.make_header()",
   "description": "email.header の関数「make_header」。詳細は公式ドキュメントを参照。",
   "example": "import email.header",
-  "caution": "未検証です。意味論を一次情報（公式ドキュメント／CPython 実走）で確定できなかったため未検証。",
-  "status": "unverified",
+  "caution": "本アプリでも動作します（decode_header の結果からヘッダー文字列へ戻せることを確認済み）。",
+  "status": "supported",
   "source": "https://docs.python.org/ja/3.15/library/email.header.html#email.header.make_header"
  }
 ];

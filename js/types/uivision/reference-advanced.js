@@ -25,7 +25,7 @@ export const referenceAdvanced = [
     "category": "ダイアログ",
     "syntax": "answerOnNextPrompt | 回答文字列",
     "description": "次に表示されるJavaScriptのpromptダイアログへ返す回答を、あらかじめTargetに設定します。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"answerOnNextPrompt\",\n      \"Target\": \"山田太郎\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"answerOnNextPrompt\",\n      \"Target\": \"山田太郎\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=promptBtn\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "予約は次のpromptダイアログ1回分だけに効きます。このモデルでは、クリック効果で定義されたpromptに対して予約した回答が使われ、予約が無い場合の回答は未確定として扱います。",
     "status": "supported"
   },
@@ -52,7 +52,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "assertAlert | 期待するダイアログ文字列",
     "description": "直前に表示されたalertダイアログの文字列がTargetと一致するか検証します。不一致の場合はエラーでマクロを停止します。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertAlert\",\n      \"Target\": \"送信しました\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=alertBtn\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertAlert\",\n      \"Target\": \"送信しました\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "製品ではダイアログは自動で閉じられます。このモデルでは、クリック効果（onClickのalert）で記録されたダイアログが対象で、ダイアログが出ていない場合は検証できません。",
     "status": "supported"
   },
@@ -61,7 +61,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "assertConfirmation | 期待するダイアログ文字列",
     "description": "直前に表示されたconfirmダイアログの文字列がTargetと一致するか検証します。不一致の場合はエラーでマクロを停止します。confirmの結果自体は製品の組み込み動作で受理（true）として扱われます。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertConfirmation\",\n      \"Target\": \"送信しますか？\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=confirmBtn\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertConfirmation\",\n      \"Target\": \"送信しますか？\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "製品ではダイアログは自動で閉じられます。このモデルでは、クリック効果（onClickのconfirm）で記録されたダイアログが対象です。",
     "status": "supported"
   },
@@ -70,7 +70,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "assertPrompt | 期待するダイアログ文字列",
     "description": "直前に表示されたpromptダイアログの文字列がTargetと一致するか検証します。不一致の場合はエラーでマクロを停止します。ダイアログへの回答はanswerOnNextPromptで予約します。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"answerOnNextPrompt\",\n      \"Target\": \"山田\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertPrompt\",\n      \"Target\": \"名前を入力してください\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"answerOnNextPrompt\",\n      \"Target\": \"山田\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=promptBtn\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertPrompt\",\n      \"Target\": \"名前を入力してください\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "製品ではダイアログは自動で閉じられます。このモデルでは、クリック効果（onClickのprompt）で記録されたダイアログが対象です。",
     "status": "supported"
   },
@@ -79,7 +79,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "verifyAlert | 期待するダイアログ文字列",
     "description": "直前に表示されたalertダイアログの文字列がTargetと一致するか検証します。不一致でもマクロは止めず、エラーをログに残して次へ進みます。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyAlert\",\n      \"Target\": \"送信しました\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=alertBtn\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyAlert\",\n      \"Target\": \"送信しました\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "公式ページでは、Ui.Vision本体はverifyAlert／verifyConfirmation／verifyPromptを提供していないと明記されています（ダイアログは自動で閉じられるため不要という理由）。このモデルでは学習用に、verifyの意味論（不一致でも継続）で扱います。",
     "status": "supported"
   },
@@ -88,7 +88,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "verifyConfirmation | 期待するダイアログ文字列",
     "description": "直前に表示されたconfirmダイアログの文字列がTargetと一致するか検証します。不一致でもマクロは止めず、エラーをログに残して次へ進みます。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyConfirmation\",\n      \"Target\": \"送信しますか？\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=confirmBtn\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyConfirmation\",\n      \"Target\": \"送信しますか？\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "公式ページでは、Ui.Vision本体はverifyAlert／verifyConfirmation／verifyPromptを提供していないと明記されています（ダイアログは自動で閉じられるため不要という理由）。このモデルでは学習用に、verifyの意味論（不一致でも継続）で扱います。",
     "status": "supported"
   },
@@ -97,7 +97,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "verifyPrompt | 期待するダイアログ文字列",
     "description": "直前に表示されたpromptダイアログの文字列がTargetと一致するか検証します。不一致でもマクロは止めず、エラーをログに残して次へ進みます。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"answerOnNextPrompt\",\n      \"Target\": \"山田\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=submit\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyPrompt\",\n      \"Target\": \"名前を入力してください\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"answerOnNextPrompt\",\n      \"Target\": \"山田\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"click\",\n      \"Target\": \"id=promptBtn\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyPrompt\",\n      \"Target\": \"名前を入力してください\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "公式ページでは、Ui.Vision本体はverifyAlert／verifyConfirmation／verifyPromptを提供していないと明記されています（ダイアログは自動で閉じられるため不要という理由）。このモデルでは学習用に、verifyの意味論（不一致でも継続）で扱います。",
     "status": "supported"
   },
@@ -106,7 +106,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "assertChecked | ロケーター",
     "description": "対象のチェックボックスまたはラジオボタンがチェックされているか検証します。チェックされていなければエラーでマクロを停止します。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertChecked\",\n      \"Target\": \"id=agree\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"check\",\n      \"Target\": \"id=agree\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"assertChecked\",\n      \"Target\": \"id=agree\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "このモデルでは要素のcheckedで判定します。",
     "status": "supported"
   },
@@ -124,7 +124,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "verifyChecked | ロケーター",
     "description": "対象のチェックボックスまたはラジオボタンがチェックされているか検証します。チェックされていなくてもマクロは止めず、エラーをログに残して次へ進みます。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyChecked\",\n      \"Target\": \"id=agree\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"check\",\n      \"Target\": \"id=agree\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyChecked\",\n      \"Target\": \"id=agree\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "このモデルでは要素のcheckedで判定します。",
     "status": "supported"
   },
@@ -169,7 +169,7 @@ export const referenceAdvanced = [
     "category": "検証",
     "syntax": "verifyNOTEditable | ロケーター",
     "description": "対象要素が編集できない状態か検証します。編集できる状態でもマクロは止めず、エラーをログに残して次へ進みます。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyNOTEditable\",\n      \"Target\": \"id=name\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"verifyNOTEditable\",\n      \"Target\": \"id=result\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"継続します\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "このモデルでは要素のdisabled／readonly（編集可能要素ではcontentEditable）で判定します。",
     "status": "supported"
   },
@@ -493,7 +493,7 @@ export const referenceAdvanced = [
     "category": "保存",
     "syntax": "storeAttribute | ロケーター@属性名 | 保存先変数",
     "description": "要素の属性値（hrefやaltなど）を変数へ保存します。Targetはロケーターの後に@属性名を続けて書きます。要素が見つからない場合はエラーにせず、変数に#LNFが保存され、!statusOKがfalseになります。",
-    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"storeAttribute\",\n      \"Target\": \"id=link@href\",\n      \"Value\": \"url\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"${url}\",\n      \"Value\": \"\"\n    }\n  ]\n}",
+    "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"storeAttribute\",\n      \"Target\": \"id=item@text\",\n      \"Value\": \"txt\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"${txt}\",\n      \"Value\": \"\"\n    }\n  ]\n}",
     "caution": "入力欄（input）の値の取得には使えません（公式ドキュメント）。このモデルでは、要素の属性として定義された値が対象です。",
     "status": "supported"
   },
@@ -521,7 +521,7 @@ export const referenceAdvanced = [
     "syntax": "storeTitle |  | 保存先変数",
     "description": "現在のページのタイトルを、Valueの変数へ保存します。Targetは使いません。",
     "example": "{\n  \"Name\": \"練習マクロ\",\n  \"CreationDate\": \"モデル\",\n  \"Commands\": [\n    {\n      \"Command\": \"open\",\n      \"Target\": \"https://example.test/form\",\n      \"Value\": \"\"\n    },\n    {\n      \"Command\": \"storeTitle\",\n      \"Target\": \"\",\n      \"Value\": \"pageTitle\"\n    },\n    {\n      \"Command\": \"echo\",\n      \"Target\": \"${pageTitle}\",\n      \"Value\": \"\"\n    }\n  ]\n}",
-    "caution": "旧名はstoreLocationです。このモデルではページのtitle（モデルで未設定の場合は空文字）が保存されます。",
+    "caution": "このモデルではページのtitle（モデルで未設定の場合は空文字）が保存されます。storeLocationは現在のページのURLを取得する別コマンドで、storeTitleの旧名ではありません。",
     "status": "supported"
   },
   {
