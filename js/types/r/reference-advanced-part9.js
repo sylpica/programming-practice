@@ -26,10 +26,10 @@ export const referenceAdvanced = [
 "name": "adist",
 "category": "文字列",
 "syntax": "adist(x, y = NULL, costs = NULL, counts = FALSE, fixed = TRUE, partial =!fixed, ignore.case = FALSE, useBytes = FALSE)",
-"description": "2つの文字列間の一般化 Levenshtein（編集）距離を計算し、x の要素×y の要素の行列で返します。【未対応の理由】戻り値が counts = TRUE のときの \"counts\"（3次元配列）や \"trafos\" 等の属性を伴う行列であり、属性付き行列を値モデルで忠実に表せないため（属性を落とした行列で誤った値を返さないための未対応）",
+"description": "2つの文字列間の一般化 Levenshtein（編集）距離を計算し、x の要素×y の要素の行列で返します。costs で挿入・削除・置換のコストを指定できます。",
 "example": "adist(\"kitten\", \"sitting\")",
-"caution": "partial = TRUE では部分一致の距離（agrep と同じ）になります。costs で挿入・削除・置換のコストを変えられます。",
-"status": "unsupported"
+"caution": "counts = TRUE（変換回数の属性）と fixed = FALSE（パターン解釈）、useBytes = TRUE は未対応です。結果に行名・列名は付きません（実 R 実測）。",
+"status": "supported"
 },
 {
 "name": "aregexec",
@@ -260,7 +260,7 @@ export const referenceAdvanced = [
 "name": ".romans",
 "category": "その他",
 "syntax": ".romans",
-"description": "ローマ数字の基本辞書（名前付き文字ベクトル）です。【未対応の理由】呼び出し可能な関数ではなく、パッケージ内部のデータオブジェクトのため（項目は分母の監査可能性のために作り、names には収録しない）",
+"description": "ローマ数字の基本辞書（名前付き文字ベクトル）です。【未対応の理由】呼び出し可能な関数ではなく、パッケージ内部のデータオブジェクトのため",
 "example": ".romans",
 "caution": "as.roman／format.roman の内部で使われる変換表です。",
 "status": "unsupported"

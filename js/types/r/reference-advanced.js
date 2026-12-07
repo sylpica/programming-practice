@@ -13,6 +13,16 @@ import { referenceAdvanced as part7 } from "./reference-advanced-part7.js";
 import { referenceAdvanced as part8 } from "./reference-advanced-part8.js";
 import { referenceAdvanced as part9 } from "./reference-advanced-part9.js";
 import { referenceAdvanced as part10 } from "./reference-advanced-part10.js";
+// E9（パッケージ追加）：part11 = 同梱パッケージ（MASS 等13パッケージ）。
+import { referenceAdvanced as part11 } from "./reference-advanced-part11.js";
+// EXP2-X5（E9 後回し12パッケージの項目化）：part12 = Matrix、part13 =
+// nlme／survival、part14 = mgcv／lattice／grid、part15 = methods／tcltk、
+// part16 = grDevices／tools／graphics／datasets。
+import { referenceAdvanced as part12 } from "./reference-advanced-part12.js";
+import { referenceAdvanced as part13 } from "./reference-advanced-part13.js";
+import { referenceAdvanced as part14 } from "./reference-advanced-part14.js";
+import { referenceAdvanced as part15 } from "./reference-advanced-part15.js";
+import { referenceAdvanced as part16 } from "./reference-advanced-part16.js";
 import { referenceOverrides } from "./reference-advanced-overrides.js";
 
 export const referenceAdvanced = [
@@ -26,5 +36,11 @@ export const referenceAdvanced = [
   ...part8,
   ...part9,
   ...part10,
+  ...part11,
+  ...part12,
+  ...part13,
+  ...part14,
+  ...part15,
+  ...part16,
 ];
 export { referenceOverrides };

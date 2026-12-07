@@ -9,19 +9,19 @@ name: "addmargins",
 category: "行列・配列",
 syntax: "addmargins(A, margin = seq_along(dim(A)), FUN = sum, quiet = FALSE)",
 description:
-"表や配列 A の指定した次元に、FUN（既定は sum）で計算した周辺合計などの余白を付け加える。【未対応の理由】対象は dim 属性を持つ表・配列（class \"table\" を含む）であり、この値モデルには行列・配列型が無いため、入力も結果も忠実に表せない。",
-example: "addmargins(UCBAdmissions)",
-caution: "未対応（表・配列オブジェクトを表せないため）。",
-status: "unsupported",
+"表や配列 A の指定した次元に、FUN（既定は sum）で計算した周辺合計などの余白を付け加える。本モデルでは行列のみ対応し、FUN は \"sum\" のみ対応します。",
+example: "addmargins(matrix(1:4, 2))",
+caution: "追加した次元の名前は \"Sum\" になり、元の次元名が無い側は空文字列で埋められます。table オブジェクトは未対応です。",
+status: "supported",
 },
 {
 name: "aggregate",
 category: "集計",
 syntax: "aggregate(x, by, FUN,..., simplify = TRUE, drop = TRUE)",
 description:
-"データフレームや時系列を、by で指定したグループごとに FUN で集計する（数式メソッド aggregate(formula, data, FUN,...) もある）。【未対応の理由】by はリスト（値モデルに無い）で渡すのが正規の形であり、数式メソッドは formula オブジェクトに依存する。さらに FUN の結果の simplify／drop の意味論は因子の水準に依存するため、この値モデルでは忠実に表せない。",
+"データフレームや時系列を、by で指定したグループごとに FUN で集計する（数式メソッド aggregate(formula, data, FUN,...) もある）。【未対応の理由】数式メソッドは formula オブジェクトに依存し、FUN は関数値が必須のため（by のリスト自体は値モデルで表せるようになった）。さらに FUN の結果の simplify／drop の意味論は因子の水準に依存するため",
 example: "aggregate(len, by, mean)",
-caution: "未対応（リスト・数式・因子の意味論を表せないため）。",
+caution: "未対応（数式・関数値・因子の意味論を表せないため）。",
 status: "unsupported",
 },
 {
@@ -54,7 +54,7 @@ description:
 "x と y の相関係数を計算する。method は pearson（既定）／kendall（順位相関、タイ補正つき）／spearman（順位の pearson 相関）。use は欠損の扱いで、everything（欠損があれば結果は NA）／na.or.complete／complete.obs／all.obs／pairwise.complete.obs から選ぶ（前方一致の省略可）。どちらかの標準偏差が0のときは NA を警告つきで返す。",
 example: "cor(1:10, 2:11)",
 caution:
-"x にデータフレームを渡す形（相関行列を返す）は未対応。x だけでは計算できず、y が必要。",
+"x にデータフレームを渡す形（相関行列を返す）は未対応。行列を渡す形（相関行列を返す）も未対応。x だけでは計算できず、y が必要。",
 status: "supported",
 },
 {
@@ -66,7 +66,7 @@ description:
 "x と y の共分散（不偏分散と同じ n-1 で割る形）を計算する。use の欠損の扱いは cor と同じ。method が kendall のときは、相関ではなく順位の一致・不一致ペア数から作る未正規化の値 2(C-D) を返す（R 公式ソースで確認）。spearman のときは順位の共分散を返す。",
 example: "cov(1:10, 2:11)",
 caution:
-"x にデータフレームを渡す形（分散共分散行列を返す）は未対応。method が pearson 以外で use = \"pairwise.complete.obs\" はエラーになる。",
+"x にデータフレームを渡す形（分散共分散行列を返す）は未対応。行列を渡す形（分散共分散行列を返す）も未対応。method が pearson 以外で use = \"pairwise.complete.obs\" はエラーになる。",
 status: "supported",
 },
 {
@@ -74,10 +74,10 @@ name: "cov2cor",
 category: "集計",
 syntax: "cov2cor(V)",
 description:
-"分散共分散行列 V を相関行列に変換する。【未対応の理由】入力も結果も行列（dim 属性を持つ値）であり、この値モデルには行列型が無いため忠実に表せない。",
-example: "cov2cor(V)",
-caution: "未対応（行列を表せないため）。",
-status: "unsupported",
+"分散共分散行列 V を相関行列に変換する（各要素を、対応する対角要素の平方根の積で割る）。",
+example: "cov2cor(matrix(c(4, 1, 1, 9), 2))",
+caution: "入力は正方行列でなければなりません。",
+status: "supported",
 },
 {
 name: "var",
@@ -87,7 +87,7 @@ description:
 "x の不偏分散（n-1 で割る）を計算する。y を渡すと共分散になる。na.rm = TRUE で欠損を除いて計算する。use を明示すると na.rm より優先され、欠損の扱いは everything／na.or.complete／complete.obs／all.obs／pairwise.complete.obs から選べる。観測が1つだけのときは NA。x が文字列のときは数値へ変換して計算する（変換できない要素は NA になり警告が出る）。",
 example: "var(1:10)",
 caution:
-"x にデータフレームを渡す形（分散共分散行列を返す）は未対応。use を明示した場合は na.rm は無視される。",
+"x にデータフレームを渡す形（分散共分散行列を返す）は未対応。行列を渡す形（分散共分散行列を返す）も未対応。use を明示した場合は na.rm は無視される。",
 status: "supported",
 },
 {
@@ -96,10 +96,10 @@ category: "集計",
 syntax:
 'cov.wt(x, wt = rep(1/nrow(x), nrow(x)), cor = FALSE, center = TRUE, method = c("unbiased", "ML"))',
 description:
-"重み付きの共分散（必要に応じて中心と相関も）を計算し、cov／center／cor などの要素を持つリストを返す。【未対応の理由】結果が名前付きリストであり、この値モデルにはリスト型が無いため忠実に表せない。",
-example: "cov.wt(x, wt)",
-caution: "未対応（リストを返すため）。",
-status: "unsupported",
+"重み付きの共分散（必要に応じて中心と相関も）を計算し、cov／center／cor などの要素を持つリストを返す。",
+example: "cov.wt(matrix(c(1, 2, 3, 2, 4, 5), ncol = 2))",
+caution: "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+status: "supported",
 },
 {
 name: "ecdf",
@@ -157,7 +157,7 @@ name: "as.table.ftable",
 category: "行列・配列",
 syntax: "as.table(x,...)",
 description:
-"ftable オブジェクトを table に変換する S3 メソッド。【未対応の理由】ftable も table も dim 属性と class を持つオブジェクトであり、この値モデルには行列・配列型が無いため忠実に表せない。",
+"ftable オブジェクトを table に変換する S3 メソッド。【未対応の理由】ftable オブジェクト（class と row.vars／col.vars 等の属性を持つ）を前提とするため",
 example: "as.table(ftable(x))",
 caution: "未対応（ftable／table オブジェクトを表せないため）。",
 status: "unsupported",
@@ -168,7 +168,7 @@ category: "行列・配列",
 syntax:
 "ftable(..., exclude = c(NA, NaN), row.vars = NULL, col.vars = NULL)",
 description:
-"「平らな」分割表（ftable）を作る。各変数の水準の組み合わせごとに度数を数え、行変数・列変数の見出しを持つ表にする。【未対応の理由】結果は class \"ftable\"（行列に row.vars／col.vars などの属性を持たせたもの）であり、この値モデルには行列型も属性つきオブジェクトも無いため忠実に表せない。",
+"「平らな」分割表（ftable）を作る。各変数の水準の組み合わせごとに度数を数え、行変数・列変数の見出しを持つ表にする。【未対応の理由】結果は class \"ftable\"（row.vars／col.vars 等の属性を持つオブジェクト）であり、属性つきオブジェクトを値モデルで表せないため",
 example: "ftable(a, b)",
 caution: "未対応（ftable オブジェクトを表せないため）。",
 status: "unsupported",
@@ -295,7 +295,7 @@ name: "print.xtabs",
 category: "行列・配列",
 syntax: 'print(x, na.print = "",...)',
 description:
-"xtabs オブジェクト（class \"xtabs\"）を表示する S3 メソッド。【未対応の理由】対象の xtabs オブジェクト（class を持つ配列）をこの値モデルで表せないため。",
+"xtabs オブジェクト（class \"xtabs\"）を表示する S3 メソッド。【未対応の理由】対象の xtabs オブジェクト（class を持つ表）を前提とする表示関数のため",
 example: "print(xtabs(x))",
 caution: "未対応（xtabs オブジェクトを表せないため）。",
 status: "unsupported",
@@ -304,7 +304,7 @@ status: "unsupported",
 name: "xtabs",
 category: "行列・配列",
 syntax:
-"xtabs(formula = ~., data = parent.frame(), subset, sparse = FALSE, na.action, na.rm = FALSE, addNA = FALSE, exclude = if(!addNA) c(NA, NaN), drop.unused.levels = FALSE)",
+"xtabs(formula = ~., data = parent.frame(), subset, sparse = FALSE, na.action, addNA = FALSE, exclude = if(!addNA) c(NA, NaN), drop.unused.levels = FALSE)",
 description:
 "数式で指定した変数の組み合わせごとに度数（または重み）を集計し、分割表（class c(\"xtabs\", \"table\")）を作る。【未対応の理由】formula オブジェクトに依存し、結果も dim 属性と class を持つ配列で、この値モデルでは忠実に表せないため。",
 example: "xtabs(~ a + b, data = df)",
@@ -349,7 +349,7 @@ category: "データフレーム",
 syntax:
 'reshape(data, varying = NULL, v.names = NULL, timevar = "time", idvar = "id", ids = 1:NROW(data), times = seq_along(varying[[1]]), drop = NULL, direction, new.row.names = NULL, sep = ".", split)',
 description:
-"データフレームをワイド形式とロング形式の間で変換する。【未対応の理由】varying のリスト形式（値モデルにリスト型が無い）や、結果に付く \"reshapeWide\"／\"reshapeLong\" 属性による反転操作など、変換の意味論全体をこの値モデルでは忠実に表せないため。",
+"データフレームをワイド形式とロング形式の間で変換する。【未対応の理由】varying のリスト形式自体は値モデルで表せるようになったが、結果に付く \"reshapeWide\"／\"reshapeLong\" 属性による反転操作や、id／time 変数の意味論が広く、忠実に再現できないため",
 example: 'reshape(df, direction = "long")',
 caution: "未対応（リスト形式の指定と属性による反転を表せないため）。",
 status: "unsupported",

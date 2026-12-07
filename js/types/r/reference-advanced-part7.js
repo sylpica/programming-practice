@@ -159,10 +159,10 @@ export const referenceAdvanced = [
     "name": "acf2AR",
     "category": "時系列",
     "syntax": "acf2AR(acf)",
-    "description": "与えた自己相関にちょうど一致する AR 過程の係数を計算します。【未対応の理由】戻り値が係数行列（行列型）であり、値モデルに行列型が無いため",
-    "example": "acf2AR(acf(lh, plot = FALSE)$acf)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "与えた自己相関にちょうど一致する AR 過程の係数を計算します。入力は自己相関（先頭は lag 0 の 1）です。",
+    "example": "acf2AR(c(1, 0.5, 0.25))",
+    "caution": "結果は次数ごとの AR 係数を行に持つ行列です（不足分は 0 で埋められます）。",
+    "status": "supported"
   },
   {
     "name": "ar",
@@ -294,10 +294,10 @@ export const referenceAdvanced = [
     "name": "approx",
     "category": "数学",
     "syntax": "approx(x, y = NULL, xout, method = \"linear\", n = 50, yleft, yright, rule = 1, f = 0, ties = mean, na.rm = TRUE)",
-    "description": "データ点の間を線形（method = \"constant\" で定数）補間し、結果を list(x, y) で返します。【未対応の理由】戻り値がリスト（x と y の組）であり、値モデルにリスト型が無いため",
+    "description": "データ点の間を線形（method = \"constant\" で定数）補間し、結果を list(x, y) で返します。",
     "example": "approx(1:3, c(2, 4, 8), xout = 1.5)",
-    "caution": "rule で外挿時の扱いが変わります。",
-    "status": "unsupported"
+    "caution": "rule で外挿時の扱いが変わります。戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "approxfun",
@@ -312,7 +312,7 @@ export const referenceAdvanced = [
     "name": "bw.bcv",
     "category": "集計",
     "syntax": "bw.bcv(x, nb = 1000L, lower, upper, tol = 0.1 * lower)",
-    "description": "カーネル密度推定のバンド幅を偏り交差検証（BCV）で選びます。【未対応の理由】内部のビニング済み密度に対する C 実装（bw_bcv／bw_phi 系）の数式を一次情報で確定できず、最適化の収束先を含む数値を忠実に再現できないため名指しで停止します",
+    "description": "カーネル密度推定のバンド幅を偏り交差検証（BCV）で選びます。【未対応の理由】カーネル密度推定の帯域幅選択であり、ビニング済み密度と畳み込み・最適化を含む大規模な数値機械を要し、本ブロックの検証範囲では精度を確定できないため名指しで停止します",
     "example": "bw.bcv(faithful$eruptions)",
     "caution": "bw.nrd0／bw.nrd は対応しています。",
     "status": "unsupported"
@@ -339,7 +339,7 @@ export const referenceAdvanced = [
     "name": "bw.SJ",
     "category": "集計",
     "syntax": "bw.SJ(x, nb = 1000L, lower, upper, method = c(\"ste\", \"dpi\"), tol = 0.1 * lower)",
-    "description": "カーネル密度推定のバンド幅を Sheather-Jones 法（解方程式 ste／直接プラグイン dpi）で選びます。【未対応の理由】内部のビニング済み密度に対する C 実装（bw_phi4／bw_phi6 系）の数式を一次情報で確定できず、数値を忠実に再現できないため名指しで停止します",
+    "description": "カーネル密度推定のバンド幅を Sheather-Jones 法（解方程式 ste／直接プラグイン dpi）で選びます。【未対応の理由】カーネル密度推定の帯域幅選択であり、ビニング済み密度と畳み込み・最適化を含む大規模な数値機械を要し、本ブロックの検証範囲では精度を確定できないため名指しで停止します",
     "example": "bw.SJ(faithful$eruptions)",
     "caution": "bw.nrd0／bw.nrd は対応しています。",
     "status": "unsupported"
@@ -348,7 +348,7 @@ export const referenceAdvanced = [
     "name": "bw.ucv",
     "category": "集計",
     "syntax": "bw.ucv(x, nb = 1000L, lower, upper, tol = 0.1 * lower)",
-    "description": "カーネル密度推定のバンド幅を偏りのない交差検証（UCV）で選びます。【未対応の理由】内部のビニング済み密度に対する C 実装（bw_ucv）の数式を一次情報で確定できず、最適化の収束先を含む数値を忠実に再現できないため名指しで停止します",
+    "description": "カーネル密度推定のバンド幅を偏りのない交差検証（UCV）で選びます。【未対応の理由】カーネル密度推定の帯域幅選択であり、ビニング済み密度と畳み込み・最適化を含む大規模な数値機械を要し、本ブロックの検証範囲では精度を確定できないため名指しで停止します",
     "example": "bw.ucv(faithful$eruptions)",
     "caution": "bw.nrd0／bw.nrd は対応しています。",
     "status": "unsupported"
@@ -384,7 +384,7 @@ export const referenceAdvanced = [
     "name": "density",
     "category": "集計",
     "syntax": "density(x,...)",
-    "description": "カーネル密度推定を計算し、クラス density のオブジェクト（格子点 x と密度 y 等のリスト）を返します。【未対応の理由】戻り値がクラス付きリストであり、値モデルにリスト型が無いため。バンド幅の経験則 bw.nrd0／bw.nrd 自体は対応しています",
+    "description": "カーネル密度推定を計算し、クラス density のオブジェクト（格子点 x と密度 y 等のリスト）を返します。【未対応の理由】戻り値のクラス付きリスト自体は値モデルで表せるようになったが、密度の計算が FFT による畳み込み（線形ビニング＋FFT）に依存し、そのビット忠実な再現が前提となるため",
     "example": "density(faithful$eruptions)",
     "caution": "既定のバンド幅は bw.nrd0 です。",
     "status": "unsupported"
@@ -402,10 +402,10 @@ export const referenceAdvanced = [
     "name": "embed",
     "category": "時系列",
     "syntax": "embed(x, dimension = 1)",
-    "description": "時系列を遅延ベクトルの行列（埋め込み行列）に変換します。【未対応の理由】戻り値が行列であり、値モデルに行列型が無いため",
+    "description": "時系列を遅延ベクトルの行列（埋め込み行列）に変換します。",
     "example": "embed(1:10, 3)",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "dimension が長さを超えるとエラー（wrong embedding dimension）になります。行列・時系列オブジェクトへの適用は未対応です。",
+    "status": "supported"
   },
   {
     "name": "filter",
@@ -474,10 +474,10 @@ export const referenceAdvanced = [
     "name": "ksmooth",
     "category": "モデル",
     "syntax": "ksmooth(x, y, kernel = c(\"box\", \"normal\"), bandwidth = 0.5, range.x = range(x), n.points = max(100L, length(x)), x.points)",
-    "description": "Nadaraya-Watson カーネル回帰で平滑化し、結果を list(x, y) で返します。【未対応の理由】戻り値がリスト（評価点 x と平滑値 y の組）であり、値モデルにリスト型が無いため",
+    "description": "Nadaraya-Watson カーネル回帰で平滑化し、結果を list(x, y) で返します。",
     "example": "ksmooth(1:10, (1:10)^2, kernel = \"normal\", bandwidth = 2)",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "lag",
@@ -528,16 +528,16 @@ export const referenceAdvanced = [
     "name": "loess.control",
     "category": "モデル",
     "syntax": "loess.control(surface = c(\"interpolate\", \"direct\"), statistics = c(\"approximate\", \"exact\", \"none\"), trace.hat = c(\"exact\", \"approximate\"), cell = 0.2, iterations = 4L, iterTrace = FALSE,...)",
-    "description": "loess の制御パラメータをまとめたリストを作ります。【未対応の理由】戻り値がリストであり、値モデルにリスト型が無いため（loess 自体も未対応）",
+    "description": "loess の制御パラメータをまとめたリストを作ります。",
     "example": "loess.control(surface = \"direct\")",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "lowess",
     "category": "モデル",
     "syntax": "lowess(x, y = NULL, f = 2/3, iter = 3L, delta = 0.01 * diff(range(x)))",
-    "description": "Cleveland の LOWESS 平滑化を行い、結果を list(x, y) で返します。【未対応の理由】戻り値がリスト（x と平滑値 y の組）であり、値モデルにリスト型が無いため",
+    "description": "Cleveland の LOWESS 平滑化を行い、結果を list(x, y) で返します。【未対応の理由】戻り値のリスト（x と平滑値 y の組）自体は値モデルで表せるようになったが、LOWESS の計算（局所重み付き線形回帰と頑健化反復。Fortran 実装 rlowess）の移植・照合が未実施のため",
     "example": "lowess(1:10, (1:10)^2)",
     "caution": "現在の推奨は loess ですが、こちらも未対応です。",
     "status": "unsupported"
@@ -608,7 +608,7 @@ export const referenceAdvanced = [
   {
     "name": "plot.stepfun",
     "category": "数学",
-    "syntax": "plot.stepfun(x, xval, xlim, ylim, xlab = \"x\", ylab = \"f(x)\", main = NULL, add = FALSE, verticals = TRUE, do.points = TRUE,...)",
+    "syntax": "plot.stepfun(x, xval, xlim, ylim = range(c(y, Fn.kn)), xlab = \"x\", ylab = \"f(x)\", main = NULL, add = FALSE, verticals = TRUE, do.points = (n < 1000), pch = par(\"pch\"), col = par(\"col\"), col.points = col, cex.points = par(\"cex\"), col.hor = col, col.vert = col, lty = par(\"lty\"), lwd = par(\"lwd\"), ...)",
     "description": "ステップ関数（経験分布関数など）を描く S3 メソッドです。【未対応の理由】グラフィックスであり、対象の stepfun オブジェクト自体も未対応なため",
     "example": "plot(stepfun(1:3, c(0, 0.3, 0.7, 1)))",
     "caution": "",
@@ -717,10 +717,10 @@ export const referenceAdvanced = [
     "name": "spline",
     "category": "数学",
     "syntax": "spline(x, y = NULL, n = 3 * length(x), method = \"fmm\", xmin = min(x), xmax = max(x), xout, ties = mean)",
-    "description": "三次スプライン補間を行い、結果を list(x, y) で返します。【未対応の理由】戻り値がリスト（x と y の組）であり、値モデルにリスト型が無いため",
+    "description": "三次スプライン補間を行い、結果を list(x, y) で返します。",
     "example": "spline(1:3, c(2, 4, 8), xout = 1.5)",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "splinefun",
@@ -942,7 +942,7 @@ export const referenceAdvanced = [
     "name": "cbind.ts",
     "category": "時系列",
     "syntax": "cbind.ts(..., deparse.level = 1)",
-    "description": "複数の時系列を時刻でそろえて列結合し、mts を作る S3 メソッドです。【未対応の理由】ts／mts クラスと行列型の両方を前提とし、値モデルで表せないため",
+    "description": "複数の時系列を時刻でそろえて列結合し、mts を作る S3 メソッドです。【未対応の理由】ts／mts クラス（時系列属性を持つオブジェクト）を前提とするため",
     "example": "cbind.ts(ldeaths, mdeaths)",
     "caution": "",
     "status": "unsupported"
@@ -987,7 +987,7 @@ export const referenceAdvanced = [
     "name": "t.ts",
     "category": "時系列",
     "syntax": "t.ts(x)",
-    "description": "多変量時系列を行列として転置する S3 メソッドです。【未対応の理由】mts と行列型を前提とし、値モデルで表せないため",
+    "description": "多変量時系列を行列として転置する S3 メソッドです。【未対応の理由】ts／mts クラス（時系列属性を持つオブジェクト）を前提とするため",
     "example": "t(cbind(ldeaths, mdeaths))",
     "caution": "",
     "status": "unsupported"

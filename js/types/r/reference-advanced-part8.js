@@ -98,7 +98,7 @@ export const referenceAdvanced = [
     "name": "cmdscale",
     "category": "モデル",
     "syntax": "cmdscale(d, k = 2, eig = FALSE, add = FALSE, x.ret = FALSE, list. = eig || add || x.ret)",
-    "description": "距離から古典的（計量）多次元尺度構成法による座標を求めます。オプションにより座標行列、または固有値などを含むリストを返します。【未対応の理由】dist オブジェクト・行列を扱い、行列またはリストを返すため",
+    "description": "距離から古典的（計量）多次元尺度構成法による座標を求めます。オプションにより座標行列、または固有値などを含むリストを返します。【未対応の理由】座標の生成に eigen（固有値分解）を使い、座標軸の符号が固有ベクトルの符号規約（LAPACK 実装依存）に依存し実 R と一致しないため",
     "example": "cmdscale(d)",
     "caution": "",
     "status": "unsupported"
@@ -260,7 +260,7 @@ export const referenceAdvanced = [
     "name": "as.matrix.dist",
     "category": "行列・配列",
     "syntax": "as.matrix.dist(x, ...)",
-    "description": "dist オブジェクトを通常の行列へ戻すメソッドです。【未対応の理由】dist オブジェクトと行列のどちらも値モデルで表せないため",
+    "description": "dist オブジェクトを通常の行列へ戻すメソッドです。【未対応の理由】dist オブジェクト（距離行列クラス）を前提とするため",
     "example": "as.matrix.dist(x)",
     "caution": "",
     "status": "unsupported"
@@ -332,7 +332,7 @@ export const referenceAdvanced = [
     "name": "fft",
     "category": "時系列",
     "syntax": "fft(z, inverse = FALSE)",
-    "description": "配列の離散フーリエ変換を高速フーリエ変換（FFT）で計算し、複素数で返します。inverse = TRUE のときは正規化しない逆変換を行います。【未対応の理由】複素数ベクトルを値モデルで表せないため",
+    "description": "配列の離散フーリエ変換を高速フーリエ変換（FFT）で計算し、複素数で返します。inverse = TRUE のときは正規化しない逆変換を行います。【未対応の理由】複素数ベクトルは値モデルで表せるようになったが、R の FFT は Singleton の混合基数法で自明な因子を厳密に処理しており（例：fft(c(1,2,3,4)) は 10, -2+2i, -2, -2-2i を厳密に返す）、素朴な DFT では最終ビットが一致しないため",
     "example": "fft(1:4)",
     "caution": "逆変換は長さで割らないため、往復させるには fft(fft(z), inverse = TRUE)/length(z) とします。",
     "status": "unsupported"
@@ -341,7 +341,7 @@ export const referenceAdvanced = [
     "name": "mvfft",
     "category": "時系列",
     "syntax": "mvfft(z, inverse = FALSE)",
-    "description": "行列の各列に離散フーリエ変換（FFT）を適用し、複素数行列で返します。【未対応の理由】複素数行列を値モデルで表せないため",
+    "description": "行列の各列に離散フーリエ変換（FFT）を適用し、複素数行列で返します。【未対応の理由】複素数行列は値モデルで表せるようになったが、R の FFT（Singleton の混合基数法）の厳密な因子処理を再現できないため、列ごとの変換でも最終ビットが一致しないため",
     "example": "mvfft(z)",
     "caution": "",
     "status": "unsupported"
@@ -782,25 +782,25 @@ export const referenceAdvanced = [
     "name": "toeplitz",
     "category": "行列・配列",
     "syntax": "toeplitz(x, r = NULL, symmetric = is.null(r))",
-    "description": "第1列 x（非対称の場合は第1行 r も）から、対角線方向に一定の Toeplitz 行列を作ります。【未対応の理由】行列オブジェクトを値モデルで表せないため",
+    "description": "第1列（＝第1行）x から、対角線方向に一定の対称 Toeplitz 行列を作ります。",
     "example": "toeplitz(1:5)",
-    "caution": "",
-    "status": "unsupported"
+    "caution": "非対称版（第1行を別に与える形）は未対応です。",
+    "status": "supported"
   },
   {
     "name": "toeplitz2",
     "category": "行列・配列",
     "syntax": "toeplitz2(x, nrow = length(x) + 1 - ncol, ncol = length(x) + 1 - nrow)",
-    "description": "右上から左下への境界ベクトル x から、T[i, j] = x[i - j + ncol] を満たす Toeplitz 行列（非対称・非正方も可）を作ります。【未対応の理由】行列オブジェクトを値モデルで表せないため",
-    "example": "toeplitz2(x, nrow, ncol)",
-    "caution": "",
-    "status": "unsupported"
+    "description": "右上から左下への境界ベクトル x から、T[i, j] = x[i - j + ncol] を満たす Toeplitz 行列（非対称・非正方も可）を作ります。",
+    "example": "toeplitz2(1:5, nrow = 3)",
+    "caution": "nrow と ncol の両方を省略すると実 R でもエラーになります（既定値同士の再帰参照のため）。",
+    "status": "supported"
   },
   {
     "name": "promax",
     "category": "モデル",
     "syntax": "promax(x, m = 4)",
-    "description": "因子負荷量に promax（斜交）回転を適用し、回転後の負荷量などを含むリストを返します。【未対応の理由】負荷量（loadings）オブジェクトを扱い、リストを返すため",
+    "description": "因子負荷量に promax（斜交）回転を適用し、回転後の負荷量などを含むリストを返します。【未対応の理由】負荷量（loadings クラス）オブジェクトを生成・前提とし、varimax 回転と累乗変換による斜交回転の計算が未実装のため",
     "example": "promax(x)",
     "caution": "",
     "status": "unsupported"
@@ -809,7 +809,7 @@ export const referenceAdvanced = [
     "name": "varimax",
     "category": "モデル",
     "syntax": "varimax(x, normalize = TRUE, eps = 1e-5)",
-    "description": "因子負荷量に varimax（直交）回転を適用し、回転後の負荷量と回転行列を含むリストを返します。【未対応の理由】負荷量（loadings）オブジェクトを扱い、リストと行列を返すため",
+    "description": "因子負荷量に varimax（直交）回転を適用し、回転後の負荷量と回転行列を含むリストを返します。【未対応の理由】負荷量（loadings クラス）オブジェクトを生成・前提とし、varimax 基準の反復最適化の計算が未実装のため",
     "example": "varimax(x)",
     "caution": "",
     "status": "unsupported"
