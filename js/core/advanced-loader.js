@@ -65,6 +65,13 @@ async function doLoad(definition, options) {
     missing,
     failed,
   };
+  // バッチ53（BROWSER#3）: 遅延高度ファイルをそもそも持たない種別
+  // （registry が advancedFiles=false を付けた種別。全項目が静的 import
+  // 済み）は探査自体を行わない。従来は存在しない manifest への import／
+  // fetch 探査が毎回走り、オンラインでは 404 コンソールノイズ、
+  // オフラインでは到達性プローブの失敗が「読み込めなかった」扱いに
+  // 振り替わり、全項目が揃っているのに失敗注記が出ていた。
+  if (definition?.advancedFiles === false) return result;
   const pushOnce = (list, file) => {
     if (!list.includes(file)) list.push(file);
   };
@@ -127,61 +134,85 @@ async function doLoad(definition, options) {
     }
   }
 
-  // 2. reference parts: referenceAdvanced / referenceOverrides を集める。
-  for (const file of manifest.referenceParts || []) {
+  // 2〜4. reference parts／templates／glossary／engine を「並行に」読み込む。
+  // 従来は part を1件ずつ await していたため、part 数の多い種別（Python は
+  // 186件）では読み込みだけで数秒かかり、Worker 内の有効化が実行の
+  // ウォッチドッグ（2,500ms）に達して「コードの動き」が失敗していた。
+  // 各ファイルの import は独立なので並行化し、結果の集約（result への
+  // 追加と loaded／missing／failed の記録）は従来どおり manifest の
+  // 記載順に行うことで、カタログの並びと記録の順序を変えない。
+  async function attemptPart(file) {
     const { mod } = await attempt(file);
-    if (!mod) {
-      importFailed(file, explicit.referenceParts);
-      continue;
-    }
+    if (!mod) return { file, kind: "unloaded" };
     let foundAny = false;
     let valid = true;
+    const entries = { referenceAdvanced: [], referenceOverrides: [] };
     for (const key of ["referenceAdvanced", "referenceOverrides"]) {
       if (mod[key] === undefined) continue;
       foundAny = true;
-      if (Array.isArray(mod[key])) result[key].push(...mod[key]);
+      if (Array.isArray(mod[key])) entries[key].push(...mod[key]);
       else valid = false;
     }
     // どちらの export も無い part、型不正を含む part は内容不正として failed
     // のみに記録する（loaded との二重計上をしない。監査 D-3 の是正）。
     if (!foundAny) valid = false;
-    if (valid) loadOnce(file);
-    else failOnce(file);
+    return valid
+      ? { file, kind: "loaded", entries }
+      : { file, kind: "failed" };
   }
-
-  // 3. templates / glossary ファイル。
-  async function collectSingle(file, exportName, targetKey, isExplicit) {
-    if (!file) return;
+  async function attemptSingle(file, exportName) {
+    if (!file) return null;
     const { mod } = await attempt(file);
-    if (!mod) {
-      importFailed(file, isExplicit);
-      return;
-    }
-    if (Array.isArray(mod[exportName])) {
-      result[targetKey].push(...mod[exportName]);
-      loadOnce(file);
+    if (!mod) return { file, kind: "unloaded" };
+    if (Array.isArray(mod[exportName]))
+      return { file, kind: "loaded", values: mod[exportName] };
+    return { file, kind: "failed" };
+  }
+  async function attemptEngine(file) {
+    if (!file) return null;
+    const { mod } = await attempt(file);
+    return mod ? { file, kind: "loaded", mod } : { file, kind: "failed" };
+  }
+  const [partOutcomes, templatesOutcome, glossaryOutcome, engineOutcome] =
+    await Promise.all([
+      Promise.all((manifest.referenceParts || []).map(attemptPart)),
+      attemptSingle(
+        manifest.templatesFile,
+        "templatesAdvanced",
+      ),
+      attemptSingle(manifest.glossaryFile, "glossaryAdvanced"),
+      attemptEngine(manifest.engineFile),
+    ]);
+  // 集約は従来の順序（parts → templates → glossary → engine）で行う。
+  for (const outcome of partOutcomes) {
+    if (outcome.kind === "loaded") {
+      result.referenceAdvanced.push(...outcome.entries.referenceAdvanced);
+      result.referenceOverrides.push(...outcome.entries.referenceOverrides);
+      loadOnce(outcome.file);
+    } else if (outcome.kind === "failed") {
+      failOnce(outcome.file);
     } else {
-      failOnce(file);
+      importFailed(outcome.file, explicit.referenceParts);
     }
   }
-  await collectSingle(
-    manifest.templatesFile,
-    "templatesAdvanced",
-    "templatesAdvanced",
-    explicit.templatesFile,
-  );
-  await collectSingle(
-    manifest.glossaryFile,
-    "glossaryAdvanced",
-    "glossaryAdvanced",
-    explicit.glossaryFile,
-  );
-
-  // 4. engine ファイル（manifest 指定時のみ。常に明示扱い）。モジュールごと返す。
-  if (manifest.engineFile) {
-    const { mod } = await attempt(manifest.engineFile);
-    if (mod) {
-      result.engineModule = mod;
+  for (const [outcome, targetKey, isExplicit] of [
+    [templatesOutcome, "templatesAdvanced", explicit.templatesFile],
+    [glossaryOutcome, "glossaryAdvanced", explicit.glossaryFile],
+  ]) {
+    if (!outcome) continue;
+    if (outcome.kind === "loaded") {
+      result[targetKey].push(...outcome.values);
+      loadOnce(outcome.file);
+    } else if (outcome.kind === "failed") {
+      failOnce(outcome.file);
+    } else {
+      importFailed(outcome.file, isExplicit);
+    }
+  }
+  // engine ファイル（manifest 指定時のみ。常に明示扱い）。モジュールごと返す。
+  if (engineOutcome) {
+    if (engineOutcome.kind === "loaded") {
+      result.engineModule = engineOutcome.mod;
       loadOnce(manifest.engineFile);
     } else {
       failOnce(manifest.engineFile);

@@ -1,7 +1,26 @@
 import { unknownLabel, truncateDisplayText } from "./presentation.js";
+// XPATH 是正（収束判定ラウンド第4試行）：PracticeError は全モジュールで
+// 共有する単一のクラスとする。以前は core/conditions.js が同名の別クラス
+// を私有しており、refineCondition が投げた正当な停止理由（未対応）が
+// core/script.js の toLearnerError の instanceof 判定をすり抜け、汎用の
+// 「処理中に予期しないエラーが発生しました」に化けていた（原因の虚偽
+// 表示）。クラス定義は両モジュールが既に import している contract.js
+// へ集約し、script.js は互換のため再 export する。
+export class PracticeError extends Error {
+  constructor(message, line = 1, category = "エラー") {
+    super(message);
+    this.line = line;
+    this.category = category;
+  }
+}
 export const LIMITS = Object.freeze({
   paths: 2000,
   operations: 100000,
+  // バッチ71（G01-R28-01）：milliseconds は互換のため残すが、打ち切り
+  // 判定には使わない（打ち切りは operations 等の処理量上限だけで
+  // 決定的に決める）。解析段階の deadline も統括裁定により走査量上限
+  // （core/c-family.js の PREP_SCAN_LIMIT／limits.prepScan）へ移行済みで、
+  // この値を打ち切り判定に参照する箇所は残っていない。
   milliseconds: 1200,
   steps: 600,
   iterations: 100,
@@ -25,6 +44,14 @@ export const unknown = (source, id = source) => ({
   source,
   id,
 });
+// CONV-R8-JS：JavaScript モデル値が内部保持するマーカーキー
+// （js/types/javascript/advanced-engine.js の MARKER_KEYS と同じ集合）。
+// 表示専用の整形では、実 JavaScript の表示に存在しないこれらの
+// 内部表現を出さない（凍結等の状態や属性ストアが学習者向け文面へ
+// 漏れるのを防ぐ）。データとしてのコピー経路での扱いは
+// js/core/script.js 側の同名集合を参照。
+export const JS_MODEL_MARKER_KEYS = new Set(["__jsFrozen", "__jsSealed", "__jsNoExt", "__jsAttrs", "__jsTaint", "__jsNullProto"]);
+const displayEntries = (v) => Object.entries(v).filter(([k]) => !JS_MODEL_MARKER_KEYS.has(k));
 export function formatValue(v) {
   // RG-51：BigInt は実 JavaScript の表記（末尾 n）で表示する。
   if (typeof v === "bigint") return v.toString() + "n";
@@ -61,12 +88,12 @@ function safe(v, seen = new Map(), path = "$") {
   if (seen.has(v)) return { 参照: seen.get(v) };
   seen.set(v, path);
   if (v.kind === "data.frame") return { データフレーム: safe(v.columns, seen, path + ".columns") };
-  if (v.__defaultSource) return { データソースの既定値: v.__defaultSource, 値: safe(Object.fromEntries(Object.entries(v).filter(([k]) => k !== "__defaultSource")), seen, path + ".defaults") };
-  if (v.__class) return { クラス: v.__class, フィールド: safe(Object.fromEntries(Object.entries(v).filter(([k]) => k !== "__class")), seen, path + ".fields") };
+  if (v.__defaultSource) return { データソースの既定値: v.__defaultSource, 値: safe(Object.fromEntries(displayEntries(v).filter(([k]) => k !== "__defaultSource")), seen, path + ".defaults") };
+  if (v.__class) return { クラス: v.__class, フィールド: safe(Object.fromEntries(displayEntries(v).filter(([k]) => k !== "__class")), seen, path + ".fields") };
   return Array.isArray(v)
     ? v.map((x, i) => safe(x, seen, path + "[" + i + "]"))
     : Object.fromEntries(
-        Object.entries(v).map(([k, x]) => [k, safe(x, seen, path + "." + k)]),
+        displayEntries(v).map(([k, x]) => [k, safe(x, seen, path + "." + k)]),
       );
 }
 
@@ -92,7 +119,7 @@ export function formatModelValue(value) {
     if (v.kind === "data.frame") return "データフレーム\n" + show(v.columns, depth + 1, path);
     const labels = {kind:"種類",tagName:"タグ",id:"ID",textContent:"テキスト",value:"値",children:"子要素",__class:"クラス",__defaultSource:"既定値のデータソース"};
     const heading = typeof v.tagName === "string" ? `DOM要素 <${v.tagName.toLowerCase()}>` : v.__class ? `${v.__class} のオブジェクト` : "";
-    const fields = Object.entries(v).filter(([key]) => key !== "__class" && !(heading && key === "tagName"));
+    const fields = displayEntries(v).filter(([key]) => key !== "__class" && !(heading && key === "tagName"));
     const body = fields.map(([key, item]) => `${labels[key] || key}: ${show(item, depth + 1, path + "." + key)}`).join("\n");
     return [heading, body || "項目なし"].filter(Boolean).join("\n");
   }

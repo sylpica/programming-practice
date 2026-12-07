@@ -1,11 +1,9 @@
-import { isUnknown } from "./contract.js";
-const PracticeError = class extends Error {
-  constructor(message, line = 1, category = "未対応") {
-    super(message);
-    this.line = line;
-    this.category = category;
-  }
-};
+import { isUnknown, PracticeError } from "./contract.js";
+// PracticeError は contract.js の共有クラスを使う（XPATH 是正）。私有の
+// 同名クラスでは、呼び出し側（core/script.js の toLearnerError）の
+// instanceof 判定をすり抜けて停止理由が汎用文言に化ける。本モジュール
+// の throw は全てカテゴリを明示するため、共有クラスの既定カテゴリ
+// （「エラー」）との差は挙動に影響しない。
 // DNF domains retain every viable alternative without inventing a concrete input value.
 export function refineCondition(
   value,

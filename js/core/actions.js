@@ -1,5 +1,5 @@
 import { parseJsonLocated } from "./data.js";
-import { parseExpression, PracticeError } from "./script.js";
+import { parseExpression, PracticeError, derivedUnknown } from "./script.js";
 export function actionProgram(
   code,
   { key = "actions", command = "action", classify },
@@ -150,7 +150,10 @@ export function resolveVarKey(vars, key, caseInsensitive) {
 }
 export function interpolate(text, s, options = {}) {
   if (typeof text !== "string") return text;
-  let unknownValue;
+  // XPATH-R10-8 是正（バッチ53）：展開結果の同一性は、元変数だけでなく
+  // テンプレート文字列全体から決める。従来は元変数の id を流用したため
+  // "foo_${a}" と "bar_${a}" が同一視され、あり得ない等価が恒真に化けた。
+  let unknownValues = [];
   let value = text.replace(/\$\{([^}]+)\}|%([A-Za-z_]\w*)%/g, (_, a, b) => {
     let key = resolveVarKey(s.vars, a || b, options.caseInsensitive) ?? (a || b);
     if (!Object.hasOwn(s.vars, key)) {
@@ -159,13 +162,13 @@ export function interpolate(text, s, options = {}) {
     }
     let v = s.vars[key];
     if (v?.kind === "unknown") {
-      unknownValue = v;
+      unknownValues.push(v);
       return "";
     }
     return String(v);
   });
-  return unknownValue
-    ? { ...unknownValue, source: "変数を展開した文字列による" }
+  return unknownValues.length
+    ? derivedUnknown("変数を展開した文字列による", text, ...unknownValues)
     : value;
 }
 export function uiCondition(text, s, api, options = {}) {
@@ -173,6 +176,10 @@ export function uiCondition(text, s, api, options = {}) {
   if (typeof text !== "string")
     throw new PracticeError("条件は式で指定してください");
   let vars = {};
+  // CONV-R8-XFUNC-FX: 置換用の一時識別子（__condition_N）が評価時の
+  // 停止文面に混ざると、学習者が書いていない内部名が漏れる。置換の
+  // 対応を記録し、エラー時は元の ${名前} の綴りに書き戻してから出す。
+  let idNames = [];
   let put = (key, percentStyle, asString) => {
     // R7-121: caseInsensitive 指定時は綴り違いのキーを解決してから読む。
     let resolved = resolveVarKey(s.vars, key, options.caseInsensitive);
@@ -182,6 +189,7 @@ export function uiCondition(text, s, api, options = {}) {
       throw new PracticeError("変数がありません：" + key);
     }
     let id = "__condition_" + Object.keys(vars).length;
+    idNames.push([id, key]);
     let v = s.vars[resolved];
     vars[id] =
       !asString &&
@@ -204,6 +212,24 @@ export function uiCondition(text, s, api, options = {}) {
   }
   try {
     return api.read(parseExpression(text), s);
+  } catch (e) {
+    // __condition_1 が __condition_10 の接頭辞になるため、長い識別子
+    // から順に置き換える。
+    if (e && typeof e.message === "string" && idNames.length) {
+      let message = e.message;
+      for (let [id, key] of [...idNames].sort(
+        (a, b) => b[0].length - a[0].length,
+      ))
+        message = message.split(id).join("${" + key + "}");
+      if (message !== e.message) {
+        try {
+          e.message = message;
+        } catch {
+          // メッセージが書き換えられない場合は元のエラーをそのまま出す。
+        }
+      }
+    }
+    throw e;
   } finally {
     for (let k of Object.keys(vars)) delete s.vars[k];
   }

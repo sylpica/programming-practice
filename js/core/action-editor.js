@@ -239,6 +239,10 @@ export function createActionEditor({
         // R7-128: app.js の run() が未反映エラーの有無と文言を引くための窓口。
         hasPendingError: () => pendingEdits.size > 0,
         getPendingError: () => pendingMessage(),
+        // バッチ53（ST-06）: テンプレート切替・ファイル取込・エディタ
+        // 直接編集など、アクション欄以外からコードが置き換わったときに
+        // 古い未反映エラーを破棄するための窓口。欄内の再描画では消さない。
+        clearPendingErrors: () => pendingEdits.clear(),
         highlight(id) {
           let index = Number(String(id).replace("action-", ""));
           selected = index;

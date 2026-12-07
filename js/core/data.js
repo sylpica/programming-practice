@@ -1,11 +1,34 @@
-import { PracticeError } from "./script.js";
+import { PracticeError, charLabel } from "./script.js";
 export function parseJsonLocated(source) {
   let i = 0,
     line = 1,
     locations = new Map();
+  // XP-R10-07：RFC 8259 §2 で JSON の空白は 0x20／0x09／0x0A／0x0D の
+  // 4文字のみ。/\s/ で読み飛ばすと全角スペース・NBSP・文中 BOM 等の
+  // 非標準空白を無言で受理してしまうため、4文字だけを空白として扱う。
+  // XP-R10-01：行番号は \r 単独・CRLF でも進める（CRLF は1行として数える）。
   function ws() {
-    while (/\s/.test(source[i] || "") && i < source.length) {
-      if (source[i++] === "\n") line++;
+    // CONV-R10-XPLAT-07：JSON の空白は RFC 8259 §2 の4文字（SP／HT／LF／CR）
+    // だけ。全角スペース・NBSP・文中 BOM・VT・FF・LS・PS を /\s/ で
+    // 無言に受理しない。あわせて CR／CRLF も行として数える（XPLAT-06）。
+    while (i < source.length) {
+      const c = source[i];
+      if (c === " " || c === "\t") {
+        i++;
+        continue;
+      }
+      if (c === "\n") {
+        i++;
+        line++;
+        continue;
+      }
+      if (c === "\r") {
+        i++;
+        if (source[i] === "\n") i++;
+        line++;
+        continue;
+      }
+      break;
     }
   }
   function value(path, depth = 0) {
@@ -16,6 +39,13 @@ export function parseJsonLocated(source) {
       throw new PracticeError("JSONが途中で終わっています", line);
     let start = i,
       c = source[i];
+    // XP-R10-17（B53是正）：値の位置の不可視文字は、トークン切り出しが
+    // 空になって原因が空表示になる前に、コードポイントで名指す。
+    if (c && /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2060\u3000\u00AD\uFEFF\u200B-\u200D]/.test(c))
+      throw new PracticeError(
+        "JSONの値が不正です：" + charLabel(c) + "は JSON では使えません",
+        line,
+      );
     if (c === "}" || c === "]" || c === ",")
       throw new PracticeError(
         "JSONの値が抜けています（値の位置に「" +
@@ -85,11 +115,21 @@ export function parseJsonLocated(source) {
       }
     }
     if (c === '"') return string();
-    while (i < source.length && !/[\s,\]}]/.test(source[i])) i++;
+    // CONV-R10-XPLAT-07：スカラーの終端も RFC 8259 の空白4文字だけに揃える。
+    while (i < source.length && !/[ \t\n\r,\]}]/.test(source[i])) i++;
     let token = source.slice(start, i);
     try {
       return JSON.parse(token);
     } catch {
+      // XP-R10-17：不可視文字は生で出すと空に見えるためコードポイントで名指す。
+      const inv = [...token].find((ch) =>
+        /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u2060\u3000\u00AD\uFEFF\u200B-\u200D]/.test(ch),
+      );
+      if (inv)
+        throw new PracticeError(
+          "JSONの値が不正です：" + charLabel(inv) + "は JSON では使えません",
+          line,
+        );
       throw new PracticeError(
         "JSONの値が不正です：" + (token.length > 24 ? token.slice(0, 24) + "…" : token),
         line,
