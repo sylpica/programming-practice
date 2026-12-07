@@ -16,6 +16,18 @@ import { builtins as statstsBuiltins } from "./functions-advanced-statsts.js";
 import { builtins as statsmiscBuiltins } from "./functions-advanced-statsmisc.js";
 import { builtins as utilsdataBuiltins } from "./functions-advanced-utilsdata.js";
 import { builtins as utilsmiscBuiltins } from "./functions-advanced-utilsmisc.js";
+// E6（未対応の対応化）：小物関数・整形・数値移植と組み込み定数。
+import {
+  builtins as e6Builtins,
+  e6Constants,
+  e6NAConstants,
+} from "./functions-advanced-e6.js";
+// E9（パッケージ追加）：MASS／KernSmooth／spatial／boot／cluster の純粋計算。
+import { builtins as e9Builtins } from "./functions-advanced-e9.js";
+// EXP2-X5（行列値モデル＋未項目化パッケージ）：行列・線形代数・色・tools。
+import { builtins as e10Builtins } from "./functions-advanced-e10.js";
+// EXP3-Y1（リスト／data.frame 値モデル）：QR・複素数・リスト・属性・splines。
+import { e11Builtins } from "./functions-advanced-e11.js";
 
 export const advancedBuiltins = new Map([
   ...mathBuiltins,
@@ -30,6 +42,14 @@ export const advancedBuiltins = new Map([
   ...statsmiscBuiltins,
   ...utilsdataBuiltins,
   ...utilsmiscBuiltins,
+  ...e6Builtins,
+  ...e9Builtins,
+  ...e10Builtins,
+  ...e11Builtins,
 ]);
+
+// E6：裸の名前で解決される組み込み定数（index.js の read フックが使う）。
+export const advancedConstants = e6Constants;
+export const advancedNAConstants = e6NAConstants;
 
 export { advancedNames };

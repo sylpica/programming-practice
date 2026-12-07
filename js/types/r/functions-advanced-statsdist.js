@@ -32,13 +32,21 @@ function bindArgs(ctx, formals, opts = {}) {
   const nameOnly = new Set(opts.nameOnly ?? []);
   const matchFormals = formals.filter((f) => !nameOnly.has(f));
   const showV = (v) => H.show(v);
-  const unusedFail = (a, v) =>
-    api.fail(
-      a.argName
-        ? `unused argument (${a.argName} = ${showV(v)})`
-        : `unused argument (${showV(v)})`,
-      node,
-    );
+  // FIX58-R（R15-05 付随）：未使用引数が複数ある場合は実 R 4.3.3
+  // どおり全件を列挙する（unused arguments (a, b = 1)）。従来は
+  // 最初の1件だけで停止していたため、収集してから最後に判定する。
+  const unusedList = [];
+  const unusedFail = (a, v) => {
+    unusedList.push([a, v]);
+  };
+  const flushUnused = () => {
+    if (!unusedList.length) return;
+    const show1 = ([a, v]) =>
+      a.argName ? `${a.argName} = ${showV(v)}` : `${showV(v)}`;
+    if (unusedList.length === 1)
+      api.fail(`unused argument (${show1(unusedList[0])})`, node);
+    api.fail(`unused arguments (${unusedList.map(show1).join(", ")})`, node);
+  };
   const seenExact = new Set();
   for (const a of args) {
     if (a.argName && (formals.includes(a.argName) || nameOnly.has(a.argName))) {
@@ -135,6 +143,7 @@ function bindArgs(ctx, formals, opts = {}) {
       else unusedFail(a, vals[i]);
     });
   }
+  flushUnused();
   return {
     has: (n) => result.has(n),
     val: (n) => result.get(n)?.value,
@@ -633,6 +642,16 @@ function distRun(ctx, spec) {
     F[fname] = v;
   }
   const P = spec.params(ctx, b);
+  // バッチ61（R18-04）：主引数（x／q／p）の NULL は長さ0とは別物で、
+  // 実 R 4.3.3 は "Non-numeric argument to mathematical function"
+  // で停止する（dnorm／pnorm／qnorm／dunif／punif／qunif／dcauchy／
+  // pcauchy／qcauchy／dexp／pexp／qexp／dlnorm／plnorm／qlnorm／
+  // dlogis／plogis／qlogis の NULL 形を実測。numeric(0) は従来
+  // どおり numeric(0) を返す）。params の計算の後に置くことで、
+  // 必須パラメータ欠落（dbeta(NULL) の shape1 等）が実 R どおり
+  // 先に停止する順序を保つ。
+  if (b.has(spec.main) && b.val(spec.main) === null)
+    fail(ctx, "Non-numeric argument to mathematical function");
   let n = 1, zeroLen = false;
   for (const arr of Object.values(P)) {
     if (arr.length === 0) zeroLen = true;
@@ -1450,6 +1469,25 @@ const dnbinomCore = ({ x, size, prob }, F, W) => {
     size * Math.log(prob) + x * Math.log1p(-prob)
   );
 };
+// 確率質量の漸化式＋Kahan 和による負の二項 CDF（P(X <= k)）。
+// 適用できない場合（k が大きい・初項がアンダーフロー）は null を返す。
+// バッチ100 RR-04 で qnbinom の分位点探索用に導入された評価法で、
+// 二進有理の境界値（例：pnbinom(4, 5, 0.5) = 0.5）を正確に再現する。
+function nbinomCdfRecurrence(k, size, prob) {
+  if (k > 10000) return null;
+  let term = Math.pow(prob, size);
+  if (!(term > 0)) return null;
+  let sum = term, comp = 0;
+  for (let i = 0; i < k; i++) {
+    term *= ((i + size) / (i + 1)) * (1 - prob);
+    if (term === 0) break;
+    const y = term - comp;
+    const t = sum + y;
+    comp = (t - sum) - y;
+    sum = t;
+  }
+  return sum;
+}
 function pnbinomPair(q, size, prob) {
   if (q < 0) return PAIR0;
   // F1：q = Inf は実 R では 1（lower.tail=FALSE で 0、log.p で 0）。
@@ -1457,7 +1495,18 @@ function pnbinomPair(q, size, prob) {
   // betaincPair(prob, size, Inf) が NaN を返していたのが根因。
   if (q === Infinity) return PAIR1;
   if (size === 0) return PAIR1;
-  return betaincPair(prob, size, Math.floor(q) + 1);
+  const k = Math.floor(q);
+  // バッチ105（G01-RR-04）：pnbinom 本体にも漸化式＋Kahan 和を適用する。
+  // 不完全ベータ経由では pnbinom(4, size=5, prob=0.5) が
+  // 0.49999999999999967 になり実 R の 0.5 と食い違っていた（バッチ100
+  // では qnbinom 側だけが是正され、本体は未是正のまま残っていた）。
+  // 下側が小さい領域（lo <= 0.5）では漸化式の lo を採用し、上側が
+  // 小さい領域では hi の精度を保てるベータ経由に倒す。
+  const s = nbinomCdfRecurrence(k, size, prob);
+  if (s !== null && s <= 0.5) {
+    return { lo: s, hi: 1 - s, logLo: Math.log(s), logHi: Math.log1p(-s) };
+  }
+  return betaincPair(prob, size, k + 1);
 }
 const pnbinomCore = ({ q, size, prob }) => {
   if (size < 0 || prob <= 0 || prob > 1) return PAIRNAN;
@@ -1466,7 +1515,18 @@ const pnbinomCore = ({ q, size, prob }) => {
 const qnbinomCore = ({ size, prob, __pl }) => {
   if (size < 0 || prob <= 0 || prob > 1) return NaN;
   if (size === 0 || prob === 1) return 0;
-  return discreteQuantile((k) => pnbinomPair(k, size, prob).lo, __pl.pl, 0, Infinity);
+  // バッチ100 RR-04：分位点探索用の CDF は確率質量の漸化式＋Kahan 和で
+  // 評価する。不完全ベータ経由では pnbinom(4, size=5, prob=0.5) が
+  // 0.49999999999999967 と正確な 0.5 を僅かに下回り、qnbinom(0.5) が
+  // 実 R の 4 でなく 5 になっていた。漸化式では二進有理の境界値が
+  // 正確に再現される。大域・過小評価域では従来のベータ経由に倒す。
+  const cdf = (k) => {
+    // バッチ105（G01-RR-04）で共通ヘルパー nbinomCdfRecurrence へ集約
+    // （評価法と fallback は従来どおり）。
+    const s = nbinomCdfRecurrence(k, size, prob);
+    return s === null ? pnbinomPair(k, size, prob).lo : s;
+  };
+  return discreteQuantile(cdf, __pl.pl, 0, Infinity);
 };
 // dnbinom 系の共通引数準備：prob と mu の両指定はエラー、両方なしは
 // prob の欠落エラー（実 R ソース distn.R の文言どおり）。
@@ -1751,8 +1811,11 @@ const dmultinomH = (ctx) => {
     if (b.has(f) && ctx.H.isUnknown(b.val(f))) return b.val(f);
   const logF = flagVal(ctx, b, "log", false);
   if (ctx.H.isUnknown(logF)) return logF;
-  const xEls = numVecDist(ctx, b.req("x"));
+  // FIX58-R（R15-06）：実 R 4.3.3 の dmultinom 本体は prob を
+  // x より先に強制する（dmultinom()／dmultinom(1) とも "prob"
+  // の missing。prob 指定時は x が名指される）。
   const probEls = numVecDist(ctx, b.req("prob"));
+  const xEls = numVecDist(ctx, b.req("x"));
   if (xEls.length !== probEls.length)
     fail(ctx, "x[] and prob[] must be equal length vectors.");
   let s = 0, probBad = false;
@@ -1832,7 +1895,10 @@ const pbirthdayH = (ctx) => {
   for (const f of ["n", "classes", "coincident"])
     if (b.has(f) && ctx.H.isUnknown(b.val(f))) return b.val(f);
   const nEls = numVecDist(ctx, b.req("n"));
-  if (nEls.length === 0) return [];
+  // FIX53-R（D-R10-7c）：長さ 0 は実 R 4.3.3 どおり
+  // "argument of length 0"、NA は "NA/NaN argument"。
+  if (nEls.length === 0) fail(ctx, "argument of length 0");
+  if (ctx.H.isNA(nEls[0])) fail(ctx, "NA/NaN argument");
   if (nEls.length > 1) fail(ctx, "invalid 'times' argument");
   const n = nEls[0];
   const c = firstWithWarn(ctx, b, "classes", 365);
@@ -1848,6 +1914,9 @@ const qbirthdayH = (ctx) => {
   if (pEls.length === 0) fail(ctx, "argument is of length zero");
   if (pEls.length > 1) fail(ctx, "the condition has length > 1");
   const prob = pEls[0];
+  // FIX53-R（D-R10-7c）：prob = NA は実 R 4.3.3 どおり
+  // "missing value where TRUE/FALSE needed"。
+  if (ctx.H.isNA(prob)) fail(ctx, "missing value where TRUE/FALSE needed");
   const c = firstWithWarn(ctx, b, "classes", 365);
   const k = firstWithWarn(ctx, b, "coincident", 2);
   if (ctx.H.isNA(prob) || ctx.H.isNA(c) || ctx.H.isNA(k)) return ctx.H.NA;
@@ -1873,7 +1942,22 @@ function rRun(ctx, formals, nName, opts = {}) {
   for (const f of formals)
     if (b.has(f) && ctx.H.isUnknown(b.val(f))) return b.val(f);
   const rawN = b.req(nName);
+  // バッチ61（R18-04）：n = NULL は長さ0とは別物で、実 R 4.3.3 は
+  // "invalid arguments" で停止する（rcauchy／rexp／rlnorm／
+  // rlogis／rnorm／runif／rgamma／rbeta の NULL 形を実測。
+  // numeric(0) の扱いは下のバッチ60裁定どおり不変）。
+  if (rawN === null) fail(ctx, opts.nMsg ?? "invalid arguments");
   const nv = ctx.H.vec(rawN);
+  // バッチ60（UC-R17-02 個別裁定）：実 R 4.3.3 では rexp／rcauchy／
+  // rlnorm／rlogis の n = numeric(0) は numeric(0) を返す（実測。
+  // 従来は他の r 系兄弟（placeholder を返す）と不一貫に
+  // "invalid arguments" で停止していた）。対象は実測で確定した
+  // 4名に限る。
+  if (
+    nv.length === 0 &&
+    ["rexp", "rcauchy", "rlnorm", "rlogis"].includes(ctx.name)
+  )
+    return [];
   let bad = nv.length === 0;
   if (!bad && nv.length === 1) {
     let el = nv[0];

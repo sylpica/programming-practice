@@ -142,17 +142,44 @@ function numVec(ctx, v, { coerceStrings = false } = {}) {
 }
 
 // match.arg 相当（部分一致・大文字小文字を区別。実 R の文言で停止）。
+// バッチ65（R-R22-01(c)）：バッチ63／64の是正規律（型検査先行・長さ
+// 検査・ctype 分類）を適用する。実 R の match.arg の文言は引数名に
+// よらず 'arg' 固定。NULL は第1候補、非文字型（NA／数値／論理／
+// list 等）は型検査文言、長さ>1 は choices 全集合と完全一致のとき
+// だけ先頭を返し、それ以外は長さ文言、長さ0・文字型 NA は選択肢
+// 照合の失敗へ進める。従来は全て選択肢照合の失敗に落としていた
+// （smooth の endrule = c("Tukey", "copy") のような全集合一致形は
+// 実 R が受理する形まで誤って停止していた）。
 function matchArg(ctx, b, label, choices) {
   if (!b.has(label)) return choices[0];
   const v = b.val(label);
-  const els = v === null || v === undefined ? [] : ctx.H.vec(v);
-  // 実 R の match.arg の文言は引数名によらず 'arg' 固定。
+  const H = ctx.H;
+  if (v === null || v === undefined) return choices[0];
+  if (isDf(v) || v?.kind === "r-list")
+    fail(ctx, "'arg' must be NULL or a character vector");
+  const els = H.vec(v);
   const oneOf = `'arg' should be one of ${choices.map((c) => `"${c}"`).join(", ")}`;
-  if (els.length !== 1 || typeof els[0] !== "string") fail(ctx, oneOf);
+  const isCharVec =
+    v?.ctype === "character" ||
+    els.length === 0 ||
+    (els.some((el) => typeof el === "string") &&
+      els.every((el) => typeof el === "string" || H.isNA(el)));
+  if (!isCharVec) fail(ctx, "'arg' must be NULL or a character vector");
+  if (els.length > 1) {
+    if (
+      els.length === choices.length &&
+      els.every((e, i) => e === choices[i])
+    )
+      return choices[0];
+    fail(ctx, "'arg' must be of length 1");
+  }
+  if (!els.length) fail(ctx, oneOf);
   const s = els[0];
-  if (choices.includes(s)) return s;
-  const cand = choices.filter((c) => c.startsWith(s));
-  if (cand.length === 1) return cand[0];
+  if (typeof s === "string") {
+    if (choices.includes(s)) return s;
+    const cand = choices.filter((c) => c.length > s.length && c.startsWith(s));
+    if (cand.length === 1) return cand[0];
+  }
   fail(ctx, oneOf);
 }
 
@@ -359,6 +386,9 @@ function smoothEndsHandler(ctx) {
   if (isDf(y)) fail(ctx, "データフレームはこの関数の対象外です");
   const k = b.has("k") ? intScalar(ctx, b.val("k")) : 3;
   if (k < 0 || k % 2 === 0) fail(ctx, "bandwidth 'k' must be >= 1 and odd!");
+  // FIX53-R（D-R10-6）：smoothEnds(NA) は実 R 4.3.3 どおり NaN
+  // （裸の論理 NA は長さ 1 の数値 NA として扱われ、端点規則で NaN）。
+  if (!Array.isArray(y) && H.isNA(y)) return NaN;
   const { els } = numVec(ctx, y);
   if (Math.trunc(k / 2) >= 1 && els.length <= 2)
     fail(ctx, "argument is of length zero");
@@ -879,6 +909,8 @@ function specTaperHandler(ctx) {
     p = nums[0];
   }
   const x = b.req("x");
+  // FIX53-R（D-R10-7c）：NULL は実 R 4.3.3 どおり型エラー。
+  if (x === null) fail(ctx, "'data' must be of a vector type, was 'NULL'");
   if (isDf(x)) fail(ctx, "spec.taper はデータフレームに対応していません");
   const n = x === null || x === undefined ? 0 : H.vec(x).length;
   const m = Math.floor(n * p);

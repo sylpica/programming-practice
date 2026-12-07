@@ -26,13 +26,21 @@ function bindArgs(ctx, formals, opts = {}) {
   const nameOnly = new Set(opts.nameOnly ?? []);
   const positionalFormals = formals.filter((f) => !nameOnly.has(f));
   const showV = (v) => H.show(v);
-  const unusedFail = (a, v) =>
-    api.fail(
-      a.argName
-        ? `unused argument (${a.argName} = ${showV(v)})`
-        : `unused argument (${showV(v)})`,
-      node,
-    );
+  // FIX58-R（R15-05 付随）：未使用引数が複数ある場合は実 R 4.3.3
+  // どおり全件を列挙する（unused arguments (a, b = 1)）。従来は
+  // 最初の1件だけで停止していたため、収集してから最後に判定する。
+  const unusedList = [];
+  const unusedFail = (a, v) => {
+    unusedList.push([a, v]);
+  };
+  const flushUnused = () => {
+    if (!unusedList.length) return;
+    const show1 = ([a, v]) =>
+      a.argName ? `${a.argName} = ${showV(v)}` : `${showV(v)}`;
+    if (unusedList.length === 1)
+      api.fail(`unused argument (${show1(unusedList[0])})`, node);
+    api.fail(`unused arguments (${unusedList.map(show1).join(", ")})`, node);
+  };
   const seenExact = new Set();
   for (const a of args) {
     if (a.argName && formals.includes(a.argName)) {
@@ -84,6 +92,7 @@ function bindArgs(ctx, formals, opts = {}) {
     if (dots) dotList.push({ name: a.argName ?? null, value: vals[i], node: a });
     else unusedFail(a, vals[i]);
   });
+  flushUnused();
   return {
     has: (n) => result.has(n),
     val: (n) => result.get(n)?.value,
@@ -197,6 +206,84 @@ function headTailFn(isHead) {
         : rowIdx.map((i) => String(i + 1));
       return out;
     }
+    // CONV-R9-R：リストは要素単位で切り出す（実 R の head／tail は
+    // リストにも働く）。従来は vec() がリスト全体を1要素として包んで
+    // いたため、包んだまま返したり範囲外エラーになっていた。
+    if (H.isList(x)) {
+      checkHT(ctx, nEls, null);
+      const cnt = htCount(ctx, nEls[0], x.items.length);
+      const idx = isHead
+        ? Array.from({ length: cnt }, (_, i) => i)
+        : Array.from({ length: cnt }, (_, i) => x.items.length - cnt + i);
+      const nm = H.listNames(x);
+      return H.listOf(
+        idx.map((i) => x.items[i]),
+        nm ? idx.map((i) => nm[i]) : undefined,
+      );
+    }
+    // CONV-R9-R：行列・1次元配列は次元を保って切り出す（実 R の
+    // head.matrix／tail.matrix は行・列の切り出しで、n は長さ2まで
+    // 許される）。従来は vec() で平坦化した先頭要素を素のベクトル
+    // として返していた。
+    if (H.isMat(x) && x.dim.length === 1) {
+      checkHT(ctx, nEls, null);
+      const cnt = htCount(ctx, nEls[0], x.dim[0]);
+      const idx = isHead
+        ? Array.from({ length: cnt }, (_, i) => i)
+        : Array.from({ length: cnt }, (_, i) => x.dim[0] - cnt + i);
+      const out = idx.map((i) => x[i]);
+      out.dim = [cnt];
+      if (x.dimnames?.[0])
+        out.dimnames = [idx.map((i) => x.dimnames[0][i])];
+      const nm = H.namesOf(x);
+      return nm ? H.withNames(out, idx.map((i) => nm[i])) : out;
+    }
+    if (H.isMat(x) && x.dim.length === 2) {
+      checkHT(ctx, nEls, 2);
+      const [nr, nc] = x.dim;
+      const rc = htCount(ctx, nEls[0], nr);
+      const cc = nEls.length > 1 ? htCount(ctx, nEls[1], nc) : nc;
+      const rowIdx = isHead
+        ? Array.from({ length: rc }, (_, i) => i)
+        : Array.from({ length: rc }, (_, i) => nr - rc + i);
+      const colIdx = isHead
+        ? Array.from({ length: cc }, (_, i) => i)
+        : Array.from({ length: cc }, (_, i) => nc - cc + i);
+      const out = [];
+      for (const cix of colIdx)
+        for (const rix of rowIdx) out.push(x[cix * nr + rix]);
+      out.dim = [rc, cc];
+      let rn = x.dimnames?.[0]
+        ? rowIdx.map((i) => x.dimnames[0][i])
+        : null;
+      let cn = x.dimnames?.[1]
+        ? colIdx.map((i) => x.dimnames[1][i])
+        : null;
+      // 実 R 4.3.3 実測：tail.matrix は行名が無い行列では、既定の
+      // keepnums = TRUE のとき元の行番号を "[i,]" 形式で行名として
+      // 実体化する（head はしない。行名がある場合は通常の切り出し）。
+      if (!isHead && !rn) {
+        const keepnums = b.has("keepnums")
+          ? asLogicalScalar(ctx, b.val("keepnums"))
+          : true;
+        if (keepnums) rn = rowIdx.map((i) => `[${i + 1},]`);
+      }
+      // FIX53-R（D-R10-9）：n が長さ 2 で列も切り出す場合、列名も
+      // keepnums で "[,j]" 形式に実体化する（実 R 4.3.3 実測：
+      // colnames(tail(matrix(1:12, 4), c(2, 2))) は c("[,2]", "[,3]")）。
+      if (!isHead && !cn && nEls.length > 1 && cc > 0) {
+        const keepnums = b.has("keepnums")
+          ? asLogicalScalar(ctx, b.val("keepnums"))
+          : true;
+        if (keepnums) cn = colIdx.map((j) => `[,${j + 1}]`);
+      }
+      // FIX53-R（D-R10-9）：0 行の tail は行名が NULL（長さ 0 の
+      // ベクトルではない。実 R 4.3.3 実測：rownames(tail(m, 0)) は
+      // NULL で dimnames = list(NULL, NULL)）。
+      if (!isHead && rc === 0) rn = null;
+      if (rn || cn) out.dimnames = [rn, cn];
+      return out;
+    }
     checkHT(ctx, nEls, null);
     if (x === null || x === undefined) return null;
     const els = H.vec(x);
@@ -205,6 +292,23 @@ function headTailFn(isHead) {
       ? Array.from({ length: cnt }, (_, i) => i)
       : Array.from({ length: cnt }, (_, i) => els.length - cnt + i);
     const out = idx.map((i) => els[i]);
+    // バッチ74（R-MATCHARG-R31-02）：空結果でも入力の型を保持する
+    // （head(character(0), 3)／head("a", 0) 等。実 R 4.3.3 実測）。
+    // スカラ入力はマーカーを持たないため要素から推定する（数値は
+    // 既定解釈の double のためマーカーを付けない）。
+    if (!out.length) {
+      const ct =
+        Array.isArray(x) && x.ctype
+          ? x.ctype
+          : els.some((e) => typeof e === "string")
+            ? "character"
+            : els.some((e) => H.isCxEl(e))
+              ? "complex"
+              : els.some((e) => typeof e === "boolean")
+                ? "logical"
+                : null;
+      if (ct) out.ctype = ct;
+    }
     const nm = H.namesOf(x);
     return nm ? H.withNames(out, idx.map((i) => nm[i])) : out;
   };
@@ -265,6 +369,9 @@ const COMBN_FUNS = new Set(["sum", "mean", "median", "min", "max", "length", "sd
 function combnFn(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["x", "m", "FUN", "simplify"], { dots: true });
+  // FIX55-R（R-R12-01(c)）：実 R 4.3.3 の combn は m 欠落が x 欠落
+  // より先に報告される（実測で順序を確認）。
+  if (!b.has("m")) fail(ctx, 'argument "m" is missing, with no default');
   const x = b.req("x");
   const mVal = b.req("m");
   const mEls = mVal === null || mVal === undefined ? [] : H.vec(mVal);
@@ -399,6 +506,10 @@ function urlEncodeFn(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["URL", "reserved", "repeated"]);
   const URL = b.req("URL");
+  // FIX53-R（D-R10-7c）：裸の NA（論理 NA）は実 R 4.3.3 どおり
+  // "non-character argument"（従来の "NA" 化は NA_character_ 相当の
+  // 旧実測に基づく誤ピンで、裸 NA の一次情報と矛盾した）。
+  if (!Array.isArray(URL) && H.isNA(URL)) fail(ctx, "non-character argument");
   if (isDf(URL)) fail(ctx, "non-character argument");
   const reserved = b.has("reserved")
     ? asLogicalScalar(ctx, b.val("reserved"))
@@ -438,6 +549,9 @@ function urlDecodeFn(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["URL"]);
   const URL = b.req("URL");
+  // FIX53-R（D-R10-7c）：裸の NA（論理 NA）は実 R 4.3.3 どおり型エラー。
+  if (!Array.isArray(URL) && H.isNA(URL))
+    fail(ctx, "argument must be a character vector of length 1");
   if (isDf(URL)) fail(ctx, "argument must be a character vector of length 1");
   if (URL === null || URL === undefined) return [];
   const els = H.vec(URL);
@@ -499,9 +613,22 @@ function compareVersionFn(ctx) {
     return els[0];
   };
   const aEl = getOne(b.req("a"));
-  const bEl = getOne(b.req("b"));
+  // バッチ60（UC-R17-02 個別裁定）：実 R 4.3.3 の compareVersion は
+  // a の NA を b の評価・型検証より先に判定する（compareVersion(NA)
+  // は b 欠落でも -1、compareVersion(NA, 2) も -1。実測）。b の NA
+  // も a の型検証より先（compareVersion(2, NA) は 1）。
   if (H.isNA(aEl)) return -1;
+  const bEl = getOne(b.req("b"));
   if (H.isNA(bEl)) return 1;
+  // バッチ59（UC-R16-01 裁定・修正）：実 R 4.3.3 の compareVersion
+  // は文字でない引数を "non-character argument" で停止する
+  // （compareVersion(1, 2) で実測。NA は従来どおり先行判定が優先。
+  // 従来は数値を文字列化して比較結果を捏造していた）。
+  if (
+    (typeof aEl !== "string" && !H.isNA(aEl)) ||
+    (typeof bEl !== "string" && !H.isNA(bEl))
+  )
+    fail(ctx, "non-character argument");
   const parse = (el) => {
     const s = elemChar(ctx, el);
     if (s === "") return [];
@@ -546,8 +673,11 @@ function compareVersionFn(ctx) {
 function hasNameFn(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["x", "name"]);
-  const x = b.req("x");
+  // FIX58-R（R15-06）：実 R 4.3.3 の hasName 本体は name を x
+  // より先に強制する（hasName()／hasName(1) とも "name" の
+  // missing。name 指定時は x が名指される）。
   const nameV = b.req("name");
+  const x = b.req("x");
   if (nameV === null || nameV === undefined) return [];
   let names = null;
   if (isDf(x)) names = Object.keys(x.columns);
@@ -594,6 +724,18 @@ function modifyListFn(ctx) {
 // 実 R 4.3.3 の type.convert.default：まず as.character 化し、
 // logical → integer → numeric → complex の順に「全要素が受け入れられる
 // 最初の型」を選ぶ（C 実装の規則を公式ヘルプと実測で再現）。
+// バッチ61（R18-03）：小数点は dec の文字そのもの（"." は dec が
+// "." のときだけ意味を持つ）。従来の「dec を "." に置換してから
+// "." 前提で照合する」形は、dec=',' の "1.5" や dec='x' の "1.5"
+// まで数値化して実 R 4.3.3 と食い違っていた（実測で再裁定）。
+// dec = "\0" は「小数点として使える文字が無い」番兵（dec = "" や
+// NA_character_ の実 R 意味論：整数は読めるが小数部は読めない）。
+function tcDecRe(dec) {
+  const esc = dec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `^([+-]?)(\\d*)(?:${esc}(\\d*))?([eE][+-]?\\d+)?$`,
+  );
+}
 function tcParseNumeric(t, dec) {
   // 戻り値：{ value, lossy } | null（数値定数でない）
   if (/^[+-]?(inf|infinity)$/i.test(t))
@@ -604,8 +746,13 @@ function tcParseNumeric(t, dec) {
     const val = parseInt(t.replace(/^[+-]?0x/i, ""), 16);
     return { value: neg ? -val : val, lossy: false };
   }
-  const u = dec === "." ? t : t.split(dec).join(".");
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(u)) return null;
+  const m = tcDecRe(dec).exec(t);
+  if (!m || (m[2] === "" && !m[3])) return null;
+  const u =
+    m[1] +
+    m[2] +
+    (m[3] !== undefined ? "." + m[3] : "") +
+    (m[4] ?? "");
   const value = Number(u);
   let lossy = false;
   if (/^[+-]?\d+$/.test(u)) {
@@ -625,14 +772,17 @@ function tcParseNumeric(t, dec) {
   return { value, lossy };
 }
 function tcIsComplex(t, dec) {
+  // バッチ61（R18-03）：tcParseNumeric と同じく小数点は dec の
+  // 文字そのものとして照合する（従来の置換方式は dec=',' の
+  // "1.5+2i" まで複素数と誤認していた）。
+  const esc = dec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const num =
-    "(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?|inf(?:inity)?|nan";
-  const u = dec === "." ? t : t.split(dec).join(".");
+    `(?:\\d+(?:${esc}\\d*)?|${esc}\\d+)(?:[eE][+-]?\\d+)?|inf(?:inity)?|nan`;
   const re = new RegExp(
     `^[+-]?(?:(?:${num})\\s*[+-]\\s*(?:${num})[iI]|(?:${num})[iI])$`,
     "i",
   );
-  return re.test(u);
+  return re.test(t);
 }
 function tcConvertColumn(ctx, S, opts) {
   const H = ctx.H;
@@ -709,18 +859,84 @@ function typeConvertFn(ctx) {
   const x = b.req("x");
   let numerals = "allow.loss";
   if (b.has("numerals")) {
-    const nv = H.vec(b.val("numerals"))[0];
-    const choices = ["allow.loss", "warn.loss", "no.loss"];
-    const hits =
-      typeof nv === "string"
-        ? choices.filter((c) => c.startsWith(nv))
-        : [];
-    if (hits.length !== 1)
-      fail(ctx, `'arg' should be one of "allow.loss", "warn.loss", "no.loss"`);
-    numerals = hits[0];
+    // バッチ62（洗い直し）：実 R 4.3.3 の match.arg は numerals = NULL を
+    // 「未指定」として既定値を受理する（実測）。従来は NULL も検証で
+    // 止めており、実 R が受理する形の過剰拒否だった。長さ2以上は実 R
+    // どおり "'arg' must be of length 1" で停止する（従来は先頭要素
+    // だけで受理していた）。
+    const rawNumerals = b.val("numerals");
+    if (rawNumerals !== null && rawNumerals !== undefined) {
+      const nEls = H.vec(rawNumerals);
+      // バッチ63（R-R20-01）：実 R 4.3.3 の match.arg は長さ検査より先に
+      // 「NULL または文字ベクトルか」の型検査を行い、非文字型（NA／1／
+      // TRUE／NA_integer_ 等、および非文字型の長さ2以上）は
+      // "'arg' must be NULL or a character vector" で停止する（実測）。
+      // バッチ62の洗い直しはこの型検査を取りこぼし、非文字型を一律に
+      // 選択肢照合の失敗（should be one of）としており、論理ベクトル
+      // 長さ2では長さ検査が先に発火していた。文字型の判定は、文字列
+      // 要素を含むか（c('allow.loss', NA) のように NA が文字へ強制
+      // 変換される形を含む）、または as.character 由来の型マーカー
+      // .ctype = "character"（文字型 NA）による。NA_character_ リテラル
+      // は単一 NA センチネルへ写像される値モデルの表現限界のため
+      // 論理 NA と区別できず、論理 NA と同じく型検査で停止する
+      // （na.strings／dec のリテラル形と同根の記録済み限界）。
+      // 長さ0ベクトルは値モデルの規約で型を持てない（typeTag の規約）
+      // ため、従来どおり選択肢照合の失敗として扱う（character(0) の
+      // 実 R 文言と一致する）。
+      const isCharVec =
+        rawNumerals?.ctype === "character" ||
+        nEls.length === 0 ||
+        (nEls.some((el) => typeof el === "string") &&
+          nEls.every((el) => typeof el === "string" || H.isNA(el)));
+      if (!isCharVec)
+        fail(ctx, "'arg' must be NULL or a character vector");
+      const choices = ["allow.loss", "warn.loss", "no.loss"];
+      // バッチ67（R-R24-02）：バッチ65で canonical 化された match.arg の
+      // 「長さ>1 は choices 全集合と順序どおり完全一致のときだけ
+      // 第1候補を返す」規則が本表面に未適用で、全集合形
+      // c('allow.loss','warn.loss','no.loss') を過剰拒否していた
+      // （実 R 4.3.3 は受理して第1候補 allow.loss で変換する）。
+      const fullSetMatch =
+        nEls.length === choices.length &&
+        nEls.every((e, i) => e === choices[i]);
+      if (nEls.length > 1 && !fullSetMatch)
+        fail(ctx, "'arg' must be of length 1");
+      if (fullSetMatch) {
+        numerals = choices[0];
+      } else {
+        const nv = nEls[0];
+        const hits =
+          typeof nv === "string"
+            ? choices.filter((c) => c.startsWith(nv))
+            : [];
+        if (hits.length !== 1)
+          fail(ctx, `'arg' should be one of "allow.loss", "warn.loss", "no.loss"`);
+        numerals = hits[0];
+      }
+    }
   }
+  // バッチ62（洗い直し）：実 R 4.3.3 の type.convert.default は as.is／
+  // tryLogical を厳密な論理スカラーとして検証しない（実測：NA・解釈
+  // できない文字列・NULL・長さ0はいずれも停止せず、as.is は FALSE
+  // 相当＝因子経路、tryLogical は FALSE 相当に落ちる。数値と
+  // "TRUE" 系文字列は先頭要素の as.logical 規則で解釈される）。
+  // 従来の asLogicalScalar 流用は実 R が受理する形の過剰拒否だった
+  // ため、この関数専用の緩い解釈に置き換える（共有ヘルパ自体は
+  // 他関数の実 R 検証どおりなので変更しない）。
+  const laxLogical = (v) => {
+    if (v === null || v === undefined) return false;
+    const els = H.vec(v);
+    if (!els.length) return false;
+    const el = els[0];
+    if (H.isNA(el) || H.isNaNVal(el)) return false;
+    if (typeof el === "boolean") return el;
+    if (typeof el === "number") return el !== 0;
+    if (typeof el === "string")
+      return el === "TRUE" || el === "True" || el === "true" || el === "T";
+    return false;
+  };
   let asIs;
-  if (b.has("as.is")) asIs = asLogicalScalar(ctx, b.val("as.is"));
+  if (b.has("as.is")) asIs = laxLogical(b.val("as.is"));
   else {
     // 実 R 4.3.3 の type.convert.default 実測の警告
     warn(ctx, "'as.is' should be specified by the caller; using TRUE");
@@ -728,21 +944,73 @@ function typeConvertFn(ctx) {
   }
   let dec = ".";
   if (b.has("dec")) {
-    const dv = H.vec(b.val("dec"))[0];
-    if (typeof dv !== "string" || !dv.length)
-      fail(ctx, "type.convert: 'dec' が不正です");
-    dec = dv[0];
+    // バッチ61（R18-03）：実 R 4.3.3 の dec は「文字ベクトルなら
+    // 先頭要素の先頭文字、それ以外（数値・論理・NA・NULL・長さ0）
+    // は既定の "."」という意味論で広く受理される（実測で再裁定：
+    // dec=2／NA／TRUE／123／NULL／character(0) は全て "." 扱い、
+    // dec='..' は '.'、dec='12' は '1'、dec='' と NA_character_
+    // 先頭は小数点なし＝番兵 "\0"）。従来の「単一文字の文字列
+    // 以外は不正」という検証は実 R が受理する形の虚偽停止だった。
+    const dv = b.val("dec");
+    const els = dv === null || dv === undefined ? [] : H.vec(dv);
+    // バッチ62（R19-01 と同根）：dec = as.character(NA) のような文字型
+    // NA が先頭の形は、実 R 4.3.3 では NA_character_ 先頭と同じく
+    // 「小数点として使える文字が無い」番兵になる（実測）。要素に
+    // 文字列が無くても、character 型マーカー（.ctype）があれば
+    // 先頭要素の判定へ進む。長さ0（character(0) 等）は従来どおり
+    // 既定の "."。
+    if (
+      els.length &&
+      (els.some((el) => typeof el === "string") || dv?.ctype === "character")
+    ) {
+      const f = els[0];
+      dec = typeof f === "string" && f.length ? f[0] : "\0";
+    }
   }
   let naStrings = ["NA"];
   if (b.has("na.strings")) {
     const nv = b.val("na.strings");
-    naStrings =
-      nv === null || nv === undefined
-        ? []
-        : H.vec(nv).map((el) => (H.isNA(el) ? "NA" : elemChar(ctx, el)));
+    // バッチ60（R17-01）：実 R 4.3.3 の type.convert は na.strings が
+    // 文字ベクトルでなければ "invalid 'na.strings' argument" で
+    // 停止する（type.convert(1, 2)、(1, TRUE)、(1, NULL) で実測。
+    // 警告を muffleWarning で継続して初めて見えるエラーで、バッチ
+    // 59の棄却裁定は警告で止まる照合による誤りだった）。文字列と
+    // NA（"NA" として扱う従来規則）以外は検証で止める。
+    if (nv === null || nv === undefined)
+      fail(ctx, "invalid 'na.strings' argument");
+    // バッチ61（R18-02）：論理 NA（スカラー・ベクトル）は実 R では
+    // 文字ベクトルではないため同じく停止する（実測）。値モデルで
+    // NA のみのベクトルは論理型として扱われる（typeof が logical
+    // を返す製品自身の規約）ため、「文字列要素を含むベクトルの
+    // NA 要素だけを "NA" として受理し、NA のみのベクトルは
+    // 検証で止める」形にする。c(NA, 'x') や c('NA', NA) は従来
+    // どおり受理される。
+    const els = H.vec(nv);
+    // バッチ62（R19-01）：バッチ61の検証は「文字列要素を含むか」だけを
+    // 見ていたため、長さ1の文字型 NA（as.character(NA)）まで論理 NA と
+    // 同じく拒否する行き過ぎになっていた（実 R 4.3.3 は文字型 NA の
+    // na.strings を受理し、"NA" として照合する。実測）。as.character
+    // 由来の文字型 NA ベクトルは型マーカー .ctype = "character" を
+    // 持つ（js/types/r/index.js の as.character 実装）ため、それも
+    // 文字ベクトルの証拠として数える。論理 NA（スカラー・c(NA, NA)
+    // 等、マーカー無し）の拒否は R18-02 の是正どおり維持する。
+    // なお NA_character_ リテラル単体は読み取り時点で単一 NA
+    // センチネルへ写像される値モデルの表現限界のため、論理 NA と
+    // 区別できず従来どおり拒否に残る（&& 表面で記録済みの同型限界）。
+    const isCharVec =
+      els.some((el) => typeof el === "string") || nv?.ctype === "character";
+    naStrings = els.map((el) => {
+      if (H.isNA(el)) {
+        if (!isCharVec) fail(ctx, "invalid 'na.strings' argument");
+        return "NA";
+      }
+      if (typeof el !== "string")
+        fail(ctx, "invalid 'na.strings' argument");
+      return el;
+    });
   }
   const tryLogical = b.has("tryLogical")
-    ? asLogicalScalar(ctx, b.val("tryLogical"))
+    ? laxLogical(b.val("tryLogical"))
     : true;
   const baseOpts = {
     naStrings: new Set(naStrings),
@@ -752,23 +1020,59 @@ function typeConvertFn(ctx) {
     tryLogical,
   };
   const toChars = (els) => els.map((el) => elemChar(ctx, el));
-  if (isDf(x)) {
-    const columns = {};
-    for (const [k, col] of Object.entries(x.columns))
-      columns[k] = tcConvertColumn(ctx, toChars(col), {
-        ...baseOpts,
-        names: H.namesOf(col),
+  // バッチ64（R21-01／R21-02）：実 R 4.3.3 の type.convert は x の形を
+  // 保ちながら変換する（公式ヘルプ・実測）：list は各要素を再帰的に
+  // 変換し、matrix／配列は dim（と dimnames）を保持する。従来は list が
+  // vec() で長さ1に包まれ、elemChar の String() 化で "[object Object]"
+  // という捏造値（内部表現の漏出）を返し、matrix は平坦なベクトル化で
+  // dim を黙って落としていた。data.frame 形の列変換は従来どおり。
+  // 要素変換でも as.is／tryLogical／na.strings／dec／numerals の意味論
+  // （baseOpts、ctype マーカー方式を含む）はそのまま使う。
+  const convertValue = (v) => {
+    if (isDf(v)) {
+      const columns = {};
+      for (const [k, col] of Object.entries(v.columns))
+        columns[k] = tcConvertColumn(ctx, toChars(col), {
+          ...baseOpts,
+          names: H.namesOf(col),
+        });
+      const out = { kind: "data.frame", columns };
+      if (Array.isArray(v.rowNames)) out.rowNames = [...v.rowNames];
+      return out;
+    }
+    if (H.isList(v)) {
+      const items = v.items.map((it) => {
+        const cv = convertValue(it);
+        // スカラー要素はスカラーのまま返す（list(1, "a") の表示規約と
+        // 同じ形を保つ）。NULL 要素は convertValue が []（実 R の
+        // logical(0) に当たる空ベクトル）を返すため対象外。
+        if (
+          it !== null &&
+          it !== undefined &&
+          !Array.isArray(it) &&
+          !H.isList(it) &&
+          !isDf(it) &&
+          Array.isArray(cv) &&
+          cv.length === 1 &&
+          !H.isMat(cv)
+        )
+          return cv[0];
+        return cv;
       });
-    const out = { kind: "data.frame", columns };
-    if (Array.isArray(x.rowNames)) out.rowNames = [...x.rowNames];
-    return out;
-  }
-  if (x === null || x === undefined) return [];
-  const els = H.vec(x);
-  return tcConvertColumn(ctx, toChars(els), {
-    ...baseOpts,
-    names: H.namesOf(x),
-  });
+      const nm = H.listNames(v);
+      return H.listOf(items, nm ? [...nm] : null);
+    }
+    if (v === null || v === undefined) return [];
+    const converted = tcConvertColumn(ctx, toChars(H.vec(v)), {
+      ...baseOpts,
+      names: H.namesOf(v),
+    });
+    // R21-02：matrix／配列は変換後も dim／dimnames を保持する（実 R は
+    // 変換不要の数値 matrix でも dim を保持する。実測）。
+    if (H.isMat(v)) return H.matOf(converted, [...v.dim], H.matDimnames(v));
+    return converted;
+  };
+  return convertValue(x);
 }
 
 // ================= relist 系 =================
@@ -852,8 +1156,11 @@ function protoAstClass(node) {
 function strcaptureFn(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["pattern", "x", "proto", "perl", "useBytes"], {});
-  const patternV = b.req("pattern");
+  // FIX58-R（R15-06）：実 R 4.3.3 の strcapture 本体は x を
+  // pattern より先に強制する（strcapture() は "x"、x 指定時は
+  // "pattern" の missing）。
   const xV = b.req("x");
+  const patternV = b.req("pattern");
   const proto = b.req("proto");
   if (b.has("useBytes") && asLogicalScalar(ctx, b.val("useBytes")))
     fail(ctx, "strcapture: useBytes = TRUE は未対応です");

@@ -193,8 +193,26 @@ const METHODS = [
 function matchMethod(ctx, v) {
   const H = ctx.H;
   if (v === null || v === undefined) return METHODS[0];
-  if (isDf(v)) fail(ctx, "'arg' must be NULL or a character vector");
+  if (isDf(v) || v?.kind === "r-list")
+    fail(ctx, "'arg' must be NULL or a character vector");
   const els = H.vec(v);
+  // バッチ64（R21-03）：実 R 4.3.3 の match.arg は「NULL または文字
+  // ベクトルか」の型検査を長さ検査・選択肢照合より先に行う（バッチ63
+  // で type.convert の numerals に入れた是正と同一機構）。従来は長さ
+  // 検査が先に発火し、単一 NA は選択肢照合の失敗へ落ちていたため、
+  // NA を含む非文字型（NA／c(NA, NA)／c(1, 2) 等）が実 R と異なる
+  // 文言になっていた。文字型の判定は numerals と同じく、文字列要素を
+  // 含むか（c('holm', NA) のように NA が文字へ強制変換される形を
+  // 含む）、または as.character 由来の型マーカー .ctype = "character"
+  // （文字型 NA）による。長さ0ベクトルは値モデルの規約で型を持てない
+  // ため文字型として扱い、選択肢照合の失敗（実 R の character(0) の
+  // 文言）へ進める。
+  const isCharVec =
+    v?.ctype === "character" ||
+    els.length === 0 ||
+    (els.some((el) => typeof el === "string") &&
+      els.every((el) => typeof el === "string" || H.isNA(el)));
+  if (!isCharVec) fail(ctx, "'arg' must be NULL or a character vector");
   if (els.length > 1) {
     if (
       els.length === METHODS.length &&
@@ -209,8 +227,6 @@ function matchMethod(ctx, v) {
       `'arg' should be one of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none"`,
     );
   const arg = els[0];
-  if (typeof arg !== "string" && !H.isNA(arg))
-    fail(ctx, "'arg' must be NULL or a character vector");
   if (typeof arg === "string") {
     if (METHODS.includes(arg)) return arg;
     const cand = METHODS.filter((m) => m.startsWith(arg));

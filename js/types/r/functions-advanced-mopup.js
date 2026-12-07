@@ -28,13 +28,21 @@ function bindArgs(ctx, formals, opts = {}) {
   const result = new Map();
   const dotList = [];
   const showV = (v) => H.show(v);
-  const unusedFail = (a, v) =>
-    api.fail(
-      a.argName
-        ? `unused argument (${a.argName} = ${showV(v)})`
-        : `unused argument (${showV(v)})`,
-      node,
-    );
+  // FIX58-R（R15-05 付随）：未使用引数が複数ある場合は実 R 4.3.3
+  // どおり全件を列挙する（unused arguments (a, b = 1)）。従来は
+  // 最初の1件だけで停止していたため、収集してから最後に判定する。
+  const unusedList = [];
+  const unusedFail = (a, v) => {
+    unusedList.push([a, v]);
+  };
+  const flushUnused = () => {
+    if (!unusedList.length) return;
+    const show1 = ([a, v]) =>
+      a.argName ? `${a.argName} = ${showV(v)}` : `${showV(v)}`;
+    if (unusedList.length === 1)
+      api.fail(`unused argument (${show1(unusedList[0])})`, node);
+    api.fail(`unused arguments (${unusedList.map(show1).join(", ")})`, node);
+  };
   const used = new Set();
   // 1) 完全一致（nameOnly を含む）。重複は実 R どおり multiple matched。
   args.forEach((a, i) => {
@@ -80,6 +88,7 @@ function bindArgs(ctx, formals, opts = {}) {
     if (dots) dotList.push({ name: a.argName ?? null, value: vals[i] });
     else unusedFail(a, vals[i]);
   });
+  flushUnused();
   return {
     has: (n) => result.has(n),
     val: (n) => result.get(n)?.value,
@@ -100,6 +109,15 @@ function matchKey(H, v) {
   if (H.isNaNVal(v)) return "\nNaN";
   if (typeof v === "string") return "s:" + v;
   if (typeof v === "boolean") return "b:" + v;
+  // CONV-R6-RJS：複素数要素のキー（数値班 matchKey と同一規則）。
+  // 欠落時は全ての複素数が同一キーに潰れていた。
+  if (H.isCxEl(v))
+    return (
+      "x:" +
+      (H.isNA(v.re) ? "NA" : v.re) +
+      "," +
+      (H.isNA(v.im) ? "NA" : v.im)
+    );
   return "n:" + v;
 }
 
@@ -242,7 +260,19 @@ function allAnyHandler(isAll) {
       // 型強制の警告（実 R：長さ0の引数では出ない。非論理型の引数ごとに1回）
       let warnType = null;
       let els;
-      if (isDf(v)) {
+      if (H.isList(v)) {
+        // CONV-R8-R：リスト引数は as.logical と同じ要素展開で強制
+        // する（実 R 4.3.3 実測：any(list(1)) は TRUE、all(list())
+        // は TRUE、any(list(NULL)) は変換不能エラー）。従来は
+        // リスト全体が1要素として NA に化けていた。
+        const expanded = H.listScalarEls(v);
+        if (expanded === null) {
+          warn(ctx, "coercing argument of type 'list' to logical");
+          fail(ctx, "'list' object cannot be coerced to type 'logical'");
+        }
+        els = expanded;
+        if (els.length) warnType = "list";
+      } else if (isDf(v)) {
         els = Object.values(v.columns).flat();
         if (els.length && els.some((e) => !H.isNA(e) && typeof e !== "boolean"))
           warnType = "list";
@@ -334,14 +364,27 @@ function isFiniteFamily(kind) {
   const fname = "is." + kind;
   return (ctx) => {
     const H = ctx.H;
-    if (ctx.args.length > 1)
+    // FIX58-R（R15-05）：引数なしも実 R 4.3.3 の arity 文言
+    // （"0 arguments passed to 'is.finite' which requires 1"）。
+    if (ctx.args.length !== 1)
       fail(
         ctx,
         `${ctx.args.length} arguments passed to '${fname}' which requires 1`,
       );
+    // FIX54-R2（INTEG-FIX 残部）：is.finite／is.infinite／is.nan も
+    // 実 R 4.3.3 では supplied argument name エラー（primitive の
+    // 引数照合。sign／class と同形。個数チェックの後段に置き、
+    // x と併記した形は実 R どおり個数エラーを優先する。実測で再確認）。
+    const badF = ctx.args.find((a) => a.argName && a.argName !== "x");
+    if (badF)
+      fail(ctx, `supplied argument name '${badF.argName}' does not match 'x'`);
     const b = bindArgs(ctx, ["x"]);
     const x = b.req("x");
     if (isDf(x)) fail(ctx, "default method not implemented for type 'list'");
+    // CONV-R6-RJS：リスト入力も実 R どおり同文言で停止する（実 R
+    // 4.3.3 実測）。従来は vec() がリスト全体を1要素として扱い、
+    // 長さ1の FALSE を返していた。
+    if (H.isList(x)) fail(ctx, "default method not implemented for type 'list'");
     const els = x === null ? [] : H.vec(x);
     const out = els.map((el) => {
       if (typeof el === "number" && !Number.isNaN(el)) {
@@ -372,14 +415,133 @@ function setArgs(ctx, fname) {
   if (isDf(x) || isDf(y))
     fail(ctx, `${fname} はデータフレームに対応していません（as.vector がリストを返すため）`);
   return {
+    x,
+    y,
     xEls: x === null ? null : H.vec(x).slice(),
     yEls: y === null ? null : H.vec(y).slice(),
   };
 }
+// CONV-R6-RJS：リストが絡む集合演算の共用（要素記述子ベース）。
+// 実 R の sets.R は as.vector（リストはリストのまま）→ match の照合
+// （文字型への強制だけをまたぐ）で所属を判定し、unique の厳密照合で
+// 重複を除く構成。従来は vec() がリスト全体を1要素として扱い、
+// union が x の丸ごと返し、setdiff が空、等に化けていた。
+function setKeySet(H, els) {
+  const s = new Set();
+  for (const e of els) for (const k of H.matchKeysOf(e.desc)) s.add(k);
+  return s;
+}
+function setHits(H, e, keySet) {
+  return H.matchKeysOf(e.desc).some((k) => keySet.has(k));
+}
+// バッチ76（F1-R-MATCHARG-02）：集合演算の空結果でも型を保持する。
+// 実 R 4.3.3 実測：union／intersect の空結果は両入力の型強制の昇格先、
+// setdiff の空結果は x の型になる（typeof(intersect(character(0),
+// character(0)))="character"、typeof(setdiff(numeric(0),
+// character(0)))="double" 等）。従来は生成した空配列に型マーカーが
+// 無く typeof が "double" に落ちていた。階層は logical(1) < double(2)
+// < complex(3) < character(4)、double が勝つ場合は無印が正しい。
+function setEmptyCtype(H, out, sources) {
+  if (!Array.isArray(out) || out.length) return out;
+  let rank = 0;
+  const considerEl = (e) => {
+    if (typeof e === "string") rank = Math.max(rank, 4);
+    else if (H.isCxEl(e)) rank = Math.max(rank, 3);
+    else if (typeof e === "number") rank = Math.max(rank, 2);
+    else rank = Math.max(rank, 1);
+  };
+  for (const v of sources) {
+    if (v === null || v === undefined) continue;
+    if (!Array.isArray(v)) {
+      considerEl(v);
+      continue;
+    }
+    if (v.ctype === "character") rank = Math.max(rank, 4);
+    else if (v.ctype === "complex") rank = Math.max(rank, 3);
+    else if (v.ctype === "logical") rank = Math.max(rank, 1);
+    else if (v.length) v.forEach(considerEl);
+    else rank = Math.max(rank, 2);
+  }
+  if (rank === 4) out.ctype = "character";
+  else if (rank === 3) out.ctype = "complex";
+  else if (rank === 1) out.ctype = "logical";
+  return out;
+}
+// バッチ77（F2-R-MATCHARG-02）：union の非空結果でも空引数の階層寄与を
+// 効かせる。実 R の union は c()＋unique の構成のため、長さ0の引数も
+// 型階層に寄与する（実 R 4.3.3 実測：union(character(0), 1) は
+// c("1")、typeof(union(complex(0), 1)) は "complex"、
+// union(complex(0), TRUE) は 1+0i）。従来は空結果経路
+// （setEmptyCtype）だけが接続され、非空結果では xEls／yEls の
+// vec().slice() で落ちた .ctype の分が結果へ届かなかった。元の
+// 引数（.ctype マーカー保持）から目標階層を求め、結果がそれより
+// 下位なら実要素を直接変換して昇格させる（論理要素は coerce 済み
+// 結果からでも boolean のまま残る形に限られるため、文字列化は
+// "TRUE"/"FALSE" になる。空結果は従来の setEmptyCtype に委ねる）。
+function unionPromote(H, out, sources) {
+  if (!Array.isArray(out) || !out.length) return setEmptyCtype(H, out, sources);
+  const elRank = (e) =>
+    typeof e === "string" ? 4 : H.isCxEl(e) ? 3 : typeof e === "number" ? 2 : 1;
+  let target = 0;
+  for (const v of sources) {
+    if (v === null || v === undefined) continue;
+    if (!Array.isArray(v)) {
+      target = Math.max(target, elRank(v));
+      continue;
+    }
+    if (v.ctype === "character") target = Math.max(target, 4);
+    else if (v.ctype === "complex") target = Math.max(target, 3);
+    else if (v.ctype === "logical") target = Math.max(target, 1);
+    else if (v.length) v.forEach((e) => { target = Math.max(target, elRank(e)); });
+    else target = Math.max(target, 2);
+  }
+  let current = 0;
+  if (out.ctype === "character") current = 4;
+  else if (out.ctype === "complex") current = 3;
+  else out.forEach((e) => { current = Math.max(current, elRank(e)); });
+  if (target <= current) return out;
+  if (target === 4) {
+    const promoted = out.map((v) =>
+      H.isNA(v)
+        ? H.NA
+        : typeof v === "boolean"
+          ? v ? "TRUE" : "FALSE"
+          : typeof v === "number"
+            ? H.formatRNum(v)
+            : H.isCxEl(v)
+              ? H.formatCx(v)
+              : String(v),
+    );
+    // 全要素 NA の形は要素から型が読めないためマーカーで保持する
+    // （実測：union(character(0), NA) は NA_character_）。
+    if (!promoted.some((v) => typeof v === "string")) promoted.ctype = "character";
+    return promoted;
+  }
+  if (target === 3) {
+    const promoted = out.map((v) =>
+      H.isNA(v) ? H.NA : H.isCxEl(v) ? v : H.cxOf(Number(v), 0),
+    );
+    promoted.ctype = "complex";
+    return promoted;
+  }
+  return out.map((v) => (H.isNA(v) ? H.NA : Number(v)));
+}
 function unionHandler(ctx) {
   const H = ctx.H;
-  const { xEls, yEls } = setArgs(ctx, "union");
+  const { x, y, xEls, yEls } = setArgs(ctx, "union");
   if (xEls === null && yEls === null) return null;
+  if (H.isList(x) || H.isList(y)) {
+    const seen = new Set();
+    const out = [];
+    for (const e of [...H.valueEls(x), ...H.valueEls(y)]) {
+      const k = H.strictKeyOf(e.desc);
+      if (!seen.has(k)) {
+        seen.add(k);
+        out.push(e.raw);
+      }
+    }
+    return H.listOf(out);
+  }
   const joined = H.coerce([...(xEls ?? []), ...(yEls ?? [])]);
   const seen = new Set();
   const out = [];
@@ -390,7 +552,7 @@ function unionHandler(ctx) {
       out.push(el);
     }
   }
-  return out;
+  return unionPromote(H, out, [x, y]);
 }
 function intersectHandler(ctx) {
   const H = ctx.H;
@@ -400,6 +562,24 @@ function intersectHandler(ctx) {
   if (x === null || y === null) return null; // ソース冒頭の is.null 早期 return
   if (isDf(x) || isDf(y))
     fail(ctx, "intersect はデータフレームに対応していません（as.vector がリストを返すため）");
+  // CONV-R6-RJS：リストが絡む場合は要素記述子で照合する（所属は
+  // match の規則、重複除去は unique の厳密照合。返却は x の形）。
+  // CONV-R7-RJS：ただし実 R の intersect は c(u[sel], v[numeric()]) で
+  // 結果を組み立てるため、y がリストだと空のリスト断片が混ざり、x が
+  // 原子ベクトルでも結果はリストになる（実 R 4.3.3 のソースで確認）。
+  // リストが絡む分岐では常時リストで返す。
+  if (H.isList(x) || H.isList(y)) {
+    const yKeys = setKeySet(H, H.valueEls(y));
+    const seen = new Set();
+    const out = [];
+    for (const e of H.valueEls(x)) {
+      const sk = H.strictKeyOf(e.desc);
+      if (seen.has(sk)) continue;
+      seen.add(sk);
+      if (setHits(H, e, yKeys)) out.push(e.raw);
+    }
+    return H.listOf(out);
+  }
   const xEls = H.vec(x),
     yEls = H.vec(y);
   const joined = H.coerce([...xEls, ...yEls]);
@@ -413,35 +593,67 @@ function intersectHandler(ctx) {
     seen.add(k);
     if (yKeys.has(k)) out.push(el);
   }
-  return out;
+  return setEmptyCtype(H, out, [x, y]);
 }
 function setdiffHandler(ctx) {
   const H = ctx.H;
-  const { xEls, yEls } = setArgs(ctx, "setdiff");
-  const x = xEls ?? [];
-  const y = yEls ?? [];
+  const { x, y, xEls, yEls } = setArgs(ctx, "setdiff");
+  // CONV-R8-R：setdiff(NULL, y) は NULL（実 R 4.3.3 実測）。従来
+  // は空ベクトルを返し、is.null で区別がついていた。
+  if (x === null) return null;
+  // CONV-R6-RJS：リストが絡む場合は要素記述子で照合する（intersect
+  // と同じ構成で所属を反転）。
+  if (H.isList(x) || H.isList(y)) {
+    const yKeys = setKeySet(H, H.valueEls(y));
+    const seen = new Set();
+    const out = [];
+    for (const e of H.valueEls(x)) {
+      const sk = H.strictKeyOf(e.desc);
+      if (seen.has(sk)) continue;
+      seen.add(sk);
+      if (!setHits(H, e, yKeys)) out.push(e.raw);
+    }
+    return H.isList(x) ? H.listOf(out) : out;
+  }
+  const xa = xEls ?? [];
+  const ya = yEls ?? [];
   // 返却値は x 自身の要素（型は x のまま）。照合だけ共通型で行う。
-  const joined = H.coerce([...x, ...y]);
-  const yKeys = new Set(joined.slice(x.length).map((v) => matchKey(H, v)));
-  const selfKeys = H.coerce(x.slice()).map((v) => matchKey(H, v));
+  const joined = H.coerce([...xa, ...ya]);
+  const yKeys = new Set(joined.slice(xa.length).map((v) => matchKey(H, v)));
+  const selfKeys = H.coerce(xa.slice()).map((v) => matchKey(H, v));
   const seen = new Set();
   const out = [];
-  x.forEach((el, i) => {
+  xa.forEach((el, i) => {
     const dk = selfKeys[i];
     if (seen.has(dk)) return;
     seen.add(dk);
     if (!yKeys.has(matchKey(H, joined[i]))) out.push(el);
   });
-  return out;
+  return setEmptyCtype(H, out, [x]);
 }
 function setequalHandler(ctx) {
   const H = ctx.H;
-  const { xEls, yEls } = setArgs(ctx, "setequal");
-  const x = xEls ?? [];
-  const y = yEls ?? [];
-  const joined = H.coerce([...x, ...y]);
-  const xKeys = new Set(joined.slice(0, x.length).map((v) => matchKey(H, v)));
-  const yKeys = new Set(joined.slice(x.length).map((v) => matchKey(H, v)));
+  const { x, y, xEls, yEls } = setArgs(ctx, "setequal");
+  // CONV-R6-RJS：リストが絡む場合は「相互の match カバー」で判定
+  // する（実 R 4.3.3 実測：setequal(list(1), list("1")) は TRUE、
+  // setequal(list(1), list(TRUE)) は FALSE、setequal(list(NA), NA)
+  // は FALSE。all.equal の数値許容誤差は原子側の従来実装と同様に
+  // 再現しない）。
+  if (H.isList(x) || H.isList(y)) {
+    const xElsD = H.valueEls(x);
+    const yElsD = H.valueEls(y);
+    const xKeys = setKeySet(H, xElsD);
+    const yKeys = setKeySet(H, yElsD);
+    return (
+      xElsD.every((e) => setHits(H, e, yKeys)) &&
+      yElsD.every((e) => setHits(H, e, xKeys))
+    );
+  }
+  const xa = xEls ?? [];
+  const ya = yEls ?? [];
+  const joined = H.coerce([...xa, ...ya]);
+  const xKeys = new Set(joined.slice(0, xa.length).map((v) => matchKey(H, v)));
+  const yKeys = new Set(joined.slice(xa.length).map((v) => matchKey(H, v)));
   for (const k of xKeys) if (!yKeys.has(k)) return false;
   for (const k of yKeys) if (!xKeys.has(k)) return false;
   return true;
@@ -453,6 +665,12 @@ function isElementHandler(ctx) {
   const set = b.req("set");
   if (isDf(el) || isDf(set))
     fail(ctx, "is.element はデータフレームに対応していません（as.vector がリストを返すため）");
+  // CONV-R6-RJS：リストが絡む場合は要素記述子で照合する（match と
+  // 同じ規則）。
+  if (H.isList(el) || H.isList(set)) {
+    const setKeys = setKeySet(H, H.valueEls(set));
+    return H.valueEls(el).map((e) => setHits(H, e, setKeys));
+  }
   const elEls = el === null ? [] : H.vec(el);
   const setEls = set === null ? [] : H.vec(set);
   const joined = H.coerce([...elEls, ...setEls]);
@@ -537,8 +755,27 @@ function repLenHandler(ctx) {
   }
   if (n > 10000) fail(ctx, "ベクトル長の上限です");
   const els = H.vec(x);
-  if (!els.length) return Array.from({ length: n }, () => H.NA);
-  return Array.from({ length: n }, (_, i) => els[i % els.length]);
+  // バッチ74（R-MATCHARG-R31-02）：長さ0の結果でも入力の型を保持
+  // する（rep_len(character(0), 0)／rep_len("a", 0) 等。実 R
+  // 4.3.3 実測）。型は入力のマーカー優先、無ければ要素から推定。
+  const inCtype =
+    Array.isArray(x) && x.ctype
+      ? x.ctype
+      : els.some((e) => typeof e === "string")
+        ? "character"
+        : els.some((e) => H.isCxEl(e))
+          ? "complex"
+          : els.some((e) => typeof e === "boolean")
+            ? "logical"
+            : null;
+  if (!els.length) {
+    const outE = Array.from({ length: n }, () => H.NA);
+    if (inCtype) outE.ctype = inCtype;
+    return outE;
+  }
+  const out = Array.from({ length: n }, (_, i) => els[i % els.length]);
+  if (!out.length && inCtype) out.ctype = inCtype;
+  return out;
 }
 
 // ============================================================
@@ -547,9 +784,13 @@ function repLenHandler(ctx) {
 function replaceHandler(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["x", "list", "values"]);
+  // FIX58-R（R15-06）：実 R 4.3.3 の replace 本体は values を
+  // 最初に強制する（replace()／replace(1)／replace(1, 1) とも
+  // "values" の missing。values 指定時は x が名指される）。
+  // 欠落検査の順だけ values→x→list にする。
+  const values = b.req("values");
   const x = b.req("x");
   const list = b.req("list");
-  const values = b.req("values");
   if (isDf(x)) fail(ctx, "replace はデータフレームに対応していません（リスト部分代入のため）");
   if (isDf(list) || isDf(values))
     fail(ctx, "replace の list／values にデータフレームは指定できません");
@@ -663,7 +904,21 @@ function unnameHandler(ctx) {
     );
   }
   if (obj === null) return null;
-  if (Array.isArray(obj)) return obj.slice();
+  if (Array.isArray(obj)) {
+    // EXP2-X5：行列では dim は保持し dimnames だけを外す（実 R の
+    // unname）。ベクトルは従来どおり名前を外した複製。
+    if (H.isMat(obj)) {
+      const m = H.matOf([...obj], obj.dim, null);
+      if (obj.ctype) m.ctype = obj.ctype;
+      return m;
+    }
+    const out = obj.slice();
+    // バッチ74（R-MATCHARG-R31-02）：型マーカーを保持する
+    // （unname(character(0)) の typeof。slice は独自プロパティを
+    // 落とす）。
+    if (obj.ctype) out.ctype = obj.ctype;
+    return out;
+  }
   return obj;
 }
 
@@ -949,8 +1204,18 @@ function signHandler(ctx) {
   const H = ctx.H;
   if (ctx.args.length !== 1)
     fail(ctx, `${ctx.args.length} arguments passed to 'sign' which requires 1`);
+  // FIX54-R 兄弟（INTEG-FIX）：sign も実 R 4.3.3 では supplied
+  // argument name エラー（個数チェックの後段。x と併記した形は
+  // 実 R どおり個数エラー優先。実 R 4.3.3 実測で再確認）。
+  const badS = ctx.args.find((a) => a.argName && a.argName !== "x");
+  if (badS)
+    fail(ctx, `supplied argument name '${badS.argName}' does not match 'x'`);
   const b = bindArgs(ctx, ["x"]);
   const x = b.req("x");
+  // FIX53-R（D-R10-7c）：NULL／リストは実 R 4.3.3 どおり数学関数の
+  // 型エラー（従来は空ベクトル／値を捏造していた）。
+  if (x === null || H.isList(x))
+    fail(ctx, "non-numeric argument to mathematical function");
   const signEl = (el) => {
     if (H.isNA(el)) return H.NA;
     if (typeof el === "string")
@@ -1117,6 +1382,9 @@ function validHandler(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["x"]);
   const x = b.req("x");
+  // FIX53-R（D-R10-7c）：裸の NA（論理 NA）は実 R 4.3.3 どおり
+  // "invalid 'x' argument"（文字ベクトル中の NA は TRUE のまま）。
+  if (!Array.isArray(x) && H.isNA(x)) fail(ctx, "invalid 'x' argument");
   if (isDf(x) || x === null) fail(ctx, "invalid 'x' argument");
   const els = H.vec(x);
   return els.map((el) => {
@@ -1148,7 +1416,11 @@ function bitwTag(ctx, v, fname) {
   if (isDf(v)) fail(ctx, `unimplemented type 'list' in '${fname}'`);
   if (v === null) fail(ctx, `unimplemented type 'NULL' in '${fname}'`);
   if (!Array.isArray(v)) {
-    if (H.isNA(v)) return { tag: "numeric", els: [v] };
+    // FIX53-R（D-R10-7c）：裸の NA リテラルは論理 NA であり、実 R
+    // 4.3.3 の bitw 系は logical を型エラーにする（bitwNot(NA) は
+    // unimplemented type 'logical'、bitwAnd(NA, 1) は型不一致）。
+    // NA_integer_ 等の型付き NA は値モデルで区別できない（残存）。
+    if (H.isNA(v)) return { tag: "logical", els: [v] };
     if (typeof v === "boolean") return { tag: "logical", els: [v] };
     if (typeof v === "string") return { tag: "character", els: [v] };
     return { tag: "numeric", els: [v] };
@@ -1224,7 +1496,13 @@ function bitwShift(isLeft) {
     const H = ctx.H;
     const b = bindArgs(ctx, ["a", "n"]);
     const va = bitwTag(ctx, b.req("a"), fname);
-    const vn = bitwTag(ctx, b.req("n"), fname);
+    let vn = bitwTag(ctx, b.req("n"), fname);
+    // バッチ60（UC-R17-02 個別裁定）：実 R 4.3.3 の bitwShiftL／R は
+    // シフト量 n の NA を NA_integer_ として受理し NA を返す
+    // （bitwShiftL(c(1, 2, 3), NA) で実測。a 側の論理 NA は従来
+    // どおり型不一致エラーのままで非対称）。
+    if (vn.tag === "logical" && vn.els.length && vn.els.every((e) => H.isNA(e)))
+      vn = { tag: "numeric", els: vn.els };
     if (va.tag !== vn.tag) fail(ctx, "'a' and 'b' must have the same type");
     if (va.tag !== "numeric")
       fail(ctx, `unimplemented type '${va.tag}' in '${fname}'`);
@@ -1250,6 +1528,19 @@ function bitwShift(isLeft) {
 // ---- anyNA（x に NA／NaN が1つでもあるか。データフレームは全列を見る）
 function anyNAHandler(ctx) {
   const H = ctx.H;
+  // FIX58-R（R15-05）：anyNA は primitive で個数検査が最優先
+  // （実 R 4.3.3：anyNA()／anyNA(1, TRUE, 3) とも
+  // "anyNA takes 1 or 2 arguments"）。
+  if (ctx.args.length < 1 || ctx.args.length > 2)
+    fail(ctx, "anyNA takes 1 or 2 arguments");
+  // FIX55-R（R-R12-01(a)）：anyNA は primitive で、x が束縛されて
+  // いない状態の未知名前付き引数は supplied argument name エラー。
+  {
+    const bound = ctx.args.some((a) => !a.argName || a.argName === "x");
+    const bad = bound ? null : ctx.args.find((a) => a.argName && a.argName !== "x");
+    if (bad)
+      fail(ctx, `supplied argument name '${bad.argName}' does not match 'x'`);
+  }
   const b = bindArgs(ctx, ["x", "recursive"]);
   const x = b.req("x");
   if (isDf(x))
@@ -1300,7 +1591,14 @@ function psiOne(ctx, v, m, flags) {
   if (H.isNA(v)) return H.NA;
   if (Number.isNaN(v)) return NaN;
   if (v === Infinity) return m === 0 ? Infinity : 0;
-  if (v === -Infinity) { flags.nan = true; return NaN; }
+  // バッチ100 RR-02：実 R 4.3.3 では psigamma(-Inf, deriv) は deriv が
+  // 奇数なら Inf（警告なし）、偶数なら NaN＋警告（digamma／deriv=2 で実測）。
+  // 従来は全 deriv で NaN＋警告だった（trigamma の誤値＋虚偽警告）。
+  if (v === -Infinity) {
+    if (m % 2 === 1) return Infinity;
+    flags.nan = true;
+    return NaN;
+  }
   if (Number.isInteger(v) && v <= 0) {
     if (m % 2 === 1) return Infinity;
     flags.nan = true;
@@ -1311,7 +1609,10 @@ function psiOne(ctx, v, m, flags) {
 function psiNumericEls(ctx, v, fname) {
   const H = ctx.H;
   if (isDf(v)) fail(ctx, "データフレームはこの関数の対象外です");
-  if (v === null) return [];
+  // バッチ61（R18-04）：NULL は長さ0とは別物で、実 R 4.3.3 は
+  // digamma／trigamma／psigamma の NULL を数学関数の型エラーで
+  // 停止する（実測。numeric(0) は従来どおり長さ0を返す）。
+  if (v === null) fail(ctx, "non-numeric argument to mathematical function");
   return H.vec(v).map((el) => {
     if (H.isNA(el)) return el;
     if (typeof el === "string")
@@ -1323,6 +1624,16 @@ function psiNumericEls(ctx, v, fname) {
 function digammaLike(mFixed) {
   return (ctx) => {
     const H = ctx.H;
+    // FIX58-R（R15-05）：digamma／trigamma も primitive の個数
+    // 検査が最優先（実 R 4.3.3）。
+    if (ctx.args.length !== 1)
+      fail(ctx, `${ctx.args.length} arguments passed to '${ctx.name}' which requires 1`);
+    // FIX54-R 兄弟（INTEG-FIX）：digamma／trigamma も実 R 4.3.3 では
+    // supplied argument name エラー（psigamma は実 R でも unused
+    // argument のため対象外。実 R 4.3.3 実測で再確認）。
+    const badD = ctx.args.find((a) => a.argName && a.argName !== "x");
+    if (badD)
+      fail(ctx, `supplied argument name '${badD.argName}' does not match 'x'`);
     const b = bindArgs(ctx, ["x"]);
     const x = b.req("x");
     const els = psiNumericEls(ctx, x, ctx.name);
@@ -1341,7 +1652,10 @@ function psigammaHandler(ctx) {
   if (b.has("deriv")) {
     const dv = b.val("deriv");
     if (isDf(dv)) fail(ctx, "non-numeric argument to mathematical function");
-    derivEls = (dv === null ? [] : H.vec(dv)).map((el) => {
+    // バッチ61（R18-04）：deriv = NULL も実 R 4.3.3 は数学関数の
+    // 型エラーで停止する（実測）。
+    if (dv === null) fail(ctx, "non-numeric argument to mathematical function");
+    derivEls = H.vec(dv).map((el) => {
       if (H.isNA(el)) return el;
       if (typeof el === "string")
         fail(ctx, "non-numeric argument to mathematical function");
@@ -1380,6 +1694,10 @@ function psigammaHandler(ctx) {
 function matchArgHandler(ctx) {
   const H = ctx.H;
   const b = bindArgs(ctx, ["arg", "choices", "several.ok"]);
+  // FIX58-R（R15-06）：実 R 4.3.3 の match.arg 本体は arg を
+  // choices より先に強制する（match.arg()／match.arg(choices =
+  // ...) とも "arg" の missing）。arg の欠落だけ先に判定する。
+  if (!b.has("arg")) b.req("arg");
   const choicesRaw = b.req("choices");
   if (isDf(choicesRaw)) fail(ctx, "'choices' must be a character vector");
   const toChar = (el) => {
@@ -1406,10 +1724,29 @@ function matchArgHandler(ctx) {
     if (!choices.length) fail(ctx, "'choices' must be of length >= 1");
     return [choices[0]];
   }
-  if (isDf(argRaw)) fail(ctx, "'arg' must be NULL or a character vector");
-  const argElsRaw = H.vec(argRaw);
-  if (argElsRaw.some((el) => !H.isNA(el) && typeof el !== "string"))
+  if (isDf(argRaw) || argRaw?.kind === "r-list")
     fail(ctx, "'arg' must be NULL or a character vector");
+  const argElsRaw = H.vec(argRaw);
+  // バッチ65（R-R22-01(d)）：バッチ63／64の是正規律（ctype 分類）を
+  // 適用する。従来の型検査は NA 要素を一律に除外していたため、NA の
+  // みで構成される非文字型ベクトル（NA／c(NA, NA)）が型検査を素通り
+  // し、単一 NA は選択肢照合の失敗、c(NA, NA) は長さ文言になっていた
+  // （実 R 4.3.3 はいずれも型検査文言で停止する）。文字型の判定は
+  // p.adjust と同じく、文字列要素を含むか（NA が文字へ強制変換される
+  // 形を含む）、または .ctype = "character"（文字型 NA）による。
+  // 長さ0ベクトルは型を持てないため文字型として扱い、選択肢照合の
+  // 失敗（実 R の character(0) の文言）へ進める。
+  const isCharVec =
+    argRaw?.ctype === "character" ||
+    // 修正バッチ90（F15-R-03）：スカラ NA_character_ は ctype を
+    // 持たない素の NA 値として届くが、naType="character" を保持
+    // している場合は文字型として扱う（実 R は NA を返す。論理
+    // NA 等の他種 NA は従来どおり型検査で停止する）。
+    (argRaw?.kind === "NA" && argRaw?.naType === "character") ||
+    argElsRaw.length === 0 ||
+    (argElsRaw.some((el) => typeof el === "string") &&
+      argElsRaw.every((el) => typeof el === "string" || H.isNA(el)));
+  if (!isCharVec) fail(ctx, "'arg' must be NULL or a character vector");
   const argEls = argElsRaw.map((el) => (H.isNA(el) ? el : el));
   const shouldBe = () =>
     fail(ctx, `'arg' should be one of ${choices.map((c) => (H.isNA(c) ? "NA" : `"${c}"`)).join(", ")}`);
@@ -1422,7 +1759,13 @@ function matchArgHandler(ctx) {
     fail(ctx, "'arg' must be of length 1");
   }
   const matchOne = (el) => {
-    if (H.isNA(el)) shouldBe();
+    // 修正バッチ90（F15-R-03）：choices に NA が含まれる場合、NA
+    // 要素は NA の選択肢に一致し保持される（実 R 4.3.3 実測：
+    // スカラ NA・several.ok 形いずれも NA を返す）。
+    if (H.isNA(el)) {
+      if (choices.some((c) => H.isNA(c))) return el;
+      shouldBe();
+    }
     for (let j = 0; j < choices.length; j++)
       if (!H.isNA(choices[j]) && choices[j] === el) return choices[j];
     const cand = [];
@@ -1433,6 +1776,22 @@ function matchArgHandler(ctx) {
     if (uniq.length === 1) return uniq[0];
     shouldBe();
   };
+  // 修正バッチ89（F14-R-03）：several.ok=TRUE では NA_character_
+  // 要素は実 R 4.3.3 が落として残りを返す（pmatch の NA は選択に
+  // 寄与しない）。非 NA 要素が1つも無い形（スカラ NA・全 NA）は
+  // 従来どおり shouldBe で停止し、several.ok=FALSE 形は不変。
+  // 修正バッチ90（F15-R-03）：choices 自体が NA を含む場合は、
+  // NA 要素は落とさず NA の選択肢に一致させて保持する（実 R
+  // 4.3.3 実測：位置・部分一致・全 NA 形いずれも NA が残る）。
+  // choices に NA が無い場合の落下（バッチ89 是正）は不変で、
+  // 非 NA 要素が無い形は従来どおり matchOne の shouldBe へ進む。
+  if (severalOk && argEls.some((el) => H.isNA(el)) && choices.some((c) => H.isNA(c))) {
+    return argEls.map((el) => (H.isNA(el) ? el : matchOne(el)));
+  }
+  if (severalOk && argEls.some((el) => H.isNA(el)) && argEls.some((el) => !H.isNA(el))) {
+    const pickedOk = argEls.filter((el) => !H.isNA(el)).map(matchOne);
+    return pickedOk;
+  }
   const picked = argEls.map(matchOne);
   return severalOk ? picked : [picked[0]];
 }

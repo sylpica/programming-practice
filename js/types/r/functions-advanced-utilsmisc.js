@@ -166,12 +166,47 @@ function charVec(ctx, v, { dfMsg, naToString = false } = {}) {
   const H = ctx.H;
   if (isDf(v)) fail(ctx, dfMsg ?? "データフレームはこの関数の対象外です");
   if (v === null || v === undefined) return { els: [], names: null };
+  // CONV-R8-R：リスト入力は as.character(list) と同じく要素ごとに
+  // 文字列化する（functions-advanced-char.js の charVec と同じ
+  // 是正。規則の根拠はそちらの注記参照）。判定は H.isList でなく
+  // kind の構造チェックにする（本ファイルのハンドラは H の一部を
+  // 欠く fake ctx で単体テストされるため）。
+  if (v?.kind === "r-list") {
+    const strEl = (el) =>
+      H.isNA(el)
+        ? "NA"
+        : typeof el === "string"
+          ? el
+          : typeof el === "boolean"
+            ? el
+              ? "TRUE"
+              : "FALSE"
+            : typeof el === "number"
+              ? H.formatRNum(el)
+              : el?.kind === "complex"
+                ? H.formatCx(el)
+                : null;
+    const els = v.items.map((item) => {
+      if (item === null) return "NULL";
+      if (H.isNA(item)) return "NA";
+      if (Array.isArray(item) && item.length === 1) {
+        const s1 = strEl(item[0]);
+        if (s1 !== null) return s1;
+      }
+      const s = strEl(item);
+      return s !== null ? s : H.show(item);
+    });
+    return { els, names: H.namesOf(v) };
+  }
   const raw = H.vec(v);
   const els = raw.map((el) => {
     if (H.isNA(el)) return naToString ? "NA" : H.NA;
     if (typeof el === "string") return el;
     if (typeof el === "boolean") return el ? "TRUE" : "FALSE";
     if (typeof el === "number") return H.formatRNum(el);
+    // CONV-R8-R：複素数要素は as.character と同じ "1+1i" 形式にする
+    // （functions-advanced-char.js の charVec と同じ是正）。
+    if (el?.kind === "complex") return H.formatCx(el);
     fail(ctx, "この型は文字列に変換できません");
   });
   return { els, names: H.namesOf(v) };
@@ -364,17 +399,44 @@ const formatOLHandler = (ctx) => {
   if (!xv.els.length) return [];
   const xs = xv.els.map((el) => (H.isNA(el) ? "NA" : el));
   // type（match.arg 相当：完全一致→一意な前方一致）。
+  // バッチ65（R-R22-01(g)）：バッチ63／64の是正規律（型検査先行・
+  // 長さ検査・ctype 分類）を適用する。従来は charVec の強制変換を
+  // 経由していたため、type = 1 が文字列 "1" に化けて受理され（値の
+  // 捏造）、長さ>1 は先頭で黙って実行し、文字型 NA を型検査文言で
+  // 誤分類していた（実 R 4.3.3 は型検査文言／長さ文言／選択肢照合の
+  // 失敗で停止する。NULL・全集合完全一致は第1候補＝"1"→arabic）。
   let type = "arabic";
-  if (b.has("type")) {
-    const tv = charVec(ctx, b.val("type"));
-    const el = tv.els[0];
-    if (!tv.els.length || typeof el !== "string" || H.isNA(el))
-      fail(ctx, "'arg' must be NULL or a character vector");
-    type = el;
-  }
   const TOKENS = ["1", "A", "a", "I", "i"];
   const FULL = ["arabic", "Alph", "alph", "Roman", "roman"];
   const CHOICES = [...TOKENS, ...FULL];
+  if (b.has("type")) {
+    const tv = b.val("type");
+    if (tv !== null && tv !== undefined) {
+      if (isDf(tv) || tv?.kind === "r-list")
+        fail(ctx, "'arg' must be NULL or a character vector");
+      const els = H.vec(tv);
+      const isCharVec =
+        tv?.ctype === "character" ||
+        els.length === 0 ||
+        (els.some((el) => typeof el === "string") &&
+          els.every((el) => typeof el === "string" || H.isNA(el)));
+      if (!isCharVec) fail(ctx, "'arg' must be NULL or a character vector");
+      const shouldBe = `'arg' should be one of ${CHOICES.map((c) => `“${c}”`).join(", ")}`;
+      if (els.length > 1) {
+        if (
+          els.length === CHOICES.length &&
+          els.every((e, i) => e === CHOICES[i])
+        )
+          type = CHOICES[0];
+        else fail(ctx, "'arg' must be of length 1");
+      } else if (!els.length) fail(ctx, shouldBe);
+      else {
+        const el = els[0];
+        if (typeof el !== "string") fail(ctx, shouldBe);
+        type = el;
+      }
+    }
+  }
   let token;
   if (TOKENS.includes(type)) token = type;
   else if (FULL.includes(type)) token = TOKENS[FULL.indexOf(type)];

@@ -196,17 +196,44 @@ function convolveHandler(ctx) {
   let type = "circular";
   if (b.has("type")) {
     const tv = b.val("type");
-    if (tv !== null) {
-      const els = H.vec(tv);
-      if (!els.length || els.some((e) => typeof e !== "string"))
+    if (tv !== null && tv !== undefined) {
+      // バッチ65（R-R22-01(f)）：ctype 分類と全集合完全一致の扱いを
+      // バッチ63／64の是正規律に揃える。従来は文字型 NA
+      // （as.character(NA)）を型検査文言で誤分類し（実 R は選択肢
+      // 照合の失敗）、全集合と完全一致する長さ3も長さ文言で誤って
+      // 停止していた（実 R は第1候補を返す）。
+      if (isDf(tv) || tv?.kind === "r-list")
         fail(ctx, "'arg' must be NULL or a character vector");
-      if (els.length > 1) fail(ctx, "'arg' must be of length 1");
-      const cand = ["circular", "open", "filter"].filter((c) =>
-        c.startsWith(els[0]),
-      );
-      if (cand.length !== 1)
-        fail(ctx, "'arg' should be one of \"circular\", \"open\", \"filter\"");
-      type = cand[0];
+      const els = H.vec(tv);
+      const isCharVec =
+        tv?.ctype === "character" ||
+        els.length === 0 ||
+        (els.some((e) => typeof e === "string") &&
+          els.every((e) => typeof e === "string" || H.isNA(e)));
+      if (!isCharVec) fail(ctx, "'arg' must be NULL or a character vector");
+      const choices = ["circular", "open", "filter"];
+      const shouldBe = "'arg' should be one of \"circular\", \"open\", \"filter\"";
+      if (els.length > 1) {
+        if (
+          els.length === choices.length &&
+          els.every((e, i) => e === choices[i])
+        )
+          type = choices[0];
+        else fail(ctx, "'arg' must be of length 1");
+      } else if (!els.length) fail(ctx, shouldBe);
+      else {
+        const el = els[0];
+        if (typeof el === "string") {
+          if (choices.includes(el)) type = el;
+          else {
+            const cand = choices.filter(
+              (c) => c.length > el.length && c.startsWith(el),
+            );
+            if (cand.length !== 1) fail(ctx, shouldBe);
+            type = cand[0];
+          }
+        } else fail(ctx, shouldBe);
+      }
     }
   }
   const xElsRaw = xv === null ? [] : H.vec(xv);
@@ -567,6 +594,21 @@ function mahalanobisHandler(ctx) {
       }),
     );
     if (Array.isArray(xv.rowNames)) resultNames = xv.rowNames.slice();
+  } else if (H.isMat(xv)) {
+    // EXP2-X5：行列の x は行＝観測として扱う（結果名は rownames）
+    const [nr, nc] = xv.dim;
+    p = nc;
+    if ([...xv].some((e) => typeof e === "string"))
+      fail(ctx, "non-numeric argument to binary operator");
+    rows = Array.from({ length: nr }, (_, i) =>
+      Array.from({ length: nc }, (_, j) => {
+        const el = xv[j * nr + i];
+        if (H.isNA(el)) return H.NA;
+        return typeof el === "boolean" ? (el ? 1 : 0) : el;
+      }),
+    );
+    const rn = H.matDimnames(xv)[0];
+    if (rn) resultNames = [...rn];
   } else {
     if (xv === null)
       fail(ctx, "mahalanobis の x = NULL は説明に対応していません");
@@ -625,6 +667,20 @@ function mahalanobisHandler(ctx) {
     covM = Array.from({ length: R }, (_, i) =>
       cols.map((col) => {
         const el = col[i];
+        if (H.isNA(el)) return H.NA;
+        return typeof el === "boolean" ? (el ? 1 : 0) : el;
+      }),
+    );
+  } else if (H.isMat(covV)) {
+    // EXP2-X5：行列の cov
+    const [R, C] = covV.dim;
+    if ([...covV].some((e) => typeof e === "string"))
+      fail(ctx, "'a' must be a numeric matrix");
+    if (R !== C) fail(ctx, `'a' (${R} x ${C}) must be square`);
+    q = R;
+    covM = Array.from({ length: R }, (_, i) =>
+      Array.from({ length: C }, (_, j) => {
+        const el = covV[j * R + i];
         if (H.isNA(el)) return H.NA;
         return typeof el === "boolean" ? (el ? 1 : 0) : el;
       }),

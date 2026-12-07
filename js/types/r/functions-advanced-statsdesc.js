@@ -9,6 +9,8 @@
 // リファレンス側で unsupported（名指し理由つき）とする。
 
 const isDf = (v) => v?.kind === "data.frame";
+const isListV = (v) => v?.kind === "r-list";
+const isMatV = (v) => Array.isArray(v) && Array.isArray(v.dim);
 
 function fail(ctx, msg) {
   ctx.api.fail(msg, ctx.node);
@@ -344,8 +346,20 @@ function quantileFn(ctx) {
   });
   const x = b.req("x");
   if (isDf(x)) fail(ctx, "cannot xtfrm data frames");
+  // FIX53-R（D-R10-4）：リスト入力は実 R 4.3.3 どおり "'x' must be
+  // atomic"（従来はリスト自体を分位点へ埋め込んだ値を捏造していた）。
+  if (isListV(x)) fail(ctx, "'x' must be atomic");
   const naRm = b.has("na.rm") ? asLogicalScalar(ctx, b.val("na.rm")) : false;
   let els = x === null ? [] : H.vec(x);
+  // バッチ60（R17-08）：文字列 x の扱いは実 R 4.3.3 の実測で確定した
+  // （統合側で再実測し、レーン当初案の全面拒否は過剰是正として修正）：
+  // type 7（既定）は補間式を無条件に評価するため文字列 x は常に
+  // "non-numeric argument to binary operator" で停止する
+  // （quantile('a')、quantile(c(1, 'a'))、端点 probs でも実測）。
+  // それ以外の type は順序統計の選択のみで済む場合は文字列を返し
+  // （type 1／2／3、type 4〜6・8・9 で補間端点が一致する場合）、
+  // 異なる値同士の補間が必要な場合だけ quantileOne の interp が
+  // 同じ文言で停止する。検証位置は type 確定後（下記）。
   if (naRm) els = els.filter((e) => !H.isMissing(e));
   else if (els.some((e) => H.isMissing(e)))
     fail(ctx, "missing values and NaN's not allowed if 'na.rm' is FALSE");
@@ -374,6 +388,10 @@ function quantileFn(ctx) {
       : p,
   );
   const type = parseQuantileType(ctx, b);
+  // R17-08 是正（バッチ60、統合側で実 R 再実測）：type 7 は文字列 x を
+  // 常に停止させる。他 type の文字列は quantileOne の選択／補間規則に従う。
+  if (type === 7 && els.some((e) => typeof e === "string"))
+    fail(ctx, "non-numeric argument to binary operator");
   const useNames = b.has("names") ? asLogicalScalar(ctx, b.val("names")) : true;
   let digits = 7;
   if (b.has("digits")) {
@@ -408,8 +426,24 @@ function iqrFn(ctx) {
   const x = b.req("x");
   if (isDf(x)) fail(ctx, "'list' object cannot be coerced to type 'double'");
   // IQR は as.numeric(x) を quantile に渡す（公式ソース quantile.R）
+  // FIX53-R（D-R10-4）：リスト入力は as.numeric の要素展開規則で
+  // 変換する（実 R 4.3.3 実測：IQR(list(1,2,3)) は 1、
+  // IQR(list("1",2)) は 0.5。長さ2以上の要素は強制エラー）。
+  let srcEls;
+  if (isListV(x)) {
+    srcEls = [];
+    for (const item of x.items) {
+      if (Array.isArray(item)) {
+        if (item.length !== 1)
+          fail(ctx, "'list' object cannot be coerced to type 'double'");
+        srcEls.push(item[0]);
+      } else if (item === null || isListV(item) || isDf(item))
+        fail(ctx, "'list' object cannot be coerced to type 'double'");
+      else srcEls.push(item);
+    }
+  } else srcEls = x === null ? [] : H.vec(x);
   let coerced = false;
-  let nums = (x === null ? [] : H.vec(x)).map((e) => {
+  let nums = srcEls.map((e) => {
     if (H.isNA(e)) return H.NA;
     if (typeof e === "number") return e;
     if (typeof e === "boolean") return e ? 1 : 0;
@@ -445,6 +479,8 @@ function fivenumFn(ctx) {
   const b = bindArgs(ctx, ["x", "na.rm"]);
   const x = b.req("x");
   if (isDf(x)) fail(ctx, "cannot xtfrm data frames");
+  // FIX53-R（D-R10-4）：リスト入力は "'x' must be atomic"。
+  if (isListV(x)) fail(ctx, "'x' must be atomic");
   let els = x === null ? [] : H.vec(x);
   if (els.some((e) => H.isMissing(e))) {
     const naRm = b.has("na.rm") ? asLogicalScalar(ctx, b.val("na.rm")) : true;
@@ -466,6 +502,9 @@ function madFn(ctx) {
   const b = bindArgs(ctx, ["x", "center", "constant", "na.rm", "low", "high"]);
   const x = b.req("x");
   if (isDf(x)) fail(ctx, "need numeric data");
+  // FIX53-R（D-R10-4）：リスト入力は "'x' must be atomic"
+  // （従来は NA を捏造していた）。
+  if (isListV(x)) fail(ctx, "'x' must be atomic");
   const els = x === null ? [] : H.vec(x);
   if (els.some((e) => typeof e === "string"))
     fail(ctx, "non-numeric argument to binary operator");
@@ -537,8 +576,56 @@ const USE_CHOICES = [
   "na.or.complete",
 ];
 function pmatchUse(ctx, raw) {
+  // バッチ67（R-R24-01）：実 R 4.3.3 の var／cov／cor 本体は
+  // `na.method <- pmatch(use, USE_CHOICES)` とし、`is.na(na.method)` で
+  // "invalid 'use' argument" 停止する（公式ソース stats/R/cor.R）。
+  // pmatch の実測規律（実 R 4.3.3 実走で全形確認）：
+  // - 長さ>1（文字・数値・論理・全集合形・NA 混在を問わない）は
+  //   is.na の長さ>1 により "the condition has length > 1" で停止する。
+  //   match.arg の全集合完全一致の例外は pmatch には無い。
+  // - NULL／長さ0ベクトルは "argument is of length zero" で停止する
+  //   （match.arg のような NULL 受理＝第1候補にはならない）。
+  // - list／data.frame は pmatch の強制で要素が取り出され、長さ1の
+  //   文字要素なら受理される（list('all.obs')／data.frame(x='all.obs')
+  //   は実 R も受理）。list() は長さ0として扱う。
+  // - 長さ1でも型違い（1／TRUE／NA／NA_character_）・空文字列・
+  //   無一致・大文字は "invalid 'use' argument"。
+  // 従来は先頭要素だけで照合していたため、長さ>1 で黙って計算して
+  // 値を捏造し、NULL／長さ0 で虚偽原因になり、list／data.frame を
+  // 過剰拒否していた（バッチ65で method は canonical 化されたが
+  // 隣接する use が列挙から漏れた残存模倣ヘルパー）。
   const H = ctx.H;
-  const el = raw === null || raw === undefined ? undefined : H.vec(raw)[0];
+  if (raw === null || raw === undefined)
+    fail(ctx, "argument is of length zero");
+  let els;
+  if (isDf(raw)) {
+    // data.frame は列を平坦化して照合する（実 R 実測：2列は長さ>1、
+    // 1列2行・1列0行は pmatch 不一致で invalid、1列1要素は受理）。
+    const cols = Object.values(raw.columns);
+    if (cols.length > 1) fail(ctx, "the condition has length > 1");
+    // バッチ68（R-R25-03）：0列 data.frame は長さ0として扱う
+    // （実 R 4.3.3 実測：cor(1:3, 1:3, use = data.frame()) は
+    // "argument is of length zero" で停止）。1列0行は従来どおり
+    // "invalid 'use' argument"（実測で一致済み）。
+    if (!cols.length) fail(ctx, "argument is of length zero");
+    els = cols[0];
+    if (els.length !== 1) fail(ctx, "invalid 'use' argument");
+  } else if (isListV(raw)) {
+    // list は要素数で長さが決まる（実 R 実測：list() は長さ0、
+    // 要素2個は長さ>1、要素1個でもその中身が長さ1でなければ invalid）。
+    if (!raw.items.length) fail(ctx, "argument is of length zero");
+    if (raw.items.length > 1) fail(ctx, "the condition has length > 1");
+    const item = raw.items[0];
+    if (item === null || item === undefined || isListV(item) || isDf(item))
+      fail(ctx, "invalid 'use' argument");
+    els = H.vec(item);
+    if (els.length !== 1) fail(ctx, "invalid 'use' argument");
+  } else {
+    els = H.vec(raw);
+    if (els.length > 1) fail(ctx, "the condition has length > 1");
+    if (!els.length) fail(ctx, "argument is of length zero");
+  }
+  const el = els[0];
   if (typeof el !== "string" || el === "") fail(ctx, "invalid 'use' argument");
   if (USE_CHOICES.includes(el)) return el;
   const cand = USE_CHOICES.filter((c) => c.startsWith(el));
@@ -546,15 +633,40 @@ function pmatchUse(ctx, raw) {
   fail(ctx, "invalid 'use' argument");
 }
 function matchMethod(ctx, raw) {
+  // バッチ65（R-R22-01(b)）：バッチ63／64の是正規律（型検査先行・
+  // 長さ検査・ctype 分類）を適用する。従来は先頭要素だけで照合し、
+  // NA／数値では選択肢照合の失敗文言になり、長さ>1 では先頭の
+  // method で相関・共分散の値を捏造して返していた（実 R 4.3.3 は
+  // いずれも match.arg の文言で停止する。NULL は第1候補）。
   const H = ctx.H;
-  const el = raw === null || raw === undefined ? undefined : H.vec(raw)[0];
   const choices = ["pearson", "kendall", "spearman"];
-  if (typeof el === "string" && el !== "") {
+  if (raw === null || raw === undefined) return choices[0];
+  if (isDf(raw) || raw?.kind === "r-list")
+    fail(ctx, "'arg' must be NULL or a character vector");
+  const els = H.vec(raw);
+  const isCharVec =
+    raw?.ctype === "character" ||
+    els.length === 0 ||
+    (els.some((el) => typeof el === "string") &&
+      els.every((el) => typeof el === "string" || H.isNA(el)));
+  if (!isCharVec) fail(ctx, "'arg' must be NULL or a character vector");
+  const shouldBe = `'arg' should be one of "pearson", "kendall", "spearman"`;
+  if (els.length > 1) {
+    if (
+      els.length === choices.length &&
+      els.every((e, i) => e === choices[i])
+    )
+      return choices[0];
+    fail(ctx, "'arg' must be of length 1");
+  }
+  if (!els.length) fail(ctx, shouldBe);
+  const el = els[0];
+  if (typeof el === "string") {
     if (choices.includes(el)) return el;
-    const cand = choices.filter((c) => c.startsWith(el));
+    const cand = choices.filter((c) => c.length > el.length && c.startsWith(el));
     if (cand.length === 1) return cand[0];
   }
-  fail(ctx, `'arg' should be one of "pearson", "kendall", "spearman"`);
+  fail(ctx, shouldBe);
 }
 function covCorEngine(ctx, kind) {
   const H = ctx.H;
@@ -603,6 +715,32 @@ function covCorEngine(ctx, kind) {
       }
     }
   }
+  // CONV-R9-R：リスト入力は実 R では関数ごとの文言で停止する（実 R
+  // 4.3.3 実測：var は "is.atomic(x) is not TRUE"、cov は
+  // "is.numeric(x) || is.logical(x) is not TRUE"、cor は従来どおり
+  // numEls の "'x' must be numeric"）。従来は var がリスト全体を
+  // coerceCovNums で NA 1個に潰し、分散 NA を捏造していた。
+  if (isListV(x)) {
+    if (kind === "var") fail(ctx, "is.atomic(x) is not TRUE");
+    if (kind === "cov")
+      fail(ctx, "is.numeric(x) || is.logical(x) is not TRUE");
+  }
+  if (isListV(y)) {
+    if (kind === "var" || kind === "cov")
+      fail(ctx, "is.numeric(y) || is.logical(y) is not TRUE");
+  }
+  // CONV-R9-R：行列入力は実 R では分散共分散行列／相関行列を返す形で、
+  // データフレーム形（上の名指し停止）と同じく未対応として名指しで
+  // 停止する。従来は vec() で平坦化した全要素の分散・共分散という
+  // 誤値を返していた。
+  if (
+    (isMatV(x) && x.dim.length === 2) ||
+    (isMatV(y) && y.dim.length === 2)
+  )
+    fail(
+      ctx,
+      `${kind}: 行列入力は${kind === "cor" ? "相関行列" : "分散共分散行列"}を返すため未対応です`,
+    );
   const xs = kind === "var" ? coerceCovNums(ctx, x) : numEls(ctx, x, "'x' must be numeric");
   const ys =
     y === null
@@ -710,6 +848,12 @@ function weightedMeanFn(ctx) {
   const b = bindArgs(ctx, ["x", "w"], { dots: true, nameOnly: ["na.rm"] });
   const x = b.req("x");
   if (isDf(x)) fail(ctx, "weighted.mean: データフレーム入力は未対応です");
+  // FIX53-R（D-R10-4）：リスト入力は実 R 4.3.3 どおり二項演算子の
+  // 型エラー（従来は H.vec がリストを長さ1に潰し、長さ不一致の
+  // 虚偽原因エラーになっていた）。
+  if (isListV(x)) fail(ctx, "non-numeric argument to binary operator");
+  if (b.has("w") && isListV(b.val("w")))
+    fail(ctx, "non-numeric argument to binary operator");
   const naRm = b.has("na.rm") ? asLogicalScalar(ctx, b.val("na.rm")) : false;
   const xEls = (x === null ? [] : H.vec(x)).map((e) => {
     if (H.isNA(e)) return H.NA;
