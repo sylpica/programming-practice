@@ -8,7 +8,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> struct hash;",
   "description": "キー型 T の値のハッシュ値を計算する関数オブジェクトのクラステンプレートです。標準では基本型や std::string などに対して特殊化が提供されます。",
   "example": "auto h = std::hash<std::string>{}(\"abc\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/hash"
@@ -30,7 +30,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class CharT = char> struct formatter;",
   "description": "std::format などで型 T の値を書式化する方法を定義するためのクラステンプレートです。プライマリテンプレートは未定義で、型ごとに特殊化して使います。",
   "example": "// std::formatter<MyType> の特殊化を定義して使う",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "時刻の書式化（chrono 書式・parse）は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/day/formatter"
@@ -41,7 +41,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Rep, class Period = std::ratio<1>> class duration;",
   "description": "時間間隔を表すクラステンプレートです。刻みの数 Rep と1刻みの長さ Period（秒単位の比）で間隔を保持します。",
   "example": "std::chrono::duration<int, std::ratio<60>> d{3}; // 3分",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -52,7 +52,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Clock, class Duration = typename Clock::duration> class time_point;",
   "description": "特定のクロックにおける時点を表すクラステンプレートです。クロックの紀元からの経過時間（duration）で時点を保持します。",
   "example": "auto tp = std::chrono::system_clock::now();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point"
@@ -118,7 +118,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator+ */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士、または時点と duration の加算を行う演算子です。",
   "example": "auto r = std::chrono::seconds{3} + std::chrono::seconds{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/operator_arith2"
@@ -129,7 +129,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator- */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士の減算、時点と duration の減算、または時点同士の差を求める演算子です。",
   "example": "auto r = std::chrono::seconds{4} - std::chrono::seconds{3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/operator_arith2"
@@ -140,7 +140,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator* */",
   "description": "std::chrono 名前空間で定義される演算子で、duration とスカラー値の乗算を行う演算子です。",
   "example": "auto r = std::chrono::seconds{3} * 2;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith4"
@@ -151,7 +151,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator/ */",
   "description": "std::chrono 名前空間で定義される演算子で、duration とスカラー値の除算、または duration 同士の比を求める演算子です。",
   "example": "auto r = std::chrono::seconds{6} / 2;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/operator_slash"
@@ -162,7 +162,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator% */",
   "description": "std::chrono 名前空間で定義される演算子で、duration の剰余（もう一方の duration で割った余り）を求める演算子です。",
   "example": "auto r = std::chrono::seconds{7} % std::chrono::seconds{3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "演算結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_arith4"
@@ -173,7 +173,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator== */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士または時点同士が等しいかを比較する演算子です。",
   "example": "bool b = (std::chrono::seconds{3} == std::chrono::seconds{4});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/weekday/operator_cmp"
@@ -184,7 +184,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator< */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士または時点同士の大小（より小さいか）を比較する演算子です。",
   "example": "bool b = (std::chrono::seconds{3} < std::chrono::seconds{4});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_ltlt"
@@ -195,7 +195,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator> */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士または時点同士の大小（より大きいか）を比較する演算子です。",
   "example": "bool b = (std::chrono::seconds{3} > std::chrono::seconds{4});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/leap_second/operator_cmp"
@@ -206,7 +206,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator<= */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士または時点同士の大小（以下であるか）を比較する演算子です。",
   "example": "bool b = (std::chrono::seconds{3} <= std::chrono::seconds{4});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/day/operator_cmp"
@@ -217,7 +217,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator>= */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士または時点同士の大小（以上であるか）を比較する演算子です。",
   "example": "bool b = (std::chrono::seconds{3} >= std::chrono::seconds{4});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/leap_second/operator_cmp"
@@ -228,7 +228,7 @@ export const referenceAdvanced = [
   "syntax": "/* duration／time_point に対する operator<=> */",
   "description": "std::chrono 名前空間で定義される演算子で、duration 同士または時点同士を三方比較する演算子です。",
   "example": "bool b = (std::chrono::seconds{3} <=> std::chrono::seconds{4});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/chrono/day/operator_cmp"
@@ -239,7 +239,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ToDuration, class Rep, class Period> ToDuration duration_cast(const duration<Rep, Period>& d);",
   "description": "duration を別の単位の duration に変換します。細かい単位から粗い単位への変換では端数が切り捨てられます。",
   "example": "auto m = std::chrono::duration_cast<std::chrono::minutes>(std::chrono::seconds{90}); // 1分",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "変換後の duration",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/duration_cast"
@@ -250,7 +250,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ToDuration, class Rep, class Period> ToDuration floor(const duration<Rep, Period>& d);",
   "description": "duration を指定した単位で切り下げます。time_point に対しても使えます。",
   "example": "auto f = std::chrono::floor<std::chrono::minutes>(std::chrono::seconds{90}); // 1分",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "切り下げた値",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/floor"
@@ -261,7 +261,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ToDuration, class Rep, class Period> ToDuration ceil(const duration<Rep, Period>& d);",
   "description": "duration を指定した単位で切り上げます。time_point に対しても使えます。",
   "example": "auto c = std::chrono::ceil<std::chrono::minutes>(std::chrono::seconds{90}); // 2分",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "切り上げた値",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/ceil"
@@ -272,7 +272,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ToDuration, class Rep, class Period> ToDuration round(const duration<Rep, Period>& d);",
   "description": "duration を指定した単位で最も近い値に丸めます（同点の場合は偶数側）。time_point に対しても使えます。",
   "example": "auto r = std::chrono::round<std::chrono::minutes>(std::chrono::seconds{90}); // 2分",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "丸めた値",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/round"
@@ -283,7 +283,7 @@ export const referenceAdvanced = [
   "syntax": "std::basic_ostream<CharT, Traits>& operator<<(std::basic_ostream<CharT, Traits>& os, const /* chrono 型 */& v);",
   "description": "duration や時点、カレンダー型の値を出力ストリームへ書き出す挿入演算子です。",
   "example": "std::cout << std::chrono::seconds{5};",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "時刻の書式化（chrono 書式・parse）は未対応です",
   "status": "unsupported",
   "returns": "ストリームへの参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/operator_ltlt"
@@ -294,7 +294,7 @@ export const referenceAdvanced = [
   "syntax": "std::basic_istream<CharT, Traits>& from_stream(std::basic_istream<CharT, Traits>& is, const CharT* fmt, /* 対象 */);",
   "description": "書式文字列に従って入力ストリームから duration や時点、カレンダー型の値を読み取る関数テンプレートです。",
   "example": "std::chrono::sys_days sd;\nstd::istringstream(\"2026-04-01\") >> std::chrono::parse(\"%F\", sd);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "時刻の書式化（chrono 書式・parse）は未対応です",
   "status": "unsupported",
   "returns": "ストリームへの参照",
   "source": "https://en.cppreference.com/w/cpp/chrono/day/from_stream"
@@ -305,7 +305,7 @@ export const referenceAdvanced = [
   "syntax": "using nanoseconds = std::chrono::duration<std::int_least64_t, std::nano>;",
   "description": "std::chrono::duration の別名で、ナノ秒を単位とする時間間隔を表します。",
   "example": "std::chrono::nanoseconds d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -316,7 +316,7 @@ export const referenceAdvanced = [
   "syntax": "using microseconds = std::chrono::duration<std::int_least64_t, std::micro>;",
   "description": "std::chrono::duration の別名で、マイクロ秒を単位とする時間間隔を表します。",
   "example": "std::chrono::microseconds d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -327,7 +327,7 @@ export const referenceAdvanced = [
   "syntax": "using milliseconds = std::chrono::duration<std::int_least64_t, std::milli>;",
   "description": "std::chrono::duration の別名で、ミリ秒を単位とする時間間隔を表します。",
   "example": "std::chrono::milliseconds d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -338,7 +338,7 @@ export const referenceAdvanced = [
   "syntax": "using seconds = std::chrono::duration<std::int_least64_t, std::ratio<1>>;",
   "description": "std::chrono::duration の別名で、秒を単位とする時間間隔を表します。",
   "example": "std::chrono::seconds d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -349,7 +349,7 @@ export const referenceAdvanced = [
   "syntax": "using minutes = std::chrono::duration<std::int_least64_t, std::ratio<60>>;",
   "description": "std::chrono::duration の別名で、分を単位とする時間間隔を表します。",
   "example": "std::chrono::minutes d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -360,7 +360,7 @@ export const referenceAdvanced = [
   "syntax": "using hours = std::chrono::duration<std::int_least64_t, std::ratio<3600>>;",
   "description": "std::chrono::duration の別名で、時間を単位とする時間間隔を表します。",
   "example": "std::chrono::hours d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration"
@@ -371,7 +371,7 @@ export const referenceAdvanced = [
   "syntax": "using days = std::chrono::duration<std::int_least64_t, std::ratio<86400>>;",
   "description": "std::chrono::duration の別名で、日（24時間）を単位とする時間間隔を表します。",
   "example": "std::chrono::days d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -382,7 +382,7 @@ export const referenceAdvanced = [
   "syntax": "using weeks = std::chrono::duration<std::int_least64_t, std::ratio<604800>>;",
   "description": "std::chrono::duration の別名で、週（7日）を単位とする時間間隔を表します。",
   "example": "std::chrono::weeks d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -393,7 +393,7 @@ export const referenceAdvanced = [
   "syntax": "using years = std::chrono::duration<std::int_least64_t, std::ratio<31556952>>;",
   "description": "std::chrono::duration の別名で、年（平均365.2425日）を単位とする時間間隔を表します。",
   "example": "std::chrono::years d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -404,7 +404,7 @@ export const referenceAdvanced = [
   "syntax": "using months = std::chrono::duration<std::int_least64_t, std::ratio<2629746>>;",
   "description": "std::chrono::duration の別名で、月（平均で1年の12分の1）を単位とする時間間隔を表します。",
   "example": "std::chrono::months d{5};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -415,7 +415,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ToDuration, class Clock, class Duration> time_point<Clock, ToDuration> time_point_cast(const time_point<Clock, Duration>& tp);",
   "description": "time_point の duration の単位を変換します。変換規則は duration_cast と同じです。",
   "example": "auto tp = std::chrono::time_point_cast<std::chrono::seconds>(std::chrono::system_clock::now());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "変換後の time_point",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_point/time_point_cast"
@@ -426,7 +426,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Rep, class Period> duration<Rep, Period> abs(const duration<Rep, Period>& d);",
   "description": "duration の絶対値を返します。負の間隔に対して使えます。",
   "example": "auto a = std::chrono::abs(std::chrono::seconds{-5}); // 5秒",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "絶対値",
   "source": "https://en.cppreference.com/w/cpp/chrono/duration/abs"
@@ -448,7 +448,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> using sys_time = std::chrono::time_point<std::chrono::system_clock, Duration>;",
   "description": "協定世界時に基づく system_clock の時点を表す std::chrono::time_point の別名テンプレートです。",
   "example": "std::chrono::sys_time<std::chrono::seconds> tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/system_clock/operator_ltlt"
@@ -459,7 +459,7 @@ export const referenceAdvanced = [
   "syntax": "using sys_seconds = std::chrono::sys_time<std::chrono::seconds>;",
   "description": "秒単位の system_clock の時点を表す型で、std::chrono::sys_time の別名です。",
   "example": "std::chrono::sys_seconds tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -470,7 +470,7 @@ export const referenceAdvanced = [
   "syntax": "using sys_days = std::chrono::sys_time<std::chrono::days>;",
   "description": "日単位の system_clock の時点を表す型で、std::chrono::sys_time の別名です。",
   "example": "std::chrono::sys_days tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -492,7 +492,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> using utc_time = std::chrono::time_point<std::chrono::utc_clock, Duration>;",
   "description": "うるう秒を含む utc_clock の時点を表す std::chrono::time_point の別名テンプレートです。",
   "example": "std::chrono::utc_time<std::chrono::seconds> tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/utc_clock/operator_ltlt"
@@ -503,7 +503,7 @@ export const referenceAdvanced = [
   "syntax": "using utc_seconds = std::chrono::utc_time<std::chrono::seconds>;",
   "description": "秒単位の utc_clock の時点を表す型で、std::chrono::utc_time の別名です。",
   "example": "std::chrono::utc_seconds tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -514,7 +514,7 @@ export const referenceAdvanced = [
   "syntax": "struct leap_second_info;",
   "description": "ある時点までに挿入されたうるう秒の累計と、その時点がうるう秒の挿入中かどうかを保持する構造体です。",
   "example": "auto lsi = std::chrono::get_leap_second_info(std::chrono::utc_clock::now());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/utc_clock/leap_second_info"
@@ -525,7 +525,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> std::chrono::leap_second_info get_leap_second_info(const std::chrono::utc_time<Duration>& tp);",
   "description": "utc_time の時点について、それまでのうるう秒の累計秒数などの情報を返します。",
   "example": "auto lsi = std::chrono::get_leap_second_info(std::chrono::utc_clock::now());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "うるう秒の情報",
   "source": "https://en.cppreference.com/w/cpp/chrono/utc_clock/get_leap_second_info"
@@ -547,7 +547,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> using tai_time = std::chrono::time_point<std::chrono::tai_clock, Duration>;",
   "description": "国際原子時（TAI）に基づく tai_clock の時点を表す std::chrono::time_point の別名テンプレートです。",
   "example": "std::chrono::tai_time<std::chrono::seconds> tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/tai_clock/operator_ltlt"
@@ -558,7 +558,7 @@ export const referenceAdvanced = [
   "syntax": "using tai_seconds = std::chrono::tai_time<std::chrono::seconds>;",
   "description": "秒単位の tai_clock の時点を表す型で、std::chrono::tai_time の別名です。",
   "example": "std::chrono::tai_seconds tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -580,7 +580,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> using gps_time = std::chrono::time_point<std::chrono::gps_clock, Duration>;",
   "description": "GPS時刻に基づく gps_clock の時点を表す std::chrono::time_point の別名テンプレートです。",
   "example": "std::chrono::gps_time<std::chrono::seconds> tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/gps_clock/operator_ltlt"
@@ -591,7 +591,7 @@ export const referenceAdvanced = [
   "syntax": "using gps_seconds = std::chrono::gps_time<std::chrono::seconds>;",
   "description": "秒単位の gps_clock の時点を表す型で、std::chrono::gps_time の別名です。",
   "example": "std::chrono::gps_seconds tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -613,7 +613,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> using file_time = std::chrono::time_point<std::chrono::file_clock, Duration>;",
   "description": "ファイル時刻を表す file_clock の時点を表す std::chrono::time_point の別名テンプレートです。",
   "example": "std::chrono::file_time<std::chrono::seconds> tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/file_clock/operator_ltlt"
@@ -646,7 +646,7 @@ export const referenceAdvanced = [
   "syntax": "struct local_t;",
   "description": "現地時刻（タイムゾーン未確定の壁時計時刻）を表すための疑似クロック型です。",
   "example": "std::chrono::local_time<std::chrono::seconds> lt;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/local_t"
@@ -657,7 +657,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> using local_time = std::chrono::time_point<std::chrono::local_t, Duration>;",
   "description": "タイムゾーン未確定の現地時刻を表す疑似クロック local_t の時点を表す std::chrono::time_point の別名テンプレートです。",
   "example": "std::chrono::local_time<std::chrono::seconds> tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/ambiguous_local_time"
@@ -668,7 +668,7 @@ export const referenceAdvanced = [
   "syntax": "using local_seconds = std::chrono::local_time<std::chrono::seconds>;",
   "description": "秒単位の現地時刻の時点を表す型で、std::chrono::local_time の別名です。",
   "example": "std::chrono::local_seconds tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -679,7 +679,7 @@ export const referenceAdvanced = [
   "syntax": "using local_days = std::chrono::local_time<std::chrono::days>;",
   "description": "日単位の現地時刻の時点を表す型で、std::chrono::local_time の別名です。",
   "example": "std::chrono::local_days tp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -701,7 +701,7 @@ export const referenceAdvanced = [
   "syntax": "template<class DestClock, class SourceClock, class Duration> auto clock_cast(const time_point<SourceClock, Duration>& tp);",
   "description": "時点を別のクロックの時点に変換します。system_clock と utc_clock の間など、変換方法が定められたクロック間で使えます。",
   "example": "auto ut = std::chrono::clock_cast<std::chrono::utc_clock>(std::chrono::system_clock::now());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "変換後の時点",
   "source": "https://en.cppreference.com/w/cpp/chrono/clock_cast"
@@ -712,7 +712,7 @@ export const referenceAdvanced = [
   "syntax": "struct last_spec;",
   "description": "「月の最終」を表すタグ型です。std::chrono::last がその定数です。",
   "example": "auto wl = std::chrono::Friday[std::chrono::last];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/last_spec"
@@ -723,7 +723,7 @@ export const referenceAdvanced = [
   "syntax": "class day;",
   "description": "暦の「日」（1から31）を表す型です。",
   "example": "std::chrono::day d{15};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/day"
@@ -734,7 +734,7 @@ export const referenceAdvanced = [
   "syntax": "class month;",
   "description": "暦の「月」（1から12）を表す型です。",
   "example": "std::chrono::month m{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/month"
@@ -745,7 +745,7 @@ export const referenceAdvanced = [
   "syntax": "class year;",
   "description": "暦の「年」を表す型です。",
   "example": "std::chrono::year y{2026};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/year"
@@ -756,7 +756,7 @@ export const referenceAdvanced = [
   "syntax": "class weekday;",
   "description": "曜日を表す型です。日曜日を0とする値で曜日を保持します。",
   "example": "std::chrono::weekday wd{std::chrono::Monday};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/weekday"
@@ -767,7 +767,7 @@ export const referenceAdvanced = [
   "syntax": "class weekday_indexed;",
   "description": "「月の第n番目の曜日」を表す型です。曜日と出現順（1から5）を保持します。",
   "example": "auto wi = std::chrono::Monday[2];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/weekday_indexed"
@@ -778,7 +778,7 @@ export const referenceAdvanced = [
   "syntax": "class weekday_last;",
   "description": "「月の最終の曜日」を表す型です。",
   "example": "auto wl = std::chrono::Friday[std::chrono::last];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/weekday_last"
@@ -789,7 +789,7 @@ export const referenceAdvanced = [
   "syntax": "class month_day;",
   "description": "「月と日」の組を表す型です。",
   "example": "auto md = std::chrono::month_day{std::chrono::April, std::chrono::day{1}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/month_day"
@@ -800,7 +800,7 @@ export const referenceAdvanced = [
   "syntax": "class month_day_last;",
   "description": "「月とその月の最終日」の組を表す型です。",
   "example": "auto mdl = std::chrono::month_day_last{std::chrono::February};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/month_day_last"
@@ -811,7 +811,7 @@ export const referenceAdvanced = [
   "syntax": "class month_weekday;",
   "description": "「月とその月の第n曜日」の組を表す型です。",
   "example": "auto mwd = std::chrono::month_weekday{std::chrono::April, std::chrono::Monday[1]};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/month_weekday"
@@ -822,7 +822,7 @@ export const referenceAdvanced = [
   "syntax": "class month_weekday_last;",
   "description": "「月とその月の最終曜日」の組を表す型です。",
   "example": "auto mwdl = std::chrono::month_weekday_last{std::chrono::April, std::chrono::Friday[std::chrono::last]};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/month_weekday_last"
@@ -833,7 +833,7 @@ export const referenceAdvanced = [
   "syntax": "class year_month;",
   "description": "「年と月」の組を表す型です。",
   "example": "auto ym = std::chrono::year_month{std::chrono::year{2026}, std::chrono::April};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/year_month"
@@ -844,7 +844,7 @@ export const referenceAdvanced = [
   "syntax": "class year_month_day;",
   "description": "「年・月・日」の組、すなわち具体的な日付を表す型です。",
   "example": "auto ymd = std::chrono::year_month_day{std::chrono::year{2026}, std::chrono::April, std::chrono::day{1}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/year_month_day"
@@ -855,7 +855,7 @@ export const referenceAdvanced = [
   "syntax": "class year_month_day_last;",
   "description": "「年・月とその月の最終日」の組を表す型です。",
   "example": "auto ymdl = std::chrono::year_month_day_last{std::chrono::year{2026}, std::chrono::month_day_last{std::chrono::February}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/year_month_day_last"
@@ -866,7 +866,7 @@ export const referenceAdvanced = [
   "syntax": "class year_month_weekday;",
   "description": "「年・月とその月の第n曜日」の組を表す型です。",
   "example": "auto ymwd = std::chrono::year_month_weekday{std::chrono::year{2026}, std::chrono::April, std::chrono::Monday[1]};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/year_month_weekday"
@@ -877,7 +877,7 @@ export const referenceAdvanced = [
   "syntax": "class year_month_weekday_last;",
   "description": "「年・月とその月の最終曜日」の組を表す型です。",
   "example": "auto ymwdl = std::chrono::year_month_weekday_last{std::chrono::year{2026}, std::chrono::April, std::chrono::Friday[std::chrono::last]};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/year_month_weekday_last"
@@ -888,7 +888,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration> class hh_mm_ss;",
   "description": "duration を時・分・秒と端数に分解して保持するクラステンプレートです。時刻の表示などに使われます。",
   "example": "std::chrono::hh_mm_ss t{std::chrono::seconds{3661}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/hh_mm_ss"
@@ -899,7 +899,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_am(const std::chrono::hours& h);",
   "description": "12時間制で見たとき、時刻が午前（AM）であるかを判定します。",
   "example": "bool b = std::chrono::is_am(std::chrono::hours{9}); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "午前なら true",
   "source": "https://en.cppreference.com/w/cpp/chrono/hour_fun"
@@ -910,7 +910,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_pm(const std::chrono::hours& h);",
   "description": "12時間制で見たとき、時刻が午後（PM）であるかを判定します。",
   "example": "bool b = std::chrono::is_pm(std::chrono::hours{15}); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "午後なら true",
   "source": "https://en.cppreference.com/w/cpp/chrono/hour_fun"
@@ -921,7 +921,7 @@ export const referenceAdvanced = [
   "syntax": "std::chrono::hours make12(const std::chrono::hours& h);",
   "description": "24時間制の時刻を12時間制の時刻（1から12）に変換します。",
   "example": "auto h = std::chrono::make12(std::chrono::hours{15}); // 3",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "12時間制の時刻",
   "source": "https://en.cppreference.com/w/cpp/chrono/hour_fun"
@@ -932,7 +932,7 @@ export const referenceAdvanced = [
   "syntax": "std::chrono::hours make24(const std::chrono::hours& h, bool is_pm);",
   "description": "12時間制の時刻を24時間制に変換します。第2引数で午後かどうかを指定します。",
   "example": "auto h = std::chrono::make24(std::chrono::hours{3}, true); // 15",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "24時間制の時刻",
   "source": "https://en.cppreference.com/w/cpp/chrono/hour_fun"
@@ -943,7 +943,7 @@ export const referenceAdvanced = [
   "syntax": "struct tzdb;",
   "description": "タイムゾーンデータベースの情報を保持する構造体です。タイムゾーンやうるう秒の一覧を含みます。",
   "example": "const std::chrono::tzdb& db = std::chrono::get_tzdb();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/tzdb"
@@ -954,7 +954,7 @@ export const referenceAdvanced = [
   "syntax": "class tzdb_list;",
   "description": "std::chrono::tzdb の版を並べて保持するリスト型です。先頭が現在のデータベースを表します。",
   "example": "const std::chrono::tzdb_list& lst = std::chrono::get_tzdb_list();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/tzdb_list"
@@ -1031,7 +1031,7 @@ export const referenceAdvanced = [
   "syntax": "class nonexistent_local_time : public std::runtime_error;",
   "description": "存在しない現地時刻（夏時間開始時の空白）を sys_time に変換しようとしたときに送出される例外クラスです。",
   "example": "try { /* 変換 */ } catch (const std::chrono::nonexistent_local_time&) { }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/nonexistent_local_time"
@@ -1042,7 +1042,7 @@ export const referenceAdvanced = [
   "syntax": "class ambiguous_local_time : public std::runtime_error;",
   "description": "曖昧な現地時刻（夏時間終了時の重なり）を sys_time に変換しようとしたときに送出される例外クラスです。",
   "example": "try { /* 変換 */ } catch (const std::chrono::ambiguous_local_time&) { }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/ambiguous_local_time"
@@ -1053,7 +1053,7 @@ export const referenceAdvanced = [
   "syntax": "struct sys_info;",
   "description": "ある時点におけるタイムゾーンの情報（UTCオフセットや夏時間の有無など）を保持する構造体です。",
   "example": "auto info = std::chrono::current_zone()->get_info(std::chrono::system_clock::now());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/sys_info"
@@ -1064,7 +1064,7 @@ export const referenceAdvanced = [
   "syntax": "struct local_info;",
   "description": "現地時刻に対応するタイムゾーン情報と、その変換が一意かどうかを保持する構造体です。",
   "example": "auto info = std::chrono::current_zone()->get_info(std::chrono::local_days{std::chrono::year{2026}/1/1});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/local_info"
@@ -1086,7 +1086,7 @@ export const referenceAdvanced = [
   "syntax": "class time_zone;",
   "description": "1つのタイムゾーンを表すクラスです。名前と、時点ごとのオフセット情報を持ちます。",
   "example": "const std::chrono::time_zone* tz = std::chrono::locate_zone(\"Asia/Tokyo\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_zone"
@@ -1108,7 +1108,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Duration, class TimeZonePtr> class zoned_time;",
   "description": "タイムゾーンと時点を組み合わせた型で、そのタイムゾーンでの現地時刻への変換ができます。",
   "example": "std::chrono::zoned_time zt{\"Asia/Tokyo\", std::chrono::system_clock::now()};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/zoned_time"
@@ -1119,7 +1119,7 @@ export const referenceAdvanced = [
   "syntax": "using zoned_seconds = std::chrono::zoned_time<std::chrono::seconds>;",
   "description": "秒単位の時点を持つ std::chrono::zoned_time の別名です。",
   "example": "std::chrono::zoned_seconds zs{\"Asia/Tokyo\", std::chrono::sys_seconds{}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1130,7 +1130,7 @@ export const referenceAdvanced = [
   "syntax": "class leap_second;",
   "description": "うるう秒の挿入（または削除）に関する情報を表すクラスです。",
   "example": "for (const auto& ls : std::chrono::get_tzdb().leap_seconds) { }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/leap_second"
@@ -1141,7 +1141,7 @@ export const referenceAdvanced = [
   "syntax": "class time_zone_link;",
   "description": "タイムゾーンの別名（リンク先）を表すクラスです。",
   "example": "for (const auto& link : std::chrono::get_tzdb().links) { }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/time_zone_link"
@@ -1152,7 +1152,7 @@ export const referenceAdvanced = [
   "syntax": "auto local_time_format(std::chrono::local_time<Duration> time, /* ... */);",
   "description": "local_time を書式化のための中間表現に変換する関数テンプレートです。operator<< や std::format と組み合わせて使います。",
   "example": "std::chrono::local_seconds lt{};\nauto ltf = std::chrono::local_time_format(lt);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "時刻の書式化（chrono 書式・parse）は未対応です",
   "status": "unsupported",
   "returns": "書式化用の中間表現",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1163,7 +1163,7 @@ export const referenceAdvanced = [
   "syntax": "auto parse(const std::string& fmt, Parsable& tp);",
   "description": "書式文字列に従って入力ストリームから日時の値を読み取るためのマニピュレータ的関数です。from_stream と組み合わせて使います。",
   "example": "std::chrono::from_stream(iss, \"%Y-%m-%d\", ymd);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "時刻の書式化（chrono 書式・parse）は未対応です",
   "status": "unsupported",
   "returns": "読み取り用の中間表現",
   "source": "https://en.cppreference.com/w/cpp/chrono/parse"
@@ -1174,7 +1174,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::last_spec last{};",
   "description": "「月の最終」を表す std::chrono::last_spec 型の定数です。weekday_last などの作成に使います。",
   "example": "auto wl = std::chrono::Friday[std::chrono::last];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/chrono/last_spec"
@@ -1185,7 +1185,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Sunday{0};",
   "description": "曜日「日曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Sunday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1196,7 +1196,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Monday{1};",
   "description": "曜日「月曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Monday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1207,7 +1207,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Tuesday{2};",
   "description": "曜日「火曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Tuesday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1218,7 +1218,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Wednesday{3};",
   "description": "曜日「水曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Wednesday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1229,7 +1229,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Thursday{4};",
   "description": "曜日「木曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Thursday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1240,7 +1240,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Friday{5};",
   "description": "曜日「金曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Friday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1251,7 +1251,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::weekday Saturday{6};",
   "description": "曜日「土曜日」を表す std::chrono::weekday 型の定数です。",
   "example": "std::chrono::weekday wd = std::chrono::Saturday;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1262,7 +1262,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month January{1};",
   "description": "1月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::January;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1273,7 +1273,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month February{2};",
   "description": "2月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::February;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1284,7 +1284,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month March{3};",
   "description": "3月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::March;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1295,7 +1295,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month April{4};",
   "description": "4月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::April;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1306,7 +1306,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month May{5};",
   "description": "5月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::May;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1317,7 +1317,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month June{6};",
   "description": "6月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::June;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1328,7 +1328,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month July{7};",
   "description": "7月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::July;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1339,7 +1339,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month August{8};",
   "description": "8月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::August;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1350,7 +1350,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month September{9};",
   "description": "9月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::September;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1361,7 +1361,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month October{10};",
   "description": "10月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::October;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1372,7 +1372,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month November{11};",
   "description": "11月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::November;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1383,7 +1383,7 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::chrono::month December{12};",
   "description": "12月を表す std::chrono::month 型の定数です。",
   "example": "std::chrono::month m = std::chrono::December;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::chrono の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/chrono"
@@ -1482,7 +1482,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::begin カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの先頭を指すイテレータを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::begin(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/ranges/begin"
@@ -1493,7 +1493,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::end カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの終端を表すセンチネル（またはイテレータ）を取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::end(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの終端を表すセンチネル（またはイテレータ）",
   "source": "https://en.cppreference.com/w/cpp/ranges/end"
@@ -1504,7 +1504,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::cbegin カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの先頭を指す const イテレータを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::cbegin(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの先頭を指す const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/ranges/cbegin"
@@ -1515,7 +1515,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::cend カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの終端を表す const センチネルを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::cend(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの終端を表す const センチネル",
   "source": "https://en.cppreference.com/w/cpp/ranges/cend"
@@ -1526,7 +1526,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::rbegin カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの末尾側から辿る逆イテレータを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::rbegin(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの末尾側から辿る逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/ranges/rbegin"
@@ -1537,7 +1537,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::rend カスタマイゼーションポイントオブジェクト */",
   "description": "逆イテレータの終端を取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::rend(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "逆イテレータの終端",
   "source": "https://en.cppreference.com/w/cpp/ranges/rend"
@@ -1548,7 +1548,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::crbegin カスタマイゼーションポイントオブジェクト */",
   "description": "const の逆イテレータを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::crbegin(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "const の逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/ranges/crbegin"
@@ -1559,7 +1559,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::crend カスタマイゼーションポイントオブジェクト */",
   "description": "const の逆イテレータの終端を取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::crend(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "const の逆イテレータの終端",
   "source": "https://en.cppreference.com/w/cpp/ranges/crend"
@@ -1570,7 +1570,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::size カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの要素数を取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::size(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの要素数",
   "source": "https://en.cppreference.com/w/cpp/ranges/size"
@@ -1581,7 +1581,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::ssize カスタマイゼーションポイントオブジェクト */",
   "description": "レンジの要素数（符号付き整数）を取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::ssize(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジの要素数（符号付き整数）",
   "source": "https://en.cppreference.com/w/cpp/ranges/ssize"
@@ -1592,7 +1592,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::empty カスタマイゼーションポイントオブジェクト */",
   "description": "レンジが空かどうかを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "bool b = std::ranges::empty(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "レンジが空かどうか",
   "source": "https://en.cppreference.com/w/cpp/ranges/empty"
@@ -1603,8 +1603,8 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::data カスタマイゼーションポイントオブジェクト */",
   "description": "連続した要素の先頭へのポインタを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::data(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "連続した要素の先頭へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/ranges/data"
  },
@@ -1614,7 +1614,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::cdata カスタマイゼーションポイントオブジェクト */",
   "description": "連続した要素の先頭への const ポインタを取得するカスタマイゼーションポイントオブジェクトです。メンバ関数や自由関数へのフォールバックを含め、適切な取得方法を自動で選びます。",
   "example": "auto r = std::ranges::cdata(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "連続した要素の先頭への const ポインタ",
   "source": "https://en.cppreference.com/w/cpp/ranges/cdata"
@@ -1911,7 +1911,7 @@ export const referenceAdvanced = [
   "syntax": "template<class D> class view_interface;",
   "description": "ビューの共通機能（empty や front など）を派生クラスへ提供する基底クラステンプレートです。",
   "example": "struct my_view : std::ranges::view_interface<my_view> { };",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/view_interface"
@@ -1933,7 +1933,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I, class S = I, subrange_kind K = /* ... */> class subrange;",
   "description": "イテレータとセンチネルの組を1つのレンジ（ビュー）として表すクラステンプレートです。",
   "example": "std::ranges::subrange r{v.begin(), v.end()};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/subrange"
@@ -1955,7 +1955,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R> struct elements_of;",
   "description": "コンストラクタのタグとして、レンジの要素から構築することを示すためのラッパ型です。",
   "example": "// コンテナの from_range 構築などで内部的に使われる",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/elements_of"
@@ -1988,7 +1988,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C, class R> C to(R&& r);",
   "description": "レンジをコンテナ型 C へ変換して新しいコンテナを作る関数テンプレートです。",
   "example": "auto v = std::ranges::to<std::vector<int>>(std::ranges::views::iota(0, 3));",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "変換したコンテナ",
   "source": "https://en.cppreference.com/w/cpp/ranges/to"
@@ -1999,7 +1999,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class empty_view;",
   "description": "要素を持たない空のビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::ranges::empty_view<int> ev;",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/empty_view"
@@ -2010,7 +2010,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::empty レンジアダプタオブジェクト */",
   "description": "レンジを空のビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::empty(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/empty"
@@ -2021,7 +2021,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class single_view;",
   "description": "1つの要素だけを持つビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::ranges::single_view v{42};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/single_view"
@@ -2032,7 +2032,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::single レンジアダプタオブジェクト */",
   "description": "レンジを1要素のビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::single(42);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/single_view"
@@ -2043,7 +2043,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class iota_view;",
   "description": "開始値から順に増えていく値の列を表すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::ranges::iota_view v{0, 5};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/iota_view"
@@ -2054,7 +2054,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::iota レンジアダプタオブジェクト */",
   "description": "レンジを増えていく値の列のビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::iota(0, 5);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/iota_view"
@@ -2065,7 +2065,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class repeat_view;",
   "description": "同じ値を繰り返すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::ranges::repeat_view v{7, 3};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/repeat_view"
@@ -2076,7 +2076,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::repeat レンジアダプタオブジェクト */",
   "description": "レンジを同じ値を繰り返すビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::repeat(7, 3);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/repeat_view"
@@ -2087,7 +2087,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class basic_istream_view;",
   "description": "入力ストリームから値を順に読み取るビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::istringstream iss{\"1 2 3\"};\nstd::ranges::basic_istream_view<int, char> v{iss};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/basic_istream_view"
@@ -2098,7 +2098,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class istream_view;",
   "description": "char 型の入力ストリームから値を読み取るビュー（basic_istream_view の別名）です。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::istringstream iss{\"1 2 3\"};\nstd::ranges::istream_view<int> v{iss};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/basic_istream_view"
@@ -2109,7 +2109,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class wistream_view;",
   "description": "wchar_t 型の入力ストリームから値を読み取るビュー（basic_istream_view の別名）です。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::wistringstream wiss{L\"1 2 3\"};\nstd::ranges::wistream_view<int> v{wiss};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/ranges"
@@ -2120,7 +2120,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::istream レンジアダプタオブジェクト */",
   "description": "レンジを入力ストリームから読み取るビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::istream<int>(iss);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/basic_istream_view"
@@ -2131,7 +2131,7 @@ export const referenceAdvanced = [
   "syntax": "template<class D> class range_adaptor_closure;",
   "description": "パイプ演算子 | でレンジと組み合わせられるアダプタを作るための基底クラステンプレートです。",
   "example": "// 独自アダプタの基底クラスとして使う",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/range_adaptor_closure"
@@ -2142,7 +2142,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::all レンジアダプタオブジェクト */",
   "description": "レンジをレンジをそのままビューとして表すレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::all(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/all_view"
@@ -2164,7 +2164,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class ref_view;",
   "description": "既存のレンジへの参照を表すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::ranges::ref_view v{vec};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/ref_view"
@@ -2175,7 +2175,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class owning_view;",
   "description": "レンジを所有（ムーブして保持）するビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "std::ranges::owning_view v{std::move(vec)};",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/owning_view"
@@ -2186,7 +2186,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class as_rvalue_view;",
   "description": "要素を右辺値参照として取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::as_rvalue(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/as_rvalue_view"
@@ -2197,7 +2197,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::as_rvalue レンジアダプタオブジェクト */",
   "description": "レンジを要素を右辺値として取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::as_rvalue(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/as_rvalue_view"
@@ -2208,7 +2208,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class filter_view;",
   "description": "述語を満たす要素だけを取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::filter(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/filter_view"
@@ -2219,7 +2219,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::filter レンジアダプタオブジェクト */",
   "description": "レンジを述語を満たす要素だけを取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::filter(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/filter_view"
@@ -2230,7 +2230,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class transform_view;",
   "description": "各要素に関数を適用した結果を取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::transform(v, f);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/transform_view"
@@ -2241,7 +2241,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::transform レンジアダプタオブジェクト */",
   "description": "レンジを各要素に関数を適用するビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::transform(v, f);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/transform_view"
@@ -2252,7 +2252,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class take_view;",
   "description": "先頭から指定した個数だけを取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::take(v, 3);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/take_view"
@@ -2263,7 +2263,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::take レンジアダプタオブジェクト */",
   "description": "レンジを先頭の指定個数だけを取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::take(v, 3);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/take_view"
@@ -2274,7 +2274,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class take_while_view;",
   "description": "述語を満たす間、先頭から要素を取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::take_while(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/take_while_view"
@@ -2285,7 +2285,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::take_while レンジアダプタオブジェクト */",
   "description": "レンジを述語を満たす間だけ先頭から取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::take_while(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/take_while_view"
@@ -2296,7 +2296,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class drop_view;",
   "description": "先頭の指定した個数を読み飛ばしたビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::drop(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/drop_view"
@@ -2307,7 +2307,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::drop レンジアダプタオブジェクト */",
   "description": "レンジを先頭の指定個数を読み飛ばすビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::drop(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/drop_view"
@@ -2318,7 +2318,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class drop_while_view;",
   "description": "述語を満たす間は先頭を読み飛ばし、残りを取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::drop_while(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/drop_while_view"
@@ -2329,7 +2329,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::drop_while レンジアダプタオブジェクト */",
   "description": "レンジを述語を満たす間は先頭を読み飛ばすビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::drop_while(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/drop_while_view"
@@ -2340,7 +2340,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class join_view;",
   "description": "レンジのレンジを1段に平坦化するビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::join(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/join_view"
@@ -2351,7 +2351,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::join レンジアダプタオブジェクト */",
   "description": "レンジをレンジのレンジを平坦化するビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::join(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/join_view"
@@ -2362,7 +2362,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class join_with_view;",
   "description": "レンジのレンジを、区切り要素を挟みながら平坦化するビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::join_with(v, '-');",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/join_with_view"
@@ -2373,7 +2373,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::join_with レンジアダプタオブジェクト */",
   "description": "レンジを区切りを挟んで平坦化するビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::join_with(v, '-');",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/join_with_view"
@@ -2384,7 +2384,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class lazy_split_view;",
   "description": "パターンを区切りとして遅延的に分割するビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::lazy_split(v, ',');",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/lazy_split_view"
@@ -2395,7 +2395,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class split_view;",
   "description": "パターンを区切りとして分割するビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::split(v, ',');",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/split_view"
@@ -2406,7 +2406,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::lazy_split レンジアダプタオブジェクト */",
   "description": "レンジをパターンで遅延的に分割するビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::lazy_split(v, ',');",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/lazy_split_view"
@@ -2417,7 +2417,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::split レンジアダプタオブジェクト */",
   "description": "レンジをパターンで分割するビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::split(v, ',');",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/split_view"
@@ -2428,7 +2428,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class concat_view;",
   "description": "複数のレンジを順に連結するビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::concat(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/concat_view"
@@ -2439,7 +2439,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::concat レンジアダプタオブジェクト */",
   "description": "レンジを複数のレンジを連結するビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::concat(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/concat_view"
@@ -2450,7 +2450,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::counted レンジアダプタオブジェクト */",
   "description": "レンジを先頭イテレータと個数からビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::counted(v.begin(), 3);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/counted_view"
@@ -2461,7 +2461,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class common_view;",
   "description": "イテレータとセンチネルを同じ型に揃えた共通レンジのビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::common(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/common_view"
@@ -2472,7 +2472,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::common レンジアダプタオブジェクト */",
   "description": "レンジを共通レンジのビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::common(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/common_range"
@@ -2483,7 +2483,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class reverse_view;",
   "description": "要素を逆順に取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::reverse(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/reverse_view"
@@ -2494,7 +2494,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::reverse レンジアダプタオブジェクト */",
   "description": "レンジを逆順のビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::reverse(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/reverse_view"
@@ -2505,7 +2505,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class as_const_view;",
   "description": "要素を const 参照として取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::as_const(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/as_const_view"
@@ -2516,7 +2516,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::as_const レンジアダプタオブジェクト */",
   "description": "レンジを要素を const として取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::as_const(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/as_const_view"
@@ -2527,7 +2527,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class elements_view;",
   "description": "タプル状の要素から N 番目の要素だけを取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::elements<0>(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/elements_view"
@@ -2538,7 +2538,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class keys_view;",
   "description": "ペア状の要素からキー（1番目）だけを取り出すビュー（elements_view<0> の別名）です。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::keys(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/keys_view"
@@ -2549,7 +2549,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class values_view;",
   "description": "ペア状の要素から値（2番目）だけを取り出すビュー（elements_view<1> の別名）です。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::values(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/values_view"
@@ -2560,7 +2560,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::elements レンジアダプタオブジェクト */",
   "description": "レンジをタプル状要素の N 番目だけを取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::elements<0>(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/elements_of"
@@ -2571,7 +2571,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::keys レンジアダプタオブジェクト */",
   "description": "レンジをキーだけを取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::keys(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/keys_view"
@@ -2582,7 +2582,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::values レンジアダプタオブジェクト */",
   "description": "レンジを値だけを取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::values(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/values_view"
@@ -2593,7 +2593,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class enumerate_view;",
   "description": "要素に0始まりのインデックスを組にして取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::enumerate(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/enumerate_view"
@@ -2604,7 +2604,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::enumerate レンジアダプタオブジェクト */",
   "description": "レンジをインデックス付きのビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::enumerate(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/enumerate_view"
@@ -2615,7 +2615,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class zip_view;",
   "description": "複数のレンジの要素を組（タプル）にして取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::zip(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/zip_view"
@@ -2626,7 +2626,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::zip レンジアダプタオブジェクト */",
   "description": "レンジを複数レンジを組にするビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::zip(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/zip_view"
@@ -2637,7 +2637,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class zip_transform_view;",
   "description": "複数のレンジの要素に関数を適用した結果を取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::zip_transform(f, a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/zip_transform_view"
@@ -2648,7 +2648,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::zip_transform レンジアダプタオブジェクト */",
   "description": "レンジを複数レンジに関数を適用するビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::zip_transform(f, a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/zip_transform_view"
@@ -2659,7 +2659,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class adjacent_view;",
   "description": "隣接する N 個の要素を組にして取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::adjacent<2>(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/adjacent_view"
@@ -2670,7 +2670,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::adjacent レンジアダプタオブジェクト */",
   "description": "レンジを隣接要素を組にするビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::adjacent<2>(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/adjacent_view"
@@ -2681,7 +2681,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::pairwise レンジアダプタオブジェクト */",
   "description": "レンジを隣接する2要素を組にするビューに変換する（adjacent<2> と同じ）レンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::pairwise(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/header/ranges"
@@ -2692,7 +2692,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class adjacent_transform_view;",
   "description": "隣接する N 個の要素に関数を適用した結果を取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::adjacent_transform<2>(v, f);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/adjacent_transform_view"
@@ -2703,7 +2703,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::adjacent_transform レンジアダプタオブジェクト */",
   "description": "レンジを隣接要素に関数を適用するビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::adjacent_transform<2>(v, f);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/adjacent_transform_view"
@@ -2714,7 +2714,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::pairwise_transform レンジアダプタオブジェクト */",
   "description": "レンジを隣接する2要素に関数を適用するビューに変換する（adjacent_transform<2> と同じ）レンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::pairwise_transform(v);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/header/ranges"
@@ -2725,7 +2725,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class chunk_view;",
   "description": "要素を N 個ずつの塊（小レンジ）に分けて取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::chunk(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/chunk_view"
@@ -2736,7 +2736,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::chunk レンジアダプタオブジェクト */",
   "description": "レンジをN 個ずつの塊に分けるビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::chunk(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/chunk_view"
@@ -2747,7 +2747,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class slide_view;",
   "description": "幅 N の窓を1つずつずらしながら取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::slide(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/slide_view"
@@ -2758,7 +2758,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::slide レンジアダプタオブジェクト */",
   "description": "レンジを幅 N の窓でずらすビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::slide(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/slide_view"
@@ -2769,7 +2769,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class chunk_by_view;",
   "description": "隣接要素に対する述語が真の間を1つの塊として取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::chunk_by(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/chunk_by_view"
@@ -2780,7 +2780,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::chunk_by レンジアダプタオブジェクト */",
   "description": "レンジを述語で塊に分けるビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::chunk_by(v, pred);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/chunk_by_view"
@@ -2791,7 +2791,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class stride_view;",
   "description": "N 個おきに要素を取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::stride(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/stride_view"
@@ -2802,7 +2802,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::stride レンジアダプタオブジェクト */",
   "description": "レンジをN 個おきに取り出すビューに変換するレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::stride(v, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/stride_view"
@@ -2813,7 +2813,7 @@ export const referenceAdvanced = [
   "syntax": "template</* ... */> class cartesian_product_view;",
   "description": "複数のレンジの直積（すべての組み合わせ）を取り出すビューです。元のレンジを変更せず、要素の見え方だけを変えます。",
   "example": "auto w = std::ranges::views::cartesian_product(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/cartesian_product_view"
@@ -2824,7 +2824,7 @@ export const referenceAdvanced = [
   "syntax": "/* std::ranges::views::cartesian_product レンジアダプタオブジェクト */",
   "description": "レンジを複数レンジの直積のビューを作るレンジアダプタです。パイプ演算子 | でも使えます。",
   "example": "auto w = std::ranges::views::cartesian_product(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビュー（アダプタ）は未対応です",
   "status": "unsupported",
   "returns": "変換したビュー",
   "source": "https://en.cppreference.com/w/cpp/ranges/cartesian_product_view"
@@ -2857,13 +2857,13 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::from_range_t from_range;",
   "description": "std::from_range_t 型の定数で、レンジからコンテナを構築するコンストラクタの選択に使います。",
   "example": "std::vector<int> v(std::from_range, r);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "レンジビューの型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/ranges/from_range"
  },
  {
-  "name": "std::errno",
+  "name": "errno",
   "category": "<cerrno>",
   "syntax": "#define errno /* スレッドローカルな int 型の左辺値に展開されるマクロ */",
   "description": "エラー番号を保持するマクロです。多くの標準ライブラリ関数は、エラーが起きるとこの変数に E で始まるエラーコードのいずれかを書き込みます。",
@@ -2874,7 +2874,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/error/errno"
  },
  {
-  "name": "std::E2BIG",
+  "name": "E2BIG",
   "category": "<cerrno>",
   "syntax": "#define E2BIG /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「引数リストが長すぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2885,7 +2885,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EACCES",
+  "name": "EACCES",
   "category": "<cerrno>",
   "syntax": "#define EACCES /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「アクセスが拒否された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2896,7 +2896,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EADDRINUSE",
+  "name": "EADDRINUSE",
   "category": "<cerrno>",
   "syntax": "#define EADDRINUSE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「アドレスが既に使用中である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2907,7 +2907,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EADDRNOTAVAIL",
+  "name": "EADDRNOTAVAIL",
   "category": "<cerrno>",
   "syntax": "#define EADDRNOTAVAIL /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「そのアドレスは利用できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2918,7 +2918,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EAFNOSUPPORT",
+  "name": "EAFNOSUPPORT",
   "category": "<cerrno>",
   "syntax": "#define EAFNOSUPPORT /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「アドレスファミリがサポートされていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2929,7 +2929,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EAGAIN",
+  "name": "EAGAIN",
   "category": "<cerrno>",
   "syntax": "#define EAGAIN /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「リソースが一時的に利用できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2940,7 +2940,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EALREADY",
+  "name": "EALREADY",
   "category": "<cerrno>",
   "syntax": "#define EALREADY /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「処理が既に進行中である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2951,7 +2951,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EBADF",
+  "name": "EBADF",
   "category": "<cerrno>",
   "syntax": "#define EBADF /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ファイル記述子が不正である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2962,7 +2962,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EBADMSG",
+  "name": "EBADMSG",
   "category": "<cerrno>",
   "syntax": "#define EBADMSG /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「メッセージが不正である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2973,7 +2973,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EBUSY",
+  "name": "EBUSY",
   "category": "<cerrno>",
   "syntax": "#define EBUSY /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「リソースが使用中である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2984,7 +2984,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ECANCELED",
+  "name": "ECANCELED",
   "category": "<cerrno>",
   "syntax": "#define ECANCELED /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「処理がキャンセルされた」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -2995,7 +2995,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ECHILD",
+  "name": "ECHILD",
   "category": "<cerrno>",
   "syntax": "#define ECHILD /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「子プロセスが存在しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3006,7 +3006,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ECONNABORTED",
+  "name": "ECONNABORTED",
   "category": "<cerrno>",
   "syntax": "#define ECONNABORTED /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「接続が中断された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3017,7 +3017,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ECONNREFUSED",
+  "name": "ECONNREFUSED",
   "category": "<cerrno>",
   "syntax": "#define ECONNREFUSED /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「接続が拒否された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3028,7 +3028,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ECONNRESET",
+  "name": "ECONNRESET",
   "category": "<cerrno>",
   "syntax": "#define ECONNRESET /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「接続がリセットされた」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3039,7 +3039,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EDEADLK",
+  "name": "EDEADLK",
   "category": "<cerrno>",
   "syntax": "#define EDEADLK /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「リソースのデッドロックが検出された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3050,7 +3050,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EDESTADDRREQ",
+  "name": "EDESTADDRREQ",
   "category": "<cerrno>",
   "syntax": "#define EDESTADDRREQ /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「宛先アドレスが必要である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3061,7 +3061,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EDOM",
+  "name": "EDOM",
   "category": "<cerrno>",
   "syntax": "#define EDOM /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「数学関数の引数が定義域の外にある」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3072,7 +3072,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EEXIST",
+  "name": "EEXIST",
   "category": "<cerrno>",
   "syntax": "#define EEXIST /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ファイルが既に存在する」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3083,7 +3083,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EFAULT",
+  "name": "EFAULT",
   "category": "<cerrno>",
   "syntax": "#define EFAULT /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「アドレスが不正である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3094,7 +3094,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EFBIG",
+  "name": "EFBIG",
   "category": "<cerrno>",
   "syntax": "#define EFBIG /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ファイルが大きすぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3105,7 +3105,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EHOSTUNREACH",
+  "name": "EHOSTUNREACH",
   "category": "<cerrno>",
   "syntax": "#define EHOSTUNREACH /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ホストに到達できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3116,7 +3116,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EIDRM",
+  "name": "EIDRM",
   "category": "<cerrno>",
   "syntax": "#define EIDRM /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「識別子が削除された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3127,7 +3127,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EILSEQ",
+  "name": "EILSEQ",
   "category": "<cerrno>",
   "syntax": "#define EILSEQ /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「バイト列が不正である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3138,7 +3138,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EINPROGRESS",
+  "name": "EINPROGRESS",
   "category": "<cerrno>",
   "syntax": "#define EINPROGRESS /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「処理が進行中である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3149,7 +3149,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EINTR",
+  "name": "EINTR",
   "category": "<cerrno>",
   "syntax": "#define EINTR /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「関数呼び出しが割り込まれた」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3160,7 +3160,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EINVAL",
+  "name": "EINVAL",
   "category": "<cerrno>",
   "syntax": "#define EINVAL /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「引数が不正である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3171,7 +3171,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EIO",
+  "name": "EIO",
   "category": "<cerrno>",
   "syntax": "#define EIO /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「入出力エラーが発生した」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3182,7 +3182,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EISCONN",
+  "name": "EISCONN",
   "category": "<cerrno>",
   "syntax": "#define EISCONN /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ソケットが既に接続されている」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3193,7 +3193,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EISDIR",
+  "name": "EISDIR",
   "category": "<cerrno>",
   "syntax": "#define EISDIR /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ディレクトリである」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3204,7 +3204,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ELOOP",
+  "name": "ELOOP",
   "category": "<cerrno>",
   "syntax": "#define ELOOP /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「シンボリックリンクのループが多すぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3215,7 +3215,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EMFILE",
+  "name": "EMFILE",
   "category": "<cerrno>",
   "syntax": "#define EMFILE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「開いているファイルが多すぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3226,7 +3226,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EMLINK",
+  "name": "EMLINK",
   "category": "<cerrno>",
   "syntax": "#define EMLINK /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「リンクの数が多すぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3237,7 +3237,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EMSGSIZE",
+  "name": "EMSGSIZE",
   "category": "<cerrno>",
   "syntax": "#define EMSGSIZE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「メッセージが大きすぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3248,7 +3248,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENAMETOOLONG",
+  "name": "ENAMETOOLONG",
   "category": "<cerrno>",
   "syntax": "#define ENAMETOOLONG /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ファイル名が長すぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3259,7 +3259,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENETDOWN",
+  "name": "ENETDOWN",
   "category": "<cerrno>",
   "syntax": "#define ENETDOWN /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ネットワークが停止している」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3270,7 +3270,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENETRESET",
+  "name": "ENETRESET",
   "category": "<cerrno>",
   "syntax": "#define ENETRESET /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ネットワークが接続をリセットした」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3281,7 +3281,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENETUNREACH",
+  "name": "ENETUNREACH",
   "category": "<cerrno>",
   "syntax": "#define ENETUNREACH /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ネットワークに到達できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3292,7 +3292,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENFILE",
+  "name": "ENFILE",
   "category": "<cerrno>",
   "syntax": "#define ENFILE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「システム全体で開いているファイルが多すぎる」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3303,7 +3303,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOBUFS",
+  "name": "ENOBUFS",
   "category": "<cerrno>",
   "syntax": "#define ENOBUFS /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「バッファ用の空間がない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3314,7 +3314,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENODEV",
+  "name": "ENODEV",
   "category": "<cerrno>",
   "syntax": "#define ENODEV /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「そのようなデバイスは存在しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3325,7 +3325,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOENT",
+  "name": "ENOENT",
   "category": "<cerrno>",
   "syntax": "#define ENOENT /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「そのようなファイルやディレクトリは存在しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3336,7 +3336,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOEXEC",
+  "name": "ENOEXEC",
   "category": "<cerrno>",
   "syntax": "#define ENOEXEC /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「実行ファイルの形式が不正である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3347,7 +3347,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOLCK",
+  "name": "ENOLCK",
   "category": "<cerrno>",
   "syntax": "#define ENOLCK /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「利用できるロックがない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3358,7 +3358,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOLINK",
+  "name": "ENOLINK",
   "category": "<cerrno>",
   "syntax": "#define ENOLINK /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「リンクが切断された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3369,7 +3369,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOMEM",
+  "name": "ENOMEM",
   "category": "<cerrno>",
   "syntax": "#define ENOMEM /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「メモリが不足している」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3380,7 +3380,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOMSG",
+  "name": "ENOMSG",
   "category": "<cerrno>",
   "syntax": "#define ENOMSG /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「その種類のメッセージは存在しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3391,7 +3391,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOPROTOOPT",
+  "name": "ENOPROTOOPT",
   "category": "<cerrno>",
   "syntax": "#define ENOPROTOOPT /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「そのプロトコルは利用できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3402,7 +3402,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOSPC",
+  "name": "ENOSPC",
   "category": "<cerrno>",
   "syntax": "#define ENOSPC /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「デバイスに空き容量がない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3413,7 +3413,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOSYS",
+  "name": "ENOSYS",
   "category": "<cerrno>",
   "syntax": "#define ENOSYS /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「その関数は実装されていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3424,7 +3424,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTCONN",
+  "name": "ENOTCONN",
   "category": "<cerrno>",
   "syntax": "#define ENOTCONN /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ソケットが接続されていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3435,7 +3435,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTDIR",
+  "name": "ENOTDIR",
   "category": "<cerrno>",
   "syntax": "#define ENOTDIR /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ディレクトリではない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3446,7 +3446,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTEMPTY",
+  "name": "ENOTEMPTY",
   "category": "<cerrno>",
   "syntax": "#define ENOTEMPTY /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ディレクトリが空ではない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3457,7 +3457,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTRECOVERABLE",
+  "name": "ENOTRECOVERABLE",
   "category": "<cerrno>",
   "syntax": "#define ENOTRECOVERABLE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「状態を回復できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3468,7 +3468,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTSOCK",
+  "name": "ENOTSOCK",
   "category": "<cerrno>",
   "syntax": "#define ENOTSOCK /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ソケットではない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3479,7 +3479,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTSUP",
+  "name": "ENOTSUP",
   "category": "<cerrno>",
   "syntax": "#define ENOTSUP /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「サポートされていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3490,7 +3490,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENOTTY",
+  "name": "ENOTTY",
   "category": "<cerrno>",
   "syntax": "#define ENOTTY /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「不適切な入出力制御操作である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3501,7 +3501,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ENXIO",
+  "name": "ENXIO",
   "category": "<cerrno>",
   "syntax": "#define ENXIO /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「そのようなデバイスやアドレスは存在しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3512,7 +3512,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EOPNOTSUPP",
+  "name": "EOPNOTSUPP",
   "category": "<cerrno>",
   "syntax": "#define EOPNOTSUPP /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「ソケットではその操作はサポートされていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3523,7 +3523,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EOVERFLOW",
+  "name": "EOVERFLOW",
   "category": "<cerrno>",
   "syntax": "#define EOVERFLOW /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「値が大きすぎて表現できない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3534,7 +3534,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EOWNERDEAD",
+  "name": "EOWNERDEAD",
   "category": "<cerrno>",
   "syntax": "#define EOWNERDEAD /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「以前の所有者が終了した」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3545,7 +3545,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EPERM",
+  "name": "EPERM",
   "category": "<cerrno>",
   "syntax": "#define EPERM /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「操作が許可されていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3556,7 +3556,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EPIPE",
+  "name": "EPIPE",
   "category": "<cerrno>",
   "syntax": "#define EPIPE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「パイプが切断された」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3567,7 +3567,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EPROTO",
+  "name": "EPROTO",
   "category": "<cerrno>",
   "syntax": "#define EPROTO /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「プロトコルエラーである」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3578,7 +3578,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EPROTONOSUPPORT",
+  "name": "EPROTONOSUPPORT",
   "category": "<cerrno>",
   "syntax": "#define EPROTONOSUPPORT /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「プロトコルがサポートされていない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3589,7 +3589,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EPROTOTYPE",
+  "name": "EPROTOTYPE",
   "category": "<cerrno>",
   "syntax": "#define EPROTOTYPE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「プロトコルの種類がソケットに適合しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3600,7 +3600,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ERANGE",
+  "name": "ERANGE",
   "category": "<cerrno>",
   "syntax": "#define ERANGE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「結果が表現できる範囲を超えた」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3611,7 +3611,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EROFS",
+  "name": "EROFS",
   "category": "<cerrno>",
   "syntax": "#define EROFS /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「読み取り専用のファイルシステムである」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3622,7 +3622,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ESPIPE",
+  "name": "ESPIPE",
   "category": "<cerrno>",
   "syntax": "#define ESPIPE /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「不正なシークである」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3633,7 +3633,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ESRCH",
+  "name": "ESRCH",
   "category": "<cerrno>",
   "syntax": "#define ESRCH /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「そのようなプロセスは存在しない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3644,7 +3644,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ETIMEDOUT",
+  "name": "ETIMEDOUT",
   "category": "<cerrno>",
   "syntax": "#define ETIMEDOUT /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「接続がタイムアウトした」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3655,7 +3655,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::ETXTBSY",
+  "name": "ETXTBSY",
   "category": "<cerrno>",
   "syntax": "#define ETXTBSY /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「テキストファイルが使用中である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3666,7 +3666,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EWOULDBLOCK",
+  "name": "EWOULDBLOCK",
   "category": "<cerrno>",
   "syntax": "#define EWOULDBLOCK /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「操作がブロックされる状態である」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3677,7 +3677,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cerrno"
  },
  {
-  "name": "std::EXDEV",
+  "name": "EXDEV",
   "category": "<cerrno>",
   "syntax": "#define EXDEV /* エラーコードを表すマクロ定数 */",
   "description": "エラーコードを表すマクロ定数で、「デバイスをまたぐリンクは許可されない」状態を示します。ライブラリ関数が失敗したとき、errno にこの値が設定されます。",
@@ -3715,7 +3715,7 @@ export const referenceAdvanced = [
   "syntax": "std::intmax_t imaxabs(std::intmax_t n);",
   "description": "std::intmax_t 型の整数の絶対値を返す関数です。",
   "example": "auto r = std::imaxabs(-5); // 5",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "絶対値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/abs"
@@ -3726,7 +3726,7 @@ export const referenceAdvanced = [
   "syntax": "std::imaxdiv_t imaxdiv(std::intmax_t x, std::intmax_t y);",
   "description": "std::intmax_t 型の整数同士の割り算を行い、商と余りを imaxdiv_t としてまとめて返す関数です。",
   "example": "auto r = std::imaxdiv(10, 3); // r.quot は 3、r.rem は 1",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "商と余りを持つ値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/div"
@@ -3776,606 +3776,606 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/string/wide/wcstoimax"
  },
  {
-  "name": "std::PRIdN",
+  "name": "PRIdN",
   "category": "<cinttypes>",
   "syntax": "#define PRIdN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intN_t（N はビット幅を表すプレースホルダ）の値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int32_t v = 42;\nstd::printf(\"%\" PRId32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIiN",
+  "name": "PRIiN",
   "category": "<cinttypes>",
   "syntax": "#define PRIiN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intN_t（N はビット幅を表すプレースホルダ）の値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int32_t v = 42;\nstd::printf(\"%\" PRIi32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIoN",
+  "name": "PRIoN",
   "category": "<cinttypes>",
   "syntax": "#define PRIoN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし8進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v = 42;\nstd::printf(\"%\" PRIo32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIuN",
+  "name": "PRIuN",
   "category": "<cinttypes>",
   "syntax": "#define PRIuN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v = 42;\nstd::printf(\"%\" PRIu32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIxN",
+  "name": "PRIxN",
   "category": "<cinttypes>",
   "syntax": "#define PRIxN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし16進数（小文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v = 42;\nstd::printf(\"%\" PRIx32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIXN",
+  "name": "PRIXN",
   "category": "<cinttypes>",
   "syntax": "#define PRIXN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし16進数（大文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v = 42;\nstd::printf(\"%\" PRIX32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNdN",
+  "name": "SCNdN",
   "category": "<cinttypes>",
   "syntax": "#define SCNdN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intN_t（N はビット幅を表すプレースホルダ）の値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int32_t v;\nstd::scanf(\"%\" SCNd32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNiN",
+  "name": "SCNiN",
   "category": "<cinttypes>",
   "syntax": "#define SCNiN /* 書式文字列リテラルに展開されるマクロ */",
-  "description": "std::intN_t（N はビット幅を表すプレースホルダ）の値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
+  "description": "std::intN_t（N はビット幅を表すプレースホルダ）の値を符号付き整数として（基数は接頭辞で自動判定して） scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int32_t v;\nstd::scanf(\"%\" SCNi32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNoN",
+  "name": "SCNoN",
   "category": "<cinttypes>",
   "syntax": "#define SCNoN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし8進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v;\nstd::scanf(\"%\" SCNo32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNuN",
+  "name": "SCNuN",
   "category": "<cinttypes>",
   "syntax": "#define SCNuN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v;\nstd::scanf(\"%\" SCNu32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNxN",
+  "name": "SCNxN",
   "category": "<cinttypes>",
   "syntax": "#define SCNxN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintN_t（N はビット幅を表すプレースホルダ）の値を符号なし16進数（小文字）として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint32_t v;\nstd::scanf(\"%\" SCNx32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIdLEASTN",
+  "name": "PRIdLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIdLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::int_leastN_t（N はビット幅）の値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_least32_t v = 42;\nstd::printf(\"%\" PRIdLEAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIiLEASTN",
+  "name": "PRIiLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIiLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::int_leastN_t（N はビット幅）の値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_least32_t v = 42;\nstd::printf(\"%\" PRIiLEAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIoLEASTN",
+  "name": "PRIoLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIoLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし8進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v = 42;\nstd::printf(\"%\" PRIoLEAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIuLEASTN",
+  "name": "PRIuLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIuLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v = 42;\nstd::printf(\"%\" PRIuLEAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIxLEASTN",
+  "name": "PRIxLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIxLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし16進数（小文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v = 42;\nstd::printf(\"%\" PRIxLEAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIXLEASTN",
+  "name": "PRIXLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIXLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし16進数（大文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v = 42;\nstd::printf(\"%\" PRIXLEAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNdLEASTN",
+  "name": "SCNdLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNdLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::int_leastN_t（N はビット幅）の値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_least32_t v;\nstd::scanf(\"%\" SCNdLEAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNiLEASTN",
+  "name": "SCNiLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNiLEASTN /* 書式文字列リテラルに展開されるマクロ */",
-  "description": "std::int_leastN_t（N はビット幅）の値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
+  "description": "std::int_leastN_t（N はビット幅）の値を符号付き整数として（基数は接頭辞で自動判定して） scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_least32_t v;\nstd::scanf(\"%\" SCNiLEAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNoLEASTN",
+  "name": "SCNoLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNoLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし8進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v;\nstd::scanf(\"%\" SCNoLEAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNuLEASTN",
+  "name": "SCNuLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNuLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v;\nstd::scanf(\"%\" SCNuLEAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNxLEASTN",
+  "name": "SCNxLEASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNxLEASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_leastN_t（N はビット幅）の値を符号なし16進数（小文字）として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_least32_t v;\nstd::scanf(\"%\" SCNxLEAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIdFASTN",
+  "name": "PRIdFASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIdFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::int_fastN_t（N はビット幅）の値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_fast32_t v = 42;\nstd::printf(\"%\" PRIdFAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIiFASTN",
+  "name": "PRIiFASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIiFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::int_fastN_t（N はビット幅）の値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_fast32_t v = 42;\nstd::printf(\"%\" PRIiFAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIoFASTN",
+  "name": "PRIoFASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIoFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし8進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v = 42;\nstd::printf(\"%\" PRIoFAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIuFASTN",
+  "name": "PRIuFASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIuFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v = 42;\nstd::printf(\"%\" PRIuFAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIxFASTN",
+  "name": "PRIxFASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIxFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし16進数（小文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v = 42;\nstd::printf(\"%\" PRIxFAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIXFASTN",
+  "name": "PRIXFASTN",
   "category": "<cinttypes>",
   "syntax": "#define PRIXFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし16進数（大文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v = 42;\nstd::printf(\"%\" PRIXFAST32 \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNdFASTN",
+  "name": "SCNdFASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNdFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::int_fastN_t（N はビット幅）の値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_fast32_t v;\nstd::scanf(\"%\" SCNdFAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNiFASTN",
+  "name": "SCNiFASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNiFASTN /* 書式文字列リテラルに展開されるマクロ */",
-  "description": "std::int_fastN_t（N はビット幅）の値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
+  "description": "std::int_fastN_t（N はビット幅）の値を符号付き整数として（基数は接頭辞で自動判定して） scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::int_fast32_t v;\nstd::scanf(\"%\" SCNiFAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNoFASTN",
+  "name": "SCNoFASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNoFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし8進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v;\nstd::scanf(\"%\" SCNoFAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNuFASTN",
+  "name": "SCNuFASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNuFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v;\nstd::scanf(\"%\" SCNuFAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNxFASTN",
+  "name": "SCNxFASTN",
   "category": "<cinttypes>",
   "syntax": "#define SCNxFASTN /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uint_fastN_t（N はビット幅）の値を符号なし16進数（小文字）として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uint_fast32_t v;\nstd::scanf(\"%\" SCNxFAST32, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIdMAX",
+  "name": "PRIdMAX",
   "category": "<cinttypes>",
   "syntax": "#define PRIdMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intmax_tの値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intmax_t v = 42;\nstd::printf(\"%\" PRIdMAX \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIiMAX",
+  "name": "PRIiMAX",
   "category": "<cinttypes>",
   "syntax": "#define PRIiMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intmax_tの値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intmax_t v = 42;\nstd::printf(\"%\" PRIiMAX \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIoMAX",
+  "name": "PRIoMAX",
   "category": "<cinttypes>",
   "syntax": "#define PRIoMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし8進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v = 42;\nstd::printf(\"%\" PRIoMAX \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIuMAX",
+  "name": "PRIuMAX",
   "category": "<cinttypes>",
   "syntax": "#define PRIuMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v = 42;\nstd::printf(\"%\" PRIuMAX \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIxMAX",
+  "name": "PRIxMAX",
   "category": "<cinttypes>",
   "syntax": "#define PRIxMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし16進数（小文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v = 42;\nstd::printf(\"%\" PRIxMAX \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIXMAX",
+  "name": "PRIXMAX",
   "category": "<cinttypes>",
   "syntax": "#define PRIXMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし16進数（大文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v = 42;\nstd::printf(\"%\" PRIXMAX \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNdMAX",
+  "name": "SCNdMAX",
   "category": "<cinttypes>",
   "syntax": "#define SCNdMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intmax_tの値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intmax_t v;\nstd::scanf(\"%\" SCNdMAX, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNiMAX",
+  "name": "SCNiMAX",
   "category": "<cinttypes>",
   "syntax": "#define SCNiMAX /* 書式文字列リテラルに展開されるマクロ */",
-  "description": "std::intmax_tの値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
+  "description": "std::intmax_tの値を符号付き整数として（基数は接頭辞で自動判定して） scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intmax_t v;\nstd::scanf(\"%\" SCNiMAX, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNoMAX",
+  "name": "SCNoMAX",
   "category": "<cinttypes>",
   "syntax": "#define SCNoMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし8進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v;\nstd::scanf(\"%\" SCNoMAX, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNuMAX",
+  "name": "SCNuMAX",
   "category": "<cinttypes>",
   "syntax": "#define SCNuMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v;\nstd::scanf(\"%\" SCNuMAX, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNxMAX",
+  "name": "SCNxMAX",
   "category": "<cinttypes>",
   "syntax": "#define SCNxMAX /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintmax_tの値を符号なし16進数（小文字）として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintmax_t v;\nstd::scanf(\"%\" SCNxMAX, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIdPTR",
+  "name": "PRIdPTR",
   "category": "<cinttypes>",
   "syntax": "#define PRIdPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intptr_tの値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intptr_t v = 42;\nstd::printf(\"%\" PRIdPTR \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIiPTR",
+  "name": "PRIiPTR",
   "category": "<cinttypes>",
   "syntax": "#define PRIiPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intptr_tの値を符号付き10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intptr_t v = 42;\nstd::printf(\"%\" PRIiPTR \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIoPTR",
+  "name": "PRIoPTR",
   "category": "<cinttypes>",
   "syntax": "#define PRIoPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし8進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v = 42;\nstd::printf(\"%\" PRIoPTR \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIuPTR",
+  "name": "PRIuPTR",
   "category": "<cinttypes>",
   "syntax": "#define PRIuPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし10進数として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v = 42;\nstd::printf(\"%\" PRIuPTR \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIxPTR",
+  "name": "PRIxPTR",
   "category": "<cinttypes>",
   "syntax": "#define PRIxPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし16進数（小文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v = 42;\nstd::printf(\"%\" PRIxPTR \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::PRIXPTR",
+  "name": "PRIXPTR",
   "category": "<cinttypes>",
   "syntax": "#define PRIXPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし16進数（大文字）として printf 系関数で出力するための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v = 42;\nstd::printf(\"%\" PRIXPTR \"\\n\", v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNdPTR",
+  "name": "SCNdPTR",
   "category": "<cinttypes>",
   "syntax": "#define SCNdPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::intptr_tの値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intptr_t v;\nstd::scanf(\"%\" SCNdPTR, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNiPTR",
+  "name": "SCNiPTR",
   "category": "<cinttypes>",
   "syntax": "#define SCNiPTR /* 書式文字列リテラルに展開されるマクロ */",
-  "description": "std::intptr_tの値を符号付き10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
+  "description": "std::intptr_tの値を符号付き整数として（基数は接頭辞で自動判定して） scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::intptr_t v;\nstd::scanf(\"%\" SCNiPTR, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNoPTR",
+  "name": "SCNoPTR",
   "category": "<cinttypes>",
   "syntax": "#define SCNoPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし8進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v;\nstd::scanf(\"%\" SCNoPTR, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNuPTR",
+  "name": "SCNuPTR",
   "category": "<cinttypes>",
   "syntax": "#define SCNuPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし10進数として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v;\nstd::scanf(\"%\" SCNuPTR, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
  },
  {
-  "name": "std::SCNxPTR",
+  "name": "SCNxPTR",
   "category": "<cinttypes>",
   "syntax": "#define SCNxPTR /* 書式文字列リテラルに展開されるマクロ */",
   "description": "std::uintptr_tの値を符号なし16進数（小文字）として scanf 系関数で読み取るための書式指定マクロです。文字列リテラルの連結で使います。",
   "example": "std::uintptr_t v;\nstd::scanf(\"%\" SCNxPTR, &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "プリプロセッサのマクロ（書式文字列リテラル）であり、実行時の関数ではありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/cinttypes"
@@ -4397,7 +4397,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class istreambuf_iterator;",
   "description": "ストリームバッファから文字を1つずつ読み取る入力イテレータのクラステンプレートです。",
   "example": "std::istreambuf_iterator x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4408,7 +4408,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class ostreambuf_iterator;",
   "description": "ストリームバッファへ文字を書き込む出力イテレータのクラステンプレートです。",
   "example": "std::ostreambuf_iterator x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4430,7 +4430,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_streambuf;",
   "description": "ストリームバッファの基底となるクラステンプレートです。入出力先との間の文字の受け渡しを担います。",
   "example": "std::basic_streambuf x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_streambuf"
@@ -4441,7 +4441,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_istream;",
   "description": "書式付き入力を行う入力ストリームのクラステンプレートです。",
   "example": "std::basic_istream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_istream"
@@ -4452,7 +4452,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_ostream;",
   "description": "書式付き出力を行う出力ストリームのクラステンプレートです。",
   "example": "std::basic_ostream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream"
@@ -4463,7 +4463,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_iostream;",
   "description": "入力と出力の両方を行うストリームのクラステンプレートです。basic_istream と basic_ostream を継承します。",
   "example": "std::basic_iostream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_iostream"
@@ -4474,7 +4474,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_stringbuf;",
   "description": "文字列を入出力先とするストリームバッファのクラステンプレートです。",
   "example": "std::basic_stringbuf x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_stringbuf"
@@ -4485,7 +4485,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_istringstream;",
   "description": "文字列から読み取る入力ストリームのクラステンプレートです。",
   "example": "std::basic_istringstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_istringstream"
@@ -4496,7 +4496,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_ostringstream;",
   "description": "文字列へ書き出す出力ストリームのクラステンプレートです。",
   "example": "std::basic_ostringstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostringstream"
@@ -4507,7 +4507,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_stringstream;",
   "description": "文字列に対する入出力ストリームのクラステンプレートです。",
   "example": "std::basic_stringstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_stringstream"
@@ -4518,7 +4518,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_syncbuf;",
   "description": "書き込みをバッファに溜め、破棄時にまとめて同期的に出力するストリームバッファのクラステンプレートです。",
   "example": "std::basic_syncbuf x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_syncbuf"
@@ -4529,7 +4529,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_osyncstream;",
   "description": "basic_syncbuf を使う出力ストリームのクラステンプレートです。複数スレッドからの出力の混在を防ぎます。",
   "example": "std::basic_osyncstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_osyncstream"
@@ -4540,7 +4540,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_spanbuf;",
   "description": "std::span を入出力先とするストリームバッファのクラステンプレートです。",
   "example": "std::basic_spanbuf x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_spanbuf"
@@ -4551,7 +4551,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_ispanstream;",
   "description": "std::span から読み取る入力ストリームのクラステンプレートです。",
   "example": "std::basic_ispanstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ispanstream"
@@ -4562,7 +4562,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_ospanstream;",
   "description": "std::span へ書き出す出力ストリームのクラステンプレートです。",
   "example": "std::basic_ospanstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ospanstream"
@@ -4573,7 +4573,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> class basic_spanstream;",
   "description": "std::span に対する入出力ストリームのクラステンプレートです。",
   "example": "std::basic_spanstream x;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_spanstream"
@@ -4584,7 +4584,7 @@ export const referenceAdvanced = [
   "syntax": "using ios = std::basic_ios<char>;",
   "description": "char 型の std::basic_ios の別名で、ストリームの書式状態を保持する基底クラスです。",
   "example": "// std::ios は基底／特性として使われる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ios"
@@ -4595,7 +4595,7 @@ export const referenceAdvanced = [
   "syntax": "using wios = std::basic_ios<wchar_t>;",
   "description": "std::basic_ios<wchar_t> の別名です。",
   "example": "std::wios s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4606,7 +4606,7 @@ export const referenceAdvanced = [
   "syntax": "using streambuf = std::basic_streambuf<char>;",
   "description": "std::basic_streambuf<char> の別名です。",
   "example": "std::streambuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/strstreambuf"
@@ -4617,7 +4617,7 @@ export const referenceAdvanced = [
   "syntax": "using istream = std::basic_istream<char>;",
   "description": "std::basic_istream<char> の別名です。",
   "example": "std::istream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_istream"
@@ -4628,7 +4628,7 @@ export const referenceAdvanced = [
   "syntax": "using ostream = std::basic_ostream<char>;",
   "description": "std::basic_ostream<char> の別名です。",
   "example": "std::ostream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostream"
@@ -4639,7 +4639,7 @@ export const referenceAdvanced = [
   "syntax": "using iostream = std::basic_iostream<char>;",
   "description": "std::basic_iostream<char> の別名です。",
   "example": "std::iostream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_iostream"
@@ -4650,7 +4650,7 @@ export const referenceAdvanced = [
   "syntax": "using stringbuf = std::basic_stringbuf<char>;",
   "description": "std::basic_stringbuf<char> の別名です。",
   "example": "std::stringbuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_stringbuf"
@@ -4661,7 +4661,7 @@ export const referenceAdvanced = [
   "syntax": "using istringstream = std::basic_istringstream<char>;",
   "description": "std::basic_istringstream<char> の別名です。",
   "example": "std::istringstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_istringstream"
@@ -4672,7 +4672,7 @@ export const referenceAdvanced = [
   "syntax": "using ostringstream = std::basic_ostringstream<char>;",
   "description": "std::basic_ostringstream<char> の別名です。",
   "example": "std::ostringstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ostringstream"
@@ -4683,7 +4683,7 @@ export const referenceAdvanced = [
   "syntax": "using stringstream = std::basic_stringstream<char>;",
   "description": "std::basic_stringstream<char> の別名です。",
   "example": "std::stringstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_stringstream"
@@ -4694,7 +4694,7 @@ export const referenceAdvanced = [
   "syntax": "using syncbuf = std::basic_syncbuf<char>;",
   "description": "std::basic_syncbuf<char> の別名です。",
   "example": "std::syncbuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_syncbuf"
@@ -4705,7 +4705,7 @@ export const referenceAdvanced = [
   "syntax": "using osyncstream = std::basic_osyncstream<char>;",
   "description": "std::basic_osyncstream<char> の別名です。",
   "example": "std::osyncstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_osyncstream"
@@ -4716,7 +4716,7 @@ export const referenceAdvanced = [
   "syntax": "using spanbuf = std::basic_spanbuf<char>;",
   "description": "std::basic_spanbuf<char> の別名です。",
   "example": "std::spanbuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_spanbuf"
@@ -4727,7 +4727,7 @@ export const referenceAdvanced = [
   "syntax": "using ispanstream = std::basic_ispanstream<char>;",
   "description": "std::basic_ispanstream<char> の別名です。",
   "example": "std::ispanstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ispanstream"
@@ -4738,7 +4738,7 @@ export const referenceAdvanced = [
   "syntax": "using ospanstream = std::basic_ospanstream<char>;",
   "description": "std::basic_ospanstream<char> の別名です。",
   "example": "std::ospanstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_ospanstream"
@@ -4749,7 +4749,7 @@ export const referenceAdvanced = [
   "syntax": "using spanstream = std::basic_spanstream<char>;",
   "description": "std::basic_spanstream<char> の別名です。",
   "example": "std::spanstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/basic_spanstream"
@@ -4760,7 +4760,7 @@ export const referenceAdvanced = [
   "syntax": "using wstreambuf = std::basic_streambuf<wchar_t>;",
   "description": "std::basic_streambuf<wchar_t> の別名です。",
   "example": "std::wstreambuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4771,7 +4771,7 @@ export const referenceAdvanced = [
   "syntax": "using wistream = std::basic_istream<wchar_t>;",
   "description": "std::basic_istream<wchar_t> の別名です。",
   "example": "std::wistream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4782,7 +4782,7 @@ export const referenceAdvanced = [
   "syntax": "using wostream = std::basic_ostream<wchar_t>;",
   "description": "std::basic_ostream<wchar_t> の別名です。",
   "example": "std::wostream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4793,7 +4793,7 @@ export const referenceAdvanced = [
   "syntax": "using wiostream = std::basic_iostream<wchar_t>;",
   "description": "std::basic_iostream<wchar_t> の別名です。",
   "example": "std::wiostream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4804,7 +4804,7 @@ export const referenceAdvanced = [
   "syntax": "using wstringbuf = std::basic_stringbuf<wchar_t>;",
   "description": "std::basic_stringbuf<wchar_t> の別名です。",
   "example": "std::wstringbuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4815,7 +4815,7 @@ export const referenceAdvanced = [
   "syntax": "using wistringstream = std::basic_istringstream<wchar_t>;",
   "description": "std::basic_istringstream<wchar_t> の別名です。",
   "example": "std::wistringstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4826,7 +4826,7 @@ export const referenceAdvanced = [
   "syntax": "using wostringstream = std::basic_ostringstream<wchar_t>;",
   "description": "std::basic_ostringstream<wchar_t> の別名です。",
   "example": "std::wostringstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4837,7 +4837,7 @@ export const referenceAdvanced = [
   "syntax": "using wstringstream = std::basic_stringstream<wchar_t>;",
   "description": "std::basic_stringstream<wchar_t> の別名です。",
   "example": "std::wstringstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4848,7 +4848,7 @@ export const referenceAdvanced = [
   "syntax": "using wsyncbuf = std::basic_syncbuf<wchar_t>;",
   "description": "std::basic_syncbuf<wchar_t> の別名です。",
   "example": "std::wsyncbuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4859,7 +4859,7 @@ export const referenceAdvanced = [
   "syntax": "using wosyncstream = std::basic_osyncstream<wchar_t>;",
   "description": "std::basic_osyncstream<wchar_t> の別名です。",
   "example": "std::wosyncstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4870,7 +4870,7 @@ export const referenceAdvanced = [
   "syntax": "using wspanbuf = std::basic_spanbuf<wchar_t>;",
   "description": "std::basic_spanbuf<wchar_t> の別名です。",
   "example": "std::wspanbuf s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4881,7 +4881,7 @@ export const referenceAdvanced = [
   "syntax": "using wispanstream = std::basic_ispanstream<wchar_t>;",
   "description": "std::basic_ispanstream<wchar_t> の別名です。",
   "example": "std::wispanstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4892,7 +4892,7 @@ export const referenceAdvanced = [
   "syntax": "using wospanstream = std::basic_ospanstream<wchar_t>;",
   "description": "std::basic_ospanstream<wchar_t> の別名です。",
   "example": "std::wospanstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4903,7 +4903,7 @@ export const referenceAdvanced = [
   "syntax": "using wspanstream = std::basic_spanstream<wchar_t>;",
   "description": "std::basic_spanstream<wchar_t> の別名です。",
   "example": "std::wspanstream s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/iosfwd"
@@ -4969,7 +4969,7 @@ export const referenceAdvanced = [
   "syntax": "class strstreambuf;",
   "description": "char 配列を入出力先とするストリームバッファです（非推奨）。文字列ストリーム（std::stringstream など）の利用が推奨されます。",
   "example": "std::strstreambuf ss;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/strstreambuf"
@@ -4980,7 +4980,7 @@ export const referenceAdvanced = [
   "syntax": "class istrstream;",
   "description": "char 配列から読み取る入力ストリームです（非推奨）。文字列ストリーム（std::stringstream など）の利用が推奨されます。",
   "example": "std::istrstream ss;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/istrstream"
@@ -4991,7 +4991,7 @@ export const referenceAdvanced = [
   "syntax": "class ostrstream;",
   "description": "char 配列へ書き出す出力ストリームです（非推奨）。文字列ストリーム（std::stringstream など）の利用が推奨されます。",
   "example": "std::ostrstream ss;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/ostrstream"
@@ -5002,7 +5002,7 @@ export const referenceAdvanced = [
   "syntax": "class strstream;",
   "description": "char 配列に対する入出力ストリームです（非推奨）。文字列ストリーム（std::stringstream など）の利用が推奨されます。",
   "example": "std::strstream ss;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ストリームバッファ／文字列ストリームの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/io/strstream"
@@ -5684,7 +5684,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>, class Alloc = std::allocator<CharT>> class basic_string;",
   "description": "文字の並びを保持する文字列クラステンプレートです。std::string は basic_string<char> の別名です。",
   "example": "std::string s = \"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5695,7 +5695,7 @@ export const referenceAdvanced = [
   "syntax": "using u8string = std::basic_string<char8_t>;",
   "description": "UTF-8 文字列を表す std::basic_string<char8_t> の別名です。",
   "example": "std::u8string s = u8\"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5706,7 +5706,7 @@ export const referenceAdvanced = [
   "syntax": "using u16string = std::basic_string<char16_t>;",
   "description": "UTF-16 文字列を表す std::basic_string<char16_t> の別名です。",
   "example": "std::u16string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5717,7 +5717,7 @@ export const referenceAdvanced = [
   "syntax": "using u32string = std::basic_string<char32_t>;",
   "description": "UTF-32 文字列を表す std::basic_string<char32_t> の別名です。",
   "example": "std::u32string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5728,7 +5728,7 @@ export const referenceAdvanced = [
   "syntax": "using wstring = std::basic_string<wchar_t>;",
   "description": "ワイド文字列を表す std::basic_string<wchar_t> の別名です。",
   "example": "std::wstring s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5816,7 +5816,7 @@ export const referenceAdvanced = [
   "syntax": "long double stold(const std::string& str, std::size_t* pos = nullptr);",
   "description": "文字列 str を浮動小数点数として解釈し、long double 型の値を返す関数です。",
   "example": "long double x = std::stold(\"3.5\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "変換した値",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/stof"
@@ -5827,7 +5827,7 @@ export const referenceAdvanced = [
   "syntax": "std::wstring to_wstring(/* 数値型 */ value);",
   "description": "数値をその文字列表現に変換し、std::wstring として返す関数です。",
   "example": "std::wstring ws = std::to_wstring(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字／多バイト文字の文字列型は未対応です",
   "status": "unsupported",
   "returns": "変換した文字列",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string/to_wstring"
@@ -5838,7 +5838,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::char_traits<CharT>> using basic_string = std::basic_string<CharT, Traits, std::pmr::polymorphic_allocator<CharT>>;",
   "description": "多相アロケータを使う std::basic_string の別名テンプレートです（std::pmr 名前空間）。",
   "example": "std::pmr::basic_string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5849,7 +5849,7 @@ export const referenceAdvanced = [
   "syntax": "using string = std::pmr::basic_string<char>;",
   "description": "多相アロケータを使う文字列型 std::pmr::basic_string<char> の別名です。",
   "example": "std::pmr::string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5860,7 +5860,7 @@ export const referenceAdvanced = [
   "syntax": "using u8string = std::pmr::basic_string<char8_t>;",
   "description": "多相アロケータを使う UTF-8 文字列型の別名です。",
   "example": "std::pmr::u8string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5871,7 +5871,7 @@ export const referenceAdvanced = [
   "syntax": "using u16string = std::pmr::basic_string<char16_t>;",
   "description": "多相アロケータを使う UTF-16 文字列型の別名です。",
   "example": "std::pmr::u16string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5882,7 +5882,7 @@ export const referenceAdvanced = [
   "syntax": "using u32string = std::pmr::basic_string<char32_t>;",
   "description": "多相アロケータを使う UTF-32 文字列型の別名です。",
   "example": "std::pmr::u32string s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5893,7 +5893,7 @@ export const referenceAdvanced = [
   "syntax": "using wstring = std::pmr::basic_string<wchar_t>;",
   "description": "多相アロケータを使うワイド文字列型の別名です。",
   "example": "std::pmr::wstring s;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string"
@@ -5915,7 +5915,7 @@ export const referenceAdvanced = [
   "syntax": "int iswalnum(std::wint_t ch);",
   "description": "ワイド文字が英数字（英字または数字）であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswalnum(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswalnum"
@@ -5926,7 +5926,7 @@ export const referenceAdvanced = [
   "syntax": "int iswalpha(std::wint_t ch);",
   "description": "ワイド文字が英字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswalpha(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswalpha"
@@ -5937,7 +5937,7 @@ export const referenceAdvanced = [
   "syntax": "int iswlower(std::wint_t ch);",
   "description": "ワイド文字が小文字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswlower(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswlower"
@@ -5948,7 +5948,7 @@ export const referenceAdvanced = [
   "syntax": "int iswupper(std::wint_t ch);",
   "description": "ワイド文字が大文字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswupper(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswupper"
@@ -5959,7 +5959,7 @@ export const referenceAdvanced = [
   "syntax": "int iswdigit(wint_t ch);",
   "description": "ワイド文字が10進数字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswdigit(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswdigit"
@@ -5970,7 +5970,7 @@ export const referenceAdvanced = [
   "syntax": "int iswxdigit(wint_t ch);",
   "description": "ワイド文字が16進数字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswxdigit(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswxdigit"
@@ -5981,7 +5981,7 @@ export const referenceAdvanced = [
   "syntax": "int iswcntrl(std::wint_t ch);",
   "description": "ワイド文字が制御文字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswcntrl(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswcntrl"
@@ -5992,7 +5992,7 @@ export const referenceAdvanced = [
   "syntax": "int iswgraph(std::wint_t ch);",
   "description": "ワイド文字が空白を除く表示可能な文字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswgraph(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswgraph"
@@ -6003,7 +6003,7 @@ export const referenceAdvanced = [
   "syntax": "int iswspace(wint_t ch);",
   "description": "ワイド文字が空白類の文字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswspace(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswspace"
@@ -6014,7 +6014,7 @@ export const referenceAdvanced = [
   "syntax": "int iswblank(std::wint_t ch);",
   "description": "ワイド文字が空白またはタブであるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswblank(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswblank"
@@ -6025,7 +6025,7 @@ export const referenceAdvanced = [
   "syntax": "int iswprint(std::wint_t ch);",
   "description": "ワイド文字が表示可能な文字（空白を含む）であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswprint(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswprint"
@@ -6036,7 +6036,7 @@ export const referenceAdvanced = [
   "syntax": "int iswpunct(std::wint_t ch);",
   "description": "ワイド文字が句読点類の文字であるかを判定する関数です。判定は現在のロケールの文字分類に従います。",
   "example": "if (std::iswpunct(L'a')) { /* 分類に合う */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswpunct"
@@ -6047,7 +6047,7 @@ export const referenceAdvanced = [
   "syntax": "int iswctype(std::wint_t wc, std::wctype_t desc);",
   "description": "ワイド文字が、分類 desc（std::wctype で得た値）に当てはまるかを判定する関数です。",
   "example": "bool b = std::iswctype(L'a', std::wctype(\"alnum\"));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類に合えば0でない値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/iswctype"
@@ -6058,7 +6058,7 @@ export const referenceAdvanced = [
   "syntax": "std::wctype_t wctype(const char* str);",
   "description": "分類を表す文字列（\"alnum\" など）に対応する std::wctype_t 型の値を返す関数です。std::iswctype と組み合わせて使います。",
   "example": "auto ct = std::wctype(\"alnum\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "分類を表す値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/wctype"
@@ -6069,7 +6069,7 @@ export const referenceAdvanced = [
   "syntax": "std::wint_t towlower(std::wint_t ch);",
   "description": "ワイド文字の大文字を対応する小文字に変換する関数です。対応する文字がない場合は引数をそのまま返します。",
   "example": "auto c = std::towlower(L'A'); // L'a'",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "変換後のワイド文字",
   "source": "https://en.cppreference.com/w/cpp/string/wide/towlower"
@@ -6080,7 +6080,7 @@ export const referenceAdvanced = [
   "syntax": "std::wint_t towupper(std::wint_t ch);",
   "description": "ワイド文字の小文字を対応する大文字に変換する関数です。対応する文字がない場合は引数をそのまま返します。",
   "example": "auto c = std::towupper(L'a'); // L'A'",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "変換後のワイド文字",
   "source": "https://en.cppreference.com/w/cpp/string/wide/towupper"
@@ -6091,7 +6091,7 @@ export const referenceAdvanced = [
   "syntax": "std::wint_t towctrans(std::wint_t ch, std::wctrans_t desc);",
   "description": "ワイド文字を、変換規則 desc（std::wctrans で得た値）に従って変換する関数です。",
   "example": "auto c = std::towctrans(L'A', std::wctrans(\"tolower\")); // L'a'",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "変換後のワイド文字",
   "source": "https://en.cppreference.com/w/cpp/string/wide/towctrans"
@@ -6102,7 +6102,7 @@ export const referenceAdvanced = [
   "syntax": "std::wctrans_t wctrans(const char* str);",
   "description": "変換規則を表す文字列（\"tolower\" など）に対応する std::wctrans_t 型の値を返す関数です。std::towctrans と組み合わせて使います。",
   "example": "auto tr = std::wctrans(\"tolower\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ワイド文字（wchar_t）の分類関数は未対応です",
   "status": "unsupported",
   "returns": "変換規則を表す値",
   "source": "https://en.cppreference.com/w/cpp/string/wide/wctrans"
@@ -6278,7 +6278,7 @@ export const referenceAdvanced = [
   "syntax": "std::error_code make_error_code(std::future_errc e);",
   "description": "std::future_errc の値から std::error_code を作る関数です（<future> で宣言されるオーバーロード）。",
   "example": "auto ec = std::make_error_code(std::future_errc::broken_promise);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "作成した error_code",
   "source": "https://en.cppreference.com/w/cpp/header/future"
@@ -6289,7 +6289,7 @@ export const referenceAdvanced = [
   "syntax": "std::error_condition make_error_condition(std::future_errc e);",
   "description": "std::future_errc の値から std::error_condition を作る関数です（<future> で宣言されるオーバーロード）。",
   "example": "auto en = std::make_error_condition(std::future_errc::broken_promise);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "作成した error_condition",
   "source": "https://en.cppreference.com/w/cpp/header/future"
@@ -6333,7 +6333,7 @@ export const referenceAdvanced = [
   "syntax": "const std::error_category& future_category();",
   "description": "std::future_errc に対応するエラーカテゴリへの参照を返す関数です。",
   "example": "const auto& cat = std::future_category();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "エラーカテゴリへの参照",
   "source": "https://en.cppreference.com/w/cpp/thread/future_category"
@@ -6344,7 +6344,7 @@ export const referenceAdvanced = [
   "syntax": "class future_error : public std::logic_error;",
   "description": "非同期処理の状態に関するエラー（約束の破棄など）を表す例外クラスです。エラーコードを保持します。",
   "example": "try { /* 非同期処理 */ } catch (const std::future_error& e) { auto ec = e.code(); }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/thread/future_error"
@@ -6449,7 +6449,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/locale/localeconv"
  },
  {
-  "name": "std::LC_ALL",
+  "name": "LC_ALL",
   "category": "<clocale>",
   "syntax": "#define LC_ALL /* ロケールカテゴリを表すマクロ定数 */",
   "description": "std::setlocale で使うロケールカテゴリのマクロ定数で、すべてのカテゴリに関する設定を対象にします。",
@@ -6460,7 +6460,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/locale/LC_categories"
  },
  {
-  "name": "std::LC_COLLATE",
+  "name": "LC_COLLATE",
   "category": "<clocale>",
   "syntax": "#define LC_COLLATE /* ロケールカテゴリを表すマクロ定数 */",
   "description": "std::setlocale で使うロケールカテゴリのマクロ定数で、文字列の照合（並び順）に関する設定を対象にします。",
@@ -6471,7 +6471,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/locale/LC_categories"
  },
  {
-  "name": "std::LC_CTYPE",
+  "name": "LC_CTYPE",
   "category": "<clocale>",
   "syntax": "#define LC_CTYPE /* ロケールカテゴリを表すマクロ定数 */",
   "description": "std::setlocale で使うロケールカテゴリのマクロ定数で、文字の分類と変換に関する設定を対象にします。",
@@ -6482,7 +6482,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/locale/LC_categories"
  },
  {
-  "name": "std::LC_MONETARY",
+  "name": "LC_MONETARY",
   "category": "<clocale>",
   "syntax": "#define LC_MONETARY /* ロケールカテゴリを表すマクロ定数 */",
   "description": "std::setlocale で使うロケールカテゴリのマクロ定数で、通貨の書式に関する設定を対象にします。",
@@ -6493,7 +6493,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/locale/LC_categories"
  },
  {
-  "name": "std::LC_NUMERIC",
+  "name": "LC_NUMERIC",
   "category": "<clocale>",
   "syntax": "#define LC_NUMERIC /* ロケールカテゴリを表すマクロ定数 */",
   "description": "std::setlocale で使うロケールカテゴリのマクロ定数で、数値の書式に関する設定を対象にします。",
@@ -6504,7 +6504,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/locale/LC_categories"
  },
  {
-  "name": "std::LC_TIME",
+  "name": "LC_TIME",
   "category": "<clocale>",
   "syntax": "#define LC_TIME /* ロケールカテゴリを表すマクロ定数 */",
   "description": "std::setlocale で使うロケールカテゴリのマクロ定数で、日時の書式に関する設定を対象にします。",
@@ -6520,8 +6520,8 @@ export const referenceAdvanced = [
   "syntax": "template<class... Types> class tuple;",
   "description": "固定個数の異なる型の値の組を保持するクラステンプレートです。",
   "example": "std::tuple<int, std::string> t{1, \"a\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple"
  },
@@ -6531,7 +6531,7 @@ export const referenceAdvanced = [
   "syntax": "/* 未規定型の定数オブジェクト */",
   "description": "std::tie と組み合わせて、タプルの特定の要素を捨てるために使うオブジェクトです。",
   "example": "std::tie(std::ignore, b) = std::make_tuple(1, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "タプルの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/ignore"
@@ -6542,8 +6542,8 @@ export const referenceAdvanced = [
   "syntax": "template<class... Types> std::tuple</* 推論された型 */> make_tuple(Types&&... args);",
   "description": "引数から std::tuple を作る関数テンプレートです。要素型は引数から推論されます。",
   "example": "auto t = std::make_tuple(1, \"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "タプルの値モデルで実行できます。対応範囲はモデル化された意味論です。",
+  "status": "supported",
   "returns": "作成した tuple",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/make_tuple"
  },
@@ -6553,7 +6553,7 @@ export const referenceAdvanced = [
   "syntax": "template<class... Types> std::tuple<Types&&...> forward_as_tuple(Types&&... args);",
   "description": "引数への参照を要素とする std::tuple を作る関数テンプレートです。値をコピーしません。",
   "example": "auto t = std::forward_as_tuple(a, b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "タプルの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "参照の tuple",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/forward_as_tuple"
@@ -6564,7 +6564,7 @@ export const referenceAdvanced = [
   "syntax": "template<class... Types> std::tuple<Types&...> tie(Types&... args);",
   "description": "引数への参照を要素とする std::tuple を作ります。タプルの分解代入に使われます。",
   "example": "std::tie(a, b) = std::make_tuple(1, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "タプルの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "参照の tuple",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/tie"
@@ -6575,8 +6575,8 @@ export const referenceAdvanced = [
   "syntax": "template<class... Tuples> auto tuple_cat(Tuples&&... tuples);",
   "description": "複数のタプルを連結した新しい std::tuple を作る関数テンプレートです。",
   "example": "auto t = std::tuple_cat(std::make_tuple(1), std::make_tuple(2));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "タプルの値モデルで実行できます。対応範囲はモデル化された意味論です。",
+  "status": "supported",
   "returns": "連結した tuple",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/tuple_cat"
  },
@@ -6586,7 +6586,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Tuple> T make_from_tuple(Tuple&& t);",
   "description": "タプルの要素を引数として型 T のオブジェクトを構築する関数テンプレートです。",
   "example": "auto p = std::make_from_tuple<std::pair<int, int>>(std::make_tuple(1, 2));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "タプルの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "構築したオブジェクト",
   "source": "https://en.cppreference.com/w/cpp/utility/make_from_tuple"
@@ -6608,7 +6608,7 @@ export const referenceAdvanced = [
   "syntax": "template<std::size_t I, class... Types> auto& get(std::tuple<Types...>& t);",
   "description": "タプルやペア、配列の I 番目の要素への参照を取得する関数テンプレートです。",
   "example": "std::tuple<int, char> t{1, 'a'};\nauto& x = std::get<0>(t); // 1",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "タプルの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素への参照",
   "source": "https://en.cppreference.com/w/cpp/utility/tuple/get"
@@ -6630,7 +6630,7 @@ export const referenceAdvanced = [
   "syntax": "bool operator==(const std::array<T, N>& lhs, const std::array<T, N>& rhs);",
   "description": "2つの std::array の要素が順番にすべて等しいかを比較する等価演算子です（<array> で定義）。",
   "example": "bool b = (std::array{1, 2} == std::array{1, 2}); // true",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "等しければ true",
   "source": "https://en.cppreference.com/w/cpp/container/array/operator_cmp"
@@ -6641,7 +6641,7 @@ export const referenceAdvanced = [
   "syntax": "auto operator<=>(const std::array<T, N>& lhs, const std::array<T, N>& rhs);",
   "description": "2つの std::array を要素ごとに辞書順で比較する三方比較演算子です（<array> で定義）。",
   "example": "auto c = (std::array{1, 2} <=> std::array{1, 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較結果",
   "source": "https://en.cppreference.com/w/cpp/container/array/operator_cmp"
@@ -6696,8 +6696,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class optional;",
   "description": "値を持つか持たないかを表すクラステンプレートです。値がない状態は std::nullopt で表します。",
   "example": "std::optional<int> o = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional"
  },
@@ -6729,8 +6729,8 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr std::nullopt_t nullopt;",
   "description": "値を持たない std::optional を表す定数です。代入や比較に使います。",
   "example": "std::optional<int> o = std::nullopt;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "値を持たない optional の値モデルで実行できます。対応範囲はモデル化された意味論です。",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/nullopt"
  },
@@ -6740,7 +6740,7 @@ export const referenceAdvanced = [
   "syntax": "class bad_optional_access : public std::exception;",
   "description": "値を持たない std::optional に対して value() を呼んだときに送出される例外クラスです。",
   "example": "try { o.value(); } catch (const std::bad_optional_access&) { }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/bad_optional_access"
@@ -6751,8 +6751,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T> std::optional<std::decay_t<T>> make_optional(T&& value);",
   "description": "値から std::optional を作る関数テンプレートです。型推論により要素型が決まります。",
   "example": "auto o = std::make_optional(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "optional の値モデルで実行できます。対応範囲はモデル化された意味論です。",
+  "status": "supported",
   "returns": "作成した optional",
   "source": "https://en.cppreference.com/w/cpp/utility/optional/make_optional"
  },
@@ -6817,8 +6817,8 @@ export const referenceAdvanced = [
   "syntax": "template<class Key, class T, class Compare = std::less<Key>, class Alloc = std::allocator<std::pair<const Key, T>>> class map;",
   "description": "キーでソートされた連想コンテナで、キーと値の組を一意なキーで保持します。",
   "example": "std::map<std::string, int> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
  },
@@ -6828,8 +6828,8 @@ export const referenceAdvanced = [
   "syntax": "template<class Key, class T, class Compare = std::less<Key>, class Alloc = std::allocator<std::pair<const Key, T>>> class multimap;",
   "description": "キーでソートされた連想コンテナで、同じキーを複数持つことができます。",
   "example": "std::multimap<std::string, int> mm;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
  },
@@ -6839,7 +6839,7 @@ export const referenceAdvanced = [
   "syntax": "using map = std::map<Key, T, Compare, std::pmr::polymorphic_allocator<std::pair<const Key, T>>>;",
   "description": "多相アロケータを使う std::map の別名テンプレートです（std::pmr 名前空間）。",
   "example": "std::pmr::map<std::string, int> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -6850,7 +6850,7 @@ export const referenceAdvanced = [
   "syntax": "using multimap = std::multimap<Key, T, Compare, std::pmr::polymorphic_allocator<std::pair<const Key, T>>>;",
   "description": "多相アロケータを使う std::multimap の別名テンプレートです（std::pmr 名前空間）。",
   "example": "std::pmr::multimap<std::string, int> mm;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -6938,8 +6938,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Container = std::deque<T>> class queue;",
   "description": "先入れ先出し（FIFO）のコンテナアダプタです。末尾への追加と先頭からの取り出しを提供します。",
   "example": "std::queue<int> q;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
  },
@@ -6949,13 +6949,13 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Container = std::vector<T>, class Compare = std::less<typename Container::value_type>> class priority_queue;",
   "description": "最も大きい（優先度の高い）要素を先に取り出すコンテナアダプタです。",
   "example": "std::priority_queue<int> pq;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
  },
  {
-  "name": "std::__alignas_is_defined",
+  "name": "__alignas_is_defined",
   "category": "<cstdalign>",
   "syntax": "#define __alignas_is_defined 1",
   "description": "キーワード alignas が利用できることを示すマクロで、値1に展開されます。C++17以降は非推奨とされています。",
@@ -6966,7 +6966,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdalign"
  },
  {
-  "name": "std::__alignof_is_defined",
+  "name": "__alignof_is_defined",
   "category": "<cstdalign>",
   "syntax": "#define __alignof_is_defined 1",
   "description": "キーワード alignof が利用できることを示すマクロで、値1に展開されます。C++17以降は非推奨とされています。",
@@ -6982,7 +6982,7 @@ export const referenceAdvanced = [
   "syntax": "template<class OuterAlloc, class... InnerAllocs> class scoped_allocator_adaptor;",
   "description": "入れ子になったコンテナの内側の要素にもアロケータを伝播させるアロケータアダプタです。",
   "example": "std::scoped_allocator_adaptor<std::allocator<int>> a;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/scoped_allocator_adaptor"

@@ -41,8 +41,8 @@ export const referenceAdvanced = [
   "syntax": "float acosf(float num);",
   "description": "数の逆余弦（アークコサイン）の主値を計算する。引数はラジアンではなく値そのもので、結果は 0 から π の範囲になる。 これはfloat 型を対象とする版（std::acosf）である。",
   "example": "float r = std::acosf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/acos"
  },
@@ -51,9 +51,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double acosl(long double num);",
   "description": "数の逆余弦（アークコサイン）の主値を計算する。引数はラジアンではなく値そのもので、結果は 0 から π の範囲になる。 これはlong double 型を対象とする版（std::acosl）である。",
-  "example": "long double r = std::acosl(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::acosl(0.5);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/acos"
  },
@@ -74,8 +74,8 @@ export const referenceAdvanced = [
   "syntax": "float asinf(float num);",
   "description": "数の逆正弦（アークサイン）の主値を計算する。結果は -π/2 から π/2 の範囲になる。 これはfloat 型を対象とする版（std::asinf）である。",
   "example": "float r = std::asinf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/asin"
  },
@@ -84,9 +84,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double asinl(long double num);",
   "description": "数の逆正弦（アークサイン）の主値を計算する。結果は -π/2 から π/2 の範囲になる。 これはlong double 型を対象とする版（std::asinl）である。",
-  "example": "long double r = std::asinl(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::asinl(0.5);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/asin"
  },
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "float atanf(float num);",
   "description": "数の逆正接（アークタンジェント）の主値を計算する。結果は -π/2 から π/2 の範囲になる。 これはfloat 型を対象とする版（std::atanf）である。",
   "example": "float r = std::atanf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/atan"
  },
@@ -117,9 +117,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double atanl(long double num);",
   "description": "数の逆正接（アークタンジェント）の主値を計算する。結果は -π/2 から π/2 の範囲になる。 これはlong double 型を対象とする版（std::atanl）である。",
-  "example": "long double r = std::atanl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::atanl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/atan"
  },
@@ -140,8 +140,8 @@ export const referenceAdvanced = [
   "syntax": "float atan2f(float y, float x);",
   "description": "y / x の逆正接を、両引数の符号から正しい象限を判定して計算する。結果は -π から π の範囲になる。 これはfloat 型を対象とする版（std::atan2f）である。",
   "example": "float r = std::atan2f(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/atan2"
  },
@@ -150,9 +150,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double atan2l(long double y, long double x);",
   "description": "y / x の逆正接を、両引数の符号から正しい象限を判定して計算する。結果は -π から π の範囲になる。 これはlong double 型を対象とする版（std::atan2l）である。",
-  "example": "long double r = std::atan2l(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::atan2l(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/atan2"
  },
@@ -173,8 +173,8 @@ export const referenceAdvanced = [
   "syntax": "float cosf(float num);",
   "description": "ラジアンで表した角度の余弦（コサイン）を計算する。 これはfloat 型を対象とする版（std::cosf）である。",
   "example": "float r = std::cosf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/cos"
  },
@@ -183,9 +183,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double cosl(long double num);",
   "description": "ラジアンで表した角度の余弦（コサイン）を計算する。 これはlong double 型を対象とする版（std::cosl）である。",
-  "example": "long double r = std::cosl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::cosl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/cos"
  },
@@ -206,8 +206,8 @@ export const referenceAdvanced = [
   "syntax": "float sinf(float num);",
   "description": "ラジアンで表した角度の正弦（サイン）を計算する。 これはfloat 型を対象とする版（std::sinf）である。",
   "example": "float r = std::sinf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/sin"
  },
@@ -216,9 +216,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double sinl(long double num);",
   "description": "ラジアンで表した角度の正弦（サイン）を計算する。 これはlong double 型を対象とする版（std::sinl）である。",
-  "example": "long double r = std::sinl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::sinl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/sin"
  },
@@ -239,8 +239,8 @@ export const referenceAdvanced = [
   "syntax": "float tanf(float num);",
   "description": "ラジアンで表した角度の正接（タンジェント）を計算する。 これはfloat 型を対象とする版（std::tanf）である。",
   "example": "float r = std::tanf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tan"
  },
@@ -249,9 +249,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double tanl(long double num);",
   "description": "ラジアンで表した角度の正接（タンジェント）を計算する。 これはlong double 型を対象とする版（std::tanl）である。",
-  "example": "long double r = std::tanl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::tanl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tan"
  },
@@ -272,8 +272,8 @@ export const referenceAdvanced = [
   "syntax": "float acoshf(float num);",
   "description": "数の逆双曲線余弦（アークコッシュ）を計算する。引数は 1 以上でなければならない。 これはfloat 型を対象とする版（std::acoshf）である。",
   "example": "float r = std::acoshf(1.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆双曲線余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/acosh"
  },
@@ -282,9 +282,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double acoshl(long double num);",
   "description": "数の逆双曲線余弦（アークコッシュ）を計算する。引数は 1 以上でなければならない。 これはlong double 型を対象とする版（std::acoshl）である。",
-  "example": "long double r = std::acoshl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::acoshl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆双曲線余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/acosh"
  },
@@ -305,8 +305,8 @@ export const referenceAdvanced = [
   "syntax": "float asinhf(float num);",
   "description": "数の逆双曲線正弦（アークシンク）を計算する。 これはfloat 型を対象とする版（std::asinhf）である。",
   "example": "float r = std::asinhf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆双曲線正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/asinh"
  },
@@ -315,9 +315,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double asinhl(long double num);",
   "description": "数の逆双曲線正弦（アークシンク）を計算する。 これはlong double 型を対象とする版（std::asinhl）である。",
-  "example": "long double r = std::asinhl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::asinhl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆双曲線正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/asinh"
  },
@@ -338,8 +338,8 @@ export const referenceAdvanced = [
   "syntax": "float atanhf(float num);",
   "description": "数の逆双曲線正接（アークタンク）を計算する。引数の絶対値は 1 未満でなければならない。 これはfloat 型を対象とする版（std::atanhf）である。",
   "example": "float r = std::atanhf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "逆双曲線正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/atanh"
  },
@@ -348,9 +348,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double atanhl(long double num);",
   "description": "数の逆双曲線正接（アークタンク）を計算する。引数の絶対値は 1 未満でなければならない。 これはlong double 型を対象とする版（std::atanhl）である。",
-  "example": "long double r = std::atanhl(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::atanhl(0.5);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "逆双曲線正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/atanh"
  },
@@ -371,8 +371,8 @@ export const referenceAdvanced = [
   "syntax": "float coshf(float num);",
   "description": "数の双曲線余弦（コッシュ）を計算する。 これはfloat 型を対象とする版（std::coshf）である。",
   "example": "float r = std::coshf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "双曲線余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/cosh"
  },
@@ -381,9 +381,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double coshl(long double num);",
   "description": "数の双曲線余弦（コッシュ）を計算する。 これはlong double 型を対象とする版（std::coshl）である。",
-  "example": "long double r = std::coshl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::coshl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "双曲線余弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/cosh"
  },
@@ -404,8 +404,8 @@ export const referenceAdvanced = [
   "syntax": "float sinhf(float num);",
   "description": "数の双曲線正弦（シンク）を計算する。 これはfloat 型を対象とする版（std::sinhf）である。",
   "example": "float r = std::sinhf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "双曲線正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/sinh"
  },
@@ -414,9 +414,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double sinhl(long double num);",
   "description": "数の双曲線正弦（シンク）を計算する。 これはlong double 型を対象とする版（std::sinhl）である。",
-  "example": "long double r = std::sinhl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::sinhl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "双曲線正弦の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/sinh"
  },
@@ -437,8 +437,8 @@ export const referenceAdvanced = [
   "syntax": "float tanhf(float num);",
   "description": "数の双曲線正接（タンク）を計算する。結果は -1 から 1 の範囲になる。 これはfloat 型を対象とする版（std::tanhf）である。",
   "example": "float r = std::tanhf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "双曲線正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tanh"
  },
@@ -447,9 +447,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double tanhl(long double num);",
   "description": "数の双曲線正接（タンク）を計算する。結果は -1 から 1 の範囲になる。 これはlong double 型を対象とする版（std::tanhl）である。",
-  "example": "long double r = std::tanhl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::tanhl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "双曲線正接の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tanh"
  },
@@ -470,8 +470,8 @@ export const referenceAdvanced = [
   "syntax": "float expf(float num);",
   "description": "自然指数関数、すなわち e（ネイピア数）を引数の累乗した値を計算する。 これはfloat 型を対象とする版（std::expf）である。",
   "example": "float r = std::expf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "e の累乗の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/exp"
  },
@@ -480,9 +480,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double expl(long double num);",
   "description": "自然指数関数、すなわち e（ネイピア数）を引数の累乗した値を計算する。 これはlong double 型を対象とする版（std::expl）である。",
-  "example": "long double r = std::expl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::expl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "e の累乗の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/exp"
  },
@@ -503,8 +503,8 @@ export const referenceAdvanced = [
   "syntax": "float exp2f(float num);",
   "description": "2 を引数の累乗した値を計算する。 これはfloat 型を対象とする版（std::exp2f）である。",
   "example": "float r = std::exp2f(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "2 の累乗の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/exp2"
  },
@@ -513,9 +513,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double exp2l(long double num);",
   "description": "2 を引数の累乗した値を計算する。 これはlong double 型を対象とする版（std::exp2l）である。",
-  "example": "long double r = std::exp2l(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::exp2l(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "2 の累乗の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/exp2"
  },
@@ -525,8 +525,8 @@ export const referenceAdvanced = [
   "syntax": "double expm1(double num);",
   "description": "e を引数の累乗した値から 1 を引いた値を計算する。引数が 0 に近い場合でも、std::exp(x) - 1 より正確に計算できる。",
   "example": "double r = std::expm1(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "e の累乗から 1 を引いた値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/expm1"
  },
@@ -536,8 +536,8 @@ export const referenceAdvanced = [
   "syntax": "float expm1f(float num);",
   "description": "e を引数の累乗した値から 1 を引いた値を計算する。引数が 0 に近い場合でも、std::exp(x) - 1 より正確に計算できる。 これはfloat 型を対象とする版（std::expm1f）である。",
   "example": "float r = std::expm1f(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "e の累乗から 1 を引いた値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/expm1"
  },
@@ -546,9 +546,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double expm1l(long double num);",
   "description": "e を引数の累乗した値から 1 を引いた値を計算する。引数が 0 に近い場合でも、std::exp(x) - 1 より正確に計算できる。 これはlong double 型を対象とする版（std::expm1l）である。",
-  "example": "long double r = std::expm1l(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::expm1l(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "e の累乗から 1 を引いた値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/expm1"
  },
@@ -558,7 +558,7 @@ export const referenceAdvanced = [
   "syntax": "double frexp(double num, int* exp);",
   "description": "浮動小数点数を、正規化された小数部（仮数）と 2 の指数部に分解する。指数部は exp が指す int に格納される。",
   "example": "int e;\ndouble frac = std::frexp(8.0, &e);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "小数部（仮数）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/frexp"
@@ -569,7 +569,7 @@ export const referenceAdvanced = [
   "syntax": "float frexpf(float num, int* exp);",
   "description": "浮動小数点数を、正規化された小数部（仮数）と 2 の指数部に分解する。指数部は exp が指す int に格納される。 これはfloat 型を対象とする版（std::frexpf）である。",
   "example": "int e;\nfloat frac = std::frexpf(8.0f, &e);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "小数部（仮数）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/frexp"
@@ -580,7 +580,7 @@ export const referenceAdvanced = [
   "syntax": "long double frexpl(long double num, int* exp);",
   "description": "浮動小数点数を、正規化された小数部（仮数）と 2 の指数部に分解する。指数部は exp が指す int に格納される。 これはlong double 型を対象とする版（std::frexpl）である。",
   "example": "int e;\nlong double frac = std::frexpl(8.0L, &e);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "小数部（仮数）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/frexp"
@@ -589,7 +589,7 @@ export const referenceAdvanced = [
   "name": "std::ilogb",
   "category": "<cmath>",
   "syntax": "int ilogb(double num);",
-  "description": "浮動小数点数から偏りのない指数部を取り出し、符号付き整数として返す。基数に依存しない点が std::logb と異なる。",
+  "description": "浮動小数点数から偏りのない指数部を取り出し、符号付き整数として返す。std::logb との違いは、戻り値が浮動小数点型ではなく int である点である。",
   "example": "int r = std::ilogb(0.5);",
   "caution": "",
   "status": "supported",
@@ -600,10 +600,10 @@ export const referenceAdvanced = [
   "name": "std::ilogbf",
   "category": "<cmath>",
   "syntax": "int ilogbf(float num);",
-  "description": "浮動小数点数から偏りのない指数部を取り出し、符号付き整数として返す。基数に依存しない点が std::logb と異なる。 これはfloat 型を対象とする版（std::ilogbf）である。",
+  "description": "浮動小数点数から偏りのない指数部を取り出し、符号付き整数として返す。std::logb との違いは、戻り値が浮動小数点型ではなく int である点である。 これはfloat 型を対象とする版（std::ilogbf）である。",
   "example": "int r = std::ilogbf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果は整数型で返します",
+  "status": "supported",
   "returns": "指数部（int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/ilogb"
  },
@@ -611,10 +611,10 @@ export const referenceAdvanced = [
   "name": "std::ilogbl",
   "category": "<cmath>",
   "syntax": "int ilogbl(long double num);",
-  "description": "浮動小数点数から偏りのない指数部を取り出し、符号付き整数として返す。基数に依存しない点が std::logb と異なる。 これはlong double 型を対象とする版（std::ilogbl）である。",
+  "description": "浮動小数点数から偏りのない指数部を取り出し、符号付き整数として返す。std::logb との違いは、戻り値が浮動小数点型ではなく int である点である。 これはlong double 型を対象とする版（std::ilogbl）である。",
   "example": "int r = std::ilogbl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "指数部（int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/ilogb"
  },
@@ -635,8 +635,8 @@ export const referenceAdvanced = [
   "syntax": "float ldexpf(float num, int exp);",
   "description": "浮動小数点数に 2 の exp 乗を掛けた値を計算する。std::frexp の逆操作にあたる。 これはfloat 型を対象とする版（std::ldexpf）である。",
   "example": "float r = std::ldexpf(0.5, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "num × 2 の exp 乗",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/ldexp"
  },
@@ -645,9 +645,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double ldexpl(long double num, int exp);",
   "description": "浮動小数点数に 2 の exp 乗を掛けた値を計算する。std::frexp の逆操作にあたる。 これはlong double 型を対象とする版（std::ldexpl）である。",
-  "example": "long double r = std::ldexpl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::ldexpl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "num × 2 の exp 乗",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/ldexp"
  },
@@ -668,8 +668,8 @@ export const referenceAdvanced = [
   "syntax": "float logf(float num);",
   "description": "自然対数（e を底とする対数）を計算する。 これはfloat 型を対象とする版（std::logf）である。",
   "example": "float r = std::logf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "自然対数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log"
  },
@@ -678,9 +678,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double logl(long double num);",
   "description": "自然対数（e を底とする対数）を計算する。 これはlong double 型を対象とする版（std::logl）である。",
-  "example": "long double r = std::logl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::logl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "自然対数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log"
  },
@@ -701,8 +701,8 @@ export const referenceAdvanced = [
   "syntax": "float log10f(float num);",
   "description": "常用対数（10 を底とする対数）を計算する。 これはfloat 型を対象とする版（std::log10f）である。",
   "example": "float r = std::log10f(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "常用対数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log10"
  },
@@ -711,9 +711,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double log10l(long double num);",
   "description": "常用対数（10 を底とする対数）を計算する。 これはlong double 型を対象とする版（std::log10l）である。",
-  "example": "long double r = std::log10l(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::log10l(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "常用対数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log10"
  },
@@ -723,8 +723,8 @@ export const referenceAdvanced = [
   "syntax": "double log1p(double num);",
   "description": "1 + 引数 の自然対数を計算する。引数が 0 に近い場合でも、std::log(1 + x) より正確に計算できる。",
   "example": "double r = std::log1p(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ln(1 + 引数) の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log1p"
  },
@@ -734,8 +734,8 @@ export const referenceAdvanced = [
   "syntax": "float log1pf(float num);",
   "description": "1 + 引数 の自然対数を計算する。引数が 0 に近い場合でも、std::log(1 + x) より正確に計算できる。 これはfloat 型を対象とする版（std::log1pf）である。",
   "example": "float r = std::log1pf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ln(1 + 引数) の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log1p"
  },
@@ -744,9 +744,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double log1pl(long double num);",
   "description": "1 + 引数 の自然対数を計算する。引数が 0 に近い場合でも、std::log(1 + x) より正確に計算できる。 これはlong double 型を対象とする版（std::log1pl）である。",
-  "example": "long double r = std::log1pl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::log1pl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ln(1 + 引数) の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log1p"
  },
@@ -767,8 +767,8 @@ export const referenceAdvanced = [
   "syntax": "float log2f(float num);",
   "description": "2 を底とする対数（二進対数）を計算する。 これはfloat 型を対象とする版（std::log2f）である。",
   "example": "float r = std::log2f(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "2 を底とする対数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log2"
  },
@@ -777,9 +777,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double log2l(long double num);",
   "description": "2 を底とする対数（二進対数）を計算する。 これはlong double 型を対象とする版（std::log2l）である。",
-  "example": "long double r = std::log2l(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::log2l(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "2 を底とする対数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/log2"
  },
@@ -800,8 +800,8 @@ export const referenceAdvanced = [
   "syntax": "float logbf(float num);",
   "description": "浮動小数点数から偏りのない指数部を取り出し、浮動小数点数として返す。基数に依存しない指数が得られる。 これはfloat 型を対象とする版（std::logbf）である。",
   "example": "float r = std::logbf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "指数部（浮動小数点数）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/logb"
  },
@@ -810,9 +810,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double logbl(long double num);",
   "description": "浮動小数点数から偏りのない指数部を取り出し、浮動小数点数として返す。基数に依存しない指数が得られる。 これはlong double 型を対象とする版（std::logbl）である。",
-  "example": "long double r = std::logbl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::logbl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "指数部（浮動小数点数）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/logb"
  },
@@ -822,7 +822,7 @@ export const referenceAdvanced = [
   "syntax": "double modf(double num, double* iptr);",
   "description": "浮動小数点数を整数部と小数部に分解する。整数部は iptr が指す先に格納され、小数部が返される。どちらも元の数と同じ符号を持つ。",
   "example": "double i;\ndouble frac = std::modf(1.5, &i);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "小数部",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/modf"
@@ -833,7 +833,7 @@ export const referenceAdvanced = [
   "syntax": "float modff(float num, float* iptr);",
   "description": "浮動小数点数を整数部と小数部に分解する。整数部は iptr が指す先に格納され、小数部が返される。どちらも元の数と同じ符号を持つ。 これはfloat 型を対象とする版（std::modff）である。",
   "example": "float i;\nfloat frac = std::modff(1.5f, &i);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "小数部",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/modf"
@@ -844,7 +844,7 @@ export const referenceAdvanced = [
   "syntax": "long double modfl(long double num, long double* iptr);",
   "description": "浮動小数点数を整数部と小数部に分解する。整数部は iptr が指す先に格納され、小数部が返される。どちらも元の数と同じ符号を持つ。 これはlong double 型を対象とする版（std::modfl）である。",
   "example": "long double i;\nlong double frac = std::modfl(1.5L, &i);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "小数部",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/modf"
@@ -866,8 +866,8 @@ export const referenceAdvanced = [
   "syntax": "float scalbnf(float num, int exp);",
   "description": "浮動小数点数に FLT_RADIX（通常は 2）の exp 乗を掛けた値を計算する。 これはfloat 型を対象とする版（std::scalbnf）である。",
   "example": "float r = std::scalbnf(0.5, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "num × FLT_RADIX の exp 乗",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/scalbn"
  },
@@ -876,9 +876,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double scalbnl(long double num, int exp);",
   "description": "浮動小数点数に FLT_RADIX（通常は 2）の exp 乗を掛けた値を計算する。 これはlong double 型を対象とする版（std::scalbnl）である。",
-  "example": "long double r = std::scalbnl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::scalbnl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "num × FLT_RADIX の exp 乗",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/scalbn"
  },
@@ -899,8 +899,8 @@ export const referenceAdvanced = [
   "syntax": "float scalblnf(float num, long exp);",
   "description": "浮動小数点数に FLT_RADIX（通常は 2）の exp 乗を掛けた値を計算する。指数引数が long int 型である点が std::scalbn と異なる。 これはfloat 型を対象とする版（std::scalblnf）である。",
   "example": "float r = std::scalblnf(0.5, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "num × FLT_RADIX の exp 乗",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/scalbn"
  },
@@ -909,9 +909,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double scalblnl(long double num, long exp);",
   "description": "浮動小数点数に FLT_RADIX（通常は 2）の exp 乗を掛けた値を計算する。指数引数が long int 型である点が std::scalbn と異なる。 これはlong double 型を対象とする版（std::scalblnl）である。",
-  "example": "long double r = std::scalblnl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::scalblnl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "num × FLT_RADIX の exp 乗",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/scalbn"
  },
@@ -932,8 +932,8 @@ export const referenceAdvanced = [
   "syntax": "float cbrtf(float num);",
   "description": "数の立方根（3 乗根）を計算する。負の数にも使える。 これはfloat 型を対象とする版（std::cbrtf）である。",
   "example": "float r = std::cbrtf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "立方根の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/cbrt"
  },
@@ -942,9 +942,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double cbrtl(long double num);",
   "description": "数の立方根（3 乗根）を計算する。負の数にも使える。 これはlong double 型を対象とする版（std::cbrtl）である。",
-  "example": "long double r = std::cbrtl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::cbrtl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "立方根の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/cbrt"
  },
@@ -965,8 +965,8 @@ export const referenceAdvanced = [
   "syntax": "float fabsf(float num);",
   "description": "浮動小数点数の絶対値を計算する。 これはfloat 型を対象とする版（std::fabsf）である。",
   "example": "float r = std::fabsf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "絶対値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fabs"
  },
@@ -975,9 +975,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double fabsl(long double num);",
   "description": "浮動小数点数の絶対値を計算する。 これはlong double 型を対象とする版（std::fabsl）である。",
-  "example": "long double r = std::fabsl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::fabsl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "絶対値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fabs"
  },
@@ -998,8 +998,8 @@ export const referenceAdvanced = [
   "syntax": "float hypotf(float x, float y);",
   "description": "2 つ（または 3 つ）の数の二乗和の平方根、すなわち直角三角形の斜辺の長さを、途中のオーバーフローを避けて計算する。 これはfloat 型を対象とする版（std::hypotf）である。",
   "example": "float r = std::hypotf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "斜辺の長さ",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/hypot"
  },
@@ -1008,16 +1008,16 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double hypotl(long double x, long double y);",
   "description": "2 つ（または 3 つ）の数の二乗和の平方根、すなわち直角三角形の斜辺の長さを、途中のオーバーフローを避けて計算する。 これはlong double 型を対象とする版（std::hypotl）である。",
-  "example": "long double r = std::hypotl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::hypotl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "斜辺の長さ",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/hypot"
  },
  {
   "name": "std::pow",
   "category": "<cmath>",
-  "syntax": "double pow(double base, int exp);",
+  "syntax": "double pow(double base, double exp);",
   "description": "数を指定した指数で累乗した値を計算する。",
   "example": "double r = std::pow(0.5, 2);",
   "caution": "",
@@ -1031,8 +1031,8 @@ export const referenceAdvanced = [
   "syntax": "float powf(float base, float exp);",
   "description": "数を指定した指数で累乗した値を計算する。 これはfloat 型を対象とする版（std::powf）である。",
   "example": "float r = std::powf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "累乗の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/pow"
  },
@@ -1041,9 +1041,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double powl(long double base, long double exp);",
   "description": "数を指定した指数で累乗した値を計算する。 これはlong double 型を対象とする版（std::powl）である。",
-  "example": "long double r = std::powl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::powl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "累乗の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/pow"
  },
@@ -1064,8 +1064,8 @@ export const referenceAdvanced = [
   "syntax": "float sqrtf(float num);",
   "description": "数の平方根を計算する。引数が負の場合、定義域エラーになる。 これはfloat 型を対象とする版（std::sqrtf）である。",
   "example": "float r = std::sqrtf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "平方根の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/sqrt"
  },
@@ -1074,9 +1074,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double sqrtl(long double num);",
   "description": "数の平方根を計算する。引数が負の場合、定義域エラーになる。 これはlong double 型を対象とする版（std::sqrtl）である。",
-  "example": "long double r = std::sqrtl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::sqrtl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "平方根の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/sqrt"
  },
@@ -1086,8 +1086,8 @@ export const referenceAdvanced = [
   "syntax": "double erf(double num);",
   "description": "誤差関数 erf(x) を計算する特殊関数。",
   "example": "double r = std::erf(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "誤差関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/erf"
  },
@@ -1097,8 +1097,8 @@ export const referenceAdvanced = [
   "syntax": "float erff(float num);",
   "description": "誤差関数 erf(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::erff）である。",
   "example": "float r = std::erff(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "誤差関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/erf"
  },
@@ -1107,9 +1107,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double erfl(long double num);",
   "description": "誤差関数 erf(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::erfl）である。",
-  "example": "long double r = std::erfl(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::erfl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "誤差関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/erf"
  },
@@ -1119,8 +1119,8 @@ export const referenceAdvanced = [
   "syntax": "double erfc(double num);",
   "description": "相補誤差関数 erfc(x) = 1 - erf(x) を計算する特殊関数。",
   "example": "double r = std::erfc(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "相補誤差関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/erfc"
  },
@@ -1130,8 +1130,8 @@ export const referenceAdvanced = [
   "syntax": "float erfcf(float num);",
   "description": "相補誤差関数 erfc(x) = 1 - erf(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::erfcf）である。",
   "example": "float r = std::erfcf(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "相補誤差関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/erfc"
  },
@@ -1140,9 +1140,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double erfcl(long double num);",
   "description": "相補誤差関数 erfc(x) = 1 - erf(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::erfcl）である。",
-  "example": "long double r = std::erfcl(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::erfcl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "相補誤差関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/erfc"
  },
@@ -1152,8 +1152,8 @@ export const referenceAdvanced = [
   "syntax": "double lgamma(double num);",
   "description": "ガンマ関数の絶対値の自然対数を計算する特殊関数。",
   "example": "double r = std::lgamma(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ln|Γ(x)| の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/lgamma"
  },
@@ -1163,8 +1163,8 @@ export const referenceAdvanced = [
   "syntax": "float lgammaf(float num);",
   "description": "ガンマ関数の絶対値の自然対数を計算する特殊関数。 これはfloat 型を対象とする版（std::lgammaf）である。",
   "example": "float r = std::lgammaf(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ln|Γ(x)| の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/lgamma"
  },
@@ -1173,9 +1173,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double lgammal(long double num);",
   "description": "ガンマ関数の絶対値の自然対数を計算する特殊関数。 これはlong double 型を対象とする版（std::lgammal）である。",
-  "example": "long double r = std::lgammal(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::lgammal(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ln|Γ(x)| の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/lgamma"
  },
@@ -1185,8 +1185,8 @@ export const referenceAdvanced = [
   "syntax": "double tgamma(double num);",
   "description": "ガンマ関数 Γ(x) を計算する特殊関数。",
   "example": "double r = std::tgamma(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ガンマ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tgamma"
  },
@@ -1196,8 +1196,8 @@ export const referenceAdvanced = [
   "syntax": "float tgammaf(float num);",
   "description": "ガンマ関数 Γ(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::tgammaf）である。",
   "example": "float r = std::tgammaf(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ガンマ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tgamma"
  },
@@ -1206,9 +1206,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double tgammal(long double num);",
   "description": "ガンマ関数 Γ(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::tgammal）である。",
-  "example": "long double r = std::tgammal(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::tgammal(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ガンマ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/tgamma"
  },
@@ -1229,8 +1229,8 @@ export const referenceAdvanced = [
   "syntax": "float ceilf(float num);",
   "description": "引数以上の最小の整数値（天井）を浮動小数点数として返す。 これはfloat 型を対象とする版（std::ceilf）である。",
   "example": "float r = std::ceilf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "切り上げた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/ceil"
  },
@@ -1239,9 +1239,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double ceill(long double num);",
   "description": "引数以上の最小の整数値（天井）を浮動小数点数として返す。 これはlong double 型を対象とする版（std::ceill）である。",
-  "example": "long double r = std::ceill(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::ceill(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "切り上げた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/ceil"
  },
@@ -1262,8 +1262,8 @@ export const referenceAdvanced = [
   "syntax": "float floorf(float num);",
   "description": "引数以下の最大の整数値（床）を浮動小数点数として返す。 これはfloat 型を対象とする版（std::floorf）である。",
   "example": "float r = std::floorf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "切り捨てた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/floor"
  },
@@ -1272,9 +1272,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double floorl(long double num);",
   "description": "引数以下の最大の整数値（床）を浮動小数点数として返す。 これはlong double 型を対象とする版（std::floorl）である。",
-  "example": "long double r = std::floorl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::floorl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "切り捨てた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/floor"
  },
@@ -1295,8 +1295,8 @@ export const referenceAdvanced = [
   "syntax": "float nearbyintf(float num);",
   "description": "現在の丸めモードに従って、浮動小数点数を最も近い整数値に丸める。不正確例外を発生させない点が std::rint と異なる。 これはfloat 型を対象とする版（std::nearbyintf）である。",
   "example": "float r = std::nearbyintf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "丸めた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nearbyint"
  },
@@ -1305,9 +1305,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double nearbyintl(long double num);",
   "description": "現在の丸めモードに従って、浮動小数点数を最も近い整数値に丸める。不正確例外を発生させない点が std::rint と異なる。 これはlong double 型を対象とする版（std::nearbyintl）である。",
-  "example": "long double r = std::nearbyintl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::nearbyintl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nearbyint"
  },
@@ -1328,8 +1328,8 @@ export const referenceAdvanced = [
   "syntax": "float rintf(float num);",
   "description": "現在の丸めモードに従って、浮動小数点数を最も近い整数値に丸める。結果が引数と異なる場合、不正確例外が発生しうる。 これはfloat 型を対象とする版（std::rintf）である。",
   "example": "float r = std::rintf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "丸めた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/rint"
  },
@@ -1338,9 +1338,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double rintl(long double num);",
   "description": "現在の丸めモードに従って、浮動小数点数を最も近い整数値に丸める。結果が引数と異なる場合、不正確例外が発生しうる。 これはlong double 型を対象とする版（std::rintl）である。",
-  "example": "long double r = std::rintl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::rintl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/rint"
  },
@@ -1361,8 +1361,8 @@ export const referenceAdvanced = [
   "syntax": "long lrintf(float num);",
   "description": "現在の丸めモードで丸めた整数値を long int 型で返す。std::rint の整数版。 これはfloat 型を対象とする版（std::lrintf）である。",
   "example": "long r = std::lrintf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果は整数型で返します",
+  "status": "supported",
   "returns": "丸めた値（long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/rint"
  },
@@ -1372,8 +1372,8 @@ export const referenceAdvanced = [
   "syntax": "long lrintl(long double num);",
   "description": "現在の丸めモードで丸めた整数値を long int 型で返す。std::rint の整数版。 これはlong double 型を対象とする版（std::lrintl）である。",
   "example": "long r = std::lrintl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた値（long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/rint"
  },
@@ -1394,8 +1394,8 @@ export const referenceAdvanced = [
   "syntax": "long long llrintf(float num);",
   "description": "現在の丸めモードで丸めた整数値を long long int 型で返す。std::rint の整数版。 これはfloat 型を対象とする版（std::llrintf）である。",
   "example": "long long r = std::llrintf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果は整数型で返します",
+  "status": "supported",
   "returns": "丸めた値（long long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/rint"
  },
@@ -1405,8 +1405,8 @@ export const referenceAdvanced = [
   "syntax": "long long llrintl(long double num);",
   "description": "現在の丸めモードで丸めた整数値を long long int 型で返す。std::rint の整数版。 これはlong double 型を対象とする版（std::llrintl）である。",
   "example": "long long r = std::llrintl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた値（long long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/rint"
  },
@@ -1427,8 +1427,8 @@ export const referenceAdvanced = [
   "syntax": "float roundf(float num);",
   "description": "浮動小数点数を最も近い整数値に丸め、ちょうど中間の場合は 0 から遠い方に丸める。結果は浮動小数点数で返る。 これはfloat 型を対象とする版（std::roundf）である。",
   "example": "float r = std::roundf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "丸めた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/round"
  },
@@ -1437,9 +1437,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double roundl(long double num);",
   "description": "浮動小数点数を最も近い整数値に丸め、ちょうど中間の場合は 0 から遠い方に丸める。結果は浮動小数点数で返る。 これはlong double 型を対象とする版（std::roundl）である。",
-  "example": "long double r = std::roundl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::roundl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/round"
  },
@@ -1460,8 +1460,8 @@ export const referenceAdvanced = [
   "syntax": "long lroundf(float num);",
   "description": "浮動小数点数を最も近い整数値に丸め（中間は 0 から遠い方）、long int 型で返す。 これはfloat 型を対象とする版（std::lroundf）である。",
   "example": "long r = std::lroundf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果は整数型で返します",
+  "status": "supported",
   "returns": "丸めた値（long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/round"
  },
@@ -1471,8 +1471,8 @@ export const referenceAdvanced = [
   "syntax": "long lroundl(long double num);",
   "description": "浮動小数点数を最も近い整数値に丸め（中間は 0 から遠い方）、long int 型で返す。 これはlong double 型を対象とする版（std::lroundl）である。",
   "example": "long r = std::lroundl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた値（long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/round"
  },
@@ -1493,8 +1493,8 @@ export const referenceAdvanced = [
   "syntax": "long long llroundf(float num);",
   "description": "浮動小数点数を最も近い整数値に丸め（中間は 0 から遠い方）、long long int 型で返す。 これはfloat 型を対象とする版（std::llroundf）である。",
   "example": "long long r = std::llroundf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果は整数型で返します",
+  "status": "supported",
   "returns": "丸めた値（long long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/round"
  },
@@ -1504,8 +1504,8 @@ export const referenceAdvanced = [
   "syntax": "long long llroundl(long double num);",
   "description": "浮動小数点数を最も近い整数値に丸め（中間は 0 から遠い方）、long long int 型で返す。 これはlong double 型を対象とする版（std::llroundl）である。",
   "example": "long long r = std::llroundl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "丸めた値（long long int）",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/round"
  },
@@ -1526,8 +1526,8 @@ export const referenceAdvanced = [
   "syntax": "float truncf(float num);",
   "description": "0 に近い方の整数値へ切り捨てる（小数部を取り除く）。 これはfloat 型を対象とする版（std::truncf）である。",
   "example": "float r = std::truncf(0.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "切り捨てた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/trunc"
  },
@@ -1536,9 +1536,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double truncl(long double num);",
   "description": "0 に近い方の整数値へ切り捨てる（小数部を取り除く）。 これはlong double 型を対象とする版（std::truncl）である。",
-  "example": "long double r = std::truncl(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::truncl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "切り捨てた整数値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/trunc"
  },
@@ -1559,8 +1559,8 @@ export const referenceAdvanced = [
   "syntax": "float fmodf(float x, float y);",
   "description": "浮動小数点数の割り算 x / y の剰余を計算する。結果は x と同じ符号を持ち、絶対値は y 未満になる。 これはfloat 型を対象とする版（std::fmodf）である。",
   "example": "float r = std::fmodf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fmod"
  },
@@ -1569,9 +1569,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double fmodl(long double x, long double y);",
   "description": "浮動小数点数の割り算 x / y の剰余を計算する。結果は x と同じ符号を持ち、絶対値は y 未満になる。 これはlong double 型を対象とする版（std::fmodl）である。",
-  "example": "long double r = std::fmodl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::fmodl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fmod"
  },
@@ -1592,8 +1592,8 @@ export const referenceAdvanced = [
   "syntax": "float remainderf(float x, float y);",
   "description": "割り算 x / y の剰余を、商を最も近い整数に丸めて（IEEE 754 方式で）計算する。結果の符号は商の丸め方で決まる。 これはfloat 型を対象とする版（std::remainderf）である。",
   "example": "float r = std::remainderf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/remainder"
  },
@@ -1602,9 +1602,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double remainderl(long double x, long double y);",
   "description": "割り算 x / y の剰余を、商を最も近い整数に丸めて（IEEE 754 方式で）計算する。結果の符号は商の丸め方で決まる。 これはlong double 型を対象とする版（std::remainderl）である。",
-  "example": "long double r = std::remainderl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::remainderl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/remainder"
  },
@@ -1614,7 +1614,7 @@ export const referenceAdvanced = [
   "syntax": "double remquo(double x, double y, int* quo);",
   "description": "std::remainder と同じ剰余を計算し、あわせて商の下位ビット（符号と下位 3 ビット以上）を quo が指す int に格納する。",
   "example": "int q;\ndouble r = std::remquo(5.0, 2.0, &q);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/remquo"
@@ -1625,7 +1625,7 @@ export const referenceAdvanced = [
   "syntax": "float remquof(float x, float y, int* quo);",
   "description": "std::remainder と同じ剰余を計算し、あわせて商の下位ビット（符号と下位 3 ビット以上）を quo が指す int に格納する。 これはfloat 型を対象とする版（std::remquof）である。",
   "example": "int q;\nfloat r = std::remquof(5.0f, 2.0f, &q);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/remquo"
@@ -1636,7 +1636,7 @@ export const referenceAdvanced = [
   "syntax": "long double remquol(long double x, long double y, int* quo);",
   "description": "std::remainder と同じ剰余を計算し、あわせて商の下位ビット（符号と下位 3 ビット以上）を quo が指す int に格納する。 これはlong double 型を対象とする版（std::remquol）である。",
   "example": "int q;\nlong double r = std::remquol(5.0L, 2.0L, &q);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "ポインタ経由の出力引数を使うため未対応です",
   "status": "unsupported",
   "returns": "剰余",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/remquo"
@@ -1658,8 +1658,8 @@ export const referenceAdvanced = [
   "syntax": "float copysignf(float mag, float sgn);",
   "description": "一方の数の絶対値に、もう一方の数の符号を付けた値を返す。 これはfloat 型を対象とする版（std::copysignf）である。",
   "example": "float r = std::copysignf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "符号を付け替えた値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/copysign"
  },
@@ -1668,9 +1668,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double copysignl(long double mag, long double sgn);",
   "description": "一方の数の絶対値に、もう一方の数の符号を付けた値を返す。 これはlong double 型を対象とする版（std::copysignl）である。",
-  "example": "long double r = std::copysignl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::copysignl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "符号を付け替えた値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/copysign"
  },
@@ -1691,8 +1691,8 @@ export const referenceAdvanced = [
   "syntax": "float nanf(const char* arg);",
   "description": "文字列引数に対応する quiet NaN（静かな非数）を生成する。引数は NaN の識別子として解釈される。 これはfloat 型を対象とする版（std::nanf）である。",
   "example": "float x = std::nanf(\"1\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "quiet NaN の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nan"
  },
@@ -1701,9 +1701,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double nanl(const char* arg);",
   "description": "文字列引数に対応する quiet NaN（静かな非数）を生成する。引数は NaN の識別子として解釈される。 これはlong double 型を対象とする版（std::nanl）である。",
-  "example": "long double x = std::nanl(\"1\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double x = std::nanl(\"1\");",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "quiet NaN の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nan"
  },
@@ -1724,8 +1724,8 @@ export const referenceAdvanced = [
   "syntax": "float nextafterf(float from, float to);",
   "description": "from の次に表現可能な浮動小数点値を、to の方向に向けて返す。表現可能な値の列挙に使う。 これはfloat 型を対象とする版（std::nextafterf）である。",
   "example": "float r = std::nextafterf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "次の表現可能な値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nextafter"
  },
@@ -1734,16 +1734,16 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double nextafterl(long double from, long double to);",
   "description": "from の次に表現可能な浮動小数点値を、to の方向に向けて返す。表現可能な値の列挙に使う。 これはlong double 型を対象とする版（std::nextafterl）である。",
-  "example": "long double r = std::nextafterl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::nextafterl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "次の表現可能な値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nextafter"
  },
  {
   "name": "std::nexttoward",
   "category": "<cmath>",
-  "syntax": "float nexttoward(float from, long double to);",
+  "syntax": "double nexttoward(double from, long double to);",
   "description": "from の次に表現可能な浮動小数点値を、to の方向に向けて返す。to が long double 型である点が std::nextafter と異なる。",
   "example": "float r = std::nexttoward(0.5, 2);",
   "caution": "",
@@ -1757,8 +1757,8 @@ export const referenceAdvanced = [
   "syntax": "float nexttowardf(float from, long double to);",
   "description": "from の次に表現可能な浮動小数点値を、to の方向に向けて返す。to が long double 型である点が std::nextafter と異なる。 これはfloat 型を対象とする版（std::nexttowardf）である。",
   "example": "float r = std::nexttowardf(0.5, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "次の表現可能な値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nextafter"
  },
@@ -1767,9 +1767,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double nexttowardl(long double from, long double to);",
   "description": "from の次に表現可能な浮動小数点値を、to の方向に向けて返す。to が long double 型である点が std::nextafter と異なる。 これはlong double 型を対象とする版（std::nexttowardl）である。",
-  "example": "long double r = std::nexttowardl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::nexttowardl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "次の表現可能な値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/nextafter"
  },
@@ -1790,8 +1790,8 @@ export const referenceAdvanced = [
   "syntax": "float fdimf(float x, float y);",
   "description": "2 つの数の正の差、すなわち x > y のとき x - y、それ以外のとき 0 を返す。 これはfloat 型を対象とする版（std::fdimf）である。",
   "example": "float r = std::fdimf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "正の差",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fdim"
  },
@@ -1800,9 +1800,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double fdiml(long double x, long double y);",
   "description": "2 つの数の正の差、すなわち x > y のとき x - y、それ以外のとき 0 を返す。 これはlong double 型を対象とする版（std::fdiml）である。",
-  "example": "long double r = std::fdiml(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::fdiml(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "正の差",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fdim"
  },
@@ -1823,8 +1823,8 @@ export const referenceAdvanced = [
   "syntax": "float fmaxf(float x, float y);",
   "description": "2 つの浮動小数点数のうち大きい方を返す。一方が NaN の場合、もう一方の数を返す。 これはfloat 型を対象とする版（std::fmaxf）である。",
   "example": "float r = std::fmaxf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "大きい方の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fmax"
  },
@@ -1833,9 +1833,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double fmaxl(long double x, long double y);",
   "description": "2 つの浮動小数点数のうち大きい方を返す。一方が NaN の場合、もう一方の数を返す。 これはlong double 型を対象とする版（std::fmaxl）である。",
-  "example": "long double r = std::fmaxl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::fmaxl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "大きい方の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fmax"
  },
@@ -1856,8 +1856,8 @@ export const referenceAdvanced = [
   "syntax": "float fminf(float x, float y);",
   "description": "2 つの浮動小数点数のうち小さい方を返す。一方が NaN の場合、もう一方の数を返す。 これはfloat 型を対象とする版（std::fminf）である。",
   "example": "float r = std::fminf(0.5, 0.25);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "小さい方の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fmin"
  },
@@ -1866,9 +1866,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double fminl(long double x, long double y);",
   "description": "2 つの浮動小数点数のうち小さい方を返す。一方が NaN の場合、もう一方の数を返す。 これはlong double 型を対象とする版（std::fminl）である。",
-  "example": "long double r = std::fminl(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::fminl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "小さい方の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fmin"
  },
@@ -1878,8 +1878,8 @@ export const referenceAdvanced = [
   "syntax": "double fma(double x, double y, double z);",
   "description": "x * y + z を、途中で丸めずに単一の演算として計算する（融合積和演算）。",
   "example": "double r = std::fma(0.5, 0.25, 1.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "積と和を単一丸めで計算します（厳密演算）",
+  "status": "supported",
   "returns": "x * y + z の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fma"
  },
@@ -1889,8 +1889,8 @@ export const referenceAdvanced = [
   "syntax": "float fmaf(float x, float y, float z);",
   "description": "x * y + z を、途中で丸めずに単一の演算として計算する（融合積和演算）。 これはfloat 型を対象とする版（std::fmaf）である。",
   "example": "float r = std::fmaf(0.5, 0.25, 1.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "x * y + z の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fma"
  },
@@ -1899,9 +1899,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double fmal(long double x, long double y, long double z);",
   "description": "x * y + z を、途中で丸めずに単一の演算として計算する（融合積和演算）。 これはlong double 型を対象とする版（std::fmal）である。",
-  "example": "long double r = std::fmal(2, 2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::fmal(2, 2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "x * y + z の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/math/fma"
  },
@@ -1911,8 +1911,8 @@ export const referenceAdvanced = [
   "syntax": "double lerp(double a, double b, double t);",
   "description": "2 つの値の間を引数 t で線形補間する。t が 0 のとき a、1 のとき b を返す。",
   "example": "double r = std::lerp(0.5, 0.25, 1.5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "補間した値",
   "source": "https://en.cppreference.com/w/cpp/numeric/lerp"
  },
@@ -2054,8 +2054,8 @@ export const referenceAdvanced = [
   "syntax": "double assoc_laguerre(unsigned int n, unsigned int m, double x);",
   "description": "随伴ラゲール多項式を計算する特殊関数。",
   "example": "double r = std::assoc_laguerre(2, 2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "x < 0 でも多項式の値を返します（libstdc++ は std::domain_error を投げます）",
+  "status": "supported",
   "returns": "随伴ラゲール多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/assoc_laguerre"
  },
@@ -2065,8 +2065,8 @@ export const referenceAdvanced = [
   "syntax": "float assoc_laguerref(unsigned int n, unsigned int m, float x);",
   "description": "随伴ラゲール多項式を計算する特殊関数。 これはfloat 型を対象とする版（std::assoc_laguerref）である。",
   "example": "float r = std::assoc_laguerref(2, 2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "随伴ラゲール多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/assoc_laguerre"
  },
@@ -2075,9 +2075,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double assoc_laguerrel(unsigned int n, unsigned int m, long double x);",
   "description": "随伴ラゲール多項式を計算する特殊関数。 これはlong double 型を対象とする版（std::assoc_laguerrel）である。",
-  "example": "long double r = std::assoc_laguerrel(2, 2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::assoc_laguerrel(2, 2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "随伴ラゲール多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/assoc_laguerre"
  },
@@ -2087,8 +2087,8 @@ export const referenceAdvanced = [
   "syntax": "double assoc_legendre(unsigned int n, unsigned int m, double x);",
   "description": "随伴ルジャンドル関数を計算する特殊関数。",
   "example": "double r = std::assoc_legendre(2, 2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "随伴ルジャンドル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/assoc_legendre"
  },
@@ -2098,8 +2098,8 @@ export const referenceAdvanced = [
   "syntax": "float assoc_legendref(unsigned int n, unsigned int m, float x);",
   "description": "随伴ルジャンドル関数を計算する特殊関数。 これはfloat 型を対象とする版（std::assoc_legendref）である。",
   "example": "float r = std::assoc_legendref(2, 2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "随伴ルジャンドル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/assoc_legendre"
  },
@@ -2108,9 +2108,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double assoc_legendrel(unsigned int n, unsigned int m, long double x);",
   "description": "随伴ルジャンドル関数を計算する特殊関数。 これはlong double 型を対象とする版（std::assoc_legendrel）である。",
-  "example": "long double r = std::assoc_legendrel(2, 2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::assoc_legendrel(2, 2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "随伴ルジャンドル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/assoc_legendre"
  },
@@ -2120,8 +2120,8 @@ export const referenceAdvanced = [
   "syntax": "double beta(double x, double y);",
   "description": "ベータ関数 B(x, y) を計算する特殊関数。",
   "example": "double r = std::beta(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "符号は Γ 関数の符号を含む数学的定義に従います（libstdc++ の実装は符号を返しません）",
+  "status": "supported",
   "returns": "ベータ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/beta"
  },
@@ -2131,8 +2131,8 @@ export const referenceAdvanced = [
   "syntax": "float betaf(float x, float y);",
   "description": "ベータ関数 B(x, y) を計算する特殊関数。 これはfloat 型を対象とする版（std::betaf）である。",
   "example": "float r = std::betaf(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ベータ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/beta"
  },
@@ -2141,9 +2141,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double betal(long double x, long double y);",
   "description": "ベータ関数 B(x, y) を計算する特殊関数。 これはlong double 型を対象とする版（std::betal）である。",
-  "example": "long double r = std::betal(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::betal(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ベータ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/beta"
  },
@@ -2153,8 +2153,8 @@ export const referenceAdvanced = [
   "syntax": "double comp_ellint_1(double k);",
   "description": "第 1 種完全楕円積分 K(k) を計算する特殊関数。",
   "example": "double r = std::comp_ellint_1(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_1"
  },
@@ -2164,8 +2164,8 @@ export const referenceAdvanced = [
   "syntax": "float comp_ellint_1f(float k);",
   "description": "第 1 種完全楕円積分 K(k) を計算する特殊関数。 これはfloat 型を対象とする版（std::comp_ellint_1f）である。",
   "example": "float r = std::comp_ellint_1f(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_1"
  },
@@ -2174,9 +2174,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double comp_ellint_1l(long double k);",
   "description": "第 1 種完全楕円積分 K(k) を計算する特殊関数。 これはlong double 型を対象とする版（std::comp_ellint_1l）である。",
-  "example": "long double r = std::comp_ellint_1l(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::comp_ellint_1l(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_1"
  },
@@ -2186,8 +2186,8 @@ export const referenceAdvanced = [
   "syntax": "double comp_ellint_2(double k);",
   "description": "第 2 種完全楕円積分 E(k) を計算する特殊関数。",
   "example": "double r = std::comp_ellint_2(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_2"
  },
@@ -2197,8 +2197,8 @@ export const referenceAdvanced = [
   "syntax": "float comp_ellint_2f(float k);",
   "description": "第 2 種完全楕円積分 E(k) を計算する特殊関数。 これはfloat 型を対象とする版（std::comp_ellint_2f）である。",
   "example": "float r = std::comp_ellint_2f(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_2"
  },
@@ -2207,9 +2207,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double comp_ellint_2l(long double k);",
   "description": "第 2 種完全楕円積分 E(k) を計算する特殊関数。 これはlong double 型を対象とする版（std::comp_ellint_2l）である。",
-  "example": "long double r = std::comp_ellint_2l(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::comp_ellint_2l(0.5);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_2"
  },
@@ -2219,8 +2219,8 @@ export const referenceAdvanced = [
   "syntax": "double comp_ellint_3(double k, double nu);",
   "description": "第 3 種完全楕円積分 Π(k, ν) を計算する特殊関数。",
   "example": "double r = std::comp_ellint_3(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "主値が必要な領域は停止します（libstdc++ の std::domain_error に対応します）",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_3"
  },
@@ -2230,8 +2230,8 @@ export const referenceAdvanced = [
   "syntax": "float comp_ellint_3f(float k, float nu);",
   "description": "第 3 種完全楕円積分 Π(k, ν) を計算する特殊関数。 これはfloat 型を対象とする版（std::comp_ellint_3f）である。",
   "example": "float r = std::comp_ellint_3f(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_3"
  },
@@ -2240,9 +2240,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double comp_ellint_3l(long double k, long double nu);",
   "description": "第 3 種完全楕円積分 Π(k, ν) を計算する特殊関数。 これはlong double 型を対象とする版（std::comp_ellint_3l）である。",
-  "example": "long double r = std::comp_ellint_3l(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::comp_ellint_3l(0.5, 0.25);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/comp_ellint_3"
  },
@@ -2252,8 +2252,8 @@ export const referenceAdvanced = [
   "syntax": "double cyl_bessel_i(double nu, double x);",
   "description": "第 1 種の変形円柱ベッセル関数 Iν(x) を計算する特殊関数。",
   "example": "double r = std::cyl_bessel_i(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります",
+  "status": "supported",
   "returns": "変形ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_i"
  },
@@ -2263,8 +2263,8 @@ export const referenceAdvanced = [
   "syntax": "float cyl_bessel_if(float nu, float x);",
   "description": "第 1 種の変形円柱ベッセル関数 Iν(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::cyl_bessel_if）である。",
   "example": "float r = std::cyl_bessel_if(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "変形ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_i"
  },
@@ -2273,9 +2273,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double cyl_bessel_il(long double nu, long double x);",
   "description": "第 1 種の変形円柱ベッセル関数 Iν(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::cyl_bessel_il）である。",
-  "example": "long double r = std::cyl_bessel_il(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::cyl_bessel_il(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "変形ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_i"
  },
@@ -2285,8 +2285,8 @@ export const referenceAdvanced = [
   "syntax": "double cyl_bessel_j(double nu, double x);",
   "description": "第 1 種円柱ベッセル関数 Jν(x) を計算する特殊関数。",
   "example": "double r = std::cyl_bessel_j(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります",
+  "status": "supported",
   "returns": "ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_j"
  },
@@ -2296,8 +2296,8 @@ export const referenceAdvanced = [
   "syntax": "float cyl_bessel_jf(float nu, float x);",
   "description": "第 1 種円柱ベッセル関数 Jν(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::cyl_bessel_jf）である。",
   "example": "float r = std::cyl_bessel_jf(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_j"
  },
@@ -2306,9 +2306,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double cyl_bessel_jl(long double nu, long double x);",
   "description": "第 1 種円柱ベッセル関数 Jν(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::cyl_bessel_jl）である。",
-  "example": "long double r = std::cyl_bessel_jl(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::cyl_bessel_jl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_j"
  },
@@ -2318,8 +2318,8 @@ export const referenceAdvanced = [
   "syntax": "double cyl_bessel_k(double nu, double x);",
   "description": "第 2 種の変形円柱ベッセル関数 Kν(x) を計算する特殊関数。",
   "example": "double r = std::cyl_bessel_k(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります",
+  "status": "supported",
   "returns": "変形ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_k"
  },
@@ -2329,8 +2329,8 @@ export const referenceAdvanced = [
   "syntax": "float cyl_bessel_kf(float nu, float x);",
   "description": "第 2 種の変形円柱ベッセル関数 Kν(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::cyl_bessel_kf）である。",
   "example": "float r = std::cyl_bessel_kf(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "変形ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_k"
  },
@@ -2339,9 +2339,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double cyl_bessel_kl(long double nu, long double x);",
   "description": "第 2 種の変形円柱ベッセル関数 Kν(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::cyl_bessel_kl）である。",
-  "example": "long double r = std::cyl_bessel_kl(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::cyl_bessel_kl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "変形ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_bessel_k"
  },
@@ -2351,8 +2351,8 @@ export const referenceAdvanced = [
   "syntax": "double cyl_neumann(double nu, double x);",
   "description": "円柱ノイマン関数（第 2 種円柱ベッセル関数）Yν(x) を計算する特殊関数。",
   "example": "double r = std::cyl_neumann(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります",
+  "status": "supported",
   "returns": "ノイマン関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_neumann"
  },
@@ -2362,8 +2362,8 @@ export const referenceAdvanced = [
   "syntax": "float cyl_neumannf(float nu, float x);",
   "description": "円柱ノイマン関数（第 2 種円柱ベッセル関数）Yν(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::cyl_neumannf）である。",
   "example": "float r = std::cyl_neumannf(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ノイマン関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_neumann"
  },
@@ -2372,9 +2372,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double cyl_neumannl(long double nu, long double x);",
   "description": "円柱ノイマン関数（第 2 種円柱ベッセル関数）Yν(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::cyl_neumannl）である。",
-  "example": "long double r = std::cyl_neumannl(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::cyl_neumannl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ノイマン関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/cyl_neumann"
  },
@@ -2384,8 +2384,8 @@ export const referenceAdvanced = [
   "syntax": "double ellint_1(double k, double phi);",
   "description": "第 1 種不完全楕円積分 F(k, φ) を計算する特殊関数。",
   "example": "double r = std::ellint_1(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_1"
  },
@@ -2395,8 +2395,8 @@ export const referenceAdvanced = [
   "syntax": "float ellint_1f(float k, float phi);",
   "description": "第 1 種不完全楕円積分 F(k, φ) を計算する特殊関数。 これはfloat 型を対象とする版（std::ellint_1f）である。",
   "example": "float r = std::ellint_1f(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_1"
  },
@@ -2405,9 +2405,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double ellint_1l(long double k, long double phi);",
   "description": "第 1 種不完全楕円積分 F(k, φ) を計算する特殊関数。 これはlong double 型を対象とする版（std::ellint_1l）である。",
-  "example": "long double r = std::ellint_1l(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::ellint_1l(0.5, 0.25);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_1"
  },
@@ -2417,8 +2417,8 @@ export const referenceAdvanced = [
   "syntax": "double ellint_2(double k, double phi);",
   "description": "第 2 種不完全楕円積分 E(k, φ) を計算する特殊関数。",
   "example": "double r = std::ellint_2(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_2"
  },
@@ -2428,8 +2428,8 @@ export const referenceAdvanced = [
   "syntax": "float ellint_2f(float k, float phi);",
   "description": "第 2 種不完全楕円積分 E(k, φ) を計算する特殊関数。 これはfloat 型を対象とする版（std::ellint_2f）である。",
   "example": "float r = std::ellint_2f(0.5, 0.25);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_2"
  },
@@ -2438,9 +2438,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double ellint_2l(long double k, long double phi);",
   "description": "第 2 種不完全楕円積分 E(k, φ) を計算する特殊関数。 これはlong double 型を対象とする版（std::ellint_2l）である。",
-  "example": "long double r = std::ellint_2l(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::ellint_2l(0.5, 0.25);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_2"
  },
@@ -2450,8 +2450,8 @@ export const referenceAdvanced = [
   "syntax": "double ellint_3(double k, double nu, double phi);",
   "description": "第 3 種不完全楕円積分 Π(k, ν, φ) を計算する特殊関数。",
   "example": "double r = std::ellint_3(0.5, 0.25, 1.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "主値が必要な領域は停止します（libstdc++ の std::domain_error に対応します）",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_3"
  },
@@ -2461,8 +2461,8 @@ export const referenceAdvanced = [
   "syntax": "float ellint_3f(float k, float nu, float phi);",
   "description": "第 3 種不完全楕円積分 Π(k, ν, φ) を計算する特殊関数。 これはfloat 型を対象とする版（std::ellint_3f）である。",
   "example": "float r = std::ellint_3f(0.5, 0.25, 1.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_3"
  },
@@ -2471,9 +2471,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double ellint_3l(long double k, long double nu, long double phi);",
   "description": "第 3 種不完全楕円積分 Π(k, ν, φ) を計算する特殊関数。 これはlong double 型を対象とする版（std::ellint_3l）である。",
-  "example": "long double r = std::ellint_3l(2, 2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::ellint_3l(0.5, 0.25, 1.0);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "不完全楕円積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/ellint_3"
  },
@@ -2483,8 +2483,8 @@ export const referenceAdvanced = [
   "syntax": "double expint(double num);",
   "description": "指数積分 Ei(x) を計算する特殊関数。",
   "example": "double r = std::expint(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "x ≦ −100 では、実環境（libstdc++）は先頭項だけの粗い近似を返すため値が異なります（モデルは正確な値を返します）。x = −∞ では −0、x = +∞ では +∞ を返します（libstdc++ は +∞ で NaN を返します）。",
+  "status": "supported",
   "returns": "指数積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/expint"
  },
@@ -2494,8 +2494,8 @@ export const referenceAdvanced = [
   "syntax": "float expintf(float num);",
   "description": "指数積分 Ei(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::expintf）である。",
   "example": "float r = std::expintf(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "指数積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/expint"
  },
@@ -2504,9 +2504,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double expintl(long double num);",
   "description": "指数積分 Ei(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::expintl）である。",
-  "example": "long double r = std::expintl(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::expintl(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "指数積分の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/expint"
  },
@@ -2516,8 +2516,8 @@ export const referenceAdvanced = [
   "syntax": "double hermite(unsigned int n, double x);",
   "description": "エルミート多項式 Hn(x) を計算する特殊関数。",
   "example": "double r = std::hermite(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "エルミート多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/hermite"
  },
@@ -2527,8 +2527,8 @@ export const referenceAdvanced = [
   "syntax": "float hermitef(unsigned int n, float x);",
   "description": "エルミート多項式 Hn(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::hermitef）である。",
   "example": "float r = std::hermitef(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "エルミート多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/hermite"
  },
@@ -2537,9 +2537,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double hermitel(unsigned int n, long double x);",
   "description": "エルミート多項式 Hn(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::hermitel）である。",
-  "example": "long double r = std::hermitel(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::hermitel(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "エルミート多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/hermite"
  },
@@ -2549,8 +2549,8 @@ export const referenceAdvanced = [
   "syntax": "double laguerre(unsigned int n, double x);",
   "description": "ラゲール多項式 Ln(x) を計算する特殊関数。",
   "example": "double r = std::laguerre(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "x < 0 でも多項式の値を返します（libstdc++ は std::domain_error を投げます）",
+  "status": "supported",
   "returns": "ラゲール多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/laguerre"
  },
@@ -2560,8 +2560,8 @@ export const referenceAdvanced = [
   "syntax": "float laguerref(unsigned int n, float x);",
   "description": "ラゲール多項式 Ln(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::laguerref）である。",
   "example": "float r = std::laguerref(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ラゲール多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/laguerre"
  },
@@ -2570,9 +2570,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double laguerrel(unsigned int n, long double x);",
   "description": "ラゲール多項式 Ln(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::laguerrel）である。",
-  "example": "long double r = std::laguerrel(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::laguerrel(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ラゲール多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/laguerre"
  },
@@ -2582,8 +2582,8 @@ export const referenceAdvanced = [
   "syntax": "double legendre(unsigned int n, double x);",
   "description": "ルジャンドル多項式 Pl(x) を計算する特殊関数。",
   "example": "double r = std::legendre(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ルジャンドル多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/legendre"
  },
@@ -2593,8 +2593,8 @@ export const referenceAdvanced = [
   "syntax": "float legendref(unsigned int n, float x);",
   "description": "ルジャンドル多項式 Pl(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::legendref）である。",
   "example": "float r = std::legendref(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ルジャンドル多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/legendre"
  },
@@ -2603,9 +2603,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double legendrel(unsigned int n, long double x);",
   "description": "ルジャンドル多項式 Pl(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::legendrel）である。",
-  "example": "long double r = std::legendrel(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::legendrel(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ルジャンドル多項式の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/legendre"
  },
@@ -2615,8 +2615,8 @@ export const referenceAdvanced = [
   "syntax": "double riemann_zeta(double num);",
   "description": "リーマンゼータ関数 ζ(x) を計算する特殊関数。",
   "example": "double r = std::riemann_zeta(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ゼータ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/riemann_zeta"
  },
@@ -2626,8 +2626,8 @@ export const referenceAdvanced = [
   "syntax": "float riemann_zetaf(float num);",
   "description": "リーマンゼータ関数 ζ(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::riemann_zetaf）である。",
   "example": "float r = std::riemann_zetaf(0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "ゼータ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/riemann_zeta"
  },
@@ -2636,9 +2636,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double riemann_zetal(long double num);",
   "description": "リーマンゼータ関数 ζ(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::riemann_zetal）である。",
-  "example": "long double r = std::riemann_zetal(2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::riemann_zetal(2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "ゼータ関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/riemann_zeta"
  },
@@ -2648,8 +2648,8 @@ export const referenceAdvanced = [
   "syntax": "double sph_bessel(unsigned int n, double x);",
   "description": "第 1 種球ベッセル関数 jn(x) を計算する特殊関数。",
   "example": "double r = std::sph_bessel(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります",
+  "status": "supported",
   "returns": "球ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_bessel"
  },
@@ -2659,8 +2659,8 @@ export const referenceAdvanced = [
   "syntax": "float sph_besself(unsigned int n, float x);",
   "description": "第 1 種球ベッセル関数 jn(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::sph_besself）である。",
   "example": "float r = std::sph_besself(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "球ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_bessel"
  },
@@ -2669,9 +2669,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double sph_bessell(unsigned int n, long double x);",
   "description": "第 1 種球ベッセル関数 jn(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::sph_bessell）である。",
-  "example": "long double r = std::sph_bessell(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::sph_bessell(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "球ベッセル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_bessel"
  },
@@ -2681,8 +2681,8 @@ export const referenceAdvanced = [
   "syntax": "double sph_legendre(unsigned l, unsigned m, double theta);",
   "description": "随伴球面ルジャンドル関数を計算する特殊関数。",
   "example": "double r = std::sph_legendre(2, 2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "随伴球面ルジャンドル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_legendre"
  },
@@ -2692,8 +2692,8 @@ export const referenceAdvanced = [
   "syntax": "float sph_legendref(unsigned l, unsigned m, float theta);",
   "description": "随伴球面ルジャンドル関数を計算する特殊関数。 これはfloat 型を対象とする版（std::sph_legendref）である。",
   "example": "float r = std::sph_legendref(2, 2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "随伴球面ルジャンドル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_legendre"
  },
@@ -2702,9 +2702,9 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double sph_legendrel(unsigned l, unsigned m, long double theta);",
   "description": "随伴球面ルジャンドル関数を計算する特殊関数。 これはlong double 型を対象とする版（std::sph_legendrel）である。",
-  "example": "long double r = std::sph_legendrel(2, 2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::sph_legendrel(2, 2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "随伴球面ルジャンドル関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_legendre"
  },
@@ -2714,8 +2714,8 @@ export const referenceAdvanced = [
   "syntax": "double sph_neumann(unsigned n, double x);",
   "description": "球ノイマン関数（第 2 種球ベッセル関数）yn(x) を計算する特殊関数。",
   "example": "double r = std::sph_neumann(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "漸近展開を使う大きな引数の領域では、末尾の桁が異なる場合があります",
+  "status": "supported",
   "returns": "球ノイマン関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_neumann"
  },
@@ -2725,8 +2725,8 @@ export const referenceAdvanced = [
   "syntax": "float sph_neumannf(unsigned n, float x);",
   "description": "球ノイマン関数（第 2 種球ベッセル関数）yn(x) を計算する特殊関数。 これはfloat 型を対象とする版（std::sph_neumannf）である。",
   "example": "float r = std::sph_neumannf(2, 0.5);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "caution": "float 版は引数を float 精度に丸めてから計算し、結果も float 精度に丸めて返します",
+  "status": "supported",
   "returns": "球ノイマン関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_neumann"
  },
@@ -2735,14 +2735,14 @@ export const referenceAdvanced = [
   "category": "<cmath>",
   "syntax": "long double sph_neumannl(unsigned n, long double x);",
   "description": "球ノイマン関数（第 2 種球ベッセル関数）yn(x) を計算する特殊関数。 これはlong double 型を対象とする版（std::sph_neumannl）である。",
-  "example": "long double r = std::sph_neumannl(2, 2);",
-  "caution": "特殊関数の高精度な数値実装は範囲外です",
-  "status": "unsupported",
+  "example": "double r = std::sph_neumannl(2, 2);",
+  "caution": "long double 版は long double 精度で計算します",
+  "status": "supported",
   "returns": "球ノイマン関数の値",
   "source": "https://en.cppreference.com/w/cpp/numeric/special_functions/sph_neumann"
  },
  {
-  "name": "std::HUGE_VAL",
+  "name": "HUGE_VAL",
   "category": "<cmath>",
   "syntax": "#define HUGE_VAL /* implementation defined */",
   "description": "オーバーフローした結果を表す正の double 値を表すマクロ定数。無限大が使える場合は正の無限大になる。",
@@ -2753,7 +2753,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/HUGE_VAL"
  },
  {
-  "name": "std::HUGE_VALF",
+  "name": "HUGE_VALF",
   "category": "<cmath>",
   "syntax": "#define HUGE_VALF /* implementation defined */",
   "description": "float 版の HUGE_VAL。正の float 値を表すマクロ定数。",
@@ -2764,7 +2764,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/HUGE_VAL"
  },
  {
-  "name": "std::HUGE_VALL",
+  "name": "HUGE_VALL",
   "category": "<cmath>",
   "syntax": "#define HUGE_VALL /* implementation defined */",
   "description": "long double 版の HUGE_VAL。正の long double 値を表すマクロ定数。",
@@ -2775,7 +2775,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/HUGE_VAL"
  },
  {
-  "name": "std::INFINITY",
+  "name": "INFINITY",
   "category": "<cmath>",
   "syntax": "#define INFINITY /*implementation defined*/",
   "description": "正の無限大に評価されるマクロ定数。無限大を表現できない場合は float でオーバーフローする値になる。",
@@ -2786,7 +2786,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/INFINITY"
  },
  {
-  "name": "std::NAN",
+  "name": "NAN",
   "category": "<cmath>",
   "syntax": "#define NAN /*implementation defined*/",
   "description": "float 型の quiet NaN（静かな非数）に評価されるマクロ定数。処理系がサポートする場合に定義される。",
@@ -2797,7 +2797,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/NAN"
  },
  {
-  "name": "std::FP_INFINITE",
+  "name": "FP_INFINITE",
   "category": "<cmath>",
   "syntax": "#define FP_INFINITE /* implementation defined */",
   "description": "浮動小数点数の分類「無限大」を表す整数マクロ定数。std::fpclassify の戻り値として使われる。",
@@ -2808,7 +2808,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/FP_categories"
  },
  {
-  "name": "std::FP_NAN",
+  "name": "FP_NAN",
   "category": "<cmath>",
   "syntax": "#define FP_NAN /* implementation defined */",
   "description": "浮動小数点数の分類「NaN」を表す整数マクロ定数。std::fpclassify の戻り値として使われる。",
@@ -2819,7 +2819,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/FP_categories"
  },
  {
-  "name": "std::FP_NORMAL",
+  "name": "FP_NORMAL",
   "category": "<cmath>",
   "syntax": "#define FP_NORMAL /* implementation defined */",
   "description": "浮動小数点数の分類「正規数」を表す整数マクロ定数。std::fpclassify の戻り値として使われる。",
@@ -2830,7 +2830,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/FP_categories"
  },
  {
-  "name": "std::FP_SUBNORMAL",
+  "name": "FP_SUBNORMAL",
   "category": "<cmath>",
   "syntax": "#define FP_SUBNORMAL /* implementation defined */",
   "description": "浮動小数点数の分類「非正規数」を表す整数マクロ定数。std::fpclassify の戻り値として使われる。",
@@ -2841,7 +2841,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/FP_categories"
  },
  {
-  "name": "std::FP_ZERO",
+  "name": "FP_ZERO",
   "category": "<cmath>",
   "syntax": "#define FP_ZERO /* implementation defined */",
   "description": "浮動小数点数の分類「ゼロ」を表す整数マクロ定数。std::fpclassify の戻り値として使われる。",
@@ -2852,7 +2852,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/FP_categories"
  },
  {
-  "name": "std::FP_FAST_FMA",
+  "name": "FP_FAST_FMA",
   "category": "<cmath>",
   "syntax": "#define FP_FAST_FMA /* see description */",
   "description": "std::fma が乗算と加算を別々に行うよりも速く（単一の融合演算として）実行される場合に定義されるマクロ定数。値は処理系定義。",
@@ -2863,7 +2863,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cmath"
  },
  {
-  "name": "std::FP_FAST_FMAF",
+  "name": "FP_FAST_FMAF",
   "category": "<cmath>",
   "syntax": "#define FP_FAST_FMAF /* see description */",
   "description": "std::fmaf が乗算と加算を別々に行うよりも速く実行される場合に定義されるマクロ定数（float 版）。値は処理系定義。",
@@ -2874,7 +2874,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cmath"
  },
  {
-  "name": "std::FP_FAST_FMAL",
+  "name": "FP_FAST_FMAL",
   "category": "<cmath>",
   "syntax": "#define FP_FAST_FMAL /* see description */",
   "description": "std::fmal が乗算と加算を別々に行うよりも速く実行される場合に定義されるマクロ定数（long double 版）。値は処理系定義。",
@@ -2885,7 +2885,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cmath"
  },
  {
-  "name": "std::FP_ILOGB0",
+  "name": "FP_ILOGB0",
   "category": "<cmath>",
   "syntax": "#define FP_ILOGB0 /* see description */",
   "description": "引数が 0 のときに std::ilogb が返す値を表すマクロ定数。INT_MIN または -INT_MAX のいずれか。",
@@ -2896,7 +2896,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cmath"
  },
  {
-  "name": "std::FP_ILOGBNAN",
+  "name": "FP_ILOGBNAN",
   "category": "<cmath>",
   "syntax": "#define FP_ILOGBNAN /* see description */",
   "description": "引数が NaN のときに std::ilogb が返す値を表すマクロ定数。INT_MAX または INT_MIN のいずれか。",
@@ -2907,7 +2907,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cmath"
  },
  {
-  "name": "std::MATH_ERRNO",
+  "name": "MATH_ERRNO",
   "category": "<cmath>",
   "syntax": "#define MATH_ERRNO 1",
   "description": "math_errhandling の取りうる値の 1 つを表すマクロ定数。数学関数のエラーが errno で報告されることを示す。",
@@ -2918,7 +2918,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/math_errhandling"
  },
  {
-  "name": "std::MATH_ERREXCEPT",
+  "name": "MATH_ERREXCEPT",
   "category": "<cmath>",
   "syntax": "#define MATH_ERREXCEPT 2",
   "description": "math_errhandling の取りうる値の 1 つを表すマクロ定数。数学関数のエラーが浮動小数点例外で報告されることを示す。",
@@ -2929,7 +2929,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/numeric/math/math_errhandling"
  },
  {
-  "name": "std::math_errhandling",
+  "name": "math_errhandling",
   "category": "<cmath>",
   "syntax": "#define math_errhandling /*implementation defined*/",
   "description": "数学関数のエラー報告方法を表すマクロ定数。MATH_ERRNO と MATH_ERREXCEPT の少なくとも一方のビットが立つ。",
@@ -3044,7 +3044,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Alloc > auto uses_allocator_construction_args(const Alloc& alloc);",
   "description": "アロケータ対応構築のために、引数を適切な形に変換してパックを返す関数。make_obj_using_allocator などから使われる。",
   "example": "auto r = std::uses_allocator_construction_args(alloc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "auto 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/uses_allocator_construction_args"
@@ -3055,7 +3055,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Alloc, class... Args > T make_obj_using_allocator(const Alloc& alloc, Args&&... args);",
   "description": "アロケータを使って型 T のオブジェクトを構築し、値として返す関数。uses-allocator 構築の規則に従って引数を変換する。",
   "example": "T r = std::make_obj_using_allocator(alloc, args...);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "T 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/make_obj_using_allocator"
@@ -3088,7 +3088,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Pointer, class SizeType = std::size_t > struct allocation_result;",
   "description": "アロケータの allocate_at_least が返す、ポインタと実際の確保要素数を保持する構造体。",
   "example": "auto res = alloc.allocate_at_least(4); // allocation_result 型が返る",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/allocation_result"
@@ -3132,7 +3132,7 @@ export const referenceAdvanced = [
   "syntax": "template< class R > ranges::borrowed_iterator_t<R> uninitialized_default_construct( R&& r ); （std::ranges 名前空間）",
   "description": "未初期化領域のレンジに、デフォルト初期化でオブジェクトを構築するレンジ版アルゴリズム。",
   "example": "std::ranges::uninitialized_default_construct(r);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "ranges::borrowed_iterator_t<R> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_default_construct"
@@ -3143,7 +3143,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I > I uninitialized_default_construct_n( I first, std::iter_difference_t<I> count ); （std::ranges 名前空間）",
   "description": "未初期化領域の先頭から n 個の要素をデフォルト初期化で構築するレンジ版アルゴリズム。",
   "example": "I r = std::ranges::uninitialized_default_construct_n(first, count);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "I 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_default_construct_n"
@@ -3176,7 +3176,7 @@ export const referenceAdvanced = [
   "syntax": "template< class R > ranges::borrowed_iterator_t<R> uninitialized_value_construct( R&& r ); （std::ranges 名前空間）",
   "description": "未初期化領域のレンジに、値初期化でオブジェクトを構築するレンジ版アルゴリズム。",
   "example": "std::ranges::uninitialized_value_construct(r);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "ranges::borrowed_iterator_t<R> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_value_construct"
@@ -3187,7 +3187,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I > I uninitialized_value_construct_n( I first, std::iter_difference_t<I> count ); （std::ranges 名前空間）",
   "description": "未初期化領域の先頭から n 個の要素を値初期化で構築するレンジ版アルゴリズム。",
   "example": "I r = std::ranges::uninitialized_value_construct_n(first, count);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "I 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_value_construct_n"
@@ -3231,7 +3231,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I, class S1, class O, class S2 > uninitialized_copy_result<I, O> uninitialized_copy( I ifirst, S1 ilast, O ofirst, S2 olast ); （std::ranges 名前空間）",
   "description": "入力レンジの要素を未初期化領域へコピー構築するレンジ版アルゴリズム。入力と出力の終端を結果型で返す。",
   "example": "std::ranges::uninitialized_copy(ifirst, ilast, ofirst, olast);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "uninitialized_copy_result<I, O> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_copy"
@@ -3253,7 +3253,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I, class O, class S > uninitialized_copy_n_result<I, O> uninitialized_copy_n( I ifirst, std::iter_difference_t<I> count, O ofirst, S olast ); （std::ranges 名前空間）",
   "description": "入力レンジの先頭 n 個の要素を未初期化領域へコピー構築するレンジ版アルゴリズム。",
   "example": "std::ranges::uninitialized_copy_n(ifirst, count, ofirst, olast);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "uninitialized_copy_n_result<I, O> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_copy_n"
@@ -3297,7 +3297,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I, class S1, class O, class S2 > uninitialized_move_result<I, O> uninitialized_move( I ifirst, S1 ilast, O ofirst, S2 olast ); （std::ranges 名前空間）",
   "description": "入力レンジの要素を未初期化領域へムーブ構築するレンジ版アルゴリズム。",
   "example": "std::ranges::uninitialized_move(ifirst, ilast, ofirst, olast);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "uninitialized_move_result<I, O> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_move"
@@ -3319,7 +3319,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I, class O, class S > uninitialized_move_n_result<I, O> uninitialized_move_n( I ifirst, std::iter_difference_t<I> count, O ofirst, S olast ); （std::ranges 名前空間）",
   "description": "入力レンジの先頭 n 個の要素を未初期化領域へムーブ構築するレンジ版アルゴリズム。",
   "example": "std::ranges::uninitialized_move_n(ifirst, count, ofirst, olast);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "uninitialized_move_n_result<I, O> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_move_n"
@@ -3352,7 +3352,7 @@ export const referenceAdvanced = [
   "syntax": "template< class R, class T > ranges::borrowed_iterator_t<R> uninitialized_fill( R&& r, const T& value ); （std::ranges 名前空間）",
   "description": "未初期化領域のレンジを、指定した値のコピーで埋めるレンジ版アルゴリズム。",
   "example": "std::ranges::uninitialized_fill(r, value);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "ranges::borrowed_iterator_t<R> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_fill"
@@ -3363,7 +3363,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I, class T > I uninitialized_fill_n( I first, std::iter_difference_t<I> count, const T& value ); （std::ranges 名前空間）",
   "description": "未初期化領域の先頭から n 個の要素を、指定した値のコピーで埋めるレンジ版アルゴリズム。",
   "example": "I r = std::ranges::uninitialized_fill_n(first, count, value);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "未初期化メモリ操作は未対応です",
   "status": "unsupported",
   "returns": "I 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/uninitialized_fill_n"
@@ -3385,7 +3385,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class... Args > T* construct_at(T* location, Args&&... args);",
   "description": "指定したアドレスにオブジェクトをその場で構築するレンジ版の関数オブジェクト版アルゴリズム。",
   "example": "T* r = std::ranges::construct_at(location, args...);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges イテレータ操作は未対応です",
   "status": "unsupported",
   "returns": "T* 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/construct_at"
@@ -3429,7 +3429,7 @@ export const referenceAdvanced = [
   "syntax": "template< std::destructible T > void destroy_at(T* p);",
   "description": "指定したアドレスのオブジェクトを破棄するレンジ版アルゴリズム。",
   "example": "std::ranges::destroy_at(p);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges イテレータ操作は未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/destroy_at"
@@ -3440,7 +3440,7 @@ export const referenceAdvanced = [
   "syntax": "template< class R > ranges::borrowed_iterator_t<R> destroy( R&& r ); （std::ranges 名前空間）",
   "description": "レンジ内のオブジェクトを順に破棄するレンジ版アルゴリズム。",
   "example": "std::ranges::destroy(r);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges イテレータ操作は未対応です",
   "status": "unsupported",
   "returns": "ranges::borrowed_iterator_t<R> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/destroy"
@@ -3451,7 +3451,7 @@ export const referenceAdvanced = [
   "syntax": "template< class I > I destroy_n( I first, std::iter_difference_t<I> n ); （std::ranges 名前空間）",
   "description": "先頭から n 個のオブジェクトを順に破棄するレンジ版アルゴリズム。",
   "example": "I r = std::ranges::destroy_n(first, n);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
+  "caution": "この ranges イテレータ操作は未対応です",
   "status": "unsupported",
   "returns": "I 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/ranges/destroy_n"
@@ -3462,7 +3462,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > struct default_delete;",
   "description": "std::unique_ptr の既定の削除子で、保持するオブジェクトを delete（配列版は delete[]）で破棄する関数オブジェクト。",
   "example": "std::unique_ptr<int, std::default_delete<int>> p{new int(42)};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/default_delete"
@@ -3470,10 +3470,10 @@ export const referenceAdvanced = [
  {
   "name": "std::unique_ptr",
   "category": "<memory>",
-  "syntax": "template < class T, class Deleter > class unique_ptr<T[], Deleter>;",
+  "syntax": "template < class T, class Deleter = std::default_delete<T> > class unique_ptr;",
   "description": "オブジェクトを単独で所有するスマートポインタ。スコープを抜けると、所有するオブジェクトを削除子で破棄する。コピーはできず、ムーブのみ可能。",
   "example": "auto p = std::make_unique<int>(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/unique_ptr"
@@ -3481,10 +3481,10 @@ export const referenceAdvanced = [
  {
   "name": "std::make_unique",
   "category": "<memory>",
-  "syntax": "template< class T > unique_ptr<T> make_unique(std::size_t size);",
+  "syntax": "template< class T, class... Args > unique_ptr<T> make_unique(Args&&... args);",
   "description": "オブジェクトを動的に確保し、それを所有する std::unique_ptr を生成する関数。例外安全な生成方法として推奨される。",
   "example": "std::make_unique(2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "unique_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/unique_ptr/make_unique"
@@ -3495,7 +3495,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > unique_ptr<T> make_unique_for_overwrite();",
   "description": "値の初期化を行わずにオブジェクトを確保し、std::unique_ptr を生成する関数。後から値を書き込む前提で使う。",
   "example": "std::make_unique_for_overwrite();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "unique_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/unique_ptr/make_unique"
@@ -3506,7 +3506,7 @@ export const referenceAdvanced = [
   "syntax": "class bad_weak_ptr;",
   "description": "空の（期限切れの）std::weak_ptr から std::shared_ptr を作ろうとしたときに投げられる例外クラス。",
   "example": "std::weak_ptr<int> wp;\nstd::shared_ptr<int> sp{wp}; // std::bad_weak_ptr を投げる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/bad_weak_ptr"
@@ -3517,7 +3517,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > class shared_ptr;",
   "description": "参照カウント方式でオブジェクトを共有所有するスマートポインタ。最後の所有者が破棄されるとオブジェクトも破棄される。",
   "example": "auto p = std::make_shared<int>(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr"
@@ -3528,7 +3528,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > shared_ptr<T> make_shared();",
   "description": "オブジェクトと制御ブロックをまとめて確保し、std::shared_ptr を生成する関数。効率と例外安全性に優れる。",
   "example": "std::make_shared();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/make_shared"
@@ -3539,7 +3539,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Alloc > shared_ptr<T> allocate_shared(const Alloc& alloc);",
   "description": "指定したアロケータを使ってオブジェクトを確保し、std::shared_ptr を生成する関数。",
   "example": "std::allocate_shared(alloc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/allocate_shared"
@@ -3550,7 +3550,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > shared_ptr<T> make_shared_for_overwrite();",
   "description": "値の初期化を行わずにオブジェクトを確保し、std::shared_ptr を生成する関数。",
   "example": "std::make_shared_for_overwrite();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/make_shared"
@@ -3561,7 +3561,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Alloc > shared_ptr<T> allocate_shared_for_overwrite(const Alloc& alloc);",
   "description": "指定したアロケータを使い、値の初期化を行わずにオブジェクトを確保して std::shared_ptr を生成する関数。",
   "example": "std::allocate_shared_for_overwrite(alloc);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/allocate_shared"
@@ -3572,7 +3572,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::shared_ptr<T> static_pointer_cast(std::shared_ptr<U>&& r);",
   "description": "std::shared_ptr に対して static_cast 相当の変換を行い、所有権を共有したまま指す型を変える関数。",
   "example": "std::static_pointer_cast(r);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast"
@@ -3583,7 +3583,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::shared_ptr<T> dynamic_pointer_cast(std::shared_ptr<U>&& r);",
   "description": "std::shared_ptr に対して dynamic_cast 相当の変換を行う関数。失敗した場合は空の shared_ptr を返す。",
   "example": "std::dynamic_pointer_cast(r);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast"
@@ -3594,7 +3594,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::shared_ptr<T> const_pointer_cast(std::shared_ptr<U>&& r);",
   "description": "std::shared_ptr に対して const_cast 相当の変換を行い、所有権を共有したまま const を付け外しする関数。",
   "example": "std::const_pointer_cast(r);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast"
@@ -3605,7 +3605,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::shared_ptr<T> reinterpret_pointer_cast(std::shared_ptr<U>&& r);",
   "description": "std::shared_ptr に対して reinterpret_cast 相当の変換を行い、所有権を共有したまま指す型を変える関数。",
   "example": "std::reinterpret_pointer_cast(r);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::shared_ptr<T> 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/pointer_cast"
@@ -3616,7 +3616,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Deleter, class T > Deleter* get_deleter(const std::shared_ptr<T>& p);",
   "description": "std::shared_ptr が保持する削除子へのポインタを取得する関数。指定した型の削除子がなければ nullptr を返す。",
   "example": "Deleter* r = std::get_deleter(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "Deleter* 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/shared_ptr/get_deleter"
@@ -3627,7 +3627,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > class weak_ptr;",
   "description": "std::shared_ptr が管理するオブジェクトを、所有権を持たずに観察するスマートポインタ。参照カウントには影響しない。",
   "example": "std::shared_ptr<int> sp = std::make_shared<int>(42);\nstd::weak_ptr<int> wp = sp;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/weak_ptr"
@@ -3638,7 +3638,7 @@ export const referenceAdvanced = [
   "syntax": "template<> struct owner_less<void>;",
   "description": "ポインタの値ではなく所有関係（制御ブロック）に基づいて順序付ける関数オブジェクト。所有者ベースの比較を行う。",
   "example": "std::map<std::shared_ptr<int>, int, std::owner_less<>> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/owner_less"
@@ -3649,7 +3649,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > class enable_shared_from_this;",
   "description": "メンバ関数の中から、自分自身を管理する std::shared_ptr を安全に取得できるようにするための基底クラス。",
   "example": "struct X : std::enable_shared_from_this<X> {};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/enable_shared_from_this"
@@ -3660,7 +3660,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Smart, class Pointer, class... Args > class out_ptr_t;",
   "description": "C 言語形式の出力パラメータ（ポインタを書き込む関数）にスマートポインタを渡すためのアダプタ型。std::out_ptr が返す。",
   "example": "std::out_ptr_t<std::unique_ptr<int>, int*> ad = std::out_ptr(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/out_ptr_t"
@@ -3671,7 +3671,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Pointer = void, class Smart, class... Args > auto out_ptr(Smart& s, Args&&... args);",
   "description": "ポインタを出力パラメータとして受け取る C 形式の関数に、スマートポインタを一時的に貸し出すアダプタを生成する関数。",
   "example": "auto r = std::out_ptr(s, args...);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "auto 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/out_ptr_t/out_ptr"
@@ -3682,7 +3682,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Smart, class Pointer, class... Args > class inout_ptr_t;",
   "description": "入出力パラメータとしてポインタを受け渡す関数にスマートポインタを渡すためのアダプタ型。std::inout_ptr が返す。",
   "example": "std::inout_ptr_t<std::unique_ptr<int>, int*> ad = std::inout_ptr(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/inout_ptr_t"
@@ -3693,7 +3693,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Pointer = void, class Smart, class... Args > auto inout_ptr(Smart& s, Args&&... args);",
   "description": "ポインタの入出力パラメータを受け取る関数に、スマートポインタを一時的に貸し出すアダプタを生成する関数。現在のポインタを渡し、戻ると所有権を取り直す。",
   "example": "auto r = std::inout_ptr(s, args...);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "スマートポインタ等の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "auto 型の値",
   "source": "https://en.cppreference.com/w/cpp/memory/inout_ptr_t/inout_ptr"
@@ -3889,7 +3889,7 @@ export const referenceAdvanced = [
   "name": "std::uint8_t",
   "category": "<cstdint>",
   "syntax": "typedef /*整数型*/ uint8_t;",
-  "description": "ちょうど8ビットの幅を持つ符号なし整数型。パディングビットがなく、負数は 2 の補数で表される。対応する型が存在する場合にのみ定義される。",
+  "description": "ちょうど8ビットの幅を持つ符号なし整数型。パディングビットがない。対応する型が存在する場合にのみ定義される。",
   "example": "std::uint8_t value = 0;",
   "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
@@ -3900,7 +3900,7 @@ export const referenceAdvanced = [
   "name": "std::uint16_t",
   "category": "<cstdint>",
   "syntax": "typedef /*整数型*/ uint16_t;",
-  "description": "ちょうど16ビットの幅を持つ符号なし整数型。パディングビットがなく、負数は 2 の補数で表される。対応する型が存在する場合にのみ定義される。",
+  "description": "ちょうど16ビットの幅を持つ符号なし整数型。パディングビットがない。対応する型が存在する場合にのみ定義される。",
   "example": "std::uint16_t value = 0;",
   "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
@@ -3911,7 +3911,7 @@ export const referenceAdvanced = [
   "name": "std::uint32_t",
   "category": "<cstdint>",
   "syntax": "typedef /*整数型*/ uint32_t;",
-  "description": "ちょうど32ビットの幅を持つ符号なし整数型。パディングビットがなく、負数は 2 の補数で表される。対応する型が存在する場合にのみ定義される。",
+  "description": "ちょうど32ビットの幅を持つ符号なし整数型。パディングビットがない。対応する型が存在する場合にのみ定義される。",
   "example": "std::uint32_t value = 0;",
   "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
@@ -3922,7 +3922,7 @@ export const referenceAdvanced = [
   "name": "std::uint64_t",
   "category": "<cstdint>",
   "syntax": "typedef /*整数型*/ uint64_t;",
-  "description": "ちょうど64ビットの幅を持つ符号なし整数型。パディングビットがなく、負数は 2 の補数で表される。対応する型が存在する場合にのみ定義される。",
+  "description": "ちょうど64ビットの幅を持つ符号なし整数型。パディングビットがない。対応する型が存在する場合にのみ定義される。",
   "example": "std::uint64_t value = 0;",
   "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
@@ -4073,7 +4073,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTN_MIN",
+  "name": "INTN_MIN",
   "category": "<cstdint>",
   "syntax": "#define INTN_MIN /* see description */",
   "description": "std::intN_t の最小値を表すマクロ定数（N はビット幅）。",
@@ -4084,7 +4084,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTN_MAX",
+  "name": "INTN_MAX",
   "category": "<cstdint>",
   "syntax": "#define INTN_MAX /* see description */",
   "description": "std::intN_t の最大値を表すマクロ定数（N はビット幅）。",
@@ -4095,7 +4095,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINTN_MAX",
+  "name": "UINTN_MAX",
   "category": "<cstdint>",
   "syntax": "#define UINTN_MAX /* see description */",
   "description": "std::uintN_t の最大値を表すマクロ定数（N はビット幅）。",
@@ -4106,7 +4106,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INT_FASTN_MIN",
+  "name": "INT_FASTN_MIN",
   "category": "<cstdint>",
   "syntax": "#define INT_FASTN_MIN /* see description */",
   "description": "std::int_fastN_t の最小値を表すマクロ定数（N はビット幅）。",
@@ -4117,7 +4117,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INT_FASTN_MAX",
+  "name": "INT_FASTN_MAX",
   "category": "<cstdint>",
   "syntax": "#define INT_FASTN_MAX /* see description */",
   "description": "std::int_fastN_t の最大値を表すマクロ定数（N はビット幅）。",
@@ -4128,7 +4128,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINT_FASTN_MAX",
+  "name": "UINT_FASTN_MAX",
   "category": "<cstdint>",
   "syntax": "#define UINT_FASTN_MAX /* see description */",
   "description": "std::uint_fastN_t の最大値を表すマクロ定数（N はビット幅）。",
@@ -4139,7 +4139,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INT_LEASTN_MIN",
+  "name": "INT_LEASTN_MIN",
   "category": "<cstdint>",
   "syntax": "#define INT_LEASTN_MIN /* see description */",
   "description": "std::int_leastN_t の最小値を表すマクロ定数（N はビット幅）。",
@@ -4150,7 +4150,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INT_LEASTN_MAX",
+  "name": "INT_LEASTN_MAX",
   "category": "<cstdint>",
   "syntax": "#define INT_LEASTN_MAX /* see description */",
   "description": "std::int_leastN_t の最大値を表すマクロ定数（N はビット幅）。",
@@ -4161,7 +4161,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINT_LEASTN_MAX",
+  "name": "UINT_LEASTN_MAX",
   "category": "<cstdint>",
   "syntax": "#define UINT_LEASTN_MAX /* see description */",
   "description": "std::uint_leastN_t の最大値を表すマクロ定数（N はビット幅）。",
@@ -4172,7 +4172,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTMAX_MIN",
+  "name": "INTMAX_MIN",
   "category": "<cstdint>",
   "syntax": "#define INTMAX_MIN /* see description */",
   "description": "std::intmax_t の最小値を表すマクロ定数。",
@@ -4183,7 +4183,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTMAX_MAX",
+  "name": "INTMAX_MAX",
   "category": "<cstdint>",
   "syntax": "#define INTMAX_MAX /* see description */",
   "description": "std::intmax_t の最大値を表すマクロ定数。",
@@ -4194,7 +4194,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINTMAX_MAX",
+  "name": "UINTMAX_MAX",
   "category": "<cstdint>",
   "syntax": "#define UINTMAX_MAX /* see description */",
   "description": "std::uintmax_t の最大値を表すマクロ定数。",
@@ -4205,7 +4205,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTPTR_MIN",
+  "name": "INTPTR_MIN",
   "category": "<cstdint>",
   "syntax": "#define INTPTR_MIN /* see description */",
   "description": "std::intptr_t の最小値を表すマクロ定数。",
@@ -4216,7 +4216,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTPTR_MAX",
+  "name": "INTPTR_MAX",
   "category": "<cstdint>",
   "syntax": "#define INTPTR_MAX /* see description */",
   "description": "std::intptr_t の最大値を表すマクロ定数。",
@@ -4227,7 +4227,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINTPTR_MAX",
+  "name": "UINTPTR_MAX",
   "category": "<cstdint>",
   "syntax": "#define UINTPTR_MAX /* see description */",
   "description": "std::uintptr_t の最大値を表すマクロ定数。",
@@ -4238,7 +4238,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::PTRDIFF_MIN",
+  "name": "PTRDIFF_MIN",
   "category": "<cstdint>",
   "syntax": "#define PTRDIFF_MIN /* see description */",
   "description": "std::ptrdiff_t の最小値を表すマクロ定数。",
@@ -4249,7 +4249,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::PTRDIFF_MAX",
+  "name": "PTRDIFF_MAX",
   "category": "<cstdint>",
   "syntax": "#define PTRDIFF_MAX /* see description */",
   "description": "std::ptrdiff_t の最大値を表すマクロ定数。",
@@ -4260,7 +4260,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::SIZE_MAX",
+  "name": "SIZE_MAX",
   "category": "<cstdint>",
   "syntax": "#define SIZE_MAX /* see description */",
   "description": "std::size_t の最大値を表すマクロ定数。",
@@ -4271,7 +4271,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::SIG_ATOMIC_MIN",
+  "name": "SIG_ATOMIC_MIN",
   "category": "<cstdint>",
   "syntax": "#define SIG_ATOMIC_MIN /* see description */",
   "description": "std::sig_atomic_t の最小値を表すマクロ定数。",
@@ -4282,7 +4282,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::SIG_ATOMIC_MAX",
+  "name": "SIG_ATOMIC_MAX",
   "category": "<cstdint>",
   "syntax": "#define SIG_ATOMIC_MAX /* see description */",
   "description": "std::sig_atomic_t の最大値を表すマクロ定数。",
@@ -4293,7 +4293,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::WCHAR_MIN",
+  "name": "WCHAR_MIN",
   "category": "<cstdint>",
   "syntax": "#define WCHAR_MIN /* see description */",
   "description": "wchar_t の最小値を表すマクロ定数。",
@@ -4304,7 +4304,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::WCHAR_MAX",
+  "name": "WCHAR_MAX",
   "category": "<cstdint>",
   "syntax": "#define WCHAR_MAX /* see description */",
   "description": "wchar_t の最大値を表すマクロ定数。",
@@ -4315,7 +4315,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::WINT_MIN",
+  "name": "WINT_MIN",
   "category": "<cstdint>",
   "syntax": "#define WINT_MIN /* see description */",
   "description": "std::wint_t の最小値を表すマクロ定数。",
@@ -4326,7 +4326,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::WINT_MAX",
+  "name": "WINT_MAX",
   "category": "<cstdint>",
   "syntax": "#define WINT_MAX /* see description */",
   "description": "std::wint_t の最大値を表すマクロ定数。",
@@ -4337,7 +4337,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTN_C",
+  "name": "INTN_C",
   "category": "<cstdint>",
   "syntax": "#define INTN_C(x)",
   "description": "整数リテラルを少なくとも int 型以上の幅を持つ符号付き整数型の定数として表すための関数形式マクロ。引数の値を持つ定数を生成する。",
@@ -4348,7 +4348,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINTN_C",
+  "name": "UINTN_C",
   "category": "<cstdint>",
   "syntax": "#define UINTN_C(x)",
   "description": "整数リテラルを符号なし整数型の定数として表すための関数形式マクロ。引数の値を持つ定数を生成する。",
@@ -4359,7 +4359,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::INTMAX_C",
+  "name": "INTMAX_C",
   "category": "<cstdint>",
   "syntax": "#define INTMAX_C(x)",
   "description": "整数リテラルをstd::intmax_tの定数として表すための関数形式マクロ。引数の値を持つ定数を生成する。",
@@ -4370,7 +4370,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/header/cstdint"
  },
  {
-  "name": "std::UINTMAX_C",
+  "name": "UINTMAX_C",
   "category": "<cstdint>",
   "syntax": "#define UINTMAX_C(x)",
   "description": "整数リテラルをstd::uintmax_tの定数として表すための関数形式マクロ。引数の値を持つ定数を生成する。",
@@ -4408,7 +4408,7 @@ export const referenceAdvanced = [
   "syntax": "class path;",
   "description": "ファイルシステム上のパスを表すクラス。パスの構文面だけを扱い、実在しないパスも表せる。",
   "example": "std::filesystem::path p = \"data.txt\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/path"
@@ -4419,7 +4419,7 @@ export const referenceAdvanced = [
   "syntax": "void swap( std::filesystem::path& lhs, std::filesystem::path& rhs );",
   "description": "2 つの std::filesystem::path の内容を交換する非メンバ関数。",
   "example": "std::filesystem::swap(lhs, rhs);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/filesystem"
@@ -4430,7 +4430,7 @@ export const referenceAdvanced = [
   "syntax": "std::size_t hash_value( const std::filesystem::path& p );",
   "description": "std::filesystem::path のハッシュ値を計算する関数。std::hash の特殊化から使われる。",
   "example": "std::size_t r = std::filesystem::hash_value(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::size_t 型の値",
   "source": "https://en.cppreference.com/w/cpp/header/filesystem"
@@ -4441,7 +4441,7 @@ export const referenceAdvanced = [
   "syntax": "class filesystem_error;",
   "description": "ファイルシステム操作の失敗を報告する例外クラス。関係するパスとエラーコードを保持する。",
   "example": "throw std::filesystem::filesystem_error{\"msg\", path, ec};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/filesystem_error"
@@ -4452,7 +4452,7 @@ export const referenceAdvanced = [
   "syntax": "class directory_entry;",
   "description": "ディレクトリ内の 1 要素（ファイルやサブディレクトリ）を表すクラス。そのパスとファイル状態へのアクセスを提供する。",
   "example": "for (const std::filesystem::directory_entry& e : std::filesystem::directory_iterator{\".\"}) {}",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/directory_entry"
@@ -4463,7 +4463,7 @@ export const referenceAdvanced = [
   "syntax": "class directory_iterator;",
   "description": "ディレクトリの要素を順に列挙するイテレータ。範囲 for で走査できる。",
   "example": "for (const auto& e : std::filesystem::directory_iterator{\"dir\"}) {}",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/directory_iterator"
@@ -4496,7 +4496,7 @@ export const referenceAdvanced = [
   "syntax": "class recursive_directory_iterator;",
   "description": "ディレクトリをサブディレクトリまで再帰的に列挙するイテレータ。",
   "example": "for (const auto& e : std::filesystem::recursive_directory_iterator{\"dir\"}) {}",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/recursive_directory_iterator"
@@ -4507,7 +4507,7 @@ export const referenceAdvanced = [
   "syntax": "class file_status;",
   "description": "ファイルの種類とパーミッションを保持するクラス。status 系関数が返す。",
   "example": "std::filesystem::file_status st = std::filesystem::status(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/file_status"
@@ -4518,7 +4518,7 @@ export const referenceAdvanced = [
   "syntax": "struct space_info;",
   "description": "ファイルシステムの容量情報を保持する構造体。全容量・空き容量・利用可能容量を持つ。",
   "example": "std::filesystem::space_info info = std::filesystem::space(p);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::filesystem の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/filesystem/space_info"
@@ -4868,7 +4868,7 @@ export const referenceAdvanced = [
   "name": "std::filesystem::permissions",
   "category": "<filesystem>",
   "syntax": "void permissions(const std::filesystem::path& p, std::filesystem::perms prms, std::error_code& ec);",
-  "description": "ファイルのパーミッションを取得・変更する関数。",
+  "description": "ファイルのパーミッションを変更する関数（取得は status が返す file_status の permissions() で行う）。",
   "example": "std::filesystem::permissions(p, prms, ec);",
   "caution": "このシミュレータでは扱いません（実際のファイル／スレッド／プロセス／ネットワーク等の環境が必要なため）",
   "status": "unsupported",
@@ -5134,8 +5134,8 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > void ranges::swap(T&& t, U&& u);",
   "description": "2 つの値を交換するレンジ版のカスタマイゼーションポイントオブジェクト。ADL で見つかる swap や配列・プロキシ参照の交換を統一的に呼ぶ。",
   "example": "int a = 1, b = 2;\nstd::ranges::swap(a, b);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。通常の std::swap（<utility>）は対応しています",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/ranges/swap"
  },
@@ -5376,7 +5376,7 @@ export const referenceAdvanced = [
   "syntax": "template< class R > /* unspecified */ format_kind = /* unspecified */;",
   "description": "レンジを書式化するときの形式（要素の並びとして扱うか、文字列として扱うか等）を表す列挙型。",
   "example": "constexpr auto k = std::format_kind<std::vector<int>>;",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/format_kind"
@@ -5387,7 +5387,7 @@ export const referenceAdvanced = [
   "syntax": "template< class OutputIt, class CharT > class basic_format_context;",
   "description": "書式化の出力先とロケールを保持する、書式化コンテキストのクラステンプレート。formatter の format 関数に渡される。",
   "example": "struct Fmt {\n  auto format(int v, std::format_context& ctx) const { return ctx.out(); }\n};",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_context"
@@ -5398,7 +5398,7 @@ export const referenceAdvanced = [
   "syntax": "using format_context = std::basic_format_context<std::back_insert_iterator<std::string>, char>;",
   "description": "char 用の std::basic_format_context の別名。出力先は std::string への back_insert_iterator。",
   "example": "std::string s = std::format(\"{}\", 42); // 内部で format_context が使われる",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_context"
@@ -5409,7 +5409,7 @@ export const referenceAdvanced = [
   "syntax": "using wformat_context = std::basic_format_context<std::back_insert_iterator<std::wstring>, wchar_t>;",
   "description": "wchar_t 用の std::basic_format_context の別名。出力先は std::wstring への back_insert_iterator。",
   "example": "std::wstring s = std::format(L\"{}\", 42); // 内部で wformat_context が使われる",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_context"
@@ -5420,7 +5420,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Context > class basic_format_args;",
   "description": "書式化引数の並びを型消去して保持するクラステンプレート。vformat 系関数が内部で使う。",
   "example": "auto args = std::make_format_args(42, \"x\");",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_args"
@@ -5431,7 +5431,7 @@ export const referenceAdvanced = [
   "syntax": "using format_args = std::basic_format_args<std::format_context>;",
   "description": "char 用の std::basic_format_args の別名。",
   "example": "auto args = std::make_format_args(42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_args"
@@ -5442,7 +5442,7 @@ export const referenceAdvanced = [
   "syntax": "using wformat_args = std::basic_format_args<std::wformat_context>;",
   "description": "wchar_t 用の std::basic_format_args の別名。std::make_wformat_args が生成する。",
   "example": "auto args = std::make_wformat_args(42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/make_format_args"
@@ -5453,7 +5453,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class... Args > struct basic_format_string;",
   "description": "コンパイル時に書式文字列をチェックする書式文字列型のクラステンプレート。std::format の第 1 引数の型。",
   "example": "std::basic_format_string<char, int> fs = \"{}\";",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_string"
@@ -5464,7 +5464,7 @@ export const referenceAdvanced = [
   "syntax": "template< class... Args > using format_string = basic_format_string<char, std::type_identity_t<Args>...>;",
   "description": "char 用の std::basic_format_string の別名テンプレート。引数型から書式の妥当性をコンパイル時に検証する。",
   "example": "std::format_string<int> fs = \"value={}\";",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_string"
@@ -5475,7 +5475,7 @@ export const referenceAdvanced = [
   "syntax": "template< class... Args > using wformat_string = basic_format_string<wchar_t, std::type_identity_t<Args>...>;",
   "description": "wchar_t 用の std::basic_format_string の別名テンプレート。",
   "example": "std::wformat_string<int> fs = L\"value={}\";",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_string"
@@ -5485,9 +5485,9 @@ export const referenceAdvanced = [
   "category": "<format>",
   "syntax": "template< class... Args > std::string format(std::format_string<Args...> fmt, Args&&... args);",
   "description": "書式文字列に従って引数を書式化し、結果を std::string として返す関数。{} などの置換フィールドを使う。",
-  "example": "std::string r = std::format(fmt, args...);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "example": "std::string s = std::format(\"{} {}\", \"abc\", 42);",
+  "caution": "ロケール依存の 'n' 型と '=' 位置合わせ、ポインタの書式化（'p' 型を含む。モデルは実アドレスを保持しないため）、make_format_args 等の型消去 API は未対応です",
+  "status": "supported",
   "returns": "std::string 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/format/format"
  },
@@ -5497,7 +5497,7 @@ export const referenceAdvanced = [
   "syntax": "std::string vformat(std::string_view fmt, std::format_args args);",
   "description": "書式文字列と、型消去された引数（format_args）を受け取って書式化する関数。std::format の実行時版。",
   "example": "std::string r = std::vformat(fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "vformat（format_args 経由の書式化）は未対応です。std::format は対応しています",
   "status": "unsupported",
   "returns": "std::string 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/format/vformat"
@@ -5508,7 +5508,7 @@ export const referenceAdvanced = [
   "syntax": "template< class OutputIt, class... Args > OutputIt format_to(OutputIt out, std::format_string<Args...> fmt, Args&&... args);",
   "description": "書式化した結果を、出力イテレータへ書き込む関数。書き込み後のイテレータを返す。",
   "example": "OutputIt r = std::format_to(out, fmt, args...);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "出力イテレータへ書き込む形式は未対応です",
   "status": "unsupported",
   "returns": "OutputIt 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/format/format_to"
@@ -5519,7 +5519,7 @@ export const referenceAdvanced = [
   "syntax": "template< class OutputIt > OutputIt vformat_to(OutputIt out, std::string_view fmt, std::format_args args);",
   "description": "型消去された引数を受け取り、書式化結果を出力イテレータへ書き込む関数。",
   "example": "OutputIt r = std::vformat_to(out, fmt, args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "vformat（format_args 経由の書式化）は未対応です。std::format は対応しています",
   "status": "unsupported",
   "returns": "OutputIt 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/format/vformat_to"
@@ -5530,7 +5530,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Out > struct format_to_n_result { Out out; std::iter_difference_t<Out> size; };",
   "description": "std::format_to_n の戻り値型で、書き込み後のイテレータと、切り捨てがなければ書き込まれたはずの文字数を保持する構造体。",
   "example": "char buf[16];\nauto res = std::format_to_n(buf, 10, \"{}\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/format"
@@ -5541,7 +5541,7 @@ export const referenceAdvanced = [
   "syntax": "template< class OutputIt, class... Args > std::format_to_n_result<OutputIt> format_to_n(OutputIt out, std::iter_difference_t<OutputIt> n, std::format_string<Args...> fmt, Args&&... args);",
   "description": "書式化した結果を、最大 n 文字まで出力イテレータへ書き込む関数。結果と総文字数を format_to_n_result で返す。",
   "example": "std::format_to_n(out, n, fmt, args...);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "出力イテレータへ書き込む形式は未対応です",
   "status": "unsupported",
   "returns": "std::format_to_n_result<OutputIt> 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/format/format_to_n"
@@ -5551,9 +5551,9 @@ export const referenceAdvanced = [
   "category": "<format>",
   "syntax": "template< class... Args > std::size_t formatted_size(std::format_string<Args...> fmt, Args&&... args);",
   "description": "書式化した結果が何文字になるかを、実際には出力せずに計算する関数。",
-  "example": "std::size_t r = std::formatted_size(fmt, args...);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
-  "status": "unsupported",
+  "example": "unsigned long r = std::formatted_size(\"{}\", 42);",
+  "caution": "ロケール依存の 'n' 型と '=' 位置合わせ、ポインタの書式化（'p' 型を含む。モデルは実アドレスを保持しないため）、make_format_args 等の型消去 API は未対応です",
+  "status": "supported",
   "returns": "std::size_t 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/format/formatted_size"
  },
@@ -5563,7 +5563,7 @@ export const referenceAdvanced = [
   "syntax": "template<> bool enable_nonlocking_formatter_optimization<CharT> = true;",
   "description": "ある型の formatter が、ロックなしで使える最適化を許可するかどうかを示す変数テンプレート。",
   "example": "constexpr bool ok = std::enable_nonlocking_formatter_optimization<int>;",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/enable_nonlocking_formatter_optimization"
@@ -5585,7 +5585,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT > class basic_format_parse_context;",
   "description": "書式文字列の置換フィールドを解析するためのコンテキストのクラステンプレート。formatter の parse 関数に渡される。",
   "example": "struct Fmt {\n  auto parse(std::format_parse_context& ctx) { return ctx.begin(); }\n};",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_parse_context"
@@ -5596,7 +5596,7 @@ export const referenceAdvanced = [
   "syntax": "using format_parse_context = std::basic_format_parse_context<char>;",
   "description": "char 用の std::basic_format_parse_context の別名。",
   "example": "struct Fmt {\n  auto parse(std::format_parse_context& ctx) { return ctx.begin(); }\n};",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_parse_context"
@@ -5607,7 +5607,7 @@ export const referenceAdvanced = [
   "syntax": "using wformat_parse_context = std::basic_format_parse_context<wchar_t>;",
   "description": "wchar_t 用の std::basic_format_parse_context の別名。",
   "example": "struct Fmt {\n  auto parse(std::wformat_parse_context& ctx) { return ctx.begin(); }\n};",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_parse_context"
@@ -5618,7 +5618,7 @@ export const referenceAdvanced = [
   "syntax": "enum class range_format;",
   "description": "レンジの書式化方法（要素列・マップ・セット・文字列など）を表す列挙型。range_formatter が使う。",
   "example": "constexpr auto f = std::range_format::sequence;",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/range_format"
@@ -5629,7 +5629,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class CharT = char > class range_formatter;",
   "description": "レンジを書式化するための formatter のクラステンプレート。要素の formatter を内包する。",
   "example": "std::range_formatter<int> rf;",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/range_formatter"
@@ -5640,7 +5640,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Context > class basic_format_arg;",
   "description": "書式化引数 1 個を型消去して保持するクラステンプレート。basic_format_args の要素型。",
   "example": "std::basic_format_arg<std::format_context> arg;",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "型や内部表現を表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/basic_format_arg"
@@ -5651,7 +5651,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Context = std::format_context, class... Args > /*format-arg-store*/<Context, Args...> make_format_args(Args&... args);",
   "description": "引数の並びを std::format_args（型消去された引数列）に変換する関数。vformat 系に渡すために使う。",
   "example": "std::make_format_args(args...);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "format_args（型消去された引数ストア）は未対応です",
   "status": "unsupported",
   "returns": "書式化引数の列",
   "source": "https://en.cppreference.com/w/cpp/utility/format/make_format_args"
@@ -5662,7 +5662,7 @@ export const referenceAdvanced = [
   "syntax": "template< class... Args > /*format-arg-store*/<std::wformat_context, Args...> make_wformat_args(Args&... args);",
   "description": "引数の並びを std::wformat_args に変換する関数。ワイド文字版。",
   "example": "std::make_wformat_args(args...);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "format_args（型消去された引数ストア）は未対応です",
   "status": "unsupported",
   "returns": "書式化引数の列",
   "source": "https://en.cppreference.com/w/cpp/utility/format/make_format_args"
@@ -5673,7 +5673,7 @@ export const referenceAdvanced = [
   "syntax": "class format_error;",
   "description": "書式文字列や書式化のエラーを表す例外クラス。std::runtime_error から派生する。",
   "example": "throw std::format_error{\"bad format string\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/format/format_error"
@@ -5717,7 +5717,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_eq(std::partial_ordering cmp);",
   "description": "三方比較の結果が「等しい（equivalent / equal）」かどうかを判定する関数。",
   "example": "bool r = std::is_eq(cmp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "真偽値（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/named_comparison_functions"
@@ -5728,7 +5728,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_neq(std::partial_ordering cmp);",
   "description": "三方比較の結果が「等しくない」かどうかを判定する関数。",
   "example": "bool r = std::is_neq(cmp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "真偽値（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/named_comparison_functions"
@@ -5739,7 +5739,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_lt(std::partial_ordering cmp);",
   "description": "三方比較の結果が「小さい（less）」かどうかを判定する関数。",
   "example": "bool r = std::is_lt(cmp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "真偽値（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/named_comparison_functions"
@@ -5750,7 +5750,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_lteq(std::partial_ordering cmp);",
   "description": "三方比較の結果が「小さいか等しい」かどうかを判定する関数。",
   "example": "bool r = std::is_lteq(cmp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "真偽値（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/named_comparison_functions"
@@ -5761,7 +5761,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_gt(std::partial_ordering cmp);",
   "description": "三方比較の結果が「大きい（greater）」かどうかを判定する関数。",
   "example": "bool r = std::is_gt(cmp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "真偽値（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/named_comparison_functions"
@@ -5772,7 +5772,7 @@ export const referenceAdvanced = [
   "syntax": "bool is_gteq(std::partial_ordering cmp);",
   "description": "三方比較の結果が「大きいか等しい」かどうかを判定する関数。",
   "example": "bool r = std::is_gteq(cmp);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "真偽値（bool）",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/named_comparison_functions"
@@ -5849,7 +5849,7 @@ export const referenceAdvanced = [
   "syntax": "struct compare_three_way;",
   "description": "2 つの値を三方比較し、共通の比較カテゴリの結果を返す関数オブジェクト（<=> の関数版）。",
   "example": "auto r = std::compare_three_way{}(1, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/compare_three_way"
@@ -5860,7 +5860,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::strong_ordering strong_order(T&& t, U&& u);",
   "description": "2 つの値を強順序で比較するカスタマイゼーションポイントオブジェクト。浮動小数点数では全順序を与える。",
   "example": "std::strong_ordering r = std::strong_order(t, u);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::strong_ordering 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/strong_order"
@@ -5871,7 +5871,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::weak_ordering weak_order(T&& t, U&& u);",
   "description": "2 つの値を弱順序で比較するカスタマイゼーションポイントオブジェクト。",
   "example": "std::weak_ordering r = std::weak_order(t, u);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::weak_ordering 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/weak_order"
@@ -5882,7 +5882,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::partial_ordering partial_order(T&& t, U&& u);",
   "description": "2 つの値を部分順序で比較するカスタマイゼーションポイントオブジェクト。",
   "example": "std::partial_ordering r = std::partial_order(t, u);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::partial_ordering 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/partial_order"
@@ -5893,7 +5893,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::strong_ordering compare_strong_order_fallback(T&& t, U&& u);",
   "description": "strong_order が使えない場合に、通常の比較演算子へフォールバックして強順序比較を行うカスタマイゼーションポイントオブジェクト。",
   "example": "std::strong_ordering r = std::compare_strong_order_fallback(t, u);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::strong_ordering 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/compare_strong_order_fallback"
@@ -5904,7 +5904,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::weak_ordering compare_weak_order_fallback(T&& t, U&& u);",
   "description": "weak_order が使えない場合に、通常の比較演算子へフォールバックして弱順序比較を行うカスタマイゼーションポイントオブジェクト。",
   "example": "std::weak_ordering r = std::compare_weak_order_fallback(t, u);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::weak_ordering 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/compare_weak_order_fallback"
@@ -5915,7 +5915,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class U > std::partial_ordering compare_partial_order_fallback(T&& t, U&& u);",
   "description": "partial_order が使えない場合に、通常の比較演算子へフォールバックして部分順序比較を行うカスタマイゼーションポイントオブジェクト。",
   "example": "std::partial_ordering r = std::compare_partial_order_fallback(t, u);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "三方比較（<=>）の結果型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "std::partial_ordering 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/compare/compare_partial_order_fallback"
@@ -5926,7 +5926,7 @@ export const referenceAdvanced = [
   "syntax": "class bad_alloc;",
   "description": "メモリ確保に失敗したときに投げられる例外クラス。operator new が失敗すると投げられる。",
   "example": "throw std::bad_alloc{};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/new/bad_alloc"
@@ -5937,7 +5937,7 @@ export const referenceAdvanced = [
   "syntax": "class bad_array_new_length;",
   "description": "配列の new で、要素数が大きすぎる等の理由で長さが不正なときに投げられる例外クラス。std::bad_alloc から派生する。",
   "example": "throw std::bad_array_new_length{};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/new/bad_array_new_length"
@@ -6113,7 +6113,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IndexType, std::size_t... Extents > class extents;",
   "description": "多次元配列の各次元の大きさ（エクステント）を表すクラステンプレート。静的な大きさと動的な大きさを混在できる。",
   "example": "std::extents<std::size_t, 2, 3> ext;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/extents"
@@ -6121,10 +6121,10 @@ export const referenceAdvanced = [
  {
   "name": "std::dextents",
   "category": "<mdspan>",
-  "syntax": "template< std::size_t Rank, class IndexType = std::size_t > using dims = std::dextents<IndexType, Rank>;",
+  "syntax": "template< std::size_t Rank, class IndexType = std::size_t > using dextents = std::extents<IndexType, /* dynamic_extent を Rank 個 */>;",
   "description": "すべての次元が動的な std::extents の便利な別名テンプレート。",
   "example": "std::dextents<std::size_t, 2> ext{2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/extents"
@@ -6135,7 +6135,7 @@ export const referenceAdvanced = [
   "syntax": "template< std::size_t Rank, class IndexType = std::size_t > using dims = std::dextents<IndexType, Rank>;",
   "description": "すべての次元が動的な std::extents の別名テンプレート（dextents の別名）。",
   "example": "std::dims<2> ext{2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/extents"
@@ -6146,7 +6146,7 @@ export const referenceAdvanced = [
   "syntax": "struct layout_left;",
   "description": "多次元の添字を左優先（列優先、Fortran 順）の線形インデックスへ写像するレイアウトポリシー。",
   "example": "std::mdspan<int, std::extents<std::size_t, 2, 3>, std::layout_left> m{buf};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/layout_left"
@@ -6157,7 +6157,7 @@ export const referenceAdvanced = [
   "syntax": "struct layout_right;",
   "description": "多次元の添字を右優先（行優先、C 順）の線形インデックスへ写像するレイアウトポリシー。mdspan の既定レイアウト。",
   "example": "std::mdspan<int, std::extents<std::size_t, 2, 3>, std::layout_right> m{buf};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/layout_right"
@@ -6168,7 +6168,7 @@ export const referenceAdvanced = [
   "syntax": "struct layout_stride;",
   "description": "各次元のストライドを保持し、それに基づいて線形インデックスへ写像するレイアウトポリシー。",
   "example": "std::mdspan<int, std::extents<std::size_t, 2, 3>, std::layout_stride> m{buf, strides};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/layout_stride"
@@ -6179,7 +6179,7 @@ export const referenceAdvanced = [
   "syntax": "template< std::size_t PaddingValue = std::dynamic_extent > struct layout_left_padded;",
   "description": "パディング付きの左優先レイアウトポリシー。最速で変化する次元に余白を持たせられる。",
   "example": "std::mdspan<int, std::dextents<std::size_t, 2>, std::layout_left_padded<>> m{buf, ext};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/layout_left_padded"
@@ -6190,7 +6190,7 @@ export const referenceAdvanced = [
   "syntax": "template< std::size_t PaddingValue = std::dynamic_extent > struct layout_right_padded;",
   "description": "パディング付きの右優先レイアウトポリシー。最速で変化する次元に余白を持たせられる。",
   "example": "std::mdspan<int, std::dextents<std::size_t, 2>, std::layout_right_padded<>> m{buf, ext};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/layout_right_padded"
@@ -6201,7 +6201,7 @@ export const referenceAdvanced = [
   "syntax": "template< class ElementType > class default_accessor;",
   "description": "mdspan の既定のアクセサポリシー。要素への参照をそのまま返す。",
   "example": "std::mdspan<int, std::extents<std::size_t, 3>, std::layout_right, std::default_accessor<int>> m{buf};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/default_accessor"
@@ -6212,7 +6212,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class Extents, class LayoutPolicy = std::layout_right, class AccessorPolicy = std::default_accessor<T> > class mdspan;",
   "description": "多次元配列のビューを表すクラステンプレート。多次元インデックスを要素へ写像し、実データは所有しない。",
   "example": "std::vector<int> data(6);\nstd::mdspan view{data.data(), 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan"
@@ -6223,7 +6223,7 @@ export const referenceAdvanced = [
   "syntax": "template< class OffsetType, class ExtentType, class StrideType > struct strided_slice;",
   "description": "mdspan の部分ビュー（submdspan）で、開始位置・長さ・ストライドを指定するスライス指定子。",
   "example": "auto part = std::submdspan(m, std::strided_slice{0, 2, 1}, 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/strided_slice"
@@ -6234,7 +6234,7 @@ export const referenceAdvanced = [
   "syntax": "template< class LayoutMapping > struct submdspan_mapping_result;",
   "description": "submdspan の写像計算結果を保持する構造体。新しい写像とオフセットを持つ。",
   "example": "auto res = mapping.submdspan_mapping(slices...); // submdspan_mapping_result 型が返る",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/submdspan_mapping_result"
@@ -6245,7 +6245,7 @@ export const referenceAdvanced = [
   "syntax": "struct full_extent_t;",
   "description": "submdspan で「その次元の全範囲」を表すタグ型。",
   "example": "auto view = std::submdspan(m, std::full_extent, 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/full_extent"
@@ -6256,7 +6256,7 @@ export const referenceAdvanced = [
   "syntax": "std::full_extent_t full_extent {};",
   "description": "submdspan で「その次元の全範囲」を指定するタグ定数（std::full_extent_t 型）。",
   "example": "auto view = std::submdspan(m, std::full_extent, 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/full_extent"
@@ -6267,7 +6267,7 @@ export const referenceAdvanced = [
   "syntax": "template< class IndexType, class... Extents, class... SliceSpecifiers > auto submdspan_extents( const std::extents<IndexType, Extents...>& ext, SliceSpecifiers... slices );",
   "description": "既存の extents とスライス指定子から、部分ビュー用の新しい extents を作る関数テンプレート。",
   "example": "auto ext2 = std::submdspan_extents(ext, std::full_extent, 0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "部分ビュー用の extents",
   "source": "https://en.cppreference.com/w/cpp/header/mdspan"
@@ -6278,7 +6278,7 @@ export const referenceAdvanced = [
   "syntax": "template< class ElementType, class Extents, class LayoutPolicy, class AccessorPolicy, class... SliceSpecifiers > auto submdspan( const std::mdspan<ElementType, Extents, LayoutPolicy, AccessorPolicy>& src, SliceSpecifiers... slices );",
   "description": "既存の mdspan の一部を切り出した部分ビュー（新しい mdspan）を返す関数テンプレート。",
   "example": "auto part = std::submdspan(m, 0, std::full_extent);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "多次元ビュー（mdspan）の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "auto 型の値",
   "source": "https://en.cppreference.com/w/cpp/container/mdspan/submdspan_mapping_result"
@@ -6421,7 +6421,7 @@ export const referenceAdvanced = [
   "syntax": "class error_category;",
   "description": "エラーコードのカテゴリ（分類）を表す抽象基底クラス。カテゴリ名やエラー条件への変換を提供する。",
   "example": "const std::error_category& cat = std::generic_category();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/error_category"
@@ -6432,7 +6432,7 @@ export const referenceAdvanced = [
   "syntax": "const std::error_category& generic_category();",
   "description": "汎用カテゴリ（POSIX の errno に対応するカテゴリ）の error_category オブジェクトを返す関数。",
   "example": "const std::error_category& cat = std::generic_category();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "const std::error_category& 型の値",
   "source": "https://en.cppreference.com/w/cpp/error/generic_category"
@@ -6443,7 +6443,7 @@ export const referenceAdvanced = [
   "syntax": "const std::error_category& system_category();",
   "description": "処理系固有のシステムカテゴリの error_category オブジェクトを返す関数。",
   "example": "const std::error_category& cat = std::system_category();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "const std::error_category& 型の値",
   "source": "https://en.cppreference.com/w/cpp/error/system_category"
@@ -6454,7 +6454,7 @@ export const referenceAdvanced = [
   "syntax": "class error_code;",
   "description": "処理系固有のエラーコード値を、そのカテゴリとともに保持するクラス。例外は投げないエラー表現に使う。",
   "example": "std::error_code ec;\nif (ec) { /* エラーあり */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/error_code"
@@ -6465,7 +6465,7 @@ export const referenceAdvanced = [
   "syntax": "class error_condition;",
   "description": "処理系に依存しない、可搬なエラー条件を表すクラス。error_code と比較して意味的に判定する。",
   "example": "std::error_condition cond = std::errc::invalid_argument;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/error_condition"
@@ -6476,7 +6476,7 @@ export const referenceAdvanced = [
   "syntax": "class system_error;",
   "description": "error_code を保持する例外クラス。std::runtime_error から派生し、システムエラーの報告に使う。",
   "example": "throw std::system_error{ec, \"failed\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/system_error"
@@ -6531,7 +6531,7 @@ export const referenceAdvanced = [
   "syntax": "class logic_error;",
   "description": "プログラムの論理的な誤り（事前条件違反など）を表す例外クラス。std::exception から派生する。",
   "example": "throw std::logic_error{\"logic\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/logic_error"
@@ -6542,7 +6542,7 @@ export const referenceAdvanced = [
   "syntax": "class domain_error;",
   "description": "数学的な定義域の外の値が渡されたことを表す例外クラス。std::logic_error から派生する。",
   "example": "throw std::domain_error{\"domain\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/domain_error"
@@ -6553,7 +6553,7 @@ export const referenceAdvanced = [
   "syntax": "class invalid_argument;",
   "description": "不正な引数が渡されたことを表す例外クラス。std::logic_error から派生する。",
   "example": "throw std::invalid_argument{\"bad arg\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/invalid_argument"
@@ -6564,7 +6564,7 @@ export const referenceAdvanced = [
   "syntax": "class length_error;",
   "description": "許容される最大長を超える長さが要求されたことを表す例外クラス。std::logic_error から派生する。",
   "example": "throw std::length_error{\"too long\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/length_error"
@@ -6575,7 +6575,7 @@ export const referenceAdvanced = [
   "syntax": "class out_of_range;",
   "description": "範囲外の値（要素アクセスの添字など）が使われたことを表す例外クラス。std::logic_error から派生する。",
   "example": "throw std::out_of_range{\"out of range\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/out_of_range"
@@ -6586,7 +6586,7 @@ export const referenceAdvanced = [
   "syntax": "class runtime_error;",
   "description": "実行時に発生するエラーを表す例外クラス。std::exception から派生する。",
   "example": "throw std::runtime_error{\"failed\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/runtime_error"
@@ -6597,7 +6597,7 @@ export const referenceAdvanced = [
   "syntax": "class range_error;",
   "description": "内部計算の結果が表現可能な範囲を超えたことを表す例外クラス。std::runtime_error から派生する。",
   "example": "throw std::range_error{\"range\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/range_error"
@@ -6608,7 +6608,7 @@ export const referenceAdvanced = [
   "syntax": "class overflow_error;",
   "description": "算術演算のオーバーフローを表す例外クラス。std::runtime_error から派生する。",
   "example": "throw std::overflow_error{\"overflow\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/overflow_error"
@@ -6619,7 +6619,7 @@ export const referenceAdvanced = [
   "syntax": "class underflow_error;",
   "description": "算術演算のアンダーフローを表す例外クラス。std::runtime_error から派生する。",
   "example": "throw std::underflow_error{\"underflow\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/error/underflow_error"
@@ -6630,7 +6630,7 @@ export const referenceAdvanced = [
   "syntax": "template< class CharT, class Traits = std::char_traits<CharT> > class basic_string_view;",
   "description": "文字列データを所有せずに参照するビューのクラステンプレート。連続した文字範囲を指し、コピーが安価。",
   "example": "std::basic_string_view<char> sv = \"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
@@ -6641,8 +6641,8 @@ export const referenceAdvanced = [
   "syntax": "using string_view = std::basic_string_view<char>;",
   "description": "char の std::basic_string_view の別名。文字列リテラルや std::string をコピーせずに参照できる。",
   "example": "std::string_view sv = \"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータでは参照先の寿命切れ（ダングリング）を再現しません。参照先の変更はビューからそのまま見えるため、実物とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
  },
@@ -6652,7 +6652,7 @@ export const referenceAdvanced = [
   "syntax": "using u8string_view = std::basic_string_view<char8_t>;",
   "description": "char8_t（UTF-8）の std::basic_string_view の別名。",
   "example": "std::u8string_view sv = u8\"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
@@ -6663,7 +6663,7 @@ export const referenceAdvanced = [
   "syntax": "using u16string_view = std::basic_string_view<char16_t>;",
   "description": "char16_t（UTF-16）の std::basic_string_view の別名。",
   "example": "std::u16string_view sv = u\"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
@@ -6674,7 +6674,7 @@ export const referenceAdvanced = [
   "syntax": "using u32string_view = std::basic_string_view<char32_t>;",
   "description": "char32_t（UTF-32）の std::basic_string_view の別名。",
   "example": "std::u32string_view sv = U\"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
@@ -6685,7 +6685,7 @@ export const referenceAdvanced = [
   "syntax": "using wstring_view = std::basic_string_view<wchar_t>;",
   "description": "wchar_t の std::basic_string_view の別名。",
   "example": "std::wstring_view sv = L\"abc\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view"
@@ -6696,7 +6696,7 @@ export const referenceAdvanced = [
   "syntax": "std::string_view operator\"\"sv(const char* str, std::size_t len);",
   "description": "文字列リテラルから std::string_view を作るリテラル演算子。末尾の \\0 を含まない長さまでを参照する。",
   "example": "using namespace std::literals;\nauto sv = \"abc\"sv;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "リテラル演算子（ユーザー定義リテラル）の仕組みは未対応です",
   "status": "unsupported",
   "returns": "std::string_view 型の値",
   "source": "https://en.cppreference.com/w/cpp/string/basic_string_view/operator\"\"sv"
@@ -6707,7 +6707,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class D = std::default_delete<T> > class rcu_obj_base;",
   "description": "RCU（Read-Copy-Update）で保護されるオブジェクトの基底クラステンプレート。退役時の削除子を指定できる。",
   "example": "struct Obj : std::rcu_obj_base<Obj> {};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/rcu"
@@ -6718,7 +6718,7 @@ export const referenceAdvanced = [
   "syntax": "class rcu_domain;",
   "description": "RCU の保護領域を提供するクラス。同期やオブジェクトの退役スケジューリングを行う。",
   "example": "std::rcu_domain dom;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/rcu"
@@ -6773,7 +6773,7 @@ export const referenceAdvanced = [
   "syntax": "template< class E > class unexpected;",
   "description": "std::expected にエラー値を保持させるためのラッパークラス。予期しない値（エラー）を表す。",
   "example": "std::unexpected<std::string> err{\"failed\"};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/unexpected"
@@ -6784,7 +6784,7 @@ export const referenceAdvanced = [
   "syntax": "template<> class bad_expected_access<void> : public std::exception;",
   "description": "値を持たない std::expected に対して値へアクセスしたときに投げられる例外クラステンプレート。",
   "example": "std::expected<int, std::string> e{std::unexpect, \"err\"};\nint v = e.value(); // bad_expected_access を投げる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/expected/bad_expected_access"
@@ -6817,7 +6817,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, class E > class expected;",
   "description": "期待される値か、エラー値のどちらかを保持するクラステンプレート。例外を使わないエラー表現に使う。",
   "example": "std::expected<int, std::string> e = 42;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/expected"
@@ -6828,8 +6828,8 @@ export const referenceAdvanced = [
   "syntax": "template< class Key, class Compare = std::less<Key>, class Allocator = std::allocator<Key> > class set;",
   "description": "一意な要素を順序付けて保持する連想コンテナ。要素はキーそのもので、重複は許されない。",
   "example": "std::set<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -6839,8 +6839,8 @@ export const referenceAdvanced = [
   "syntax": "template< class Key, class Compare = std::less<Key>, class Allocator = std::allocator<Key> > class multiset;",
   "description": "要素を順序付けて保持する連想コンテナ。std::set と異なり、等しい要素の重複が許される。",
   "example": "std::multiset<int> s{1, 1, 2};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -6850,7 +6850,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Key, class Compare = std::less<Key> > using set = std::set<Key, Compare, std::pmr::polymorphic_allocator<Key>>; (std::pmr 名前空間)",
   "description": "多相アロケータ（std::pmr::polymorphic_allocator）を使う std::set の別名テンプレート。",
   "example": "std::pmr::set<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -6861,7 +6861,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Key, class Compare = std::less<Key> > using multiset = std::multiset<Key, Compare, std::pmr::polymorphic_allocator<Key>>; (std::pmr 名前空間)",
   "description": "多相アロケータを使う std::multiset の別名テンプレート。",
   "example": "std::pmr::multiset<int> s{1, 1, 2};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -6883,7 +6883,7 @@ export const referenceAdvanced = [
   "syntax": "void longjmp(std::jmp_buf env, int status);",
   "description": "setjmp が保存した環境へ制御を戻す関数。大域的なジャンプを行い、通常の return はしない。",
   "example": "std::longjmp(env, 1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/program/longjmp"
@@ -6894,7 +6894,7 @@ export const referenceAdvanced = [
   "syntax": "int setjmp( std::jmp_buf env ); (マクロとして提供される)",
   "description": "現在の実行環境（呼び出し文脈）を jmp_buf に保存するマクロ。longjmp による非局所ジャンプの起点になる。",
   "example": "std::jmp_buf env;\nif (std::setjmp(env) == 0) { /* 初回 */ }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "int 型の値",
   "source": "https://en.cppreference.com/w/cpp/utility/program/setjmp"
@@ -6938,7 +6938,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Key, class Compare = std::less<Key>, class KeyContainer = std::vector<Key> > class flat_set;",
   "description": "ソートされた連続領域に一意な要素を保持する連想コンテナ（アダプタ）。std::set の代替として cache 効率に優れる。",
   "example": "std::flat_set<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -6949,7 +6949,7 @@ export const referenceAdvanced = [
   "syntax": "template< class Key, class Compare = std::less<Key>, class KeyContainer = std::vector<Key> > class flat_multiset;",
   "description": "ソートされた連続領域に要素を保持する連想コンテナ（アダプタ）。等しい要素の重複が許される。",
   "example": "std::flat_multiset<int> s{1, 1, 2};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6971,7 +6971,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T > using vector = std::vector<T, std::pmr::polymorphic_allocator<T>>; (std::pmr 名前空間)",
   "description": "多相アロケータ（std::pmr::polymorphic_allocator）を使う std::vector の別名テンプレート。",
   "example": "std::pmr::vector<int> v{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/vector"
@@ -6993,7 +6993,7 @@ export const referenceAdvanced = [
   "syntax": "template< class T, std::size_t N > struct inplace_vector;",
   "description": "固定容量をオブジェクト内に内包するシーケンスコンテナ。容量を超える追加は失敗し、動的確保を行わない。",
   "example": "std::inplace_vector<int, 4> v{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"

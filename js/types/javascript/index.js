@@ -4,6 +4,8 @@ import {
   scanScript,
   baseBinary,
   callName,
+  derivedUnknown,
+  PracticeError,
 } from "../../core/script.js";
 import { rows } from "../../core/data.js";
 import { formatModelValue as formatValue, unknown, isUnknown, LIMITS } from "../../core/contract.js";
@@ -17,11 +19,31 @@ import {
   toJsonModel,
   modelContainsBigInt,
   modelToString,
+  dateModelToString,
   advancedIndexRead,
   advancedIndexWrite,
+  iterableItems,
+  modelDeleteProperty,
+  isModelInternalKey,
+  resetSymbolRegistry,
+  symbolIdentityEqual,
   makeRawJsonToken,
   classOf as advancedClassOf,
   isModelValue,
+  isModelMarkerKey,
+  isNullProtoObject,
+  hasNullProtoConversionTarget,
+  NULL_PROTO_CONVERSION_MESSAGE,
+  hasUnconvertibleConversionTarget,
+  unconvertibleConversionMessage,
+  isBadToStringObject,
+  ownEnumerableEntries,
+  isLengthLocked,
+  truncateArrayLength,
+  isFrozenModel,
+  isSealedModel,
+  isExtensibleModel,
+  SPECIES_CONSTRUCTOR_NAMES,
   ADVANCED_EAGER_NAMES,
   TYPEOF_FUNCTION_NAMES,
 } from "./advanced-engine.js";
@@ -305,6 +327,19 @@ const GLOBAL_OBJECTS = new Set([
   "Uint16Array", "Int32Array", "Uint32Array", "Float32Array",
   "Float64Array", "Float16Array", "BigInt64Array", "BigUint64Array",
 ]);
+// バッチ98（F22-JS-03）：アプリが対応済みのグローバル関数（呼び出しが
+// 正答し typeof が "function" を返す名前）。これらをレシーバにする
+// メンバー呼び出しで「未定義の名前」という虚偽の ReferenceError を
+// 出さないための、存在判定の対象集合。
+const GLOBAL_FUNCTION_ROOTS98 = new Set([
+  "parseInt", "parseFloat", "isNaN", "isFinite",
+  "encodeURI", "decodeURI", "encodeURIComponent", "decodeURIComponent",
+  // バッチ99（F23-JS-02）：アプリ自身が定義済みと扱う名前（直接呼び出しは
+  // 名指し停止／汎用未対応、typeof は "function" を返す）。これらを
+  // レシーバにするメンバー呼び出しでも「未定義の名前」という虚偽の
+  // ReferenceError を出さないため、同じ存在判定に載せる。
+  "eval", "escape", "unescape", "Function",
+]);
 const exampleSetup = {"console.log":"let total=3;",appendChild:'const p=document.createElement("p");',push:"const values=[1,2,3];",pop:"const values=[1,2,3]; let last;",join:"const values=[1,2,3];",if:"let score=2;",for:"let total=0;"};
 for (const r of reference) if (exampleSetup[r.name]) r.example = exampleSetup[r.name] + "\n" + r.example;
 // P-N1: 配列の総内容量の見積もり（上限超過時点で打ち切る）。状態
@@ -410,7 +445,9 @@ function displayValue(value, seen = new Map()) {
     let out = {};
     seen.set(value, out);
     for (let [k, v] of Object.entries(value))
-      out[k] = displayValue(v, seen);
+      // EXP3-Y6：モデル内部マーカー（__jsFrozen 等）は表示に出さない
+      // （実 JavaScript の表示と一致させる）。
+      if (!isModelMarkerKey(k)) out[k] = displayValue(v, seen);
     return out;
   }
   if (Array.isArray(value)) {
@@ -421,7 +458,8 @@ function displayValue(value, seen = new Map()) {
   }
   let out = {};
   seen.set(value, out);
-  for (let [k, v] of Object.entries(value)) out[k] = displayValue(v, seen);
+  for (let [k, v] of Object.entries(value))
+    if (!isModelMarkerKey(k)) out[k] = displayValue(v, seen);
   return out;
 }
 // RG-04 追加表面（R21-N5／N7）: console.log の表記を実 JavaScript に
@@ -438,9 +476,12 @@ const UNDEF_MARK = "\u0001undefined\u0001",
 // 決まる」値とする。valueType: "function" を付け、typeof だけは実
 // JavaScript どおり "function" と答えられるようにする（typeof 演算子の
 // 既存挙動への影響を最小化する裁定）。
-function methodValueUnknown(key) {
+function methodValueUnknown(key, target) {
   return {
-    ...unknown("メソッド " + String(key) + " の値（関数値）"),
+    // XPATH 是正（第7試行）：同一性は対象オブジェクトとキーから決める
+    // （異なるオブジェクトの同名メソッドを同一視しない。同じ読み取りの
+    // 再評価は同じ関数値として扱う）。
+    ...derivedUnknown("メソッド " + String(key) + " の値（関数値）", target, key),
     valueType: "function",
   };
 }
@@ -458,7 +499,9 @@ function markForLog(v, seen = new Map()) {
   }
   const out = {};
   seen.set(v, out);
-  for (const [k, x] of Object.entries(v)) out[k] = markForLog(x, seen);
+  for (const [k, x] of Object.entries(v))
+    // EXP3-Y6：モデル内部マーカーはログ表示に出さない。
+    if (!isModelMarkerKey(k)) out[k] = markForLog(x, seen);
   return out;
 }
 // R7-181（修正バッチ13）：値の奥に埋まった未確定値を探す。変換関数が
@@ -481,6 +524,19 @@ function findUnknown(value, seen = new Set()) {
 function jsStringValue(v) {
   if (typeof v === "string") return v;
   if (typeof v === "bigint") return v.toString();
+  // FIX74-JS（G05-R31-03）：Object.create(null) の値は変換メソッドを
+  // 持たないため、文字列変換（ToPrimitive）は実 JavaScript では必ず
+  // TypeError。通常オブジェクトの "[object Object]" を捏造しない。
+  // 配列要素（入れ子を含む）も下の再帰で同じ判定を受ける。通常
+  // オブジェクトのプロパティ値に包まれた形は変換が届かないため
+  // 対象外（この関数は通常オブジェクトの中へ再帰しない）。
+  if (isNullProtoObject(v))
+    throw new PracticeError(NULL_PROTO_CONVERSION_MESSAGE, 1, "TypeError");
+  // FIX75-JS（JS-R32-01）：非関数の toString データプロパティを持つ
+  // 通常オブジェクトも ToPrimitive が必ず TypeError（RG-1095 と同族
+  // の別クラス版）。"[object Object]" を捏造しない。
+  if (isBadToStringObject(v))
+    throw new PracticeError(unconvertibleConversionMessage(v), 1, "TypeError");
   // 高度モード B5：モデル値は実 JavaScript の文字列表現へ変換する。
   if (isModelValue(v)) return modelToString(v, null).value;
   if (isRecordLikeArray(v)) return "[object Object]";
@@ -509,6 +565,47 @@ function indexCallName(target) {
   const base = callName(target.target);
   return base ? `${base}[${key}]` : `[${key}]`;
 }
+// FIX95-A2F：Date.prototype のメソッド名一覧（具体文字列レシーバへの
+// 呼び出しが実 JavaScript で TypeError になることの判定に使う）。
+const DATE_PROTOTYPE_METHODS = new Set([
+  "getDate", "getDay", "getFullYear", "getHours", "getMilliseconds",
+  "getMinutes", "getMonth", "getSeconds", "getTime", "getTimezoneOffset",
+  "getUTCDate", "getUTCDay", "getUTCFullYear", "getUTCHours",
+  "getUTCMilliseconds", "getUTCMinutes", "getUTCMonth", "getUTCSeconds",
+  "setDate", "setFullYear", "setHours", "setMilliseconds", "setMinutes",
+  "setMonth", "setSeconds", "setTime", "setUTCDate", "setUTCFullYear",
+  "setUTCHours", "setUTCMilliseconds", "setUTCMinutes", "setUTCMonth",
+  "setUTCSeconds", "toDateString", "toISOString", "toJSON",
+  "toLocaleDateString", "toLocaleTimeString", "toTimeString",
+  "toUTCString",
+]);
+// FIX95-A2F：停止文言の名指し用に、受け手式を表示名へ組み立てる。
+// 呼び出し形（Date(0) 等）は被演算子名＋引数（リテラル・変数・メンバは
+// そのまま、描けない引数は …）で表す。callName が空になる形の受け皿。
+function receiverExprName(a) {
+  if (!a) return "";
+  if (a.k === "var") return a.name;
+  if (a.k === "member") {
+    const base = receiverExprName(a.target);
+    return base ? base + "." + a.name : "";
+  }
+  if (a.k === "call") {
+    const callee = receiverExprName(a.target);
+    if (!callee) return "";
+    const argText = (a.args || [])
+      .map((x) => {
+        if (x.k === "literal")
+          return typeof x.value === "string" ? JSON.stringify(x.value) : String(x.value);
+        const n = receiverExprName(x);
+        return n || "…";
+      })
+      .join(", ");
+    return callee + "(" + argText + ")";
+  }
+  if (a.k === "literal")
+    return typeof a.value === "string" ? JSON.stringify(a.value) : String(a.value);
+  return "";
+}
 // B5-JS Date文字列化修正：文字列連結（+）で実際に文字列化される位置に
 // モデル値があるか。モデル値そのものと、配列の要素（入れ子を含む）だけ
 // が対象で、通常オブジェクトの中のモデル値は実 JavaScript でも
@@ -517,11 +614,235 @@ function indexCallName(target) {
 // Object.prototype.toString で "[object Object]" に化ける（Date なら
 // 本来は UTC 文字列、Map なら "[object Map]" 等）。該当する場合は
 // jsStringValue（String()／alert と同じモデルの文字列変換）で連結する。
+/* FIX71-JS（JS-R28-01）：ToNumber 変換の一般形。number ヒントの
+ * ToPrimitive は Date は時刻値、それ以外のモデル値は文字列形
+ * （jsStringValue＝modelToString）へ変換してから数値化する。
+ * 配列に包まれたモデル値も join 経由で同じ変換を受ける。
+ * それ以外の値はホスト変換に委ねるため素通しする。Symbol は
+ * 呼び出し側が先に TypeError で弾く前提。 */
+function primNumberValue(v) {
+  // FIX74-JS（G05-R31-03）：数値変換も ToPrimitive 経由であり、
+  // null プロトタイプ値（配列に包まれた形を含む）は必ず TypeError
+  // （NaN への捏造をしない）。
+  if (hasUnconvertibleConversionTarget(v))
+    throw new PracticeError(unconvertibleConversionMessage(v), 1, "TypeError");
+  if (advancedClassOf(v) === "Date") return v.time;
+  if (isModelValue(v)) return Number(jsStringValue(v));
+  if (Array.isArray(v) && modelInConcatPosition(v))
+    return Number(jsStringValue(v));
+  return v;
+}
 function modelInConcatPosition(value, seen = new Set()) {
   if (isModelValue(value)) return true;
   if (!Array.isArray(value) || seen.has(value)) return false;
   seen.add(value);
   return value.some((v) => modelInConcatPosition(v, seen));
+}
+// FIX60-JS（表示軸）：文字列化される位置にある配列（入れ子を含む）の
+// 要素に未確定値があれば、その未確定値を返す。通常オブジェクトの中の
+// 未確定値は実 JavaScript でも "[object Object]" の内側に隠れて結果に
+// 影響しないため、対象は配列要素だけとする（modelInConcatPosition と
+// 同じ走査形）。
+function unknownInArrayElements(value, seen = new Set()) {
+  if (!Array.isArray(value) || seen.has(value)) return null;
+  seen.add(value);
+  for (const el of value) {
+    if (isUnknown(el)) return el;
+    const inner = unknownInArrayElements(el, seen);
+    if (inner) return inner;
+  }
+  return null;
+}
+// FIX62-JS（JS-R19-02）：配列要素（入れ子を含む）に具体 Symbol
+// モデル値が含まれるか。配列被演算子の変換（join）で要素 Symbol の
+// 文字列変換が必ず TypeError になることの判定に使う（unknownInArray
+// Elements と同じ走査形。通常オブジェクト内の Symbol は "[object
+// Object]" の内側に隠れて変換対象にならないため対象外）。
+function arrayContainsSymbol(value, seen = new Set()) {
+  if (!Array.isArray(value) || seen.has(value)) return false;
+  seen.add(value);
+  for (const el of value) {
+    if (advancedClassOf(el) === "Symbol") return true;
+    if (arrayContainsSymbol(el, seen)) return true;
+  }
+  return false;
+}
+// FIX62-JS（JS-R19-05）：三項演算子／?? の未評価分岐を試行評価
+// してよいのは、評価しても状態が変わらない純粋な式だけである。
+// 許可するのはリテラル・変数・添字／メンバー参照・単項／二項演算・
+// 入れ子の三項／??・配列／レコードリテラルと、グローバル関数
+// （Symbol／String／Number 等）および Math／String／Number／Date／
+// JSON の静的呼び出しだけ。代入・増減・一般のメソッド呼び出し・
+// new 等を含む分岐は試行しない。
+const PROBE_STATIC_CALL_ROOTS = new Set(["Math", "String", "Number", "Date", "JSON"]);
+// FIX65-JS（JS-R22-01）：裸の変数名である呼出は、従来は呼出先を
+// 問わず一律に「純粋」とみなしていたため、モデル上の表示副作用
+// （s.outputs への記録）を持つ alert(...) まで純粋判定を通過し、
+// 試行評価のたびに表示が実状態へ記録されて、未確定条件で実行
+// されない可能性のある分岐の alert がパスの確定出力として漏出
+// していた。裸呼出を純粋とみなすのは、呼出先の実体が副作用を
+// 持たないと静的に確定できる組込み（型変換・生成・符号化等の
+// 純粋なグローバル関数）だけに限る。alert／prompt／eval のような
+// 出力・入力・任意実行の副作用を持つ実体と、同名のローカル束縛や
+// 未知の名前（実体が副作用を持つか静的に確定できない）は純粋と
+// みなさない（＝試行評価しない、従来どおり未確定へ畳む保守側）。
+const PROBE_PURE_BARE_CALLS = new Set([
+  "String", "Number", "Boolean", "Symbol", "BigInt", "Array",
+  "Object", "RegExp", "Date",
+  "Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError",
+  "EvalError", "URIError", "AggregateError",
+  "parseInt", "parseFloat", "isNaN", "isFinite",
+  "encodeURI", "decodeURI", "encodeURIComponent", "decodeURIComponent",
+]);
+// FIX63-JS（候補§2-1 の決着）：三項分岐内のメソッド呼出は一律に
+// 試行評価の対象外だったため、レシーバが静的に文字列と確定し、
+// 副作用を持たない文字列メソッドの呼出まで畳み込まれていた
+// （String(未確定).charAt(Symbol) のような、値によらず確定する
+// TypeError を含む呼出）。文字列は不変であり、下のメソッド群は
+// レシーバ・引数のいずれにも変更を加えないため、レシーバ式が
+// 静的に文字列と確定する形に限って試行評価を許可する。配列の
+// メソッド（push 等の変更系を含む）は従来どおり対象外。
+// → FIX64-JS：配列メソッドのうち非破壊の純粋メソッドだけは、
+// レシーバが静的に配列と確定する形に限って対象に広げた（下記
+// PROBE_PURE_ARRAY_METHODS の決着コメント参照）。変更系は不変。
+const PROBE_PURE_STRING_METHODS = new Set([
+  "charAt", "charCodeAt", "codePointAt", "at", "slice", "substring",
+  "concat", "includes", "startsWith", "endsWith", "indexOf",
+  "lastIndexOf", "repeat", "padStart", "padEnd", "split", "trim",
+  "trimStart", "trimEnd", "toUpperCase", "toLowerCase",
+  "toLocaleUpperCase", "toLocaleLowerCase", "normalize", "replace",
+  "replaceAll", "match", "search", "localeCompare", "toString",
+  "valueOf",
+]);
+const PROBE_STRING_RETURN_METHODS = new Set([
+  "charAt", "at", "slice", "substring", "concat", "repeat",
+  "padStart", "padEnd", "trim", "trimStart", "trimEnd", "toUpperCase",
+  "toLowerCase", "toLocaleUpperCase", "toLocaleLowerCase",
+  "normalize", "replace", "replaceAll", "toString", "valueOf",
+]);
+// FIX64-JS（conv-r21 候補§2-1 の決着）：FIX63 の裁定は「レシーバが
+// 静的に文字列と確定する純粋な文字列メソッド呼出だけ試行評価を
+// 許可」であり、三項分岐内の配列メソッド純粋呼出は未確定伝播の
+// まま残っていた。本バッチで、試行評価の範囲を「副作用のない
+// 純粋呼出」に限って配列メソッドにも広げる。許可するのは、レシー
+// バが静的に配列と確定し（配列リテラル、split の戻り、配列を返す
+// 純粋メソッドの戻り、Array()／Array.of）、メソッドが非破壊の
+// 純粋メソッドである呼出だけである。破壊的メソッド（push／pop／
+// shift／unshift／splice／sort／reverse／fill／copyWithin）と、
+// レシーバが静的に配列と確定しない呼出（変数レシーバ等）は従来
+// どおり試行対象外として保持する（試行評価は実状態で式を読むため、
+// 既存配列を変更しうる形を混ぜると幽霊変更になる）。
+const PROBE_PURE_ARRAY_METHODS = new Set([
+  "at", "slice", "concat", "join", "indexOf", "lastIndexOf",
+  "includes", "flat", "toReversed", "toSorted", "toSpliced",
+  "with", "toString", "valueOf",
+]);
+const PROBE_ARRAY_RETURN_METHODS = new Set([
+  "slice", "concat", "flat", "toReversed", "toSorted", "toSpliced",
+  "with",
+]);
+function probeArgNode(x) {
+  return x && typeof x === "object" && !("k" in x) && x.value && typeof x.value === "object"
+    ? x.value
+    : x;
+}
+// 式が静的に文字列値を返すと確定するか（文字列リテラル、String()
+// 変換、文字列を返す純粋メソッドの連鎖だけを見る）。
+function pureStringValuedExpr(node) {
+  if (!node || typeof node !== "object") return false;
+  if (node.k === "literal") return typeof node.value === "string";
+  if (node.k !== "call") return false;
+  const t = node.target;
+  if (!t) return false;
+  if (!(node.args || []).every((x) => pureBranchForProbe(probeArgNode(x))))
+    return false;
+  if (t.k === "var" && t.name === "String") return true;
+  if (t.k === "member" && PROBE_STRING_RETURN_METHODS.has(t.name))
+    return pureStringValuedExpr(t.target);
+  return false;
+}
+// 式が静的に配列値を返すと確定するか（配列リテラル、文字列の
+// split の戻り、配列を返す純粋メソッドの連鎖、Array()／Array.of
+// だけを見る）。変数・添字参照は静的には配列と確定しないため
+// 対象外（FIX64 の保持範囲）。
+function pureArrayValuedExpr(node) {
+  if (!node || typeof node !== "object") return false;
+  if (node.k === "array")
+    return (node.values || []).every(
+      (v) => !v || v.k === "hole" || pureBranchForProbe(v),
+    );
+  if (node.k !== "call") return false;
+  const t = node.target;
+  if (!t) return false;
+  if (!(node.args || []).every((x) => pureBranchForProbe(probeArgNode(x))))
+    return false;
+  if (t.k === "var" && t.name === "Array") return true;
+  if (t.k === "member" && t.name === "of" && t.target?.k === "var" && t.target.name === "Array")
+    return true;
+  if (t.k === "member" && t.name === "split") return pureStringValuedExpr(t.target);
+  if (t.k === "member" && PROBE_ARRAY_RETURN_METHODS.has(t.name))
+    return pureArrayValuedExpr(t.target);
+  return false;
+}
+function pureBranchForProbe(node) {
+  if (!node || typeof node !== "object") return false;
+  switch (node.k) {
+    case "literal":
+    case "var":
+      return true;
+    case "unary":
+      return pureBranchForProbe(node.arg);
+    case "binary":
+      return pureBranchForProbe(node.a) && pureBranchForProbe(node.b);
+    case "cond":
+      return (
+        pureBranchForProbe(node.test) &&
+        pureBranchForProbe(node.then) &&
+        pureBranchForProbe(node.otherwise)
+      );
+    case "nullish":
+      return pureBranchForProbe(node.a) && pureBranchForProbe(node.b);
+    case "array":
+      return (node.values || []).every((v) => !v || v.k === "hole" || pureBranchForProbe(v));
+    case "record":
+      return (node.entries || []).every(
+        (e) => pureBranchForProbe(e.value) && (!e.keyExpr || pureBranchForProbe(e.keyExpr)),
+      );
+    case "member":
+      return (
+        pureBranchForProbe(node.target) &&
+        (node.indexes || []).every((i) => pureBranchForProbe(i))
+      );
+    case "call": {
+      const t = node.target;
+      if (!t) return false;
+      const argsOk = (node.args || []).every((x) =>
+        pureBranchForProbe(
+          x && typeof x === "object" && !("k" in x) && x.value && typeof x.value === "object"
+            ? x.value
+            : x,
+        ),
+      );
+      if (!argsOk) return false;
+      // FIX65-JS（JS-R22-01）：裸呼出は呼出先の実体が副作用を持た
+      // ない純粋な組込みと確定できる場合だけ純粋（上記
+      // PROBE_PURE_BARE_CALLS の決着）。alert 等はここで落ちる。
+      if (t.k === "var") return PROBE_PURE_BARE_CALLS.has(t.name);
+      if (t.k === "member" && t.target?.k === "var" && PROBE_STATIC_CALL_ROOTS.has(t.target.name))
+        return true;
+      // FIX63-JS：静的に文字列と確定するレシーバへの純粋な文字列
+      // メソッド呼出も試行対象に含める（候補§2-1 の決着）。
+      if (t.k === "member" && PROBE_PURE_STRING_METHODS.has(t.name) && pureStringValuedExpr(t.target))
+        return true;
+      // FIX64-JS：静的に配列と確定するレシーバへの純粋な配列
+      // メソッド呼出も試行対象に含める（候補§2-1 の配列側決着）。
+      if (t.k === "member" && PROBE_PURE_ARRAY_METHODS.has(t.name) && pureArrayValuedExpr(t.target))
+        return true;
+      return false;
+    }
+    default:
+      return false;
+  }
 }
 function logText(x) {
   if (typeof x === "bigint") return x.toString() + "n";
@@ -716,7 +1037,30 @@ export const definition = {
         dialect: "js",
         blockScopes: true,
         logicalOperands: true,
+        // CONV-R8-JS：スプレッド／rest のコピー元列挙は、モデル値の
+        // 内部表現ではなく実 JavaScript の own 列挙可能プロパティで
+        // 行う（script.js の record／bindPattern がこのフックを使う）。
+        // プリミティブは ToObject してから列挙する（文字列の添字）。
+        spreadEntries: (v) =>
+          ownEnumerableEntries(
+            v !== null && (typeof v === "object" || typeof v === "function")
+              ? v
+              : Object(v),
+          ),
+        // CONV-R10-JS（JS-R9-12）：分割代入の右辺の反復可能プロトコル
+        // （Set／Map／TypedArray 等）は advanced-engine の要素列で
+        // 取り出す。反復可能でないモデル値では null を返し、呼び出し
+        // 側が TypeError で名指す。
+        destructuringItems: (v) => iterableItems(v),
+        // CONV-R10-JS（JS-R9-05／JS-R9-28）：モデル値の delete は
+        // 内部フィールド・TypedArray 添字・RegExp.lastIndex の構成
+        // 可能性を advanced-engine が裁定する。
+        deleteProperty: (obj, key) => modelDeleteProperty(obj, key),
         initialize(s, api, nodes) {
+          // CONV-R10-JS（JS-R9-06(a)）：Symbol.for のレジストリは実行
+          // ごとにリセットする（前の実行の登録が漏れると、別実行の
+          // 同名キーが同一シンボルとして一致してしまう）。
+          resetSymbolRegistry();
           s.vars.document = { body: s.model.dom.body };
           function hoist(list, enclosing = new Set()) {
             const lexical = new Set();
@@ -773,23 +1117,48 @@ export const definition = {
           hoist(nodes);
         },
         prepareScope(nodes, s, api) {
+          // CONV-R10-JS（JS-R9-29）：最上位（スクリプト）スコープの
+          // let／const では undefined／NaN／Infinity を束縛名にでき
+          // ない（グローバルオブジェクトの構成不可プロパティと衝突
+          // するため SyntaxError。実 Node 実測。ブロック内は可）。
+          const isTopLevel = (s.scopeStack?.length ?? 0) <= 1;
+          const checkGlobalLexical = (name, node) => {
+            if (isTopLevel && ["undefined", "NaN", "Infinity"].includes(name))
+              api.fail(
+                "最上位の let / const では " + name + " を変数名にできません",
+                node,
+                "SyntaxError",
+              );
+          };
+          const registerLexical = (name, node) => {
+            checkGlobalLexical(name, node);
+            api.registerDeclaration(s, { name, type: node.type, line: node.line });
+            s.vars[name] = { kind: "js-uninitialized" };
+            s.types[name] = node.type;
+          };
           for (const n of nodes) {
             if (n.k === "declare" && n.type !== "var") {
-              api.registerDeclaration(s, n);
-              s.vars[n.name] = { kind: "js-uninitialized" };
-              s.types[n.name] = n.type;
+              registerLexical(n.name, n);
             }
             // R27-N11：複数宣言子の各名前も単一宣言と同じくスコープへ
-            // 登録し、初期化前参照（TDZ）を効かせる。パターン宣言子の
-            // 葉は declarePattern と同じく実行時に登録する（ここで登録
-            // すると bindPattern の同名検査と衝突するため）。
+            // 登録し、初期化前参照（TDZ）を効かせる。
+            // CONV-R10-JS（JS-R9-10）：パターン宣言子の葉もここで登録
+            // して TDZ を効かせる（従来は実行時登録だったため、宣言
+            // 前の参照が外側の同名変数を誤って読んでいた）。実行時
+            // 登録側（script.js）は登録済みの名前を二重登録しない。
             if (n.k === "declareList" && n.type !== "var") {
               for (const d of n.declarators) {
-                if (d.pattern) continue;
-                api.registerDeclaration(s, { name: d.name, type: n.type, line: n.line });
-                s.vars[d.name] = { kind: "js-uninitialized" };
-                s.types[d.name] = n.type;
+                if (d.pattern) {
+                  for (const nm of patternLeafNamesLocal(d.pattern))
+                    registerLexical(nm, n);
+                  continue;
+                }
+                registerLexical(d.name, n);
               }
+            }
+            if (n.k === "declarePattern" && n.type !== "var") {
+              for (const nm of patternLeafNamesLocal(n.pattern))
+                registerLexical(nm, n);
             }
           }
         },
@@ -802,15 +1171,86 @@ export const definition = {
         },
         increment(value, node, s, api) {
           if (isUnknown(value)) api.fail("未確定値の増減は未確認です", node, "未確認");
+          // FIX58-JS（JS-R15-01）：Symbol の増減は ToNumeric→ToNumber で
+          // TypeError（実 Node）。素のモデル値を Number() へ通すと無言で
+          // NaN 化していたため、数値変換の入口で名指し停止する。
+          if (advancedClassOf(value) === "Symbol")
+            api.fail("Symbolを数値へ変換できません", node, "TypeError");
+          // FIX63-JS（JS-R20-01 の洗い直し）：配列に包まれた Symbol も
+          // Number(配列) の join 変換で必ず TypeError（単項 +／- と
+          // 同根）。要素の未確定値は直接の未確定値と同じく未確認。
+          if (arrayContainsSymbol(value))
+            api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+          // FIX74-JS（G05-R31-03）：増減の ToNumeric でも null プロト
+          // タイプ値（配列に包まれた形を含む）は必ず TypeError。
+          if (hasUnconvertibleConversionTarget(value))
+            api.fail(unconvertibleConversionMessage(value), node, "TypeError");
+          if (findUnknown(value))
+            api.fail("未確定値の増減は未確認です", node, "未確認");
           // M-N2 兄弟表面：BigInt は Number() へ通すと型が通常の数値に
           // 化けてしまう。実 JavaScript どおり BigInt のまま増減する。
           if (typeof value === "bigint")
             return { previous: value, next: value + (node.op === "++" ? 1n : -1n) };
-          const previous = Number(value);
+          // JSN-1（収束ラウンド1・JSレーン）：Date の増減は時刻値に
+          // 対して行われ、結果は数値になる（実 JavaScript の意味論。
+          // 素のモデル値では Number() が NaN に化けていた）。
+          // FIX71-JS（JS-R28-02）：増減も ToNumeric の入口であり、
+          // Date 専用分岐から全モデルクラスへ一般化する
+          // （primNumberValue：文字列形経由の数値化。BigInt64Array 等も
+          // 文字列形経由で通常数値になるのが実物どおり）。
+          const previous = Number(primNumberValue(value));
           return { previous, next: previous + (node.op === "++" ? 1 : -1) };
         },
         binary(op, a, b, node, s, api) {
           if (!isUnknown(a) && !isUnknown(b)) {
+            // FIX58-JS（JS-R15-01）：演算子位置の Symbol 先行検査。
+            // 関数引数位置（numArg 等）は是正済みだったが、演算子の
+            // 被演算子はモデル Symbol（オブジェクト表現）が baseBinary
+            // へ素通りし、ホスト変換で NaN／0／false へ無言で化けて
+            // いた。実 JavaScript では算術・ビット・関係の各演算子は
+            // ToNumber／ToNumeric で Symbol を TypeError にする。
+            // `+` は下の連結分岐、等価比較は Symbol 同士の分岐と
+            // baseBinary の同一性判定で実物どおりになるため対象外。
+            if (
+              ["-", "*", "/", "%", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>"].includes(op) &&
+              (advancedClassOf(a) === "Symbol" || advancedClassOf(b) === "Symbol")
+            )
+              api.fail("Symbolを数値へ変換できません", node, "TypeError");
+            // FIX62-JS（JS-R19-02 の具体側）：配列に包まれた Symbol
+            // も被演算子の変換（join）で必ず TypeError になる
+            // （実 Node v24：[Symbol()] + 1、[Symbol()] * 2 は共に
+            // TypeError。従来は jsStringValue の明示変換規則で
+            // "Symbol(a)" へ無言で文字列化されていた）。===／!== は
+            // 変換しないため対象外。
+            if (
+              ["+", "-", "*", "/", "%", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>", "==", "!="].includes(op) &&
+              (arrayContainsSymbol(a) || arrayContainsSymbol(b))
+            )
+              api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+            // FIX74-JS（G05-R31-03）：null プロトタイプ値（配列に包ま
+            // れた形を含む）の ToPrimitive は全ヒントで必ず TypeError。
+            // 算術・ビット・関係演算子と + 連結は常に対象。==／!= は
+            // 相手がプリミティブ（文字列・数値・真偽値・BigInt）の
+            // ときだけ変換が起き、相手が null／undefined／オブジェ
+            // クトのときは同一性判定だけで変換しない（実 Node 実測：
+            // o == null は false、o == {} は同一性のみ）。
+            // ===／!== は変換しないため対象外。
+            if (
+              ["+", "-", "*", "/", "%", "**", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>"].includes(op) &&
+              (hasUnconvertibleConversionTarget(a) || hasUnconvertibleConversionTarget(b))
+            )
+              api.fail(unconvertibleConversionMessage(a, b), node, "TypeError");
+            if (["==", "!="].includes(op)) {
+              for (const [v, other] of [[a, b], [b, a]])
+                if (
+                  hasUnconvertibleConversionTarget(v) &&
+                  (typeof other === "string" ||
+                    typeof other === "number" ||
+                    typeof other === "boolean" ||
+                    typeof other === "bigint")
+                )
+                  api.fail(unconvertibleConversionMessage(v), node, "TypeError");
+            }
             // B5-JS Date文字列化修正：モデル値を含む + 連結はホストの
             // +（素オブジェクトの "[object Object]" 化）に委ねず、
             // モデルの文字列変換（Date は modelToString の UTC 形式、
@@ -818,6 +1258,20 @@ export const definition = {
             // モデル値は実 JavaScript どおり暗黙変換できないため
             // TypeError で名指し停止する（String() の明示変換は従来
             // どおり可能）。
+            // FIX60-JS（表示軸）：要素に未確定値を含む配列の + 連結は、
+            // 未確定要素の文字列表現が決まらないため結果も未確定に
+            // する（従来はホスト変換で未確定値の内部表現
+            // "[object Object]" が文字列へ漏れていた。join／String()
+            // の既存の未確定伝播と揃える）。
+            if (op === "+") {
+              const u = unknownInArrayElements(a) ?? unknownInArrayElements(b);
+              if (u)
+                return {
+                  ...derivedUnknown("文字列化される配列の要素による", a, b),
+                  rootId: u.rootId || u.id,
+                  valueType: "string",
+                };
+            }
             if (
               op === "+" &&
               (modelInConcatPosition(a) || modelInConcatPosition(b))
@@ -834,6 +1288,89 @@ export const definition = {
                   );
               return jsStringValue(a) + jsStringValue(b);
             }
+            // JSN-1（収束ラウンド1・JSレーン）：Date モデル値の数値・
+            // 関係演算。実 JavaScript では Date は ToPrimitive／valueOf
+            // で時刻値（数値）へ変換されてから演算されるが、モデル値を
+            // 素のオブジェクトとして baseBinary へ渡すと、- や * が
+            // NaN、関係演算が常に false（<= は常に true）に化けていた。
+            // 数値文脈では時刻値へ、== で相手が数値・文字列・真偽値の
+            // ときは ToPrimitive（モデルの文字列形）へ変換する。
+            // ===／!== と、相手もオブジェクトの == は同一性のまま。
+            // FIX70-JS（JS-R27-01／02／03）：JSN-1 の変換は Date だけに
+            // 施され、他のモデル値（Map／Set／RegExp／Error／
+            // TypedArray 等）は == でも関係演算でも素のオブジェクトの
+            // まま baseBinary へ渡り、文字列化側（modelToString で全
+            // クラス変換できる）との非対称な誤値になっていた。変換の
+            // 機構そのものを全モデルクラスへ一般化する：
+            // - 関係・数値文脈（number ヒント）：Date は valueOf の
+            //   時刻値、それ以外は valueOf が自身を返すため toString
+            //   形（modelToString）へ変換する。
+            // - ==／!=（既定ヒント）：相手がプリミティブ（文字列・
+            //   数値・真偽値・BigInt）のときだけ変換する。Date は
+            //   既定ヒントが string のためアプリ自身の toString()
+            //   形（Asia/Tokyo 現地形。JS-R27-03）へ、それ以外は
+            //   modelToString 形へ変換する。相手もオブジェクト
+            //   （モデル値・配列・通常オブジェクト）の == は仕様
+            //   どおり同一性判定のまま変換しない。
+            // - Symbol モデル値はプリミティブのモデルであり、文字列
+            //   への変換対象ではない（関係演算は上の先行検査で
+            //   TypeError、等価比較は同一性判定が実物どおり）ため
+            //   変換対象から除く。===／!== は従来どおり変換しない。
+            {
+              const isConvModel = (v) =>
+                isModelValue(v) && advancedClassOf(v) !== "Symbol";
+              // FIX71-JS：配列に包まれたモデル値も join 経由で同じ
+              // ToPrimitive を受けるため、変換対象へ含める
+              // （jsStringValue が入れ子配列とモデル要素を再帰変換する）。
+              const isConv = (v) =>
+                isConvModel(v) ||
+                (Array.isArray(v) && modelInConcatPosition(v));
+              if (isConv(a) || isConv(b)) {
+                const primNumber = (v) =>
+                  advancedClassOf(v) === "Date" ? v.time : jsStringValue(v);
+                const primDefault = (v) =>
+                  advancedClassOf(v) === "Date"
+                    ? dateModelToString(v)
+                    : jsStringValue(v);
+                if (
+                  // CONV-R10-JS（JS-R9-20(a)）：符号なし右シフト >>> も
+                  // 数値文脈（時刻値への変換）の対象。
+                  ["-", "*", "/", "%", "**", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>"].includes(op)
+                )
+                  return baseBinary(
+                    op,
+                    isConv(a) ? primNumber(a) : a,
+                    isConv(b) ? primNumber(b) : b,
+                    "js",
+                  );
+                if (["==", "!="].includes(op)) {
+                  const other = isConv(a) ? b : a;
+                  if (
+                    typeof other === "number" ||
+                    typeof other === "string" ||
+                    typeof other === "boolean" ||
+                    typeof other === "bigint"
+                  )
+                    return baseBinary(
+                      op,
+                      isConv(a) ? primDefault(a) : a,
+                      isConv(b) ? primDefault(b) : b,
+                      "js",
+                    );
+                }
+              }
+            }
+            // CONV-R10-JS（JS-R9-06(b)）：Symbol モデル値同士の等価
+            // 比較は参照だけでなく登録キー／well-known キーでも決まる
+            // （structuredClone 等で参照が切れても同一性が保たれる）。
+            if (
+              ["===", "!==", "==", "!="].includes(op) &&
+              advancedClassOf(a) === "Symbol" &&
+              advancedClassOf(b) === "Symbol"
+            ) {
+              const eq = symbolIdentityEqual(a, b);
+              return op === "===" || op === "==" ? eq : !eq;
+            }
             return baseBinary(op, a, b, "js");
           }
           const comparison = ["==", "!=", "===", "!==", "<", ">", "<=", ">="].includes(op);
@@ -842,6 +1379,80 @@ export const definition = {
           if (numeric) {
             if (isUnknown(a) && a.valueType === "prompt") a = convertedUnknown(a, "Number");
             if (isUnknown(b) && b.valueType === "prompt") b = convertedUnknown(b, "Number");
+          }
+          // FIX61-JS（JS-R18-01）：片側が数値型の未確定値でも、相手が
+          // 具体 Symbol／BigInt の場合は値に依存しない型検査が先に
+          // 確定する（実 Node v24：Symbol は算術・ビット・関係の全てで
+          // TypeError、BigInt は関係演算を除く算術・ビットで混交
+          // TypeError。関係演算×BigInt は値依存で正当なため対象外、
+          // 等価比較も従来の保守的未確定化のまま）。JS-R15-01 の先行
+          // 検査は未確定でない分岐にしか無かったため、未確定伝播に
+          // 飲み込まれ後続文まで実行されていた。複合代入も同じ
+          // binary() 経路を通るためここで一括して塞ぐ。
+          {
+            const unknownSide = isUnknown(a) ? a : isUnknown(b) ? b : null;
+            const concreteSide = isUnknown(a) ? b : a;
+            if (
+              unknownSide &&
+              !isUnknown(concreteSide) &&
+              unknownSide.valueType === "number"
+            ) {
+              if (
+                advancedClassOf(concreteSide) === "Symbol" &&
+                ["+", "-", "*", "/", "%", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>"].includes(op)
+              )
+                api.fail("Symbolを数値へ変換できません", node, "TypeError");
+              if (
+                typeof concreteSide === "bigint" &&
+                ["+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", ">>>"].includes(op)
+              )
+                api.fail("BigIntと通常の数値は混ぜて演算できません", node, "TypeError");
+            }
+            // FIX62-JS（JS-R19-01）：関係演算子では、未確定側の型が
+            // 数値型でなくても（文字列型・真偽型等の派生未確定値でも）
+            // 具体 Symbol の変換は値によらず必ず TypeError になる
+            // （実 Node v24：いかなる値と Symbol の関係比較も
+            // TypeError）。バッチ61の検査は valueType "number" 限定
+            // だったため、関係演算の経路だけが未確定伝播へ素通り
+            // していた。BigInt との関係演算は値依存で正当なため
+            // 従来どおり対象外。算術・ビット位置の非数値型未確定値は
+            // 従来どおり「未確認」停止（下の検査）が正直な扱い。
+            if (
+              unknownSide &&
+              !isUnknown(concreteSide) &&
+              advancedClassOf(concreteSide) === "Symbol" &&
+              ["<", ">", "<=", ">="].includes(op)
+            )
+              api.fail("Symbolを数値へ変換できません", node, "TypeError");
+            // FIX62-JS（JS-R19-02）：配列に包まれた具体 Symbol も
+            // 被演算子の変換（ToPrimitive→toString＝join）で要素の
+            // Symbol が文字列変換され、相手の値によらず TypeError
+            // になる（実 Node v24：[Symbol()] との +, *, <, == は
+            // 全て TypeError。===／!== は変換しないため対象外、
+            // [1n] は文字列化されるだけで正当なため対象外）。
+            // バッチ61の検査は被演算子自身のクラスしか見ていなかった。
+            if (
+              unknownSide &&
+              !isUnknown(concreteSide) &&
+              arrayContainsSymbol(concreteSide) &&
+              ["+", "-", "*", "/", "%", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>", "==", "!="].includes(op)
+            )
+              api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+          }
+          // FIX74-JS（G05-R31-03）：未確定側の値によらず、具体側の
+          // null プロトタイプ値（配列に包まれた形を含む）の変換は
+          // 算術・ビット・関係演算では必ず TypeError になるため、
+          // 未確定伝播より先に止める（バッチ61／62 の Symbol 検査と
+          // 同根。==／!= は相手がオブジェクト／null の場合に変換が
+          // 起きないため、従来の未確認判定に委ねる）。
+          {
+            const concreteSide = isUnknown(a) ? b : a;
+            if (
+              !isUnknown(concreteSide) &&
+              hasUnconvertibleConversionTarget(concreteSide) &&
+              ["+", "-", "*", "/", "%", "**", "<", ">", "<=", ">=", "&", "|", "^", "<<", ">>", ">>>"].includes(op)
+            )
+              api.fail(unconvertibleConversionMessage(concreteSide), node, "TypeError");
           }
           if (["==", "!="].includes(op)) {
             const u = isUnknown(a) ? a : b, known = isUnknown(a) ? b : a;
@@ -862,6 +1473,102 @@ export const definition = {
           return baseBinary(op, a, b, "js");
         },
         read(a, s, api) {
+          // FIX62-JS（JS-R19-05）：未確定条件の三項演算子は、基底の
+          // 読み取りが分岐を一切評価せず未確定値へ畳むため、分岐内の
+          // 確定 TypeError（JS-R18-01 の証拠形そのもの）まで飲み
+          // 込まれていた（if 文形は経路分岐で是正済み）。式位置では
+          // 経路を分岐できないため、副作用のない純粋な分岐だけを
+          // 試行評価し、確定 TypeError が見つかればそれを表面化
+          // させる。副作用・代入・一般のメソッド呼び出しを含む分岐
+          // と、TypeError 以外の停止（未確認・未対応等）は試行対象
+          // 外とし、従来どおり未確定へ畳む（保守側）。
+          // FIX65-JS（JS-R22-01・隔離）：試行評価は確定 TypeError の
+          // 有無だけを見るもので、分岐の評価結果も副作用もパスへ
+          // 持ち込まない。純粋判定をすり抜ける表示副作用が将来混入
+          // しても確定出力へ漏れないよう、試行中に s.outputs／
+          // s.trace へ追加された記録は成功・失敗を問わず巻き戻す
+          // （TypeError の表面化自体は巻き戻しの後に再送出する）。
+          // FIX66-JS（JS-R23-01・隔離の洗い直し）：巻き戻し対象は
+          // outputs／trace だけでは足りなかった。二項演算フックは
+          // 比較のたびに s.jsComparisonModes（未確定値の型変換モード
+          // 記録）へ実状態として直接書き込むため、実行されない可能
+          // 性のある分岐内の変換付き比較が幽霊記録を残し、後続の
+          // 正当な未変換比較が虚偽の「未確認」で停止していた。試行
+          // 前に浅い複製を退避し、試行後は退避側へ戻す（試行中の
+          // モード不一致検査は退避元を含む複製の上で従来どおり働く）。
+          // あわせて、試行評価が触りうる残りの状態も同型に巻き戻す：
+          // s.pendingRefs（メンバ読み取りが refs 候補を追記する。
+          // 所有文の note が AST 由来 refs と重複して消費するため
+          // 観測可能な漏出は確認されなかったが、隔離の完全性のため
+          // 対象に含める）と s.inputCount（Math.random／Date.now 等
+          // の freshUnknown が採番する作業計数。幽霊の未確定値が
+          // 破棄される以上、後続の実評価の採番をずらさない）。
+          // vars／types／model／scopeStack は純粋分岐（代入・増減・
+          // 破壊的メソッド・DOM 呼出を含まない）からは書き込まれ
+          // ず、halt／signal／error は文レベルの処理でのみ書かれる
+          // ため対象外（洗い直しの分類は fix66-js レーン報告書参照）。
+          const probeIsolated = (branch) => {
+            const outLen = s.outputs?.length ?? 0;
+            const traceLen = s.trace?.length ?? 0;
+            const hadModes = s.jsComparisonModes !== undefined;
+            const modesSnapshot = hadModes
+              ? { ...s.jsComparisonModes }
+              : undefined;
+            const hadPendingRefs = s.pendingRefs !== undefined;
+            const pendingRefsSnapshot = hadPendingRefs
+              ? [...s.pendingRefs]
+              : undefined;
+            const hadInputCount = s.inputCount !== undefined;
+            const inputCountSnapshot = s.inputCount;
+            try {
+              api.read(branch, s);
+            } catch (e) {
+              if (e && e.category === "TypeError") throw e;
+            } finally {
+              if (s.outputs && s.outputs.length > outLen)
+                s.outputs.length = outLen;
+              if (s.trace && s.trace.length > traceLen)
+                s.trace.length = traceLen;
+              if (hadModes) s.jsComparisonModes = modesSnapshot;
+              else delete s.jsComparisonModes;
+              if (hadPendingRefs) s.pendingRefs = pendingRefsSnapshot;
+              else delete s.pendingRefs;
+              if (hadInputCount) s.inputCount = inputCountSnapshot;
+              else delete s.inputCount;
+            }
+          };
+          if (a.k === "cond") {
+            const t = api.read(a.test, s);
+            if (isUnknown(t)) {
+              for (const branch of [a.then, a.otherwise]) {
+                if (!pureBranchForProbe(branch)) continue;
+                probeIsolated(branch);
+              }
+              return { handled: true, value: derivedUnknown("条件演算子の結果による", t) };
+            }
+            return { handled: false };
+          }
+          // FIX62-JS（JS-R19-05 の同型表面）：?? も左辺が未確定だと
+          // 基底は右辺を評価せず返すため、右辺の確定 TypeError が
+          // 飲み込まれる。三項と同じく純粋な右辺だけを試行評価する
+          // （左辺が null／undefined でないことが確定している場合は
+          // 実 JS でも右辺は評価されないため、左辺が未確定のとき
+          // だけが対象）。
+          if (a.k === "nullish") {
+            const x = api.read(a.a, s);
+            if (isUnknown(x)) {
+              // 型が判明している未確定値（数値・文字列・真偽・BigInt・
+              // 関数・オブジェクト）は null／undefined になり得ず、
+              // 実 JS でも右辺は評価されないため試行対象外。
+              const nullishPossible =
+                !x.valueType || x.valueType === "prompt";
+              if (nullishPossible && pureBranchForProbe(a.b)) {
+                probeIsolated(a.b);
+              }
+              return { handled: true, value: x };
+            }
+            return { handled: false };
+          }
           if (a.k === "unary" && a.op === "typeof") {
             const name = callName(a.arg), root = name?.split(".")[0];
             if (name && !Object.hasOwn(s.vars, root)) {
@@ -878,7 +1585,12 @@ export const definition = {
             // 高度モード B5：タグ付きシンボルは typeof でも "symbol"。
             // JS-B5-06：メソッド値の未確定値（valueType: "function"）は
             // 実 JavaScript どおり "function" と答える。
-            return { handled: true, value: isUnknown(value) ? (value.valueType === "function" ? "function" : unknown("typeof の対象の型")) : advancedClassOf(value) === "Symbol" ? "symbol" : typeof value };
+            // FIX95-JS（R33-15）：型が確定している未確定値（valueType が
+            // typeof の答えそのもの）は、値が未確定でも typeof は確定する
+            // （例：Date() 呼び出しの結果は実行時に決まる文字列なので
+            // typeof は "string"）。型自体が決まらない未確定値（prompt の
+            // 結果等）だけ従来どおり未確定として伝播させる。
+            return { handled: true, value: isUnknown(value) ? (["string", "number", "boolean", "object", "function", "undefined", "bigint", "symbol"].includes(value.valueType) ? value.valueType : derivedUnknown("typeof の対象の型", value)) : advancedClassOf(value) === "Symbol" ? "symbol" : typeof value };
           }
           // RG-11 統合対応：基数リテラル（0x…等）の末尾の英字は型接尾辞ではない。
           if (a.k === "literal" && a.raw && /[LfF]$/.test(a.raw) && !/^0[xXbBoO]/.test(a.raw))
@@ -897,12 +1609,67 @@ export const definition = {
               handled: true,
               value: unknown("グローバルオブジェクト " + a.name + " の値"),
             };
+          // バッチ99（F23-JS-03）：対応済みグローバル関数名そのものの参照
+          // （変数への代入等）も「未定義の名前」にしない。関数値はこの
+          // モデルでは表現できないため、メソッド値と同じく valueType:
+          // "function" の未確定値として正直に扱う（typeof は実
+          // JavaScript どおり "function" と答えられる）。
+          if (
+            a.k === "var" &&
+            !Object.hasOwn(s.vars, a.name) &&
+            GLOBAL_FUNCTION_ROOTS98.has(a.name)
+          )
+            return {
+              handled: true,
+              value: {
+                ...derivedUnknown("グローバル関数 " + a.name + " の値（関数値）", a.name),
+                valueType: "function",
+              },
+            };
           if (a.k === "var" && ["True", "False", "TRUE", "FALSE", "NULL", "None", "Blank"].includes(a.name) && !Object.hasOwn(s.vars, a.name))
             api.fail("未定義の名前：" + a.name, a, "ReferenceError");
           if (a.k === "unary" && ["not", "&", "*"].includes(a.op))
             // R31-N5 兄弟表面：単項演算子も演算子名を名指す（** の
             // 二項形と水準を揃える）。
             api.fail("このJavaScript演算子は未対応です：" + a.op, a, "未対応");
+          // JSN-1（収束ラウンド1・JSレーン）：単項 -／+ も Date では
+          // 時刻値への変換が要る（基底の JS 意味論ではモデル値が
+          // NaN に化けていた）。被演算子は1回だけ読み、Date 以外は
+          // 基底と同一の結果をそのまま返す。
+          if (a.k === "unary" && ["-", "+"].includes(a.op)) {
+            const v = api.read(a.arg, s);
+            // FIX63-JS（JS-R20-01）：単項 +／- も ToNumber の位置であり、
+            // 配列に包まれた具体 Symbol は join 変換で必ず TypeError
+            // になる（二項経路はバッチ62で是正済みだが、この変換経路
+            // には検査が無く NaN の具体誤値を捏造していた）。要素に
+            // 未確定値を含む配列も、数値化の結果が決まらないため
+            // 変換済み未確定値へ倒す（Number() と同じ扱い）。
+            if (arrayContainsSymbol(v))
+              api.fail("Symbolを文字列へ変換できません", a, "TypeError");
+            // FIX74-JS（G05-R31-03）：単項 +／- の ToNumber でも null
+            // プロトタイプ値（配列に包まれた形を含む）は必ず TypeError。
+            if (hasUnconvertibleConversionTarget(v))
+              api.fail(unconvertibleConversionMessage(v), a, "TypeError");
+            if (isUnknown(v))
+              return { handled: true, value: { ...unknown(a.op + formatValue(v)), op: a.op, a: v } };
+            const innerU = unknownInArrayElements(v);
+            if (innerU)
+              return { handled: true, value: convertedUnknown(innerU, "Number") };
+            if (advancedClassOf(v) === "Date")
+              return { handled: true, value: a.op === "-" ? -v.time : v.time };
+            // FIX58-JS（JS-R15-01）：単項 +／- も ToNumber の位置であり、
+            // Symbol は TypeError（実 Node）。ホストの単項演算では
+            // モデルオブジェクトが NaN に化けていた。
+            if (advancedClassOf(v) === "Symbol")
+              api.fail("Symbolを数値へ変換できません", a, "TypeError");
+            // FIX71-JS（JS-R28-01）：単項 +／- の変換を Date 以外の
+            // モデル値とモデル値を含む配列へも一般化する。
+            if (isModelValue(v) || (Array.isArray(v) && modelInConcatPosition(v))) {
+              const n = primNumberValue(v);
+              return { handled: true, value: a.op === "-" ? -n : n };
+            }
+            return { handled: true, value: a.op === "-" ? -v : +v };
+          }
           // R7-180（修正バッチ13）：undefined／NaN／Infinity はグローバル
           // 値だが、同名の宣言束縛（let／const）がある場合はそちらが
           // 優先する（ECMA-262 の ResolveBinding）。束縛の有無を確認
@@ -968,6 +1735,21 @@ export const definition = {
                 a,
                 "未対応",
               );
+            // バッチ99（F23-JS-03）：対応済みグローバル関数のプロパティ参照
+            // （.length／.name は advancedGlobalProp の表で実値を返す。
+            // それ以外の未収録プロパティ）も「未定義の名前」にしない
+            // （名前は存在し、プロパティがモデル未対応であることが理由）。
+            if (
+              a.target?.k === "var" &&
+              !Object.hasOwn(s.vars, a.target.name) &&
+              GLOBAL_FUNCTION_ROOTS98.has(a.target.name)
+            )
+              api.fail(
+                "このJavaScriptプロパティは説明に対応していません：" +
+                  callName(a),
+                a,
+                "未対応",
+              );
             let value = api.read(a.target, s);
             if (value == null)
               api.fail(
@@ -975,10 +1757,30 @@ export const definition = {
                 a,
                 "TypeError",
               );
+            // CONV-R10-JS（JS-R9-02）：切り離された／範囲外になった
+            // バッファを持つ DataView の byteLength／byteOffset の
+            // 読み取りは TypeError（getter が検証する）。
+            if (
+              advancedClassOf(value) === "DataView" &&
+              (a.name === "byteLength" || a.name === "byteOffset")
+            ) {
+              const store = value.buffer?.store;
+              if (
+                !store ||
+                store.detached ||
+                value.buffer.detached ||
+                value.byteOffset + value.byteLength > store.bytes.length
+              )
+                api.fail(
+                  "DataView：バッファが切り離されているか範囲外です",
+                  a,
+                  "TypeError",
+                );
+            }
             if (isUnknown(value))
               return {
                 handled: true,
-                value: unknown("実行時のオブジェクトプロパティ"),
+                value: derivedUnknown("実行時のオブジェクトプロパティ", value, a.name),
               };
             // R7-39／R7-186（修正バッチ13）：DOM要素の textContent は
             // 自分と子孫のテキストの集約であり、id は未設定なら空文字列。
@@ -993,9 +1795,19 @@ export const definition = {
             // 利用者が同名の自分のプロパティを持つ場合はそちらが先に
             // 解決され（typeof が function にならない）影響しない。
             // メソッド呼び出しのディスパッチはこの経路を通らない。
+            // FIX74-JS（G05-R31-03）：null プロトタイプの値は
+            // Object.prototype を継承しないため、自分のプロパティ
+            // でない名前（toString／valueOf 等）の読み取りは実
+            // JavaScript どおり undefined（ホストの継承関数を
+            // 「実行時に決まる関数値」として捏造しない）。
+            if (
+              isNullProtoObject(value) &&
+              !(Object.hasOwn(value, a.name) && !isModelMarkerKey(a.name))
+            )
+              return { handled: true, value: undefined };
             const resolvedMember = value[a.name];
             if (typeof resolvedMember === "function")
-              return { handled: true, value: methodValueUnknown(a.name) };
+              return { handled: true, value: methodValueUnknown(a.name, value) };
             return { handled: true, value: resolvedMember };
           }
           if (a.k === "index") {
@@ -1017,15 +1829,54 @@ export const definition = {
                 return { handled: true, value: a.target.name };
               return {
                 handled: true,
-                value: unknown("実行時の添字参照"),
+                value: derivedUnknown("実行時の添字参照", a.target.name, globalIndex),
               };
+            }
+            // E2：コンストラクタの [Symbol.species] は、そのコンスト
+            // ラクタ自身を返すゲッターとして ECMA-262 で意味論が確定
+            // しているが、モデルにはコンストラクタの値が無いため返す
+            // ことができない。未確定値でごまかさず、名指しで未対応に
+            // 倒す（インスタンス側の [Symbol.species] は従来どおり
+            // undefined を返す経路が別にある）。
+            if (
+              a.target?.k === "var" &&
+              !Object.hasOwn(s.vars, a.target.name) &&
+              SPECIES_CONSTRUCTOR_NAMES.has(a.target.name)
+            ) {
+              const speciesIndex = api.read(a.indexes[0], s);
+              if (
+                advancedClassOf(speciesIndex) === "Symbol" &&
+                speciesIndex.wellKnown === "species"
+              )
+                api.fail(
+                  a.target.name +
+                    "[Symbol.species] はコンストラクタ自身を返すプロパティですが、モデルにはコンストラクタの値が無いため未対応です",
+                  a,
+                  "未対応",
+                );
             }
             let value = api.read(a.target, s),
               index = api.read(a.indexes[0], s);
             if (value == null)
               api.fail("null / undefined の添字参照です", a, "TypeError");
             if (isUnknown(value) || isUnknown(index))
-              return { handled: true, value: unknown("実行時の添字参照") };
+              return { handled: true, value: derivedUnknown("実行時の添字参照", value, index) };
+            // FIX71-JS：添字は ToPropertyKey の位置であり、モデル値と
+            // モデル値を含む配列は文字列形がキーになる（Symbol キーは
+            // advancedIndexRead 側の well-known 解決に委ねるため除く）。
+            // 配列に包まれた Symbol は join 変換で必ず TypeError。
+            if (arrayContainsSymbol(index))
+              api.fail("Symbolを文字列へ変換できません", a, "TypeError");
+            // FIX74-JS（G05-R31-03）：添字キー（ToPropertyKey）でも
+            // null プロトタイプ値（配列に包まれた形を含む）は TypeError。
+            if (hasUnconvertibleConversionTarget(index))
+              api.fail(unconvertibleConversionMessage(index), a, "TypeError");
+            if (
+              advancedClassOf(index) !== "Symbol" &&
+              (isModelValue(index) ||
+                (Array.isArray(index) && modelInConcatPosition(index)))
+            )
+              index = jsStringValue(index);
             // 高度モード B5：TypedArray の要素アクセスは型変換を伴う
             // ため advanced-engine.js 側で解決する。
             // JS-B5-03：Symbol キー（[Symbol.toStringTag] 等）もここで解決する。
@@ -1033,9 +1884,17 @@ export const definition = {
             if (air.handled) return { handled: true, value: air.value };
             // JS-B5-06：文字列キーでホスト関数が解決される読み取り
             // （m["toString"] 等）もメンバ読み取りと同じガードにかける。
+            // FIX74-JS（G05-R31-03）：添字形の読み取りでも、null
+            // プロトタイプの値が継承しない名前は undefined。
+            if (
+              isNullProtoObject(value) &&
+              typeof index === "string" &&
+              !(Object.hasOwn(value, index) && !isModelMarkerKey(index))
+            )
+              return { handled: true, value: undefined };
             const resolvedIndex = value[index];
             if (typeof resolvedIndex === "function")
-              return { handled: true, value: methodValueUnknown(index) };
+              return { handled: true, value: methodValueUnknown(index, value) };
             return { handled: true, value: resolvedIndex };
           }
           return null;
@@ -1052,6 +1911,13 @@ export const definition = {
               api.fail("null / undefined へ書き込めません", node, "TypeError");
             if (typeof obj !== "object")
               api.fail("プリミティブ値へは書き込めません", node, "TypeError");
+            // CONV-R10-XPLAT-02：Symbol はプリミティブであり、プロパティ
+            // 代入は実 JavaScript（非 strict）では黙って無視される
+            // （ToObject のラッパーはその場で捨てられる）。モデル値が
+            // プレーンオブジェクトのため、共有される登録シンボル／
+            // Well-known Symbol へ書き込むと実行跨ぎ・分岐跨ぎで漏れて
+            // いた。実物の意味論どおり書き込みを無言で無視する。
+            if (advancedClassOf(obj) === "Symbol") return true;
             let key = a.k === "member" ? a.name : api.read(a.indexes[0], s);
             if (isUnknown(key)) api.fail("未確定の添字への書き込みは未確認です", node, "未確認");
             // A5班監査: Symbol キーの代入が文字列キー "[object Object]"
@@ -1060,6 +1926,23 @@ export const definition = {
             // 名指して停止する（Object.keys 等の表示も実 JS と一致する）。
             if (advancedClassOf(key) === "Symbol")
               api.fail("Symbol キーのプロパティはモデルでは未対応です", node, "未対応");
+            // FIX71-JS：書き込み側のキーも ToPropertyKey の位置であり、
+            // モデル値とモデル値を含む配列は文字列形をキーにする
+            // （読み取り側の変換と対にする）。配列に包まれた Symbol は
+            // join 変換で必ず TypeError。
+            if (a.k === "index" && arrayContainsSymbol(key))
+              api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+            // FIX74-JS（G05-R31-03）：書き込み側のキー（ToPropertyKey）
+            // でも null プロトタイプ値（配列に包まれた形を含む）は
+            // TypeError（"[object Object]" キーの捏造をしない）。
+            if (a.k === "index" && hasUnconvertibleConversionTarget(key))
+              api.fail(unconvertibleConversionMessage(key), node, "TypeError");
+            if (
+              a.k === "index" &&
+              (isModelValue(key) ||
+                (Array.isArray(key) && modelInConcatPosition(key)))
+            )
+              key = jsStringValue(key);
             // 高度モード B5：Object.freeze／seal／preventExtensions の
             // 印が付いたオブジェクトへの書き込みは、非 strict の実
             // JavaScript どおり黙って無視する（freeze は全て、seal／
@@ -1078,6 +1961,67 @@ export const definition = {
               })
             )
               return true;
+            // FIX56-JS（JS-R13-03）：配列 length への代入は ToUint32→
+            // ToNumber の段階で Symbol／BigInt が TypeError になる。
+            // ホスト代入へ委ねると Symbol は Invalid array length の
+            // RangeError へ写像されてしまうため、ここで先に名指す
+            // （BigInt は従来どおり TypeError で一致）。
+            if (Array.isArray(obj) && key === "length") {
+              // FIX57-JS（JS-R14-04(b)）：length が書込み不可
+              // （defineProperty で writable: false）の場合、実物は
+              // OrdinarySet が書込み可否を値の変換より先に判定し、
+              // 非 strict では無言で無視する。先行検査がそれより前に
+              // 発火していたため、凍結（上の __jsFrozen で先行）と
+              // 揃えて無言無視を先に置く。
+              if (isLengthLocked(obj)) return true;
+              // FIX60-JS（個数軸）：未確定の長さは、有効な長さか不正か
+              // 自体が実行時にしか決まらない（Math.random 由来はほぼ
+              // RangeError、整数の未確定値は有効な長さになりうる）。
+              // RangeError へ具体化せず未確認として名指し停止する。
+              if (isUnknown(v))
+                api.fail("未確定の値を配列の長さへ代入する結果は未確認です", node, "未確認");
+              if (advancedClassOf(v) === "Symbol")
+                api.fail("Symbolを数値へ変換できません", node, "TypeError");
+              // FIX62-JS：配列に包まれた Symbol も ToNumber の
+              // 前段の文字列変換で必ず TypeError になる。
+              if (arrayContainsSymbol(v))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+              // FIX75-JS（JS-R32-02）：length 代入も ToNumber の変換
+              // 位置であり、変換できないオブジェクト（null プロト
+              // タイプ値・非関数 toString のオブジェクト。配列に包ま
+              // れた形を含む）は、長さ検証（RangeError）より先に実物
+              // どおり TypeError になる。従来は NP 値が NaN とみな
+              // され「配列の長さが不正です」の虚偽 RangeError で
+              // 停止していた（通常オブジェクト {} は変換→NaN→
+              // RangeError の順で従来どおり）。
+              if (hasUnconvertibleConversionTarget(v))
+                api.fail(unconvertibleConversionMessage(v), node, "TypeError");
+              if (typeof v === "bigint")
+                api.fail("BigIntを通常の数値として使うことはできません（Number()による明示的な変換が必要です）", node, "TypeError");
+              // FIX72-JS（JS-R29-01）：length 代入も ToNumber→ToUint32
+              // の変換位置であり、バッチ71の primNumberValue 一般化を
+              // ここへ届かせる。モデル値とモデル値を含む配列は文字列
+              // 形経由で数値化してから後段（上限検査・truncate・ホスト
+              // 代入）へ渡す。従来はホスト代入へ素通しされ、モデル値が
+              // NaN とみなされて「配列の長さが不正です」の RangeError
+              // で虚偽停止していた（実 Node では TypedArray 系・Date・
+              // 配列ラップ形が有効な長さになる）。変換対象の奥に未確定
+              // 値がある場合は具体化せず未確認で止める（Number() の
+              // findUnknown 方針と揃える）。
+              if (
+                isModelValue(v) ||
+                (Array.isArray(v) && modelInConcatPosition(v))
+              ) {
+                if (findUnknown(v))
+                  api.fail("未確定の値を配列の長さへ代入する結果は未確認です", node, "未確認");
+                v = primNumberValue(v);
+              }
+            }
+            // CONV-R10-JS（JS-R9-05）：モデル値の内部フィールドへの
+            // 書き込みは、実物では自分のプロパティではない（または
+            // getter のみ）ため非 strict では黙って無視される。内部
+            // 表現を壊さないよう、ここで握り潰す（値は変わらない）。
+            if (isModelValue(obj) && isModelInternalKey(obj, key)) return true;
             // P-N1（配列の成長経路）: 巨大な添字への書き込みで疎な配列の
             // 実体（長さ）が爆発しないよう、要素数の上限で止める。
             // length への直接代入による拡張も同じ表面として塞ぐ。ただし
@@ -1123,8 +2067,13 @@ export const definition = {
             // 換えられる。id も DOMString 変換を受ける。
             if (isDomNode(obj) && !isUnknown(v)) {
               if (key === "tagName") return true;
+              // CONV-R10-JS（JS-R9-24(a)／JS-R9-13）：textContent は
+              // LegacyNullToEmptyString で null と undefined の両方が
+              // 空文字列になる。Symbol の DOMString 変換は TypeError。
+              if (advancedClassOf(v) === "Symbol")
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
               if (key === "textContent") {
-                obj.textContent = v === null ? "" : jsStringValue(v);
+                obj.textContent = v === null || v === undefined ? "" : jsStringValue(v);
                 if (Array.isArray(obj.children)) obj.children = [];
                 return true;
               }
@@ -1132,6 +2081,43 @@ export const definition = {
                 obj.id = jsStringValue(v);
                 return true;
               }
+            }
+            // EXP3-Y6：記述子で定義したプロパティの属性を尊重する。
+            // 書き込み不可への代入は非 strict の実 JavaScript どおり
+            // 黙って無視し、length の縮小は設定変更できない要素の
+            // 位置で止まる（truncateArrayLength が length を設定する）。
+            if (obj.__jsAttrs) {
+              const entry = obj.__jsAttrs[String(key)];
+              if (entry && entry.writable === false) return true;
+              if (
+                Array.isArray(obj) &&
+                key === "length" &&
+                typeof v === "number" &&
+                Number.isInteger(v) &&
+                v >= 0 &&
+                v <= 4294967295 &&
+                v < obj.length
+              ) {
+                truncateArrayLength(obj, v);
+                return true;
+              }
+            }
+            // CONV-R4-RJS：封印された配列は attrs ストアを持たない
+            // ため上の経路を通らず、length の縮小が無言で通っていた。
+            // 実 JavaScript では設定変更できない要素の位置で止まる
+            // （非 strict では黙って部分適用）ため、同じ経路へ流す。
+            if (
+              Array.isArray(obj) &&
+              key === "length" &&
+              typeof v === "number" &&
+              Number.isInteger(v) &&
+              v >= 0 &&
+              v <= 4294967295 &&
+              v < obj.length &&
+              isSealedModel(obj)
+            ) {
+              truncateArrayLength(obj, v);
+              return true;
             }
             obj[key] = v;
             return true;
@@ -1248,6 +2234,11 @@ export const definition = {
               // "undefined"、BigInt は末尾 n なし、配列はカンマ連結、
               // 通常オブジェクトは "[object Object]"。
               const v = arg(0);
+              // FIX63-JS（洗い直し）：alert の DOMString 変換も配列は
+              // join 経由であり、要素 Symbol は必ず TypeError
+              // （String() 変換経路と同根）。
+              if (arrayContainsSymbol(v))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
               s.outputs.push({
                 channel: "alert",
                 text:
@@ -1271,6 +2262,10 @@ export const definition = {
                 api.fail("引数が不足しています：document.getElementByIdにはIDを1つ渡してください", node, "TypeError");
               const id = arg(0);
               if (isUnknown(id)) api.fail("未確定のIDによるDOM探索は未確認です", node, "未確認");
+              // FIX63-JS（洗い直し）：ID の DOMString 変換も配列は
+              // join 経由であり、要素 Symbol は必ず TypeError。
+              if (arrayContainsSymbol(id))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
               return findById(s.model, String(id));
             }
             case "document.querySelector": {
@@ -1323,6 +2318,11 @@ export const definition = {
               const parts = selector.split(",").map((p) => p.trim());
               if (parts.some((p) => p === ""))
                 api.fail("セレクターの構文が不正です：" + selector, node, "SyntaxError");
+              // CONV-R10-JS（JS-R9-24(b)）：セレクターとして意味を
+              // 成す文字（英数字・_・-・*）を全く含まない断片は、
+              // 対応範囲外ではなく構文エラー（SyntaxError）。
+              if (parts.some((p) => !/[A-Za-z0-9_*-]/.test(p)))
+                api.fail("セレクターの構文が不正です：" + selector, node, "SyntaxError");
               for (const part of parts) {
                 const hit = resolveSimple(part);
                 if (hit) return hit;
@@ -1337,6 +2337,12 @@ export const definition = {
                 api.fail("引数が不足しています：document.createElementにはタグ名を1つ渡してください", node, "TypeError");
               const rawTag = arg(0);
               if (isUnknown(rawTag)) api.fail("未確定のタグ名による要素作成は未確認です", node, "未確認");
+              // FIX63-JS（洗い直し）：タグ名の DOMString 変換も配列
+              // は join 経由であり、要素 Symbol は必ず TypeError
+              // （従来は "Symbol(a)" を要素名として不正名エラーに
+              // 化けていた）。
+              if (arrayContainsSymbol(rawTag))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
               const tag = jsStringValue(rawTag);
               if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(tag))
                 api.fail("要素名が不正です：" + tag, node, "InvalidCharacterError");
@@ -1350,6 +2356,20 @@ export const definition = {
             case "Number": {
               if (!args.length) return 0;
               let v = arg(0);
+              // CONV-R10-JS（JS-R9-13）：Number(Symbol) は TypeError
+              // （ToNumber は Symbol を変換できない）。
+              if (advancedClassOf(v) === "Symbol")
+                api.fail("Symbolを数値へ変換できません", node, "TypeError");
+              // FIX63-JS（JS-R20-01）：配列に包まれた Symbol も
+              // ToNumber→ToPrimitive（join）で必ず TypeError。要素の
+              // 未確定伝播より先に検査する（実 Node：Number([Symbol])
+              // は他の要素の値によらず TypeError）。
+              if (arrayContainsSymbol(v))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+              // FIX74-JS（G05-R31-03）：Number() の ToNumber でも null
+              // プロトタイプ値（配列に包まれた形を含む）は TypeError。
+              if (hasUnconvertibleConversionTarget(v))
+                api.fail(unconvertibleConversionMessage(v), node, "TypeError");
               if (isUnknown(v)) return convertedUnknown(v, "Number");
               // R7-181（修正バッチ13）：配列等の奥の未確定値も変換済み
               // 未確定値へ倒す（ホスト Number へ流して NaN に固定しない）。
@@ -1357,11 +2377,27 @@ export const definition = {
               if (inner) return convertedUnknown(inner, "Number");
               // 高度モード B5：Date モデル値の数値変換は時刻値（実物どおり）。
               if (advancedClassOf(v) === "Date") return v.time;
+              // FIX71-JS（JS-R28-01）：Number() の変換も全モデルクラスと
+              // モデル値を含む配列へ一般化する（文字列形経由の数値化）。
+              if (isModelValue(v) || (Array.isArray(v) && modelInConcatPosition(v)))
+                return primNumberValue(v);
               return Number(isRecordLikeArray(v) ? displayValue(v) : v);
             }
             case "String": {
               if (!args.length) return "";
               let v = arg(0);
+              // FIX63-JS（JS-R20-01）：String() の配列変換は join で
+              // あり、要素 Symbol は必ず TypeError（直接の Symbol は
+              // 実物どおり "Symbol(...)" へ変換できるため対象外）。
+              // 従来は jsStringValue の規則で "Symbol(a)" の具体誤
+              // 文字列を捏造していた。
+              if (arrayContainsSymbol(v))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+              // FIX74-JS（G05-R31-03）：String() でも null プロトタイプ
+              // 値（配列に包まれた形を含む）は TypeError（"[object
+              // Object]" の捏造をしない）。
+              if (hasUnconvertibleConversionTarget(v))
+                api.fail(unconvertibleConversionMessage(v), node, "TypeError");
               if (isUnknown(v)) return convertedUnknown(v, "String");
               const inner = findUnknown(v);
               if (inner) return convertedUnknown(inner, "String");
@@ -1369,7 +2405,7 @@ export const definition = {
               // 配列の文字列化などで実体が爆発しないようにする）。
               const text = jsStringValue(v);
               return text.length > 200000
-                ? { ...unknown("とても長い文字列"), valueType: "string" }
+                ? { ...derivedUnknown("とても長い文字列", v), valueType: "string" }
                 : text;
             }
             case "Boolean": {
@@ -1378,18 +2414,74 @@ export const definition = {
             }
             case "parseInt": {
               let [v, radix] = values();
+              // CONV-R10-JS（JS-R9-13）：入力・基数の Symbol と基数の
+              // BigInt は変換できず TypeError（ToString／ToNumber）。
+              // FIX61-JS（JS-R18-02）：この検査は値に依存しないため、
+              // 片側が未確定でも確定する。未確定チェックより前に置く
+              // （従来は未確定が先に短絡し、具体 Symbol の基数が飲み
+              // 込まれていた。実 Node：parseInt(未確定数値, Symbol) は
+              // 基数変換が第1引数の値によらず TypeError）。
+              if (
+                advancedClassOf(v) === "Symbol" ||
+                advancedClassOf(radix) === "Symbol" ||
+                typeof radix === "bigint"
+              )
+                api.fail("SymbolまたはBigIntは変換できません", node, "TypeError");
+              // FIX63-JS（JS-R20-02）：第1引数・基数とも、配列に
+              // 包まれた Symbol は変換（join／ToNumber）で必ず
+              // TypeError（是正済みの parseFloat と同根。基数側は
+              // 洗い直しで追加）。未確定伝播より先に検査する。
+              if (arrayContainsSymbol(v) || arrayContainsSymbol(radix))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+              // FIX74-JS（G05-R31-03）：第1引数（ToString）・基数
+              // （ToNumber）とも、null プロトタイプ値（配列に包まれた
+              // 形を含む）は必ず TypeError。
+              if (hasUnconvertibleConversionTarget(v) || hasUnconvertibleConversionTarget(radix))
+                api.fail(unconvertibleConversionMessage(v, radix), node, "TypeError");
               // R7-181（修正バッチ13）：基数側の未確定値も結果を未確定に
               // する（未確定の基数をホストへ流して基数10等に固定しない）。
               if (isUnknown(v) || isUnknown(radix) || findUnknown(v) || findUnknown(radix))
-                return unknown("parseIntの入力による");
-              return parseInt(v, radix);
+                return derivedUnknown("parseIntの入力による", v, radix);
+              // FIX71-JS（JS-R28-03 の文字列位置）：第1引数は ToString
+              // 位置、基数は ToNumber 位置。モデル値とモデル値を含む
+              // 配列は変換形で委譲する。
+              return parseInt(
+                isModelValue(v) || (Array.isArray(v) && modelInConcatPosition(v))
+                  ? jsStringValue(v)
+                  : v,
+                isModelValue(radix) || (Array.isArray(radix) && modelInConcatPosition(radix))
+                  ? primNumberValue(radix)
+                  : radix,
+              );
             }
             case "Math.abs":
             case "Math.floor":
             case "Math.round": {
               let v = arg(0);
+              // CONV-R10-JS（JS-R9-13）：Symbol／BigInt 引数は
+              // ToNumber できず TypeError（文言は既存の変換エラーと
+              // 同じ形に揃える）。
+              if (advancedClassOf(v) === "Symbol")
+                api.fail("Symbolを数値へ変換できません", node, "TypeError");
+              // FIX62-JS：配列に包まれた Symbol も変換で TypeError。
+              if (arrayContainsSymbol(v))
+                api.fail("Symbolを文字列へ変換できません", node, "TypeError");
+              // FIX74-JS（G05-R31-03）：null プロトタイプ値（配列に
+              // 包まれた形を含む）の ToNumber も必ず TypeError。
+              if (hasUnconvertibleConversionTarget(v))
+                api.fail(unconvertibleConversionMessage(v), node, "TypeError");
+              if (typeof v === "bigint")
+                api.fail("BigIntを通常の数値として使うことはできません（Number()による明示的な変換が必要です）", node, "TypeError");
+              // JSN-1（収束ラウンド1・JSレーン）：Date 引数は ToNumber
+              // で時刻値になる（素のモデル値では NaN に化けていた）。
+              if (advancedClassOf(v) === "Date") v = v.time;
+              // FIX71-JS（JS-R28-03）：この3関数の変換も全モデルクラスと
+              // モデル値を含む配列へ一般化する（残りの Math 系は
+              // advanced-engine 側の numericValue 一般化で届く）。
+              else if (isModelValue(v) || (Array.isArray(v) && modelInConcatPosition(v)))
+                v = primNumberValue(v);
               return isUnknown(v) || findUnknown(v)
-                ? unknown(name + "の引数による")
+                ? derivedUnknown(name + "の引数による", v)
                 : Math[name.split(".")[1]](v);
             }
             case "JSON.stringify": {
@@ -1399,9 +2491,11 @@ export const definition = {
               // 関数形 replacer はこの方言では値として存在しない。
               const replacer = args.length > 1 ? arg(1) : undefined;
               const space = args.length > 2 ? arg(2) : undefined;
-              if (containsUnknown(v)) return unknown("JSON.stringifyの入力に未確定値があります");
+              // XPATH-R10-5 是正（バッチ53）：最初に見つかった未確定値だけ
+              // でなく入力全体を同一性に含める（[a, 1] と [a, 2] の衝突防止）。
+              if (containsUnknown(v)) return derivedUnknown("JSON.stringifyの入力に未確定値があります", v);
               if (findUnknown(replacer) || findUnknown(space))
-                return unknown("JSON.stringifyの引数に未確定値があります");
+                return derivedUnknown("JSON.stringifyの引数に未確定値があります", findUnknown(replacer) ?? findUnknown(space) ?? replacer ?? space);
               if (containsBigInt(v) || modelContainsBigInt(v))
                 api.fail("BigIntはJSONへ変換できません", node, "TypeError");
               try {
@@ -1427,7 +2521,7 @@ export const definition = {
                     json = json.split(JSON.stringify(placeholder)).join(raw);
                 // P-N1: JSON 文字列も値サイズ上限の対象にする。
                 return json !== undefined && json.length > 200000
-                  ? { ...unknown("とても長い文字列"), valueType: "string" }
+                  ? { ...derivedUnknown("とても長い文字列", json), valueType: "string" }
                   : json;
               } catch {
                 api.fail("循環参照はJSONへ変換できません", node, "TypeError");
@@ -1450,17 +2544,91 @@ export const definition = {
             if (
               node.target.target?.k === "var" &&
               !Object.hasOwn(s.vars, node.target.target.name) &&
-              GLOBAL_OBJECTS.has(node.target.target.name)
-            )
+              (GLOBAL_OBJECTS.has(node.target.target.name) ||
+                GLOBAL_FUNCTION_ROOTS98.has(node.target.target.name))
+            ) {
+              /* FIX96-A2（F20-G05-03 の JS 側）：グローバルオブジェクトに
+               * 実在しないメソッド（Math.foo 等）は実 JavaScript では
+               * TypeError であり、未対応という虚偽原因にしない */
+              /* バッチ98（F22-JS-03）：対応済みグローバル関数（parseInt 等）
+               * をレシーバにする場合も同じ存在判定に載せる。関数値の
+               * 実在メソッド集合は own プロパティ＋Function.prototype＋
+               * Object.prototype の継承分まで含める（parseInt.call 等は
+               * 実在するため名指し TypeError にしない）。 */
+              const gObj96 = globalThis[node.target.target.name];
+              const gExists96 = gObj96 && typeof gObj96 === "function" && GLOBAL_FUNCTION_ROOTS98.has(node.target.target.name)
+                ? new Set([
+                    ...Object.getOwnPropertyNames(gObj96),
+                    ...Object.getOwnPropertyNames(Function.prototype),
+                    ...Object.getOwnPropertyNames(Object.prototype),
+                  ])
+                : null;
+              if (
+                gObj96 && (typeof gObj96 === "object" || typeof gObj96 === "function") &&
+                !(gExists96 ? gExists96.has(node.target.name) : Object.getOwnPropertyNames(gObj96).includes(node.target.name))
+              )
+                api.fail(
+                  fnName + " は関数ではありません（" + node.target.target.name + "にそのメソッドはありません）",
+                  node,
+                  "TypeError",
+                );
               api.fail(
                 "このJavaScript関数は説明に対応していません：" + fnName,
                 node,
               );
+            }
             let object = api.read(node.target.target, s),
               method = node.target.name;
+            // FIX75-JS（JS-R32-01 の隣接表面）：自分のデータプロパ
+            // ティでメソッドを shadowing しているレシーバの呼び出し
+            // は、実 JavaScript では TypeError（… is not a
+            // function）。基礎側のメソッド表（push 等）やホストへ
+            // 委ねると汎用エラーへ化けるため、ディスパッチ前に
+            // ここで止める（高度側 plainObjectMember／arrayMember
+            // の failIfOwnDataMethod と対）。
+            if (
+              object &&
+              typeof object === "object" &&
+              !isUnknown(object) &&
+              !isModelValue(object) &&
+              !isDomNode(object) &&
+              Object.prototype.hasOwnProperty.call(object, method)
+            ) {
+              const ownMethod = object[method];
+              if (typeof ownMethod !== "function" && !isUnknown(ownMethod))
+                api.fail(
+                  method + " は関数ではありません（" + method + " is not a function）",
+                  node,
+                  "TypeError",
+                );
+            }
             if (Array.isArray(object)) {
               if (method === "push") {
                 const vals = values();
+                // CONV-R10-JS（JS-R9-26）：引数0個の push は要素の
+                // 追加が無く length への Set（同じ値）だけが残るため、
+                // 封印・拡張不可でも現在の長さを返して成功する。
+                // 凍結・長さ固定では Set が失敗し TypeError。
+                if (vals.length === 0) {
+                  if (isLengthLocked(object))
+                    api.fail("push：長さが固定された配列です", node, "TypeError");
+                  if (isFrozenModel(object))
+                    api.fail("push：凍結された配列は変更できません", node, "TypeError");
+                  return object.length;
+                }
+                // EXP3-Y6：push は長さを Set するため、記述子で長さを
+                // 固定した配列では実物どおり TypeError。
+                // CONV-R4-RJS：push は要素の追加のため、凍結・封印・
+                // 拡張不可のいずれでも実 Node どおり TypeError（従来は
+                // 整合性レベルを見ず無言で追加していた）。
+                if (isFrozenModel(object))
+                  api.fail("push：凍結された配列は変更できません", node, "TypeError");
+                if (isSealedModel(object))
+                  api.fail("push：封印された配列には要素を追加できません", node, "TypeError");
+                if (!isExtensibleModel(object))
+                  api.fail("push：拡張できない配列には要素を追加できません", node, "TypeError");
+                if (isLengthLocked(object))
+                  api.fail("push：長さが固定された配列です", node, "TypeError");
                 // P-N1: 大きな文字列を多数積む経路も内容量で抑える。
                 if (
                   vals.some((v) => typeof v === "string" && v.length) &&
@@ -1474,6 +2642,26 @@ export const definition = {
                 return object.push(...vals);
               }
               if (method === "pop") {
+                // CONV-R10-JS（JS-R9-26）：空配列の pop は要素の削除が
+                // 無く length への Set（同じ値）だけが残るため、封印・
+                // 拡張不可でも undefined を返して成功する。凍結・
+                // 長さ固定では TypeError。
+                if (object.length === 0) {
+                  if (isLengthLocked(object))
+                    api.fail("pop：長さが固定された配列です", node, "TypeError");
+                  if (isFrozenModel(object))
+                    api.fail("pop：凍結された配列は変更できません", node, "TypeError");
+                  values();
+                  return undefined;
+                }
+                // CONV-R4-RJS：pop は末尾要素の削除のため凍結・封印で
+                // 実 Node どおり TypeError。拡張不可のみなら成功する。
+                if (isFrozenModel(object))
+                  api.fail("pop：凍結された配列は変更できません", node, "TypeError");
+                if (isSealedModel(object))
+                  api.fail("pop：封印された配列の要素は削除できません", node, "TypeError");
+                if (isLengthLocked(object))
+                  api.fail("pop：長さが固定された配列です", node, "TypeError");
                 values();
                 return object.pop();
               }
@@ -1482,10 +2670,27 @@ export const definition = {
                 // 結果も未確定にする（内部オブジェクトを "[object
                 // Object]" 等へ文字列化して固定しない）。
                 const sepArg = values()[0];
+                // CONV-R10-JS（JS-R9-13）：join の区切り・要素の
+                // Symbol は暗黙の文字列変換として TypeError。
+                // FIX64-JS（JS-R21-01）：区切りが配列に包まれた形
+                // （入れ子を含む）も、区切りの ToString（＝配列の
+                // join）で要素 Symbol の変換に行き着き必ず TypeError。
+                // 従来は直接の Symbol 区切りしか見ておらず、配列ラップ
+                // 形が "[object Object]" の具体誤文字列を捏造していた。
+                // 未確定要素との混合形でも、区切り変換は要素変換より
+                // 先に立つため、未確定伝播より前にここで止める。
+                if (
+                  advancedClassOf(sepArg) === "Symbol" ||
+                  arrayContainsSymbol(sepArg) ||
+                  object.some((el) => advancedClassOf(el) === "Symbol")
+                )
+                  api.fail("Symbolを文字列へ変換できません", node, "TypeError");
                 if (isUnknown(sepArg) || containsUnknown(object)) {
                   const u = isUnknown(sepArg) ? sepArg : findUnknown(object);
+                  // XPATH-R10-5 是正（バッチ53）：配列の要素全体と区切りを
+                  // 同一性に含める（[a, "1"].join と [a, "2"].join の衝突防止）。
                   return {
-                    ...unknown("joinの入力に未確定値があります", "join:" + (u?.id ?? "")),
+                    ...derivedUnknown("joinの入力に未確定値があります", object, sepArg),
                     rootId: u?.rootId || u?.id,
                     valueType: "string",
                   };
@@ -1510,9 +2715,20 @@ export const definition = {
                         ? el.length
                         : jsStringValue(el).length) + (i ? sep.length : 0);
                   if (total > 200000)
-                    return { ...unknown("とても長い文字列"), valueType: "string" };
+                    return { ...derivedUnknown("とても長い文字列", object, sepArg), valueType: "string" };
                 }
-                if (modelInConcatPosition(object) || isModelValue(sepArg))
+                // FIX72-JS（JS-R29-02）：区切りがモデル値を含む配列
+                // （入れ子を含む）の場合もモデルの文字列変換で揃える。
+                // 従来は区切り自体がモデル値の形しか見ておらず、配列
+                // ラップ形はホスト join へ素の sepArg で落ちて、要素の
+                // モデル値が "[object Object]" に化けていた（区切りの
+                // 変換自体は上の jsStringValue(sepArg) で正しく計算
+                // できていたのに、その結果が使われなかった）。
+                if (
+                  modelInConcatPosition(object) ||
+                  isModelValue(sepArg) ||
+                  (Array.isArray(sepArg) && modelInConcatPosition(sepArg))
+                )
                   return object
                     .map((el) =>
                       el === null || el === undefined ? "" : jsStringValue(el),
@@ -1556,7 +2772,177 @@ export const definition = {
             });
             if (advMember.handled) return advMember.value;
           }
+          if (node.target.k === "index" && node.target.indexes?.length === 1) {
+            // CONV-R10-JS（JS-R9-07(b)(c)）：計算済みメンバ呼び出しの
+            // 添字が well-known Symbol の場合、そのメソッドとして
+            // advanced-engine へ委譲する（Date の
+            // [Symbol.toPrimitive]、RegExp の [Symbol.match] 等）。
+            // バッチ53統合裁定：受け手が値として読めない形（Math.abs の
+            // ようなモデル関数を添字の受け手にする場合等）では、読み取り
+            // 側のプロパティ未対応エラーが A5 の確定契約（呼び出し全体を
+            // 名指して停止する）を先取りしないよう、読み取り失敗時は
+            // 委譲を諦めて末尾の fnName 名指しへ落とす。
+            let object, index;
+            try {
+              object = api.read(node.target.target, s);
+              index = api.read(node.target.indexes[0], s);
+            } catch {
+              object = null;
+              index = null;
+            }
+            if (
+              object != null &&
+              !isUnknown(object) &&
+              !isUnknown(index) &&
+              advancedClassOf(index) === "Symbol" &&
+              index.wellKnown
+            ) {
+              const advMember = advancedMemberCall({
+                ...advCtx(),
+                receiver: object,
+                method: "[Symbol." + index.wellKnown + "]",
+              });
+              if (advMember.handled) return advMember.value;
+            }
+          }
+          // FIX95-JS（R33-22 の JS 表面／R33-15）：末尾の「未対応」文言は
+          // 未知・未収録の関数名だけに使う。名前が定義済みの非関数値で
+          // ある場合は、実 JavaScript どおり「関数ではありません」と
+          // 呼び出せない原因を伝える（虚偽の未対応表示の是正）。
+          if (node.target.k === "var" && name && Object.hasOwn(s.vars, name)) {
+            const v = s.vars[name];
+            // 型が確定している未確定値（数値・文字列等のプリミティブ型）
+            // も、呼び出せないことが確定しているため同じ扱いにする。
+            const unknownKind = isUnknown(v)
+              ? { number: "数値", string: "文字列", boolean: "真偽値", bigint: "BigInt" }[v.valueType]
+              : undefined;
+            if (
+              (unknownKind !== undefined ||
+                (!isUnknown(v) &&
+                  typeof v !== "function" &&
+                  !(v && typeof v === "object" && v.kind === "js-uninitialized")))
+            ) {
+              const kind =
+                unknownKind ??
+                (v === null ? "null"
+                : v === undefined ? "undefined"
+                : Array.isArray(v) ? "配列"
+                : typeof v === "number" ? "数値"
+                : typeof v === "string" ? "文字列"
+                : typeof v === "boolean" ? "真偽値"
+                : typeof v === "bigint" ? "BigInt"
+                : "オブジェクト");
+              api.fail(
+                name + " は関数ではありません（" + kind + "は呼び出せません）",
+                node,
+                "TypeError",
+              );
+            }
+          }
+          // FIX95-JS（R33-15）：型が確定している未確定の文字列（Date()
+          // 呼び出しの結果など）への、文字列に存在しないメソッドの
+          // 呼び出しは、実 JavaScript どおり TypeError で原因を伝える。
+          // FIX95-A2F：具体文字列レシーバへの Date 専用メソッドも、実
+          // JavaScript では同じく TypeError であるため同扱いにする
+          // （従来は「説明に対応していません」に化けていた）。
+          if (node.target.k === "member" && node.target.target) {
+            let recv;
+            try {
+              recv = api.read(node.target.target, s);
+            } catch {
+              recv = undefined;
+            }
+            /* FIX96-A2（F20-G05-03 の JS 側／F20-JS-01 の受け側）：存在
+             * しないメソッドの呼び出しは実 JavaScript では TypeError
+             * （… is not a function）であり、「説明に対応していません」
+             * という虚偽原因を表示してはならない。レシーバの型ごとに
+             * 実在メソッド集合（プロトタイプ継承＋自前プロパティ）を
+             * 求め、集合に無い名前だけを名指し TypeError にする。
+             * 実在するが未対応のメソッドは従来どおり未対応文言へ落とす。
+             * バッチ95の文字列レシーバ専用判定を string／number／
+             * boolean／array／プレーンオブジェクト／グローバル
+             * オブジェクト（Math 等）へ一般化したもの。 */
+            const protoNames96 = (ctor) => {
+              const set = new Set(Object.getOwnPropertyNames(Object.prototype));
+              let p = ctor && ctor.prototype;
+              while (p && p !== Object.prototype) {
+                for (const n of Object.getOwnPropertyNames(p)) set.add(n);
+                p = Object.getPrototypeOf(p);
+              }
+              return set;
+            };
+            let exists96 = null, kind96 = null;
+            if (typeof recv === "string" || (isUnknown(recv) && recv.valueType === "string")) { exists96 = protoNames96(String); kind96 = "文字列"; }
+            else if (typeof recv === "number" || (isUnknown(recv) && recv.valueType === "number")) { exists96 = protoNames96(Number); kind96 = "数値"; }
+            else if (typeof recv === "boolean" || (isUnknown(recv) && recv.valueType === "boolean")) { exists96 = protoNames96(Boolean); kind96 = "真偽値"; }
+            else if (Array.isArray(recv) || (isUnknown(recv) && recv.valueType === "array")) {
+              exists96 = protoNames96(Array); kind96 = "配列";
+              if (Array.isArray(recv)) for (const k of Object.keys(recv)) exists96.add(k);
+            } else if (recv && typeof recv === "object" && !isUnknown(recv) && !isModelValue(recv) && !isDomNode(recv)) {
+              exists96 = new Set(Object.getOwnPropertyNames(Object.prototype)); kind96 = "オブジェクト";
+              let o = recv;
+              for (let d = 0; o && d < 6; d++) {
+                for (const n of Object.getOwnPropertyNames(o)) exists96.add(n);
+                o = Object.getPrototypeOf(o);
+                if (o === Object.prototype || o === null) break;
+              }
+            } else if (recv === undefined && node.target.target.k === "var" && GLOBAL_OBJECTS.has(node.target.target.name)) {
+              const g = globalThis[node.target.target.name];
+              if (g && (typeof g === "object" || typeof g === "function")) {
+                exists96 = new Set(Object.getOwnPropertyNames(g));
+                kind96 = node.target.target.name;
+              }
+            }
+            if (exists96 && !exists96.has(node.target.name)) {
+              // FIX95-A2F（軽微残差）：直接形 Date(0).getUTCFullYear() では
+              // fnName が「.getUTCFullYear」とレシーバ名を欠くため、受け手
+              // 式（呼び出し形は引数まで）から表示名を組み立て直す。
+              let display = fnName;
+              if (!display || display.startsWith(".")) {
+                const base = receiverExprName(node.target.target);
+                display = (base || "値") + "." + node.target.name;
+              }
+              api.fail(
+                display + " は関数ではありません（" + kind96 + "にそのメソッドはありません）",
+                node,
+                "TypeError",
+              );
+            }
+          }
           api.fail("このJavaScript関数は説明に対応していません：" + fnName, node);
+        },
+        // バッチ105（ABLIND-JS-ADV-MAP-SET）：new 付きコンストラクタ
+        // 呼び出し（パーサが受理したコレクション／バッファ系のみ）。
+        // 引数を評価し、isNew を立てて advanced-engine へ委譲する。
+        // 同名のローカル束縛がある場合は実 JavaScript どおり束縛が
+        // 優先し、コンストラクタではないため TypeError で止める。
+        newCall(name, args, s, api, node) {
+          if (Object.hasOwn(s.vars, name))
+            api.fail(name + " はコンストラクタではありません（同名のローカル変数が組み込みを隠しています）", node, "TypeError");
+          let evaluated = null;
+          const values = () => {
+            if (!evaluated) evaluated = args.map((a) => api.read(a, s));
+            return evaluated;
+          };
+          values();
+          const advGlobal = advancedGlobalCall(name, {
+            s,
+            api,
+            node,
+            isNew: true,
+            fail: (message, category) => api.fail(message, node, category),
+            values,
+            argCount: args.length,
+            findUnknown,
+            containsUnknown,
+            isRecordLikeArray,
+            displayValue,
+            jsStringValue,
+            arrayContentSize,
+            isDomNode,
+          });
+          if (advGlobal.handled) return advGlobal.value;
+          api.fail("このJavaScriptコンストラクタは説明に対応していません：" + name, node);
         },
         groups: (p) => [
           {

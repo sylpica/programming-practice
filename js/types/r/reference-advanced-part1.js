@@ -27,7 +27,7 @@ export const referenceAdvanced = [
     "category": "文字列",
     "syntax": "agrepl(pattern, x, max.distance = 0.1, costs = NULL, ignore.case = FALSE, fixed = TRUE, useBytes = FALSE)",
     "description": "一般化Levenshtein編集距離による近似（あいまい）文字列マッチングを行い、一致した要素の添字または論理値を返します。",
-    "example": "agrepl(x)",
+    "example": "agrepl(\"lays\", c(\"lay\", \"lays\", \"layer\"))",
     "caution": "max.distanceの解釈はコスト指定で変わります。fixed=FALSEでも正規表現としては解釈されません。",
     "status": "supported"
   },
@@ -44,10 +44,10 @@ export const referenceAdvanced = [
     "name": "all.equal",
     "category": "その他",
     "syntax": "all.equal(target, current, ...)",
-    "description": "2つのオブジェクトが「ほぼ等しい」かを調べ、異なれば差異の報告（文字列）を返します。【未対応の理由】任意クラスへのS3ディスパッチ（all.equalメソッド群）に本質的に依存し、値モデルで忠実に再現できないため",
+    "description": "2つのオブジェクトが「ほぼ等しい」かを調べ、異なれば差異の報告（文字列）を返します。数値・文字列・論理値・NULL・リスト・データフレームと比較オプション（tolerance／scale／countEQ／check.attributes／check.names／use.names）に対応します。",
     "example": "all.equal(pi, 355/113)",
-    "caution": "浮動小数点の近似比較です。if条件に直接使わず isTRUE(all.equal(...)) としてください。任意クラスへのS3ディスパッチを含みます。",
-    "status": "unsupported"
+    "caution": "浮動小数点の近似比較です。if条件に直接使わず isTRUE(all.equal(...)) としてください。因子・時系列など値モデルに無いクラスのメソッドや、属性の完全な比較は対象外です。",
+    "status": "supported"
   },
   {
     "name": "attr.all.equal",
@@ -89,10 +89,10 @@ export const referenceAdvanced = [
     "name": "aperm",
     "category": "行列・配列",
     "syntax": "aperm(a, perm, ...)",
-    "description": "配列の次元を perm で指定した順序に入れ替えて転置します。【未対応の理由】S3ジェネリック（aperm.default／aperm.table）であり任意クラスへのディスパッチに依存するため",
-    "example": "aperm(x, c(2,1,3))",
-    "caution": "S3ジェネリックであり、tableクラス等へのディスパッチを含みます。",
-    "status": "unsupported"
+    "description": "配列の次元を perm で指定した順序に入れ替えて転置します。本モデルでは2次元（行列）の perm = c(2, 1)（転置）と c(1, 2)（恒等）のみ対応します。",
+    "example": "aperm(matrix(1:4, 2), c(2, 1))",
+    "caution": "3次元以上の配列や table クラス等へのディスパッチは未対応です。",
+    "status": "supported"
   },
   {
     "name": "append",
@@ -109,7 +109,7 @@ export const referenceAdvanced = [
     "syntax": "apply(X, MARGIN, FUN, ..., simplify = TRUE)",
     "description": "配列・行列の周辺（行・列など）に FUN を適用した結果をベクトル・配列・リストで返します。",
     "example": "apply(data.frame(x = c(1, 2), y = c(3, 4)), 2, \"sum\")",
-    "caution": "結果の簡約化（simplify）により返り値の形が変わります。MARGINの指定を誤ると意図と逆の周辺に適用されます。このモデルでは対象はデータフレームのみで、FUN は文字列で集計名を指定する形のみ対応します（行列は未対応）。",
+    "caution": "結果の簡約化（simplify）により返り値の形が変わります。MARGINの指定を誤ると意図と逆の周辺に適用されます。このモデルでは FUN は文字列で集計名を指定する形のみ対応します。対象はデータフレームと行列です。",
     "status": "supported"
   },
   {
@@ -134,10 +134,10 @@ export const referenceAdvanced = [
     "name": "**",
     "category": "演算子",
     "syntax": "x ** y",
-    "description": "数値・複素数ベクトルに対する単項・二項の算術演算子（+ - * / ^ %% %/%）です。【未対応の理由】共有パーサが ** 演算子を受理しないため（累乗は ^ で対応）",
+    "description": "数値・複素数ベクトルに対する単項・二項の算術演算子（+ - * / ^ %% %/%）です。",
     "example": "2 ** 3",
     "caution": "短い側はリサイクルされます。%% の結果の符号は除数に一致し、%/% は floor 除算です。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "+",
@@ -179,37 +179,37 @@ export const referenceAdvanced = [
     "name": "array",
     "category": "行列・配列",
     "syntax": "array(data = NA, dim = length(data), dimnames = NULL)",
-    "description": "data を dim で指定した次元に並べた配列を作ります（as.array／is.array は変換・判定）。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "array(letters)",
-    "caution": "data は列優先（第1次元から）で詰められ、長さが次元積に満たなければリサイクルされます。",
-    "status": "unsupported"
+    "description": "data を dim で指定した次元に並べた配列を作ります。本モデルでは dim が長さ2（行列）の場合のみ対応します（1次元・3次元以上の配列は値モデルで表せないため未対応）。",
+    "example": "array(1:4, dim = c(2, 2))",
+    "caution": "data は列優先（第1次元から）で詰められ、長さが次元積に満たなければリサイクルされます。dimnames 引数も list(...) で指定できます。",
+    "status": "supported"
   },
   {
     "name": "as.array",
     "category": "行列・配列",
     "syntax": "as.array(x, ...)",
-    "description": "data を dim で指定した次元に並べた配列を作ります（as.array／is.array は変換・判定）。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "as.array(letters)",
-    "caution": "data は列優先（第1次元から）で詰められ、長さが次元積に満たなければリサイクルされます。",
-    "status": "unsupported"
+    "description": "引数を配列へ変換します。本モデルでは行列（2次元）のみ対応し、行列はそのまま返します（1次元・3次元以上の配列は未対応）。",
+    "example": "as.array(matrix(1:4, 2))",
+    "caution": "ベクトルは1次元配列になるため、このモデルでは未対応です。",
+    "status": "supported"
   },
   {
     "name": "is.array",
     "category": "行列・配列",
     "syntax": "is.array(x)",
-    "description": "data を dim で指定した次元に並べた配列を作ります（as.array／is.array は変換・判定）。",
-    "example": "x <- c(1, 2)\nis.array(x)",
-    "caution": "data は列優先（第1次元から）で詰められ、長さが次元積に満たなければリサイクルされます。",
+    "description": "引数が配列（dim 属性を持つ）かどうかを判定します。",
+    "example": "is.array(matrix(1:4, 2))",
+    "caution": "このモデルでは2次元（行列）のみを配列として表すため、is.array は is.matrix と同じ結果になります。",
     "status": "supported"
   },
   {
     "name": "array2DF",
     "category": "データフレーム",
     "syntax": "array2DF(x, responseName = \"Value\", sep = \"\", base = list(LETTERS), simplify = TRUE, allowLong = TRUE)",
-    "description": "配列（tapply結果のようなリスト配列を含む）をデータフレームへ変換します。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "array2DF(s1, simplify = FALSE)",
-    "caution": "次元名が無い次元には base のラベルが生成されます。",
-    "status": "unsupported"
+    "description": "行列を長い形式（Var1・Var2・値）のデータフレームへ変換します。",
+    "example": "array2DF(matrix(1:4, 2))",
+    "caution": "対象は行列のみです（リスト配列や3次元以上の配列は未対応）。次元名が無い次元は A, B, C,... で補われます。",
+    "status": "supported"
   },
   {
     "name": "as.data.frame",
@@ -233,7 +233,7 @@ export const referenceAdvanced = [
     "name": "is.data.frame",
     "category": "データフレーム",
     "syntax": "is.data.frame(x)",
-    "description": "オブジェクトがデータフレームかどうかを判定します（監査で実 R と照合済み）。",
+    "description": "オブジェクトがデータフレームかどうかを判定します。",
     "example": "is.data.frame(data.frame(x = c(1, 2)))",
     "caution": "このモデルでデータフレームになるのは data.frame() で作った値だけです。",
     "status": "supported"
@@ -350,16 +350,16 @@ export const referenceAdvanced = [
     "name": "asplit",
     "category": "行列・配列",
     "syntax": "asplit(x, MARGIN, drop = FALSE)",
-    "description": "配列・行列を MARGIN で指定した周辺ごとに分割し、リストで返します。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "asplit(x, 2)",
-    "caution": "MARGINが複数次元だと各スライスは配列のまま残ります。",
-    "status": "unsupported"
+    "description": "配列・行列を MARGIN で指定した周辺ごとに分割し、リストで返します。",
+    "example": "asplit(matrix(1:6, 2), 2)",
+    "caution": "MARGINが複数次元だと各スライスは配列のまま残ります。戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。drop は R 4.4 以降で追加された引数です（R 4.3.3 にはありません）。",
+    "status": "supported"
   },
   {
     "name": "assign",
     "category": "環境と言語",
     "syntax": "assign(x, value, pos = -1, envir = as.environment(pos), inherits = FALSE, immediate = TRUE)",
-    "description": "名前（文字列）で指定した変数へ値を代入します。このモデルではシミュレータの変数環境への代入として再現します（監査で実 R と照合済み）。",
+    "description": "名前（文字列）で指定した変数へ値を代入します。このモデルではシミュレータの変数環境への代入として再現します。",
     "example": "assign(\"x\", 42)",
     "caution": "envir／pos 等の環境引数と inherits = TRUE は未対応で、指定すると名指しで停止します。予約定数名（TRUE／NA／Inf 等）への代入は実 R どおりエラーになります。",
     "status": "supported"
@@ -368,7 +368,7 @@ export const referenceAdvanced = [
     "name": "assignOps",
     "category": "環境と言語",
     "syntax": "assignOps(...)",
-    "description": "代入演算子（<- <<- -> ->> =）です。<-, ->, = は現在の環境、<<-, ->> は親環境方向へ代入します。【未対応の理由】呼び出せる関数ではなく代入演算子群の文書見出しのため（各演算子は個別項目で裁定済み）",
+    "description": "代入演算子（<- <<- -> ->> =）です。<-, ->, = は現在の環境、<<-, ->> は親環境方向へ代入します。【未対応の理由】呼び出せる関数ではなく代入演算子群の文書見出しのため（各演算子は個別項目に収載済み）",
     "example": "assignOps(x)",
     "caution": "<<- は通常の代入とは対象範囲が異なります。= は関数呼び出しの引数代入と混同しやすい記法です。",
     "status": "unsupported"
@@ -430,29 +430,29 @@ export const referenceAdvanced = [
   {
     "name": ".conflicts.OK",
     "category": "環境と言語",
-    "syntax": ".conflicts.OK(...)",
-    "description": "データベース（データフレーム・リスト・環境など）を検索パスへ取り付け、名前だけで参照できるようにします。【未対応の理由】検索パスと環境に依存し、値モデルで忠実に再現できないため",
-    "example": ".conflicts.OK(x)",
-    "caution": "同名オブジェクトのマスキング（競合）が起きます。",
+    "syntax": ".conflicts.OK",
+    "description": "関数ではなく、データベース（パッケージ等）の中に置かれるオブジェクトの名前です。データベースがこの名前のオブジェクトを含む場合、attach／library は競合（マスキング）の検査・報告を行いません。実在する定義では、競合してよい名前を列挙した文字ベクトルとして扱われます。単独で呼び出すものではありません。【未対応の理由】検索パスと環境に依存し、値モデルで忠実に再現できないため",
+    "example": ".conflicts.OK",
+    "caution": "関数ではないため .conflicts.OK(...) のような呼び出し形はありません。競合報告そのものは attach の warn.conflicts 引数が制御します。",
     "status": "unsupported"
   },
   {
     "name": "attr",
     "category": "その他",
     "syntax": "attr(x, which, exact = FALSE)",
-    "description": "オブジェクトの特定の属性を取得・設定します。【未対応の理由】属性システム一般（任意属性の取得・設定）に依存し、値モデルで忠実に再現できないため",
-    "example": "attr(x,\"dim\")",
-    "caution": "属性はクラスや次元などオブジェクトの振る舞いを左右します。",
-    "status": "unsupported"
+    "description": "オブジェクトの特定の属性を取得・設定します。",
+    "example": "attr(matrix(1:4, 2), \"dim\")",
+    "caution": "属性はクラスや次元などオブジェクトの振る舞いを左右します。対応は属性の取得のみです（attr(x, name) への代入＝attr<- は、置換関数形としてエンジン全体で未対応です）。",
+    "status": "supported"
   },
   {
     "name": "attributes",
     "category": "その他",
     "syntax": "attributes(x)",
-    "description": "オブジェクトの属性リスト全体を取得・設定します。【未対応の理由】属性システム一般に依存し、値モデルで忠実に再現できないため",
-    "example": "attributes(x)",
-    "caution": "属性の一括設定は次元やクラスを壊すことがあります。",
-    "status": "unsupported"
+    "description": "オブジェクトの属性リスト全体を取得・設定します。",
+    "example": "attributes(matrix(1:4, 2))",
+    "caution": "属性の一括設定は次元やクラスを壊すことがあります。戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。対応は属性リストの取得のみです（attributes(x) <- value の一括設定は未対応です）。",
+    "status": "supported"
   },
   {
     "name": "autoload",
@@ -494,19 +494,19 @@ export const referenceAdvanced = [
     "name": "backsolve",
     "category": "行列・配列",
     "syntax": "backsolve(r, x, k = ncol(r), upper.tri = TRUE, transpose = FALSE)",
-    "description": "三角行列を係数とする連立一次方程式を解きます（backsolve は上三角、forwardsolve は下三角）。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
-    "example": "backsolve(r, x <- c(8,4,2))",
+    "description": "三角行列を係数とする連立一次方程式を解きます（backsolve は上三角、forwardsolve は下三角）。右辺 x は必須です（実 R でも省略できません）。",
+    "example": "backsolve(matrix(c(1, 0, 2, 1), 2), c(2, 4))",
     "caution": "三角でない部分の要素は使われません。k で使う列数を制限できます。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "forwardsolve",
     "category": "行列・配列",
     "syntax": "forwardsolve(l, x, k = ncol(l), upper.tri = FALSE, transpose = FALSE)",
-    "description": "三角行列を係数とする連立一次方程式を解きます（backsolve は上三角、forwardsolve は下三角）。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
-    "example": "forwardsolve(x)",
+    "description": "三角行列を係数とする連立一次方程式を解きます（backsolve は上三角、forwardsolve は下三角）。右辺 x は必須です（実 R でも省略できません）。",
+    "example": "forwardsolve(matrix(c(1, 2, 0, 1), 2), c(2, 4))",
     "caution": "三角でない部分の要素は使われません。k で使う列数を制限できます。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "balancePOSIXlt",
@@ -521,7 +521,7 @@ export const referenceAdvanced = [
     "name": "unCfillPOSIXlt",
     "category": "日付と時刻",
     "syntax": "unCfillPOSIXlt(x)",
-    "description": "範囲外・欠けた要素を持つ POSIXlt 日時を「バランス」させて正規化します。【未対応の理由】POSIXltクラスの内部表現に依存し、値モデルで忠実に再現できないため",
+    "description": "POSIXlt 日時の欠けた要素（wday／yday など）を埋めて返します。範囲外の要素は正規化しません（balancePOSIXlt と異なり、mon=25 のような値はそのまま残ります）。【未対応の理由】POSIXltクラスの内部表現に依存し、値モデルで忠実に再現できないため",
     "example": "unCfillPOSIXlt(d1)",
     "caution": "POSIXltクラス内部表現に依存します。",
     "status": "unsupported"
@@ -548,37 +548,37 @@ export const referenceAdvanced = [
     "name": "besselI",
     "category": "数学",
     "syntax": "besselI(x, nu, expon.scaled = FALSE)",
-    "description": "ベッセル関数（第1種 J・第2種 Y、変形ベッセル I・K）を計算します。【未対応の理由】ベッセル関数の数値計算は実装せず、精度を実 R と照合して確定できないため（誤値を避けるための未対応）",
-    "example": "besselI(x, nu = nu)",
-    "caution": "x が負の場合など定義域外では NaN になることがあります。expon.scaled=TRUE は exp(-x) 倍のスケーリングです。",
-    "status": "unsupported"
+    "description": "変形ベッセル関数 I_nu(x) を計算します。R の数値計算（nmath）の移植で、実 R 4.3.3 と照合済みです。",
+    "example": "besselI(1, 0)",
+    "caution": "expon.scaled = TRUE は exp(-x) 倍のスケーリングです。x が大きいと Inf になります（スケーリングで回避できます）。",
+    "status": "supported"
   },
   {
     "name": "besselJ",
     "category": "数学",
     "syntax": "besselJ(x, nu)",
-    "description": "ベッセル関数（第1種 J・第2種 Y、変形ベッセル I・K）を計算します。【未対応の理由】ベッセル関数の数値計算は実装せず、精度を実 R と照合して確定できないため（誤値を避けるための未対応）",
-    "example": "besselJ(x, nu = nu)",
-    "caution": "x が負の場合など定義域外では NaN になることがあります。expon.scaled=TRUE は exp(-x) 倍のスケーリングです。",
-    "status": "unsupported"
+    "description": "第1種ベッセル関数 J_nu(x) を計算します。R の数値計算（nmath）の移植で、実 R 4.3.3 と照合済みです。",
+    "example": "besselJ(1.5, 2)",
+    "caution": "x が負の場合など定義域外では NaN になり、警告が出ます。nu が 1e7 を超えるとエラーになります。",
+    "status": "supported"
   },
   {
     "name": "besselK",
     "category": "数学",
     "syntax": "besselK(x, nu, expon.scaled = FALSE)",
-    "description": "ベッセル関数（第1種 J・第2種 Y、変形ベッセル I・K）を計算します。【未対応の理由】ベッセル関数の数値計算は実装せず、精度を実 R と照合して確定できないため（誤値を避けるための未対応）",
-    "example": "besselK(x0, nu = nu)",
-    "caution": "x が負の場合など定義域外では NaN になることがあります。expon.scaled=TRUE は exp(-x) 倍のスケーリングです。",
-    "status": "unsupported"
+    "description": "変形ベッセル関数 K_nu(x) を計算します。R の数値計算（nmath）の移植で、実 R 4.3.3 と照合済みです。",
+    "example": "besselK(1, 0)",
+    "caution": "expon.scaled = TRUE は exp(x) 倍のスケーリングです。x = 0 では Inf になります。",
+    "status": "supported"
   },
   {
     "name": "besselY",
     "category": "数学",
     "syntax": "besselY(x, nu)",
-    "description": "ベッセル関数（第1種 J・第2種 Y、変形ベッセル I・K）を計算します。【未対応の理由】ベッセル関数の数値計算は実装せず、精度を実 R と照合して確定できないため（誤値を避けるための未対応）",
-    "example": "besselY(xx, nu=nu)",
-    "caution": "x が負の場合など定義域外では NaN になることがあります。expon.scaled=TRUE は exp(-x) 倍のスケーリングです。",
-    "status": "unsupported"
+    "description": "第2種ベッセル関数 Y_nu(x) を計算します。R の数値計算（nmath）の移植で、実 R 4.3.3 と照合済みです。",
+    "example": "besselY(2, 1)",
+    "caution": "x = 0 では -Inf、x が負では NaN になり、警告が出ます。",
+    "status": "supported"
   },
   {
     "name": ".bincode",
@@ -791,7 +791,7 @@ export const referenceAdvanced = [
     "name": "by",
     "category": "データフレーム",
     "syntax": "by(data, INDICES, FUN, ..., simplify = TRUE)",
-    "description": "データフレームを因子で分割し、各部分に FUN を適用します（tapply のデータフレーム版ラッパー）。【未対応の理由】S3クラス（by）オブジェクトとそのディスパッチに依存するため",
+    "description": "データフレームを因子で分割し、各部分に FUN を適用します（tapply のデータフレーム版ラッパー）。【未対応の理由】FUN として関数値を必須とし、結果も S3 クラス by のオブジェクト（表示は print.by 依存）になるため、関数値を扱えないエンジンでは再現できないため",
     "example": "by(warpbreaks[, 1:2], warpbreaks[,\"tension\"], summary)",
     "caution": "S3クラス by のオブジェクトを返し、表示は print.by に依存します。",
     "status": "unsupported"
@@ -874,16 +874,16 @@ export const referenceAdvanced = [
     "syntax": "cbind(..., deparse.level = 1)",
     "description": "ベクトル・行列・データフレームを列方向（cbind）または行方向（rbind）に結合します。",
     "example": "cbind(data.frame(x = c(1, 2)), y = c(3, 4))",
-    "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。このモデルではデータフレームを含む形のみ対応し、ベクトルのみの結合は行列を返すため名指しで停止します。",
+    "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。データフレームを含まない結合は行列を返します（行列同士・ベクトル同士とも対応）。整数風の列名（名前なし行列をデータフレームと結合した際の位置番号など）が他の列名と混在する場合、列の表示順と、[[ ]]・[ ]・[ , ] による位置参照が実 R と異なることがあります（列名による参照は実 R と一致します）。",
     "status": "supported"
   },
   {
     "name": "cbind.data.frame",
     "category": "データフレーム",
     "syntax": "cbind.data.frame(x, ...)",
-    "description": "ベクトル・行列・データフレームを列方向（cbind）または行方向（rbind）に結合します。（cbind.data.frame はそのクラス向けのメソッドです。）【未対応の理由】S3メソッド（特定クラスへのディスパッチ）であり、任意クラスへのディスパッチを値モデルで忠実に再現できないため",
+    "description": "ベクトル・行列・データフレームを列方向（cbind）または行方向（rbind）に結合します。（cbind.data.frame はそのクラス向けのメソッドです。）【未対応の理由】引数をデータフレームへ強制するメソッドで、総称 cbind（データフレーム／行列で対応済み）の意味論と異なるため",
     "example": "cbind.data.frame(x)",
-    "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。",
+    "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。整数風の列名（名前なし行列をデータフレームと結合した際の位置番号など）が他の列名と混在する場合、列の表示順と、[[ ]]・[ ]・[ , ] による位置参照が実 R と異なることがあります（列名による参照は実 R と一致します）。",
     "status": "unsupported"
   },
   {
@@ -892,14 +892,14 @@ export const referenceAdvanced = [
     "syntax": "rbind(..., deparse.level = 1)",
     "description": "ベクトル・行列・データフレームを列方向（cbind）または行方向（rbind）に結合します。",
     "example": "rbind(data.frame(x = c(1, 2)), data.frame(x = c(3, 4)))",
-    "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。このモデルではデータフレーム同士の結合のみ対応し、ベクトルのみの結合は行列を返すため名指しで停止します。",
+    "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。データフレームを含まない結合は行列を返します（各ベクトルは1行として扱われます）。",
     "status": "supported"
   },
   {
     "name": "rbind.data.frame",
     "category": "データフレーム",
     "syntax": "rbind.data.frame(x, ...)",
-    "description": "ベクトル・行列・データフレームを列方向（cbind）または行方向（rbind）に結合します。（rbind.data.frame はそのクラス向けのメソッドです。）【未対応の理由】S3メソッド（特定クラスへのディスパッチ）であり、任意クラスへのディスパッチを値モデルで忠実に再現できないため",
+    "description": "ベクトル・行列・データフレームを列方向（cbind）または行方向（rbind）に結合します。（rbind.data.frame はそのクラス向けのメソッドです。）【未対応の理由】引数をデータフレームへ強制するメソッドで、総称 rbind（データフレーム／行列で対応済み）の意味論と異なるため",
     "example": "rbind.data.frame(x)",
     "caution": "S3ジェネリックでありデータフレーム用メソッドを含みます。長さが揃わない場合はリサイクルされます。",
     "status": "unsupported"
@@ -909,7 +909,7 @@ export const referenceAdvanced = [
     "category": "文字列",
     "syntax": "char.expand(input, target, nomatch = stop(\"no match\"))",
     "description": "input が target の要素のうち一意な前方一致（省略形）であるものを探し、その要素を返します。",
-    "example": "char.expand(\"me\", locPars, warning(\"Could not expand!\"))",
+    "example": "locPars <- c(\"mean\", \"median\", \"mode\")\nchar.expand(\"me\", locPars)",
     "caution": "一意に定まらない場合は nomatch の動作（既定はエラー）になります。",
     "status": "supported"
   },
@@ -989,19 +989,19 @@ export const referenceAdvanced = [
     "name": "chol",
     "category": "行列・配列",
     "syntax": "chol(x, ...)",
-    "description": "実対称正定値行列のコレスキー分解を計算します。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
-    "example": "chol(m)",
-    "caution": "正定値でない行列ではエラーになります。結果は上三角行列です。",
-    "status": "unsupported"
+    "description": "実対称正定値行列のコレスキー分解を計算します（ピボットなしの形）。",
+    "example": "chol(matrix(c(2, 1, 1, 2), 2))",
+    "caution": "正定値でない行列ではエラーになります。結果は上三角行列です。pivot = TRUE の形は未対応です。",
+    "status": "supported"
   },
   {
     "name": "chol2inv",
     "category": "行列・配列",
     "syntax": "chol2inv(x, size = NCOL(x), LINPACK = FALSE)",
-    "description": "コレスキー分解（または QR 分解の R 部分）から対称正定値行列の逆行列を計算します。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
-    "example": "chol2inv(cma)",
+    "description": "コレスキー分解（または QR 分解の R 部分）から対称正定値行列の逆行列を計算します。size で先頭の size×size 部分だけを使うこともできます。",
+    "example": "chol2inv(chol(matrix(c(2, 1, 1, 2), 2)))",
     "caution": "入力は分解結果であり、元の行列そのものではありません。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "chooseOpsMethod",
@@ -1016,7 +1016,7 @@ export const referenceAdvanced = [
     "name": "class",
     "category": "その他",
     "syntax": "class(x)",
-    "description": "オブジェクトのクラスを返します。このモデルでは暗黙クラス（numeric／character／logical／data.frame／NULL 等）のみを返します（監査で実 R と照合済み）。",
+    "description": "オブジェクトのクラスを返します。このモデルでは暗黙クラス（numeric／character／logical／data.frame／matrix／NULL 等）のみを返します。",
     "example": "class(c(1, 2))",
     "caution": "実 R の integer 型はこのモデルでは numeric として表すため、整数ベクトルのクラスは \"numeric\" になります。クラス属性の設定（class<-）や継承階層は未対応です。",
     "status": "supported"
@@ -1025,10 +1025,10 @@ export const referenceAdvanced = [
     "name": "inherits",
     "category": "その他",
     "syntax": "inherits(x, what, which = FALSE)",
-    "description": "オブジェクトのクラスを取得・設定し、継承関係を調べます。【未対応の理由】クラス属性とS3ディスパッチ機構に依存し、値モデルで忠実に再現できないため",
-    "example": "inherits(x, \"a\")",
+    "description": "オブジェクトのクラスを取得・設定し、継承関係を調べます。",
+    "example": "inherits(structure(1:3, class = \"foo\"), \"foo\")",
     "caution": "クラス属性はS3ディスパッチの基礎であり、任意クラスを値モデルでは表せません。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "isa",
@@ -1061,10 +1061,10 @@ export const referenceAdvanced = [
     "name": "unclass",
     "category": "その他",
     "syntax": "unclass(x)",
-    "description": "オブジェクトのクラスを取得・設定し、継承関係を調べます。【未対応の理由】クラス属性とS3ディスパッチ機構に依存し、値モデルで忠実に再現できないため",
-    "example": "unclass(x)",
+    "description": "オブジェクトのクラスを取得・設定し、継承関係を調べます。",
+    "example": "unclass(structure(1:3, class = \"foo\"))",
     "caution": "クラス属性はS3ディスパッチの基礎であり、任意クラスを値モデルでは表せません。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": ".class2",
@@ -1079,16 +1079,16 @@ export const referenceAdvanced = [
     "name": "col",
     "category": "行列・配列",
     "syntax": "col(x, as.factor = FALSE)",
-    "description": "行列状オブジェクトの各要素の列番号を表す行列（または因子）を返します。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "col(ma)",
-    "caution": "x に次元が無い場合はエラーになります。",
-    "status": "unsupported"
+    "description": "行列状オブジェクトの各要素の列番号を表す行列（または因子）を返します。",
+    "example": "col(matrix(1:6, 2))",
+    "caution": "x に次元が無い場合はエラーになります。as.factor = TRUE は因子を返すため未対応です。",
+    "status": "supported"
   },
   {
     "name": ".col",
     "category": "行列・配列",
     "syntax": ".col(dim)",
-    "description": "行列状オブジェクトの各要素の列番号を表す行列（または因子）を返します。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
+    "description": "行列状オブジェクトの各要素の列番号を表す行列（または因子）を返します。【未対応の理由】名前がドットで始まるためアプリの構文で呼び出しを解釈できないため（行列版の col は対応しています）",
     "example": ".col(3:4)",
     "caution": "x に次元が無い場合はエラーになります。",
     "status": "unsupported"
@@ -1259,73 +1259,73 @@ export const referenceAdvanced = [
     "name": "Arg",
     "category": "型変換",
     "syntax": "Arg(z)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
-    "example": "Arg(.)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
+    "example": "Arg(1 + 1i)",
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "as.complex",
     "category": "型変換",
     "syntax": "as.complex(x, ...)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
     "example": "as.complex(1)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "complex",
     "category": "型変換",
     "syntax": "complex(length.out = 0, real = numeric(), imaginary = numeric(), modulus = 1, argument = 0)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
     "example": "complex(real = 1, imaginary = 2)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "Conj",
     "category": "型変換",
     "syntax": "Conj(z)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
-    "example": "Conj(x)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
+    "example": "Conj(1 + 2i)",
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "Im",
     "category": "型変換",
     "syntax": "Im(z)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
-    "example": "Im = 0: NAs <- vapply(list(NA, NA_integer_, NA_real_, NA_character_, NA_complex_), as.complex, 0+0i)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
+    "example": "Im(c(1 + 2i, 3 - 4i))",
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "is.complex",
     "category": "型変換",
     "syntax": "is.complex(x)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
-    "example": "is.complex(x)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
+    "example": "is.complex(1 + 1i)",
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "Mod",
     "category": "型変換",
     "syntax": "Mod(z)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
-    "example": "Mod(zz)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
+    "example": "Mod(3 + 4i)",
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "Re",
     "category": "型変換",
     "syntax": "Re(z)",
-    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。【未対応の理由】複素数型を値モデルが扱わないため",
-    "example": "Re(NAs)",
-    "caution": "このモデルは複素数を扱いません（基礎層の方針）。",
-    "status": "unsupported"
+    "description": "複素数ベクトルの作成・変換・判定と、実部・虚部・絶対値・偏角・共役を取得します。",
+    "example": "Re(c(1 + 2i, 3 - 4i))",
+    "caution": "複素数は実部と虚部の組としてモデル化し、演算に対応します（raw は扱いません）。",
+    "status": "supported"
   },
   {
     "name": "allowInterrupts",
@@ -1826,46 +1826,55 @@ export const referenceAdvanced = [
     "name": "Constants",
     "category": "定数",
     "syntax": "Constants",
-    "description": "R に組み込まれた定数（letters／LETTERS／month.abb／month.name／pi）です。【未対応の理由】組み込み定数であり、エンジンの値モデルに定数値が無く、名前が未定義名として停止するため",
+    "description": "R に組み込まれた定数（letters／LETTERS／month.abb／month.name／pi）です。",
     "example": "pi",
-    "caution": "pi 以外はベクトル定数です。month.name はロケールで変わります。",
-    "status": "unsupported"
+    "caution": "pi 以外はベクトル定数です。month.abb／month.name の値は C ロケールの英語表記で固定です（ロケールによる変化は再現しません）。同名の変数を代入するとそちらが優先されます。",
+    "status": "supported"
   },
   {
     "name": "LETTERS",
     "category": "定数",
     "syntax": "LETTERS",
-    "description": "R に組み込まれた定数（letters／LETTERS／month.abb／month.name／pi）です。【未対応の理由】組み込み定数であり、エンジンの値モデルに定数値が無く、名前が未定義名として停止するため",
+    "description": "英大文字26文字を並べた組み込み定数です。",
     "example": "LETTERS",
-    "caution": "pi 以外はベクトル定数です。month.name はロケールで変わります。",
-    "status": "unsupported"
+    "caution": "ベクトル定数です。同名の変数を代入するとそちらが優先されます。",
+    "status": "supported"
   },
   {
     "name": "letters",
     "category": "定数",
     "syntax": "letters",
-    "description": "R に組み込まれた定数（letters／LETTERS／month.abb／month.name／pi）です。【未対応の理由】組み込み定数であり、エンジンの値モデルに定数値が無く、名前が未定義名として停止するため",
+    "description": "英小文字26文字を並べた組み込み定数です。",
     "example": "letters",
-    "caution": "pi 以外はベクトル定数です。month.name はロケールで変わります。",
-    "status": "unsupported"
+    "caution": "ベクトル定数です。同名の変数を代入するとそちらが優先されます。",
+    "status": "supported"
   },
   {
     "name": "month.abb",
     "category": "定数",
     "syntax": "month.abb",
-    "description": "R に組み込まれた定数（letters／LETTERS／month.abb／month.name／pi）です。【未対応の理由】組み込み定数であり、エンジンの値モデルに定数値が無く、名前が未定義名として停止するため",
+    "description": "月の名前の短縮形（Jan〜Dec）を並べた組み込み定数です。",
     "example": "month.abb",
-    "caution": "pi 以外はベクトル定数です。month.name はロケールで変わります。",
-    "status": "unsupported"
+    "caution": "値は C ロケールの英語表記で固定です（ロケールによる変化は再現しません）。",
+    "status": "supported"
+  },
+  {
+    "name": "month.name",
+    "category": "定数",
+    "syntax": "month.name",
+    "description": "月の名前の完全形（January〜December）を並べた組み込み定数です。",
+    "example": "month.name",
+    "caution": "値は C ロケールの英語表記で固定です（ロケールによる変化は再現しません）。",
+    "status": "supported"
   },
   {
     "name": "pi",
     "category": "定数",
     "syntax": "pi",
-    "description": "R に組み込まれた定数（letters／LETTERS／month.abb／month.name／pi）です。【未対応の理由】組み込み定数であり、エンジンの値モデルに定数値が無く、名前が未定義名として停止するため",
+    "description": "円周率を表す組み込み定数です。",
     "example": "pi",
-    "caution": "pi 以外はベクトル定数です。month.name はロケールで変わります。",
-    "status": "unsupported"
+    "caution": "同名の変数を代入するとそちらが優先されます。",
+    "status": "supported"
   },
   {
     "name": "contributors",
@@ -1907,19 +1916,19 @@ export const referenceAdvanced = [
     "name": "crossprod",
     "category": "行列・配列",
     "syntax": "crossprod(x, y = NULL, ...)",
-    "description": "行列のクロス積を返します。crossprod は t(x) %*% y、tcrossprod は x %*% t(y) と等価で高速です。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
+    "description": "行列のクロス積を返します。crossprod は t(x) %*% y、tcrossprod は x %*% t(y) と等価で高速です。",
     "example": "crossprod(1:4)",
     "caution": "y が NULL の場合は x 自身とのクロス積です。次元が適合しないとエラーになります。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "tcrossprod",
     "category": "行列・配列",
     "syntax": "tcrossprod(x, y = NULL, ...)",
-    "description": "行列のクロス積を返します。crossprod は t(x) %*% y、tcrossprod は x %*% t(y) と等価で高速です。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
-    "example": "tcrossprod(as.matrix(x))",
+    "description": "行列のクロス積を返します。crossprod は t(x) %*% y、tcrossprod は x %*% t(y) と等価で高速です。",
+    "example": "tcrossprod(matrix(1:4, 2))",
     "caution": "y が NULL の場合は x 自身とのクロス積です。次元が適合しないとエラーになります。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "Cstack_info",
@@ -2006,10 +2015,10 @@ export const referenceAdvanced = [
     "name": "data.matrix",
     "category": "データフレーム",
     "syntax": "data.matrix(frame, rownames.force = NA)",
-    "description": "データフレームの全列を数値化して列として束ねた数値行列を返します。因子は内部コードになります。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "data.matrix(DF[1:2])",
-    "caution": "文字列表現の数値化で情報が失われることがあります。",
-    "status": "unsupported"
+    "description": "データフレームの全列を数値化して列として束ねた数値行列を返します。因子・文字の列は水準コード（ソート順）になります。行列・ベクトルは型を保ったまま列行列化されます。",
+    "example": "data.matrix(data.frame(a = 1:2, b = c(\"x\", \"y\")))",
+    "caution": "文字列表現の数値化で情報が失われることがあります。データフレームの文字の列は水準コードになりますが、行列・ベクトルの文字要素はそのまま保持されます（実 R 実測）。",
+    "status": "supported"
   },
   {
     "name": "date",
@@ -2600,19 +2609,19 @@ export const referenceAdvanced = [
     "name": "det",
     "category": "行列・配列",
     "syntax": "det(x, ...)",
-    "description": "行列の行列式を計算します。determinant は行列式の絶対値（対数スケール可）と符号を分けて返します。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
+    "description": "行列の行列式を計算します。LU 分解に基づき、特異行列では 0 になります。",
     "example": "det(matrix(1:4, 2))",
-    "caution": "det は determinant の modulus を符号付きで返す形です。特異行列では 0 になります。",
-    "status": "unsupported"
+    "caution": "det は determinant の modulus を符号付きで返す形です。行列でない引数や非正方行列はエラーになります。",
+    "status": "supported"
   },
   {
     "name": "determinant",
     "category": "行列・配列",
     "syntax": "determinant(x, logarithm = TRUE, ...)",
-    "description": "行列の行列式を計算します。determinant は行列式の絶対値（対数スケール可）と符号を分けて返します。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
-    "example": "determinant(x)",
-    "caution": "det は determinant の modulus を符号付きで返す形です。特異行列では 0 になります。",
-    "status": "unsupported"
+    "description": "行列式の絶対値（対数スケール可）と符号を分けて返します。",
+    "example": "determinant(matrix(c(2, 1, 1, 2), 2))",
+    "caution": "det は determinant の modulus を符号付きで返す形です。特異行列では 0 になります。戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "detach",
@@ -2645,10 +2654,10 @@ export const referenceAdvanced = [
     "name": "diag",
     "category": "行列・配列",
     "syntax": "diag(x = 1, nrow, ncol, names = TRUE)",
-    "description": "行列の対角要素の抽出・置換、または対角行列の作成を行います。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
+    "description": "行列の対角要素の抽出・置換、または対角行列の作成を行います。行列からは対角要素を、ベクトルからは対角行列を、スカラーからは単位行列を作ります。",
     "example": "diag(3)",
-    "caution": "x が行列でない場合は単位行列様の作成として解釈されます。名前付きベクトルでは名前が次元名になります。",
-    "status": "unsupported"
+    "caution": "行列の行名・列名が一致する場合は、その名前が対角要素の名前になります。名前付きベクトルから対角行列を作る場合、次元名は付きません（実 R 4.3.3 実測）。",
+    "status": "supported"
   },
   {
     "name": "diff",
@@ -2852,19 +2861,19 @@ export const referenceAdvanced = [
     "name": "dimnames",
     "category": "行列・配列",
     "syntax": "dimnames(x)",
-    "description": "オブジェクトの次元名を取得・設定します。provideDimnames は次元名を自動生成して付けます。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "dimnames(x)",
-    "caution": "次元名の長さは対応する次元の大きさと一致する必要があります。",
-    "status": "unsupported"
+    "description": "オブジェクトの次元名を取得・設定します。provideDimnames は次元名を自動生成して付けます。",
+    "example": "dimnames(matrix(1:4, 2))",
+    "caution": "次元名の長さは対応する次元の大きさと一致する必要があります。対応は取得のみです（dimnames(x) <- value の設定は、置換関数形としてエンジン全体で未対応です）。",
+    "status": "supported"
   },
   {
     "name": "provideDimnames",
     "category": "行列・配列",
-    "syntax": "provideDimnames(x, sep = \"\", base = list(. = LETTERS), unique = TRUE, use.names = FALSE)",
-    "description": "オブジェクトの次元名を取得・設定します。provideDimnames は次元名を自動生成して付けます。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "provideDimnames(N <- array(1:24, dim = 2:4))",
-    "caution": "次元名の長さは対応する次元の大きさと一致する必要があります。",
-    "status": "unsupported"
+    "syntax": "provideDimnames(x, sep = \"\", base = list(LETTERS), unique = TRUE, use.names = FALSE)",
+    "description": "次元名が無い次元に、base（既定は A, B, C,...）から自動生成した名前を付けて返します。",
+    "example": "provideDimnames(matrix(1:4, 2))",
+    "caution": "既に次元名がある次元は変更されません。base は list(...) で指定できます。base は R 4.3.3 にも存在します（既定は list(LETTERS)）。use.names のみが R 4.4 以降で追加された引数です。",
+    "status": "supported"
   },
   {
     "name": "do.call",
@@ -3006,7 +3015,7 @@ export const referenceAdvanced = [
     "category": "行列・配列",
     "syntax": "drop(x)",
     "description": "配列から長さ1の次元を取り除きます。",
-    "example": "drop(c(1, 2, 3))",
+    "example": "drop(matrix(1:2, nrow = 1))",
     "caution": "全ての次元が長さ1の場合はベクトルになります。",
     "status": "supported"
   },
@@ -3014,10 +3023,10 @@ export const referenceAdvanced = [
     "name": "droplevels",
     "category": "因子",
     "syntax": "droplevels(x, ...)",
-    "description": "因子またはデータフレーム内の因子から、使われていない水準を除きます。【未対応の理由】S3ジェネリックでありクラスへのディスパッチに依存するため",
-    "example": "droplevels(aq)",
-    "caution": "S3ジェネリック（factor／data.frameメソッド）です。NA水準の扱いは exclude で変わります。",
-    "status": "unsupported"
+    "description": "因子またはデータフレーム内の因子から、使われていない水準を除きます。値モデルには因子が無いため、データフレームはそのまま返し、それ以外は実 R と同じくメソッドなしエラーになります。",
+    "example": "droplevels(data.frame(a = 1:2, b = 3:4))",
+    "caution": "因子そのものは値モデルに無いため、因子入力の再水準化は対象外です。数値ベクトルへのエラー表示クラスは、実 R の double ベクトルと同じ c('double', 'numeric') です。",
+    "status": "supported"
   },
   {
     "name": "dump",
@@ -3095,18 +3104,18 @@ export const referenceAdvanced = [
     "name": "eigen",
     "category": "行列・配列",
     "syntax": "eigen(x, symmetric, only.values = FALSE, EISPACK = FALSE)",
-    "description": "数値行列の固有値と固有ベクトル（スペクトル分解）を計算します。【未対応の理由】固有値が複素数になり得て、値モデル（複素数なし）で忠実に再現できないため",
+    "description": "数値行列の固有値と固有ベクトル（スペクトル分解）を計算します。【未対応の理由】固有値が複素数になり得る点は複素数値モデルで表せるようになったが、固有ベクトルの符号・位相は LAPACK（dgeev／dsyev）の実装依存であり単純な規約では実 R と一致しない（無作為行列の実測：一般行列60件中14件、対称行列40件中2件のみ一致）ため",
     "example": "eigen(cbind(c(1,-1), c(-1,1)))",
-    "caution": "一般の行列では固有値が複素数になり得ます。このモデルは複素数を扱わないため、実固有値の場合に限っても表現がリスト依存になります。",
+    "caution": "一般の行列では固有値が複素数になり得ます。固有ベクトルの符号・位相は LAPACK の実装依存であり、実 R と一致しない場合があります。",
     "status": "unsupported"
   },
   {
     "name": "print.eigen",
     "category": "行列・配列",
     "syntax": "print.eigen(x, ...)",
-    "description": "数値行列の固有値と固有ベクトル（スペクトル分解）を計算します。（print.eigen はそのクラス向けのメソッドです。）【未対応の理由】固有値が複素数になり得て、値モデル（複素数なし）で忠実に再現できないため",
+    "description": "数値行列の固有値と固有ベクトル（スペクトル分解）を計算します。（print.eigen はそのクラス向けのメソッドです。）【未対応の理由】eigen オブジェクトを前提とする印刷メソッドであり、eigen 自体の固有ベクトルが LAPACK 実装依存で再現できないため",
     "example": "print.eigen(x)",
-    "caution": "一般の行列では固有値が複素数になり得ます。このモデルは複素数を扱わないため、実固有値の場合に限っても表現がリスト依存になります。",
+    "caution": "eigen の結果を前提とするため、固有ベクトルの符号・位相の LAPACK 実装依存の影響を受けます。",
     "status": "unsupported"
   },
   {
@@ -3284,7 +3293,7 @@ export const referenceAdvanced = [
     "name": "exists",
     "category": "環境と言語",
     "syntax": "exists(x, where = -1, envir = , frame, mode = \"any\", inherits = TRUE)",
-    "description": "名前のオブジェクトが定義されているかを返します。このモデルではシミュレータの変数・組み込み定数・関数名が対象です（監査で実 R と照合済み）。",
+    "description": "名前のオブジェクトが定義されているかを返します。このモデルではシミュレータの変数・組み込み定数・関数名が対象です。",
     "example": "exists(\"pi\")",
     "caution": "mode で種類（\"function\" 等）を絞れます。envir／where／frame 等の環境引数は未対応です。",
     "status": "supported"
@@ -3293,7 +3302,7 @@ export const referenceAdvanced = [
     "name": "get0",
     "category": "環境と言語",
     "syntax": "get0(x, envir = pos.to.env(-1L), mode = \"any\", inherits = TRUE, ifnotfound = NULL)",
-    "description": "名前（文字列）でオブジェクトを検索し、無ければ ifnotfound（既定は NULL）を返します。このモデルではシミュレータの変数と組み込み定数が対象です（監査で実 R と照合済み）。",
+    "description": "名前（文字列）でオブジェクトを検索し、無ければ ifnotfound（既定は NULL）を返します。このモデルではシミュレータの変数と組み込み定数が対象です。",
     "example": "get0(\"no.such\", ifnotfound = 0)",
     "caution": "関数名を指定した場合は関数オブジェクトを返せないため名指しで停止します。envir 等の環境引数は未対応です。",
     "status": "supported"
@@ -3339,7 +3348,7 @@ export const referenceAdvanced = [
     "category": "添字",
     "syntax": "getElement(object, name)",
     "description": "ベクトル・行列・配列・リストの部分を抽出・置換する演算子（[ [[ $ と代入形）です。getElement は [[ の関数形です。",
-    "example": "getElement(x)",
+    "example": "getElement(data.frame(a = 1:3), \"a\")",
     "caution": "添字は1始まりです。$ は名前の部分一致を行います。drop=FALSE で次元の保持が変わります。",
     "status": "supported"
   },
@@ -3348,7 +3357,7 @@ export const referenceAdvanced = [
     "category": "添字",
     "syntax": "x[i] x[i, j, ... , drop = TRUE] x[[i, exact = TRUE]] x[[i, j, ..., exact = TRUE]] x$name getElement(object, name) x[i] <",
     "description": "ベクトル・行列・配列・リストの部分を抽出・置換する演算子（[ [[ $ と代入形）です。getElement は [[ の関数形です。",
-    "example": "df$x <- 1",
+    "example": "df <- data.frame(x = 1:3)\ndf$x <- 1",
     "caution": "添字は1始まりです。$ は名前の部分一致を行います。drop=FALSE で次元の保持が変わります。",
     "status": "supported"
   },
@@ -3384,7 +3393,7 @@ export const referenceAdvanced = [
     "category": "添字",
     "syntax": "x[i] x[i, j, ... , drop = TRUE] x[[i, exact = TRUE]] x[[i, j, ..., exact = TRUE]] x$name getElement(object, name) x[i] <",
     "description": "ベクトル・行列・配列・リストの部分を抽出・置換する演算子（[ [[ $ と代入形）です。getElement は [[ の関数形です。",
-    "example": "x[1] <- x[1]",
+    "example": "x <- c(10, 20, 30)\nx[1] <- x[1]",
     "caution": "添字は1始まりです。$ は名前の部分一致を行います。drop=FALSE で次元の保持が変わります。",
     "status": "supported"
   },
@@ -3862,7 +3871,7 @@ export const referenceAdvanced = [
     "syntax": "findInterval(x, vec, rightmost.closed = FALSE, all.inside = FALSE, left.open = FALSE, checkSorted = TRUE, checkNA = TRUE)",
     "description": "非減少ベクトル vec の区間のうち、各 x が属する区間の番号を返します。",
     "example": "x <- c(1.5, 3)\nv <- c(1, 2, 3)\nfindInterval(x, v)",
-    "caution": "vec はソート済みが前提です。端の扱いは rightmost.closed／left.open 等で変わります。NA は原則 NA を返します。",
+    "caution": "vec はソート済みが前提です。端の扱いは rightmost.closed／left.open 等で変わります。NA は原則 NA を返します。checkSorted／checkNA は R 4.4 以降で追加された引数です（R 4.3.3 にはありません）。",
     "status": "supported"
   },
   {
@@ -3941,10 +3950,10 @@ export const referenceAdvanced = [
     "name": "format.pval",
     "category": "文字列",
     "syntax": "format.pval(pv, digits = max(1, getOption(\"digits\") - 2), eps = .Machine$double.eps, na.form = \"NA\", ...)",
-    "description": "p値を表示用に整形します（小さな値は eps 未満として表示）。【未対応の理由】p値の表示整形（属性付き文字化）であり、エンジンの値モデルで忠実に再現できないため",
-    "example": "format.pval(c(stats::runif(5), pi^-100, NA))",
-    "caution": "digits の既定はオプション digits に依存します。",
-    "status": "unsupported"
+    "description": "p値を表示用に整形します（小さな値は eps 未満として表示）。整形は実 R の format 実装に合わせて移植しており、結果は属性のない文字列です。",
+    "example": "format.pval(c(0.05, 0.001, 1e-9))",
+    "caution": "digits の既定は getOption('digits') に依存しますが、本エンジンでは 5（digits = 7 前提）で固定です。",
+    "status": "supported"
   },
   {
     "name": "formatC",
@@ -3977,10 +3986,10 @@ export const referenceAdvanced = [
     "name": "formatDL",
     "category": "文字列",
     "syntax": "formatDL(x, y, style = c(\"table\", \"list\"), width = 0.9 * getOption(\"width\"), indent = NULL)",
-    "description": "項目と説明のベクトルを2列表または説明リスト形式に整形します。【未対応の理由】日付型（Date）の整形であり、日付値をエンジンの値モデルで表せないため",
-    "example": "formatDL(unlist(.Machine))",
-    "caution": "表示幅 width に依存して折り返しが変わります。",
-    "status": "unsupported"
+    "description": "項目と説明のベクトルを2列表（table）または説明リスト（list）形式に整形します。実 R の strwrap ベースの整形を移植しています。",
+    "example": "formatDL(c('alpha', 'beta'), c('first', 'second'))",
+    "caution": "width の既定は getOption('width') の 0.9 倍で、本エンジンでは 72 字固定です（オプション変更は未対応）。",
+    "status": "supported"
   },
   {
     "name": "function",
@@ -4006,7 +4015,7 @@ export const referenceAdvanced = [
     "syntax": "Filter(f, x)",
     "description": "関数型プログラミングの汎用高階関数です。Reduce は二項関数で畳み込み、Filter／Find／Position は述語で要素を探し、Map は各要素へ関数を適用し、Negate は述語を否定します。【未対応の理由】関数値を値として渡す高階関数であり、関数値の無いエンジンの値モデルで再現できないため",
     "example": "Filter(is.function, sapply(ls(baseenv()), get, baseenv()))",
-    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply と異なります）。",
+    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply も常時 list を返します。simplify するのは sapply です）。",
     "status": "unsupported"
   },
   {
@@ -4015,7 +4024,7 @@ export const referenceAdvanced = [
     "syntax": "Find(f, x, right = FALSE, nomatch = NULL)",
     "description": "関数型プログラミングの汎用高階関数です。Reduce は二項関数で畳み込み、Filter／Find／Position は述語で要素を探し、Map は各要素へ関数を適用し、Negate は述語を否定します。【未対応の理由】関数値を値として渡す高階関数であり、関数値の無いエンジンの値モデルで再現できないため",
     "example": "Find(function(x) x > 2, 1:5)",
-    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply と異なります）。",
+    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply も常時 list を返します。simplify するのは sapply です）。",
     "status": "unsupported"
   },
   {
@@ -4024,7 +4033,7 @@ export const referenceAdvanced = [
     "syntax": "Map(f, ...)",
     "description": "関数型プログラミングの汎用高階関数です。Reduce は二項関数で畳み込み、Filter／Find／Position は述語で要素を探し、Map は各要素へ関数を適用し、Negate は述語を否定します。【未対応の理由】関数値を値として渡す高階関数であり、関数値の無いエンジンの値モデルで再現できないため",
     "example": "Map()",
-    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply と異なります）。",
+    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply も常時 list を返します。simplify するのは sapply です）。",
     "status": "unsupported"
   },
   {
@@ -4033,7 +4042,7 @@ export const referenceAdvanced = [
     "syntax": "Negate(f)",
     "description": "関数型プログラミングの汎用高階関数です。Reduce は二項関数で畳み込み、Filter／Find／Position は述語で要素を探し、Map は各要素へ関数を適用し、Negate は述語を否定します。【未対応の理由】関数値を値として渡す高階関数であり、関数値の無いエンジンの値モデルで再現できないため",
     "example": "Negate(is.function)",
-    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply と異なります）。",
+    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply も常時 list を返します。simplify するのは sapply です）。",
     "status": "unsupported"
   },
   {
@@ -4042,16 +4051,16 @@ export const referenceAdvanced = [
     "syntax": "Position(f, x, right = FALSE, nomatch = NA_integer_)",
     "description": "関数型プログラミングの汎用高階関数です。Reduce は二項関数で畳み込み、Filter／Find／Position は述語で要素を探し、Map は各要素へ関数を適用し、Negate は述語を否定します。【未対応の理由】関数値を値として渡す高階関数であり、関数値の無いエンジンの値モデルで再現できないため",
     "example": "Position(x)",
-    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply と異なります）。",
+    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply も常時 list を返します。simplify するのは sapply です）。",
     "status": "unsupported"
   },
   {
     "name": "Reduce",
     "category": "ベクトル",
-    "syntax": "Reduce(f, x, init, right = FALSE, accumulate = FALSE, simplify = TRUE)",
+    "syntax": "Reduce(f, x, init, right = FALSE, accumulate = FALSE)",
     "description": "関数型プログラミングの汎用高階関数です。Reduce は二項関数で畳み込み、Filter／Find／Position は述語で要素を探し、Map は各要素へ関数を適用し、Negate は述語を否定します。【未対応の理由】関数値を値として渡す高階関数であり、関数値の無いエンジンの値モデルで再現できないため",
     "example": "Reduce(`+`, x)",
-    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply と異なります）。",
+    "caution": "Find／Position は見つからない場合に nomatch を返します。Map の結果は simplify されません（lapply も常時 list を返します。simplify するのは sapply です）。",
     "status": "unsupported"
   },
   {
@@ -4112,7 +4121,7 @@ export const referenceAdvanced = [
     "name": "get",
     "category": "環境と言語",
     "syntax": "get(x, pos = -1, envir = as.environment(pos), mode = \"any\", inherits = TRUE)",
-    "description": "名前（文字列）でオブジェクトを検索して返します。このモデルではシミュレータの変数と組み込み定数（pi／letters 等）が対象です（監査で実 R と照合済み）。",
+    "description": "名前（文字列）でオブジェクトを検索して返します。このモデルではシミュレータの変数と組み込み定数（pi／letters 等）が対象です。",
     "example": "get(\"pi\")",
     "caution": "関数名を指定した場合は関数オブジェクトを返せないため名指しで停止します。envir／pos 等の環境引数は未対応です。",
     "status": "supported"
@@ -4120,7 +4129,7 @@ export const referenceAdvanced = [
   {
     "name": "mget",
     "category": "環境と言語",
-    "syntax": "mget(x, envir = as.environment(pos), mode = \"any\", ifnotfound, inherits = FALSE, pos = -1)",
+    "syntax": "mget(x, envir = as.environment(-1L), mode = \"any\", ifnotfound, inherits = FALSE)",
     "description": "名前でオブジェクトを検索して返します。mget は複数名を、dynGet は呼び出しフレーム方向を検索します。【未対応の理由】環境と検索パスでの名前解決に依存し、値モデルで忠実に再現できないため",
     "example": "mget(c(\"x\", \"y\"), envir = e)",
     "caution": "環境と検索パスに依存します。",
@@ -4338,7 +4347,7 @@ export const referenceAdvanced = [
     "category": "文字列",
     "syntax": "grepv(pattern, x, ignore.case = FALSE, perl = FALSE, value = TRUE, fixed = FALSE, useBytes = FALSE, invert = FALSE)",
     "description": "文字列ベクトルの各要素に対して正規表現パターンのマッチング（grep／grepl／grepv）、マッチ位置の取得（regexpr／gregexpr／regexec／gregexec）、置換（sub／gsub）を行います。",
-    "example": "grepv(x)",
+    "example": "grepv(\"an\", c(\"apple\", \"banana\", \"cherry\"))",
     "caution": "sub は最初のマッチのみ、gsub は全マッチを置換します。perl=TRUE で正規表現エンジンが変わります。マッチしなかった要素の regexpr は -1 です。",
     "status": "supported"
   },
@@ -4661,10 +4670,10 @@ export const referenceAdvanced = [
     "name": "invisible",
     "category": "入出力",
     "syntax": "invisible(x = NULL)",
-    "description": "オブジェクトの不可視コピーを返します（自動表示されなくなります）。【未対応の理由】不可視性という表示機構に依存し、値モデルで忠実に再現できないため",
-    "example": "invisible(x)",
-    "caution": "「不可視」は表示機構に依存する性質です。",
-    "status": "unsupported"
+    "description": "オブジェクトの不可視コピーを返します。本エンジンにはトップレベル式の自動表示が無いため、値はそのまま返ります（代入や関数引数では実 R と同じ値になります）。",
+    "example": "invisible(42)",
+    "caution": "自動表示が無いモデルでは、invisible の有無で表示は変わりません。",
+    "status": "supported"
   },
   {
     "name": "is.finite",
@@ -4823,43 +4832,43 @@ export const referenceAdvanced = [
     "name": "isSymmetric",
     "category": "行列・配列",
     "syntax": "isSymmetric(object, ...)",
-    "description": "行列などが対称（複素行列ではエルミート）かを判定します。【未対応の理由】S3ジェネリックでありディスパッチに依存するため",
-    "example": "isSymmetric(D3 <- diag(3))",
-    "caution": "S3ジェネリックであり、行列メソッドのみが実装されています。許容誤差 tol で判定します。",
-    "status": "unsupported"
+    "description": "行列が対称かを判定します。tol（既定は 100 × 機械イプシロン）× 平均絶対値までの差は許容します。",
+    "example": "isSymmetric(matrix(c(1, 2, 2, 1), 2))",
+    "caution": "行列以外は実 R でもメソッドがなくエラーになります。check.attributes = TRUE（既定）では行名と列名の一致も検査します。複素行列（エルミート判定）は未対応です。",
+    "status": "supported"
   },
   {
     "name": "jitter",
     "category": "数学",
     "syntax": "jitter(x, factor = 1, amount = NULL)",
-    "description": "数値ベクトルへ小さなノイズ（ジッター）を加えます。【未対応の理由】乱数で値を撹拌する関数であり、決定的な値として再現できないため（乱数系の扱いは基礎層の未知値モデルにも無い）",
+    "description": "数値ベクトルへ小さなノイズ（ジッター）を加えます。乱数を使うため結果は未確定値として扱いますが、引数の検証は実 R と同じ順序・文言で行います。factor = 0 の場合はノイズが 0 になるため入力がそのまま返ります。",
     "example": "jitter(c(rep(1, 3), rep(1.2, 4), rep(3, 3)))",
     "caution": "乱数を使うため結果は実行ごとに変わる未確定値です。再現には set.seed が必要です（未対応）。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "kappa",
     "category": "行列・配列",
     "syntax": "kappa(z, ...)",
-    "description": "行列の条件数（行列ノルムと逆行列ノルムの積）を計算または推定します。rcond はその逆数の推定です。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
+    "description": "行列の条件数（行列ノルムと逆行列ノルムの積）を計算または推定します。rcond はその逆数の推定です。【未対応の理由】既定の推定は LAPACK の条件数推定（dtrcon 等、実装依存の近似値）に依存し、実 R の値との一致を保証できないため（exact = TRUE の形も特異値分解を前提とするため）",
     "example": "kappa(x1 <- cbind(1, 1:10))",
-    "caution": "exact=FALSE の既定では推定値です。正方行列が対象です。",
+    "caution": "exact=FALSE の既定では推定値です。正方でない行列にも使えます。",
     "status": "unsupported"
   },
   {
     "name": "rcond",
     "category": "行列・配列",
-    "syntax": "rcond(x, norm = c(\"O\",\"I\",\"1\"), triangular = FALSE, uplo = \"U\", ...)",
-    "description": "行列の条件数（行列ノルムと逆行列ノルムの積）を計算または推定します。rcond はその逆数の推定です。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
+    "syntax": "rcond(x, norm = c(\"O\",\"I\",\"1\"), triangular = FALSE, ...)",
+    "description": "行列の条件数（行列ノルムと逆行列ノルムの積）を計算または推定します。rcond はその逆数の推定です。【未対応の理由】条件数の逆数の推定は LAPACK の dtrcon 等（実装依存の近似値）に依存し、実 R の値との一致を保証できないため",
     "example": "rcond(x)",
-    "caution": "exact=FALSE の既定では推定値です。正方行列が対象です。",
+    "caution": "値は推定値です。正方でない行列にも使えます。",
     "status": "unsupported"
   },
   {
     "name": ".kappa_tri",
     "category": "行列・配列",
-    "syntax": ".kappa_tri(z, exact = FALSE, LINPACK = TRUE, norm = NULL, uplo = \"U\", ...)",
-    "description": "行列の条件数（行列ノルムと逆行列ノルムの積）を計算または推定します。rcond はその逆数の推定です。【未対応の理由】行列と分解・解法オブジェクト（qr／svd 等）をエンジンの値モデルで表せないため",
+    "syntax": ".kappa_tri(z, exact = FALSE, LINPACK = TRUE, norm = NULL, ...)",
+    "description": "行列の条件数（行列ノルムと逆行列ノルムの積）を計算または推定します。rcond はその逆数の推定です。【未対応の理由】三角行列の条件数を LAPACK の条件数推定（dtrcon 系）で計算する内部関数であり、推定値が実装依存で実 R と一致しないため",
     "example": ".kappa_tri(x)",
     "caution": "exact=FALSE の既定では推定値です。正方行列が対象です。",
     "status": "unsupported"
@@ -4868,19 +4877,19 @@ export const referenceAdvanced = [
     "name": "kronecker",
     "category": "行列・配列",
     "syntax": "kronecker(X, Y, FUN = \"*\", make.dimnames = FALSE, ...)",
-    "description": "2つの配列の一般化クロネッカー積を計算します。%x% はその演算子形です。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "kronecker(4, M)",
+    "description": "2つの配列の一般化クロネッカー積を計算します。%x% はその演算子形です。ベクトル同士では実 R は1次元配列を返しますが、本モデルでは平らなベクトルとして返します。",
+    "example": "kronecker(diag(2), matrix(1:4, 2))",
     "caution": "FUN で要素積の代わりの二項関数を指定できます。次元名は make.dimnames で制御します。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "%x%",
     "category": "行列・配列",
     "syntax": "kronecker(X, Y, FUN = \"*\", make.dimnames = FALSE, ...) X %x% Y",
-    "description": "2つの配列の一般化クロネッカー積を計算します。%x% はその演算子形です。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
+    "description": "2つの配列の一般化クロネッカー積を計算します。%x% はその演算子形です。ベクトル同士では実 R は1次元配列を返しますが、本モデルでは平らなベクトルとして返します。",
     "example": "matrix(1:4, 2) %x% matrix(1:4, 2)",
     "caution": "FUN で要素積の代わりの二項関数を指定できます。次元名は make.dimnames で制御します。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "l10n_info",
@@ -4931,7 +4940,7 @@ export const referenceAdvanced = [
     "name": "replicate",
     "category": "ベクトル",
     "syntax": "replicate(n, expr, simplify = \"array\")",
-    "description": "リストやベクトルの各要素へ FUN を適用します。lapply はリスト、sapply は可能なら簡約化した結果、vapply は FUN.VALUE で型を指定した結果、replicate は式を繰り返し評価した結果、simplify2array はリストの配列化を返します。【未対応の理由】式を繰り返し評価してリスト／配列にまとめるため、式オブジェクトとリストをエンジンの値モデルで表せないため",
+    "description": "リストやベクトルの各要素へ FUN を適用します。lapply はリスト、sapply は可能なら簡約化した結果、vapply は FUN.VALUE で型を指定した結果、replicate は式を繰り返し評価した結果、simplify2array はリストの配列化を返します。【未対応の理由】式（expression）を繰り返し評価して結果をまとめるため、式オブジェクトの遅延評価をエンジンが扱えないため",
     "example": "replicate(100, mean(rexp(10)))",
     "caution": "sapply の簡約化により返り値の型が入力に依存して変わります。vapply は FUN.VALUE と型が合わないとエラーです。",
     "status": "unsupported"
@@ -4949,10 +4958,10 @@ export const referenceAdvanced = [
     "name": "simplify2array",
     "category": "ベクトル",
     "syntax": "simplify2array(x, higher = TRUE, except = c(0L, 1L))",
-    "description": "リストやベクトルの各要素へ FUN を適用します。lapply はリスト、sapply は可能なら簡約化した結果、vapply は FUN.VALUE で型を指定した結果、replicate は式を繰り返し評価した結果、simplify2array はリストの配列化を返します。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
-    "example": "simplify2array(x)",
+    "description": "リストやベクトルの各要素へ FUN を適用します。lapply はリスト、sapply は可能なら簡約化した結果、vapply は FUN.VALUE で型を指定した結果、replicate は式を繰り返し評価した結果、simplify2array はリストの配列化を返します。",
+    "example": "simplify2array(list(c(1, 2), c(3, 4)))",
     "caution": "sapply の簡約化により返り値の型が入力に依存して変わります。vapply は FUN.VALUE と型が合わないとエラーです。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "vapply",
@@ -5147,7 +5156,7 @@ export const referenceAdvanced = [
     "name": "alist",
     "category": "ベクトル",
     "syntax": "alist(...)",
-    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
+    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】list は対応済みだが、pairlist（未評価の引数を保持する型）自体は遅延評価を含む別型であり、値モデルで表せないため",
     "example": "alist(x = , y = 2+3, ... = )",
     "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。",
     "status": "unsupported"
@@ -5156,16 +5165,16 @@ export const referenceAdvanced = [
     "name": "as.list",
     "category": "ベクトル",
     "syntax": "as.list(x, ...)",
-    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
-    "example": "as.list(e1)",
-    "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。",
-    "status": "unsupported"
+    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。",
+    "example": "as.list(1:3)",
+    "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "as.pairlist",
     "category": "ベクトル",
     "syntax": "as.pairlist(x)",
-    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
+    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】list は対応済みだが、pairlist（未評価の引数を保持する型）自体は遅延評価を含む別型であり、値モデルで表せないため",
     "example": "as.pairlist(x)",
     "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。",
     "status": "unsupported"
@@ -5183,16 +5192,16 @@ export const referenceAdvanced = [
     "name": "is.pairlist",
     "category": "ベクトル",
     "syntax": "is.pairlist(x)",
-    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
-    "example": "is.pairlist(.Options)",
+    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。",
+    "example": "is.pairlist(list(1, 2))",
     "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "list",
     "category": "ベクトル",
     "syntax": "list(...)",
-    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
+    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】list 自体は対応済みだが、本項目が束ねる pairlist／alist（未評価の引数を保持するペアリスト）は遅延評価を含む別型であり、値モデルで表せないため",
     "example": "list(x = cars[,1], y = cars[,2])",
     "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。",
     "status": "unsupported"
@@ -5201,7 +5210,7 @@ export const referenceAdvanced = [
     "name": "pairlist",
     "category": "ベクトル",
     "syntax": "pairlist(...)",
-    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
+    "description": "リストを作成・変換・判定します。pairlist／alist は引数リスト用のペアリストを作ります（alist は未評価のまま保持）。【未対応の理由】list は対応済みだが、pairlist（未評価の引数を保持する型）自体は遅延評価を含む別型であり、値モデルで表せないため",
     "example": "pairlist(.Options)",
     "caution": "alist の要素は約束として保持され評価されません。list の要素は評価されます。",
     "status": "unsupported"
@@ -5209,7 +5218,7 @@ export const referenceAdvanced = [
   {
     "name": "dir",
     "category": "ファイル",
-    "syntax": "dir(path = \".\", pattern = NULL, all.files = FALSE, full.names = FALSE, recursive = FALSE, ignore.case = FALSE, include.dirs = FALSE, no.. = FALSE, fixed = FALSE)",
+    "syntax": "dir(path = \".\", pattern = NULL, all.files = FALSE, full.names = FALSE, recursive = FALSE, ignore.case = FALSE, include.dirs = FALSE, no.. = FALSE)",
     "description": "指定ディレクトリ内のファイル・ディレクトリ名を文字列ベクトルで返します。【未対応の理由】実ファイルシステムに依存し、値モデルで忠実に再現できないため",
     "example": "dir(\"../..\", pattern = \"^[a-lr]\", full.names = TRUE, ignore.case = TRUE)",
     "caution": "実ファイルシステムに依存します。pattern は正規表現です。",
@@ -5227,7 +5236,7 @@ export const referenceAdvanced = [
   {
     "name": "list.files",
     "category": "ファイル",
-    "syntax": "list.files(path = \".\", pattern = NULL, all.files = FALSE, full.names = FALSE, recursive = FALSE, ignore.case = FALSE, include.dirs = FALSE, no.. = FALSE, fixed = FALSE)",
+    "syntax": "list.files(path = \".\", pattern = NULL, all.files = FALSE, full.names = FALSE, recursive = FALSE, ignore.case = FALSE, include.dirs = FALSE, no.. = FALSE)",
     "description": "指定ディレクトリ内のファイル・ディレクトリ名を文字列ベクトルで返します。【未対応の理由】実ファイルシステムに依存し、値モデルで忠実に再現できないため",
     "example": "list.files(R.home())",
     "caution": "実ファイルシステムに依存します。pattern は正規表現です。",
@@ -5237,10 +5246,10 @@ export const referenceAdvanced = [
     "name": "list2DF",
     "category": "データフレーム",
     "syntax": "list2DF(x = list(), nrow = 0)",
-    "description": "変数のリストからデータフレームを作成します。【未対応の理由】リスト／ペアリストをエンジンの値モデルで表せないため",
-    "example": "list2DF(list(x = x, n = n))",
-    "caution": "列長は nrow に合わせてリサイクルされます。",
-    "status": "unsupported"
+    "description": "変数のリストからデータフレームを作成します。",
+    "example": "list2DF(list(x = 1:3, n = 4:6))",
+    "caution": "列長は nrow に合わせてリサイクルされます。戻り値のリストは、アプリの表示規約により list(名前 = 値, ...) の再構成可能な式の形で表示されます。",
+    "status": "supported"
   },
   {
     "name": "list2env",
@@ -5371,7 +5380,7 @@ export const referenceAdvanced = [
   {
     "name": "exp",
     "category": "数学",
-    "syntax": "exp(1)",
+    "syntax": "exp(x)",
     "description": "対数（log は自然対数、log10 は常用、log2 は二進、logb は底指定）と指数関数（exp、expm1、log1p は小さい x での精度を保つ版）を計算します。",
     "example": "exp(3)",
     "caution": "負の値の対数は NaN と警告になります。log(0) は -Inf です。NA は伝播します。",
@@ -5534,25 +5543,25 @@ export const referenceAdvanced = [
     "name": "lower.tri",
     "category": "行列・配列",
     "syntax": "lower.tri(x, diag = FALSE)",
-    "description": "行列の下三角（lower.tri）・上三角（upper.tri）の位置に TRUE を入れた論理行列を返します。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "lower.tri(m2)",
+    "description": "行列の下三角（lower.tri）・上三角（upper.tri）の位置に TRUE を入れた論理行列を返します。",
+    "example": "lower.tri(matrix(1:4, 2))",
     "caution": "diag=TRUE で対角成分を含めます。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "upper.tri",
     "category": "行列・配列",
     "syntax": "upper.tri(x, diag = FALSE)",
-    "description": "行列の下三角（lower.tri）・上三角（upper.tri）の位置に TRUE を入れた論理行列を返します。【未対応の理由】行列・配列オブジェクトをエンジンの値モデルで表せないため",
-    "example": "upper.tri(x)",
+    "description": "行列の下三角（lower.tri）・上三角（upper.tri）の位置に TRUE を入れた論理行列を返します。",
+    "example": "upper.tri(matrix(1:4, 2))",
     "caution": "diag=TRUE で対角成分を含めます。",
-    "status": "unsupported"
+    "status": "supported"
   },
   {
     "name": "ls",
     "category": "環境と言語",
     "syntax": "ls(name, pos = -1L, envir = as.environment(pos), all.names = FALSE, pattern, sorted = TRUE)",
-    "description": "変数環境内のオブジェクト名を文字列ベクトルで返します。このモデルではシミュレータの変数が対象です（監査で実 R と照合済み）。",
+    "description": "変数環境内のオブジェクト名を文字列ベクトルで返します。このモデルではシミュレータの変数が対象です。",
     "example": "ls()",
     "caution": "pattern（正規表現）／all.names／sorted に対応します。環境引数（name／pos／envir）は未対応です。",
     "status": "supported"
@@ -5561,7 +5570,7 @@ export const referenceAdvanced = [
     "name": "objects",
     "category": "環境と言語",
     "syntax": "objects(name, pos= -1L, envir = as.environment(pos), all.names = FALSE, pattern, sorted = TRUE)",
-    "description": "変数環境内のオブジェクト名を文字列ベクトルで返します（ls の別名）。このモデルではシミュレータの変数が対象です（監査で実 R と照合済み）。",
+    "description": "変数環境内のオブジェクト名を文字列ベクトルで返します（ls の別名）。このモデルではシミュレータの変数が対象です。",
     "example": "objects()",
     "caution": "pattern（正規表現）／all.names／sorted に対応します。環境引数（name／pos／envir）は未対応です。",
     "status": "supported"
