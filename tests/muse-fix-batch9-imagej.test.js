@@ -57,8 +57,13 @@ test('R30-N21 converted indexes and loop conditions follow the NaN value', async
   assert.deepEqual(outputs(await first('print(charCodeAt("ABC", "1x"));')), ['65']);
   // 配列添字 "1x" も NaN→0 となり先頭要素を指す（部分パースで要素1にはならない）
   assert.deepEqual(outputs(await first('a = newArray(10, 20, 30); print(a["1x"]);')), ['10']);
-  // for の初期値 "1x" は NaN で、NaN < 3 は false となりループは実行されない
-  assert.deepEqual(outputs(await first('for (i = "1x"; i < 3; i++) print("loop"); print("done");')), ['done']);
+  // for の条件 i < 3 は、i が文字列変数のため公式 getBooleanExpression の
+  // 文字列比較分岐（isString が変数の現在型を見る）に入り、"1x" < "3" が
+  // 辞書順で真 → 本体は1回実行される。その後 i++ で i は NaN（数値）になり
+  // NaN < 3 は false で終了する。
+  // ※バッチ53 IJ-8(b) 是正に伴う期待値の訂正: 旧ピンは convertToDouble の
+  // 数値変換だけを見た誤りで、比較分岐は変換より先に左辺の型で決まる。
+  assert.deepEqual(outputs(await first('for (i = "1x"; i < 3; i++) print("loop"); print("done");')), ['loop', 'done']);
 });
 
 /* ---------- R30-N22: parseFloat／parseInt は Functions.parseDouble の空白規則 ---------- */
@@ -102,9 +107,25 @@ test('R30-N23 string functions stringify a numeric first argument', async () => 
   assert.deepEqual(outputs(await first('print(String.trim(123));')), ['123']);
 });
 
-test('R30-N23 numeric receiver of method-style string calls is stringified too', async () => {
-  assert.deepEqual(outputs(await first('s = 123; print(s.startsWith("1"));')), ['true']);
-  assert.deepEqual(outputs(await first('s = 12345; print(s.substring(1, 3));')), ['23']);
+/* テスト是正（収束判定ラウンド第8試行・D-R9-4）: 旧版のこのテストは
+   メソッド形の数値レシーバも文字列化される（s=123 の s.startsWith 等が
+   値を返す）を正として固定していたが、一次情報と矛盾する。新規取得した
+   Interpreter.java（v1.54p／master）では、メソッドのレシーバになれるのは
+   文字列変数・文字列の配列要素（lookupStringVariable が文字列を返す場合）
+   と文字列関数の戻り値だけで、数値変数は getFactor→runNumericFunction で
+   "Array or string expected" エラーになる。文字列化が正しいのは文字列
+   関数の「引数」（上の R30-N23 の断定）と連結の項だけであり、レシーバは
+   別経路。R7-31 が lengthOf で行った是正と同根のため、実物どおりエラー
+   停止へ是正する */
+test('R30-N23 corrected by D-R9-4: numeric receiver of method-style string calls errors (Interpreter.java)', async () => {
+  for (const code of ['s = 123; print(s.startsWith("1"));', 's = 12345; print(s.substring(1, 3));', 's = 123; print(s.length());']) {
+    const r = await run(code + ' print("after");');
+    assert.ok(errors(r).some((m) => /数値にメソッドは使えません/.test(m)), code + ' -> ' + JSON.stringify(errors(r)));
+    assert.ok(!JSON.stringify(r.paths).includes('after'), code);
+  }
+  // 文字列レシーバは従来どおり動く
+  assert.deepEqual(outputs(await first('s = "123"; print(s.startsWith("1"));')), ['true']);
+  assert.deepEqual(outputs(await first('s = "12345"; print(s.substring(1, 3));')), ['23']);
 });
 
 /* テスト是正（修正バッチ13・R7-31）: 旧版のこのテストは lengthOf(123) → 3
@@ -112,9 +133,10 @@ test('R30-N23 numeric receiver of method-style string calls is stringified too',
    （Functions.java の lengthOf 実装: 文字列定数／文字列関数／変数（文字列値
    または配列）のみ受理し、数値は default 分岐で "String or array expected"
    エラー。数値変数も Variable.getString() が null のため同エラー）と矛盾
-   するため、実物どおりエラー停止へ是正した。startsWith 等の他関数
-   （getString 系で文字列化が正）は別経路であり、上の R30-N23 の断定は
-   そのまま維持する */
+   するため、実物どおりエラー停止へ是正した。文字列関数の「引数」
+   （substring(123, ...) 等、getString 系で文字列化が正）は別経路であり、
+   引数側の R30-N23 の断定はそのまま維持する。なおメソッドの「レシーバ」
+   側の R30-N23 断定は、後に D-R9-4（第8試行）が同じ原典で是正した */
 test('R30-N23 corrected by R7-31: lengthOf does NOT stringify numbers (Functions.java)', async () => {
   for (const code of ['print(lengthOf(123));', 'print(lengthOf(1.5));', 'x = 123; print(lengthOf(x));']) {
     const r = await run(code + ' print("after");');

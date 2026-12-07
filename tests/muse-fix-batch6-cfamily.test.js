@@ -148,7 +148,10 @@ test("R27-N18: C++ scalar double braces stop with the true cause named", async (
 });
 
 // ---------- R27-N27：unchecked caution ----------
-test("R27-N27: C# unchecked caution states the real rule and attributes the stop to the model", async () => {
+// バッチ55（XPARSE-R12-02）で再裁定：実 Roslyn csc の実測により、定数式の算術
+// オーバーフローは unchecked では折り返すのが実 C# の規則であり、従来の
+// 「モデルの制限として停止を維持する」開示は、制限自体の撤廃に伴い反転した。
+test("R27-N27: C# unchecked caution states the real rule and the model follows it", async () => {
   const d = getDefinition("csharp");
   const row = d.reference.find((r) => r.name === "unchecked");
   assert.ok(row, "unchecked reference row exists");
@@ -156,11 +159,15 @@ test("R27-N27: C# unchecked caution states the real rule and attributes the stop
   assert.ok(row.caution.includes("折り返し"), row.caution);
   assert.ok(row.caution.includes("CS0220"), row.caution);
   assert.ok(row.caution.includes("CS0031"), row.caution);
-  assert.ok(row.caution.includes("モデルの制限"), row.caution);
+  assert.ok(row.caution.includes("このモデルでも"), row.caution);
+  assert.ok(row.caution.includes("実 C# どおり"), row.caution);
+  assert.ok(!row.caution.includes("モデルの制限"), row.caution);
   assert.ok(!row.caution.includes("unchecked でもコンパイルエラーとして停止します"), row.caution);
-  // アプリの停止挙動自体はモデル制限として維持する（バッチ2の開示方針）。
+  // バッチ55の是正で、定数式の算術オーバーフローは unchecked では実 C# どおり折り返す。
   const arith = await run("csharp", "int n = unchecked(2147483647 + 1); Console.WriteLine(n);");
-  assert.ok(errors(arith).length > 0, JSON.stringify(errors(arith)));
+  assert.deepEqual(errors(arith), [], JSON.stringify(errors(arith)));
+  assert.deepEqual(outputs(arith), [["-2147483648"]]);
+  // キャストなしの暗黙の定数変換は unchecked でも停止する（実物は CS0031）。
   const conv = await run("csharp", "uint u = unchecked(-1); Console.WriteLine(u);");
   assert.ok(errors(conv).length > 0, JSON.stringify(errors(conv)));
 });
@@ -179,10 +186,11 @@ test("R27-N10: C/C++/C# non-finite final state survives JSON round-trip matching
   const mem = Object.values(roundTrip(cppArr.paths[0].model.memory));
   assert.deepEqual(mem.map((m) => m.values), [["inf", "nan"]]);
   const cs = await run("csharp", "double x = 1.0/0.0; Console.WriteLine(x);");
-  assert.deepEqual(outputs(cs), [["Infinity"]]);
-  assert.equal(roundTrip(cs.paths[0].vars).x, "Infinity");
+  // C# の表示は ja-JP の "∞"（実 .NET 8.0.428 の ja-JP 実測で是正）。
+  assert.deepEqual(outputs(cs), [["∞"]]);
+  assert.equal(roundTrip(cs.paths[0].vars).x, "∞");
   const csArr = await run("csharp", "double[] a = {1.0/0.0, 0.0/0.0}; Console.WriteLine(a[0]);");
-  assert.deepEqual(roundTrip(csArr.paths[0].vars).a, ["Infinity", "NaN"]);
+  assert.deepEqual(roundTrip(csArr.paths[0].vars).a, ["∞", "NaN"]);
   // 有限値は数値のまま変わらない。
   const finite = await run("c", cMain('double x = 1.5; printf("%f", x);'));
   assert.equal(roundTrip(finite.paths[0].vars).x, 1.5);

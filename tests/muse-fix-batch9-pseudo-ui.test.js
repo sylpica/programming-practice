@@ -95,12 +95,15 @@ test("バッチ9 擬似言語の model：defaults が JSON 化して \"undefined
 
 test("バッチ9 擬似言語の semantics：旧 paragraphs の開示が description／support へ喪失なく移り、出典は IPA 公式URL", () => {
   assert.match(pseudo.semantics.description, /別紙2「擬似言語の記述形式」/);
-  assert.match(pseudo.semantics.description, /簡易・高度の区別なく、最初から全部を対象にしています/);
+  // バッチ53 XDATA 是正（XD9-07）：単一モード化で廃止された旧モード言及と
+  // 内部パス露出は監査所見により除去したため、不在を固定する。
+  assert.doesNotMatch(pseudo.semantics.description, /簡易・高度の区別なく/);
+  assert.doesNotMatch(pseudo.semantics.description, /docs\/audit\//);
   assert.match(pseudo.semantics.description, /試験問題の実例で確認できていない形は、未対応として名指しで止まります/);
   assert.match(pseudo.semantics.description, /÷ は、両辺が整数のとき商、実数を含むとき実数除算/);
   assert.match(pseudo.semantics.description, /and／or は短絡評価します/);
   assert.match(pseudo.semantics.support, /未対応は名指しで止めます/);
-  assert.match(pseudo.semantics.support, /「ずつ減らす」「の値を〜減らす」は確認した試験問題の範囲で実例が無く未対応です/);
+  assert.match(pseudo.semantics.support, /「の値を〜減らす」は確認した試験問題の範囲で実例が無く未対応です（「ずつ減らす」は令和8年度公開問題で実例が確認できたため対応しています）/);
   assert.match(pseudo.semantics.support, /記述形式に無い演算子（\*、\/、==、!=、&&、\|\|、べき乗）も未対応/);
   assert.match(pseudo.semantics.support, /分岐パスの上限は2,000です/);
   assert.deepEqual(
@@ -108,6 +111,8 @@ test("バッチ9 擬似言語の semantics：旧 paragraphs の開示が descrip
     [
       "https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf",
       "https://www.ipa.go.jp/shiken/syllabus/ps6vr7000000oett-att/fe_kamoku_b_sample.pdf",
+      "https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/rcu1hd0000012qj6-att/2026r08_fe_kamoku_b_qs.pdf",
+      "https://www.ipa.go.jp/shiken/mondai-kaiotu/nl10bi0000009lh8-att/2025r07h_ap_pm_qs.pdf",
     ],
   );
 });

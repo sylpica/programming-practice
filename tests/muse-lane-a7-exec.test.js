@@ -200,10 +200,14 @@ test("A7是正5: エンジン形 bytes が G7／G13 の関数で使える", asyn
   );
 });
 
-test("A7是正6: math 整数関数は巨大整数を虚偽エラーでなく未確定として返す", async () => {
-  const { out, errs } = await simOut("import math\nprint(math.isqrt(10**20))");
-  assert.deepEqual(errs, [], "虚偽の TypeError を出さない: " + errs.join(", "));
-  assert.match(out, /実行時に決まる/, "UNK として正直に示す");
+test("A7是正6（バッチ105 CP4 ピン更新）: math.isqrt は巨大整数を実 CPython どおり正確値で返す", async () => {
+  /* supersede の経緯: 是正6 当時は isqrt(10**20) の引数が安全範囲超の UNK
+   * だったため「虚偽の TypeError を出さず未確定として返す」ピンであり、
+   * バッチ95 ではその UNK の理由文言が「とても大きな整数」へ統一された。
+   * バッチ105 A2 の N3（__exact）で 10**20 自体が正確値となり、isqrt も
+   * 実 CPython 3.12.3 どおり 10000000000（= 10**10）を返すようになった
+   * ため、裁定の棚卸し指示に基づく本レーンの照合でピンを正確値へ更新する。 */
+  await expectOut("import math\nprint(math.isqrt(10**20))", "10000000000");
   await expectErr("import math\nprint(math.isqrt(-1))", /ValueError/);
 });
 

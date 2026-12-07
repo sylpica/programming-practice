@@ -107,7 +107,9 @@ for (const [name, exp] of Object.entries(NEW_REF_ONLY)) {
     // FormatDateTime／Weekday の例は Date（実行時値）を引数にするため
     // 結果は未確定値になり、VarType の例は値が返る。いずれも停止しない
     // ことが正しい挙動。根拠：Microsoft Learn の各関数。
-    if (["FormatDateTime", "VarType", "Weekday"].includes(name)) {
+    // E11 の追加裁定：Dir はメモリ内ファイルモデルで基礎エンジン側に
+    // 実装したため、例（空のモデルで検索し "" が返る）は停止しない。
+    if (["FormatDateTime", "VarType", "Weekday", "Dir"].includes(name)) {
       assert.equal(vbaErrs(res).length, 0, `${name} example must run: ${r.example}`);
       return;
     }
@@ -115,19 +117,24 @@ for (const [name, exp] of Object.entries(NEW_REF_ONLY)) {
   });
 }
 
-test("vbasweep function owners stop naming the function", async () => {
-  for (const [code, re] of [
-    ['x = GetAttr("TESTFILE")', /getattr/],
-    ['x = Dir("*.txt")', /dir/],
-  ]) {
-    const r = await vba.simulate(code, structuredClone(vba.model.defaults));
-    assert.ok(vbaErrs(r).length >= 1, code);
-    assert.match(vbaErrs(r)[0].message, re, code);
+test("vbasweep function owners: E11 で実装した所有者はモデルで動き、存在しないファイルは53で止まる", async () => {
+  // E11: GetAttr／Dir はメモリ内ファイルモデルで実装したため、従来の
+  // 「名前を挙げて停止」はしない。GetAttr は存在しないファイルでは
+  // エラー53（ファイルが見つかりません）で正直に停止し、Dir は空の
+  // モデルで "" を返す。
+  {
+    const r = await vba.simulate('x = GetAttr("TESTFILE")', structuredClone(vba.model.defaults));
+    assert.ok(vbaErrs(r).length >= 1, "GetAttr stops on a missing file");
+    assert.equal(vbaErrs(r)[0].code, 53, vbaErrs(r)[0].message);
+    const r2 = await vba.simulate('x = Dir("*.txt")', structuredClone(vba.model.defaults));
+    assert.equal(vbaErrs(r2).length, 0, "Dir runs on the empty model");
   }
   // 統合第2弾の裁定（ADV-B4-REPORT §5）：FormatDateTime／VarType／
   // Weekday は B4 が高度実装したため実行できる。FormatDateTime／
-  // Weekday は Date が実行時値のため未確定値、VarType(42) は本エンジン
-  // の数値モデル（実数は Double）により vbDouble=5 を返す。
+  // Weekday は Date が実行時値のため未確定値。VarType(42) は当初
+  // 数値モデルにより vbDouble=5 と裁定されたが、CONV-R2-VBAIJ
+  // （CLAUDE-R1 F6 の再裁定）で由来が分かる値は実 VBA どおりの
+  // サブタイプを返すよう是正され、整数リテラルは vbInteger=2。
   for (const code of [
     "x = FormatDateTime(Date, vbLongDate)",
     "x = VarType(42)",
@@ -140,14 +147,16 @@ test("vbasweep function owners stop naming the function", async () => {
     "x = VarType(42)",
     structuredClone(vba.model.defaults),
   );
-  assert.equal(vt.paths[0].vars.x, 5);
-  // SetAttr は文形式のため、文全体を名指しした未対応停止になる
+  assert.equal(vt.paths[0].vars.x, 2); // CONV-R2-VBAIJ是正: 実VBAどおり vbInteger（旧ピンはF6の誤値）
+  // E11: SetAttr もメモリ内ファイルモデルで実装したため、文全体を
+  // 名指しした未対応停止にはならず、存在しないファイルではエラー53
+  // （ファイルが見つかりません）で正直に停止する。
   const r = await vba.simulate(
     'SetAttr "TESTFILE", vbReadOnly',
     structuredClone(vba.model.defaults),
   );
   assert.ok(vbaErrs(r).length >= 1);
-  assert.match(vbaErrs(r)[0].message, /SetAttr/);
+  assert.equal(vbaErrs(r)[0].code, 53, vbaErrs(r)[0].message);
 });
 
 test("vbasweep scan resolves the new owner names", () => {

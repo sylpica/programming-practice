@@ -150,7 +150,7 @@ const r2 = JSON.parse(
 );
 
 test("F-02(pyref): reference-r2 rows for python/cloudformation are fully in sync (fields + sha256)", () => {
-  assert.equal(r2.length, 1323); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 919 + python 44 + cloudformation 44 + 修正バッチ6 R27-N20 python 3 + cloudformation 伝播3（統合時に追加）+ R27-N7 VBA 定数94 + 修正バッチ7 R28-N9 VBA 定数141 + 修正バッチ8 VBA 参照専用12 + 第16種 IPA擬似言語 53（MUSE-ADD-PSEUDO）
+  assert.equal(r2.length, 1327); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 919 + python 44 + cloudformation 44 + 修正バッチ6 R27-N20 python 3 + cloudformation 伝播3（統合時に追加）+ R27-N7 VBA 定数94 + 修正バッチ7 R28-N9 VBA 定数141 + 修正バッチ8 VBA 参照専用12 + 第16種 IPA擬似言語 53（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4（EXP-E0-PSEUDO）
   for (const [kind, def] of [
     ["python", py],
     ["cloudformation", cf],
@@ -191,7 +191,10 @@ const HANDLER_CASES = [
   ["tuple (ValueError, int) -> TypeError even on match", "try:\n    raise ValueError('v')\nexcept (ValueError, int):\n    print('h')", { err: "TypeError" }],
   ["tuple (KeyError, int) mismatch", "try:\n    raise ValueError('v')\nexcept (KeyError, int):\n    print('h')", { err: "TypeError" }],
   ["tuple plain catch", "try:\n    raise ValueError('v')\nexcept (KeyError, ValueError):\n    print('caught')", { out: ["caught"] }],
-  ["tuple without parens", "try:\n    raise ValueError('v')\nexcept KeyError, ValueError:\n    print('caught')", { out: ["caught"] }],
+  // バッチ53統合裁定：括弧なしタプルは実 CPython 3.12.3 では SyntaxError
+  // （Python 2 形式）。旧ピンは受理して捕捉する旧挙動を固定していた誤ピンで、
+  // PYENGINE D-R10-23／XPARSE XP-10 の是正に合わせて SyntaxError へ是正。
+  ["tuple without parens", "try:\n    raise ValueError('v')\nexcept KeyError, ValueError:\n    print('caught')", { err: "SyntaxError" }],
   ["tuple with as", "try:\n    raise ValueError('v')\nexcept (KeyError, ValueError) as e:\n    print('caught')", { out: ["caught"] }],
   ["empty tuple never matches", "try:\n    raise ValueError('v')\nexcept ():\n    print('h')", { err: "ValueError" }],
   // ハンドラの評価順：先行が一致すれば後続は評価されない／不一致なら次が評価される
@@ -232,5 +235,5 @@ for (const [label, code, expect] of HANDLER_CASES) {
 test("except-handler: totals across all definitions stay 1327 after the propagation", () => {
   let n = 0;
   for (const d of definitions) n += d.reference.length;
-  assert.equal(n, 1403); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 1086 + 修正バッチ6 R27-N20 組み込み定数3件×2種（Python＋CloudFormation伝播）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子1件＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）
+  assert.equal(n, 1407); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 1086 + 修正バッチ6 R27-N20 組み込み定数3件×2種（Python＋CloudFormation伝播）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子1件＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4件（53→57、EXP-E0-PSEUDO）
 });

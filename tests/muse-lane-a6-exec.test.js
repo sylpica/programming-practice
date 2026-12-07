@@ -67,11 +67,16 @@ test("A6 PYF-01: math.floor/ceil/trunc が __floor__/__ceil__/__trunc__ へ委�
   assert.equal(outs(r), "42 -7 9");
 });
 
-test("A6 PYF-01: ダンダーの戻り値が整数でなければ TypeError、通常の float は不変", async () => {
+test("A6 PYF-01: ダンダーの戻り値はそのまま返る、通常の float は不変", async () => {
+  // 修正バッチ63（PYENGINE-R20-06 是正）に伴うピン訂正：旧ピンは
+  // 「__trunc__ が非整数を返すと TypeError」というアプリ側の欠陥挙動を
+  // 固定していた。実 CPython 3.12.3 の実測では、math.trunc／floor／ceil
+  // はダンダーの戻り値をそのまま返す（1.5／'x'／None／True で確認）。
   const bad = await runPy(
     "import math\nclass M:\n    def __trunc__(self):\n        return 1.5\nprint(math.trunc(M()))",
   );
-  assert.ok(errs(bad).some((e) => e.includes("TypeError")), JSON.stringify(errs(bad)));
+  assert.deepEqual(errs(bad), [], JSON.stringify(errs(bad)));
+  assert.equal(outs(bad), "1.5");
   const plain = await runPy("import math\nprint(math.floor(2.5), math.ceil(2.5), math.trunc(-2.5))");
   assert.deepEqual(errs(plain), []);
   assert.equal(outs(plain), "2 3 -2");
@@ -238,17 +243,18 @@ test("A6 CF-04: strerror(96) は glibc の文面と一致する", async () => {
   assert.equal(outs(r), "Protocol family not supported");
 });
 
-test("A6 CF-06: 複素数型の宣言は型を名指して止まり、変数名 complex は使える", async () => {
-  for (const [body, typeName] of [
-    ['double complex z = 1.0 + 2.0 * I;', "double complex"],
-    ['float complex w;', "float complex"],
-    ['_Complex double z;', "double complex"],
+test("A6 CF-06: 複素数型の宣言は X2 で対応化され動作し、変数名 complex は使える", async () => {
+  // 旧ピンは「宣言は型を名指して止まる」だったが、拡張フェーズ2・X2 が
+  // _Complex の値モデルを実装し gcc 13.3 実走グリッドで照合したため、
+  // 宣言が動作することへ期待値を更新した（根拠: docs/audit/EXP2-X2.md）。
+  for (const [body, want] of [
+    ['double complex z = 1.0 + 2.0 * I;\nprintf("%f %f", creal(z), cimag(z));', "1.000000 2.000000"],
+    ['float complex w;\nw = 3.0f * I;\nprintf("%f", cimagf(w));', "3.000000"],
+    ['_Complex double z;\nz = 4.0 - 1.0 * I;\nprintf("%f %f", creal(z), cimag(z));', "4.000000 -1.000000"],
   ]) {
     const r = await runC(C(body));
-    assert.ok(
-      errs(r).some((e) => e.includes(`型 ${typeName} の宣言は未対応です`)),
-      `${body} -> ${JSON.stringify(errs(r))}`,
-    );
+    assert.deepEqual(errs(r), [], `${body} -> ${JSON.stringify(errs(r))}`);
+    assert.equal(outs(r), want, body);
   }
   const named = await runC(C('int complex = 3;\nprintf("%d", complex);'));
   assert.deepEqual(errs(named), []);

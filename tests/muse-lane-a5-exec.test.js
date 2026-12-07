@@ -99,13 +99,36 @@ test("A5-F5 JS: RegExp.prototype.exec/test examples run in the dialect", async (
   }
 });
 
-/* ---------- F6: toLocale* の停止理由は caution と一致 ---------- */
-test("A5-F6 JS: toLocaleDateString/TimeString stop reasons cite locale", async () => {
-  await expectJsErr(`console.log(Date(0).toLocaleDateString());`, /Date\.prototype\.toLocaleDateString はロケール/, "未確認");
-  await expectJsErr(`console.log(Date(0).toLocaleTimeString());`, /Date\.prototype\.toLocaleTimeString はロケール/, "未確認");
-  // 現地時間系は従来の文言のまま。
-  await expectJsErr(`console.log(Date(0).getHours());`, /Date\.prototype\.getHours は現地時間/, "未確認");
-  await expectJsErr(`console.log(Date(0).toLocaleString());`, /Date\.prototype\.toLocaleString は現地時間/, "未確認");
+/* ---------- F6: toLocale* は ja-JP 固定で実行でき、範囲外は理由を挙げて停止 ---------- */
+test("A5-F6 JS: Date() 呼び出し形の文字列への toLocale* は新意味論どおり（Date 専用は TypeError、toLocaleString は未確定文字列）", async () => {
+  // FIX95-A2F（(i) 類ピン更新）：旧ピンは Date(0) を構築済み Date と
+  // する前提で ja-JP 確定値（1970/1/1 等）を固定していた。R33-15 是正
+  // 後、Date() 呼び出し形は実行時に決まる文字列であり、実 JavaScript
+  // どおり Date 専用メソッド（toLocaleDateString／toLocaleTimeString／
+  // getHours 等）は文字列に存在せず TypeError になる。toLocaleString
+  // は文字列自身のメソッド（Object.prototype 経由）としてその文字列
+  // 自身を返すため、未確定文字列のまま返る。ja-JP 固定の確定整形は
+  // Date モデル値への EXP2-X6 の範囲であり、呼び出し形には適用され
+  // ない（ロケール引数を評価する前にメソッド不存在で止まる）。
+  const expectJsOut = async (code, expected) => {
+    const r = await run("javascript", code);
+    assert.deepEqual(errors(r), [], `${code} -> errors`);
+    assert.deepEqual(outputs(r), expected, code);
+  };
+  await expectJsErr(`console.log(Date(0).toLocaleDateString());`, /は関数ではありません（文字列にそのメソッドはありません）/, "TypeError");
+  await expectJsErr(`console.log(Date(0).toLocaleTimeString());`, /は関数ではありません（文字列にそのメソッドはありません）/, "TypeError");
+  await expectJsOut(`console.log(Date(0).toLocaleString());`, ["実行時に決まる：実行時のオブジェクトのメソッド toLocaleString の結果"]);
+  await expectJsErr(`console.log(Date(0).toLocaleDateString("en-US"));`, /は関数ではありません（文字列にそのメソッドはありません）/, "TypeError");
+  await expectJsErr(`console.log(Date(0).toLocaleTimeString("en-US"));`, /は関数ではありません（文字列にそのメソッドはありません）/, "TypeError");
+  // toLocaleString は文字列自身のメソッドでありロケール引数は結果に
+  // 影響しないため、"en-US" を渡しても未確定文字列が返る（実 JS どおり）。
+  await expectJsOut(`console.log(Date(0).toLocaleString("en-US"));`, ["実行時に決まる：実行時のオブジェクトのメソッド toLocaleString の結果"]);
+  const r = await run("javascript", `console.log(Date(0).getHours());`);
+  // errors() は "category:message" 形式の文字列を返す（本ファイルの
+  // expectJsErr と同じ規約）。FIX95-A2F2 是正：前任の .category 参照は
+  // 文字列に対して undefined になり常に落ちていたため規約へ合わせた。
+  assert.ok(errors(r)[0]?.startsWith("TypeError:"), JSON.stringify(errors(r)));
+  assert.match(errors(r)[0], /は関数ではありません（文字列にそのメソッドはありません）/);
 });
 
 /* ---------- F7: scan が有効カタログ（__catalogReference）を参照 ---------- */

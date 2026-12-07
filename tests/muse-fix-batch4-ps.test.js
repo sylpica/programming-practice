@@ -82,17 +82,35 @@ test("batch4-ps R25-N2 expected-error fixture stops in the simulator (native pai
 const HOST_TEXT =
   /Maximum call stack size exceeded|Cannot read properties|could not be cloned|MARKER/;
 test("batch4-ps R25-N3 circular hashtable no longer leaks the host RangeError", () => {
+  // 再裁定への追随（バッチ53統合 §3.2＋第10試行 SMALL-PS-R11-02）：
+  // §3.2 の裁定範囲は「循環を含むハッシュ表の表示を汎用エラーへ
+  // 落とす」ことのみで、生成・参照の全損は裁定範囲外と確定した。
+  // バッチ54 PS レーンの是正により、生成・メンバー参照・後続処理は
+  // 実 PowerShell どおり正常動作し、表示経路のみ汎用エラー（パス内
+  // エラーとして残る）。旧ピンは「生成だけでトップレベル汎用
+  // エラー停止」という裁定範囲外の仕様を固定していたため更新する。
+  // ホスト例外（RangeError 等）が漏れないという本題は不変。
   for (const code of [
     '$h=@{}; $h["self"]=$h',
     '$h=@{}; $g=@{}; $h["g"]=$g; $g["h"]=$h',
     '$h=@{}; $h["self"]=$h; Write-Output $h["a"]',
   ]) {
     const r = run(code);
-    assert.ok(r.error, code + " はトップレベルで停止すべき");
-    assert.doesNotMatch(r.error.message, HOST_TEXT, code);
-    assert.notEqual(r.error.category, "SyntaxError", code);
-    assert.match(r.error.message, /処理中に予期しないエラーが発生しました/, code);
+    assert.deepEqual(errors(r), [], code + " は生成・参照では停止しない");
+    assert.ok(!r.error, code + " はトップレベルで停止しない");
   }
+  // メンバー参照の値は従来どおり返る（対照）。
+  expectOut('$h=@{a=1}; $h["self"]=$h; Write-Output $h["a"]', [["1"]]);
+  // 表示経路のみ汎用エラー：トップレベル停止ではなくパス内エラー。
+  const disp = run('$h=@{}; $h["self"]=$h; $h');
+  assert.ok(!disp.error, "表示はトップレベル停止ではない");
+  assert.ok(errors(disp).length > 0, "表示はパス内エラーで停止すべき");
+  assert.doesNotMatch(errors(disp)[0].message, HOST_TEXT);
+  assert.notEqual(errors(disp)[0].category, "SyntaxError");
+  assert.match(
+    errors(disp)[0].message,
+    /処理中に予期しないエラーが発生しました/,
+  );
 });
 test("batch4-ps R25-N3 model-boundary host exceptions are converted", () => {
   const nul = d.simulate("Write-Output 1", null);

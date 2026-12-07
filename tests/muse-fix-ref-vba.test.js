@@ -74,12 +74,18 @@ test("ref-r22 VBA: every new name resolves through usedReferences (scan)", () =>
 
 test("ref-r22 VBA: bare built-in examples keep runtime-determined semantics", async () => {
   // 括弧なし組み込みは暗黙変数ではなく「実行時に決まる値」になる（RG-24 と同じ扱い）
-  for (const name of ["Time", "Rnd", "Timer", "Command", "CurDir", "FreeFile", "DoEvents", "IMEStatus"]) {
+  // E11: CurDir／FreeFile はメモリ内ファイルモデルで値が確定するため除外した
+  for (const name of ["Time", "Rnd", "Timer", "Command", "DoEvents", "IMEStatus"]) {
     const r = await vba.simulate(`x = ${name}`, structuredClone(vba.model.defaults));
     assert.deepEqual(errors(r), [], name);
     assert.equal(r.paths[0].groups[0].entries.length, 1, name + " must not create a phantom variable");
     assert.match(r.paths[0].groups[0].entries[0][1], /実行時に決まる/, name);
   }
+  // E11: 括弧なしでもモデルの値が返る（CurDir は現在のフォルダ、FreeFile は空き番号）
+  const cd = await vba.simulate("x = CurDir", structuredClone(vba.model.defaults));
+  assert.equal(cd.paths[0].groups[0].entries[0][1], "C:\\");
+  const ff = await vba.simulate("x = FreeFile", structuredClone(vba.model.defaults));
+  assert.equal(ff.paths[0].groups[0].entries[0][1], "1");
 });
 
 test("ref-r22 VBA: Replace caution and syntax match the 3-6 argument implementation", async () => {

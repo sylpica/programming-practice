@@ -346,6 +346,11 @@ function makeHarness() {
     // アサーションは変更していない。
     "refSearchText",
     "renderResultNotes",
+    // バッチ52: renderRefs／fullRefs が refLevelMatches（レベル絞り込み）を
+    // 呼ぶようになったための追従。あわせて renderResultNotes は単一モード化で
+    // mode を参照しなくなった（抽出側の mode 宣言は無害なため残置）。
+    // アサーションは変更していない。
+    "refLevelMatches",
   ];
   const factory = new Function(
     "document",
@@ -543,8 +548,24 @@ test("R29-N5 rendering code consults supported on all three surfaces", () => {
   assert.ok(appSource.includes("function applyReferenceOnlyMark(button, r)"));
   const renderRefsBody = appSource.slice(appSource.indexOf("function renderRefs()"));
   assert.ok(renderRefsBody.slice(0, 600).includes("applyReferenceOnlyMark(b, r)"));
-  const updateUsedBody = appSource.slice(appSource.indexOf("function updateUsed()"));
-  assert.ok(updateUsedBody.slice(0, 1200).includes("applyReferenceOnlyMark("));
+  // バッチ105 CP4 ピン付け直し（裁定 fix105-gate-adjudge-report §3 の推奨形）:
+  // 従来は updateUsed 先頭1200文字の窓で形状をピンしていたが、バッチ105 B の
+  // DUI-R33-02 是正が updateUsed 先頭部へ inventoryMap／droppedNames
+  // （約380文字）を挿入し、呼び出し位置が 853→1233文字目へ移動して窓から
+  // 外れた。振る舞い（チップへのマーク付与）は実描画テスト群
+  // （used chips 系）で保持されているため、形状ピンは窓ではなく
+  // 「updateUsed 本体内でチップ生成時に applyReferenceOnlyMark を呼ぶこと」
+  // へ付け直す。
+  const updateUsedStart = appSource.indexOf("function updateUsed()");
+  const updateUsedBody = appSource.slice(
+    updateUsedStart,
+    appSource.indexOf("\nfunction ", updateUsedStart + 1),
+  );
+  const chipLoop = updateUsedBody.slice(
+    updateUsedBody.indexOf("for (let name of names)"),
+  );
+  assert.ok(chipLoop.includes('el("button", name, "chip")'));
+  assert.ok(chipLoop.includes("applyReferenceOnlyMark("));
   const explanationBody = appSource.slice(
     appSource.indexOf("function renderExplanation(t)"),
   );

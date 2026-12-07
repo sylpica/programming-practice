@@ -185,12 +185,14 @@ for (const [label, code, want] of FMT_OK) {
     assert.equal(errText(r), "");
   });
 }
-test("N28: format() invalid spec is catchable as ValueError; valid-but-unsupported 'g' stays unknown, not an error", async () => {
+test("N28: format() invalid spec is catchable as ValueError; 'g' computes exactly (batch72)", async () => {
   const r = await run("try:\n    print(format(5, 'q'))\nexcept ValueError:\n    print('ve-caught')");
   assert.deepEqual(outputs(r), ["ve-caught"]);
+  // バッチ72（UC-G01-R28-04 是正）で誤ピンを訂正：'g' は未確定表示でなく
+  // 実 CPython どおりの確定値を返す（旧ピンは未対応だった頃の固定）。
   const rg = await run("print(format(5.5, 'g'))");
   assert.equal(errText(rg), "");
-  assert.ok(outputs(rg)[0].includes("実行時に決まる"), "g is valid but unsupported: must stay honestly unknown");
+  assert.deepEqual(outputs(rg), ["5.5"]);
   const rf = await run("print(f'{5:q}')");
   assert.match(errText(rf), /ValueError/);
 });
@@ -198,7 +200,9 @@ test("N28: format() invalid spec is catchable as ValueError; valid-but-unsupport
 // ---------- N29（R30F01B-N4）：type() の3引数形 ----------
 test("N29: type('A', (), {}) creates a class; type(A()) reports it (finding's repro)", async () => {
   const r = await run("A = type('A', (), {})\nprint(type(A()))");
-  assert.deepEqual(outputs(r), ["<class 'A'>"]);
+  // PYENGINE-R14-03 是正に伴う誤ピンの訂正：実 CPython 3.12.3 では
+  // type() 生成クラスも <class '__main__.A'> と表示される
+  assert.deepEqual(outputs(r), ["<class '__main__.A'>"]);
   assert.equal(errText(r), "");
 });
 test("N29: attributes from the namespace dict are readable on class and instance", async () => {

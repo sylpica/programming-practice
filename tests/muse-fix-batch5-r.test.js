@@ -80,12 +80,19 @@ test("R26-N6 assignment target is named before the right-hand side is read", asy
 });
 
 test("R26-N6 compound assignment and for-loop variables are also rejected", async () => {
+  // バッチ53統合裁定：XP-R10-02（実 R 4.3.3 で複合代入 += 自体が構文エラー）
+  // により、R の += 等は構文レベルで未対応として停止するのが実 R に一致する。
+  // R26-N6 の保護意図（予約定数が変数化しないこと）は、構文拒否＋幻影変数
+  // 不在の形で維持する。<−／= 形の名指し拒否は従来どおり。
   for (const code of ["NA += 1", "NA_integer_ += 1", "Inf -= 1", "NaN *= 2"]) {
-    const errs = await errOf(code);
+    const r = await run(code);
+    const errs = [r.error, ...(r.paths || []).map((p) => p.error)].filter(Boolean);
     assert.ok(
-      errs.some((e) => e.message.includes("代入先が不正です")),
+      errs.some((e) => e.message.includes("この構文は説明に対応していません")),
       code + " -> " + JSON.stringify(errs),
     );
+    for (const p of r.paths || [])
+      assert.ok(!("NA" in (p.vars || {})), code + " left a phantom variable");
   }
   for (const name of ["NA", "TRUE", "NA_character_"]) {
     const errs = await errOf(`for (${name} in 1:2) print(${name})`);

@@ -159,7 +159,9 @@ test("batch9-docs DEV-4: DEVELOPMENT.md final counts paragraph matches per-kind 
   assert.equal(num(sum[1]), REF_TOTAL);
   assert.equal(num(sum[2]), SUPPORTED);
   assert.equal(num(sum[3]), REF_ONLY);
-  const tpl = para.match(/テンプレートは全([\d,]+)件（新種([\d,]+)件：基礎(\d+)・実践(\d+)・応用(\d+)）/);
+  // 修正バッチ65の擬似言語テンプレート拡張で、段階に「高度」が加わった
+  // （サンプル問題セットの難問4件）。照合形も高度を含む形へ拡張した。
+  const tpl = para.match(/テンプレートは全([\d,]+)件（新種([\d,]+)件：基礎(\d+)・実践(\d+)・応用(\d+)・高度(\d+)）/);
   assert.ok(tpl, "最終段落のテンプレート記述が見つからない");
   const pseudo = perKind.get("pseudo");
   assert.equal(num(tpl[1]), TPL_TOTAL);
@@ -167,6 +169,7 @@ test("batch9-docs DEV-4: DEVELOPMENT.md final counts paragraph matches per-kind 
   assert.equal(num(tpl[3]), pseudo.levels["基礎"] || 0);
   assert.equal(num(tpl[4]), pseudo.levels["実践"] || 0);
   assert.equal(num(tpl[5]), pseudo.levels["応用"] || 0);
+  assert.equal(num(tpl[6]), pseudo.levels["高度"] || 0);
   const glo = para.match(/用語集は全([\d,]+)件（新種([\d,]+)語）/);
   assert.ok(glo, "最終段落の用語集記述が見つからない");
   assert.equal(num(glo[1]), GLOSS_TOTAL);
@@ -250,11 +253,16 @@ test("batch9-docs PRG-4: PROGRESS.md pseudo-addition bullet totals match measure
 
 // ---------- [PRG-5] 最後の現在の状態 bullet ----------
 test("batch9-docs PRG-5: PROGRESS.md latest current-state bullet matches measurements", () => {
-  const lines = prog.split("\n").filter((l) => l.includes("現在の状態（"));
+  // バッチ53 DOCS-R10-2：従来は「現在の状態（」を含む行の最後を取り、
+  // 本文中の「修正バッチ51時点から不変」への部分一致で偽合格していた。
+  // 見出し部（- **現在の状態（修正バッチN 時点）**）への正規表現マッチで
+  // bullet を特定し、バッチ番号そのものを照合する。
+  const headingRe = /^\s*-\s+\*\*現在の状態（修正バッチ(\d+) 時点）\*\*/;
+  const lines = prog.split("\n").filter((l) => headingRe.test(l));
   assert.ok(lines.length >= 2, "現在の状態 bullet が想定より少ない");
   const last = lines[lines.length - 1];
-  // ピンは最新バッチへ追従させる（修正バッチ21＝高度モード統合第8弾で更新）。
-  assert.ok(last.includes("修正バッチ21"), "最後の現在の状態 bullet は修正バッチ21時点のもののはず");
+  // ピンは最新バッチへ追従させる（修正バッチ108＝収束後の記録工程で更新。数値列は基礎側の実測と一致）。
+  assert.equal(num(last.match(headingRe)[1]), 108, "最後の現在の状態 bullet は修正バッチ108時点のもののはず");
   const m = last.match(/全(\d+)種類、([\d,]+)教材、([\d,]+)リファレンス（対応([\d,]+)／参照専用([\d,]+)）、用語集([\d,]+)件/);
   assert.ok(m, "最後の現在の状態 bullet の数値列が見つからない");
   assert.equal(num(m[1]), kinds);

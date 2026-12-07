@@ -66,7 +66,11 @@ test("R28-N22: unchecked caution states CS0221 for casts and CS0031 only for imp
   assert.ok(row.caution.includes("CS0031"), row.caution);
   assert.ok(row.caution.includes("暗黙の定数変換だけは unchecked でも"), row.caution);
   assert.ok(!row.caution.includes("範囲外の定数変換は unchecked でも CS0031 で拒否されます"), row.caution);
-  assert.ok(row.caution.includes("モデルの制限"), row.caution);
+  // バッチ55（XPARSE-R12-02）の統合追随：定数式オーバーフローの「モデルの制限」は
+  // 実 csc 実測に基づき撤廃され、文面は「このモデルでも実 C# どおり」へ変わった。
+  assert.ok(row.caution.includes("このモデルでも"), row.caution);
+  assert.ok(row.caution.includes("実 C# どおり"), row.caution);
+  assert.ok(!row.caution.includes("モデルの制限"), row.caution);
 });
 
 // ---------- R28-N19：多次元配列 ----------
@@ -161,10 +165,11 @@ test("R28-N23: C/C++ model-memory group uses inf/-inf/nan matching output and me
   assert.equal(JSON.parse(JSON.stringify(arr.paths[0].model.memory))["object-1"].values[0], "inf");
   const cpp = await run("cpp", cppMain("double v = 0.0/0.0; std::cout << v;"));
   assert.ok(memGroup(cpp)[0][1].includes('"nan"'), JSON.stringify(memGroup(cpp)));
-  // C# は従来どおり Infinity 表記で一致する。
+  // C# は ja-JP の "∞" 表記で出力とメモリ表示が一致する
+  // （実 .NET 8.0.428 の ja-JP 実測で是正。旧ピンは不変文化圏の形）。
   const cs = await run("csharp", "double v = 1.0/0.0; Console.WriteLine(v);");
-  assert.deepEqual(outputs(cs), [["Infinity"]]);
-  assert.ok(memGroup(cs)[0][1].includes('"Infinity"'), JSON.stringify(memGroup(cs)));
+  assert.deepEqual(outputs(cs), [["∞"]]);
+  assert.ok(memGroup(cs)[0][1].includes('"∞"'), JSON.stringify(memGroup(cs)));
   // 有限値の表示は変わらない。
   const finite = await run("c", cMain('double v = 1.5; printf("%f", v);'));
   assert.ok(memGroup(finite)[0][1].includes("1.5"), JSON.stringify(memGroup(finite)));

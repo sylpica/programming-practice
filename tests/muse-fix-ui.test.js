@@ -193,7 +193,7 @@ test("RG-29 scan of all template intros: preserve legacy links and reject mid-wo
     }
   }
   assert.equal(templates, definitions.reduce((n,d)=>n+d.templates.length,0));
-  assert.equal(legacyTemplates,96);
+  assert.equal(legacyTemplates,137);
   assert.equal(midWord, 0);
   // RG-58 で let／const／var の項目が増え、解説文からのリンクが4件増えた（83→87）。
   // リファレンス完全性修正（RG-116〜RG-135）で A_Index／PI／return／TypeError／$／NA の
@@ -202,7 +202,12 @@ test("RG-29 scan of all template intros: preserve legacy links and reject mid-wo
   // 第16種 IPA擬似言語の追加（MUSE-ADD-PSEUDO）で、照合対象の種類に pseudo が加わり
   // テンプレート8件が legacy 側へ移った（88→96）。intro 中の正当な言及（÷／mod／for／
   // while／未定義の値）がリンク化されて9件増えた（94→103）。
-  assert.equal(legacyLinks, 103);
+  // 修正バッチ65の擬似言語テンプレート拡張（8→49件）で legacy 側テンプレートが
+  // 41件増えた（96→137）。新規テンプレートの intro 中の正当な言及がリンク化されて
+  // 16件増えた（103→119）。
+  // 修正バッチ73（G09-R30-01／02 是正）で ImageJ ROI 雛形と tpl-csv の
+  // 文面に正当な言及が増え、リンクが2件増えた（119→121）。
+  assert.equal(legacyLinks, 121);
   assert.ok(total >= legacyLinks);
 });
 

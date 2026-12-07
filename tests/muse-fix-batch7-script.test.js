@@ -66,9 +66,16 @@ test("R28-N1: logical, multiplicative, comparison and ternary continuations", as
   const pow = await ahk("x := 2\n** 3\nMsgBox x");
   assert.deepEqual(errors(pow), []);
   assert.deepEqual(outputs(pow), [["8"]]);
+  // バッチ50統合で訂正（弱体化ではない）：本ケースは AHK に二項 % が
+  // ある前提の誤ピンだった。AutoHotkey v2 の公式演算子表に二項 % は
+  // 存在せず（% は参照外しのみ。剰余は Mod()）、第7試行 SMALL-REST が
+  // 一次情報で確定して名前指し停止へ是正した（RG-807）。継続行の形も
+  // 同じ演算子であるため、同じ名前指し停止になるのが正しい。
   const mod = await ahk("x := 7\n% 3\nMsgBox x");
-  assert.deepEqual(errors(mod), []);
-  assert.deepEqual(outputs(mod), [["1"]]);
+  assert.deepEqual(errors(mod), [
+    "未対応:未対応：AutoHotkeyに % 演算子はありません（剰余は Mod() を使います）",
+  ]);
+  assert.deepEqual(outputs(mod), [[]]);
 });
 test("R28-N1: comma continuation joins a multi-statement line; word operator continues a condition", async () => {
   const comma = await ahk("x := 1\n, y := 2\nMsgBox x + y");

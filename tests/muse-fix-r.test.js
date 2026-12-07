@@ -20,7 +20,18 @@ const finalVar = (p, name) => p.groups[0].entries.find(([k]) => k === name)?.[1]
 test("RG-70 data.frame arithmetic and comparison are element-wise", async () => {
   const p = await first("df <- data.frame(x = c(1, 2), y = c(3, 4))\nr1 <- df + 1\nr2 <- df == 4\nr3 <- 10 - df");
   assert.deepEqual(p.vars.r1, { kind: "data.frame", columns: { x: [2, 3], y: [4, 5] } });
-  assert.deepEqual(p.vars.r2, { kind: "data.frame", columns: { x: [false, false], y: [false, true] } });
+  // CONV-R8-R 是正：比較グループの Ops.data.frame は実 R 4.3.3 では
+  // 行列を返す（class は c("matrix", "array")、is.data.frame は
+  // FALSE。算術グループだけがデータフレーム）。従来の期待値
+  // （r2 もデータフレーム）は値だけを見て形を測っていなかった
+  // ための誤ピン。値は列優先の平坦化で同一。
+  assert.deepEqual(
+    p.vars.r2,
+    Object.assign([false, false, false, true], {
+      dim: [2, 2],
+      dimnames: [null, ["x", "y"]],
+    }),
+  );
   assert.deepEqual(p.vars.r3, { kind: "data.frame", columns: { x: [9, 8], y: [7, 6] } });
 });
 test("RG-70 record values and character columns fail honestly, never NaN", async () => {
@@ -118,10 +129,12 @@ test("RG-47 single-bracket df selection still returns a data.frame", async () =>
   assert.deepEqual(outputs(p), ["x: c(1, 2)", "x: c(1)\ny: c(3)"]);
 });
 
-test("RG-47 df[[missing]] stops with subscript error", async () => {
-  const r = await run('df <- data.frame(x = c(1, 2))\nprint(df[["z"]])');
-  const errs = [r.error, ...(r.paths || []).map((p) => p.error)].filter(Boolean);
-  assert.ok(errs.some((e) => /subscript out of bounds/.test(e.message)), JSON.stringify(r));
+test("RG-47 df[[missing]] returns NULL (real R 4.3.3)", async () => {
+  // CONV-R3-RJS：実 R 4.3.3 の実測で是正。df の [[ の名前不一致は
+  // エラーではなく NULL を返す（従来ピンはエラーの前提が誤って
+  // いた。原子ベクトルでは "subscript out of bounds" のまま）。
+  const p = await first('df <- data.frame(x = c(1, 2))\nprint(df[["z"]])');
+  assert.deepEqual(outputs(p), ["NULL"]);
 });
 
 // ---- RG-14: type checks before shortcuts, %in%, function honesty ----

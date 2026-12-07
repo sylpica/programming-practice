@@ -152,8 +152,10 @@ test("RG-11 suffixes and long long declarations leave no phantom variables", asy
   const p = await first("c", String.raw`int main(){ long long x = 5; printf("%d", (int)x); return 0; }`);
   assert.equal(output(p), "5");
   assert.ok(!("long" in p.vars), "phantom variable 'long' must not exist");
-  await expectError("csharp", `decimal d = 1.5m;`, /decimal/);
-  await expectError("csharp", `Console.WriteLine(1.5m);`, /decimal リテラル/);
+  // 拡張フェーズ3 ブロックY2：decimal リテラル（m 接尾辞）は値として
+  // 実装した（実 dotnet 8.0.428 実測。EXP3-Y2.md）。
+  assert.equal(output(await first("csharp", `decimal d = 1.5m;\nConsole.WriteLine(d);`)), "1.5");
+  assert.equal(output(await first("csharp", `Console.WriteLine(1.5m);`)), "1.5");
 });
 
 // ---------- RG-40: C++ std::string model ----------

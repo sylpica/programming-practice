@@ -161,7 +161,8 @@ test("R25-N1: raise of builtin exceptions, aliases and re-raise keep working", a
   assert.match(errText(r), /ValueError：x/);
   // 名前解決：新規収載名も組み込みとして解決される（NameError にならない）
   assert.deepEqual(outputs(await run("print(isinstance(5, MemoryError))")), [["False"]]);
-  assert.deepEqual(outputs(await run("print(MemoryError)")), [["組み込み関数 MemoryError"]]);
+  // PYENGINE-R14-03 是正に伴う誤ピンの訂正：実 CPython 3.12.3 では <class 'MemoryError'>
+  assert.deepEqual(outputs(await run("print(MemoryError)")), [["<class 'MemoryError'>"]]);
 });
 
 test("R25-N1: explicitly raised SyntaxError family is catchable, parse errors are not", async () => {

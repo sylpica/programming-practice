@@ -49,7 +49,9 @@ async function ok(body, expected, label) {
 /* ---------- (4) C++ 修飾名チェーンの名指し停止 ---------- */
 
 test("A8 cpp: 入れ子名前空間の名前は完全名で名指し停止する", async () => {
-  await ng(`std::vector<int> v = {3,1,2}; std::ranges::sort(v);`, /std::ranges::sort は未対応です/, "ranges::sort");
+  // E7（拡張ブロック）で std::ranges の主要アルゴリズム（述語・射影なし形）
+  // が対応化されたため、ranges::sort は名指し停止ではなく正例で確認する。
+  await ok(`std::vector<int> v = {3,1,2}; std::ranges::sort(v); std::cout << v[0] << v[1] << v[2];`, "123", "ranges::sort");
   await ng(`std::vector<int> v = {3,1,2}; std::ranges::views::iota(0, 3);`, /std::ranges::views::iota は未対応です/, "views::iota");
   await ng(`std::vector<int> v = {3,1,2}; std::sort(std::execution::par, v.begin(), v.end());`, /std::execution::par は未対応です/, "execution::par");
   await ng(`std::filesystem::path p = "/a/b.txt"; std::cout << p.filename();`, /std::filesystem::path は未対応です/, "filesystem::path");
@@ -95,17 +97,23 @@ test("A8 cpp: 従来どおり動く形は壊れていない（チェーン検査
   // 利用者型の宣言は宣言自体の文言が優先される（チェーン検査は譲る）
   const r = await run("cpp", cpp(`enum class Color { Red, Green }; std::cout << (int)Color::Green;`));
   assert.ok(errs(r).some((e) => /型 enum の宣言は未対応です/.test(e)), JSON.stringify(errs(r)));
-  // ジェネリック型・関数オブジェクト・関数名指しは従来文言のまま
-  await ng(`std::map<int, int> m; m[1] = 2;`, /ジェネリック型 map<\.\.\.> の宣言は未対応です/, "map decl");
-  await ng(`std::vector<int> v = {1,2,3}; std::transform(v.begin(), v.end(), v.begin(), std::negate<int>());`, /関数オブジェクト/, "functor form");
+  // ジェネリック型・関数名指しは従来文言のまま
+  // （X3 で値モデルを実装した map は宣言できるようになったため、
+  // 名指し停止の例は対象外の list に替える。関数オブジェクトは Y3 で
+  // 構築・適用を実装したため、下の functor form は実行できる形へ変更）
+  await ok(`std::map<int, int> m; m[1] = 2; std::cout << m[1];`, "2", "map decl");
+  await ng(`std::list<int> l;`, /ジェネリック型 list<\.\.\.> の宣言は未対応です/, "list decl");
+  // Y3（拡張フェーズ3）：関数オブジェクトの構築と transform への適用を
+  // 実装した（実 g++ 13.3 照合済み）。従来の名指し停止は解消。
+  await ok(`std::vector<int> v = {1,2,3}; std::transform(v.begin(), v.end(), v.begin(), std::negate<int>()); std::cout << v[0] << v[1] << v[2];`, "-1-2-3", "functor form");
 });
 
 /* ---------- (5) クラステンプレート宣言の名指し停止 ---------- */
 
-test("A8 cpp: optional 等のクラステンプレート宣言は型名で名指し停止する", async () => {
-  await ng(`std::optional<int> o = 5;`, /ジェネリック型 optional<\.\.\.> の宣言は未対応です/, "optional init");
-  await ng(`std::optional<int> o;`, /ジェネリック型 optional<\.\.\.> の宣言は未対応です/, "optional decl");
-  await ng(`std::tuple<int, int> t = {1, 2};`, /ジェネリック型 tuple<\.\.\.> の宣言は未対応です/, "tuple decl");
+test("A8 cpp: optional／tuple は宣言でき、未実装のクラステンプレートは型名で名指し停止する", async () => {
+  // X3（拡張フェーズ2）：optional／tuple は値モデルを実装した。
+  await ok(`std::optional<int> o = 5; std::cout << *o;`, "5", "optional init");
+  await ok(`std::tuple<int, int> t = {1, 2}; std::cout << std::get<0>(t) << std::get<1>(t);`, "12", "tuple decl");
   await ng(`std::shared_ptr<int> sp;`, /ジェネリック型 shared_ptr<\.\.\.> の宣言は未対応です/, "shared_ptr decl");
   await ng(`std::basic_string<char> s = "ab";`, /ジェネリック型 basic_string<\.\.\.> の宣言は未対応です/, "basic_string decl");
 });
@@ -129,9 +137,19 @@ test("A8 cpp data: vector/pair は実装どおり対応、pair の syntax は宣
   }
   assert.equal(byName.get("std::pair").syntax, "template< class T, class U > struct pair;");
   // 件数は是正分だけ動く（合成総数 4,948 = 基礎33＋高度4,915。
-  // 高度側は対応 274→288／未対応 4,641→4,627、基礎33は全て対応）
+  // 高度側は対応 274→288／未対応 4,641→4,627、基礎33は全て対応。
+  // E7（2026-11-19）で高度側が対応 288→532／未対応 4,627→4,383 に動いた。
+  // X3（2026-11-20、拡張フェーズ2）で高度側が対応 532→964／未対応
+  // 4,383→3,951 に動いた＝クラス値モデル432件の対応化）
+  // Y3（2026-11-20、拡張フェーズ3）で高度側が対応 964→1,138／未対応
+  // 3,951→3,777 に動いた＝<cstdio>・アルゴリズム・関数オブジェクト・
+  // ポインタ・デストラクタ・variant の174件の対応化）
+  // Y3B（2026-11-20、拡張フェーズ3追加）で高度側が対応 1,138→1,198／
+  // 未対応 3,777→3,717 に動いた＝述語形アルゴリズム・transform 系・
+  // <functional> ラッパ・探索子・optional::transform の60件の対応化）
+  // バッチ53 CFAM-CC-14：fread/fwrite 系4件を対応へ反転（対応 +4／未対応 −4）。
   assert.deepEqual(countByStatus(merged.reference), {
-    total: 4948, supported: 321, unsupported: 4627, unverified: 0,
+    total: 4948, supported: 1235, unsupported: 3713, unverified: 0,
   });
 });
 
@@ -158,9 +176,9 @@ test("A8 text: 定義域外を例示していた数学項目の example が定�
   const byName = new Map(merged.reference.map((r) => [r.name, r]));
   assert.equal(byName.get("std::acosh").example, "double r = std::acosh(1.5);");
   assert.equal(byName.get("std::acoshf").example, "float r = std::acoshf(1.5);");
-  assert.equal(byName.get("std::acosl").example, "long double r = std::acosl(0.5);");
-  assert.equal(byName.get("std::asinl").example, "long double r = std::asinl(0.5);");
-  assert.equal(byName.get("std::atanhl").example, "long double r = std::atanhl(0.5);");
+  assert.equal(byName.get("std::acosl").example, "double r = std::acosl(0.5);"); // E7で対応化され、実行可能な double 宣言形になった
+  assert.equal(byName.get("std::asinl").example, "double r = std::asinl(0.5);"); // E7で対応化され、実行可能な double 宣言形になった
+  assert.equal(byName.get("std::atanhl").example, "double r = std::atanhl(0.5);"); // E7で対応化され、実行可能な double 宣言形になった
   // 対応項目 acosh の例は実値どおり実行できる（g++ 実値 0.9624236… の表示丸め）
   await ok(`double r = std::acosh(1.5); std::cout << r;`, "0.962424", "acosh(1.5)");
 });

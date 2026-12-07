@@ -113,7 +113,7 @@ test("gloss: totals and structural sanity across all types", () => {
     javascript: 5,
     cmd: 7,
     powershell: 7,
-    pseudo: 13,
+    pseudo: 16,
   };
   let total = 0;
   for (const d of definitions) {
@@ -128,5 +128,5 @@ test("gloss: totals and structural sanity across all types", () => {
       seen.add(word);
     }
   }
-  assert.equal(total, 139); // 124 + R7-56（修正バッチ13）の追加15箇所
+  assert.equal(total, 142); // 124 + R7-56（修正バッチ13）の追加15箇所 + 拡張E0 擬似言語1語（演算子の優先順位）+ fix95 R33-40 擬似言語2語（再帰／スタック）
 });

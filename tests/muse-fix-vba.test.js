@@ -100,12 +100,16 @@ test("RG-27 Select Case path labels contain no internal accumulation expression"
 
 // ---- RG-24: 括弧なし組み込み関数参照が暗黙変数にならない ----
 test("RG-24 bare built-in references resolve as runtime-determined values", () => {
-  for (let fn of ["Time", "Rnd", "Timer", "Command", "CurDir", "FreeFile", "DoEvents", "IMEStatus"]) {
+  // E11: CurDir／FreeFile はメモリ内ファイルモデルで値が確定するため、
+  // 未確定値の一覧からは外し、確定値であることを別に固定する。
+  for (let fn of ["Time", "Rnd", "Timer", "Command", "DoEvents", "IMEStatus"]) {
     let p = path(`x = ${fn}`);
     assert.equal(p.vars.x?.kind, "unknown", fn);
     // 幻の変数が最終状態に現れない
     assert.deepEqual(Object.keys(p.vars), ["x"], fn);
   }
+  assert.equal(path("x = CurDir").vars.x, "C:\\");
+  assert.equal(path("x = FreeFile").vars.x, 1);
   // trace でも「実行時に決まる」として表示される
   let p = path("x = Time");
   assert.ok(p.trace.some((t) => /実行時に決まる/.test(t.text)));
