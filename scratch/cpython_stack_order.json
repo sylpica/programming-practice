@@ -1,0 +1,100 @@
+{
+ "noargop+float oparg (6, 2.0)": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode does not permit oparg but oparg was specified"
+ ],
+ "invalid noarg + bad jump (6, jump=x)": [
+  "exc",
+  "ValueError",
+  "stack_effect: jump must be False, True or None"
+ ],
+ "invalid argop no oparg (111)": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode requires oparg but oparg was not specified"
+ ],
+ "invalid argop + oparg (111, 0)": [
+  "exc",
+  "ValueError",
+  "invalid opcode or oparg"
+ ],
+ "invalid noarg (6)": [
+  "exc",
+  "ValueError",
+  "invalid opcode or oparg"
+ ],
+ "invalid noarg + oparg (6, 0)": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode does not permit oparg but oparg was specified"
+ ],
+ "op89": [
+  "val",
+  -1
+ ],
+ "op89+oparg": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode does not permit oparg but oparg was specified"
+ ],
+ "op90": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode requires oparg but oparg was not specified"
+ ],
+ "op90+oparg0": [
+  "val",
+  -1
+ ],
+ "op100 bad jump + oparg": [
+  "exc",
+  "ValueError",
+  "stack_effect: jump must be False, True or None"
+ ],
+ "op100 jump=1": [
+  "exc",
+  "ValueError",
+  "stack_effect: jump must be False, True or None"
+ ],
+ "neg opcode -1": [
+  "exc",
+  "ValueError",
+  "invalid opcode or oparg"
+ ],
+ "neg opcode -1 oparg": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode does not permit oparg but oparg was specified"
+ ],
+ "oparg str": [
+  "exc",
+  "TypeError",
+  "'str' object cannot be interpreted as an integer"
+ ],
+ "opcode str": [
+  "exc",
+  "TypeError",
+  "'str' object cannot be interpreted as an integer"
+ ],
+ "oparg None explicitly (100, None)": [
+  "exc",
+  "ValueError",
+  "stack_effect: opcode requires oparg but oparg was not specified"
+ ],
+ "3 positional": [
+  "exc",
+  "TypeError",
+  "stack_effect() takes at most 2 positional arguments (3 given)"
+ ],
+ "oparg kwarg": [
+  "exc",
+  "TypeError",
+  "'oparg' is an invalid keyword argument for stack_effect()"
+ ],
+ "0 args": [
+  "exc",
+  "TypeError",
+  "stack_effect() takes at least 1 positional argument (0 given)"
+ ]
+}

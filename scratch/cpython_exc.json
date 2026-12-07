@@ -1,0 +1,506 @@
+{
+ "cmath.log(0)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.log(0+0j)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.log(-0.0+0j)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.log10(0)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.log(8, 2)": [
+  "complex",
+  [
+   "4008000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.log(8, 1)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.log(8, 0)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.log(8, -2)": [
+  "complex",
+  [
+   "3fc1d34db13ef34e",
+   "bfe432a23ab8f520"
+  ]
+ ],
+ "cmath.log(8, 0.5)": [
+  "complex",
+  [
+   "c008000000000000",
+   "8000000000000000"
+  ]
+ ],
+ "cmath.log(1+1j, 2)": [
+  "complex",
+  [
+   "3fe0000000000000",
+   "3ff22123045b5dec"
+  ]
+ ],
+ "cmath.log(1+1j, 1+1j)": [
+  "complex",
+  [
+   "3ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.log(0, 2)": [
+  "complex",
+  [
+   "fff0000000000000",
+   "nan"
+  ]
+ ],
+ "cmath.log(100, 10)": [
+  "complex",
+  [
+   "4000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.log(1e300, 10)": [
+  "complex",
+  [
+   "4072bfffffffffff",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.log(-8, 2)": [
+  "complex",
+  [
+   "4008000000000000",
+   "40122123045b5dec"
+  ]
+ ],
+ "cmath.exp(1000)": [
+  "exc",
+  "OverflowError: math range error"
+ ],
+ "cmath.exp(1000+1000j)": [
+  "exc",
+  "OverflowError: math range error"
+ ],
+ "cmath.exp(709)": [
+  "complex",
+  [
+   "7fdd422d2be5dc9b",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.exp(710)": [
+  "exc",
+  "OverflowError: math range error"
+ ],
+ "cmath.exp(-1000)": [
+  "complex",
+  [
+   "0000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.exp(0+1000j)": [
+  "complex",
+  [
+   "3fe1ff026793f1bb",
+   "3fea75cc150a206b"
+  ]
+ ],
+ "cmath.exp(0+1e308j)": [
+  "complex",
+  [
+   "bfec859a523ff229",
+   "3fdd0472b6b4d936"
+  ]
+ ],
+ "cmath.exp(float(\"inf\"))": [
+  "complex",
+  [
+   "7ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.exp(float(\"-inf\"))": [
+  "complex",
+  [
+   "0000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.exp(complex(float(\"inf\"), 0))": [
+  "complex",
+  [
+   "7ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.exp(complex(0, float(\"inf\")))": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.exp(complex(float(\"nan\"), 0))": [
+  "complex",
+  [
+   "nan",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.sin(complex(float(\"inf\"), 0))": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.cos(complex(float(\"inf\"), 0))": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.tan(complex(float(\"inf\"), 0))": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.sin(complex(0, float(\"inf\")))": [
+  "complex",
+  [
+   "0000000000000000",
+   "7ff0000000000000"
+  ]
+ ],
+ "cmath.sinh(complex(float(\"inf\"), 0))": [
+  "complex",
+  [
+   "7ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.sinh(1000)": [
+  "exc",
+  "OverflowError: math range error"
+ ],
+ "cmath.cosh(1000)": [
+  "exc",
+  "OverflowError: math range error"
+ ],
+ "cmath.sinh(710)": [
+  "complex",
+  [
+   "7fe3e21a464507f9",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.tanh(1000+1000j)": [
+  "complex",
+  [
+   "3ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.atanh(1)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.atanh(-1)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.atanh(1+0j)": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.atanh(complex(1, -0.0))": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.atanh(0+1j)": [
+  "complex",
+  [
+   "0000000000000000",
+   "3fe921fb54442d18"
+  ]
+ ],
+ "cmath.acosh(0)": [
+  "complex",
+  [
+   "0000000000000000",
+   "3ff921fb54442d18"
+  ]
+ ],
+ "cmath.acosh(1)": [
+  "complex",
+  [
+   "0000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.asin(1)": [
+  "complex",
+  [
+   "3ff921fb54442d18",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.acos(1)": [
+  "complex",
+  [
+   "0000000000000000",
+   "8000000000000000"
+  ]
+ ],
+ "cmath.asin(2)": [
+  "complex",
+  [
+   "3ff921fb54442d18",
+   "3ff5124271980434"
+  ]
+ ],
+ "cmath.acos(2)": [
+  "complex",
+  [
+   "0000000000000000",
+   "bff5124271980434"
+  ]
+ ],
+ "cmath.sqrt(0)": [
+  "complex",
+  [
+   "0000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.sqrt(-1)": [
+  "complex",
+  [
+   "0000000000000000",
+   "3ff0000000000000"
+  ]
+ ],
+ "cmath.sqrt(complex(-1, -0.0))": [
+  "complex",
+  [
+   "0000000000000000",
+   "bff0000000000000"
+  ]
+ ],
+ "cmath.sqrt(complex(0, -0.0))": [
+  "complex",
+  [
+   "0000000000000000",
+   "8000000000000000"
+  ]
+ ],
+ "cmath.sqrt(complex(-0.0, -0.0))": [
+  "complex",
+  [
+   "0000000000000000",
+   "8000000000000000"
+  ]
+ ],
+ "cmath.rect(1, 0)": [
+  "complex",
+  [
+   "3ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.rect(2, 0.5)": [
+  "complex",
+  [
+   "3ffc1528065b7d50",
+   "3feeaee8744b05f0"
+  ]
+ ],
+ "cmath.rect(-1, 0)": [
+  "complex",
+  [
+   "bff0000000000000",
+   "8000000000000000"
+  ]
+ ],
+ "cmath.rect(float(\"inf\"), 0)": [
+  "complex",
+  [
+   "7ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.rect(float(\"inf\"), 0.5)": [
+  "complex",
+  [
+   "7ff0000000000000",
+   "7ff0000000000000"
+  ]
+ ],
+ "cmath.rect(1, float(\"inf\"))": [
+  "exc",
+  "ValueError: math domain error"
+ ],
+ "cmath.rect(1, float(\"nan\"))": [
+  "complex",
+  [
+   "nan",
+   "nan"
+  ]
+ ],
+ "cmath.rect(0, float(\"inf\"))": [
+  "complex",
+  [
+   "0000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.rect(float(\"nan\"), 0)": [
+  "complex",
+  [
+   "nan",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.rect(float(\"inf\"), float(\"nan\"))": [
+  "complex",
+  [
+   "7ff0000000000000",
+   "nan"
+  ]
+ ],
+ "cmath.rect(2.5, -0.0)": [
+  "complex",
+  [
+   "4004000000000000",
+   "8000000000000000"
+  ]
+ ],
+ "cmath.polar(complex(float(\"inf\"), 1))": [
+  "tuple",
+  [
+   "7ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.phase(complex(-1, -0.0))": [
+  "float",
+  "c00921fb54442d18"
+ ],
+ "cmath.phase(complex(-1, 0.0))": [
+  "float",
+  "400921fb54442d18"
+ ],
+ "cmath.phase(complex(0, -0.0))": [
+  "float",
+  "8000000000000000"
+ ],
+ "cmath.isclose(1+1j, 1+1j)": [
+  "bool",
+  true
+ ],
+ "cmath.isclose(1+1j, 1.0000001+1j)": [
+  "bool",
+  false
+ ],
+ "cmath.isclose(0, 0)": [
+  "bool",
+  true
+ ],
+ "cmath.isclose(0, 1e-9)": [
+  "bool",
+  false
+ ],
+ "cmath.isclose(0, 1e-9, abs_tol=1e-8)": [
+  "bool",
+  true
+ ],
+ "cmath.isclose(1+1j, 1+1j, rel_tol=-0.1)": [
+  "exc",
+  "ValueError: tolerances must be non-negative"
+ ],
+ "cmath.isclose(1+1j, 1+1j, abs_tol=-1.0)": [
+  "exc",
+  "ValueError: tolerances must be non-negative"
+ ],
+ "cmath.isclose(complex(float(\"inf\"),0), complex(float(\"inf\"),0))": [
+  "bool",
+  true
+ ],
+ "cmath.isclose(complex(float(\"nan\"),0), complex(float(\"nan\"),0))": [
+  "bool",
+  false
+ ],
+ "cmath.isclose(1e100+0j, 1.0000001e100+0j)": [
+  "bool",
+  false
+ ],
+ "cmath.sqrt(4)": [
+  "complex",
+  [
+   "4000000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.sqrt(0.25)": [
+  "complex",
+  [
+   "3fe0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.sqrt(True)": [
+  "complex",
+  [
+   "3ff0000000000000",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.phase(3)": [
+  "float",
+  "0000000000000000"
+ ],
+ "cmath.log(100)": [
+  "complex",
+  [
+   "40126bb1bbb55516",
+   "0000000000000000"
+  ]
+ ],
+ "cmath.sqrt(\"a\")": [
+  "exc",
+  "TypeError: must be real number, not str"
+ ],
+ "cmath.sqrt(None)": [
+  "exc",
+  "TypeError: must be real number, not NoneType"
+ ],
+ "cmath.sqrt([1])": [
+  "exc",
+  "TypeError: must be real number, not list"
+ ],
+ "cmath.rect(1+1j, 0)": [
+  "exc",
+  "TypeError: must be real number, not complex"
+ ],
+ "cmath.rect(1, 0, 3)": [
+  "exc",
+  "TypeError: rect expected 2 arguments, got 3"
+ ],
+ "cmath.isfinite(1.5)": [
+  "bool",
+  true
+ ],
+ "cmath.isinf(1)": [
+  "bool",
+  false
+ ],
+ "cmath.isnan(0)": [
+  "bool",
+  false
+ ]
+}
