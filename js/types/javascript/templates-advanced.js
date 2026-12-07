@@ -68,8 +68,8 @@ const data = [
     "id": "js-adv-map-set",
     "title": "MapとSetで対応と重複なし集合を扱う",
     "level": "高度",
-    "code": "const scores = Map();\nscores.set(\"tea\", 300);\nscores.set(\"coffee\", 450);\nconsole.log(scores.get(\"tea\"));\nconsole.log(scores.has(\"cake\"));\nconsole.log(scores.size);\nconst tags = Set([\"red\", \"blue\", \"red\"]);\nconsole.log(tags.size);\nconsole.log(tags.has(\"blue\"));\ntags.add(\"green\");\nconsole.log(tags.size);",
-    "intro": "Mapはキーと値の対応、Setは重複を許さない集合です。同じ値の再登録で件数が増えないことを確認します。この環境ではnewを付けず、Map()やSet(...)のように関数として呼び出して作ります。",
+    "code": "const scores = new Map();\nscores.set(\"tea\", 300);\nscores.set(\"coffee\", 450);\nconsole.log(scores.get(\"tea\"));\nconsole.log(scores.has(\"cake\"));\nconsole.log(scores.size);\nconst tags = new Set([\"red\", \"blue\", \"red\"]);\nconsole.log(tags.size);\nconsole.log(tags.has(\"blue\"));\ntags.add(\"green\");\nconsole.log(tags.size);",
+    "intro": "Mapはキーと値の対応、Setは重複を許さない集合です。同じ値の再登録で件数が増えないことを確認します。MapやSetはnewを付けて作ります（newなしで関数として呼ぶと実JavaScriptではTypeErrorになります）。",
     "refs": [
       "Map",
       "Set",
@@ -78,8 +78,6 @@ const data = [
       "Map.prototype.has",
       "Map.prototype.size",
       "Set.prototype.add",
-      "Map.prototype.has",
-      "Map.prototype.size",
       "console.log"
     ]
   },
@@ -97,18 +95,13 @@ const data = [
   },
   {
     "id": "js-adv-date",
-    "title": "DateをUTCで作って読み取る",
+    "title": "Date.UTCとDate.parseで日時を数値で扱う",
     "level": "高度",
-    "code": "const day = Date(Date.UTC(2026, 10, 17, 9, 30, 0));\nconsole.log(day.getUTCFullYear());\nconsole.log(day.getUTCMonth());\nconsole.log(day.getUTCDate());\nconsole.log(day.getUTCHours());\nconsole.log(day.toISOString());",
-    "intro": "UTCで固定の日時を作り、各部を読み取ります。月は0始まり（10が11月）で、環境のタイムゾーンに左右されない形です。現在時刻は使いません。この環境ではnewを付けず、Date(...)のように関数として呼び出して作ります。",
+    "code": "const start = Date.UTC(2026, 10, 17, 9, 30, 0);\nconst parsed = Date.parse(\"2026-11-17T09:30:00Z\");\nconsole.log(start);\nconsole.log(parsed === start);\nconsole.log(Date.UTC(2026, 10, 18, 9, 30, 0) - start);",
+    "intro": "固定の日時を、エポックミリ秒の数値として作って比べます。月は0始まり（10が11月）で、環境のタイムゾーンに左右されません。実JavaScriptでDateを関数として呼び出すと引数は無視され現在時刻の文字列が返るため、確定した日時はDate.UTC／Date.parseの数値で扱います。",
     "refs": [
-      "Date",
       "Date.UTC",
-      "Date.prototype.getUTCFullYear",
-      "Date.prototype.getUTCMonth",
-      "Date.prototype.getUTCDate",
-      "Date.prototype.getUTCHours",
-      "Date.prototype.toISOString",
+      "Date.parse",
       "console.log"
     ]
   },
