@@ -8,8 +8,8 @@ export const referenceAdvanced = [
   "syntax": "T& at(const Key& key);",
   "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は std::out_of_range 例外を投げる。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nint n = m.at(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定したキーに対応する値への参照",
   "source": "https://en.cppreference.com/w/cpp/container/map/at"
  },
@@ -19,8 +19,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/begin"
  },
@@ -30,8 +30,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/begin"
  },
@@ -41,8 +41,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/end"
  },
@@ -52,8 +52,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map/clear"
  },
@@ -63,8 +63,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定したキーを持つ要素が存在するかどうかを調べる。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.contains(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/map/contains"
  },
@@ -74,8 +74,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定したキーに一致する要素の数を返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.count(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/map/count"
  },
@@ -85,8 +85,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/rbegin"
  },
@@ -96,8 +96,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/rend"
  },
@@ -107,8 +107,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/map/emplace"
  },
@@ -118,8 +118,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace_hint(m.begin(), \"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/emplace_hint"
  },
@@ -129,8 +129,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/map/empty"
  },
@@ -140,8 +140,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/end"
  },
@@ -151,8 +151,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定したキーに一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto range = m.equal_range(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/map/equal_range"
  },
@@ -162,8 +162,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、またはキーに一致する要素を削除する。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.erase(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/erase"
  },
@@ -173,8 +173,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/map/extract"
  },
@@ -184,8 +184,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定したキーに一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.find(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/find"
  },
@@ -195,7 +195,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/get_allocator"
@@ -206,8 +206,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, bool> insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert({\"c\", 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/map/insert"
  },
@@ -217,8 +217,8 @@ export const referenceAdvanced = [
   "syntax": "template<class M> std::pair<iterator, bool> insert_or_assign(const Key& k, M&& obj);",
   "description": "キーが存在しなければ要素を挿入し、存在すれば対応する値へ新しい値を代入する。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert_or_assign(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素を指すイテレータと成否のペア",
   "source": "https://en.cppreference.com/w/cpp/container/map/insert_or_assign"
  },
@@ -228,7 +228,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::pair<std::string, int> extra[] = {{\"c\", 3}};\nm.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map/insert_range"
@@ -239,8 +239,8 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/map/key_comp"
  },
@@ -250,8 +250,8 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定したキー以上の最初の要素を指すイテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.lower_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/lower_bound"
  },
@@ -261,8 +261,8 @@ export const referenceAdvanced = [
   "syntax": "map();",
   "description": "std::map のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map/map"
  },
@@ -272,7 +272,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/map/max_size"
@@ -283,8 +283,8 @@ export const referenceAdvanced = [
   "syntax": "template<class C2> void merge(std::map<Key, T, C2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int> other;\nm.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map/merge"
  },
@@ -294,8 +294,8 @@ export const referenceAdvanced = [
   "syntax": "map& operator=(const map& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int> other;\nm = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/map/operator="
  },
@@ -305,8 +305,8 @@ export const referenceAdvanced = [
   "syntax": "T& operator[](const Key& key);",
   "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は、値がデフォルト構築されて挿入される。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm[\"a\"] = 5;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定したキーに対応する値への参照",
   "source": "https://en.cppreference.com/w/cpp/container/map/operator_at"
  },
@@ -316,8 +316,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/rbegin"
  },
@@ -327,8 +327,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/rend"
  },
@@ -338,8 +338,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/map/size"
  },
@@ -349,8 +349,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(map& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int> other;\nm.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map/swap"
  },
@@ -360,8 +360,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> try_emplace(const Key& k, Args&& ... args);",
   "description": "キーが存在しない場合にだけ、要素を直接構築して挿入する。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.try_emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素を指すイテレータと成否のペア",
   "source": "https://en.cppreference.com/w/cpp/container/map/try_emplace"
  },
@@ -371,8 +371,8 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定したキーより大きい最初の要素を指すイテレータを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.upper_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/map/upper_bound"
  },
@@ -382,8 +382,8 @@ export const referenceAdvanced = [
   "syntax": "std::map::value_compare value_comp() const;",
   "description": "キーと値のペアの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/map/value_comp"
  },
@@ -392,9 +392,9 @@ export const referenceAdvanced = [
   "category": "std::map のメンバ関数",
   "syntax": "~map();",
   "description": "std::map のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map/~map"
  },
@@ -404,7 +404,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::allocator_type alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -415,8 +415,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::const_iterator it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
  },
@@ -426,7 +426,7 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::map<std::string, int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -437,7 +437,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::const_reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -448,8 +448,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::const_reverse_iterator it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
  },
@@ -459,7 +459,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -470,7 +470,7 @@ export const referenceAdvanced = [
   "syntax": "using insert_return_type = /* iterator・bool・node_type を持つ構造体（実装定義） */;",
   "description": "ノードハンドルの挿入結果を表す型。挿入位置のイテレータ、成否、ノードを持つ。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto node = m.extract(\"a\");\nstd::map<std::string, int>::insert_return_type r = m.insert(std::move(node));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -481,8 +481,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::iterator it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
  },
@@ -492,7 +492,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::key_compare comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -503,7 +503,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::key_type key = \"a\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -514,7 +514,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_type = T;",
   "description": "キーに対応付けられる値の型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::mapped_type val = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -525,7 +525,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::node_type node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -536,7 +536,7 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::map<std::string, int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -547,7 +547,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -558,8 +558,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::reverse_iterator it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
  },
@@ -569,7 +569,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::size_type n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -580,7 +580,7 @@ export const referenceAdvanced = [
   "syntax": "class value_compare; // value_type をキーの順序で比較する関数オブジェクトクラス",
   "description": "キーと値のペアを、キーの順序で比較する関数オブジェクトのクラス。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::value_compare comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -591,7 +591,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = std::pair<const Key, T>;",
   "description": "要素の型。キーと値のペア std::pair<const Key, T>。",
   "example": "std::map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::map<std::string, int>::value_type val{{\"c\", 3}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/map"
@@ -602,8 +602,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/begin"
  },
@@ -613,8 +613,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/begin"
  },
@@ -624,8 +624,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/end"
  },
@@ -635,8 +635,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/clear"
  },
@@ -646,8 +646,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定したキーを持つ要素が存在するかどうかを調べる。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.contains(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/contains"
  },
@@ -657,8 +657,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定したキーに一致する要素の数を返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.count(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/count"
  },
@@ -668,8 +668,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/rbegin"
  },
@@ -679,8 +679,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/rend"
  },
@@ -690,8 +690,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/emplace"
  },
@@ -701,8 +701,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace_hint(m.begin(), \"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/emplace_hint"
  },
@@ -712,8 +712,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/empty"
  },
@@ -723,8 +723,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/end"
  },
@@ -734,8 +734,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定したキーに一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto range = m.equal_range(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/equal_range"
  },
@@ -745,8 +745,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、またはキーに一致する要素を削除する。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.erase(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/erase"
  },
@@ -756,8 +756,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/extract"
  },
@@ -767,8 +767,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定したキーに一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.find(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/find"
  },
@@ -778,7 +778,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/get_allocator"
@@ -789,8 +789,8 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert({\"c\", 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/insert"
  },
@@ -800,7 +800,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::pair<std::string, int> extra[] = {{\"c\", 3}};\nm.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/insert_range"
@@ -811,8 +811,8 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/key_comp"
  },
@@ -822,8 +822,8 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定したキー以上の最初の要素を指すイテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.lower_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/lower_bound"
  },
@@ -833,7 +833,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/max_size"
@@ -844,8 +844,8 @@ export const referenceAdvanced = [
   "syntax": "template<class C2> void merge(std::map<Key, T, C2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int> other;\nm.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/merge"
  },
@@ -855,8 +855,8 @@ export const referenceAdvanced = [
   "syntax": "multimap();",
   "description": "std::multimap のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/multimap"
  },
@@ -866,8 +866,8 @@ export const referenceAdvanced = [
   "syntax": "multimap& operator=(const multimap& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int> other;\nm = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/operator="
  },
@@ -877,8 +877,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/rbegin"
  },
@@ -888,8 +888,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/rend"
  },
@@ -899,8 +899,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/size"
  },
@@ -910,8 +910,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(multimap& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int> other;\nm.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/swap"
  },
@@ -921,8 +921,8 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定したキーより大きい最初の要素を指すイテレータを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.upper_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/upper_bound"
  },
@@ -932,8 +932,8 @@ export const referenceAdvanced = [
   "syntax": "std::multimap::value_compare value_comp() const;",
   "description": "キーと値のペアの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/value_comp"
  },
@@ -942,9 +942,9 @@ export const referenceAdvanced = [
   "category": "std::multimap のメンバ関数",
   "syntax": "~multimap();",
   "description": "std::multimap のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap/~multimap"
  },
@@ -954,7 +954,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::allocator_type alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -965,8 +965,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::const_iterator it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
  },
@@ -976,7 +976,7 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::multimap<std::string, int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -987,7 +987,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::const_reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -998,8 +998,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::const_reverse_iterator it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
  },
@@ -1009,7 +1009,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1020,8 +1020,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::iterator it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
  },
@@ -1031,7 +1031,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::key_compare comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1042,7 +1042,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::key_type key = \"a\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1053,7 +1053,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_type = T;",
   "description": "キーに対応付けられる値の型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::mapped_type val = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1064,7 +1064,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::node_type node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1075,7 +1075,7 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::multimap<std::string, int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1086,7 +1086,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1097,8 +1097,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::reverse_iterator it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
  },
@@ -1108,7 +1108,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::size_type n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1119,7 +1119,7 @@ export const referenceAdvanced = [
   "syntax": "class value_compare; // value_type をキーの順序で比較する関数オブジェクトクラス",
   "description": "キーと値のペアを、キーの順序で比較する関数オブジェクトのクラス。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::value_compare comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1130,7 +1130,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = std::pair<const Key, T>;",
   "description": "要素の型。キーと値のペア std::pair<const Key, T>。",
   "example": "std::multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::multimap<std::string, int>::value_type val{{\"c\", 3}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multimap"
@@ -1141,8 +1141,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/begin"
  },
@@ -1152,8 +1152,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/begin"
  },
@@ -1163,8 +1163,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/end"
  },
@@ -1174,8 +1174,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::set<int> s{1, 2, 3};\ns.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set/clear"
  },
@@ -1185,8 +1185,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定した値の要素が存在するかどうかを調べる。",
   "example": "std::set<int> s{1, 2, 3};\nbool b = s.contains(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/set/contains"
  },
@@ -1196,8 +1196,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定した値に一致する要素の数を返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto n = s.count(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/set/count"
  },
@@ -1207,8 +1207,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/rbegin"
  },
@@ -1218,8 +1218,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/rend"
  },
@@ -1229,8 +1229,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::set<int> s{1, 2, 3};\ns.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/set/emplace"
  },
@@ -1240,8 +1240,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::set<int> s{1, 2, 3};\ns.emplace_hint(s.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/emplace_hint"
  },
@@ -1251,8 +1251,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::set<int> s{1, 2, 3};\nbool b = s.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/set/empty"
  },
@@ -1262,8 +1262,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/end"
  },
@@ -1273,8 +1273,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定した値に一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto range = s.equal_range(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/set/equal_range"
  },
@@ -1284,8 +1284,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、または値に一致する要素を削除する。",
   "example": "std::set<int> s{1, 2, 3};\ns.erase(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/erase"
  },
@@ -1295,8 +1295,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::set<int> s{1, 2, 3};\nauto node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/set/extract"
  },
@@ -1306,8 +1306,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定した値に一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.find(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/find"
  },
@@ -1317,7 +1317,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/get_allocator"
@@ -1328,8 +1328,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, bool> insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::set<int> s{1, 2, 3};\ns.insert(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/set/insert"
  },
@@ -1339,7 +1339,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::set<int> s{1, 2, 3};\nint extra[] = {4, 5};\ns.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set/insert_range"
@@ -1350,8 +1350,8 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/set/key_comp"
  },
@@ -1361,8 +1361,8 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定した値以上の最初の要素を指すイテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.lower_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/lower_bound"
  },
@@ -1372,7 +1372,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto n = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/set/max_size"
@@ -1383,8 +1383,8 @@ export const referenceAdvanced = [
   "syntax": "template<class C2> void merge(std::set<Key, C2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int> other;\ns.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set/merge"
  },
@@ -1394,8 +1394,8 @@ export const referenceAdvanced = [
   "syntax": "set& operator=(const set& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int> other;\ns = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/set/operator="
  },
@@ -1405,8 +1405,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/rbegin"
  },
@@ -1416,8 +1416,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/rend"
  },
@@ -1427,8 +1427,8 @@ export const referenceAdvanced = [
   "syntax": "set();",
   "description": "std::set のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::set<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set/set"
  },
@@ -1438,8 +1438,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/set/size"
  },
@@ -1449,8 +1449,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(set& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int> other;\ns.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set/swap"
  },
@@ -1460,8 +1460,8 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定した値より大きい最初の要素を指すイテレータを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto it = s.upper_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/set/upper_bound"
  },
@@ -1471,8 +1471,8 @@ export const referenceAdvanced = [
   "syntax": "std::set::value_compare value_comp() const;",
   "description": "要素の比較に使われている比較関数オブジェクトを返す。",
   "example": "std::set<int> s{1, 2, 3};\nauto comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/set/value_comp"
  },
@@ -1481,9 +1481,9 @@ export const referenceAdvanced = [
   "category": "std::set のメンバ関数",
   "syntax": "~set();",
   "description": "std::set のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::set<int> s{1, 2, 3} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::set<int> s{1, 2, 3}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set/~set"
  },
@@ -1493,7 +1493,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::allocator_type alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1504,8 +1504,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::const_iterator it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1515,8 +1515,8 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::set<int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1526,7 +1526,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::const_reference r = *s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1537,8 +1537,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::const_reverse_iterator it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1548,7 +1548,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1559,7 +1559,7 @@ export const referenceAdvanced = [
   "syntax": "using insert_return_type = /* iterator・bool・node_type を持つ構造体（実装定義） */;",
   "description": "ノードハンドルの挿入結果を表す型。挿入位置のイテレータ、成否、ノードを持つ。",
   "example": "std::set<int> s{1, 2, 3};\nauto node = s.extract(1);\nstd::set<int>::insert_return_type r = s.insert(std::move(node));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1570,8 +1570,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::iterator it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1581,7 +1581,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::key_compare comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1592,7 +1592,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::key_type key = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1603,7 +1603,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::node_type node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1614,8 +1614,8 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::set<int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1625,8 +1625,8 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::set<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1636,8 +1636,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::reverse_iterator it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
  },
@@ -1647,7 +1647,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::size_type n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1658,7 +1658,7 @@ export const referenceAdvanced = [
   "syntax": "using value_compare = Compare;",
   "description": "要素の比較に使う比較関数オブジェクトの型。key_compare と同じ型。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::value_compare comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1669,7 +1669,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Key;",
   "description": "要素の型。キーの型と同じ。",
   "example": "std::set<int> s{1, 2, 3};\nstd::set<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/set"
@@ -1680,8 +1680,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/begin"
  },
@@ -1691,8 +1691,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/begin"
  },
@@ -1702,8 +1702,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/end"
  },
@@ -1713,8 +1713,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::multiset<int> s{1, 2, 3};\ns.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/clear"
  },
@@ -1724,8 +1724,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定した値の要素が存在するかどうかを調べる。",
   "example": "std::multiset<int> s{1, 2, 3};\nbool b = s.contains(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/contains"
  },
@@ -1735,8 +1735,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定した値に一致する要素の数を返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto n = s.count(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/count"
  },
@@ -1746,8 +1746,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/rbegin"
  },
@@ -1757,8 +1757,8 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/rend"
  },
@@ -1768,8 +1768,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。",
   "example": "std::multiset<int> s{1, 2, 3};\ns.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/emplace"
  },
@@ -1779,8 +1779,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::multiset<int> s{1, 2, 3};\ns.emplace_hint(s.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/emplace_hint"
  },
@@ -1790,8 +1790,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::multiset<int> s{1, 2, 3};\nbool b = s.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/empty"
  },
@@ -1801,8 +1801,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/end"
  },
@@ -1812,8 +1812,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定した値に一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto range = s.equal_range(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/equal_range"
  },
@@ -1823,8 +1823,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、または値に一致する要素を削除する。",
   "example": "std::multiset<int> s{1, 2, 3};\ns.erase(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/erase"
  },
@@ -1834,8 +1834,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/extract"
  },
@@ -1845,8 +1845,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定した値に一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.find(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/find"
  },
@@ -1856,7 +1856,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/get_allocator"
@@ -1867,8 +1867,8 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。",
   "example": "std::multiset<int> s{1, 2, 3};\ns.insert(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/insert"
  },
@@ -1878,7 +1878,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::multiset<int> s{1, 2, 3};\nint extra[] = {4, 5};\ns.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/insert_range"
@@ -1889,8 +1889,8 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/key_comp"
  },
@@ -1900,8 +1900,8 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定した値以上の最初の要素を指すイテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.lower_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/lower_bound"
  },
@@ -1911,7 +1911,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto n = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/max_size"
@@ -1922,8 +1922,8 @@ export const referenceAdvanced = [
   "syntax": "template<class C2> void merge(std::set<Key, C2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int> other;\ns.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/merge"
  },
@@ -1933,8 +1933,8 @@ export const referenceAdvanced = [
   "syntax": "multiset();",
   "description": "std::multiset のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::multiset<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/multiset"
  },
@@ -1944,8 +1944,8 @@ export const referenceAdvanced = [
   "syntax": "multiset& operator=(const multiset& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int> other;\ns = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/operator="
  },
@@ -1955,8 +1955,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/rbegin"
  },
@@ -1966,8 +1966,8 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/rend"
  },
@@ -1977,8 +1977,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/size"
  },
@@ -1988,8 +1988,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(multiset& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int> other;\ns.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/swap"
  },
@@ -1999,8 +1999,8 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定した値より大きい最初の要素を指すイテレータを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto it = s.upper_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/upper_bound"
  },
@@ -2010,8 +2010,8 @@ export const referenceAdvanced = [
   "syntax": "std::multiset::value_compare value_comp() const;",
   "description": "要素の比較に使われている比較関数オブジェクトを返す。",
   "example": "std::multiset<int> s{1, 2, 3};\nauto comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/value_comp"
  },
@@ -2020,9 +2020,9 @@ export const referenceAdvanced = [
   "category": "std::multiset のメンバ関数",
   "syntax": "~multiset();",
   "description": "std::multiset のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::multiset<int> s{1, 2, 3} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::multiset<int> s{1, 2, 3}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset/~multiset"
  },
@@ -2032,7 +2032,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::allocator_type alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2043,8 +2043,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::const_iterator it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2054,8 +2054,8 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::multiset<int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2065,7 +2065,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::const_reference r = *s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2076,8 +2076,8 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::const_reverse_iterator it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2087,7 +2087,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2098,8 +2098,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::iterator it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2109,7 +2109,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::key_compare comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2120,7 +2120,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::key_type key = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2131,7 +2131,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::node_type node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2142,8 +2142,8 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::multiset<int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2153,8 +2153,8 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::multiset<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2164,8 +2164,8 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::reverse_iterator it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
  },
@@ -2175,7 +2175,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::size_type n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2186,7 +2186,7 @@ export const referenceAdvanced = [
   "syntax": "using value_compare = Compare;",
   "description": "要素の比較に使う比較関数オブジェクトの型。key_compare と同じ型。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::value_compare comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2197,7 +2197,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Key;",
   "description": "要素の型。キーの型と同じ。",
   "example": "std::multiset<int> s{1, 2, 3};\nstd::multiset<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/multiset"
@@ -2208,8 +2208,8 @@ export const referenceAdvanced = [
   "syntax": "T& at(const Key& key);",
   "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は std::out_of_range 例外を投げる。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nint n = m.at(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定したキーに対応する値への参照",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/at"
  },
@@ -2219,8 +2219,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/begin"
  },
@@ -2230,8 +2230,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket(const Key& key) const;",
   "description": "指定したキーが属するバケットの番号を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto b = m.bucket(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケットの番号",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/bucket"
  },
@@ -2241,8 +2241,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_count() const;",
   "description": "バケットの数を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/bucket_count"
  },
@@ -2252,8 +2252,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_size(size_type n) const;",
   "description": "指定した番号のバケットに入っている要素の数を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.bucket_size(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット内の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/bucket_size"
  },
@@ -2263,8 +2263,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/begin"
  },
@@ -2274,8 +2274,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/end"
  },
@@ -2285,8 +2285,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/clear"
  },
@@ -2296,8 +2296,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定したキーを持つ要素が存在するかどうかを調べる。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.contains(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/contains"
  },
@@ -2307,8 +2307,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定したキーに一致する要素の数を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.count(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/count"
  },
@@ -2318,8 +2318,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/emplace"
  },
@@ -2329,8 +2329,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace_hint(m.begin(), \"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/emplace_hint"
  },
@@ -2340,8 +2340,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/empty"
  },
@@ -2351,8 +2351,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/end"
  },
@@ -2362,8 +2362,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定したキーに一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto range = m.equal_range(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/equal_range"
  },
@@ -2373,8 +2373,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、またはキーに一致する要素を削除する。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.erase(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/erase"
  },
@@ -2384,8 +2384,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/extract"
  },
@@ -2395,8 +2395,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定したキーに一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.find(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/find"
  },
@@ -2406,7 +2406,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/get_allocator"
@@ -2417,8 +2417,8 @@ export const referenceAdvanced = [
   "syntax": "hasher hash_function() const;",
   "description": "キーのハッシュ値の計算に使われているハッシュ関数オブジェクトを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto hf = m.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ハッシュ関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/hash_function"
  },
@@ -2428,8 +2428,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, bool> insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert({\"c\", 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/insert"
  },
@@ -2439,8 +2439,8 @@ export const referenceAdvanced = [
   "syntax": "template<class M> std::pair<iterator, bool> insert_or_assign(const Key& k, M&& obj);",
   "description": "キーが存在しなければ要素を挿入し、存在すれば対応する値へ新しい値を代入する。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert_or_assign(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素を指すイテレータと成否のペア",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/insert_or_assign"
  },
@@ -2450,7 +2450,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::pair<std::string, int> extra[] = {{\"c\", 3}};\nm.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/insert_range"
@@ -2461,8 +2461,8 @@ export const referenceAdvanced = [
   "syntax": "key_equal key_eq() const;",
   "description": "キーの等価判定に使われている比較関数オブジェクトを返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto eq = m.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "等価判定の関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/key_eq"
  },
@@ -2472,8 +2472,8 @@ export const referenceAdvanced = [
   "syntax": "float load_factor() const;",
   "description": "現在の負荷率（要素数 ÷ バケット数）を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nfloat f = m.load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/load_factor"
  },
@@ -2483,7 +2483,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_bucket_count() const;",
   "description": "バケット数の最大値を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "バケット数の最大値",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/max_bucket_count"
@@ -2494,8 +2494,8 @@ export const referenceAdvanced = [
   "syntax": "float max_load_factor() const;",
   "description": "最大負荷率を返す。引数を渡す形式では、最大負荷率を設定する。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nfloat f = m.max_load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "最大負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/max_load_factor"
  },
@@ -2505,7 +2505,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/max_size"
@@ -2516,8 +2516,8 @@ export const referenceAdvanced = [
   "syntax": "template<class H2, class P2> void merge(std::unordered_map<Key, T, H2, P2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int> other;\nm.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/merge"
  },
@@ -2527,8 +2527,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_map& operator=(const unordered_map& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int> other;\nm = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/operator="
  },
@@ -2538,8 +2538,8 @@ export const referenceAdvanced = [
   "syntax": "T& operator[](const Key& key);",
   "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は、値がデフォルト構築されて挿入される。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm[\"a\"] = 5;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "指定したキーに対応する値への参照",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/operator_at"
  },
@@ -2549,8 +2549,8 @@ export const referenceAdvanced = [
   "syntax": "void rehash(size_type count);",
   "description": "バケット数を少なくとも指定した値以上に変更し、コンテナを再ハッシュする。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.rehash(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/rehash"
  },
@@ -2560,8 +2560,8 @@ export const referenceAdvanced = [
   "syntax": "void reserve(size_type count);",
   "description": "少なくとも指定した要素数を再ハッシュなしで格納できるよう、バケット数を確保し直す（リハッシュする）。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.reserve(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/reserve"
  },
@@ -2571,8 +2571,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/size"
  },
@@ -2582,8 +2582,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(unordered_map& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int> other;\nm.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/swap"
  },
@@ -2593,8 +2593,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> try_emplace(const Key& k, Args&& ... args);",
   "description": "キーが存在しない場合にだけ、要素を直接構築して挿入する。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.try_emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素を指すイテレータと成否のペア",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/try_emplace"
  },
@@ -2604,8 +2604,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_map();",
   "description": "std::unordered_map のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/unordered_map"
  },
@@ -2614,9 +2614,9 @@ export const referenceAdvanced = [
   "category": "std::unordered_map のメンバ関数",
   "syntax": "~unordered_map();",
   "description": "std::unordered_map のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map/~unordered_map"
  },
@@ -2626,7 +2626,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::allocator_type alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2637,8 +2637,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 前方向イテレータの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::const_iterator it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
  },
@@ -2648,8 +2648,8 @@ export const referenceAdvanced = [
   "syntax": "using const_local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査する const イテレータの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::const_local_iterator it = m.cbegin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
  },
@@ -2659,7 +2659,7 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::unordered_map<std::string, int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2670,7 +2670,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::const_reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2681,7 +2681,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2692,7 +2692,7 @@ export const referenceAdvanced = [
   "syntax": "using hasher = Hash;",
   "description": "キーのハッシュ値の計算に使うハッシュ関数オブジェクトの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::hasher hf = m.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2703,7 +2703,7 @@ export const referenceAdvanced = [
   "syntax": "using insert_return_type = /* iterator・bool・node_type を持つ構造体（実装定義） */;",
   "description": "ノードハンドルの挿入結果を表す型。挿入位置のイテレータ、成否、ノードを持つ。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto node = m.extract(\"a\");\nstd::unordered_map<std::string, int>::insert_return_type r = m.insert(std::move(node));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2714,8 +2714,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指す前方向イテレータの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::iterator it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
  },
@@ -2725,7 +2725,7 @@ export const referenceAdvanced = [
   "syntax": "using key_equal = KeyEqual;",
   "description": "キーの等価判定に使う比較関数オブジェクトの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::key_equal eq = m.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2736,7 +2736,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::key_type key = \"a\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2747,8 +2747,8 @@ export const referenceAdvanced = [
   "syntax": "using local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査するイテレータの型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::local_iterator it = m.begin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
  },
@@ -2758,7 +2758,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_type = T;",
   "description": "キーに対応付けられる値の型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::mapped_type val = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2769,7 +2769,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::node_type node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2780,7 +2780,7 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::unordered_map<std::string, int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2791,7 +2791,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2802,7 +2802,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::size_type n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2813,7 +2813,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = std::pair<const Key, T>;",
   "description": "要素の型。キーと値のペア std::pair<const Key, T>。",
   "example": "std::unordered_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_map<std::string, int>::value_type val{{\"c\", 3}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -2824,8 +2824,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/begin"
  },
@@ -2835,8 +2835,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket(const Key& key) const;",
   "description": "指定したキーが属するバケットの番号を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto b = m.bucket(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケットの番号",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/bucket"
  },
@@ -2846,8 +2846,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_count() const;",
   "description": "バケットの数を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/bucket_count"
  },
@@ -2857,8 +2857,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_size(size_type n) const;",
   "description": "指定した番号のバケットに入っている要素の数を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.bucket_size(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット内の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/bucket_size"
  },
@@ -2868,8 +2868,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/begin"
  },
@@ -2879,8 +2879,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/end"
  },
@@ -2890,8 +2890,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/clear"
  },
@@ -2901,8 +2901,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定したキーを持つ要素が存在するかどうかを調べる。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.contains(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/contains"
  },
@@ -2912,8 +2912,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定したキーに一致する要素の数を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.count(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/count"
  },
@@ -2923,8 +2923,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/emplace"
  },
@@ -2934,8 +2934,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace_hint(m.begin(), \"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/emplace_hint"
  },
@@ -2945,8 +2945,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/empty"
  },
@@ -2956,8 +2956,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/end"
  },
@@ -2967,8 +2967,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定したキーに一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto range = m.equal_range(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/equal_range"
  },
@@ -2978,8 +2978,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、またはキーに一致する要素を削除する。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.erase(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/erase"
  },
@@ -2989,8 +2989,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/extract"
  },
@@ -3000,8 +3000,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定したキーに一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.find(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/find"
  },
@@ -3011,7 +3011,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/get_allocator"
@@ -3022,8 +3022,8 @@ export const referenceAdvanced = [
   "syntax": "hasher hash_function() const;",
   "description": "キーのハッシュ値の計算に使われているハッシュ関数オブジェクトを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto hf = m.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ハッシュ関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/hash_function"
  },
@@ -3033,8 +3033,8 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert({\"c\", 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/insert"
  },
@@ -3044,7 +3044,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::pair<std::string, int> extra[] = {{\"c\", 3}};\nm.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/insert_range"
@@ -3055,8 +3055,8 @@ export const referenceAdvanced = [
   "syntax": "key_equal key_eq() const;",
   "description": "キーの等価判定に使われている比較関数オブジェクトを返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto eq = m.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "等価判定の関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/key_eq"
  },
@@ -3066,8 +3066,8 @@ export const referenceAdvanced = [
   "syntax": "float load_factor() const;",
   "description": "現在の負荷率（要素数 ÷ バケット数）を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nfloat f = m.load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/load_factor"
  },
@@ -3077,7 +3077,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_bucket_count() const;",
   "description": "バケット数の最大値を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "バケット数の最大値",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/max_bucket_count"
@@ -3088,8 +3088,8 @@ export const referenceAdvanced = [
   "syntax": "float max_load_factor() const;",
   "description": "最大負荷率を返す。引数を渡す形式では、最大負荷率を設定する。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nfloat f = m.max_load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "最大負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/max_load_factor"
  },
@@ -3099,7 +3099,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/max_size"
@@ -3110,8 +3110,8 @@ export const referenceAdvanced = [
   "syntax": "template<class H2, class P2> void merge(std::unordered_map<Key, T, H2, P2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int> other;\nm.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/merge"
  },
@@ -3121,8 +3121,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_multimap& operator=(const unordered_multimap& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int> other;\nm = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/operator="
  },
@@ -3132,8 +3132,8 @@ export const referenceAdvanced = [
   "syntax": "void rehash(size_type count);",
   "description": "バケット数を少なくとも指定した値以上に変更し、コンテナを再ハッシュする。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.rehash(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/rehash"
  },
@@ -3143,8 +3143,8 @@ export const referenceAdvanced = [
   "syntax": "void reserve(size_type count);",
   "description": "少なくとも指定した要素数を再ハッシュなしで格納できるよう、バケット数を確保し直す（リハッシュする）。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.reserve(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/reserve"
  },
@@ -3154,8 +3154,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/size"
  },
@@ -3165,8 +3165,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(unordered_multimap& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int> other;\nm.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/swap"
  },
@@ -3176,8 +3176,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_multimap();",
   "description": "std::unordered_multimap のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/unordered_multimap"
  },
@@ -3186,9 +3186,9 @@ export const referenceAdvanced = [
   "category": "std::unordered_multimap のメンバ関数",
   "syntax": "~unordered_multimap();",
   "description": "std::unordered_multimap のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap/~unordered_multimap"
  },
@@ -3198,7 +3198,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::allocator_type alloc = m.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3209,8 +3209,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 前方向イテレータの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::const_iterator it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
  },
@@ -3220,8 +3220,8 @@ export const referenceAdvanced = [
   "syntax": "using const_local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査する const イテレータの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::const_local_iterator it = m.cbegin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
  },
@@ -3231,7 +3231,7 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::unordered_multimap<std::string, int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3242,7 +3242,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::const_reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3253,7 +3253,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3264,7 +3264,7 @@ export const referenceAdvanced = [
   "syntax": "using hasher = Hash;",
   "description": "キーのハッシュ値の計算に使うハッシュ関数オブジェクトの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::hasher hf = m.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3275,8 +3275,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指す前方向イテレータの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::iterator it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
  },
@@ -3286,7 +3286,7 @@ export const referenceAdvanced = [
   "syntax": "using key_equal = KeyEqual;",
   "description": "キーの等価判定に使う比較関数オブジェクトの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::key_equal eq = m.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3297,7 +3297,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::key_type key = \"a\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3308,8 +3308,8 @@ export const referenceAdvanced = [
   "syntax": "using local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査するイテレータの型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::local_iterator it = m.begin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
  },
@@ -3319,7 +3319,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_type = T;",
   "description": "キーに対応付けられる値の型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::mapped_type val = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3330,7 +3330,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::node_type node = m.extract(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3341,7 +3341,7 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::unordered_multimap<std::string, int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3352,7 +3352,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3363,7 +3363,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::size_type n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3374,7 +3374,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = std::pair<const Key, T>;",
   "description": "要素の型。キーと値のペア std::pair<const Key, T>。",
   "example": "std::unordered_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::unordered_multimap<std::string, int>::value_type val{{\"c\", 3}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -3385,8 +3385,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/begin"
  },
@@ -3396,8 +3396,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket(const Key& key) const;",
   "description": "指定したキーが属するバケットの番号を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto b = s.bucket(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケットの番号",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/bucket"
  },
@@ -3407,8 +3407,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_count() const;",
   "description": "バケットの数を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto n = s.bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/bucket_count"
  },
@@ -3418,8 +3418,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_size(size_type n) const;",
   "description": "指定した番号のバケットに入っている要素の数を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto n = s.bucket_size(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット内の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/bucket_size"
  },
@@ -3429,8 +3429,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/begin"
  },
@@ -3440,8 +3440,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto it = s.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/end"
  },
@@ -3451,8 +3451,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/clear"
  },
@@ -3462,8 +3462,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定した値の要素が存在するかどうかを調べる。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nbool b = s.contains(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/contains"
  },
@@ -3473,8 +3473,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定した値に一致する要素の数を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto n = s.count(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/count"
  },
@@ -3484,8 +3484,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/emplace"
  },
@@ -3495,8 +3495,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.emplace_hint(s.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/emplace_hint"
  },
@@ -3506,8 +3506,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nbool b = s.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/empty"
  },
@@ -3517,8 +3517,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto it = s.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/end"
  },
@@ -3528,8 +3528,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定した値に一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto range = s.equal_range(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/equal_range"
  },
@@ -3539,8 +3539,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、または値に一致する要素を削除する。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.erase(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/erase"
  },
@@ -3550,8 +3550,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/extract"
  },
@@ -3561,8 +3561,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定した値に一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto it = s.find(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/find"
  },
@@ -3572,7 +3572,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/get_allocator"
@@ -3583,8 +3583,8 @@ export const referenceAdvanced = [
   "syntax": "hasher hash_function() const;",
   "description": "キーのハッシュ値の計算に使われているハッシュ関数オブジェクトを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto hf = s.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ハッシュ関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/hash_function"
  },
@@ -3594,8 +3594,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, bool> insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.insert(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/insert"
  },
@@ -3605,7 +3605,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nint extra[] = {4, 5};\ns.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/insert_range"
@@ -3616,8 +3616,8 @@ export const referenceAdvanced = [
   "syntax": "key_equal key_eq() const;",
   "description": "キーの等価判定に使われている比較関数オブジェクトを返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto eq = s.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "等価判定の関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/key_eq"
  },
@@ -3627,8 +3627,8 @@ export const referenceAdvanced = [
   "syntax": "float load_factor() const;",
   "description": "現在の負荷率（要素数 ÷ バケット数）を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nfloat f = s.load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/load_factor"
  },
@@ -3638,7 +3638,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_bucket_count() const;",
   "description": "バケット数の最大値を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto n = s.max_bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "バケット数の最大値",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/max_bucket_count"
@@ -3649,8 +3649,8 @@ export const referenceAdvanced = [
   "syntax": "float max_load_factor() const;",
   "description": "最大負荷率を返す。引数を渡す形式では、最大負荷率を設定する。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nfloat f = s.max_load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "最大負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/max_load_factor"
  },
@@ -3660,7 +3660,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto n = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/max_size"
@@ -3671,8 +3671,8 @@ export const referenceAdvanced = [
   "syntax": "template<class H2, class P2> void merge(std::unordered_set<Key, H2, P2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int> other;\ns.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/merge"
  },
@@ -3682,8 +3682,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_set& operator=(const unordered_set& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int> other;\ns = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/operator="
  },
@@ -3693,8 +3693,8 @@ export const referenceAdvanced = [
   "syntax": "void rehash(size_type count);",
   "description": "バケット数を少なくとも指定した値以上に変更し、コンテナを再ハッシュする。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.rehash(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/rehash"
  },
@@ -3704,8 +3704,8 @@ export const referenceAdvanced = [
   "syntax": "void reserve(size_type count);",
   "description": "少なくとも指定した要素数を再ハッシュなしで格納できるよう、バケット数を確保し直す（リハッシュする）。",
   "example": "std::unordered_set<int> s{1, 2, 3};\ns.reserve(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/reserve"
  },
@@ -3715,8 +3715,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/size"
  },
@@ -3726,8 +3726,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(unordered_set& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int> other;\ns.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/swap"
  },
@@ -3737,8 +3737,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_set();",
   "description": "std::unordered_set のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::unordered_set<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/unordered_set"
  },
@@ -3747,9 +3747,9 @@ export const referenceAdvanced = [
   "category": "std::unordered_set のメンバ関数",
   "syntax": "~unordered_set();",
   "description": "std::unordered_set のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::unordered_set<int> s{1, 2, 3} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::unordered_set<int> s{1, 2, 3}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set/~unordered_set"
  },
@@ -3759,7 +3759,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::allocator_type alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3770,8 +3770,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 前方向イテレータの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::const_iterator it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3781,8 +3781,8 @@ export const referenceAdvanced = [
   "syntax": "using const_local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査する const イテレータの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::const_local_iterator it = s.cbegin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3792,8 +3792,8 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::unordered_set<int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3803,7 +3803,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::const_reference r = *s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3814,7 +3814,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3825,7 +3825,7 @@ export const referenceAdvanced = [
   "syntax": "using hasher = Hash;",
   "description": "キーのハッシュ値の計算に使うハッシュ関数オブジェクトの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::hasher hf = s.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3836,7 +3836,7 @@ export const referenceAdvanced = [
   "syntax": "using insert_return_type = /* iterator・bool・node_type を持つ構造体（実装定義） */;",
   "description": "ノードハンドルの挿入結果を表す型。挿入位置のイテレータ、成否、ノードを持つ。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nauto node = s.extract(1);\nstd::unordered_set<int>::insert_return_type r = s.insert(std::move(node));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3847,8 +3847,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* const value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指す const 前方向イテレータの型。指す要素は変更できない。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::iterator it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3858,7 +3858,7 @@ export const referenceAdvanced = [
   "syntax": "using key_equal = KeyEqual;",
   "description": "キーの等価判定に使う比較関数オブジェクトの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::key_equal eq = s.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3869,7 +3869,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::key_type key = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3880,8 +3880,8 @@ export const referenceAdvanced = [
   "syntax": "using local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査するイテレータの型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::local_iterator it = s.begin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3891,7 +3891,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::node_type node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3902,8 +3902,8 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::unordered_set<int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3913,8 +3913,8 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::unordered_set<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
  },
@@ -3924,7 +3924,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::size_type n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3935,7 +3935,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Key;",
   "description": "要素の型。キーの型と同じ。",
   "example": "std::unordered_set<int> s{1, 2, 3};\nstd::unordered_set<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_set"
@@ -3946,8 +3946,8 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/begin"
  },
@@ -3957,8 +3957,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket(const Key& key) const;",
   "description": "指定したキーが属するバケットの番号を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto b = s.bucket(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケットの番号",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/bucket"
  },
@@ -3968,8 +3968,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_count() const;",
   "description": "バケットの数を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto n = s.bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/bucket_count"
  },
@@ -3979,8 +3979,8 @@ export const referenceAdvanced = [
   "syntax": "size_type bucket_size(size_type n) const;",
   "description": "指定した番号のバケットに入っている要素の数を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto n = s.bucket_size(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "バケット内の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/bucket_size"
  },
@@ -3990,8 +3990,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/begin"
  },
@@ -4001,8 +4001,8 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto it = s.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/end"
  },
@@ -4012,8 +4012,8 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/clear"
  },
@@ -4023,8 +4023,8 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定した値の要素が存在するかどうかを調べる。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nbool b = s.contains(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/contains"
  },
@@ -4034,8 +4034,8 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定した値に一致する要素の数を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto n = s.count(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/count"
  },
@@ -4045,8 +4045,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/emplace"
  },
@@ -4056,8 +4056,8 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.emplace_hint(s.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/emplace_hint"
  },
@@ -4067,8 +4067,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nbool b = s.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/empty"
  },
@@ -4078,8 +4078,8 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto it = s.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/end"
  },
@@ -4089,8 +4089,8 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定した値に一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto range = s.equal_range(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/equal_range"
  },
@@ -4100,8 +4100,8 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator pos);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、または値に一致する要素を削除する。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.erase(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/erase"
  },
@@ -4111,8 +4111,8 @@ export const referenceAdvanced = [
   "syntax": "node_type extract(const_iterator position);",
   "description": "要素をコピーもムーブもせず、コンテナからノードハンドルとして取り出す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "取り出したノードハンドル",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/extract"
  },
@@ -4122,8 +4122,8 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定した値に一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto it = s.find(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/find"
  },
@@ -4133,7 +4133,7 @@ export const referenceAdvanced = [
   "syntax": "allocator_type get_allocator() const;",
   "description": "このコンテナに関連付けられたアロケータのコピーを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "関連するアロケータ",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/get_allocator"
@@ -4144,8 +4144,8 @@ export const referenceAdvanced = [
   "syntax": "hasher hash_function() const;",
   "description": "キーのハッシュ値の計算に使われているハッシュ関数オブジェクトを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto hf = s.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "ハッシュ関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/hash_function"
  },
@@ -4155,8 +4155,8 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.insert(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/insert"
  },
@@ -4166,7 +4166,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nint extra[] = {4, 5};\ns.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/insert_range"
@@ -4177,8 +4177,8 @@ export const referenceAdvanced = [
   "syntax": "key_equal key_eq() const;",
   "description": "キーの等価判定に使われている比較関数オブジェクトを返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto eq = s.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "等価判定の関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/key_eq"
  },
@@ -4188,8 +4188,8 @@ export const referenceAdvanced = [
   "syntax": "float load_factor() const;",
   "description": "現在の負荷率（要素数 ÷ バケット数）を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nfloat f = s.load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/load_factor"
  },
@@ -4199,7 +4199,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_bucket_count() const;",
   "description": "バケット数の最大値を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto n = s.max_bucket_count();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "バケット数の最大値",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/max_bucket_count"
@@ -4210,8 +4210,8 @@ export const referenceAdvanced = [
   "syntax": "float max_load_factor() const;",
   "description": "最大負荷率を返す。引数を渡す形式では、最大負荷率を設定する。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nfloat f = s.max_load_factor();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "最大負荷率",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/max_load_factor"
  },
@@ -4221,7 +4221,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto n = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実装依存の値を返すメンバは、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/max_size"
@@ -4232,8 +4232,8 @@ export const referenceAdvanced = [
   "syntax": "template<class H2, class P2> void merge(std::unordered_set<Key, H2, P2, Allocator>& source);",
   "description": "他のコンテナの要素（ノード）を、要素のコピーやムーブをせずにこのコンテナへ移す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int> other;\ns.merge(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/merge"
  },
@@ -4243,8 +4243,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_multiset& operator=(const unordered_multiset& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int> other;\ns = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/operator="
  },
@@ -4254,8 +4254,8 @@ export const referenceAdvanced = [
   "syntax": "void rehash(size_type count);",
   "description": "バケット数を少なくとも指定した値以上に変更し、コンテナを再ハッシュする。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.rehash(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/rehash"
  },
@@ -4265,8 +4265,8 @@ export const referenceAdvanced = [
   "syntax": "void reserve(size_type count);",
   "description": "少なくとも指定した要素数を再ハッシュなしで格納できるよう、バケット数を確保し直す（リハッシュする）。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\ns.reserve(20);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/reserve"
  },
@@ -4276,8 +4276,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nauto n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/size"
  },
@@ -4287,8 +4287,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(unordered_multiset& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int> other;\ns.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/swap"
  },
@@ -4298,8 +4298,8 @@ export const referenceAdvanced = [
   "syntax": "unordered_multiset();",
   "description": "std::unordered_multiset のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/unordered_multiset"
  },
@@ -4308,9 +4308,9 @@ export const referenceAdvanced = [
   "category": "std::unordered_multiset のメンバ関数",
   "syntax": "~unordered_multiset();",
   "description": "std::unordered_multiset のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::unordered_multiset<int> s{1, 2, 3} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::unordered_multiset<int> s{1, 2, 3}; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset/~unordered_multiset"
  },
@@ -4320,7 +4320,7 @@ export const referenceAdvanced = [
   "syntax": "using allocator_type = Allocator;",
   "description": "コンテナがメモリ確保に使うアロケータの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::allocator_type alloc = s.get_allocator();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4331,8 +4331,8 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 前方向イテレータの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::const_iterator it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4342,8 +4342,8 @@ export const referenceAdvanced = [
   "syntax": "using const_local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査する const イテレータの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::const_local_iterator it = s.cbegin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4353,8 +4353,8 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = std::allocator_traits<Allocator>::const_pointer;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::unordered_multiset<int>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4364,7 +4364,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::const_reference r = *s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4375,7 +4375,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4386,7 +4386,7 @@ export const referenceAdvanced = [
   "syntax": "using hasher = Hash;",
   "description": "キーのハッシュ値の計算に使うハッシュ関数オブジェクトの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::hasher hf = s.hash_function();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4397,8 +4397,8 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* const value_type を指す前方向イテレータ（実装定義） */;",
   "description": "要素を指す const 前方向イテレータの型。指す要素は変更できない。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::iterator it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4408,7 +4408,7 @@ export const referenceAdvanced = [
   "syntax": "using key_equal = KeyEqual;",
   "description": "キーの等価判定に使う比較関数オブジェクトの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::key_equal eq = s.key_eq();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4419,7 +4419,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::key_type key = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4430,8 +4430,8 @@ export const referenceAdvanced = [
   "syntax": "using local_iterator = /* 1つのバケット内専用のイテレータ（実装定義） */;",
   "description": "1つのバケット内だけを走査するイテレータの型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::local_iterator it = s.begin(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4441,7 +4441,7 @@ export const referenceAdvanced = [
   "syntax": "using node_type = /* コンテナのノードハンドル（実装定義） */;",
   "description": "コンテナのノードを所有するノードハンドルの型。要素をコンテナ間で移すときに使う。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::node_type node = s.extract(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4452,8 +4452,8 @@ export const referenceAdvanced = [
   "syntax": "using pointer = std::allocator_traits<Allocator>::pointer;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::unordered_multiset<int>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4463,8 +4463,8 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::unordered_multiset<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "このシミュレータではイテレータの無効化を再現しません。変更前に得たイテレータは位置で要素を指し続けるため、実物（無効化されたイテレータの使用は未定義動作）とは動きが異なる場合があります",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
  },
@@ -4474,7 +4474,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::size_type n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4485,7 +4485,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Key;",
   "description": "要素の型。キーの型と同じ。",
   "example": "std::unordered_multiset<int> s{1, 2, 3};\nstd::unordered_multiset<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multiset"
@@ -4496,7 +4496,7 @@ export const referenceAdvanced = [
   "syntax": "T& at(const Key& key);",
   "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は std::out_of_range 例外を投げる。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nint n = m.at(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "指定したキーに対応する値への参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/at"
@@ -4507,7 +4507,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/begin"
@@ -4518,7 +4518,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/begin"
@@ -4529,7 +4529,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/end"
@@ -4540,7 +4540,7 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/clear"
@@ -4551,7 +4551,7 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定したキーを持つ要素が存在するかどうかを調べる。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.contains(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/contains"
@@ -4562,7 +4562,7 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定したキーに一致する要素の数を返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.count(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/count"
@@ -4573,7 +4573,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/rbegin"
@@ -4584,7 +4584,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/rend"
@@ -4595,7 +4595,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/emplace"
@@ -4606,7 +4606,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace_hint(m.begin(), \"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/emplace_hint"
@@ -4617,7 +4617,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/empty"
@@ -4628,7 +4628,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/end"
@@ -4639,7 +4639,7 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定したキーに一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto range = m.equal_range(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/equal_range"
@@ -4650,7 +4650,7 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator position);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、またはキーに一致する要素を削除する。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.erase(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/erase"
@@ -4661,7 +4661,7 @@ export const referenceAdvanced = [
   "syntax": "containers extract()&&;",
   "description": "キー用と値用の内包コンテナをまとめて取り出す。右辺値のオブジェクトに対して呼び出す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto cont = std::move(m).extract();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "取り出した内包コンテナ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/extract"
@@ -4672,7 +4672,7 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定したキーに一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.find(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/find"
@@ -4683,7 +4683,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Allocator> flat_map(const flat_map&, const Allocator& alloc);",
   "description": "std::flat_map のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/flat_map"
@@ -4694,7 +4694,7 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, bool> insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert({\"c\", 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/insert"
@@ -4705,7 +4705,7 @@ export const referenceAdvanced = [
   "syntax": "template<class M> std::pair<iterator, bool> insert_or_assign(const key_type& k, M&& obj);",
   "description": "キーが存在しなければ要素を挿入し、存在すれば対応する値へ新しい値を代入する。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert_or_assign(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素を指すイテレータと成否のペア",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/insert_or_assign"
@@ -4716,7 +4716,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::pair<std::string, int> extra[] = {{\"c\", 3}};\nm.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/insert_range"
@@ -4727,7 +4727,7 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/key_comp"
@@ -4738,7 +4738,7 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定したキー以上の最初の要素を指すイテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.lower_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/lower_bound"
@@ -4749,7 +4749,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/max_size"
@@ -4760,7 +4760,7 @@ export const referenceAdvanced = [
   "syntax": "flat_map& operator=(const flat_map& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int> other;\nm = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/operator="
@@ -4771,7 +4771,7 @@ export const referenceAdvanced = [
   "syntax": "T& operator[](const Key& key);",
   "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は、値がデフォルト構築されて挿入される。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm[\"a\"] = 5;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "指定したキーに対応する値への参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/operator_at"
@@ -4782,7 +4782,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/rbegin"
@@ -4793,7 +4793,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/rend"
@@ -4804,7 +4804,7 @@ export const referenceAdvanced = [
   "syntax": "void replace(key_container_type&& key_cont, mapped_container_type&& mapped_cont);",
   "description": "キー用と値用の内包コンテナを、与えられた（ソート済みの）コンテナで置き換える。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::vector<std::string> ks{\"a\"};\nstd::vector<int> vs{1};\nm.replace(std::move(ks), std::move(vs));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/replace"
@@ -4815,7 +4815,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/size"
@@ -4826,7 +4826,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(flat_map& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int> other;\nm.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/swap"
@@ -4837,7 +4837,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> try_emplace(const key_type& k, Args&& ... args);",
   "description": "キーが存在しない場合にだけ、要素を直接構築して挿入する。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.try_emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素を指すイテレータと成否のペア",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/try_emplace"
@@ -4848,7 +4848,7 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定したキーより大きい最初の要素を指すイテレータを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.upper_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/upper_bound"
@@ -4859,7 +4859,7 @@ export const referenceAdvanced = [
   "syntax": "std::flat_map::value_compare value_comp() const;",
   "description": "キーと値のペアの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map/value_comp"
@@ -4870,7 +4870,7 @@ export const referenceAdvanced = [
   "syntax": "const key_container_type& keys() const;",
   "description": "キーを格納する内包コンテナへの const 参照を返す観測用メンバ。cppreference ではメンバ関数 keys() として定義されている。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nconst auto& ks = m.keys();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "内包コンテナへの const 参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4881,7 +4881,7 @@ export const referenceAdvanced = [
   "syntax": "const mapped_container_type& values() const;",
   "description": "値を格納する内包コンテナへの const 参照を返す観測用メンバ。cppreference ではメンバ関数 values() として定義されている。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nconst auto& vs = m.values();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "内包コンテナへの const 参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4892,7 +4892,7 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::const_iterator it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4903,7 +4903,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = std::pair<const key_type&, const mapped_type&>;",
   "description": "要素への const 参照の型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::const_reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4914,7 +4914,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::const_reverse_iterator it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4925,7 +4925,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4936,7 +4936,7 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::iterator it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4947,7 +4947,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::key_compare comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4958,7 +4958,7 @@ export const referenceAdvanced = [
   "syntax": "using key_container_type = KeyContainer;",
   "description": "キーの格納に使う内包コンテナの型。",
   "example": "std::flat_map<std::string, int>::key_container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4969,7 +4969,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::key_type key = \"a\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4980,7 +4980,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_container_type = MappedContainer;",
   "description": "値の格納に使う内包コンテナの型。",
   "example": "std::flat_map<std::string, int>::mapped_container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -4991,7 +4991,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_type = T;",
   "description": "キーに対応付けられる値の型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::mapped_type val = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -5002,7 +5002,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = std::pair<const key_type&, mapped_type&>;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -5013,7 +5013,7 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::reverse_iterator it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -5024,7 +5024,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::size_type n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -5035,7 +5035,7 @@ export const referenceAdvanced = [
   "syntax": "class value_compare; // value_type をキーの順序で比較する関数オブジェクトクラス",
   "description": "キーと値のペアを、キーの順序で比較する関数オブジェクトのクラス。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::value_compare comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -5046,7 +5046,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = std::pair<key_type, mapped_type>;",
   "description": "要素の型。キーと値のペア std::pair<Key, T>。",
   "example": "std::flat_map<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_map<std::string, int>::value_type val{{\"c\", 3}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_map の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_map"
@@ -5057,7 +5057,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/begin"
@@ -5068,7 +5068,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/begin"
@@ -5079,7 +5079,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/end"
@@ -5090,7 +5090,7 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/clear"
@@ -5101,7 +5101,7 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定したキーを持つ要素が存在するかどうかを調べる。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.contains(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/contains"
@@ -5112,7 +5112,7 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定したキーに一致する要素の数を返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.count(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/count"
@@ -5123,7 +5123,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/rbegin"
@@ -5134,7 +5134,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/rend"
@@ -5145,7 +5145,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace(\"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/emplace"
@@ -5156,7 +5156,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.emplace_hint(m.begin(), \"c\", 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/emplace_hint"
@@ -5167,7 +5167,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nbool b = m.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/empty"
@@ -5178,7 +5178,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/end"
@@ -5189,7 +5189,7 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定したキーに一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto range = m.equal_range(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/equal_range"
@@ -5200,7 +5200,7 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator position);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、またはキーに一致する要素を削除する。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.erase(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/erase"
@@ -5211,7 +5211,7 @@ export const referenceAdvanced = [
   "syntax": "containers extract()&&;",
   "description": "キー用と値用の内包コンテナをまとめて取り出す。右辺値のオブジェクトに対して呼び出す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto cont = std::move(m).extract();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "取り出した内包コンテナ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/extract"
@@ -5222,7 +5222,7 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定したキーに一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.find(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/find"
@@ -5233,7 +5233,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Allocator> flat_multimap(const flat_multimap&, const Allocator& alloc);",
   "description": "std::flat_multimap のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/flat_multimap"
@@ -5244,7 +5244,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nm.insert({\"c\", 3});",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/insert"
@@ -5255,7 +5255,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::pair<std::string, int> extra[] = {{\"c\", 3}};\nm.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/insert_range"
@@ -5266,7 +5266,7 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/key_comp"
@@ -5277,7 +5277,7 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定したキー以上の最初の要素を指すイテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.lower_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/lower_bound"
@@ -5288,7 +5288,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/max_size"
@@ -5299,7 +5299,7 @@ export const referenceAdvanced = [
   "syntax": "flat_multimap& operator=(const flat_multimap& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int> other;\nm = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/operator="
@@ -5310,7 +5310,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/rbegin"
@@ -5321,7 +5321,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/rend"
@@ -5332,7 +5332,7 @@ export const referenceAdvanced = [
   "syntax": "void replace(key_container_type&& key_cont, mapped_container_type&& mapped_cont);",
   "description": "キー用と値用の内包コンテナを、与えられた（ソート済みの）コンテナで置き換える。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::vector<std::string> ks{\"a\"};\nstd::vector<int> vs{1};\nm.replace(std::move(ks), std::move(vs));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/replace"
@@ -5343,7 +5343,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/size"
@@ -5354,7 +5354,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(flat_multimap& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int> other;\nm.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/swap"
@@ -5365,7 +5365,7 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定したキーより大きい最初の要素を指すイテレータを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto it = m.upper_bound(\"a\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/upper_bound"
@@ -5376,7 +5376,7 @@ export const referenceAdvanced = [
   "syntax": "std::flat_multimap::value_compare value_comp() const;",
   "description": "キーと値のペアの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nauto comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap/value_comp"
@@ -5387,7 +5387,7 @@ export const referenceAdvanced = [
   "syntax": "const key_container_type& keys() const;",
   "description": "キーを格納する内包コンテナへの const 参照を返す観測用メンバ。cppreference ではメンバ関数 keys() として定義されている。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nconst auto& ks = m.keys();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "内包コンテナへの const 参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5398,7 +5398,7 @@ export const referenceAdvanced = [
   "syntax": "const mapped_container_type& values() const;",
   "description": "値を格納する内包コンテナへの const 参照を返す観測用メンバ。cppreference ではメンバ関数 values() として定義されている。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nconst auto& vs = m.values();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "内包コンテナへの const 参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5409,7 +5409,7 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::const_iterator it = m.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5420,7 +5420,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = std::pair<const key_type&, const mapped_type&>;",
   "description": "要素への const 参照の型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::const_reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5431,7 +5431,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::const_reverse_iterator it = m.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5442,7 +5442,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5453,7 +5453,7 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::iterator it = m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5464,7 +5464,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::key_compare comp = m.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5475,7 +5475,7 @@ export const referenceAdvanced = [
   "syntax": "using key_container_type = KeyContainer;",
   "description": "キーの格納に使う内包コンテナの型。",
   "example": "std::flat_multimap<std::string, int>::key_container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5486,7 +5486,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::key_type key = \"a\";",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5497,7 +5497,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_container_type = MappedContainer;",
   "description": "値の格納に使う内包コンテナの型。",
   "example": "std::flat_multimap<std::string, int>::mapped_container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5508,7 +5508,7 @@ export const referenceAdvanced = [
   "syntax": "using mapped_type = T;",
   "description": "キーに対応付けられる値の型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::mapped_type val = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5519,7 +5519,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = std::pair<const key_type&, mapped_type&>;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::reference r = *m.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5530,7 +5530,7 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::reverse_iterator it = m.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5541,7 +5541,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::size_type n = m.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5552,7 +5552,7 @@ export const referenceAdvanced = [
   "syntax": "class value_compare; // value_type をキーの順序で比較する関数オブジェクトクラス",
   "description": "キーと値のペアを、キーの順序で比較する関数オブジェクトのクラス。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::value_compare comp = m.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5563,7 +5563,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = std::pair<key_type, mapped_type>;",
   "description": "要素の型。キーと値のペア std::pair<Key, T>。",
   "example": "std::flat_multimap<std::string, int> m{{\"a\", 1}, {\"b\", 2}};\nstd::flat_multimap<std::string, int>::value_type val{{\"c\", 3}};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multimap の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multimap"
@@ -5574,7 +5574,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/begin"
@@ -5585,7 +5585,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/begin"
@@ -5596,7 +5596,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/end"
@@ -5607,7 +5607,7 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::flat_set<int> s{1, 2, 3};\ns.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/clear"
@@ -5618,7 +5618,7 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定した値の要素が存在するかどうかを調べる。",
   "example": "std::flat_set<int> s{1, 2, 3};\nbool b = s.contains(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/contains"
@@ -5629,7 +5629,7 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定した値に一致する要素の数を返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto n = s.count(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/count"
@@ -5640,7 +5640,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/rbegin"
@@ -5651,7 +5651,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/rend"
@@ -5662,7 +5662,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> std::pair<iterator, bool> emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::flat_set<int> s{1, 2, 3};\ns.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/emplace"
@@ -5673,7 +5673,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::flat_set<int> s{1, 2, 3};\ns.emplace_hint(s.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/emplace_hint"
@@ -5684,7 +5684,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::flat_set<int> s{1, 2, 3};\nbool b = s.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/empty"
@@ -5695,7 +5695,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/end"
@@ -5706,7 +5706,7 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定した値に一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto range = s.equal_range(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/equal_range"
@@ -5717,7 +5717,7 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator position);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、または値に一致する要素を削除する。",
   "example": "std::flat_set<int> s{1, 2, 3};\ns.erase(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/erase"
@@ -5728,7 +5728,7 @@ export const referenceAdvanced = [
   "syntax": "container_type extract()&&;",
   "description": "内包コンテナを取り出す。右辺値のオブジェクトに対して呼び出す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto cont = std::move(s).extract();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "取り出した内包コンテナ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/extract"
@@ -5739,7 +5739,7 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定した値に一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.find(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/find"
@@ -5750,7 +5750,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Allocator> flat_set(const flat_set& other, const Allocator& alloc);",
   "description": "std::flat_set のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::flat_set<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/flat_set"
@@ -5761,7 +5761,7 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, bool> insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。同じキーを持つ要素が既にある場合は挿入されない。",
   "example": "std::flat_set<int> s{1, 2, 3};\ns.insert(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/insert"
@@ -5772,7 +5772,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::flat_set<int> s{1, 2, 3};\nint extra[] = {4, 5};\ns.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/insert_range"
@@ -5783,7 +5783,7 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/key_comp"
@@ -5794,7 +5794,7 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定した値以上の最初の要素を指すイテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.lower_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/lower_bound"
@@ -5805,7 +5805,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto n = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/max_size"
@@ -5816,7 +5816,7 @@ export const referenceAdvanced = [
   "syntax": "flat_set& operator=(const flat_set& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int> other;\ns = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/operator="
@@ -5827,7 +5827,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/rbegin"
@@ -5838,7 +5838,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/rend"
@@ -5849,7 +5849,7 @@ export const referenceAdvanced = [
   "syntax": "void replace(container_type&& cont);",
   "description": "内包コンテナを、与えられた（ソート済みの）コンテナで置き換える。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::vector<int> cs{1, 2};\ns.replace(std::move(cs));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/replace"
@@ -5860,7 +5860,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/size"
@@ -5871,7 +5871,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(flat_set& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int> other;\ns.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/swap"
@@ -5882,7 +5882,7 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定した値より大きい最初の要素を指すイテレータを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto it = s.upper_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/upper_bound"
@@ -5893,7 +5893,7 @@ export const referenceAdvanced = [
   "syntax": "std::flat_set::value_compare value_comp() const;",
   "description": "要素の比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_set<int> s{1, 2, 3};\nauto comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set/value_comp"
@@ -5904,7 +5904,7 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::const_iterator it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5915,7 +5915,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::const_reference r = *s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5926,7 +5926,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::const_reverse_iterator it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5937,7 +5937,7 @@ export const referenceAdvanced = [
   "syntax": "using container_type = KeyContainer;",
   "description": "要素の格納に使う内包コンテナ（キーコンテナ）の型。",
   "example": "std::flat_set<int>::container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5948,7 +5948,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = typename KeyContainer::difference_type;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5959,7 +5959,7 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::iterator it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5970,7 +5970,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::key_compare comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5981,7 +5981,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::key_type key = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -5992,7 +5992,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::flat_set<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -6003,7 +6003,7 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::reverse_iterator it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -6014,7 +6014,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::size_type n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -6025,7 +6025,7 @@ export const referenceAdvanced = [
   "syntax": "using value_compare = Compare;",
   "description": "要素の比較に使う比較関数オブジェクトの型。key_compare と同じ型。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::value_compare comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -6036,7 +6036,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Key;",
   "description": "要素の型。キーの型と同じ。",
   "example": "std::flat_set<int> s{1, 2, 3};\nstd::flat_set<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_set の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_set"
@@ -6047,7 +6047,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/begin"
@@ -6058,7 +6058,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/begin"
@@ -6069,7 +6069,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/end"
@@ -6080,7 +6080,7 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\ns.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/clear"
@@ -6091,7 +6091,7 @@ export const referenceAdvanced = [
   "syntax": "bool contains(const Key& key) const;",
   "description": "指定した値の要素が存在するかどうかを調べる。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nbool b = s.contains(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "存在すれば true、しなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/contains"
@@ -6102,7 +6102,7 @@ export const referenceAdvanced = [
   "syntax": "size_type count(const Key& key) const;",
   "description": "指定した値に一致する要素の数を返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto n = s.count(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する要素の数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/count"
@@ -6113,7 +6113,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/rbegin"
@@ -6124,7 +6124,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/rend"
@@ -6135,7 +6135,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(Args&& ... args);",
   "description": "要素をコンテナ内で直接構築して挿入する。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\ns.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/emplace"
@@ -6146,7 +6146,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace_hint(const_iterator hint, Args&& ... args);",
   "description": "ヒントとして与えた位置の近くに、要素を直接構築して挿入する。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\ns.emplace_hint(s.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/emplace_hint"
@@ -6157,7 +6157,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nbool b = s.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/empty"
@@ -6168,7 +6168,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/end"
@@ -6179,7 +6179,7 @@ export const referenceAdvanced = [
   "syntax": "std::pair<iterator, iterator> equal_range(const Key& key);",
   "description": "指定した値に一致する要素の範囲（下限と上限のイテレータのペア）を返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto range = s.equal_range(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "一致する範囲を示すイテレータのペア",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/equal_range"
@@ -6190,7 +6190,7 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(iterator position);",
   "description": "指定したイテレータが指す要素、イテレータ範囲、または値に一致する要素を削除する。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\ns.erase(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "削除した要素数、または削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/erase"
@@ -6201,7 +6201,7 @@ export const referenceAdvanced = [
   "syntax": "container_type extract()&&;",
   "description": "内包コンテナを取り出す。右辺値のオブジェクトに対して呼び出す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto cont = std::move(s).extract();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "取り出した内包コンテナ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/extract"
@@ -6212,7 +6212,7 @@ export const referenceAdvanced = [
   "syntax": "iterator find(const Key& key);",
   "description": "指定した値に一致する要素を検索し、見つけた要素を指すイテレータを返す。見つからなければ end() を返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.find(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "見つけた要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/find"
@@ -6223,7 +6223,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Allocator> flat_multiset(const flat_multiset& other, const Allocator& alloc);",
   "description": "std::flat_multiset のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::flat_multiset<int> s{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/flat_multiset"
@@ -6234,7 +6234,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const value_type& value);",
   "description": "要素（またはノードハンドル）をコンテナに挿入する。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\ns.insert(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/insert"
@@ -6245,7 +6245,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void insert_range(R&& rg);",
   "description": "範囲内の各要素のコピーをコンテナに挿入する。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nint extra[] = {4, 5};\ns.insert_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/insert_range"
@@ -6256,7 +6256,7 @@ export const referenceAdvanced = [
   "syntax": "key_compare key_comp() const;",
   "description": "キーの比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/key_comp"
@@ -6267,7 +6267,7 @@ export const referenceAdvanced = [
   "syntax": "iterator lower_bound(const Key& key);",
   "description": "指定した値以上の最初の要素を指すイテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.lower_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/lower_bound"
@@ -6278,7 +6278,7 @@ export const referenceAdvanced = [
   "syntax": "size_type max_size() const;",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto n = s.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/max_size"
@@ -6289,7 +6289,7 @@ export const referenceAdvanced = [
   "syntax": "flat_multiset& operator=(const flat_multiset& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int> other;\ns = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/operator="
@@ -6300,7 +6300,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/rbegin"
@@ -6311,7 +6311,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/rend"
@@ -6322,7 +6322,7 @@ export const referenceAdvanced = [
   "syntax": "void replace(container_type&& cont);",
   "description": "内包コンテナを、与えられた（ソート済みの）コンテナで置き換える。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::vector<int> cs{1, 2};\ns.replace(std::move(cs));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/replace"
@@ -6333,7 +6333,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/size"
@@ -6344,7 +6344,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(flat_multiset& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int> other;\ns.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/swap"
@@ -6355,7 +6355,7 @@ export const referenceAdvanced = [
   "syntax": "iterator upper_bound(const Key& key);",
   "description": "指定した値より大きい最初の要素を指すイテレータを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto it = s.upper_bound(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "条件を満たす最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/upper_bound"
@@ -6366,7 +6366,7 @@ export const referenceAdvanced = [
   "syntax": "std::flat_multiset::value_compare value_comp() const;",
   "description": "要素の比較に使われている比較関数オブジェクトを返す。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nauto comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "比較関数オブジェクト",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset/value_comp"
@@ -6377,7 +6377,7 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指すconst 双方向イテレータの型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::const_iterator it = s.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6388,7 +6388,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::const_reference r = *s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6399,7 +6399,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::const_reverse_iterator it = s.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6410,7 +6410,7 @@ export const referenceAdvanced = [
   "syntax": "using container_type = KeyContainer;",
   "description": "要素の格納に使う内包コンテナ（キーコンテナ）の型。",
   "example": "std::flat_multiset<int>::container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6421,7 +6421,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = typename KeyContainer::difference_type;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6432,7 +6432,7 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指す双方向イテレータ（実装定義） */;",
   "description": "要素を指す双方向イテレータの型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::iterator it = s.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6443,7 +6443,7 @@ export const referenceAdvanced = [
   "syntax": "using key_compare = Compare;",
   "description": "キーの比較に使う比較関数オブジェクトの型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::key_compare comp = s.key_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6454,7 +6454,7 @@ export const referenceAdvanced = [
   "syntax": "using key_type = Key;",
   "description": "コンテナのキーの型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::key_type key = 1;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6465,7 +6465,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::flat_multiset<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6476,7 +6476,7 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::reverse_iterator it = s.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6487,7 +6487,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::size_type n = s.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6498,7 +6498,7 @@ export const referenceAdvanced = [
   "syntax": "using value_compare = Compare;",
   "description": "要素の比較に使う比較関数オブジェクトの型。key_compare と同じ型。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::value_compare comp = s.value_comp();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6509,7 +6509,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Key;",
   "description": "要素の型。キーの型と同じ。",
   "example": "std::flat_multiset<int> s{1, 2, 3};\nstd::flat_multiset<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::flat_multiset の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/flat_multiset"
@@ -6520,7 +6520,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<T> R> void append_range(R&& rg);",
   "description": "範囲内の各要素のコピーを、コンテナの末尾へ追加する。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint extra[] = {4, 5};\nv.append_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/append_range"
@@ -6531,7 +6531,7 @@ export const referenceAdvanced = [
   "syntax": "void assign(size_type count, const T& value);",
   "description": "コンテナの内容を、指定した値のコピー、要素の範囲、または初期化子リストの内容で置き換える。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.assign(3, 7);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/assign"
@@ -6542,7 +6542,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<T> R> void assign_range(R&& rg);",
   "description": "コンテナの内容を、指定した範囲の各要素のコピーで置き換える。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint extra[] = {4, 5};\nv.assign_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/assign_range"
@@ -6551,11 +6551,11 @@ export const referenceAdvanced = [
   "name": "std::inplace_vector::at",
   "category": "std::inplace_vector のメンバ関数",
   "syntax": "reference at(size_type pos);",
-  "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は std::out_of_range 例外を投げる。",
+  "description": "指定した位置 pos の要素への参照を返す。pos が要素数以上の場合は std::out_of_range 例外を投げる。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint n = v.at(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
-  "returns": "指定したキーに対応する値への参照",
+  "returns": "指定した位置の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/at"
  },
  {
@@ -6564,7 +6564,7 @@ export const referenceAdvanced = [
   "syntax": "reference back();",
   "description": "末尾要素への参照を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint n = v.back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/back"
@@ -6575,7 +6575,7 @@ export const referenceAdvanced = [
   "syntax": "iterator begin();",
   "description": "コンテナの先頭要素を指すイテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/begin"
@@ -6586,7 +6586,7 @@ export const referenceAdvanced = [
   "syntax": "static size_type capacity();",
   "description": "再確保なしに格納できる要素の最大数（固定容量）を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto n = v.capacity();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "固定容量",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/capacity"
@@ -6597,7 +6597,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cbegin() const;",
   "description": "コンテナの先頭要素を指す const イテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/begin"
@@ -6608,7 +6608,7 @@ export const referenceAdvanced = [
   "syntax": "const_iterator cend() const;",
   "description": "コンテナの末尾要素の次を指す const イテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.cend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/end"
@@ -6619,7 +6619,7 @@ export const referenceAdvanced = [
   "syntax": "void clear();",
   "description": "コンテナの全要素を削除し、要素数を 0 にする。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.clear();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/clear"
@@ -6630,7 +6630,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crbegin() const;",
   "description": "逆順で見た先頭（元の末尾要素）を指す const 逆イテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/rbegin"
@@ -6641,7 +6641,7 @@ export const referenceAdvanced = [
   "syntax": "const_reverse_iterator crend() const;",
   "description": "逆順で見た末尾の次を指す const 逆イテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.crend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/rend"
@@ -6652,7 +6652,7 @@ export const referenceAdvanced = [
   "syntax": "T* data();",
   "description": "要素が格納されている内部配列の先頭へのポインタを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint* p = v.data();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/data"
@@ -6663,7 +6663,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> iterator emplace(const_iterator position, Args&& ... args);",
   "description": "指定した位置に要素を直接構築して挿入し、その要素を指すイテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.emplace(v.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/emplace"
@@ -6674,7 +6674,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> reference emplace_back(Args&& ... args);",
   "description": "末尾に要素を直接構築して追加し、その要素への参照を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.emplace_back(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/emplace_back"
@@ -6685,7 +6685,7 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nbool b = v.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/empty"
@@ -6696,7 +6696,7 @@ export const referenceAdvanced = [
   "syntax": "iterator end();",
   "description": "コンテナの末尾要素の次を指すイテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.end();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/end"
@@ -6707,9 +6707,9 @@ export const referenceAdvanced = [
   "syntax": "iterator erase(const_iterator pos);",
   "description": "指定したイテレータが指す要素、またはイテレータ範囲の要素を削除する。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.erase(v.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
-  "returns": "削除した要素数、または削除位置の次を指すイテレータ",
+  "returns": "削除位置の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/erase"
  },
  {
@@ -6718,7 +6718,7 @@ export const referenceAdvanced = [
   "syntax": "reference front();",
   "description": "先頭要素への参照を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint n = v.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/front"
@@ -6729,7 +6729,7 @@ export const referenceAdvanced = [
   "syntax": "inplace_vector();",
   "description": "std::inplace_vector のオブジェクトを構築するコンストラクタ。空のコンテナを作るほか、要素の範囲や初期化子リスト、コピー／ムーブ元などからも構築できる。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/inplace_vector"
@@ -6740,7 +6740,7 @@ export const referenceAdvanced = [
   "syntax": "iterator insert(const_iterator pos, const T& value);",
   "description": "指定した位置の直前に要素を挿入し、挿入した要素を指すイテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.insert(v.begin(), 4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した要素を指すイテレータ等",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/insert"
@@ -6751,7 +6751,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<T> R> iterator insert_range(const_iterator pos, R&& rg);",
   "description": "指定した位置の直前に、範囲内の各要素のコピーを挿入する。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint extra[] = {4, 5};\nv.insert_range(v.begin(), extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "挿入した最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/insert_range"
@@ -6762,7 +6762,7 @@ export const referenceAdvanced = [
   "syntax": "static size_type max_size();",
   "description": "コンテナが格納できる要素の最大数を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto n = v.max_size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "格納できる最大の要素数",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/max_size"
@@ -6773,7 +6773,7 @@ export const referenceAdvanced = [
   "syntax": "inplace_vector& operator=(const inplace_vector& other);",
   "description": "他のコンテナや初期化子リストの内容を代入し、現在の内容を置き換える。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8> other;\nv = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/operator="
@@ -6782,11 +6782,11 @@ export const referenceAdvanced = [
   "name": "std::inplace_vector::operator[]",
   "category": "std::inplace_vector のメンバ関数",
   "syntax": "reference operator[](size_type pos);",
-  "description": "指定したキーを持つ要素の値への参照を返す。キーが存在しない場合は、値がデフォルト構築されて挿入される。",
+  "description": "指定した位置 pos の要素への参照を返す。範囲チェックは行わず、要素を挿入することもない。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv[1] = 5;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
-  "returns": "指定したキーに対応する値への参照",
+  "returns": "指定した位置の要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/operator_at"
  },
  {
@@ -6795,7 +6795,7 @@ export const referenceAdvanced = [
   "syntax": "void pop_back();",
   "description": "末尾の要素を削除する。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.pop_back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/pop_back"
@@ -6806,9 +6806,9 @@ export const referenceAdvanced = [
   "syntax": "reference push_back(const T& value);",
   "description": "末尾に要素を追加する。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.push_back(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
-  "returns": "",
+  "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/push_back"
  },
  {
@@ -6817,7 +6817,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rbegin();",
   "description": "逆順で見た先頭（元の末尾要素）を指す逆イテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の先頭を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/rbegin"
@@ -6828,7 +6828,7 @@ export const referenceAdvanced = [
   "syntax": "reverse_iterator rend();",
   "description": "逆順で見た末尾の次を指す逆イテレータを返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto it = v.rend();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆順の末尾の次を指す逆イテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/rend"
@@ -6837,9 +6837,9 @@ export const referenceAdvanced = [
   "name": "std::inplace_vector::reserve",
   "category": "std::inplace_vector のメンバ関数",
   "syntax": "static void reserve(size_type new_cap);",
-  "description": "容量は固定のため、容量を増やす要求は無視され、何もしない（静的メンバ関数）。",
+  "description": "容量は固定のため、new_cap が capacity() 以下の場合は何もしない。new_cap が capacity() を超える場合は std::bad_alloc を投げる（静的メンバ関数）。",
   "example": "std::inplace_vector<int, 8>::reserve(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/reserve"
@@ -6850,7 +6850,7 @@ export const referenceAdvanced = [
   "syntax": "void resize(size_type count);",
   "description": "要素数を指定した数に変更する。増やす場合は末尾に要素が追加され、減らす場合は末尾から削除される。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.resize(5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/resize"
@@ -6861,7 +6861,7 @@ export const referenceAdvanced = [
   "syntax": "static void shrink_to_fit();",
   "description": "未使用容量の解放を要求するメンバだが、inplace_vector の容量は固定のため何もしない（静的メンバ関数）。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.shrink_to_fit();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/shrink_to_fit"
@@ -6872,7 +6872,7 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nauto n = v.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/size"
@@ -6883,7 +6883,7 @@ export const referenceAdvanced = [
   "syntax": "void swap(inplace_vector& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8> other;\nv.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/swap"
@@ -6894,7 +6894,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<T> R> std::ranges::borrowed_iterator_t<R> try_append_range(R&& rg);",
   "description": "範囲内の要素を容量の範囲内で末尾へ追加しようとする。容量を超える要素は追加されない。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint extra[] = {4};\nauto it = v.try_append_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加できなかった最初の要素を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/try_append_range"
@@ -6905,7 +6905,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> pointer try_emplace_back(Args&& ... args);",
   "description": "容量に空きがあれば末尾に要素を直接構築し、その要素へのポインタを返す。空きがなければ nullptr を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint* p = v.try_emplace_back(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素へのポインタ（失敗時は nullptr）",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/try_emplace_back"
@@ -6916,7 +6916,7 @@ export const referenceAdvanced = [
   "syntax": "pointer try_push_back(const T& value);",
   "description": "容量に空きがあれば末尾に要素を追加し、その要素へのポインタを返す。空きがなければ nullptr を返す。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nint* p = v.try_push_back(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素へのポインタ（失敗時は nullptr）",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/try_push_back"
@@ -6927,7 +6927,7 @@ export const referenceAdvanced = [
   "syntax": "template<class ... Args> reference unchecked_emplace_back(Args&& ... args);",
   "description": "容量チェックなしで末尾に要素を直接構築して追加し、その要素への参照を返す。容量を超えると未定義動作になる。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.unchecked_emplace_back(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/unchecked_emplace_back"
@@ -6938,7 +6938,7 @@ export const referenceAdvanced = [
   "syntax": "reference unchecked_push_back(const T& value);",
   "description": "容量チェックなしで末尾に要素を追加し、その要素への参照を返す。容量を超えると未定義動作になる。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nv.unchecked_push_back(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "追加した要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/unchecked_push_back"
@@ -6947,9 +6947,9 @@ export const referenceAdvanced = [
   "name": "std::inplace_vector::~inplace_vector",
   "category": "std::inplace_vector のメンバ関数",
   "syntax": "~inplace_vector();",
-  "description": "std::inplace_vector のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
+  "description": "std::inplace_vector のデストラクタ。保持している全要素を破棄する（要素は内部に保持され、動的に確保した領域はない）。",
   "example": "{ std::inplace_vector<int, 8> v{1, 2, 3} }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector/~inplace_vector"
@@ -6960,7 +6960,7 @@ export const referenceAdvanced = [
   "syntax": "using const_iterator = /* const value_type を指すランダムアクセスイテレータ（実装定義） */;",
   "description": "要素を指すconst ランダムアクセスイテレータの型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::const_iterator it = v.cbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -6971,7 +6971,7 @@ export const referenceAdvanced = [
   "syntax": "using const_pointer = const value_type*;",
   "description": "要素への const ポインタの型。",
   "example": "using Ptr = std::inplace_vector<int, 8>::const_pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -6982,7 +6982,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = const value_type&;",
   "description": "要素への const 参照の型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::const_reference r = *v.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -6993,7 +6993,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reverse_iterator = std::reverse_iterator<const_iterator>;",
   "description": "要素を逆順に指すconst 逆イテレータの型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::const_reverse_iterator it = v.crbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7004,7 +7004,7 @@ export const referenceAdvanced = [
   "syntax": "using difference_type = std::ptrdiff_t;",
   "description": "イテレータ同士の距離などを表す符号付き整数型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::difference_type d = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7015,7 +7015,7 @@ export const referenceAdvanced = [
   "syntax": "using iterator = /* value_type を指すランダムアクセスイテレータ（実装定義） */;",
   "description": "要素を指すランダムアクセスイテレータの型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::iterator it = v.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7026,7 +7026,7 @@ export const referenceAdvanced = [
   "syntax": "using pointer = value_type*;",
   "description": "要素へのポインタの型。",
   "example": "using Ptr = std::inplace_vector<int, 8>::pointer;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7037,7 +7037,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = value_type&;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::reference r = *v.begin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7048,7 +7048,7 @@ export const referenceAdvanced = [
   "syntax": "using reverse_iterator = std::reverse_iterator<iterator>;",
   "description": "要素を逆順に指す逆イテレータの型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::reverse_iterator it = v.rbegin();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7059,7 +7059,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::size_type n = v.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7070,7 +7070,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = T;",
   "description": "コンテナが格納する要素の型。",
   "example": "std::inplace_vector<int, 8> v{1, 2, 3};\nstd::inplace_vector<int, 8>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::inplace_vector の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/inplace_vector"
@@ -7078,11 +7078,11 @@ export const referenceAdvanced = [
  {
   "name": "std::stack::emplace",
   "category": "std::stack のメンバ関数",
-  "syntax": "template<class ... Args> void emplace(Args&& ... args);",
+  "syntax": "template<class ... Args> decltype(auto) emplace(Args&& ... args);",
   "description": "トップに要素を直接構築して挿入する。",
   "example": "std::stack<int> st;\nst.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/emplace"
  },
@@ -7092,8 +7092,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::stack<int> st;\nbool b = st.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/stack/empty"
  },
@@ -7103,8 +7103,8 @@ export const referenceAdvanced = [
   "syntax": "stack& operator=(const stack& other);",
   "description": "他のアダプタの内容を代入し、現在の内容を置き換える。",
   "example": "std::stack<int> st;\nstd::stack<int> other;\nst = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/stack/operator="
  },
@@ -7114,8 +7114,8 @@ export const referenceAdvanced = [
   "syntax": "void pop();",
   "description": "トップの要素を削除する。",
   "example": "std::stack<int> st;\nst.push(1);\nst.pop();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/pop"
  },
@@ -7125,8 +7125,8 @@ export const referenceAdvanced = [
   "syntax": "void push(const value_type& value);",
   "description": "要素をスタックのトップへ挿入する。",
   "example": "std::stack<int> st;\nst.push(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/push"
  },
@@ -7136,7 +7136,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void push_range(R&& rg);",
   "description": "範囲内の各要素を、順にスタックのトップへ挿入する。",
   "example": "std::stack<int> st;\nint extra[] = {4, 5};\nst.push_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/push_range"
@@ -7147,8 +7147,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::stack<int> st;\nauto n = st.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/stack/size"
  },
@@ -7158,8 +7158,8 @@ export const referenceAdvanced = [
   "syntax": "explicit stack(const Container& cont = Container());",
   "description": "std::stack のオブジェクトを構築するコンストラクタ。空のアダプタを作るほか、内包コンテナのコピーやムーブなどからも構築できる。",
   "example": "std::stack<int> st;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/stack"
  },
@@ -7169,8 +7169,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(stack& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::stack<int> st;\nstd::stack<int> other;\nst.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/swap"
  },
@@ -7180,8 +7180,8 @@ export const referenceAdvanced = [
   "syntax": "reference top();",
   "description": "スタックのトップ（最後に挿入した要素）への参照を返す。",
   "example": "std::stack<int> st;\nst.push(1);\nint n = st.top();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "トップ要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/stack/top"
  },
@@ -7190,9 +7190,9 @@ export const referenceAdvanced = [
   "category": "std::stack のメンバ関数",
   "syntax": "~stack();",
   "description": "std::stack のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::stack<int> st }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::stack<int> st; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack/~stack"
  },
@@ -7202,7 +7202,7 @@ export const referenceAdvanced = [
   "syntax": "Container c;",
   "description": "要素を格納している内包コンテナ（protected メンバ変数）。派生クラスからアクセスできる。",
   "example": "struct MyStack : std::stack<int> { void add() { c.push_back(4); } };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "protected メンバへのアクセス（ユーザー定義の派生クラスが必要な形式）は、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
@@ -7213,7 +7213,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = Container::const_reference;",
   "description": "要素への const 参照の型。",
   "example": "std::stack<int> st;\nst.push(1);\nstd::stack<int>::const_reference r = st.top();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
@@ -7224,7 +7224,7 @@ export const referenceAdvanced = [
   "syntax": "using container_type = Container;",
   "description": "要素の格納に使う内包コンテナの型。",
   "example": "std::stack<int>::container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
@@ -7235,7 +7235,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = Container::reference;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::stack<int> st;\nst.push(1);\nstd::stack<int>::reference r = st.top();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
@@ -7246,7 +7246,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::stack<int> st;\nstd::stack<int>::size_type n = st.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
@@ -7257,7 +7257,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Container::value_type;",
   "description": "コンテナが格納する要素の型。",
   "example": "std::stack<int> st;\nstd::stack<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
@@ -7268,19 +7268,19 @@ export const referenceAdvanced = [
   "syntax": "reference back();",
   "description": "キューの末尾要素（最後に挿入された要素）への参照を返す。",
   "example": "std::queue<int> q;\nq.push(1);\nint n = q.back();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "末尾要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/queue/back"
  },
  {
   "name": "std::queue::emplace",
   "category": "std::queue のメンバ関数",
-  "syntax": "template<class ... Args> void emplace(Args&& ... args);",
+  "syntax": "template<class ... Args> decltype(auto) emplace(Args&& ... args);",
   "description": "末尾に要素を直接構築して挿入する。",
   "example": "std::queue<int> q;\nq.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/emplace"
  },
@@ -7290,8 +7290,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::queue<int> q;\nbool b = q.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/queue/empty"
  },
@@ -7301,8 +7301,8 @@ export const referenceAdvanced = [
   "syntax": "reference front();",
   "description": "キューの先頭要素（最も古く挿入された要素）への参照を返す。",
   "example": "std::queue<int> q;\nq.push(1);\nint n = q.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "先頭要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/queue/front"
  },
@@ -7312,8 +7312,8 @@ export const referenceAdvanced = [
   "syntax": "queue& operator=(const queue& other);",
   "description": "他のアダプタの内容を代入し、現在の内容を置き換える。",
   "example": "std::queue<int> q;\nstd::queue<int> other;\nq = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/queue/operator="
  },
@@ -7323,8 +7323,8 @@ export const referenceAdvanced = [
   "syntax": "void pop();",
   "description": "先頭の要素を削除する。",
   "example": "std::queue<int> q;\nq.push(1);\nq.pop();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/pop"
  },
@@ -7334,8 +7334,8 @@ export const referenceAdvanced = [
   "syntax": "void push(const value_type& value);",
   "description": "要素をキューの末尾へ挿入する。",
   "example": "std::queue<int> q;\nq.push(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/push"
  },
@@ -7345,7 +7345,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void push_range(R&& rg);",
   "description": "範囲内の各要素を、順にキューの末尾へ挿入する。",
   "example": "std::queue<int> q;\nint extra[] = {4, 5};\nq.push_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/push_range"
@@ -7356,8 +7356,8 @@ export const referenceAdvanced = [
   "syntax": "explicit queue(const Container& cont = Container());",
   "description": "std::queue のオブジェクトを構築するコンストラクタ。空のアダプタを作るほか、内包コンテナのコピーやムーブなどからも構築できる。",
   "example": "std::queue<int> q;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/queue"
  },
@@ -7367,8 +7367,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::queue<int> q;\nauto n = q.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/queue/size"
  },
@@ -7378,8 +7378,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(queue& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::queue<int> q;\nstd::queue<int> other;\nq.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/swap"
  },
@@ -7388,9 +7388,9 @@ export const referenceAdvanced = [
   "category": "std::queue のメンバ関数",
   "syntax": "~queue();",
   "description": "std::queue のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::queue<int> q }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::queue<int> q; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue/~queue"
  },
@@ -7400,7 +7400,7 @@ export const referenceAdvanced = [
   "syntax": "Container c;",
   "description": "要素を格納している内包コンテナ（protected メンバ変数）。派生クラスからアクセスできる。",
   "example": "struct MyQueue : std::queue<int> { void add() { c.push_back(4); } };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "protected メンバへのアクセス（ユーザー定義の派生クラスが必要な形式）は、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
@@ -7411,7 +7411,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = Container::const_reference;",
   "description": "要素への const 参照の型。",
   "example": "std::queue<int> q;\nq.push(1);\nstd::queue<int>::const_reference r = q.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
@@ -7422,7 +7422,7 @@ export const referenceAdvanced = [
   "syntax": "using container_type = Container;",
   "description": "要素の格納に使う内包コンテナの型。",
   "example": "std::queue<int>::container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
@@ -7433,7 +7433,7 @@ export const referenceAdvanced = [
   "syntax": "using reference = Container::reference;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "std::queue<int> q;\nq.push(1);\nstd::queue<int>::reference r = q.front();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
@@ -7444,7 +7444,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::queue<int> q;\nstd::queue<int>::size_type n = q.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
@@ -7455,7 +7455,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Container::value_type;",
   "description": "コンテナが格納する要素の型。",
   "example": "std::queue<int> q;\nstd::queue<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/queue"
@@ -7463,11 +7463,11 @@ export const referenceAdvanced = [
  {
   "name": "std::priority_queue::emplace",
   "category": "std::priority_queue のメンバ関数",
-  "syntax": "template<class ... Args> void emplace(Args&& ... args);",
+  "syntax": "template<class ... Args> decltype(auto) emplace(Args&& ... args);",
   "description": "トップに要素を直接構築して挿入する。",
   "example": "std::priority_queue<int> pq;\npq.emplace(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/emplace"
  },
@@ -7477,8 +7477,8 @@ export const referenceAdvanced = [
   "syntax": "bool empty() const;",
   "description": "コンテナが空かどうか（要素数が 0 かどうか）を調べる。",
   "example": "std::priority_queue<int> pq;\nbool b = pq.empty();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "空なら true、そうでなければ false",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/empty"
  },
@@ -7488,8 +7488,8 @@ export const referenceAdvanced = [
   "syntax": "priority_queue& operator=(const priority_queue& other);",
   "description": "他のアダプタの内容を代入し、現在の内容を置き換える。",
   "example": "std::priority_queue<int> pq;\nstd::priority_queue<int> other;\npq = other;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "代入後の自身への参照",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/operator="
  },
@@ -7499,8 +7499,8 @@ export const referenceAdvanced = [
   "syntax": "void pop();",
   "description": "トップの要素を削除する。",
   "example": "std::priority_queue<int> pq;\npq.push(1);\npq.pop();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/pop"
  },
@@ -7510,8 +7510,8 @@ export const referenceAdvanced = [
   "syntax": "explicit priority_queue(const Compare& compare = Compare(), const Container& cont = Container());",
   "description": "std::priority_queue のオブジェクトを構築するコンストラクタ。空のアダプタを作るほか、内包コンテナのコピーやムーブなどからも構築できる。",
   "example": "std::priority_queue<int> pq;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/priority_queue"
  },
@@ -7521,8 +7521,8 @@ export const referenceAdvanced = [
   "syntax": "void push(const value_type& value);",
   "description": "要素を挿入し、優先順位に沿って再配置する。",
   "example": "std::priority_queue<int> pq;\npq.push(4);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/push"
  },
@@ -7532,7 +7532,7 @@ export const referenceAdvanced = [
   "syntax": "template<container-compatible-range<value_type> R> void push_range(R&& rg);",
   "description": "範囲内の各要素を順に挿入し、優先順位に沿って再配置する。",
   "example": "std::priority_queue<int> pq;\nint extra[] = {4, 5};\npq.push_range(extra);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "実物（検証環境の標準ライブラリ）との照合ができていないため、未対応として扱います",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/push_range"
@@ -7543,8 +7543,8 @@ export const referenceAdvanced = [
   "syntax": "size_type size() const;",
   "description": "コンテナに格納されている要素の数を返す。",
   "example": "std::priority_queue<int> pq;\nauto n = pq.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/size"
  },
@@ -7554,8 +7554,8 @@ export const referenceAdvanced = [
   "syntax": "void swap(priority_queue& other);",
   "description": "2つのコンテナの内容を入れ替える。",
   "example": "std::priority_queue<int> pq;\nstd::priority_queue<int> other;\npq.swap(other);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/swap"
  },
@@ -7565,8 +7565,8 @@ export const referenceAdvanced = [
   "syntax": "const_reference top() const;",
   "description": "最も優先度の高い要素（既定の比較では最大の要素）への const 参照を返す。",
   "example": "std::priority_queue<int> pq;\npq.push(1);\nint n = pq.top();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "トップ要素への参照",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/top"
  },
@@ -7575,9 +7575,9 @@ export const referenceAdvanced = [
   "category": "std::priority_queue のメンバ関数",
   "syntax": "~priority_queue();",
   "description": "std::priority_queue のデストラクタ。保持している全要素を破棄し、確保していた領域を解放する。",
-  "example": "{ std::priority_queue<int> pq }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "{ std::priority_queue<int> pq; }\n// スコープを抜けるとデストラクタが自動で呼ばれる",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue/~priority_queue"
  },
@@ -7587,7 +7587,7 @@ export const referenceAdvanced = [
   "syntax": "Container c;",
   "description": "要素を格納している内包コンテナ（protected メンバ変数）。派生クラスからアクセスできる。",
   "example": "struct MyPQ : std::priority_queue<int> { void add() { c.push_back(4); } };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "protected メンバへのアクセス（ユーザー定義の派生クラスが必要な形式）は、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
@@ -7598,7 +7598,7 @@ export const referenceAdvanced = [
   "syntax": "Compare comp;",
   "description": "要素の比較に使う比較関数オブジェクト（protected メンバ変数）。派生クラスからアクセスできる。",
   "example": "struct MyPQ : std::priority_queue<int> { bool cmp(int a, int b) { return comp(a, b); } };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "protected メンバへのアクセス（ユーザー定義の派生クラスが必要な形式）は、このシミュレータでは未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
@@ -7609,7 +7609,7 @@ export const referenceAdvanced = [
   "syntax": "using const_reference = Container::const_reference;",
   "description": "要素への const 参照の型。",
   "example": "std::priority_queue<int> pq;\npq.push(1);\nstd::priority_queue<int>::const_reference r = pq.top();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
@@ -7620,7 +7620,7 @@ export const referenceAdvanced = [
   "syntax": "using container_type = Container;",
   "description": "要素の格納に使う内包コンテナの型。",
   "example": "std::priority_queue<int>::container_type cont;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
@@ -7631,8 +7631,8 @@ export const referenceAdvanced = [
   "syntax": "using reference = Container::reference;",
   "description": "要素への参照（左辺値参照）の型。",
   "example": "using Ref = std::priority_queue<int>::reference;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
  },
@@ -7642,7 +7642,7 @@ export const referenceAdvanced = [
   "syntax": "using size_type = std::size_t;",
   "description": "要素数などを表す符号なし整数型。",
   "example": "std::priority_queue<int> pq;\nstd::priority_queue<int>::size_type n = pq.size();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
@@ -7653,8 +7653,8 @@ export const referenceAdvanced = [
   "syntax": "using value_compare = Compare;",
   "description": "要素の優先順位の比較に使う比較関数オブジェクトの型。",
   "example": "using Cmp = std::priority_queue<int>::value_compare;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"
  },
@@ -7664,7 +7664,7 @@ export const referenceAdvanced = [
   "syntax": "using value_type = Container::value_type;",
   "description": "コンテナが格納する要素の型。",
   "example": "std::priority_queue<int> pq;\nstd::priority_queue<int>::value_type val{4};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/priority_queue"

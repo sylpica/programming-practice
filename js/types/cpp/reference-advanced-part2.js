@@ -2736,7 +2736,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto begin(C& c) -> decltype(c.begin())",
   "description": "コンテナや配列の先頭を指すイテレータを返す汎用関数。メンバ begin を呼ぶ形で定義される。",
   "example": "auto it = std::begin(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/begin"
@@ -2747,7 +2747,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto end(C& c) -> decltype(c.end())",
   "description": "コンテナや配列の末尾の次を指すイテレータを返す汎用関数。メンバ end を呼ぶ形で定義される。",
   "example": "auto it = std::end(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/end"
@@ -2758,7 +2758,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I1, class I2> bool operator<(const std::counted_iterator<I1>& lhs, const std::counted_iterator<I2>& rhs)",
   "description": "counted_iterator や move_iterator などイテレータアダプタ同士の順序を比較する演算子群の代表。残り要素数や基底イテレータの順序で比較する。",
   "example": "bool b = (it1 < it2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "順序比較の結果",
   "source": "https://en.cppreference.com/w/cpp/iterator/counted_iterator/operator_cmp"
@@ -2769,7 +2769,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I1, class I2> bool operator>(const std::move_iterator<I1>& lhs, const std::move_iterator<I2>& rhs)",
   "description": "move_iterator などイテレータアダプタ同士の順序を比較する演算子群の代表。基底イテレータの順序で比較する。",
   "example": "bool b = (it1 > it2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "順序比較の結果",
   "source": "https://en.cppreference.com/w/cpp/iterator/move_iterator/operator_cmp"
@@ -2780,7 +2780,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I1, class I2> bool operator<=(const std::counted_iterator<I1>& lhs, const std::counted_iterator<I2>& rhs)",
   "description": "counted_iterator などイテレータアダプタ同士の順序を比較する演算子群の代表。残り要素数や基底イテレータの順序で比較する。",
   "example": "bool b = (it1 <= it2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "順序比較の結果",
   "source": "https://en.cppreference.com/w/cpp/iterator/counted_iterator/operator_cmp"
@@ -2791,7 +2791,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I1, class I2> bool operator>=(const std::move_iterator<I1>& lhs, const std::move_iterator<I2>& rhs)",
   "description": "move_iterator などイテレータアダプタ同士の順序を比較する演算子群の代表。基底イテレータの順序で比較する。",
   "example": "bool b = (it1 >= it2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "順序比較の結果",
   "source": "https://en.cppreference.com/w/cpp/iterator/move_iterator/operator_cmp"
@@ -2868,8 +2868,8 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr auto iter_move = /* unspecified */;",
   "description": "イテレータの指す要素を右辺値として取り出すカスタマイゼーションポイントオブジェクト（ranges 版）。",
   "example": "auto v = std::ranges::iter_move(it);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "要素の右辺値参照",
   "source": "https://en.cppreference.com/w/cpp/iterator/ranges/iter_move"
  },
@@ -2879,8 +2879,8 @@ export const referenceAdvanced = [
   "syntax": "inline constexpr auto iter_swap = /* unspecified */;",
   "description": "2つのイテレータの指す要素を交換するカスタマイゼーションポイントオブジェクト（ranges 版）。",
   "example": "std::ranges::iter_swap(it1, it2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してください",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/ranges/iter_swap"
  },
@@ -3119,7 +3119,7 @@ export const referenceAdvanced = [
   "name": "std::indirect_strict_weak_order",
   "category": "<iterator>",
   "syntax": "template<class F, class I1, class I2> concept indirect_strict_weak_order;",
-  "description": "2つのイテレータの指す値に対する狭義弱順序として F を使えることを表すコンセプト。ソートなどの順序付けに使う。",
+  "description": "2つのイテレータの指す値に対する厳密弱順序として F を使えることを表すコンセプト。ソートなどの順序付けに使う。",
   "example": "template<class F, class I1, class I2> requires std::indirect_strict_weak_order<F, I1, I2> void f(F comp, I1 a, I2 b);",
   "caution": "型や概念そのものを表す項目で、実行時の操作はありません",
   "status": "unsupported",
@@ -3374,8 +3374,8 @@ export const referenceAdvanced = [
   "syntax": "template<class I> constexpr void advance(I& i, std::iter_difference_t<I> n)",
   "description": "イテレータを n 要素分進める ranges 版。番兵までの版や、進めた結果を返す版もある。",
   "example": "std::ranges::advance(it, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してくださいイテレータ版の std::advance は対応しています",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/ranges/advance"
  },
@@ -3385,8 +3385,8 @@ export const referenceAdvanced = [
   "syntax": "template<class I, class S> constexpr std::iter_difference_t<I> distance(I first, S last)",
   "description": "first から last までの要素数を返す ranges 版。範囲を直接渡す版もある。",
   "example": "auto n = std::ranges::distance(first, last);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してくださいイテレータ版の std::distance は対応しています",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/iterator/ranges/distance"
  },
@@ -3396,8 +3396,8 @@ export const referenceAdvanced = [
   "syntax": "template<class I> constexpr I next(I x, std::iter_difference_t<I> n = 1)",
   "description": "イテレータの n 個先の後継を返す ranges 版。番兵までの版もある。",
   "example": "auto it = std::ranges::next(first, 2);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してくださいイテレータ版の std::next は対応しています",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "進めた位置のイテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/ranges/next"
  },
@@ -3407,8 +3407,8 @@ export const referenceAdvanced = [
   "syntax": "template<class I> constexpr I prev(I x, std::iter_difference_t<I> n = 1)",
   "description": "双方向イテレータの n 個手前の前任を返す ranges 版。",
   "example": "auto it = std::ranges::prev(last, 1);",
-  "caution": "レンジ（範囲）の仕組みは未対応です。イテレータ版の対応関数を参照してくださいイテレータ版の std::prev は対応しています",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "戻した位置のイテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/ranges/prev"
  },
@@ -3418,7 +3418,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Iter> class reverse_iterator;",
   "description": "双方向イテレータの方向を反転させるイテレータアダプタ。進めると元のイテレータが後退する。",
   "example": "std::reverse_iterator rit(v.rbegin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/reverse_iterator"
@@ -3429,7 +3429,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Iter> std::reverse_iterator<Iter> make_reverse_iterator(Iter i)",
   "description": "引数の型から推論して std::reverse_iterator を生成する便利関数。",
   "example": "auto rit = std::make_reverse_iterator(v.end());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "生成された reverse_iterator",
   "source": "https://en.cppreference.com/w/cpp/iterator/make_reverse_iterator"
@@ -3440,7 +3440,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Container> class back_insert_iterator;",
   "description": "代入するとコンテナの push_back を呼んで末尾へ追加する出力イテレータアダプタ。",
   "example": "std::back_insert_iterator out(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/back_insert_iterator"
@@ -3451,7 +3451,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Container> std::back_insert_iterator<Container> back_inserter(Container& c)",
   "description": "コンテナから std::back_insert_iterator を、型を推論して生成する便利関数。",
   "example": "std::copy(first, last, std::back_inserter(v));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "生成された back_insert_iterator",
   "source": "https://en.cppreference.com/w/cpp/iterator/back_inserter"
@@ -3462,7 +3462,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Container> class front_insert_iterator;",
   "description": "代入するとコンテナの push_front を呼んで先頭へ追加する出力イテレータアダプタ。",
   "example": "std::front_insert_iterator out(d);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/front_insert_iterator"
@@ -3473,7 +3473,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Container> std::front_insert_iterator<Container> front_inserter(Container& c)",
   "description": "コンテナから std::front_insert_iterator を、型を推論して生成する便利関数。",
   "example": "std::copy(first, last, std::front_inserter(d));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "生成された front_insert_iterator",
   "source": "https://en.cppreference.com/w/cpp/iterator/front_inserter"
@@ -3484,7 +3484,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Container> class insert_iterator;",
   "description": "代入するとコンテナの指定位置へ insert する出力イテレータアダプタ。",
   "example": "std::insert_iterator out(v, v.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/insert_iterator"
@@ -3495,7 +3495,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Container> std::insert_iterator<Container> inserter(Container& c, typename Container::iterator i)",
   "description": "コンテナと位置から std::insert_iterator を、型を推論して生成する便利関数。",
   "example": "std::copy(first, last, std::inserter(v, v.begin()));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "生成された insert_iterator",
   "source": "https://en.cppreference.com/w/cpp/iterator/inserter"
@@ -3506,7 +3506,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Iter> class move_iterator;",
   "description": "間接参照すると要素への右辺値参照を返すイテレータアダプタ。要素のムーブに使う。",
   "example": "std::move_iterator mit(v.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/move_iterator"
@@ -3517,7 +3517,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Iter> std::move_iterator<Iter> make_move_iterator(Iter i)",
   "description": "引数の型から推論して std::move_iterator を生成する便利関数。",
   "example": "auto mit = std::make_move_iterator(v.begin());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "生成された move_iterator",
   "source": "https://en.cppreference.com/w/cpp/iterator/make_move_iterator"
@@ -3528,7 +3528,7 @@ export const referenceAdvanced = [
   "syntax": "template<class S> class move_sentinel;",
   "description": "std::move_iterator と組み合わせて範囲の終端を表す番兵アダプタ。",
   "example": "std::move_sentinel sent(last);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/move_sentinel"
@@ -3539,7 +3539,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I, class S> class common_iterator;",
   "description": "イテレータと番兵の型が異なる範囲を、共通の型で扱えるようにするイテレータアダプタ。",
   "example": "std::common_iterator ci(first);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/common_iterator"
@@ -3572,7 +3572,7 @@ export const referenceAdvanced = [
   "syntax": "template<class I> class counted_iterator;",
   "description": "残りの要素数を数えながら進むイテレータアダプタ。カウントが 0 になると default_sentinel と等しくなる。",
   "example": "std::counted_iterator cit(first, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/iterator/counted_iterator"
@@ -3627,7 +3627,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto cbegin(const C& c) -> decltype(c.cbegin())",
   "description": "コンテナの先頭を指す const イテレータを返す汎用関数。",
   "example": "auto it = std::cbegin(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "先頭を指す const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/begin"
@@ -3638,7 +3638,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto cend(const C& c) -> decltype(c.cend())",
   "description": "コンテナの末尾の次を指す const イテレータを返す汎用関数。",
   "example": "auto it = std::cend(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "末尾の次を指す const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/end"
@@ -3649,7 +3649,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto rbegin(C& c) -> decltype(c.rbegin())",
   "description": "範囲の逆方向の先頭（元の末尾要素）を指すイテレータを返す汎用関数。",
   "example": "auto it = std::rbegin(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆方向の先頭を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/rbegin"
@@ -3660,7 +3660,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto rend(C& c) -> decltype(c.rend())",
   "description": "範囲の逆方向の末尾の次を指すイテレータを返す汎用関数。",
   "example": "auto it = std::rend(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆方向の末尾の次を指すイテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/rend"
@@ -3671,7 +3671,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto crbegin(const C& c) -> decltype(c.crbegin())",
   "description": "範囲の逆方向の先頭を指す const イテレータを返す汎用関数。",
   "example": "auto it = std::crbegin(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆方向の先頭を指す const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/rbegin"
@@ -3682,7 +3682,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> auto crend(const C& c) -> decltype(c.crend())",
   "description": "範囲の逆方向の末尾の次を指す const イテレータを返す汎用関数。",
   "example": "auto it = std::crend(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "逆方向の末尾の次を指す const イテレータ",
   "source": "https://en.cppreference.com/w/cpp/iterator/rend"
@@ -3693,7 +3693,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> constexpr auto size(const C& c) -> decltype(c.size())",
   "description": "コンテナや配列の要素数を返す汎用関数。",
   "example": "auto n = std::size(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数",
   "source": "https://en.cppreference.com/w/cpp/iterator/size"
@@ -3704,7 +3704,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> constexpr auto ssize(const C& c)",
   "description": "コンテナや配列の要素数を符号付き整数として返す汎用関数。std::size の符号付き版。",
   "example": "auto n = std::ssize(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素数（符号付き）",
   "source": "https://en.cppreference.com/w/cpp/iterator/size"
@@ -3715,7 +3715,7 @@ export const referenceAdvanced = [
   "syntax": "template<class C> constexpr auto empty(const C& c) -> decltype(c.empty())",
   "description": "範囲が空かどうかを返す汎用関数。",
   "example": "bool e = std::empty(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "このイテレータ機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "空のとき true",
   "source": "https://en.cppreference.com/w/cpp/iterator/empty"
@@ -3725,9 +3725,9 @@ export const referenceAdvanced = [
   "category": "<iterator>",
   "syntax": "template<class C> constexpr auto data(C& c) -> decltype(c.data())",
   "description": "範囲の要素が格納されたメモリブロックへのポインタを返す汎用関数。",
-  "example": "auto* p = std::data(v);",
-  "caution": "ポインタやバッファの実メモリ操作は再現しません",
-  "status": "unsupported",
+  "example": "std::vector<int> v = {1, 2};\nauto p = std::data(v);",
+  "caution": "",
+  "status": "supported",
   "returns": "要素へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/iterator/data"
  },
@@ -3748,7 +3748,7 @@ export const referenceAdvanced = [
   "syntax": "int fwprintf(std::FILE* stream, const wchar_t* format, ...)",
   "description": "書式文字列 format に従ってデータをワイド文字列へ変換し、ファイルストリーム stream へ書き込む。",
   "example": "std::fwprintf(stdout, L\"value: %d\\n\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込んだワイド文字数、エラーのとき負の値",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwprintf"
@@ -3759,7 +3759,7 @@ export const referenceAdvanced = [
   "syntax": "int fwscanf(std::FILE* stream, const wchar_t* format, ...)",
   "description": "ファイルストリーム stream からデータを読み取り、書式 format に従って解釈し、引数の指す場所へ格納する。",
   "example": "int v;\nstd::fwscanf(stdin, L\"%d\", &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwscanf"
@@ -3770,7 +3770,7 @@ export const referenceAdvanced = [
   "syntax": "int swprintf(wchar_t* buffer, std::size_t bufsz, const wchar_t* format, ...)",
   "description": "書式文字列 format に従ってデータをワイド文字列へ変換し、バッファ buffer へ最大 bufsz 文字まで書き込む。",
   "example": "wchar_t buf[64];\nstd::swprintf(buf, 64, L\"value: %d\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込んだワイド文字数、エラーのとき負の値",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwprintf"
@@ -3781,7 +3781,7 @@ export const referenceAdvanced = [
   "syntax": "int swscanf(const wchar_t* buffer, const wchar_t* format, ...)",
   "description": "ワイド文字列 buffer からデータを読み取り、書式 format に従って解釈し、引数の指す場所へ格納する。",
   "example": "int v;\nstd::swscanf(L\"42\", L\"%d\", &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwscanf"
@@ -3792,7 +3792,7 @@ export const referenceAdvanced = [
   "syntax": "int vfwprintf(std::FILE* stream, const wchar_t* format, std::va_list vlist)",
   "description": "引数リスト vlist からデータを取り出し、書式 format に従って変換してファイルストリーム stream へ書き込む、fwprintf の va_list 版。",
   "example": "std::vfwprintf(stdout, L\"%d\\n\", args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込んだワイド文字数、エラーのとき負の値",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfwprintf"
@@ -3803,7 +3803,7 @@ export const referenceAdvanced = [
   "syntax": "int vfwscanf(std::FILE* stream, const wchar_t* format, std::va_list vlist)",
   "description": "ファイルストリーム stream からデータを読み取り、書式 format に従って解釈し、引数リスト vlist の指す場所へ格納する、fwscanf の va_list 版。",
   "example": "int n = std::vfwscanf(stdin, L\"%d\", args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfwscanf"
@@ -3814,7 +3814,7 @@ export const referenceAdvanced = [
   "syntax": "int vswprintf(wchar_t* buffer, std::size_t bufsz, const wchar_t* format, std::va_list vlist)",
   "description": "引数リスト vlist からデータを取り出し、書式 format に従って変換してバッファへ書き込む、swprintf の va_list 版。",
   "example": "wchar_t buf[64];\nstd::vswprintf(buf, 64, L\"%d\", args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込んだワイド文字数、エラーのとき負の値",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfwprintf"
@@ -3825,7 +3825,7 @@ export const referenceAdvanced = [
   "syntax": "int vswscanf(const wchar_t* buffer, const wchar_t* format, std::va_list vlist)",
   "description": "ワイド文字列 buffer からデータを読み取り、書式 format に従って解釈し、引数リスト vlist の指す場所へ格納する、swscanf の va_list 版。",
   "example": "int n = std::vswscanf(L\"42\", L\"%d\", args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfwscanf"
@@ -3836,7 +3836,7 @@ export const referenceAdvanced = [
   "syntax": "int vwprintf(const wchar_t* format, std::va_list vlist)",
   "description": "引数リスト vlist からデータを取り出し、書式 format に従って変換して標準出力へ書き込む、wprintf の va_list 版。",
   "example": "std::vwprintf(L\"%d\\n\", args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込んだワイド文字数、エラーのとき負の値",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfwprintf"
@@ -3847,7 +3847,7 @@ export const referenceAdvanced = [
   "syntax": "int vwscanf(const wchar_t* format, std::va_list vlist)",
   "description": "標準入力からデータを読み取り、書式 format に従って解釈し、引数リスト vlist の指す場所へ格納する、wscanf の va_list 版。",
   "example": "int n = std::vwscanf(L\"%d\", args);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/vfwscanf"
@@ -3858,7 +3858,7 @@ export const referenceAdvanced = [
   "syntax": "int wprintf(const wchar_t* format, ...)",
   "description": "書式文字列 format に従ってデータをワイド文字列へ変換し、標準出力へ書き込む。",
   "example": "std::wprintf(L\"value: %d\\n\", 42);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込んだワイド文字数、エラーのとき負の値",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwprintf"
@@ -3869,7 +3869,7 @@ export const referenceAdvanced = [
   "syntax": "int wscanf(const wchar_t* format, ...)",
   "description": "標準入力からデータを読み取り、書式 format に従って解釈し、引数の指す場所へ格納する。",
   "example": "int v;\nstd::wscanf(L\"%d\", &v);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "代入できた項目数",
   "source": "https://en.cppreference.com/w/cpp/io/c/fwscanf"
@@ -4298,7 +4298,7 @@ export const referenceAdvanced = [
   "syntax": "std::size_t wcsftime(wchar_t* str, std::size_t count, const wchar_t* format, const std::tm* tp)",
   "description": "書式文字列 format に従って std::tm の日時情報をワイド文字列へ変換し、最大 count 文字まで str へ書き込む。",
   "example": "wchar_t buf[64];\nstd::wcsftime(buf, 64, L\"%Y-%m-%d\", &tm);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "ワイド文字（wchar_t）の書式入出力は未対応です",
   "status": "unsupported",
   "returns": "書き込まれたワイド文字数、収まらないとき 0",
   "source": "https://en.cppreference.com/w/cpp/chrono/c/wcsftime"
@@ -4392,7 +4392,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/string/multibyte/wcsrtombs"
  },
  {
-  "name": "std::WEOF",
+  "name": "WEOF",
   "category": "<cwchar>",
   "syntax": "#define WEOF /* see description */",
   "description": "ワイド入出力関数の終端やエラーを表す定数マクロ。wint_t 型の値に展開される。",
@@ -4462,9 +4462,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class F, class... Args> std::invoke_result_t<F, Args...> invoke(F&& f, Args&&... args)",
   "description": "関数、関数オブジェクト、メンバポインタなどの呼び出し可能オブジェクト f を、引数 args で一様に呼び出す。INVOKE の規則に従う。",
-  "example": "int r = std::invoke([](int x) { return x + 1; }, 41);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "int r = std::invoke(std::plus<int>(), 40, 2);",
+  "caution": "関数オブジェクト等の呼び出し可能値への適用に対応します。メンバポインタやメンバ関数への適用は未対応です",
+  "status": "supported",
   "returns": "呼び出しの結果",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/invoke"
  },
@@ -4473,9 +4473,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class R, class F, class... Args> R invoke_r(F&& f, Args&&... args)",
   "description": "std::invoke と同様に呼び出し可能オブジェクトを呼び出し、結果を戻り値型 R へ変換して返す。",
-  "example": "double r = std::invoke_r<double>([](int x) { return x + 1; }, 41);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "double r = std::invoke_r<double>(std::plus<int>(), 40, 2);",
+  "caution": "関数オブジェクト等の呼び出し可能値への適用と、戻り値の指定型への変換に対応します。メンバポインタやメンバ関数への適用は未対応です",
+  "status": "supported",
   "returns": "R へ変換された呼び出しの結果",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/invoke"
  },
@@ -4485,7 +4485,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class reference_wrapper;",
   "description": "参照をコピー・代入可能なオブジェクトに包むクラステンプレート。コンテナに参照を入れる場合などに使う。",
   "example": "int x = 1;\nstd::reference_wrapper<int> rw = std::ref(x);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "参照の別名意味論（参照先の変更への追随や、参照経由の代入）を値モデルが持たないため未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/reference_wrapper"
@@ -4496,7 +4496,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> std::reference_wrapper<T> ref(T& t)",
   "description": "引数への std::reference_wrapper を、型を推論して生成するヘルパー関数。",
   "example": "int x = 1;\nauto rw = std::ref(x);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "参照の別名意味論（参照先の変更への追随や、参照経由の代入）を値モデルが持たないため未対応です",
   "status": "unsupported",
   "returns": "t への reference_wrapper",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ref"
@@ -4507,7 +4507,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> std::reference_wrapper<const T> cref(const T& t)",
   "description": "引数への const 参照の std::reference_wrapper を、型を推論して生成するヘルパー関数。",
   "example": "int x = 1;\nauto rw = std::cref(x);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "参照の別名意味論（参照先の変更への追随や、参照経由の代入）を値モデルが持たないため未対応です",
   "status": "unsupported",
   "returns": "t への const な reference_wrapper",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ref"
@@ -4518,8 +4518,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct plus;",
   "description": "加算を行う関数オブジェクト型。operator() が2つの値に operator+ を適用する。",
   "example": "int r = std::plus<int>{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/plus"
  },
@@ -4529,8 +4529,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct minus;",
   "description": "減算を行う関数オブジェクト型。operator() が2つの値に operator- を適用する。",
   "example": "int r = std::minus<int>{}(5, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/minus"
  },
@@ -4540,8 +4540,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct multiplies;",
   "description": "乗算を行う関数オブジェクト型。operator() が2つの値に operator* を適用する。",
   "example": "int r = std::multiplies<int>{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/multiplies"
  },
@@ -4551,8 +4551,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct divides;",
   "description": "除算を行う関数オブジェクト型。operator() が2つの値に operator/ を適用する。",
   "example": "int r = std::divides<int>{}(6, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/divides"
  },
@@ -4562,8 +4562,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct modulus;",
   "description": "除算の余りを求める関数オブジェクト型。operator() が2つの値に operator% を適用する。",
   "example": "int r = std::modulus<int>{}(7, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/modulus"
  },
@@ -4573,8 +4573,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct negate;",
   "description": "符号反転を行う関数オブジェクト型。operator() が値に単項 operator- を適用する。",
   "example": "int r = std::negate<int>{}(5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/negate"
  },
@@ -4584,8 +4584,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct equal_to;",
   "description": "等値比較を行う関数オブジェクト型。operator() が2つの値に operator== を適用する。",
   "example": "bool b = std::equal_to<int>{}(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/equal_to"
  },
@@ -4595,8 +4595,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct not_equal_to;",
   "description": "不等値比較を行う関数オブジェクト型。operator() が2つの値に operator!= を適用する。",
   "example": "bool b = std::not_equal_to<int>{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/not_equal_to"
  },
@@ -4606,8 +4606,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct greater;",
   "description": "大なり比較を行う関数オブジェクト型。operator() が2つの値に operator> を適用する。",
   "example": "bool b = std::greater<int>{}(3, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/greater"
  },
@@ -4617,8 +4617,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct less;",
   "description": "小なり比較を行う関数オブジェクト型。operator() が2つの値に operator< を適用する。順序付けの既定として広く使われる。",
   "example": "bool b = std::less<int>{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/less"
  },
@@ -4628,8 +4628,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct greater_equal;",
   "description": "以上比較を行う関数オブジェクト型。operator() が2つの値に operator>= を適用する。",
   "example": "bool b = std::greater_equal<int>{}(3, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/greater_equal"
  },
@@ -4639,8 +4639,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct less_equal;",
   "description": "以下比較を行う関数オブジェクト型。operator() が2つの値に operator<= を適用する。",
   "example": "bool b = std::less_equal<int>{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/less_equal"
  },
@@ -4650,8 +4650,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct logical_and;",
   "description": "論理積（AND）を行う関数オブジェクト型。operator() が2つの値に operator&& を適用する。",
   "example": "bool b = std::logical_and<bool>{}(true, false);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/logical_and"
  },
@@ -4661,8 +4661,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct logical_or;",
   "description": "論理和（OR）を行う関数オブジェクト型。operator() が2つの値に operator|| を適用する。",
   "example": "bool b = std::logical_or<bool>{}(true, false);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/logical_or"
  },
@@ -4672,8 +4672,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct logical_not;",
   "description": "論理否定（NOT）を行う関数オブジェクト型。operator() が値に operator! を適用する。",
   "example": "bool b = std::logical_not<bool>{}(true);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/logical_not"
  },
@@ -4683,8 +4683,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct bit_and;",
   "description": "ビット積（AND）を行う関数オブジェクト型。operator() が2つの値に operator& を適用する。",
   "example": "int r = std::bit_and<int>{}(6, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bit_and"
  },
@@ -4694,8 +4694,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct bit_or;",
   "description": "ビット和（OR）を行う関数オブジェクト型。operator() が2つの値に operator| を適用する。",
   "example": "int r = std::bit_or<int>{}(4, 1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bit_or"
  },
@@ -4705,8 +4705,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct bit_xor;",
   "description": "ビット排他的論理和（XOR）を行う関数オブジェクト型。operator() が2つの値に operator^ を適用する。",
   "example": "int r = std::bit_xor<int>{}(5, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bit_xor"
  },
@@ -4716,8 +4716,8 @@ export const referenceAdvanced = [
   "syntax": "template<class T = void> struct bit_not;",
   "description": "ビット否定（NOT）を行う関数オブジェクト型。operator() が値に operator~ を適用する。",
   "example": "int r = std::bit_not<int>{}(0);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bit_not"
  },
@@ -4727,8 +4727,8 @@ export const referenceAdvanced = [
   "syntax": "struct identity;",
   "description": "引数をそのまま返す関数オブジェクト型。射影（プロジェクション）の既定値などに使われる。",
   "example": "int r = std::identity{}(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/identity"
  },
@@ -4737,9 +4737,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class F> auto not_fn(F&& f)",
   "description": "述語 f の結果を論理否定する呼び出しラッパーを生成する。f の戻り値に operator! を適用して返す。",
-  "example": "auto pred = std::not_fn([](int x) { return x > 0; });",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto pred = std::not_fn(std::bind_front(std::less<int>(), 0));",
+  "caution": "関数オブジェクトを否定するラッパです。ラムダのラップは未対応です",
+  "status": "supported",
   "returns": "否定を行う呼び出しラッパー",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/not_fn"
  },
@@ -4748,9 +4748,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class F, class... Args> auto bind_front(F&& f, Args&&... args)",
   "description": "呼び出し可能オブジェクト f の先頭の引数を args に束縛した呼び出しラッパーを生成する。",
-  "example": "auto add5 = std::bind_front([](int a, int b) { return a + b; }, 5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto add5 = std::bind_front(std::plus<int>(), 5);",
+  "caution": "関数オブジェクトの先頭引数を束縛する形式に対応します。ラムダの束縛は未対応です",
+  "status": "supported",
   "returns": "先頭引数を束縛した呼び出しラッパー",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bind_front"
  },
@@ -4760,7 +4760,7 @@ export const referenceAdvanced = [
   "syntax": "template<class F, class... Args> auto bind_back(F&& f, Args&&... args)",
   "description": "呼び出し可能オブジェクト f の末尾の引数を args に束縛した呼び出しラッパーを生成する。",
   "example": "auto add5 = std::bind_back([](int a, int b) { return a + b; }, 5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::bind_back は検証環境の標準ライブラリ（libstdc++ 13）に未実装で、実物との照合ができないため未対応として扱います",
   "status": "unsupported",
   "returns": "末尾引数を束縛した呼び出しラッパー",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bind_front"
@@ -4814,9 +4814,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class F, class... BoundArgs> auto bind(F&& f, BoundArgs&&... bound_args)",
   "description": "呼び出し可能オブジェクト f の引数の一部を束縛した呼び出しラッパーを生成する。プレースホルダで引数の順序や受け渡しを指定できる。",
-  "example": "auto add5 = std::bind([](int a, int b) { return a + b; }, _1, 5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto add5 = std::bind(std::plus<int>(), std::placeholders::_1, 5);",
+  "caution": "関数オブジェクトの引数を束縛する形式に対応します（プレースホルダは std::placeholders::_1 のように書きます）。ラムダの束縛は未対応です",
+  "status": "supported",
   "returns": "引数を束縛した呼び出しラッパー",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bind"
  },
@@ -4825,9 +4825,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "inline constexpr /* unspecified */ _1;",
   "description": "std::bind で使うプレースホルダオブジェクト。生成したラッパーを呼ぶときの第1引数に置き換わる。",
-  "example": "auto f2 = std::bind(add, _1, 5);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto f2 = std::bind(std::plus<int>(), std::placeholders::_1, 5);",
+  "caution": "std::bind の束縛引数として使う形式に対応します",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/placeholders"
  },
@@ -4836,9 +4836,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "inline constexpr /* unspecified */ _2;",
   "description": "std::bind で使うプレースホルダオブジェクト。生成したラッパーを呼ぶときの第2引数に置き換わる。",
-  "example": "auto f2 = std::bind(add, _2, _1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto f2 = std::bind(std::minus<int>(), std::placeholders::_2, std::placeholders::_1);",
+  "caution": "std::bind の束縛引数として使う形式に対応します",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/placeholders"
  },
@@ -4848,7 +4848,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R, class T> auto mem_fn(R T::* pm)",
   "description": "メンバポインタを呼び出し可能オブジェクトに包むラッパーを生成する。オブジェクトの参照やポインタ経由で呼び出せる。",
   "example": "auto get = std::mem_fn(&Point::x);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "メンバポインタの値モデルが未対応のため、実行できません（ユーザー定義クラスの定義自体も未対応です）",
   "status": "unsupported",
   "returns": "メンバを呼び出すラッパー",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/mem_fn"
@@ -4859,7 +4859,7 @@ export const referenceAdvanced = [
   "syntax": "class bad_function_call;",
   "description": "空の std::function を呼び出したときに投げられる例外の型。std::exception から派生する。",
   "example": "try { std::function<void()> f; f(); } catch (const std::bad_function_call&) {}",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "空の std::function の呼び出しで送出される例外型です。std::function 自体が未対応のため扱いません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/bad_function_call"
@@ -4870,7 +4870,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R(Args...)> class function;",
   "description": "汎用の多態的な関数ラッパーのクラステンプレート。関数、ラムダ式、関数オブジェクトなどコピー可能な呼び出し対象を保持し、呼び出せる。",
   "example": "std::function<int(int)> f = [](int x) { return x + 1; };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "関数シグネチャを型引数に取る型消去ラッパで、その宣言自体が型モデルの対象外のため未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function"
@@ -4881,7 +4881,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R(Args...)> class move_only_function;",
   "description": "ムーブ専用の多態的な関数ラッパーのクラステンプレート。ムーブのみ可能な呼び出し対象も保持できる点が std::function と異なる。",
   "example": "std::move_only_function<void()> f = [p = std::make_unique<int>(1)] {};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "関数シグネチャを型引数に取る型消去ラッパで、その宣言自体が型モデルの対象外のため未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/move_only_function"
@@ -4892,7 +4892,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R(Args...)> class copyable_function;",
   "description": "コピー可能な多態的な関数ラッパーのクラステンプレート。std::function とほぼ同等だが、呼び出し対象にコピー可能性を要求する設計になっている。",
   "example": "std::copyable_function<int(int)> f = [](int x) { return x + 1; };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "関数シグネチャを型引数に取る型消去ラッパで、その宣言自体が型モデルの対象外のため未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/copyable_function"
@@ -4903,7 +4903,7 @@ export const referenceAdvanced = [
   "syntax": "template<class R(Args...)> class function_ref;",
   "description": "呼び出し対象を所有せず参照する、軽量な多態的関数ラッパーのクラステンプレート。保持先の寿命に注意が必要。",
   "example": "std::function_ref<int(int)> f = [](int x) { return x + 1; };",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "関数シグネチャを型引数に取る型消去ラッパで、その宣言自体が型モデルの対象外のため未対応です",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/function_ref"
@@ -4913,9 +4913,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class ForwardIt, class BinaryPredicate = std::equal_to<>> class default_searcher;",
   "description": "std::search の Searcher 形式のオーバーロードで使うサーチャクラス。探索は従来の std::search に委ねられる。",
-  "example": "auto it = std::search(first, last, std::default_searcher(pfirst, plast));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto it = std::search(v.begin(), v.end(), std::default_searcher(w.begin(), w.end()));",
+  "caution": "パターンの範囲から探索子を作り std::search で使う形式に対応します。述語を指定する構築は未対応です",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/default_searcher"
  },
@@ -4924,9 +4924,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class RandomIt, class Hash = std::hash<...>, class BinaryPredicate = std::equal_to<>> class boyer_moore_searcher;",
   "description": "Boyer-Moore 法で部分列を探索するサーチャクラス。std::search の Searcher 形式のオーバーロードで使う。",
-  "example": "auto it = std::search(first, last, std::boyer_moore_searcher(pfirst, plast));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto it = std::search(v.begin(), v.end(), std::boyer_moore_searcher(w.begin(), w.end()));",
+  "caution": "パターンの範囲から探索子を作り std::search で使う形式に対応します（探索結果は default_searcher と同じです）。述語を指定する構築は未対応です",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/boyer_moore_searcher"
  },
@@ -4935,9 +4935,9 @@ export const referenceAdvanced = [
   "category": "<functional>",
   "syntax": "template<class RandomIt, class Hash = std::hash<...>, class BinaryPredicate = std::equal_to<>> class boyer_moore_horspool_searcher;",
   "description": "Boyer-Moore-Horspool 法で部分列を探索するサーチャクラス。std::search の Searcher 形式のオーバーロードで使う。",
-  "example": "auto it = std::search(first, last, std::boyer_moore_horspool_searcher(pfirst, plast));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "example": "auto it = std::search(v.begin(), v.end(), std::boyer_moore_horspool_searcher(w.begin(), w.end()));",
+  "caution": "パターンの範囲から探索子を作り std::search で使う形式に対応します（探索結果は default_searcher と同じです）。述語を指定する構築は未対応です",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/boyer_moore_horspool_searcher"
  },
@@ -4947,8 +4947,8 @@ export const referenceAdvanced = [
   "syntax": "struct ranges::equal_to;",
   "description": "比較を行うレンジ版の関数オブジェクト型。引数から呼び出し演算子の引数型を推論し、operator== を適用する。",
   "example": "bool b = std::ranges::equal_to{}(2, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ranges/equal_to"
  },
@@ -4958,8 +4958,8 @@ export const referenceAdvanced = [
   "syntax": "struct ranges::not_equal_to;",
   "description": "比較を行うレンジ版の関数オブジェクト型。引数から呼び出し演算子の引数型を推論し、operator!= を適用する。",
   "example": "bool b = std::ranges::not_equal_to{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ranges/not_equal_to"
  },
@@ -4969,8 +4969,8 @@ export const referenceAdvanced = [
   "syntax": "struct ranges::greater;",
   "description": "比較を行うレンジ版の関数オブジェクト型。引数から呼び出し演算子の引数型を推論し、operator> を適用する。",
   "example": "bool b = std::ranges::greater{}(3, 2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ranges/greater"
  },
@@ -4980,8 +4980,8 @@ export const referenceAdvanced = [
   "syntax": "struct ranges::less;",
   "description": "比較を行うレンジ版の関数オブジェクト型。引数から呼び出し演算子の引数型を推論し、operator< を適用する。",
   "example": "bool b = std::ranges::less{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ranges/less"
  },
@@ -4991,8 +4991,8 @@ export const referenceAdvanced = [
   "syntax": "struct ranges::greater_equal;",
   "description": "比較を行うレンジ版の関数オブジェクト型。引数から呼び出し演算子の引数型を推論し、operator>= を適用する。",
   "example": "bool b = std::ranges::greater_equal{}(3, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ranges/greater_equal"
  },
@@ -5002,8 +5002,8 @@ export const referenceAdvanced = [
   "syntax": "struct ranges::less_equal;",
   "description": "比較を行うレンジ版の関数オブジェクト型。引数から呼び出し演算子の引数型を推論し、operator<= を適用する。",
   "example": "bool b = std::ranges::less_equal{}(2, 3);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/utility/functional/ranges/less_equal"
  },
@@ -5046,7 +5046,7 @@ export const referenceAdvanced = [
   "syntax": "class regex_error;",
   "description": "正規表現ライブラリのエラーを報告するために投げられる例外オブジェクトの型。",
   "example": "try { std::regex re(\"[\"); } catch (const std::regex_error&) {}",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_error"
@@ -5068,7 +5068,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits = std::regex_traits<CharT>> class basic_regex;",
   "description": "正規表現オブジェクトを表すクラステンプレート。パターン文字列から構築し、照合に使う。",
   "example": "std::basic_regex<char> re(\"a+b\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex"
@@ -5079,7 +5079,7 @@ export const referenceAdvanced = [
   "syntax": "using regex = std::basic_regex<char>;",
   "description": "char 型向けの std::basic_regex のエイリアス。最も一般的な正規表現型。",
   "example": "std::regex re(\"a+b\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex"
@@ -5090,7 +5090,7 @@ export const referenceAdvanced = [
   "syntax": "using wregex = std::basic_regex<wchar_t>;",
   "description": "wchar_t 型向けの std::basic_regex のエイリアス。ワイド文字列の正規表現に使う。",
   "example": "std::wregex re(L\"a+b\");",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/basic_regex"
@@ -5101,7 +5101,7 @@ export const referenceAdvanced = [
   "syntax": "template<class BidirIt> class sub_match;",
   "description": "正規表現でマークされた部分式にマッチした文字並びを表すクラステンプレート。マッチ範囲と観測関数を持つ。",
   "example": "std::sub_match<const char*> sm = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -5112,7 +5112,7 @@ export const referenceAdvanced = [
   "syntax": "using csub_match = std::sub_match<const char*>;",
   "description": "const char* イテレータ向けの std::sub_match のエイリアス。",
   "example": "std::csub_match sm = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -5123,7 +5123,7 @@ export const referenceAdvanced = [
   "syntax": "using wcsub_match = std::sub_match<const wchar_t*>;",
   "description": "const wchar_t* イテレータ向けの std::sub_match のエイリアス。",
   "example": "std::wcsub_match sm = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -5134,7 +5134,7 @@ export const referenceAdvanced = [
   "syntax": "using ssub_match = std::sub_match<std::string::const_iterator>;",
   "description": "std::string のイテレータ向けの std::sub_match のエイリアス。",
   "example": "std::ssub_match sm = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -5145,7 +5145,7 @@ export const referenceAdvanced = [
   "syntax": "using wssub_match = std::sub_match<std::wstring::const_iterator>;",
   "description": "std::wstring のイテレータ向けの std::sub_match のエイリアス。",
   "example": "std::wssub_match sm = m[1];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/sub_match"
@@ -5156,7 +5156,7 @@ export const referenceAdvanced = [
   "syntax": "template<class BidirIt, class Alloc = std::allocator<std::sub_match<BidirIt>>> class match_results;",
   "description": "正規表現の照合結果を保持するクラステンプレート。全体のマッチと各部分式のマッチを保持する。",
   "example": "std::match_results<const char*> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5167,7 +5167,7 @@ export const referenceAdvanced = [
   "syntax": "using cmatch = std::match_results<const char*>;",
   "description": "const char* イテレータ向けの std::match_results のエイリアス。",
   "example": "std::cmatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5178,7 +5178,7 @@ export const referenceAdvanced = [
   "syntax": "using wcmatch = std::match_results<const wchar_t*>;",
   "description": "const wchar_t* イテレータ向けの std::match_results のエイリアス。",
   "example": "std::wcmatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5189,7 +5189,7 @@ export const referenceAdvanced = [
   "syntax": "using smatch = std::match_results<std::string::const_iterator>;",
   "description": "std::string のイテレータ向けの std::match_results のエイリアス。",
   "example": "std::smatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5200,7 +5200,7 @@ export const referenceAdvanced = [
   "syntax": "using wsmatch = std::match_results<std::wstring::const_iterator>;",
   "description": "std::wstring のイテレータ向けの std::match_results のエイリアス。",
   "example": "std::wsmatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5211,7 +5211,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits> bool regex_match(const CharT* str, const std::basic_regex<CharT, Traits>& e)",
   "description": "対象文字列全体が正規表現にマッチするかどうかを判定する。結果を match_results へ受け取る形式もある。",
   "example": "bool ok = std::regex_match(\"abc\", std::regex(\"a.c\"));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全体がマッチしたとき true",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_match"
@@ -5222,7 +5222,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits> bool regex_search(const CharT* str, const std::basic_regex<CharT, Traits>& e)",
   "description": "対象文字列の中に正規表現にマッチする部分があるかどうかを探す。結果を match_results へ受け取る形式もある。",
   "example": "bool ok = std::regex_search(\"abc\", std::regex(\"b\"));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "マッチが見つかったとき true",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_search"
@@ -5233,7 +5233,7 @@ export const referenceAdvanced = [
   "syntax": "template<class CharT, class Traits> std::basic_string<CharT> regex_replace(const std::basic_string<CharT>& str, const std::basic_regex<CharT, Traits>& e, const std::basic_string<CharT>& fmt)",
   "description": "正規表現にマッチした部分を、書式文字列 fmt に従って置換した新しい文字列を作る。出力イテレータへ書き出す形式もある。",
   "example": "auto out = std::regex_replace(std::string(\"abc\"), std::regex(\"b\"), std::string(\"B\"));",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "置換後の文字列",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_replace"
@@ -5244,7 +5244,7 @@ export const referenceAdvanced = [
   "syntax": "template<class BidirIt, class CharT = typename std::iterator_traits<BidirIt>::value_type, class Traits = std::regex_traits<CharT>> class regex_iterator;",
   "description": "文字列中の正規表現マッチを順にたどるイテレータのクラステンプレート。",
   "example": "std::regex_iterator<const char*> it(first, last, re);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_iterator"
@@ -5255,7 +5255,7 @@ export const referenceAdvanced = [
   "syntax": "using cregex_iterator = std::regex_iterator<const char*>;",
   "description": "const char* イテレータ向けの std::regex_iterator のエイリアス。",
   "example": "std::cregex_iterator it(first, last, re);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_iterator"
@@ -5266,7 +5266,7 @@ export const referenceAdvanced = [
   "syntax": "using wcregex_iterator = std::regex_iterator<const wchar_t*>;",
   "description": "const wchar_t* イテレータ向けの std::regex_iterator のエイリアス。",
   "example": "std::wcregex_iterator it(first, last, re);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_iterator"
@@ -5277,7 +5277,7 @@ export const referenceAdvanced = [
   "syntax": "using sregex_iterator = std::regex_iterator<std::string::const_iterator>;",
   "description": "std::string のイテレータ向けの std::regex_iterator のエイリアス。",
   "example": "std::sregex_iterator it(s.begin(), s.end(), re);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_iterator"
@@ -5288,7 +5288,7 @@ export const referenceAdvanced = [
   "syntax": "using wsregex_iterator = std::regex_iterator<std::wstring::const_iterator>;",
   "description": "std::wstring のイテレータ向けの std::regex_iterator のエイリアス。",
   "example": "std::wsregex_iterator it(s.begin(), s.end(), re);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_iterator"
@@ -5299,7 +5299,7 @@ export const referenceAdvanced = [
   "syntax": "template<class BidirIt, class CharT = typename std::iterator_traits<BidirIt>::value_type, class Traits = std::regex_traits<CharT>> class regex_token_iterator;",
   "description": "正規表現のマッチまたは区切りで得られるトークンを順にたどるイテレータのクラステンプレート。",
   "example": "std::regex_token_iterator<const char*> it(first, last, re, -1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_token_iterator"
@@ -5310,7 +5310,7 @@ export const referenceAdvanced = [
   "syntax": "using cregex_token_iterator = std::regex_token_iterator<const char*>;",
   "description": "const char* イテレータ向けの std::regex_token_iterator のエイリアス。",
   "example": "std::cregex_token_iterator it(first, last, re, -1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_token_iterator"
@@ -5321,7 +5321,7 @@ export const referenceAdvanced = [
   "syntax": "using wcregex_token_iterator = std::regex_token_iterator<const wchar_t*>;",
   "description": "const wchar_t* イテレータ向けの std::regex_token_iterator のエイリアス。",
   "example": "std::wcregex_token_iterator it(first, last, re, -1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_token_iterator"
@@ -5332,7 +5332,7 @@ export const referenceAdvanced = [
   "syntax": "using sregex_token_iterator = std::regex_token_iterator<std::string::const_iterator>;",
   "description": "std::string のイテレータ向けの std::regex_token_iterator のエイリアス。",
   "example": "std::sregex_token_iterator it(s.begin(), s.end(), re, -1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_token_iterator"
@@ -5343,7 +5343,7 @@ export const referenceAdvanced = [
   "syntax": "using wsregex_token_iterator = std::regex_token_iterator<std::wstring::const_iterator>;",
   "description": "std::wstring のイテレータ向けの std::regex_token_iterator のエイリアス。",
   "example": "std::wsregex_token_iterator it(s.begin(), s.end(), re, -1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "正規表現エンジンの値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/regex_token_iterator"
@@ -5354,7 +5354,7 @@ export const referenceAdvanced = [
   "syntax": "template<class BidirIt> using match_results = std::match_results<BidirIt, std::pmr::polymorphic_allocator<std::sub_match<BidirIt>>>;",
   "description": "pmr アロケータを使う std::match_results のエイリアス（std::pmr 名前空間）。照合結果を保持する。",
   "example": "std::pmr::match_results<const char*> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5365,7 +5365,7 @@ export const referenceAdvanced = [
   "syntax": "using cmatch = match_results<const char*>;",
   "description": "pmr 版の std::cmatch。const char* イテレータ向けの照合結果型。",
   "example": "std::pmr::cmatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5376,7 +5376,7 @@ export const referenceAdvanced = [
   "syntax": "using wcmatch = match_results<const wchar_t*>;",
   "description": "pmr 版の std::wcmatch。const wchar_t* イテレータ向けの照合結果型。",
   "example": "std::pmr::wcmatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5387,7 +5387,7 @@ export const referenceAdvanced = [
   "syntax": "using smatch = match_results<std::string::const_iterator>;",
   "description": "pmr 版の std::smatch。std::string のイテレータ向けの照合結果型。",
   "example": "std::pmr::smatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5398,7 +5398,7 @@ export const referenceAdvanced = [
   "syntax": "using wsmatch = match_results<std::wstring::const_iterator>;",
   "description": "pmr 版の std::wsmatch。std::wstring のイテレータ向けの照合結果型。",
   "example": "std::pmr::wsmatch m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/regex/match_results"
@@ -5519,7 +5519,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Abi = /* native ABI */> class basic_simd;",
   "description": "複数の要素をまとめて演算するデータ並列型のクラステンプレート。要素型 T と ABI タグでパラメータ化される。",
   "example": "std::basic_simd<int> v(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/simd/basic_simd"
@@ -5530,7 +5530,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, auto N = /* native size */> using simd = basic_simd<T, /* deduced ABI */>;",
   "description": "ネイティブな幅を持つ std::basic_simd のエイリアステンプレート。要素数 N を指定することもできる。",
   "example": "std::simd<int> v(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/simd/basic_simd"
@@ -5541,7 +5541,7 @@ export const referenceAdvanced = [
   "syntax": "template<std::size_t Bytes, class Abi = /* native ABI */> class basic_simd_mask;",
   "description": "basic_simd の要素ごとの真理値を表すマスク型のクラステンプレート。条件演算や選択に使う。",
   "example": "std::basic_simd_mask<sizeof(int)> m(true);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5552,7 +5552,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, auto N = /* native size */> using simd_mask = basic_simd_mask<sizeof(T), /* deduced ABI */>;",
   "description": "要素型 T に対応する std::basic_simd_mask のエイリアステンプレート。",
   "example": "std::simd_mask<int> m(true);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5563,7 +5563,7 @@ export const referenceAdvanced = [
   "syntax": "template<class V, class T> V simd_unchecked_load(const T* mem, /* flags */)",
   "description": "連続した範囲から要素を basic_simd へ読み込む関数テンプレート。simd_partial_load と対になり、範囲の長さの検査なしに読み込む版。",
   "example": "auto v = std::simd_unchecked_load<std::simd<int>>(data);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "読み込んだ basic_simd 値",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5574,7 +5574,7 @@ export const referenceAdvanced = [
   "syntax": "template<class V, class T> V simd_partial_load(const T* mem, /* flags */)",
   "description": "連続した範囲から要素を basic_simd へ読み込む関数テンプレート。マスクで一部の要素だけを読み込むこともできる。",
   "example": "auto v = std::simd_partial_load<std::simd<int>>(data);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "読み込んだ basic_simd 値",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5585,7 +5585,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class V> void simd_unchecked_store(const V& v, T* mem, /* flags */)",
   "description": "basic_simd の要素を連続した範囲へ書き込む関数テンプレート。simd_partial_store と対になり、範囲の長さの検査なしに書き込む版。",
   "example": "std::simd_unchecked_store(v, data);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5596,7 +5596,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class V> void simd_partial_store(const V& v, T* mem, /* flags */)",
   "description": "basic_simd の要素を連続した範囲へ書き込む関数テンプレート。マスクで一部の要素だけを書き込むこともできる。",
   "example": "std::simd_partial_store(v, data);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5607,7 +5607,7 @@ export const referenceAdvanced = [
   "syntax": "template<auto... Parts, class T, class Abi> auto simd_split(const basic_simd<T, Abi>& v)",
   "description": "1つのデータ並列オブジェクトを複数の小さなデータ並列オブジェクトへ分割する関数テンプレート。",
   "example": "auto parts = std::simd_split<2>(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "分割されたオブジェクト群",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5618,7 +5618,7 @@ export const referenceAdvanced = [
   "syntax": "template<std::size_t Bytes, class Abi> std::size_t reduce_count(const basic_simd_mask<Bytes, Abi>& mask)",
   "description": "basic_simd_mask の true の要素の数を数えるリダクション関数テンプレート。",
   "example": "std::size_t n = std::reduce_count(mask);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "true の要素数",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5629,7 +5629,7 @@ export const referenceAdvanced = [
   "syntax": "template<std::size_t Bytes, class Abi> auto reduce_min_index(const basic_simd_mask<Bytes, Abi>& mask)",
   "description": "basic_simd_mask で true である要素の最小のインデックスを求めるリダクション関数テンプレート。reduce_max_index と対になる。",
   "example": "auto i = std::reduce_min_index(mask);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最初の true のインデックス",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5640,7 +5640,7 @@ export const referenceAdvanced = [
   "syntax": "template<std::size_t Bytes, class Abi> auto reduce_max_index(const basic_simd_mask<Bytes, Abi>& mask)",
   "description": "basic_simd_mask で true である要素の最大のインデックスを求めるリダクション関数テンプレート。reduce_min_index と対になる。",
   "example": "auto i = std::reduce_max_index(mask);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "最後の true のインデックス",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5651,7 +5651,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Abi> T reduce_min(const basic_simd<T, Abi>& v)",
   "description": "basic_simd の全要素の最小値を求めるリダクション関数テンプレート。",
   "example": "int m = std::reduce_min(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全要素の最小値",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5662,7 +5662,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Abi> T reduce_max(const basic_simd<T, Abi>& v)",
   "description": "basic_simd の全要素の最大値を求めるリダクション関数テンプレート。",
   "example": "int m = std::reduce_max(v);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "全要素の最大値",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -5673,7 +5673,7 @@ export const referenceAdvanced = [
   "syntax": "template<std::size_t Bytes, class Abi, class T, class U> auto simd_select(const basic_simd_mask<Bytes, Abi>& mask, const T& a, const U& b)",
   "description": "マスクの各要素に応じて a と b の要素を選ぶ、条件演算子の要素ごとの版の関数テンプレート。",
   "example": "auto r = std::simd_select(mask, a, b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "SIMD 型の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素ごとに選択した結果",
   "source": "https://en.cppreference.com/w/cpp/header/simd"
@@ -6256,13 +6256,13 @@ export const referenceAdvanced = [
   "syntax": "std::size_t strftime(char* str, std::size_t count, const char* format, const std::tm* tp)",
   "description": "書式文字列 format に従って std::tm の日時情報を文字列へ変換し、最大 count バイトまで str へ書き込む。% で始まる変換指定子が使える。",
   "example": "char buf[64];\nstd::strftime(buf, sizeof buf, \"%Y-%m-%d\", &tm);",
-  "caution": "書式指定を解釈するエンジンを持たないため、実行できません",
+  "caution": "時刻（tm）の書式化は未対応です",
   "status": "unsupported",
   "returns": "書き込まれたバイト数、収まらないとき 0",
   "source": "https://en.cppreference.com/w/cpp/chrono/c/strftime"
  },
  {
-  "name": "std::CLOCKS_PER_SEC",
+  "name": "CLOCKS_PER_SEC",
   "category": "<ctime>",
   "syntax": "#define CLOCKS_PER_SEC /* see description */",
   "description": "1秒あたりのクロック数（std::clock が返す値の1秒分の刻み数）を表すマクロ。std::clock_t 型の式に展開される。",
@@ -6273,7 +6273,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/chrono/c/CLOCKS_PER_SEC"
  },
  {
-  "name": "std::TIME_UTC",
+  "name": "TIME_UTC",
   "category": "<ctime>",
   "syntax": "#define TIME_UTC /* see description */",
   "description": "std::timespec_get の時間ベースを指定する定数で、協定世界時（UTC）ベースを表すマクロ。",
@@ -6306,7 +6306,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/signal"
  },
  {
-  "name": "std::SIG_DFL",
+  "name": "SIG_DFL",
   "category": "<csignal>",
   "syntax": "#define SIG_DFL /* see description */",
   "description": "std::signal に渡すシグナル処理方針で、既定の動作を選択することを表すマクロ。",
@@ -6317,7 +6317,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_strategies"
  },
  {
-  "name": "std::SIG_ERR",
+  "name": "SIG_ERR",
   "category": "<csignal>",
   "syntax": "#define SIG_ERR /* see description */",
   "description": "std::signal がエラーを報告するときに返す、関数ポインタ型の値。",
@@ -6328,7 +6328,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_ERR"
  },
  {
-  "name": "std::SIG_IGN",
+  "name": "SIG_IGN",
   "category": "<csignal>",
   "syntax": "#define SIG_IGN /* see description */",
   "description": "std::signal に渡すシグナル処理方針で、シグナルを無視することを表すマクロ。",
@@ -6339,7 +6339,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_strategies"
  },
  {
-  "name": "std::SIGABRT",
+  "name": "SIGABRT",
   "category": "<csignal>",
   "syntax": "#define SIGABRT /* see description */",
   "description": "異常終了を表すシグナル番号の定数。abort による終了などで送られる。",
@@ -6350,7 +6350,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_types"
  },
  {
-  "name": "std::SIGFPE",
+  "name": "SIGFPE",
   "category": "<csignal>",
   "syntax": "#define SIGFPE /* see description */",
   "description": "ゼロ除算などの誤った算術演算を表すシグナル番号の定数。",
@@ -6361,7 +6361,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_types"
  },
  {
-  "name": "std::SIGILL",
+  "name": "SIGILL",
   "category": "<csignal>",
   "syntax": "#define SIGILL /* see description */",
   "description": "不正な命令を表すシグナル番号の定数。",
@@ -6372,7 +6372,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_types"
  },
  {
-  "name": "std::SIGINT",
+  "name": "SIGINT",
   "category": "<csignal>",
   "syntax": "#define SIGINT /* see description */",
   "description": "ターミナルからの割り込み（Ctrl+Cなど）を表すシグナル番号の定数。",
@@ -6383,7 +6383,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_types"
  },
  {
-  "name": "std::SIGSEGV",
+  "name": "SIGSEGV",
   "category": "<csignal>",
   "syntax": "#define SIGSEGV /* see description */",
   "description": "不正なメモリアクセスを表すシグナル番号の定数。",
@@ -6394,7 +6394,7 @@ export const referenceAdvanced = [
   "source": "https://en.cppreference.com/w/cpp/utility/program/SIG_types"
  },
  {
-  "name": "std::SIGTERM",
+  "name": "SIGTERM",
   "category": "<csignal>",
   "syntax": "#define SIGTERM /* see description */",
   "description": "プログラムへの終了要求を表すシグナル番号の定数。",
@@ -6410,7 +6410,7 @@ export const referenceAdvanced = [
   "syntax": "class memory_resource;",
   "description": "メモリリソースをカプセル化するクラス群への抽象インターフェース基底クラス。実行時多態で確保方法を切り替える。",
   "example": "std::pmr::memory_resource* r = std::pmr::get_default_resource();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/memory_resource"
@@ -6421,7 +6421,7 @@ export const referenceAdvanced = [
   "syntax": "bool operator==(const std::pmr::memory_resource& a, const std::pmr::memory_resource& b)",
   "description": "2つの memory_resource が等しいか（同じリソースを表すか）を比較する演算子。",
   "example": "bool same = (*r1 == *r2);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "等しいとき true",
   "source": "https://en.cppreference.com/w/cpp/header/memory_resource"
@@ -6432,7 +6432,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class polymorphic_allocator;",
   "description": "構築に使った memory_resource によって確保動作が変わるアロケータのクラステンプレート。",
   "example": "std::pmr::polymorphic_allocator<int> alloc;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/polymorphic_allocator"
@@ -6443,7 +6443,7 @@ export const referenceAdvanced = [
   "syntax": "std::pmr::memory_resource* new_delete_resource()",
   "description": "グローバルな operator new と operator delete でメモリを確保する memory_resource へのポインタを返す。",
   "example": "auto* r = std::pmr::new_delete_resource();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "memory_resource へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/memory/new_delete_resource"
@@ -6454,7 +6454,7 @@ export const referenceAdvanced = [
   "syntax": "std::pmr::memory_resource* null_memory_resource()",
   "description": "一切の確保を行わない（確保しようとすると例外を投げる）memory_resource へのポインタを返す。",
   "example": "auto* r = std::pmr::null_memory_resource();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "memory_resource へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/memory/null_memory_resource"
@@ -6465,7 +6465,7 @@ export const referenceAdvanced = [
   "syntax": "std::pmr::memory_resource* set_default_resource(std::pmr::memory_resource* r)",
   "description": "既定のメモリリソースポインタを設定する。r がヌルなら new_delete_resource が設定される。",
   "example": "std::pmr::set_default_resource(std::pmr::null_memory_resource());",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "以前の既定リソースへのポインタ",
   "source": "https://en.cppreference.com/w/cpp/memory/set_default_resource"
@@ -6476,7 +6476,7 @@ export const referenceAdvanced = [
   "syntax": "std::pmr::memory_resource* get_default_resource()",
   "description": "既定のメモリリソースポインタを取得する。",
   "example": "auto* r = std::pmr::get_default_resource();",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "既定の memory_resource へのポインタ",
   "source": "https://en.cppreference.com/w/cpp/memory/get_default_resource"
@@ -6487,7 +6487,7 @@ export const referenceAdvanced = [
   "syntax": "struct pool_options { std::size_t max_blocks_per_chunk; std::size_t largest_required_pool_block; };",
   "description": "プールリソース（synchronized_pool_resource 等）のコンストラクタオプションをまとめた構造体。",
   "example": "std::pmr::pool_options opts;\nopts.max_blocks_per_chunk = 1024;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/pool_options"
@@ -6498,7 +6498,7 @@ export const referenceAdvanced = [
   "syntax": "class synchronized_pool_resource;",
   "description": "プール方式でメモリを管理する汎用メモリリソースクラス。スレッドセーフであり、サイズごとにまとめて確保・解放する。",
   "example": "std::pmr::synchronized_pool_resource pool;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/synchronized_pool_resource"
@@ -6509,7 +6509,7 @@ export const referenceAdvanced = [
   "syntax": "class unsynchronized_pool_resource;",
   "description": "プール方式でメモリを管理する汎用メモリリソースクラス。スレッドセーフでない代わりに軽量。",
   "example": "std::pmr::unsynchronized_pool_resource pool;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/unsynchronized_pool_resource"
@@ -6520,7 +6520,7 @@ export const referenceAdvanced = [
   "syntax": "class monotonic_buffer_resource;",
   "description": "リソースが破棄されるまでメモリを解放しない特殊用途のメモリリソースクラス。多数のオブジェクトを素早く確保する場面向け。",
   "example": "std::pmr::monotonic_buffer_resource buf;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/memory/monotonic_buffer_resource"
@@ -6531,7 +6531,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class valarray;",
   "description": "値の配列を表し、要素ごとの数学演算やスライスによる部分選択をサポートするクラステンプレート。",
   "example": "std::valarray<int> v = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray"
@@ -6542,7 +6542,7 @@ export const referenceAdvanced = [
   "syntax": "class slice;",
   "description": "std::valarray の部分集合（開始位置・ストライド・要素数）を指定するセレクタクラス。添字として使う。",
   "example": "std::valarray<int> sub = v[std::slice(0, 2, 2)];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/slice"
@@ -6553,7 +6553,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class slice_array;",
   "description": "std::slice を添字に使ったときに返される補助クラステンプレート。元の配列の部分集合への参照として振る舞う。",
   "example": "v[std::slice(0, 2, 2)] = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/slice_array"
@@ -6564,7 +6564,7 @@ export const referenceAdvanced = [
   "syntax": "class gslice;",
   "description": "多次元のストライドとサイズで std::valarray のインデックス集合を指定するセレクタクラス。多次元配列の列の選択などに使う。",
   "example": "std::valarray<int> sub = v[std::gslice(0, {2, 2}, {3, 1})];",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/gslice"
@@ -6575,7 +6575,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class gslice_array;",
   "description": "std::gslice を添字に使ったときに返される補助クラステンプレート。元の配列の部分集合への参照として振る舞う。",
   "example": "v[std::gslice(0, {2}, {1})] = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/gslice_array"
@@ -6586,7 +6586,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class mask_array;",
   "description": "std::valarray<bool> を添字に使ったときに返される補助クラステンプレート。true に対応する要素の部分集合への参照として振る舞う。",
   "example": "v[std::valarray<bool>{true, false, true}] = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/mask_array"
@@ -6597,7 +6597,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> class indirect_array;",
   "description": "std::valarray<std::size_t> を添字に使ったときに返される補助クラステンプレート。指定したインデックスの要素への参照として振る舞う。",
   "example": "v[std::valarray<std::size_t>{0, 2}] = 0;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/indirect_array"
@@ -6608,7 +6608,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> std::valarray<T> operator%(const std::valarray<T>& lhs, const std::valarray<T>& rhs)",
   "description": "std::valarray 同士や valarray と値の間で要素ごとに演算する演算子群の1つ（この項目は剰余 %）。他にも四則演算やビット演算などの形式がある。",
   "example": "std::valarray<int> r = a % b;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素ごとに演算した valarray",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith3"
@@ -6619,7 +6619,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> std::valarray<bool> operator&&(const std::valarray<bool>& lhs, const std::valarray<bool>& rhs)",
   "description": "std::valarray 同士で要素ごとに論理演算する演算子群の1つ（この項目は論理積 &&）。他にも論理和や比較演算子などの形式がある。",
   "example": "std::valarray<bool> r = (a && b);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "要素ごとに演算した valarray<bool>",
   "source": "https://en.cppreference.com/w/cpp/numeric/valarray/operator_arith3"
@@ -6828,8 +6828,8 @@ export const referenceAdvanced = [
   "syntax": "template<class Key, class T, class Hash = std::hash<Key>, class KeyEqual = std::equal_to<Key>, class Allocator = std::allocator<std::pair<const Key, T>>> class unordered_map;",
   "description": "ハッシュテーブルによるキーと値の連想コンテナ。キーの重複はなく、要素の順序は規定されない。",
   "example": "std::unordered_map<std::string, int> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
  },
@@ -6839,8 +6839,8 @@ export const referenceAdvanced = [
   "syntax": "template<class Key, class T, class Hash = std::hash<Key>, class KeyEqual = std::equal_to<Key>, class Allocator = std::allocator<std::pair<const Key, T>>> class unordered_multimap;",
   "description": "ハッシュテーブルによるキーと値の連想コンテナ。同じキーを複数持てる点が unordered_map と異なる。",
   "example": "std::unordered_multimap<std::string, int> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
  },
@@ -6850,7 +6850,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Key, class T, class Hash = std::hash<Key>, class KeyEqual = std::equal_to<Key>> using unordered_map = std::unordered_map<Key, T, Hash, KeyEqual, std::pmr::polymorphic_allocator<std::pair<const Key, T>>>;",
   "description": "pmr アロケータを使う std::unordered_map のエイリアス（std::pmr 名前空間）。ハッシュテーブルによる連想コンテナ。",
   "example": "std::pmr::unordered_map<std::string, int> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_map"
@@ -6861,7 +6861,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Key, class T, class Hash = std::hash<Key>, class KeyEqual = std::equal_to<Key>> using unordered_multimap = std::unordered_multimap<Key, T, Hash, KeyEqual, std::pmr::polymorphic_allocator<std::pair<const Key, T>>>;",
   "description": "pmr アロケータを使う std::unordered_multimap のエイリアス（std::pmr 名前空間）。同じキーを複数持てる連想コンテナ。",
   "example": "std::pmr::unordered_multimap<std::string, int> m;",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/unordered_multimap"
@@ -6905,7 +6905,7 @@ export const referenceAdvanced = [
   "syntax": "struct hive_limits { size_t min; size_t max; }",
   "description": "std::hive の要素ブロック容量の制限（最小値 min と最大値 max）を表すクラス。hive のコンストラクタや reshape 等でブロック容量の範囲を指定するために使う。",
   "example": "std::hive_limits lim{10, 100};\nstd::hive<int> h{lim};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/header/hive"
@@ -6916,7 +6916,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Allocator = allocator<T>> class hive",
   "description": "定数時間の挿入と削除を提供するシーケンスコンテナ（C++26）。ストレージを複数の要素ブロックで管理し、削除した要素のメモリを再利用する。挿入位置は規定されない。",
   "example": "std::hive<int> h;\nh.insert(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/hive"
@@ -6927,7 +6927,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> using hive = std::hive<T, polymorphic_allocator<T>>",
   "description": "std::hive の pmr（polymorphic_allocator）版の別名。std::pmr 名前空間で提供され、実行時に差し替え可能なメモリリソースを使う。",
   "example": "std::pmr::hive<int> h;\nh.insert(42);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/hive"
@@ -6938,7 +6938,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Allocator = std::allocator<T>> class forward_list;",
   "description": "単方向リンクリストのコンテナ。前方への走査のみをサポートし、先頭への挿入が効率的。",
   "example": "std::forward_list<int> fl = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list"
@@ -6949,7 +6949,7 @@ export const referenceAdvanced = [
   "syntax": "template<class T> using forward_list = std::forward_list<T, std::pmr::polymorphic_allocator<T>>;",
   "description": "pmr アロケータを使う std::forward_list のエイリアス（std::pmr 名前空間）。単方向リンクリスト。",
   "example": "std::pmr::forward_list<int> fl = {1, 2, 3};",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/forward_list"
@@ -6960,7 +6960,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Ref, class V = void, class Allocator = void> class generator;",
   "description": "コルーチンから値を順に生成するレンジを表すクラステンプレート。co_yield で値を1つずつ返すジェネレータに使う。",
   "example": "std::generator<int> gen() { co_yield 1; co_yield 2; }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "この機能の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/coroutine/generator"
@@ -6971,7 +6971,7 @@ export const referenceAdvanced = [
   "syntax": "template<class Ref, class V = void> using generator = std::generator<Ref, V, std::pmr::polymorphic_allocator<std::byte>>;",
   "description": "pmr アロケータを使う std::generator のエイリアス（std::pmr 名前空間）。コルーチンから値を生成するレンジ。",
   "example": "std::pmr::generator<int> gen() { co_yield 1; }",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
+  "caution": "std::pmr の値モデルは未実装のため、実行できません",
   "status": "unsupported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/coroutine/generator"
@@ -6993,13 +6993,13 @@ export const referenceAdvanced = [
   "syntax": "template<class T, class Container = std::deque<T>> class stack;",
   "description": "後入れ先出し（LIFO）のスタックを表すコンテナアダプタのクラステンプレート。基底コンテナの末尾で push/pop を行う。",
   "example": "std::stack<int> s;\ns.push(1);",
-  "caution": "このクラス／機能の値モデルは未実装のため、実行できません",
-  "status": "unsupported",
+  "caution": "",
+  "status": "supported",
   "returns": "",
   "source": "https://en.cppreference.com/w/cpp/container/stack"
  },
  {
-  "name": "std::__bool_true_false_are_defined",
+  "name": "__bool_true_false_are_defined",
   "category": "<cstdbool>",
   "syntax": "#define __bool_true_false_are_defined 1",
   "description": "互換性ヘッダ <cstdbool> が提供するマクロ。C++ では bool、true、false はキーワードであり、このヘッダは互換のために残されている。",
