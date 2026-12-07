@@ -3,6 +3,11 @@
 const SRC_STRING = "https://en.cppreference.com/w/c/string/byte/";
 const CTYPE_CAUTION =
   "引数は EOF(-1) か 0〜255 でなければ未定義動作として停止します。判定は \"C\" ロケール（ASCII）です。分類関数の戻り値は、該当すれば 1、しなければ 0 です（規格は 0 以外であることだけを定めます）。";
+// バッチ53 XDATA 是正（XD9-05）：tolower／toupper は分類関数ではなく変換関数で、
+// 戻り値は変換後の文字コード（tolower('A')=97 等。実 GCC で実測）。分類関数の
+// 1／0 戻り値の文面はコピペ誤りのため、変換関数用の caution を分ける。
+const CTYPE_CONVERT_CAUTION =
+  "引数は EOF(-1) か 0〜255 でなければ未定義動作として停止します。判定は \"C\" ロケール（ASCII）です。戻り値は変換後の文字コードです。";
 
 export const referenceAdvanced = [
   {
@@ -385,7 +390,7 @@ export const referenceAdvanced = [
     syntax: "int tolower(int c);",
     description: "英大文字を対応する英小文字へ変換します。英大文字でない文字はそのまま返します。",
     example: "printf(\"%c\", tolower('A'));",
-    caution: CTYPE_CAUTION + " EOF(-1) はそのまま -1 を返します。",
+    caution: CTYPE_CONVERT_CAUTION + " EOF(-1) はそのまま -1 を返します。",
     status: "supported",
     returns: "変換後の文字コードを返します。",
     source: SRC_STRING + "tolower",
@@ -396,11 +401,132 @@ export const referenceAdvanced = [
     syntax: "int toupper(int c);",
     description: "英小文字を対応する英大文字へ変換します。英小文字でない文字はそのまま返します。",
     example: "printf(\"%c\", toupper('a'));",
-    caution: CTYPE_CAUTION + " EOF(-1) はそのまま -1 を返します。",
+    caution: CTYPE_CONVERT_CAUTION + " EOF(-1) はそのまま -1 を返します。",
     status: "supported",
     returns: "変換後の文字コードを返します。",
     source: SRC_STRING + "toupper",
+  },  {
+    "name": "memcpy_s",
+    "category": "関数",
+    "syntax": "errno_t memcpy_s( void* dest, rsize_t destsz, const void* src, rsize_t count )",
+    "description": "memcpy の Annex K 版です。宛先のサイズも受け取り、重なりや範囲超過を実行時制約違反として検出します。",
+    "example": "char src[3] = { 'a', 'b', 0 }; char d[4]; memcpy_s(d, 4, src, 2);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時は宛先の先頭 destsz バイトを 0 で埋めます。コピー元には文字列リテラルも渡せます（const char* へ減衰します）。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/memcpy"
   },
+  {
+    "name": "memmove_s",
+    "category": "関数",
+    "syntax": "errno_t memmove_s( void* dest, rsize_t destsz, const void* src, rsize_t count )",
+    "description": "memmove の Annex K 版です。宛先のサイズも受け取ります。",
+    "example": "char src[3] = { 'a', 'b', 0 }; char d[4]; memmove_s(d, 4, src, 2);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時は宛先の先頭 destsz バイトを 0 で埋めます。コピー元には文字列リテラルも渡せます（const char* へ減衰します）。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/memcpy"
+  },
+  {
+    "name": "strcpy_s",
+    "category": "関数",
+    "syntax": "errno_t strcpy_s( char* dest, rsize_t destsz, const char* src )",
+    "description": "strcpy の Annex K 版です。宛先のサイズも受け取り、収まらない場合は実行時制約違反になります。",
+    "example": "char d[8]; strcpy_s(d, 8, \"abc\");",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時は dest[0] を 0 にします。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strcpy"
+  },
+  {
+    "name": "strncpy_s",
+    "category": "関数",
+    "syntax": "errno_t strncpy_s( char* dest, rsize_t destsz, const char* src, rsize_t count )",
+    "description": "strncpy の Annex K 版です。宛先のサイズも受け取ります。",
+    "example": "char d[6]; strncpy_s(d, 6, \"hello\", 100);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時は dest[0] を 0 にします。strncpy と違い、短い文字列を 0 で埋めることはしません。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strcpy"
+  },
+  {
+    "name": "strcat_s",
+    "category": "関数",
+    "syntax": "errno_t strcat_s( char* dest, rsize_t destsz, const char* src )",
+    "description": "strcat の Annex K 版です。宛先のサイズも受け取り、収まらない場合は実行時制約違反になります。",
+    "example": "char d[8] = \"ab\"; strcat_s(d, 8, \"cd\");",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時は dest[0] を 0 にします。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strcat"
+  },
+  {
+    "name": "strncat_s",
+    "category": "関数",
+    "syntax": "errno_t strncat_s( char* dest, rsize_t destsz, const char* src, rsize_t count )",
+    "description": "strncat の Annex K 版です。宛先のサイズも受け取ります。",
+    "example": "char d[8] = \"ab\"; strncat_s(d, 8, \"cdef\", 2);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時は dest[0] を 0 にします。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strcat"
+  },
+  {
+    "name": "strtok_s",
+    "category": "関数",
+    "syntax": "char* strtok_s( char* str, rsize_t* strmax, const char* delim, char** context )",
+    "description": "strtok の Annex K 版です。残りの長さ strmax と文脈 context を明示的に保持します。",
+    "example": "char s[] = \"a,b\"; rsize_t mx = 4; char *ctx = NULL; strtok_s(s, &mx, \",\", &ctx);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時はどこにも書かず NULL を返します。*s1max は窓の残り要素数へ更新されます。",
+    "status": "supported",
+    "returns": "次のトークンへのポインタ。残りがなければ NULL",
+    "source": "https://en.cppreference.com/w/c/string/byte/strtok"
+  },
+  {
+    "name": "memset_s",
+    "category": "関数",
+    "syntax": "errno_t memset_s( void* dest, rsize_t destsz, int ch, rsize_t count )",
+    "description": "memset の Annex K 版です。コンパイラ最適化で消去が省略されないことが保証されます。",
+    "example": "char d[4]; memset_s(d, 4, 'x', 3);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。制約違反時も先頭 smax バイトへ c を書きます。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/memset"
+  },
+  {
+    "name": "strerror_s",
+    "category": "関数",
+    "syntax": "errno_t strerror_s( char* buf, rsize_t bufsz, errno_t errnum )",
+    "description": "エラー番号に対応するメッセージをバッファへ書く strerror の Annex K 版です。",
+    "example": "char d[64]; strerror_s(d, 64, 2);",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。メッセージが長い場合は末尾を \"...\" にして切り捨て、ERANGE を返します。制約違反時は配列を変更しません。",
+    "status": "supported",
+    "returns": "errno_t（成功は 0）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strerror"
+  },
+  {
+    "name": "strerrorlen_s",
+    "category": "関数",
+    "syntax": "size_t strerrorlen_s( errno_t errnum )",
+    "description": "エラー番号に対応するメッセージの長さを返す Annex K の関数です。",
+    "example": "printf(\"%zu\", strerrorlen_s(2));",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。",
+    "status": "supported",
+    "returns": "size_t（メッセージの長さ）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strerror"
+  },
+  {
+    "name": "strnlen_s",
+    "category": "関数",
+    "syntax": "size_t strnlen_s( const char* str, size_t strsz )",
+    "description": "最大 strsz までの範囲で文字列の長さを返す Annex K の関数です。str が NULL なら 0 を返します。",
+    "example": "printf(\"%zu\", strnlen_s(\"abc\", 2));",
+    "caution": "Annex K は glibc に実装が無いため、C11 ドラフト N1570 の条文を一次資料として実装しました（実走照合は不可能なため文書照合です）。ランタイム制約ハンドラの呼び出し自体は再現せず、条文が定める宛先への効果と戻り値だけを再現します。戻り値の具体値は、条文が「0 でない値」とだけ定める範囲で MSVC 実装の対応（NULL・0 サイズは EINVAL=22、収まらない場合は ERANGE=34）を採用しました。RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視するため、超過違反は発生しません。NULL のときは 0 を返します（制約違反にはなりません）。",
+    "status": "supported",
+    "returns": "size_t（文字列の長さ）",
+    "source": "https://en.cppreference.com/w/c/string/byte/strlen"
+  },
+
 ];
 
 // 基礎に同名の項目は無いため上書き定義は空（契約第5章(b)）。

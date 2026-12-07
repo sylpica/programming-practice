@@ -307,11 +307,24 @@ function compareTexts(a, b) {
   return 0;
 }
 
+// 修正バッチ95（R33-39）：文字列リテラルは const char* へ減衰する
+// ため、コピー元のポインタとして正当。リテラルの格納域に相当する
+// モデルオブジェクトを確保してそのポインタを返す（pointerResult の
+// リテラル処理と同じ方式）。コピー先にリテラルを渡す形は書き込みが
+// 未定義動作（destChar と同じ扱い）。
+function literalPtr(X, H, s, text) {
+  const codes = codesOf(text);
+  codes.push(0);
+  const seq = (s.__clibLiteralSeq = (s.__clibLiteralSeq || 0) + 1);
+  const id = H.allocate(s, `__clib_literal_${seq}`, codes, "char");
+  return { kind: "pointer", object: id, offset: 0 };
+}
+
 function memCopy(name, allowOverlap) {
   return (args, values, s, api, node, H) => {
     const X = makeHelpers(H, s, api, node);
     X.need(name, args, 3);
-    const [dest, src, nRaw] = values;
+    let [dest, src, nRaw] = values;
     if (H.isUnknown(dest)) return dest;
     if (H.isUnknown(src)) return src;
     const n = X.sizeValue(name, nRaw);
@@ -320,6 +333,9 @@ function memCopy(name, allowOverlap) {
       if (n === 0) return dest;
       X.fail("NULLポインタが指す先はありません", "未定義動作");
     }
+    if (typeof dest === "string")
+      X.fail("文字列リテラルへの書き込みは未定義動作です", "未定義動作");
+    if (typeof src === "string") src = literalPtr(X, H, s, src);
     if (!H.isPtr(dest) || !H.isPtr(src))
       X.fail(`${name} の引数はポインタが必要です`, "CompileError");
     const destMem = X.memOf(name, dest, true);
@@ -353,6 +369,10 @@ function memCopy(name, allowOverlap) {
     return dest;
   };
 }
+
+// E5（拡張）: perror（lib-stdio-advanced.js）が同じ glibc
+// メッセージ表を使うため公開する（表の正本はここ）。
+export { ERRNO_MESSAGES };
 
 export const handlers = {
   memcpy: memCopy("memcpy", false),
@@ -687,6 +707,426 @@ export const handlers = {
     X.need("strlen", args, 1);
     return X.textOf("strlen", values[0]).length;
   },
+
+  /* ================================================================
+     X2（拡張フェーズ2・ブロックX2）: Annex K 境界チェック関数
+     （文字列系 11 件）。glibc に実装が無いため、C11 ドラフト
+     N1570 の条文を一次資料として実装した。ランタイム制約
+     ハンドラの呼び出し自体は再現せず、条文が定める宛先への
+     効果と戻り値だけを再現する（ハンドラ不発の規約。リファ
+     レンスに開示）。戻り値の具体値は条文が「0 でない値」と
+     だけ定めるため、MSVC 実装の対応（NULL・0 サイズは
+     EINVAL=22、収まらない場合は ERANGE=34）を採用した。
+     RSIZE_MAX はモデルの size 上限（安全整数の上限）と同一視
+     するため、超過違反は発生しない。
+     ================================================================ */
+  ...(() => {
+    const K_EINVAL = 22;
+    const K_ERANGE = 34;
+    const setErrnoK = (s, code) => {
+      if (s.model) s.model.cErrno = code;
+    };
+    const syncMirror = (s, mem, offset, value) => {
+      const varName = mem?.name;
+      if (
+        offset === 0 &&
+        varName &&
+        s.types &&
+        Object.hasOwn(s.types, varName) &&
+        !String(s.types[varName]).endsWith("[]")
+      )
+        s.vars[varName] = value;
+      if (s.references && mem)
+        for (const [id, m] of Object.entries(s.model.memory))
+          if (m === mem)
+            for (const [nm, alias] of Object.entries(s.references))
+              if (alias.object === id && alias.offset === offset)
+                s.vars[nm] = value;
+    };
+    const putByte = (s, mem, idx, val) => {
+      mem.values[idx] = val;
+      syncMirror(s, mem, idx, val);
+    };
+    const writeCodesSync = (s, mem, ptr, codes) => {
+      for (let i = 0; i < codes.length; i++)
+        putByte(s, mem, ptr.offset + i, codes[i]);
+    };
+    // 上限つき読み取り: 終端までに止まる。{ codes, terminated }
+    const kRead = (X, src, max) => {
+      const codes = [];
+      for (let i = 0; i < max; i++) {
+        const b = X.byteAt(src, i);
+        if (b === 0) return { codes, terminated: true };
+        codes.push(b);
+      }
+      return { codes, terminated: false };
+    };
+    const byteSrc = (X, name, v) =>
+      X.byteSource(name, v, CHAR_TYPES, "CompileError", "char配列が必要です");
+    const storageOf = (name, args, values, idx, s, api, node, H, X) => {
+      const argNode = args[idx];
+      if (argNode?.k === "unary" && argNode.op === "&")
+        return H.targetPointer(argNode.arg, s, api, node);
+      const v = values[idx];
+      if (H.isPtr(v)) return v;
+      X.fail(`${name} の出力引数は &変数 の形で渡してください`, "未対応");
+    };
+    const storeThrough = (storage, value, s, api, node, H) => {
+      const mem = H.deref(storage, s, api, node);
+      mem.values[storage.offset] = value;
+      syncMirror(s, mem, storage.offset, value);
+    };
+    const readThrough = (storage, s, api, node, H) => {
+      const mem = H.deref(storage, s, api, node);
+      return mem.values[storage.offset];
+    };
+
+    const strcpy_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strcpy_s", args, 3);
+      const dmax = X.sizeValue("strcpy_s", values[1]);
+      if (H.isUnknown(dmax)) return values[1];
+      if (values[0] === null || values[0] === 0 || dmax === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      const dest = X.destChar("strcpy_s", values[0]);
+      const failHere = (code) => {
+        X.writeCheck(dest.mem, dest.ptr, 1);
+        putByte(s, dest.mem, dest.ptr.offset, 0);
+        setErrnoK(s, code);
+        return code;
+      };
+      if (values[2] === null || values[2] === 0) return failHere(K_EINVAL);
+      const codes = codesOf(X.textOf("strcpy_s", values[2]));
+      if (dmax <= codes.length) return failHere(K_ERANGE);
+      if (
+        H.isPtr(values[2]) &&
+        values[2].object === dest.ptr.object &&
+        dest.ptr.offset <= values[2].offset + codes.length &&
+        values[2].offset <= dest.ptr.offset + codes.length
+      )
+        return failHere(K_EINVAL); // 重なりは制約違反
+      X.writeCheck(dest.mem, dest.ptr, codes.length + 1);
+      writeCodesSync(s, dest.mem, dest.ptr, [...codes, 0]);
+      return 0;
+    };
+
+    const strncpy_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strncpy_s", args, 4);
+      const dmax = X.sizeValue("strncpy_s", values[1]);
+      if (H.isUnknown(dmax)) return values[1];
+      const n = X.sizeValue("strncpy_s", values[3]);
+      if (H.isUnknown(n)) return values[3];
+      if (values[0] === null || values[0] === 0 || dmax === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      const dest = X.destChar("strncpy_s", values[0]);
+      const failHere = (code) => {
+        X.writeCheck(dest.mem, dest.ptr, 1);
+        putByte(s, dest.mem, dest.ptr.offset, 0);
+        setErrnoK(s, code);
+        return code;
+      };
+      if (values[2] === null || values[2] === 0) return failHere(K_EINVAL);
+      const src = byteSrc(X, "strncpy_s", values[2]);
+      if (n < dmax) {
+        // strncpy と違い 0 埋めはしない（N1570 の例示どおり）。
+        const { codes } = kRead(X, src, n);
+        X.writeCheck(dest.mem, dest.ptr, codes.length + 1);
+        writeCodesSync(s, dest.mem, dest.ptr, [...codes, 0]);
+        return 0;
+      }
+      const head = kRead(X, src, dmax);
+      if (!head.terminated) return failHere(K_ERANGE);
+      X.writeCheck(dest.mem, dest.ptr, head.codes.length + 1);
+      writeCodesSync(s, dest.mem, dest.ptr, [...head.codes, 0]);
+      return 0;
+    };
+
+    const strcat_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strcat_s", args, 3);
+      const dmax = X.sizeValue("strcat_s", values[1]);
+      if (H.isUnknown(dmax)) return values[1];
+      if (values[0] === null || values[0] === 0 || dmax === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      const dest = X.destChar("strcat_s", values[0]);
+      const failHere = (code) => {
+        X.writeCheck(dest.mem, dest.ptr, 1);
+        putByte(s, dest.mem, dest.ptr.offset, 0);
+        setErrnoK(s, code);
+        return code;
+      };
+      if (values[2] === null || values[2] === 0) return failHere(K_EINVAL);
+      const dHead = kRead(X, byteSrc(X, "strcat_s", values[0]), dmax);
+      if (!dHead.terminated) return failHere(K_EINVAL); // m = 0
+      const m = dmax - dHead.codes.length;
+      const codes = codesOf(X.textOf("strcat_s", values[2]));
+      if (m <= codes.length) return failHere(K_ERANGE);
+      const at = { kind: "pointer", object: dest.ptr.object, offset: dest.ptr.offset + dHead.codes.length };
+      X.writeCheck(dest.mem, at, codes.length + 1);
+      writeCodesSync(s, dest.mem, at, [...codes, 0]);
+      return 0;
+    };
+
+    const strncat_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strncat_s", args, 4);
+      const dmax = X.sizeValue("strncat_s", values[1]);
+      if (H.isUnknown(dmax)) return values[1];
+      const n = X.sizeValue("strncat_s", values[3]);
+      if (H.isUnknown(n)) return values[3];
+      if (values[0] === null || values[0] === 0 || dmax === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      const dest = X.destChar("strncat_s", values[0]);
+      const failHere = (code) => {
+        X.writeCheck(dest.mem, dest.ptr, 1);
+        putByte(s, dest.mem, dest.ptr.offset, 0);
+        setErrnoK(s, code);
+        return code;
+      };
+      if (values[2] === null || values[2] === 0) return failHere(K_EINVAL);
+      const dHead = kRead(X, byteSrc(X, "strncat_s", values[0]), dmax);
+      if (!dHead.terminated) return failHere(K_EINVAL);
+      const m = dmax - dHead.codes.length;
+      const src = byteSrc(X, "strncat_s", values[2]);
+      let take;
+      if (n < m) {
+        take = kRead(X, src, n).codes;
+      } else {
+        const head = kRead(X, src, m);
+        if (!head.terminated) return failHere(K_ERANGE);
+        take = head.codes;
+      }
+      const at = { kind: "pointer", object: dest.ptr.object, offset: dest.ptr.offset + dHead.codes.length };
+      X.writeCheck(dest.mem, at, take.length + 1);
+      writeCodesSync(s, dest.mem, at, [...take, 0]);
+      return 0;
+    };
+
+    const memCopyS = (name, allowOverlap) => (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need(name, args, 4);
+      const dmax = X.sizeValue(name, values[1]);
+      if (H.isUnknown(dmax)) return values[1];
+      const n = X.sizeValue(name, values[3]);
+      if (H.isUnknown(n)) return values[3];
+      if (values[0] === null || values[0] === 0 || dmax === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      // 修正バッチ95（R33-39 同根）：コピー先のリテラルは書き込みが
+      // 未定義動作、コピー元のリテラルは const char* へ減衰する
+      // 正当なポインタ（memcpy／memmove と同じ規則）。
+      if (typeof values[0] === "string")
+        X.fail("文字列リテラルへの書き込みは未定義動作です", "未定義動作");
+      if (!H.isPtr(values[0])) X.fail(`${name} の引数はポインタが必要です`, "CompileError");
+      const destMem = X.memOf(name, values[0], true);
+      const w = X.byteWidth(destMem.type);
+      // 違反時は宛先の先頭 dmax バイトを 0 で埋める（N1570）。
+      const zeroFill = (code) => {
+        const count = Math.min(
+          destMem.values.length - values[0].offset,
+          Math.ceil(dmax / w),
+        );
+        X.writeCheck(destMem, values[0], Math.max(0, count));
+        for (let i = 0; i < count; i++)
+          putByte(s, destMem, values[0].offset + i, 0);
+        setErrnoK(s, code);
+        return code;
+      };
+      if (values[2] === null || values[2] === 0) return zeroFill(K_EINVAL);
+      if (n > dmax) return zeroFill(K_ERANGE);
+      if (typeof values[2] === "string") values[2] = literalPtr(X, H, s, values[2]);
+      if (!H.isPtr(values[2])) X.fail(`${name} の引数はポインタが必要です`, "CompileError");
+      const srcMem = X.memOf(name, values[2], true);
+      if (destMem.type !== srcMem.type)
+        X.fail(
+          `${name} は要素型の異なるオブジェクト間では未対応です（${srcMem.type} から ${destMem.type}）`,
+          "未対応",
+        );
+      if (
+        !allowOverlap &&
+        values[0].object === values[2].object &&
+        n > 0 &&
+        values[0].offset * w < values[2].offset * w + n &&
+        values[2].offset * w < values[0].offset * w + n
+      )
+        return zeroFill(K_EINVAL); // memcpy_s の重なりは制約違反
+      if (n % w !== 0)
+        X.fail(`${name} のバイト数 ${n} が要素幅 ${w} バイトで割り切れないため未対応です`, "未対応");
+      const count = n / w;
+      if (
+        values[0].offset + count > destMem.values.length ||
+        values[2].offset + count > srcMem.values.length
+      )
+        X.fail("配列の範囲を超えるコピーです", "未定義動作");
+      const copied = srcMem.values.slice(values[2].offset, values[2].offset + count);
+      for (let i = 0; i < count; i++)
+        putByte(s, destMem, values[0].offset + i, copied[i]);
+      return 0;
+    };
+
+    const memset_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("memset_s", args, 4);
+      const smax = X.sizeValue("memset_s", values[1]);
+      if (H.isUnknown(smax)) return values[1];
+      const n = X.sizeValue("memset_s", values[3]);
+      if (H.isUnknown(n)) return values[3];
+      const cRaw = X.intValue("memset_s", values[2]);
+      if (H.isUnknown(cRaw)) return values[2];
+      if (values[0] === null || values[0] === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      if (!H.isPtr(values[0])) X.fail("memset_s の引数はポインタが必要です", "CompileError");
+      const mem = X.memOf("memset_s", values[0], true);
+      const w = X.byteWidth(mem.type);
+      const c = ((cRaw % 256) + 256) % 256;
+      // 違反時も先頭 smax バイトへ c を書く（N1570 の定め）。
+      const fill = (bytes) => {
+        if (bytes % w !== 0)
+          X.fail(`memset_s のバイト数 ${bytes} が要素幅 ${w} バイトで割り切れないため未対応です`, "未対応");
+        const count = bytes / w;
+        X.writeCheck(mem, values[0], count);
+        for (let i = 0; i < count; i++)
+          putByte(s, mem, values[0].offset + i, c);
+      };
+      if (n > smax) {
+        fill(smax);
+        setErrnoK(s, K_ERANGE);
+        return K_ERANGE;
+      }
+      fill(n);
+      return 0;
+    };
+
+    const strtok_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strtok_s", args, 4);
+      // 違反時はどこにも書かず NULL を返す（N1570 の定め）。
+      if (
+        values[1] === null || values[1] === 0 ||
+        values[2] === null || values[2] === 0 ||
+        values[3] === null || values[3] === 0
+      )
+        return null;
+      const maxStorage = storageOf("strtok_s", args, values, 1, s, api, node, H, X);
+      const ptrStorage = storageOf("strtok_s", args, values, 3, s, api, node, H, X);
+      const maxRaw = readThrough(maxStorage, s, api, node, H);
+      if (H.isUnknown(maxRaw)) X.fail("確定できない要素数です", "未確認");
+      if (typeof maxRaw !== "number") X.fail("strtok_s の要素数が壊れています", "未定義動作");
+      let start;
+      if (values[0] !== null && values[0] !== 0) {
+        if (!H.isPtr(values[0])) X.fail("strtok_s の第1引数はポインタが必要です", "CompileError");
+        start = values[0];
+      } else {
+        start = readThrough(ptrStorage, s, api, node, H);
+        if (start === null || start === 0 || start === undefined) return null;
+        if (!H.isPtr(start)) X.fail("strtok_s の保存ポインタが壊れています", "未定義動作");
+      }
+      const mem = X.memOf("strtok_s", start, true);
+      if (mem.type !== "char") X.fail("char配列が必要です", "CompileError");
+      const delim = new Set(codesOf(X.textOf("strtok_s", values[2])));
+      const windowEnd = start.offset + Math.trunc(maxRaw);
+      const atAbs = (idx) => {
+        if (idx >= mem.values.length) X.fail("配列の範囲外の読み取りです", "未定義動作");
+        return X.elemByte(mem, idx);
+      };
+      let i = start.offset;
+      while (i < windowEnd && atAbs(i) !== 0 && delim.has(atAbs(i))) i++;
+      if (i >= windowEnd) return null; // トークン終端が窓内に無い＝違反
+      if (atAbs(i) === 0) {
+        storeThrough(ptrStorage, { kind: "pointer", object: start.object, offset: i }, s, api, node, H);
+        storeThrough(maxStorage, windowEnd - i, s, api, node, H);
+        return null;
+      }
+      const tokStart = i;
+      while (i < windowEnd && atAbs(i) !== 0 && !delim.has(atAbs(i))) i++;
+      if (i >= windowEnd) return null; // 違反（何も書かない）
+      if (atAbs(i) !== 0) {
+        putByte(s, mem, i, 0);
+        storeThrough(ptrStorage, { kind: "pointer", object: start.object, offset: i + 1 }, s, api, node, H);
+        storeThrough(maxStorage, windowEnd - (i + 1), s, api, node, H);
+      } else {
+        storeThrough(ptrStorage, { kind: "pointer", object: start.object, offset: i }, s, api, node, H);
+        storeThrough(maxStorage, windowEnd - i, s, api, node, H);
+      }
+      return { kind: "pointer", object: start.object, offset: tokStart };
+    };
+
+    const strerror_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strerror_s", args, 3);
+      const maxsize = X.sizeValue("strerror_s", values[1]);
+      if (H.isUnknown(maxsize)) return values[1];
+      const errnum = X.intValue("strerror_s", values[2]);
+      if (H.isUnknown(errnum)) return values[2];
+      // 違反時は配列を変更しない（N1570 の定め）。
+      if (values[0] === null || values[0] === 0 || maxsize === 0) {
+        setErrnoK(s, K_EINVAL);
+        return K_EINVAL;
+      }
+      const dest = X.destChar("strerror_s", values[0]);
+      const msg = ERRNO_MESSAGES[errnum] ?? `Unknown error ${errnum}`;
+      const codes = codesOf(msg);
+      if (codes.length < maxsize) {
+        X.writeCheck(dest.mem, dest.ptr, codes.length + 1);
+        writeCodesSync(s, dest.mem, dest.ptr, [...codes, 0]);
+        return 0;
+      }
+      // 切り捨て: 末尾は "..." 形式（maxsize > 3 のとき）。
+      const out = codes.slice(0, maxsize - 1);
+      if (maxsize > 3) {
+        out[maxsize - 2] = 46;
+        out[maxsize - 3] = 46;
+        out[maxsize - 4] = 46;
+      }
+      X.writeCheck(dest.mem, dest.ptr, maxsize);
+      writeCodesSync(s, dest.mem, dest.ptr, [...out, 0]);
+      setErrnoK(s, K_ERANGE);
+      return K_ERANGE;
+    };
+
+    const strerrorlen_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strerrorlen_s", args, 1);
+      const errnum = X.intValue("strerrorlen_s", values[0]);
+      if (H.isUnknown(errnum)) return values[0];
+      return (ERRNO_MESSAGES[errnum] ?? `Unknown error ${errnum}`).length;
+    };
+
+    const strnlen_s = (args, values, s, api, node, H) => {
+      const X = makeHelpers(H, s, api, node);
+      X.need("strnlen_s", args, 2);
+      if (values[0] === null || values[0] === 0) return 0;
+      const maxlen = X.sizeValue("strnlen_s", values[1]);
+      if (H.isUnknown(maxlen)) return values[1];
+      return kRead(X, byteSrc(X, "strnlen_s", values[0]), maxlen).codes.length;
+    };
+
+    return {
+      strcpy_s,
+      strncpy_s,
+      strcat_s,
+      strncat_s,
+      memcpy_s: memCopyS("memcpy_s", false),
+      memmove_s: memCopyS("memmove_s", true),
+      memset_s,
+      strtok_s,
+      strerror_s,
+      strerrorlen_s,
+      strnlen_s,
+    };
+  })(),
 };
 
 // <ctype.h>（"C" ロケール＝ASCII）。引数の有効域は EOF(-1) と
@@ -756,6 +1196,18 @@ export const returnTypes = {
   memset: "void*",
   strerror: "char*",
   strlen: "unsigned long",
+  // X2: Annex K（N1570 を一次資料として実装）。
+  strcpy_s: "int",
+  strncpy_s: "int",
+  strcat_s: "int",
+  strncat_s: "int",
+  memcpy_s: "int",
+  memmove_s: "int",
+  memset_s: "int",
+  strtok_s: "char*",
+  strerror_s: "int",
+  strerrorlen_s: "unsigned long",
+  strnlen_s: "unsigned long",
   isalnum: "int",
   isalpha: "int",
   isblank: "int",

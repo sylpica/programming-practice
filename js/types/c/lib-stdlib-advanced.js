@@ -328,6 +328,51 @@ function mallocImpl(fname, zero) {
   };
 }
 
+/* ---------------- E5（拡張）: div 系 ---------------- */
+
+// 整数除算の商と剰余（div_t 系）。C の整数除算は 0 方向への切り捨て
+// で、剰余は被除数と同じ符号になる（gcc 13.3.0 実走で照合:
+// div(-10, 3) → quot=-3, rem=-1）。引数は各型の幅へ変換してから
+// 割る（実物の関数引数の変換どおり）。0 除算と、最小値 / -1 の
+// ように商が型で表せない場合は未定義動作として停止する。
+function makeDiv(bits, fname) {
+  return (args, values, s, api, node, H) => {
+    needArgs(fname, args, 2, api, node);
+    const unk = firstUnknown(values, H);
+    if (unk) return unk;
+    const wrap = (v) => {
+      const b = BigInt(Math.trunc(numArg(v, fname, api, node)));
+      const min = -(1n << BigInt(bits - 1)),
+        mod = 1n << BigInt(bits);
+      return ((b - min) % mod + mod) % mod + min;
+    };
+    const n = wrap(values[0]),
+      d = wrap(values[1]);
+    if (d === 0n)
+      api.fail(`${fname} の 0 で割る除算です`, node, "未定義動作");
+    const q = n / d; // BigInt の除算は 0 方向への切り捨て
+    const max = (1n << BigInt(bits - 1)) - 1n;
+    if (q > max)
+      api.fail(`${fname} の結果が表せません`, node, "未定義動作");
+    return { quot: toSafeNumber(q, api, node), rem: toSafeNumber(n - q * d, api, node) };
+  };
+}
+
+/* ---------------- E5（拡張）: setlocale ---------------- */
+
+// モデルのロケールは "C" 固定（B6 裁定）。その前提の内側では
+// setlocale の照会と "C"／"POSIX" の設定は決定的に再現できる
+// （gcc 13.3.0 を LC_ALL=C で実走して照合: 照会→"C"、
+// setlocale(LC_ALL, "POSIX")→"C"、未知のロケール名→NULL、
+// 範囲外のカテゴリ→NULL）。環境変数はモデルに存在しないため
+// 空文字列は "C" に解決する（env -i の実測でも "C"）。
+// それ以外のロケール名はモデルに存在しないため NULL を返す。
+const LOCALE_CATEGORIES = 6; // LC_ALL（カテゴリは 0..6）
+
+// X2（拡張フェーズ2）: ワイド数値変換（wcstol 等）が狭文字列側と
+// 同じ走査核を再利用するため、走査関数を公開する。
+export { scanInt, scanFloat };
+
 export const handlers = {
   /* <stdlib.h> 変換 */
   atoi: makeAtoi(() => 32, "atoi"),
@@ -354,6 +399,33 @@ export const handlers = {
   /* <stdlib.h> 絶対値 */
   labs: makeAbs((s, H) => H.width("long", s), "labs"),
   llabs: makeAbs(() => 64, "llabs"),
+  /* <stdlib.h>／<inttypes.h> 除算（E5 で対応化） */
+  div: makeDiv(32, "div"),
+  ldiv: makeDiv(64, "ldiv"),
+  lldiv: makeDiv(64, "lldiv"),
+  imaxdiv: makeDiv(64, "imaxdiv"),
+  /* <locale.h>（E5 で対応化。"C" 固定モデルの内側のみ） */
+  setlocale: (args, values, s, api, node, H) => {
+    needArgs("setlocale", args, 2, api, node);
+    const catRaw = values[0];
+    if (H.isUnknown(catRaw)) return catRaw;
+    const cat = Math.trunc(numArg(catRaw, "setlocale", api, node));
+    if (cat < 0 || cat > LOCALE_CATEGORIES) return null;
+    const loc = values[1];
+    if (loc === null || loc === undefined) return "C"; // 照会
+    if (H.isUnknown(loc)) return loc;
+    let name;
+    if (typeof loc === "string") name = loc;
+    else if (H.isPtr(loc)) name = H.cString(loc, s, api, node);
+    else
+      api.fail(
+        "setlocale の第2引数は文字列または NULL でなければなりません",
+        node,
+        "CompileError",
+      );
+    if (name === "C" || name === "POSIX" || name === "") return "C";
+    return null; // モデルに存在しないロケール
+  },
   /* <stdlib.h> 乱数 */
   rand: (args, values, s, api, node, H) => {
     needArgs("rand", args, 0, api, node);
@@ -480,6 +552,11 @@ export const returnTypes = {
   labs: "long",
   llabs: "long long",
   rand: "int",
+  div: "div_t",
+  ldiv: "ldiv_t",
+  lldiv: "lldiv_t",
+  imaxdiv: "imaxdiv_t",
+  setlocale: "char*",
   malloc: "void*",
   calloc: "void*",
   realloc: "void*",
