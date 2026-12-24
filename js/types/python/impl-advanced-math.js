@@ -7,6 +7,7 @@
 import { PyAPI } from './engine.js';
 import { registerStdlibModule } from './stdlib-registry.js';
 import { getattrOf, callWithKwargs, isUnk } from './impl-advanced-g5-common.js';
+import { isFrac, fracToFloat } from './impl-advanced-g1.js';
 
 const { NUM, BOOL, TUPLE, UNK } = PyAPI;
 /* バッチ105 A2（G01-N3 是正）：正確な巨大整数を返す（PyAPI.EXACT が
@@ -25,10 +26,75 @@ function noKwargs(ctx, kwargs, fname) {
 function arity(ctx, args, min, max, fname) {
   if (args.length < min || args.length > max) ctx.err('TypeError', 'math.' + fname + '() の引数の数が合いません（' + args.length + '個渡されました）', 'リファレンスで使い方を確認してください');
 }
+/* バッチ123 RG-1581 是正：math 表面の float 変換点へバッチ121の範囲検査
+ * （intFloatOvfs121 と同じ丸め閾値 2^1024−2^970）を届かせる。従来は
+ * numArg が ctx.num（EXACT 整数では v＝±Infinity）を無検査で通したため、
+ * 実 CPython が OverflowError の範囲で inf／有限の誤値／別種エラーを
+ * 提示していた。あわせて CPython が __float__ 経由で受理する Fraction／
+ * Decimal も変換する（従来は虚偽の TypeError）。Fraction の変換溢れは
+ * CPython どおり 'integer division result too large for a float'、
+ * int の変換溢れは 'int too large to convert to float'。Decimal の
+ * float 化は溢れても inf になる（CPython どおり）ため溢れ検査はしない。
+ * log 系の int 特殊意味論は変換溢れの対象外（log／log2／log10／log の
+ * 基数で個別に処理する）。floor／ceil／trunc の int 恒等も対象外。 */
+const OVF_INT_MSG = 'int too large to convert to float';
+const OVF_DIV_MSG = 'integer division result too large for a float';
+function ovfErr(ctx, msg) { ctx.errAttrs('OverflowError', msg, { args: TUPLE([msg]) }, ''); }
+const isIntVal = (ctx, v) => ctx.isBool(v) || (ctx.isNum(v) && !v.f);
+function bigIntOfVal(ctx, v) {
+  if (ctx.isBool(v)) return v.v ? 1n : 0n;
+  if (ctx.isNum(v) && !v.f) {
+    const eb = exactBigOf(v);
+    if (eb !== null) return eb;
+    if (Number.isInteger(v.v)) return BigInt(v.v);
+  }
+  return null;
+}
+function decToFloatVal(v) {
+  const d = v && v.data;
+  if (!d || typeof d.d !== 'string') return null;
+  if (d.k === 'i') return d.s ? -Infinity : Infinity;
+  if (d.k === 'n' || d.k === 's') return NaN;
+  if (d.k !== 'f') return null;
+  return parseFloat((d.s ? '-' : '') + (d.d || '0') + 'e' + d.e);
+}
 function numArg(ctx, v, fname) {
+  if (ctx.isNum(v) && !v.f && !Number.isFinite(v.v)) ovfErr(ctx, OVF_INT_MSG);
+  if (isFrac(v)) {
+    const f = fracToFloat(v.data.n, v.data.d);
+    if (!Number.isFinite(f)) ovfErr(ctx, OVF_DIV_MSG);
+    return f;
+  }
+  if (v && v.__native === 'decimal.Decimal') {
+    const f = decToFloatVal(v);
+    if (f !== null) return f;
+  }
   const n = ctx.num(v);
   if (n === null) ctx.err('TypeError', 'math.' + fname + '() の引数には数値を使ってください（' + ctx.typeName(v) + ' が渡されました）', '');
   return n;
+}
+/* CPython の math.log 系は int を float 化せず _PyLong_Frexp の
+ * 53ビット仮数分解（最近接・偶数丸め）で対数を取るため、float 化が
+ * 溢れる巨大 int でも有限値を返す。同じ分解・同じ double 演算で
+ * 複製する（高精度に計算すると 10**400 等で CPython と 1 ulp ずれる
+ * ことを実測で確認したため、真値計算は使わない）。 */
+function frexpLong(A) {
+  const L = A.toString(2).length;
+  let e = L;
+  if (L <= 53) return [Number(A) * Math.pow(2, -L), e];
+  const shift = L - 53;
+  let top = A >> BigInt(shift);
+  const rem = A - (top << BigInt(shift));
+  const half = 1n << BigInt(shift - 1);
+  if (rem > half || (rem === half && (top & 1n) === 1n)) top += 1n;
+  if (top >> 53n) { top >>= 1n; e += 1; }
+  return [Number(top) * Math.pow(2, -53), e];
+}
+function bigIntLog(A, kind) {
+  const [m, e] = frexpLong(A);
+  if (kind === 'log2') return Math.log2(m) + e;
+  if (kind === 'log10') return Math.log10(m) + e * Math.log10(2);
+  return Math.log(m) + e * Math.LN2;
 }
 function intArg(ctx, v, fname) {
   // 高度A7班是正: 安全範囲を超えた整数（エンジンが UNK で表す）を
@@ -310,7 +376,12 @@ function exactSumToFloat(terms) {
     return { v: b2f(bitsOut) };
   }
   // 非正規化数への丸め
-  const rshift = -1022 - unbiased + 1; // mant を右へずらして指数 0 の表現にする追加分
+  /* バッチ125 RG-1588 検証で発見した既存不具合の是正：rshift の +1 が
+   * 余分で、非正規化数域の結果が常に半分になっていた（例：
+   * math.fsum([1e-320]) が 5e-321 になる。実 CPython 3.12.3 は 1e-320）。
+   * 値 = mant × 2^exp2（mant は53ビット）を sub × 2^-1074 へ直すには
+   * 右シフト量は -(exp2 + 1074) = -1022 - unbiased が正しい */
+  const rshift = -1022 - unbiased; // mant を右へずらして指数 0 の表現にする追加分
   let sub = mant;
   if (rshift > 0) {
     const keep = sub >> BigInt(rshift);
@@ -385,11 +456,11 @@ function unary(name, jsFn, opt = {}) {
   return (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, name); arity(ctx, args, 1, 1, name);
     const x = numArg(ctx, args[0], name);
-    if (opt.domain && !opt.domain(x)) ctx.err('ValueError', 'math domain error', '');
+    if (opt.domain && !opt.domain(x)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
     const r = jsFn(x);
     if (typeof r === 'number') {
-      if (Number.isNaN(r) && !Number.isNaN(x)) ctx.err('ValueError', 'math domain error', '');
-      if (!Number.isFinite(r) && Number.isFinite(x) && opt.overflow !== false) ctx.err('OverflowError', 'math range error', '');
+      if (Number.isNaN(r) && !Number.isNaN(x)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+      if (!Number.isFinite(r) && Number.isFinite(x) && opt.overflow !== false) ctx.errAttrs('OverflowError', 'math range error', { args: TUPLE(['math range error']) }, '');
     }
     return F(r);
   };
@@ -414,12 +485,59 @@ function unaryInt(name, jsFn, dunder) {
         return r;
       }
     }
+    /* バッチ109 RG-1519 是正：ネイティブ値（Fraction／Decimal 等）も
+     * CPython どおり引数のダンダーへ委譲する。従来はここが無く、
+     * numArg の「数値でない」という虚偽の TypeError になっていた。
+     * ダンダーを持たないネイティブ値は従来どおり numArg の TypeError */
+    if (v && v.__native) {
+      const m = getattrOf(ctx, v, dunder);
+      if (m.value !== undefined) {
+        const r = callWithKwargs(ctx, m.value, [], {});
+        if (isUnk(r)) return UNK('math.' + name + ' の結果');
+        return r;
+      }
+    }
+    /* バッチ109 R-1 残余是正：正確整数（2^53 以上）の floor／ceil は
+     * 恒等（実 CPython 3.12.3 実測：math.floor(2**70 + 1) は引数そのもの）。
+     * 従来は double 経由で SAFE 判定に落ち未確定へ後退していた。
+     * バッチ123 RG-1581 是正：trunc も int に対しては恒等であり、
+     * float 化が溢れる正確整数で従来は numArg 経由の Infinity から
+     * 虚偽の OverflowError（cannot convert float infinity to integer）
+     * を出していたため、同じ恒等を trunc にも広げる。10**308 の
+     * trunc は従来の未確定表示から正確値へ変わるが、これは実
+     * CPython の値そのものであり誤値化ではない */
+    if ((name === 'floor' || name === 'ceil' || name === 'trunc') && ctx.isNum(v) && !v.f && v.__exact) return v;
     const x = numArg(ctx, args[0], name);
-    if (Number.isNaN(x)) ctx.err('ValueError', 'cannot convert float NaN to integer', '');
-    if (!Number.isFinite(x)) ctx.err('OverflowError', 'cannot convert float infinity to integer', '');
+    if (Number.isNaN(x)) ctx.errAttrs('ValueError', 'cannot convert float NaN to integer', { args: TUPLE(['cannot convert float NaN to integer']) }, '');
+    if (!Number.isFinite(x)) ctx.errAttrs('OverflowError', 'cannot convert float infinity to integer', { args: TUPLE(['cannot convert float infinity to integer']) }, '');
     const r = jsFn(x);
     return SAFE(r) ? I(r) : UNK(BIGDESC);
   };
+}
+
+/* バッチ123 RG-1581：log／log2／log10 の1引数形。int は float 化せず
+ * 特殊意味論（bigIntLog）で有限値を返し、正負の判定（ドメイン）は
+ * 変換より先に行う（実 CPython 実測：math.log(-(10**400)) は
+ * OverflowError でなく ValueError: math domain error）。Fraction は
+ * 特殊意味論の対象外で、__float__ 変換の溢れが先に来る（実測：
+ * math.log(Fraction(-(10**400), 1)) も division の OverflowError）。 */
+function logSingle(ctx, args, kwargs, name, kind) {
+  noKwargs(ctx, kwargs, name); arity(ctx, args, 1, 1, name);
+  const v = args[0];
+  if (isIntVal(ctx, v)) {
+    const A = bigIntOfVal(ctx, v);
+    if (A !== null) {
+      if (A <= 0n) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+      /* 特殊意味論は float 化が溢れる int だけが対象。double に収まる
+       * int は CPython も通常変換（PyLong_AsDouble）で処理し、base＝10
+       * のような小さい int では frexp 分解と最終 ulp が食い違う
+       * （実測：log(10**400, 10) の分母は Math.log(10) そのもの） */
+      if (ctx.isNum(v) && !Number.isFinite(v.v)) return F(bigIntLog(A, kind));
+    }
+  }
+  const x = numArg(ctx, v, name);
+  if (!(x > 0) && !Number.isNaN(x)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+  return F(kind === 'log2' ? Math.log2(x) : kind === 'log10' ? Math.log10(x) : Math.log(x));
 }
 
 const FUNCTIONS = {
@@ -433,8 +551,8 @@ const FUNCTIONS = {
   asinh: unary('asinh', Math.asinh), acosh: unary('acosh', Math.acosh, { domain: (x) => x >= 1 || Number.isNaN(x) }),
   atanh: unary('atanh', Math.atanh, { domain: (x) => (x > -1 && x < 1) || Number.isNaN(x) }),
   exp: unary('exp', Math.exp), exp2: unary('exp2', (x) => Math.pow(2, x)), expm1: unary('expm1', Math.expm1),
-  log2: unary('log2', Math.log2, { domain: (x) => x > 0 || Number.isNaN(x) }),
-  log10: unary('log10', Math.log10, { domain: (x) => x > 0 || Number.isNaN(x) }),
+  log2: (ctx, args, kwargs) => logSingle(ctx, args, kwargs, 'log2', 'log2'),
+  log10: (ctx, args, kwargs) => logSingle(ctx, args, kwargs, 'log10', 'log10'),
   log1p: unary('log1p', Math.log1p, { domain: (x) => x > -1 || Number.isNaN(x) }),
   cbrt: unary('cbrt', Math.cbrt, { overflow: false }),
   degrees: unary('degrees', (x) => x * (180 / Math.PI), { overflow: false }),
@@ -463,9 +581,9 @@ const FUNCTIONS = {
     const x = numArg(ctx, args[0], 'gamma');
     if (Number.isNaN(x)) return F(NaN);
     if (x === Infinity) return F(Infinity);
-    if (x === -Infinity || x === 0 || (x < 0 && Number.isInteger(x))) ctx.err('ValueError', 'math domain error', '');
+    if (x === -Infinity || x === 0 || (x < 0 && Number.isInteger(x))) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
     const r = gammaDD(x);
-    if (!Number.isFinite(r) && Number.isFinite(x)) ctx.err('OverflowError', 'math range error', '');
+    if (!Number.isFinite(r) && Number.isFinite(x)) ctx.errAttrs('OverflowError', 'math range error', { args: TUPLE(['math range error']) }, '');
     return F(r);
   },
   lgamma: (ctx, args, kwargs) => {
@@ -473,7 +591,7 @@ const FUNCTIONS = {
     const x = numArg(ctx, args[0], 'lgamma');
     if (Number.isNaN(x)) return F(NaN);
     if (x === Infinity) return F(Infinity);
-    if (x === -Infinity || x === 0 || (x < 0 && Number.isInteger(x))) ctx.err('ValueError', 'math domain error', '');
+    if (x === -Infinity || x === 0 || (x < 0 && Number.isInteger(x))) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
     /* バッチ101 A2a（F25B-06 実測）：lgamma(1)＝lgamma(2)＝0 は厳密値。
      * Stirling 経路では -1.32349775066011e-19 の残差が出るため直接返す
      * （真値・CPython の双方と一致する）。lgamma(0.5) は是正しない：
@@ -489,24 +607,42 @@ const FUNCTIONS = {
   trunc: unaryInt('trunc', Math.trunc, '__trunc__'),
   log: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'log'); arity(ctx, args, 1, 2, 'log');
-    const x = numArg(ctx, args[0], 'log');
-    if (!(x > 0) && !Number.isNaN(x)) ctx.err('ValueError', 'math domain error', '');
-    if (args.length === 1) return F(Math.log(x));
-    const base = numArg(ctx, args[1], 'log');
-    if (!(base > 0) || base === 1) { if (!Number.isNaN(base)) ctx.err('ValueError', 'math domain error', ''); }
-    if (Number.isNaN(x) || Number.isNaN(base)) return F(NaN);
-    if (base === 10) return F(Math.log10(x));
-    if (base === 2) return F(Math.log2(x));
-    if (base === Math.E) return F(Math.log(x));
-    return F(Math.log(x) / Math.log(base));
+    if (args.length === 1) return logSingle(ctx, args, kwargs, 'log', 'ln');
+    /* バッチ123 RG-1581：2引数形は実 CPython どおり ln(x)／ln(base) の
+     * 素の除算（実測：math.log(1000, 10) は 3.0 でなく
+     * 2.9999999999999996、math.log(10**400, 10) は
+     * 399.99999999999994）。従来の base＝10／2／e の近道はこの値と
+     * 食い違うため撤去する。x・base とも int は特殊意味論の自然対数
+     * （bigIntLog）を使い、巨大 int の base も有限値で割る。
+     * base＝1 は実 CPython では ZeroDivisionError: float division
+     * by zero（従来は ValueError に誤分類していた）。 */
+    const lnOf = (v, isBase) => {
+      if (isIntVal(ctx, v)) {
+        const A = bigIntOfVal(ctx, v);
+        if (A !== null) {
+          if (A <= 0n) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+          if (isBase && A === 1n) ctx.errAttrs('ZeroDivisionError', 'float division by zero', { args: TUPLE(['float division by zero']) }, '');
+          if (ctx.isNum(v) && !Number.isFinite(v.v)) return bigIntLog(A, 'ln');
+        }
+      }
+      const x = numArg(ctx, v, 'log');
+      if (!(x > 0) && !Number.isNaN(x)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+      if (isBase && x === 1) ctx.errAttrs('ZeroDivisionError', 'float division by zero', { args: TUPLE(['float division by zero']) }, '');
+      return Math.log(x);
+    };
+    const lnx = lnOf(args[0], false);
+    const lnb = lnOf(args[1], true);
+    if (Number.isNaN(lnx) || Number.isNaN(lnb)) return F(NaN);
+    return F(lnx / lnb);
   },
   pow: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'pow'); arity(ctx, args, 2, 2, 'pow');
     const x = numArg(ctx, args[0], 'pow'), y = numArg(ctx, args[1], 'pow');
+    if (x === 0 && y < 0 && !Number.isNaN(y)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, ''); /* バッチ109：0 の負冪は CPython では OverflowError でなく ValueError（math domain error）。従来は +inf を OverflowError に誤分類していた */
     const r = Math.pow(x, y);
-    if (Number.isNaN(r) && !Number.isNaN(x) && !Number.isNaN(y)) ctx.err('ValueError', 'math domain error', '');
-    if (!Number.isFinite(r) && Number.isFinite(x) && Number.isFinite(y) && r !== -Infinity) ctx.err('OverflowError', 'math range error', '');
-    if (r === -Infinity) ctx.err('ValueError', 'math domain error', '');
+    if (Number.isNaN(r) && !Number.isNaN(x) && !Number.isNaN(y)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+    if (!Number.isFinite(r) && Number.isFinite(x) && Number.isFinite(y) && r !== -Infinity) ctx.errAttrs('OverflowError', 'math range error', { args: TUPLE(['math range error']) }, '');
+    if (r === -Infinity) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
     return F(r);
   },
   atan2: (ctx, args, kwargs) => {
@@ -523,15 +659,15 @@ const FUNCTIONS = {
     noKwargs(ctx, kwargs, 'fmod'); arity(ctx, args, 2, 2, 'fmod');
     const x = numArg(ctx, args[0], 'fmod'), y = numArg(ctx, args[1], 'fmod');
     if (Number.isNaN(x) || Number.isNaN(y)) return F(NaN);
-    if (!Number.isFinite(x)) ctx.err('ValueError', 'math domain error', '');
-    if (y === 0) ctx.err('ValueError', 'math domain error', '');
+    if (!Number.isFinite(x)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
+    if (y === 0) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, '');
     if (!Number.isFinite(y)) return F(x);
     return F(x % y);
   },
   remainder: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'remainder'); arity(ctx, args, 2, 2, 'remainder');
     const x = numArg(ctx, args[0], 'remainder'), y = numArg(ctx, args[1], 'remainder');
-    if (y === 0 || !Number.isFinite(x)) { if (!Number.isNaN(x) && !Number.isNaN(y)) ctx.err('ValueError', 'math domain error', ''); }
+    if (y === 0 || !Number.isFinite(x)) { if (!Number.isNaN(x) && !Number.isNaN(y)) ctx.errAttrs('ValueError', 'math domain error', { args: TUPLE(['math domain error']) }, ''); }
     if (Number.isNaN(x) || Number.isNaN(y)) return F(NaN);
     if (!Number.isFinite(y)) return F(x);
     const q = x / y;
@@ -565,18 +701,29 @@ const FUNCTIONS = {
   ldexp: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'ldexp'); arity(ctx, args, 2, 2, 'ldexp');
     const x = numArg(ctx, args[0], 'ldexp');
+    /* バッチ123 RG-1581（隣接）：指数が正確な巨大 int の場合、intArg の
+     * double 化（±Infinity）では x＝0 のときに 0×∞＝NaN の誤値になる。
+     * 実 CPython 実測：ldexp(0.0, 10**400)＝0.0、ldexp(1.5, -(10**400))
+     * ＝0.0、正の巨大指数×非零は OverflowError: math range error */
+    const eb = exactBigOf(args[1]);
+    if (eb !== null) {
+      if (Number.isNaN(x)) return F(NaN);
+      if (x === 0 || !Number.isFinite(x)) return F(x);
+      if (eb > 0n) ctx.errAttrs('OverflowError', 'math range error', { args: TUPLE(['math range error']) }, '');
+      return F((f2b(x) >> 63n) === 1n ? -0 : 0);
+    }
     const i = intArg(ctx, args[1], 'ldexp');
     if (i === null) return UNK(BIGDESC);
     if (Number.isNaN(x)) return F(NaN);
     const r = x * Math.pow(2, i);
-    if (!Number.isFinite(r) && Number.isFinite(x) && x !== 0) ctx.err('OverflowError', 'math range error', '');
+    if (!Number.isFinite(r) && Number.isFinite(x) && x !== 0) ctx.errAttrs('OverflowError', 'math range error', { args: TUPLE(['math range error']) }, '');
     return F(r);
   },
   factorial: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'factorial'); arity(ctx, args, 1, 1, 'factorial');
     const n = intArg(ctx, args[0], 'factorial');
     if (n === null) return UNK(BIGDESC);
-    if (n < 0) ctx.err('ValueError', 'factorial() not defined for negative values', '');
+    if (n < 0) ctx.errAttrs('ValueError', 'factorial() not defined for negative values', { args: TUPLE(['factorial() not defined for negative values']) }, '');
     let r = 1n;
     for (let k = 2n; k <= BigInt(n); k++) r *= k;
     return EXACTI(r);
@@ -603,7 +750,8 @@ const FUNCTIONS = {
     noKwargs(ctx, kwargs, 'comb'); arity(ctx, args, 2, 2, 'comb');
     const n = intBigArg(ctx, args[0], 'comb'), k = intBigArg(ctx, args[1], 'comb');
     if (n === null || k === null) return UNK(BIGDESC);
-    if (n < 0n || k < 0n) ctx.err('ValueError', 'comb() not defined for negative values', '');
+    if (n < 0n) ctx.errAttrs('ValueError', 'n must be a non-negative integer', { args: TUPLE(['n must be a non-negative integer']) }, '');
+    if (k < 0n) ctx.errAttrs('ValueError', 'k must be a non-negative integer', { args: TUPLE(['k must be a non-negative integer']) }, '');
     if (k > n) return I(0);
     const kk = k < n - k ? k : n - k;
     let r = 1n;
@@ -615,7 +763,7 @@ const FUNCTIONS = {
     const n = intBigArg(ctx, args[0], 'perm');
     const k = args.length === 2 ? intBigArg(ctx, args[1], 'perm') : n;
     if (n === null || k === null) return UNK(BIGDESC);
-    if (n < 0n || k < 0n) ctx.err('ValueError', 'perm() not defined for negative values', '');
+    if (n < 0n || k < 0n) { const pm109 = n < 0n ? (args.length === 2 ? 'n must be a non-negative integer' : 'factorial() not defined for negative values') : 'k must be a non-negative integer'; ctx.errAttrs('ValueError', pm109, { args: TUPLE([pm109]) }, ''); }
     if (k > n) return I(0);
     let r = 1n;
     for (let i = 0n; i < k; i++) r *= n - i;
@@ -625,13 +773,14 @@ const FUNCTIONS = {
     noKwargs(ctx, kwargs, 'isqrt'); arity(ctx, args, 1, 1, 'isqrt');
     const n = intArg(ctx, args[0], 'isqrt');
     if (n === null) return UNK(BIGDESC);
-    if (n < 0) ctx.err('ValueError', 'isqrt() argument must be nonnegative', '');
+    if (n < 0) ctx.errAttrs('ValueError', 'isqrt() argument must be nonnegative', { args: TUPLE(['isqrt() argument must be nonnegative']) }, '');
     /* バッチ105 A2：引数が正確整数（__exact）の場合はその正確値で計算する */
     const N = exactBigOf(args[0]) !== null ? exactBigOf(args[0]) : BigInt(n);
-    let r = BigInt(Math.floor(Math.sqrt(Number(N))));
-    while ((r + 1n) * (r + 1n) <= N) r += 1n;
-    while (r * r > N) r -= 1n;
-    return EXACTI(r);
+    /* バッチ123 RG-1581：従来は初期値を Number(N) 経由で取ったため、
+     * float 化が溢れる N では BigInt(Infinity) の RangeError がエンジン
+     * の打ち切り表示（出力省略）に化けていた。BigInt のまま二分／
+     * ニュートン法で求める bigIsqrt（erf 用に既存）へ置き換える */
+    return EXACTI(bigIsqrt(N));
   },
   isfinite: (ctx, args, kwargs) => { noKwargs(ctx, kwargs, 'isfinite'); arity(ctx, args, 1, 1, 'isfinite'); return BOOL(Number.isFinite(numArg(ctx, args[0], 'isfinite'))); },
   isinf: (ctx, args, kwargs) => { noKwargs(ctx, kwargs, 'isinf'); arity(ctx, args, 1, 1, 'isinf'); const x = numArg(ctx, args[0], 'isinf'); return BOOL(x === Infinity || x === -Infinity); },
@@ -641,7 +790,7 @@ const FUNCTIONS = {
     const relTol = kwargs && 'rel_tol' in kwargs ? numArg(ctx, kwargs.rel_tol, 'isclose') : 1e-09;
     const absTol = kwargs && 'abs_tol' in kwargs ? numArg(ctx, kwargs.abs_tol, 'isclose') : 0.0;
     for (const k of Object.keys(kwargs || {})) if (k !== 'rel_tol' && k !== 'abs_tol') ctx.err('TypeError', 'math.isclose() にキーワード引数「' + k + '」はありません', '');
-    if (relTol < 0 || absTol < 0) ctx.err('ValueError', 'tolerances must be non-negative', '');
+    if (relTol < 0 || absTol < 0) ctx.errAttrs('ValueError', 'tolerances must be non-negative', { args: TUPLE(['tolerances must be non-negative']) }, '');
     const a = numArg(ctx, args[0], 'isclose'), b = numArg(ctx, args[1], 'isclose');
     if (a === b) return BOOL(true);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return BOOL(false);
@@ -651,20 +800,49 @@ const FUNCTIONS = {
     noKwargs(ctx, kwargs, 'fsum'); arity(ctx, args, 1, 1, 'fsum');
     const items = seqArg(ctx, args[0], 'fsum');
     const terms = [];
+    /* バッチ125 RG-1588 是正：中間オーバーフローの検出を CPython の
+     * Shewchuk 部分和アルゴリズムの逐次処理そのもので行う。従来は厳密和の
+     * 最終値だけを見ていたため、後続項で相殺される形（[1e308, 1e308,
+     * -1e308] 等）で送出が漏れ、確定値を提示していた。部分和リストへの
+     * 挿入は CPython 3.12.3 の Modules/mathmodule.c（math_fsum）と同一の
+     * 順序・同一の演算（大小交換→hi＝x＋y→lo＝y－(hi－x)）で進め、有限項の
+     * 挿入の結果 x が非有限になった時点で OverflowError を送出する。
+     * 非有限項（inf／nan）は CPython どおり special_sum 側へ送られ、その
+     * 時点で部分和リストはリセットされる（n = 0）。このため非有限項を
+     * 挟んだ溢れ対（[1e308, nan, 1e308] 等）は送出されず、結果は
+     * special_sum（nan 等）になる（実 CPython 3.12.3 実測＋ソースで確認）。
+     * 最終値そのものは従来どおり厳密和（exactSumToFloat）で正しく丸めた
+     * ものを返す（部分和アルゴリズムの結果は厳密和の最近接丸めと一致
+     * する。非有限項がある場合は CPython の special_sum 選択規則と等価な
+     * 従来の分岐＝両符号 inf で ValueError／nan 優先／単符号 inf を保持）。 */
+    const partials = [];
     let sawPosInf = false, sawNegInf = false, sawNaN = false;
     for (const it of items) {
       const x = numArg(ctx, it, 'fsum');
-      if (Number.isNaN(x)) { sawNaN = true; continue; }
-      if (!Number.isFinite(x)) { if (x > 0) sawPosInf = true; else sawNegInf = true; continue; }
+      if (Number.isNaN(x)) { sawNaN = true; partials.length = 0; continue; }
+      if (!Number.isFinite(x)) { if (x > 0) sawPosInf = true; else sawNegInf = true; partials.length = 0; continue; }
+      let xv = x;
+      let i = 0;
+      for (let j = 0; j < partials.length; j++) {
+        let y = partials[j];
+        if (Math.abs(xv) < Math.abs(y)) { const t = xv; xv = y; y = t; }
+        const hi = xv + y;
+        if (!Number.isFinite(hi)) ctx.errAttrs('OverflowError', 'intermediate overflow in fsum', { args: TUPLE(['intermediate overflow in fsum']) }, '');
+        const lo = y - (hi - xv);
+        if (lo !== 0) partials[i++] = lo;
+        xv = hi;
+      }
+      partials.length = i;
+      if (xv !== 0) partials.push(xv);
       if (x !== 0) terms.push(exactParts(x));
     }
-    if (sawPosInf && sawNegInf) ctx.err('ValueError', '-inf + inf in fsum', '');
+    if (sawPosInf && sawNegInf) ctx.errAttrs('ValueError', '-inf + inf in fsum', { args: TUPLE(['-inf + inf in fsum']) }, '');
     if (sawNaN) return F(NaN);
     if (sawPosInf) return F(Infinity);
     if (sawNegInf) return F(-Infinity);
     if (!terms.length) return F(0); // CPython の fsum は符号なしの 0.0 を返す（-0.0 のみの和でも 0.0）
     const r = exactSumToFloat(terms);
-    if (r.overflow) ctx.err('OverflowError', 'intermediate overflow in fsum', '');
+    if (r.overflow) ctx.errAttrs('OverflowError', 'intermediate overflow in fsum', { args: TUPLE(['intermediate overflow in fsum']) }, '');
     return F(r.v);
   },
   prod: (ctx, args, kwargs) => {
@@ -675,9 +853,19 @@ const FUNCTIONS = {
     let allInt = (ctx.isNum(startV) && !startV.f) || ctx.isBool(startV);
     for (const it of items) { if (!((ctx.isNum(it) && !it.f) || ctx.isBool(it))) { allInt = false; break; } }
     if (allInt) {
-      let r = BigInt(ctx.int(startV));
-      for (const it of items) r *= BigInt(ctx.int(it));
-      return SAFE(Number(r)) && BigInt(Number(r)) === r ? I(Number(r)) : UNK(BIGDESC);
+      /* バッチ123 RG-1581：正確整数を ctx.int（double）経由で BigInt 化
+       * すると float 化が溢れる値で BigInt(Infinity) の RangeError が
+       * 出力省略に化けていた。正確値のまま BigInt 化し、結果も
+       * factorial／isqrt と同じく正確値（EXACTI）で返す */
+      const bs = bigIntOfVal(ctx, startV);
+      if (bs === null) return UNK(BIGDESC);
+      let r = bs;
+      for (const it of items) {
+        const bi = bigIntOfVal(ctx, it);
+        if (bi === null) return UNK(BIGDESC);
+        r *= bi;
+      }
+      return EXACTI(r);
     }
     let r = numArg(ctx, startV, 'prod');
     for (const it of items) r *= numArg(ctx, it, 'prod');
@@ -686,13 +874,20 @@ const FUNCTIONS = {
   sumprod: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'sumprod'); arity(ctx, args, 2, 2, 'sumprod');
     const p = seqArg(ctx, args[0], 'sumprod'), q = seqArg(ctx, args[1], 'sumprod');
-    if (p.length !== q.length) ctx.err('ValueError', 'Inputs are not the same length', '');
+    if (p.length !== q.length) ctx.errAttrs('ValueError', 'Inputs are not the same length', { args: TUPLE(['Inputs are not the same length']) }, '');
     let allInt = true;
     for (let i = 0; i < p.length; i++) { if (!((ctx.isNum(p[i]) && !p[i].f) || ctx.isBool(p[i])) || !((ctx.isNum(q[i]) && !q[i].f) || ctx.isBool(q[i]))) { allInt = false; break; } }
     if (allInt) {
+      /* バッチ123 RG-1581：prod と同根（ctx.int 経由の BigInt 化が
+       * 巨大 int で RangeError→出力省略になっていた）。正確値で計算し
+       * 正確値で返す */
       let r = 0n;
-      for (let i = 0; i < p.length; i++) r += BigInt(ctx.int(p[i])) * BigInt(ctx.int(q[i]));
-      return SAFE(Number(r)) && BigInt(Number(r)) === r ? I(Number(r)) : UNK(BIGDESC);
+      for (let i = 0; i < p.length; i++) {
+        const a = bigIntOfVal(ctx, p[i]), b = bigIntOfVal(ctx, q[i]);
+        if (a === null || b === null) return UNK(BIGDESC);
+        r += a * b;
+      }
+      return EXACTI(r);
     }
     const terms = [];
     let infSign = 0;
@@ -719,7 +914,7 @@ const FUNCTIONS = {
   dist: (ctx, args, kwargs) => {
     noKwargs(ctx, kwargs, 'dist'); arity(ctx, args, 2, 2, 'dist');
     const p = seqArg(ctx, args[0], 'dist'), q = seqArg(ctx, args[1], 'dist');
-    if (p.length !== q.length) ctx.err('ValueError', 'both points must have the same number of dimensions', '');
+    if (p.length !== q.length) ctx.errAttrs('ValueError', 'both points must have the same number of dimensions', { args: TUPLE(['both points must have the same number of dimensions']) }, '');
     const diffs = p.map((v, i) => numArg(ctx, v, 'dist') - numArg(ctx, q[i], 'dist'));
     return F(Math.hypot(...diffs));
   },

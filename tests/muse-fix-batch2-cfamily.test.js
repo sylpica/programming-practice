@@ -540,12 +540,17 @@ test("D3-followup unary-minus and folded constant expressions get the constant c
   assert.equal(output(await first("csharp", `byte b = checked(200); Console.WriteLine(b);`)), "200");
 });
 test("D3-followup runtime-determined expressions are not statically checked", async () => {
-  // 変数を含む式は定数ではないため、従来どおり unchecked の折り返し。
-  assert.equal(output(await first("csharp", `int x = 5; uint u = -x; Console.WriteLine(u);`)), "4294967291");
-  assert.equal(output(await first("csharp", `int x = -1; uint u = x; Console.WriteLine(u);`)), "4294967295");
+  // 修正バッチ127（RG-1591 家族A・統括裁定）でピンを付け替え：符号なし型
+  // への実行時値の代入は、暗黙変換が存在しない組合せでは値によらず実
+  // Roslyn csc 8.0.428 が CS0266 で拒否する。バッチ2以来のモデル規則
+  // （unchecked の折り返しで受理）は実測と矛盾するため廃止し、以下の
+  // 2行は折り返し受理から CS0266／CompileError へ反転した。折り返しは
+  // 明示キャストと unchecked 演算（下の複合代入・`u = u - 1`）に限って
+  // 従来どおり維持する。
+  await expectError("csharp", `int x = 5; uint u = -x; Console.WriteLine(u);`, /CS0266/, "CompileError");
+  await expectError("csharp", `int x = -1; uint u = x; Console.WriteLine(u);`, /CS0266/, "CompileError");
   // F4 格子（実 csc 8.0.428 実測）で `aby[0] = iv` は実 CS0266 の虚偽受理セルと確定済み。
   // バッチ79で配列要素面のみ実 csc へ是正したため、この行はピンを CS0266／CompileError へ追随。
-  // ローカル変数形の折り返しモデルは不変。
   await expectError("csharp", `byte[] a = {200}; int x = 300; a[0] = x; Console.WriteLine(a[0]);`, /CS0266/, "CompileError");
   // 複合代入の変換元は対象変数の実行時の値を含むため定数扱いしない。
   assert.equal(output(await first("csharp", `byte b = 255; b += 1; Console.WriteLine(b);`)), "0");

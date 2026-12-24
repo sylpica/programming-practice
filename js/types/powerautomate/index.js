@@ -355,19 +355,27 @@ export const definition = {
         },
         binary(op, x, y, node) {
           if (isUnknown(x) || isUnknown(y)) return baseBinary(op, x, y, "js");
+          const cat = (v) =>
+            v === null || v === undefined
+              ? "null"
+              : Array.isArray(v)
+                ? "リスト"
+                : typeof v === "object"
+                  ? "オブジェクト"
+                  : { number: "数値", string: "文字列", boolean: "真偽値" }[
+                      typeof v
+                    ] || typeof v;
+          // PAD-CMP-01（修正バッチ111）: 等価比較の型ガード。Microsoft
+          // Learn「Using conditionals」の一次規則「異なる型同士の比較
+          // は常に false」に従い、カテゴリが異なるオペランド同士では
+          // =／== も <>／!= も false を返す（JS の緩い等価による暗黙
+          // 変換で true にしない）。同型同士は従来どおり baseBinary。
+          if (["=", "==", "<>", "!="].includes(op)) {
+            if (cat(x) !== cat(y)) return false;
+          }
           // R7-231（バッチ13）: 順序比較は同じ型同士でのみ行う。数値と
           // 引用文字列等の型違いを JS の暗黙変換で真偽値にしない。
           if (["<", ">", "<=", ">="].includes(op)) {
-            const cat = (v) =>
-              v === null || v === undefined
-                ? "null"
-                : Array.isArray(v)
-                  ? "リスト"
-                  : typeof v === "object"
-                    ? "オブジェクト"
-                    : { number: "数値", string: "文字列", boolean: "真偽値" }[
-                        typeof v
-                      ] || typeof v;
             let cx = cat(x),
               cy = cat(y);
             if (cx !== cy)
@@ -395,12 +403,24 @@ export const definition = {
             let condText = unwrapPercentWrapped(n.test);
             if (typeof condText === "string")
               condText = padConditionOperators(
-                condText.replace(
-                  /%([A-Za-z_]\w*)%/g,
-                  (m, name) => "%" + (ciVarKey(s.vars, name) ?? name) + "%",
+                // RG-1545（修正バッチ113）: 引用内の %変数% はリテラル
+                // 文字列の一部であり、大小寄せの対象にしない（引用の
+                // 外側だけを従来どおり保存キーへ寄せる）。
+                mapPercentRefsOutsideQuotes(
+                  condText,
+                  (name) => "%" + (ciVarKey(s.vars, name) ?? name) + "%",
                 ),
               );
-            let v = uiCondition(condText, s, api),
+            // PAD-CMP-01（修正バッチ111）: PAD の If／Else if 条件では
+            // 数値様テキストを Number 化しない（型は PAD 側の型ガード
+            // が判定する）。UI.Vision の呼び出しには渡さない。
+            // RG-1545（修正バッチ113）: quotedPercentLiteral で引用内の
+            // %変数% をリテラル文字列として扱う（Microsoft Learn の
+            // Hardcoded values 規則）。UI.Vision には渡さない。
+            let v = uiCondition(condText, s, api, {
+                noNumericCoerce: true,
+                quotedPercentLiteral: true,
+              }),
               done = [];
             for (let r of api.choose(s, v, n)) {
               api.note(
@@ -876,11 +896,52 @@ function padConditionOperators(text) {
   }
   return out;
 }
+// RG-1545（修正バッチ113）: 引用符の外側にある %変数% だけに fn を
+// 適用する走査。引用内の %変数% はリテラル文字列の一部として原文の
+// まま残す（Microsoft Learn の Hardcoded values 規則: 引用符の間の
+// 値はテキスト値であり変数名ではない）。引用内のバックスラッシュ
+// エスケープは2文字で1単位として読み飛ばす。
+function mapPercentRefsOutsideQuotes(text, fn) {
+  let out = "",
+    i = 0;
+  while (i < text.length) {
+    let c = text[i];
+    if (c === "'" || c === '"') {
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === "\\") {
+          j += 2;
+          continue;
+        }
+        if (text[j] === c) {
+          j++;
+          break;
+        }
+        j++;
+      }
+      out += text.slice(i, j);
+      i = j;
+      continue;
+    }
+    let m = /^%([A-Za-z_]\w*)%/.exec(text.slice(i));
+    if (m) {
+      out += fn(m[1]);
+      i += m[0].length;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
 function conditionAST(text, s) {
   // R7-123: %変数% は保存キーの大小へ寄せてから裸の名前へ置換する。
-  let normalized = unwrapPercentWrapped(text).replace(
-    /%([A-Za-z_]\w*)%/g,
-    (m, name) => ciVarKey(s.vars, name) ?? name,
+  // RG-1545（修正バッチ113）: 引用内の %変数% は置換しない（リテラル
+  // 文字列 "%A%" として評価する）。従来は引用内も裸名へ置換され、
+  // '%A%' が文字列 "A" に化けていた。
+  let normalized = mapPercentRefsOutsideQuotes(
+    unwrapPercentWrapped(text),
+    (name) => ciVarKey(s.vars, name) ?? name,
   );
   return parseExpression(padConditionOperators(normalized));
 }

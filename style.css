@@ -939,6 +939,12 @@ footer p {
   .final-panel {
     order: 4;
   }
+  .chart-panel {
+    order: 5;
+  }
+  .image-panel {
+    order: 6;
+  }
   .used-panel {
     order: 5;
   }
@@ -981,6 +987,91 @@ footer p {
 }
 .result-notes p {
   margin: 0;
+}
+/* グラフパネル（バッチ185）: Canvas はコンテナ幅に追随し、注記は小さく
+   下に置く。hidden のときは .panel の display 指定に勝って隠す。 */
+.chart-panel[hidden] {
+  display: none;
+}
+.chart-body {
+  padding: 10px 14px 12px;
+  overflow: auto;
+  min-height: 0;
+}
+.chart-item + .chart-item {
+  margin-top: 14px;
+}
+.chart-canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 260px;
+}
+.chart-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 761px) {
+  .chart-body {
+    flex: 1;
+  }
+}
+/* 画像パネル（バッチ191）: グラフパネルと同じ作法。Canvas は実寸で描き、
+   表示はコンテナ幅に収める（max-width:100%・height:auto）。注記は小さく
+   下に置く。hidden のときは .panel の display 指定に勝って隠す。 */
+.image-panel[hidden] {
+  display: none;
+}
+.image-body {
+  padding: 10px 14px 12px;
+  overflow: auto;
+  min-height: 0;
+}
+.image-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.image-controls input[type="file"] {
+  max-width: 100%;
+}
+#ijStatus {
+  overflow-wrap: anywhere;
+}
+.image-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+}
+.image-result-list {
+  margin-top: 10px;
+}
+.image-result-item + .image-result-item {
+  margin-top: 14px;
+}
+.image-result-title {
+  font-size: 13px;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.image-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 761px) {
+  .image-body {
+    flex: 1;
+  }
 }
 .type-selector label {
   flex-shrink: 0;
@@ -1123,8 +1214,8 @@ footer p {
 @media (min-width: 761px) {
   /* 左列の子はエディタ／モデル／下スロットの3つになった（コードの動きと
      終わったときの状態は下スロットの中）。標準の下スロット行は従来の
-     1fr＋.65fr を合わせた 1.65fr で、従来配分を保つ。設定で高さを
-     変えた場合の行は .has-bottom-size 側（次ブロック）で上書きする。 */
+     1fr＋.65fr を合わせた 1.65fr で、従来配分を保つ。パネルごとの
+     高さを設定した場合の行は後続の専用ブロックで上書きする。 */
   .left-column { grid-template-rows: minmax(0, 1.3fr) auto minmax(0, 1.65fr); }
   .left-column:has(.model-panel[open]) { grid-template-rows: minmax(0, 1.3fr) minmax(125px, .8fr) minmax(0, 1.65fr); }
   .right-column { grid-template-rows: auto minmax(0, 1fr) minmax(0, .55fr); }
@@ -1141,19 +1232,54 @@ footer p {
 @media (min-width: 761px) {
   .left-column.no-bottom { grid-template-rows: minmax(0, 1fr) auto; }
   .left-column.no-bottom:has(.model-panel[open]) { grid-template-rows: minmax(0, 1fr) minmax(125px, .8fr); }
-  /* 高さを設定した場合は px 指定を優先するが、作業域の 62% を上限に
-     して、短い画面でもエディタが潰れないようにする。 */
-  .workspace.has-bottom-size .left-column { grid-template-rows: minmax(0, 1fr) auto minmax(0, min(var(--bottom-h), 62%)); }
-  .workspace.has-bottom-size .left-column:has(.model-panel[open]) { grid-template-rows: minmax(0, 1fr) minmax(125px, .8fr) minmax(0, min(var(--bottom-h), 62%)); }
-  .workspace.has-bottom-size .left-column.no-bottom { grid-template-rows: minmax(0, 1fr) auto; }
-  .workspace.has-bottom-size .left-column.no-bottom:has(.model-panel[open]) { grid-template-rows: minmax(0, 1fr) minmax(125px, .8fr); }
+  /* パネルごとの高さ（has-editor-size／has-panel-heights）の行定義は
+     後続の専用ブロックで上書きする（旧来の割合キャップは個別高さには適用しない）。 */
   .right-column.no-side { grid-template-rows: minmax(0, 1fr) minmax(0, .55fr); }
   .right-column.side-tall { grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .55fr); }
   .slot { gap: 12px; }
   .slot .simulation,
   .slot .final-panel { flex: 1 1 0; min-height: 0; }
+  .slot .chart-panel { flex: 1 1 0; min-height: 0; }
+  .slot .image-panel { flex: 1 1 0; min-height: 0; }
   .slot-bottom .final-panel { flex-grow: .65; }
   .slot .used-panel { flex: 0 1 auto; }
+}
+/* パネルごとの高さ設定（バッチ174）: 個別高さを1つでも設定したら、
+   作業域は固定高さをやめて縦に伸び（ページスクロール）、旧来の割合
+   キャップは適用しない。高さはスロット位置に依存せずパネル自身に効く。
+   右列は行を auto 化し、リファレンス／用語集は内部スクロールの上限で
+   収める（横スロットの背の高いパネルに押し潰されないため）。 */
+@media (min-width: 761px) {
+  .workspace.has-panel-heights,
+  .workspace.has-editor-size {
+    height: auto;
+    min-height: max(600px, calc(100dvh - 125px));
+  }
+  .workspace.has-editor-size .editor-wrap { height: var(--editor-h); flex: none; }
+  .workspace.has-trace-size #panelTrace { height: var(--trace-h); flex: none; }
+  .workspace.has-final-size #panelFinal { height: var(--final-h); flex: none; }
+  .workspace.has-chart-size #panelChart { height: var(--chart-h); flex: none; }
+  .workspace.has-image-size #panelImage { height: var(--image-h); flex: none; }
+  .workspace.has-panel-heights .left-column { grid-template-rows: minmax(0, 1fr) auto var(--bottom-total, minmax(0, 1.65fr)); }
+  .workspace.has-panel-heights .left-column:has(.model-panel[open]) { grid-template-rows: minmax(0, 1fr) minmax(125px, .8fr) var(--bottom-total, minmax(0, 1.65fr)); }
+  .workspace.has-editor-size .left-column { grid-template-rows: auto auto minmax(0, 1fr); }
+  .workspace.has-editor-size .left-column:has(.model-panel[open]) { grid-template-rows: auto minmax(125px, .8fr) minmax(0, 1fr); }
+  .workspace.has-editor-size.has-panel-heights .left-column { grid-template-rows: auto auto var(--bottom-total, minmax(0, 1.65fr)); }
+  .workspace.has-editor-size.has-panel-heights .left-column:has(.model-panel[open]) { grid-template-rows: auto minmax(125px, .8fr) var(--bottom-total, minmax(0, 1.65fr)); }
+  .workspace.has-panel-heights .left-column.no-bottom { grid-template-rows: minmax(0, 1fr) auto; }
+  .workspace.has-panel-heights .left-column.no-bottom:has(.model-panel[open]) { grid-template-rows: minmax(0, 1fr) minmax(125px, .8fr); }
+  .workspace.has-editor-size .left-column.no-bottom { grid-template-rows: auto auto; }
+  .workspace.has-editor-size .left-column.no-bottom:has(.model-panel[open]) { grid-template-rows: auto minmax(125px, .8fr); }
+  .workspace.has-editor-size.has-panel-heights .left-column.no-bottom { grid-template-rows: auto auto; }
+  .workspace.has-editor-size.has-panel-heights .left-column.no-bottom:has(.model-panel[open]) { grid-template-rows: auto minmax(125px, .8fr); }
+  .workspace.has-panel-heights .right-column { grid-template-rows: auto auto auto; }
+  .workspace.has-panel-heights .reference-body { max-height: 480px; }
+  .workspace.has-panel-heights .side-glossary { max-height: 480px; }
+  /* 片方だけ高さ固定のとき、もう一方が下スロットの残り全量を受け取る
+     （標準配分の flex-grow .65 のままだと、合計が1未満のため空きの
+     65% しか配分されず床を割る）。 */
+  .workspace.has-trace-size:not(.has-final-size) .slot-bottom .final-panel { flex-grow: 1; }
+  .workspace.has-final-size:not(.has-trace-size) .slot-bottom .simulation { flex-grow: 1; }
 }
 @media (min-width: 761px) and (max-width: 1050px) {
   #templateExplanation { width: calc(100% - 320px); }

@@ -549,7 +549,8 @@ test("conv-r3 settings: レイアウト破損は標準値へ復旧し例外を�
   const partial = normalizeLayoutSettings({ slots: { side: ["final", "unknown-panel", "final"], bottom: [] }, sideWidthPct: 999, bottomHeightPx: "x" });
   assert.deepEqual(partial.slots, { side: ["final", "used"], bottom: ["trace"] });
   assert.equal(partial.sideWidthPct, null);
-  assert.equal(partial.bottomHeightPx, null);
+  assert.ok(!("bottomHeightPx" in partial));
+  assert.deepEqual(partial.panelHeightsPx, { editor: null, trace: null, final: null, chart: null, image: null });
   assert.equal(setLayoutSettings({ sideWidthPct: 30 }, throwingStorage).sideWidthPct, 30);
 });
 // バッチ52: モード破損の復旧テスト（getMode/setMode）は、簡易／高度モードの

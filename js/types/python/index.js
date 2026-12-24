@@ -848,6 +848,8 @@ export function normalize(raw, code, def = definition) {
         ? { line: error.line || 1, message: error.kind + "：" + error.msg }
         : undefined,
       captures: r.captures,
+      // バッチ185：グラフ機能の共通契約（chart spec の配列）。
+      charts: r.charts || [],
     };
   });
   return {

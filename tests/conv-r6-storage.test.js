@@ -567,7 +567,9 @@ test("conv-r6 settings: レイアウト保存値の敵対的形状は項目ご�
   assert.deepEqual(s.slots.side, ["used"]);
   assert.deepEqual(s.slots.bottom, ["trace", "final"]);
   assert.equal(s.sideWidthPct, null);
-  assert.equal(s.bottomHeightPx, null);
+  // bottomHeightPx は移行読取り専用で出力に残らず、範囲外なら移行もされない。
+  assert.ok(!("bottomHeightPx" in s));
+  assert.deepEqual(s.panelHeightsPx, { editor: null, trace: null, final: null, chart: null, image: null });
   const n = layoutMod.normalizeLayoutSettings(JSON.parse('{"__proto__":{"polluted":1},"slots":{"side":["final"],"bottom":[]},"sideWidthPct":30,"bottomHeightPx":300}'));
   assertClean("layout");
   assert.equal(n.sideWidthPct, 30);
@@ -579,8 +581,9 @@ test("conv-r6 settings: レイアウト保存値の敵対的形状は項目ご�
   assert.equal(layoutMod.normalizeLayoutSettings({ sideWidthPct: 15 }).sideWidthPct, 15);
   assert.equal(layoutMod.normalizeLayoutSettings({ sideWidthPct: 50 }).sideWidthPct, 50);
   assert.equal(layoutMod.normalizeLayoutSettings({ sideWidthPct: 14 }).sideWidthPct, null);
-  assert.equal(layoutMod.normalizeLayoutSettings({ bottomHeightPx: 900 }).bottomHeightPx, 900);
-  assert.equal(layoutMod.normalizeLayoutSettings({ bottomHeightPx: 901 }).bottomHeightPx, null);
+  // 旧 bottomHeightPx は移行元として読め、出力は按分値になる（900→538/350）。
+  assert.deepEqual(layoutMod.normalizeLayoutSettings({ bottomHeightPx: 900 }).panelHeightsPx, { editor: null, trace: 538, final: 350, chart: null, image: null });
+  assert.deepEqual(layoutMod.normalizeLayoutSettings({ bottomHeightPx: 901 }).panelHeightsPx, { editor: null, trace: null, final: null, chart: null, image: null });
   assert.equal(layoutMod.normalizeLayoutSettings({ sideWidthPct: NaN }).sideWidthPct, null);
 });
 

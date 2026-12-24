@@ -4,13 +4,15 @@
  * 実走と Lib/random.py のアルゴリズム、公式ドキュメント 3.15。
  * seed の文字列（version 2）は SHA-512 経由（int.from_bytes(bytes+digest)）。
  * SHA-512 の定数は素数の平方根／立方根の小数部から BigInt で導出し、
- * 既知のダイジェストで検証済み（テスト参照）。bytes 値はエンジンが
- * 未確定値として渡すため、bytes シードと randbytes は未検証に倒す。 */
+ * 既知のダイジェストで検証済み（テスト参照）。randbytes は未検証に倒す。
+ * バッチ111 pynum 是正：bytes／bytearray 値もエンジンから具体値
+ * （{__bytes}／{__bytearray}）で届くため、seed でも具体値として処理する
+ * （従来は未処理で、対応型と自己矛盾する TypeError に落ちていた）。 */
 import { PyAPI } from './engine.js';
 import { registerStdlibModule, NOT_HANDLED, registerRunStateReset } from './stdlib-registry.js';
 import { floatHash, fracToFloat, isFrac } from './impl-advanced-g1.js';
 
-const { NUM, BOOL, NONE, LIST, TUPLE, UNK } = PyAPI;
+const { NUM, BOOL, NONE, LIST, TUPLE, UNK, EXACT, isBytesLike, isBytearray, bytesOf } = PyAPI;
 const F = (v) => NUM(v, true);
 const I = (v) => NUM(v, false);
 const BIGDESC = 'とても大きな整数・この説明では正確に計算しません';
@@ -221,6 +223,44 @@ export function seedStateFromValue(ctx, st, a, version) {
     ctx.diag('version が 1／2 以外の文字列シードは再現できないため、乱数列は確定しません');
     return true;
   }
+  if (isBytesLike(a)) {
+    /* バッチ111 pynum 是正：CPython 3.12.3 の Lib/random.py の seed 実装
+     * （実走＋ソースで確認）どおりに処理する。
+     * - version=2：bytes／bytearray とも int.from_bytes(a + sha512(a).digest())
+     *   で int 化する（str の version=2 と同じ経路。bytearray は digest
+     *   計算前に bytes 化されるため結果は bytes と同一になる）。
+     * - version=1：bytes のみ、latin-1 解釈の決定的アルゴリズム
+     *   （x = ord(a[0])<<7 から 1000003 倍と XOR を繰り返し長さと XOR）
+     *   で int 化する。hash 経由ではないためプロセス間で再現可能
+     *   （実測：複数プロセスで同一系列）。bytearray は version=1 の
+     *   対象外で、実 CPython では hash へ進み TypeError になる。
+     * - version が 1／2 以外：bytes は hash 経由となりプロセスごとに
+     *   変わって再現不能（実測で確認）のため、str の同形と同じく
+     *   未確定へ倒す。bytearray は version によらず（2 以外）
+     *   実 CPython が TypeError を返すため、それに従う。 */
+    const bytes = bytesOf(a).slice();
+    if (version === 2) {
+      const digest = sha512(bytes);
+      const all = bytes.concat(digest);
+      let v = 0n;
+      for (const b of all) v = (v << 8n) | BigInt(b);
+      seedFromBigInt(st, v);
+      return true;
+    }
+    if (isBytearray(a)) { ctx.err('TypeError', "unhashable type: 'bytearray'", ''); return false; }
+    if (version === 1) {
+      let x = 0n;
+      if (bytes.length) x = BigInt(bytes[0]) << 7n;
+      const MASK = (1n << 64n) - 1n;
+      for (const b of bytes) x = ((1000003n * x) ^ BigInt(b)) & MASK;
+      x ^= BigInt(bytes.length);
+      seedFromBigInt(st, x);
+      return true;
+    }
+    st.known = false;
+    ctx.diag('version が 1／2 以外のバイト列シードは再現できないため、乱数列は確定しません');
+    return true;
+  }
   if (isFrac(a)) ctx.err('TypeError', SEED_TYPE_ERR, '');
   ctx.err('TypeError', SEED_TYPE_ERR, '');
   return false;
@@ -237,8 +277,17 @@ function numArg(ctx, v, fname) {
 }
 function indexArg(ctx, v, fname) {
   // __index__ 規則：int／bool のみ（float・Fraction は TypeError）
+  // バッチ109 rnd 是正（RG-1520 項目2）：正確整数（__exact）はその正確値で
+  // 受け付ける。従来は Number.isSafeInteger で弾いていたため、|値| や幅が
+  // 2^53 以上の引数が虚偽の TypeError になっていた。MT コアと
+  // randbelowBig は BigInt で任意精度対応済みなので、値域に上限はない。
+  // __exact を持たない整数 double は、その double が表す整数値自体が
+  // エンジンの保持値であり、BigInt(v.v) で正確に取り出せる。
   if (ctx.isBool(v)) return BigInt(v.v ? 1 : 0);
-  if (ctx.isNum(v) && !v.f && Number.isSafeInteger(v.v)) return BigInt(v.v);
+  if (ctx.isNum(v) && !v.f) {
+    if (v.__exact) return BigInt(v.__exact);
+    if (Number.isInteger(v.v)) return BigInt(v.v);
+  }
   if (ctx.isUnk(v)) return null;
   ctx.err('TypeError', "'" + ctx.typeName(v) + "' object cannot be interpreted as an integer", '');
   return null;
@@ -414,8 +463,14 @@ const RandomMethods = {
     const ia = indexArg(ctx, a, 'randint');
     const ib = indexArg(ctx, b, 'randint');
     if (ia === null || ib === null) return ctx.unk('乱数（整数）');
-    // randrange(a, b+1) として処理
-    return RandomMethods.randrange(ctx, self, [a, b === undefined ? b : (ctx.isBool(b) || (ctx.isNum(b) && !b.f) ? I(ctx.num(b) + 1) : b)], {});
+    // randrange(a, b+1) と等価。バッチ109 rnd 是正：b+1 を BigInt で構成
+    // する（従来は ctx.num(b) + 1 の double 経由だったため、b が 2^53−1
+    // （幅 2^53）でも虚偽 TypeError になり、2^53 以上の b は精度も落ちた）。
+    const st = stateOf(ctx, self);
+    if (!ensureKnown(ctx, st)) return ctx.unk('乱数（整数）');
+    const width = ib - ia + 1n;
+    if (width > 0n) return intResult(ia + randbelowBig(st, width));
+    ctx.err('ValueError', 'empty range in randrange(' + ia.toString() + ', ' + (ib + 1n).toString() + ')', '');
   },
   choice: (ctx, self, args) => {
     const st = stateOf(ctx, self);
@@ -527,13 +582,14 @@ const RandomMethods = {
       }
       const total = acc;
       if (total <= 0n) ctx.err('ValueError', 'Total of counts must be greater than zero', '');
-      const totalN = Number(total);
-      const sel = sampleIndices(ctx, st, totalN, k);
+      // バッチ109 rnd 是正：合計が 2^53 を超えても Number 化で精度を
+      // 落とさないよう、選択と二分探索を BigInt のまま行う。
+      const sel = sampleIndicesBig(ctx, st, total, k);
       if (sel === null) return ctx.unk('標本のリスト');
-      const cumNums = cumC.slice(0, -1).map(Number);
+      const cumBig = cumC.slice(0, -1);
       return LIST(sel.map((s) => {
-        let lo = 0, hi = cumNums.length;
-        while (lo < hi) { const mid = (lo + hi) >> 1; if (s < cumNums[mid]) hi = mid; else lo = mid + 1; }
+        let lo = 0, hi = cumBig.length;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (s < cumBig[mid]) hi = mid; else lo = mid + 1; }
         return pop[lo];
       }));
     }
@@ -663,7 +719,10 @@ const RandomMethods = {
     if (n < 0) ctx.err('ValueError', 'n must be non-negative', '');
     if (p <= 0.0 || p >= 1.0) {
       if (p === 0.0) return I(0);
-      if (p === 1.0) return I(Math.trunc(n));
+      // バッチ109 rnd 是正（実測で見つけた隣接誤値）：CPython は p == 1.0
+      // で n をそのまま返す。従来は I(Math.trunc(n)) で、正確整数
+      // 2^53+1 が double に丸まり、float の n も切り捨てられていた。
+      if (p === 1.0) return nV;
       ctx.err('ValueError', 'p must be in the range 0.0 <= p <= 1.0', '');
     }
     if (!ensureKnown(ctx, st)) return ctx.unk('乱数（整数）');
@@ -671,7 +730,25 @@ const RandomMethods = {
   },
 };
 function intResult(big) {
-  return big <= 9007199254740991n && big >= -9007199254740991n ? I(Number(big)) : UNK(BIGDESC);
+  // バッチ109 rnd 是正：結果も正確整数（__exact）で返す。従来は安全範囲を
+  // 超えると未確定（BIGDESC）に倒していたが、randbelowBig の結果は
+  // CPython の _randbelow と同一の正確値であり、EXACT で保持できる。
+  return EXACT(big);
+}
+function sampleIndicesBig(ctx, st, n, k) { // n: BigInt。sample(..., counts=) の合計用
+  if (k < 0 || BigInt(k) > n) ctx.err('ValueError', 'Sample larger than population or is negative', '');
+  let setsize = 21;
+  if (k > 5) setsize += Math.pow(4, Math.ceil(Math.log(k * 3) / Math.log(4)));
+  if (n <= BigInt(setsize)) return sampleIndices(ctx, st, Number(n), k).map((j) => BigInt(j));
+  const selected = new Set();
+  const result = new Array(k);
+  for (let i = 0; i < k; i++) {
+    let j = randbelowBig(st, n);
+    while (selected.has(j)) j = randbelowBig(st, n);
+    selected.add(j);
+    result[i] = j;
+  }
+  return result;
 }
 function sampleIndices(ctx, st, n, k) {
   if (!(0 <= k && k <= n)) ctx.err('ValueError', 'Sample larger than population or is negative', '');
