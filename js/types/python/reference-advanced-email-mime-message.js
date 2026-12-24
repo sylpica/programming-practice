@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.message.MIMEMessage",
   "category": "標準ライブラリ",
   "syntax": "email.mime.message.MIMEMessage",
-  "description": "email.mime.message のクラス「MIMEMessage」。詳細は公式ドキュメントを参照。",
+  "description": "message/* の MIME ドキュメントを表すクラス。既定のサブタイプは rfc822 で、別のメッセージを内包する。",
   "example": "import email.mime.message",
   "caution": "MIME 部の内容推測と符号化は再現できないため未対応です。",
   "status": "unsupported",

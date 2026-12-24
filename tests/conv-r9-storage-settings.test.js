@@ -44,6 +44,8 @@ test("R9設定: レイアウト正規化は敵対的形状でもパネル不変�
       ? pick(weird)
       : { slots: { side: [pick(["trace", "used", "final", "__proto__", 42, null])], bottom: [pick(["trace", "used", "final"])] },
           sideWidthPct: pick([null, 15, 50, 14, 51, 33.7, "x", 1e999]),
+          panelHeightsPx: pick([null, 42, "x", [], { editor: 200, trace: 2000, final: 160 },
+            { editor: 199, trace: 2001, final: 159 }, { trace: "wide", final: 300.6 }]),
           bottomHeightPx: pick([null, 240, 900, 100, 5000]) };
     const out = normalizeLayoutSettings(JSON.parse(JSON.stringify(inp ?? null)));
     const all = [...out.slots.side, ...out.slots.bottom];
@@ -51,7 +53,12 @@ test("R9設定: レイアウト正規化は敵対的形状でもパネル不変�
     assert.equal(new Set(all).size, 3);
     assert.ok(all.every((p) => LAYOUT_PANELS.includes(p)));
     if (out.sideWidthPct !== null) assert.ok(out.sideWidthPct >= 15 && out.sideWidthPct <= 50);
-    if (out.bottomHeightPx !== null) assert.ok(out.bottomHeightPx >= 240 && out.bottomHeightPx <= 900);
+    // bottomHeightPx は移行読取り専用で、正規化後の形には残らない。
+    assert.ok(!("bottomHeightPx" in out));
+    for (const [key, min, max] of [["editor", 200, 2000], ["trace", 200, 2000], ["final", 160, 2000], ["chart", 160, 2000]]) {
+      const v = out.panelHeightsPx[key];
+      if (v !== null) assert.ok(v >= min && v <= max, `${key}=${v}`);
+    }
     assert.equal(JSON.stringify(normalizeLayoutSettings(out)), JSON.stringify(out), "冪等であること");
     assert.equal({}.polluted, undefined);
   }
@@ -61,5 +68,8 @@ test("R9設定: 保存が失敗しても例外を投げず、値は検証済み�
   const failing = makeStorage({}, true);
   const v = setLayoutSettings({ slots: { side: ["final"], bottom: ["trace", "used"] }, sideWidthPct: 30, bottomHeightPx: 300 }, failing);
   assert.deepEqual(v.slots.side, ["final"]);
+  // 旧 bottomHeightPx 300 は按分結果が下限未満のため標準へ畳まれ、出力に残らない。
+  assert.deepEqual(v.panelHeightsPx, { editor: null, trace: null, final: null, chart: null, image: null });
+  assert.ok(!("bottomHeightPx" in v));
   assert.equal(getLayoutSettings(makeStorage({ [LAYOUT_STORAGE_KEY]: "{broken" })).sideWidthPct, null);
 });

@@ -107,6 +107,7 @@ import './impl-advanced-lzma.js';
 import './impl-advanced-marshal.js';
 import './impl-advanced-math-integer.js';
 import './impl-advanced-math.js';
+import './impl-advanced-matplotlib.js';
 import './impl-advanced-mimetypes.js';
 import './impl-advanced-modulefinder.js';
 import './impl-advanced-netrc.js';

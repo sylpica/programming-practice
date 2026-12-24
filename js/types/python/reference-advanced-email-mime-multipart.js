@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.multipart.MIMEMultipart",
   "category": "標準ライブラリ",
   "syntax": "email.mime.multipart.MIMEMultipart",
-  "description": "email.mime.multipart のクラス「MIMEMultipart」。詳細は公式ドキュメントを参照。",
+  "description": "MIME multipart/* 型メッセージの基底クラス。既定のサブタイプは mixed で、複数のサブパートを保持する。",
   "example": "import email.mime.multipart",
   "caution": "",
   "status": "supported",

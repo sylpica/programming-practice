@@ -8,20 +8,51 @@
 //   {
 //     slots: { side: [...], bottom: [...] },  // パネル ID の表示順リスト
 //     sideWidthPct: number | null,            // 横スロット幅（%）。null は標準
-//     bottomHeightPx: number | null           // 下スロット高さ（px）。null は標準
+//     panelHeightsPx: {                       // パネルごとの高さ（px）。null は標準
+//       editor: number | null,                // .editor-wrap（コード入力欄）の高さ
+//       trace: number | null,                 // コードの動きパネル全体の高さ
+//       final: number | null,                 // 終わったときの状態パネル全体の高さ
+//       chart: number | null,                 // グラフパネル全体の高さ（バッチ185）
+//       image: number | null                  // 画像パネル全体の高さ（バッチ191）
+//     }
 //   }
-// パネルは trace（コードの動き）／used（使用中の項目）／
-// final（終わったときの状態）の3つ。標準配置は現行レイアウト
-// （used が横、trace と final が下で trace → final の順）。
-// 大きさが null の間は CSS 側の標準値（横 348px／300px、下は比率配分）が
-// そのまま効く。範囲外・型不正の保存値は項目ごとに標準へフォールバックする。
+// パネルのスロット移動対象は trace（コードの動き）／used（使用中の項目）／
+// final（終わったときの状態）の3つ。エディタはスロット移動の対象ではなく、
+// 高さだけを panelHeightsPx.editor で持つ。グラフ（chart）もスロット移動の
+// 対象ではなく（下スロットの final の後ろに固定）、高さだけを持つ。
+// 画像（image）も同様にスロット移動の対象ではなく（グラフの後ろに固定）、
+// 高さだけを持つ。旧設定（image キー無し）は正規化で image: null になる。
+// used は個別高さを持たない
+// （中身のチップ一覧に max-height の頭打ちがあり、内容追随が設計）。
+// 標準配置は現行レイアウト（used が横、trace と final が下で trace → final の順）。
+// 大きさが null の間は CSS 側の標準配分がそのまま効く。範囲外・型不正の
+// 保存値は項目ごとに標準へフォールバックする。
+//
+// 移行: 旧形式の bottomHeightPx（下スロット共有の高さ）は読み取り時にだけ
+// 受け付け、現行の下スロット内配分（trace : final = 1 : 0.65、gap 12px）で
+// panelHeightsPx.trace / final へ按分する。正規化後の形には含めない。
 
 export const LAYOUT_STORAGE_KEY = "programming-practice-layout-v1";
 
 export const LAYOUT_PANELS = ["trace", "used", "final"];
 
+// 高さを持つ項目（スロット移動対象の LAYOUT_PANELS とは別系統）。
+export const PANEL_HEIGHT_KEYS = ["editor", "trace", "final", "chart", "image"];
+
 export const SIDE_WIDTH_RANGE = { min: 15, max: 50 };
+// 旧形式（移行元）の範囲。移行の入力検証にのみ使う。
 export const BOTTOM_HEIGHT_RANGE = { min: 240, max: 900 };
+export const PANEL_HEIGHT_RANGES = {
+  editor: { min: 200, max: 2000 },
+  trace: { min: 200, max: 2000 },
+  final: { min: 160, max: 2000 },
+  chart: { min: 160, max: 2000 },
+  image: { min: 160, max: 2000 },
+};
+
+// 下スロット内の gap と、旧 bottomHeightPx 按分時の比率（trace 1 : final 0.65）。
+const BOTTOM_SLOT_GAP_PX = 12;
+const LEGACY_SPLIT_TOTAL = 1.65;
 
 const DEFAULT_SLOT_OF = { trace: "bottom", used: "side", final: "bottom" };
 
@@ -29,7 +60,7 @@ export function defaultLayoutSettings() {
   return {
     slots: { side: ["used"], bottom: ["trace", "final"] },
     sideWidthPct: null,
-    bottomHeightPx: null,
+    panelHeightsPx: { editor: null, trace: null, final: null, chart: null, image: null },
   };
 }
 
@@ -39,12 +70,12 @@ export const LAYOUT_PRESETS = {
   editor: {
     slots: { side: ["used"], bottom: ["trace", "final"] },
     sideWidthPct: 20,
-    bottomHeightPx: 280,
+    panelHeightsPx: { editor: 560, trace: 200, final: 160, chart: null, image: null },
   },
   trace: {
     slots: { side: ["used", "final"], bottom: ["trace"] },
     sideWidthPct: null,
-    bottomHeightPx: 560,
+    panelHeightsPx: { editor: null, trace: 640, final: null, chart: null, image: null },
   },
 };
 
@@ -75,13 +106,45 @@ function normalizeSlots(input) {
   return { side, bottom };
 }
 
+// 旧 bottomHeightPx B を trace : final = 1 : 0.65（合計 1.65）と gap 12px で
+// 按分した生値。範囲判定は呼び出し側でキーごとの範囲に対して行う
+// （下限未満のキーはそのキーだけ標準へ畳まれる）。
+function legacyBottomSplit(bottomHeightPx) {
+  const usable = bottomHeightPx - BOTTOM_SLOT_GAP_PX;
+  const trace = Math.round(usable / LEGACY_SPLIT_TOTAL);
+  return { trace, final: usable - trace };
+}
+
+function normalizePanelHeights(input, legacyBottomHeightPx) {
+  const source =
+    input && typeof input === "object" && !Array.isArray(input) ? input : {};
+  const legacy =
+    legacyBottomHeightPx == null ? null : legacyBottomSplit(legacyBottomHeightPx);
+  const out = {};
+  for (const key of PANEL_HEIGHT_KEYS) {
+    const own = normalizeSize(source[key], PANEL_HEIGHT_RANGES[key]);
+    if (own != null) {
+      out[key] = own;
+    } else if (legacy && (key === "trace" || key === "final")) {
+      // 新値が無い／無効なキーだけ旧値を按分して引き継ぐ（新値優先）。
+      out[key] = normalizeSize(legacy[key], PANEL_HEIGHT_RANGES[key]);
+    } else {
+      out[key] = null;
+    }
+  }
+  return out;
+}
+
 export function normalizeLayoutSettings(input) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     return defaultLayoutSettings();
   return {
     slots: normalizeSlots(input.slots),
     sideWidthPct: normalizeSize(input.sideWidthPct, SIDE_WIDTH_RANGE),
-    bottomHeightPx: normalizeSize(input.bottomHeightPx, BOTTOM_HEIGHT_RANGE),
+    panelHeightsPx: normalizePanelHeights(
+      input.panelHeightsPx,
+      normalizeSize(input.bottomHeightPx, BOTTOM_HEIGHT_RANGE),
+    ),
   };
 }
 

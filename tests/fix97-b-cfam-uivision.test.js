@@ -75,10 +75,11 @@ test("B97 F21-XSEM-01: 既知型の存在しないメソッドは CS1061／CS011
     assert.ok(String(e.message).includes(codeName), `${code} => ${e.message}`);
     assert.ok(!String(e.message).includes("対応していません"), `${code} => ${e.message}`);
   }
-  // 隣接保持：未知の自由関数は従来どおり未対応文言、実在だが未収録の
-  // メソッド（Normalize）も汎用停止のまま、正常形は受理。
+  // 隣接保持：未知の自由関数は修正バッチ127 の T07 解消（限定キー版）
+  // で未定義名提示へ変わった（ピンを付け替え。前提は実 csc の CS0103）。
+  // 実在だが未収録のメソッド（Normalize）も汎用停止のまま、正常形は受理。
   let r = await runCs("Foo123();");
-  assert.ok(String(errOf(r)?.message).includes("対応していません"), String(errOf(r)?.message));
+  assert.ok(String(errOf(r)?.message).includes("未定義の名前：Foo123"), String(errOf(r)?.message));
   r = await runCs("string s=\"a\"; s.Normalize();");
   assert.ok(String(errOf(r)?.message).includes("対応していません"), String(errOf(r)?.message));
   r = await runCs("string s=\"a\"; s.ToString(); Console.WriteLine(s);");

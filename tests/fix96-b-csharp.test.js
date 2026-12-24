@@ -56,9 +56,16 @@ test("B96 F20-G05-03 C#: 定義済み非関数変数の呼び出しは CS0149", 
   }
 });
 
-test("B96 F20-G05-03 C# 保持: 未知関数・正常形は従来どおり", async () => {
+test("B96 F20-G05-03 C# 保持: 未知関数はバッチ127の T07 解消で未定義名提示・正常形は従来どおり", async () => {
+  // 修正バッチ127（RG-1582 残件 T07・限定キー版の統括裁定）でピンを
+  // 付け替え：未知の自由関数（裸呼び出し）は、従来の汎用文言
+  // 「この関数は説明に対応していません」から、実 csc の CS0103 拒否に
+  // 一致する CompileError「未定義の名前」提示へ変わった。前提は実
+  // Roslyn csc 8.0.428 の新規実測で裏取り済み（本テストが立てた
+  // 「従来どおり」のピンは T07 の未解消状態を固定していたもの）。
   let r = await runCs("Foo123();");
-  assert.ok(String(errOf(r).message).includes("この関数は説明に対応していません：Foo123"), String(errOf(r).message));
+  assert.equal(errOf(r).category, "CompileError", String(errOf(r)?.message));
+  assert.ok(String(errOf(r).message).includes("未定義の名前：Foo123"), String(errOf(r).message));
   r = await runCs("Console.WriteLine(42);");
   assert.equal(errOf(r), null, JSON.stringify(errOf(r)));
   assert.deepEqual(outs(r), ["42"]);

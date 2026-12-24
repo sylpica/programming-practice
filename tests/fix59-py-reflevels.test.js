@@ -66,7 +66,10 @@ test("レベル表が再導出（--measure）と一致する", { timeout: 1_800_
   // （ATOMIC_FLAG_INIT／L_tmpnam／MB_LEN_MAX／SIGINT／TIME_UTC／
   // math_errhandling）の素名参照が解決可能になり L3→L2 へ移動したため、
   // 正規生成経路で再生成した（総数 30,224 は不変、L2 +6／L3 −6）。
-  assert.deepEqual(total, { l1: 1407, l2: 2516, l3: 26301, all: 30224 });
+  // 修正バッチ185前提更新：JavaScript 基礎カタログへグラフ描画関数3件
+  // （lineChart／scatterChart／barChart）を追加したため、正規生成経路で
+  // 再生成した（総数 30,227、L1 +3、L2／L3 不変）。
+  assert.deepEqual(total, { l1: 1410, l2: 2516, l3: 26301, all: 30227 });
   // 種類ごとに、格納済みの l1／l2 件数が再導出と一致する
   let sumL1 = 0;
   let sumL2 = 0;

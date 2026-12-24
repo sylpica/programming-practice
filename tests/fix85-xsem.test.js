@@ -19,6 +19,14 @@
 // なお `u = u - 1`（uint 同士の演算）は実 csc も受理し 4294967295
 // へ折り返すため、この形は実 csc とも一致する。
 // 期待値は土台 7b081c0 挙動の実測（2026-11-30）＋実 csc 対照で確定。
+//
+// 【修正バッチ127（RG-1591・統括裁定）で前提を付け替え】上記のバッチ2
+// モデル（RG-506）は RG-1591 の登録と第46試行の確定を受けて廃止した。
+// 実 Roslyn csc 8.0.428 の新規実測（バッチ127 famA127 レーン、PIN1〜
+// PIN11）で、平文変数形・式形の全形が CS0266 であることを再確認した
+// ため、以下の2テストは折り返し受理から CS0266 拒否へ反転した。
+// `u = u - 1`（uint 演算として実 csc も受理）と配列要素形・符号つき
+// 形のピンは不変。符号なし項目の caution も追随是正済み。
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getDefinition } from "../js/types/registry.js";
@@ -65,22 +73,22 @@ const expectErr = async (code, codeName) => {
   assert.ok((errOf(r) || "").includes(codeName), `${code} => ${errOf(r)}`);
 };
 
-test("B85 XSEM-01 再裁定: 符号なし狭型への平文変数形は折り返し受理（バッチ2モデル）", async () => {
-  await expectOut("int iv = 300; byte b = iv; Console.WriteLine(b);", ["44"]);
-  await expectOut("long lv = 300L; byte b = lv; Console.WriteLine(b);", ["44"]);
-  await expectOut("int iv = 70000; ushort u = iv; Console.WriteLine(u);", ["4464"]);
+test("B85 XSEM-01: 符号なし狭型への平文変数形は CS0266（バッチ127でモデル廃止）", async () => {
+  await expectErr("int iv = 300; byte b = iv; Console.WriteLine(b);", "CS0266");
+  await expectErr("long lv = 300L; byte b = lv; Console.WriteLine(b);", "CS0266");
+  await expectErr("int iv = 70000; ushort u = iv; Console.WriteLine(u);", "CS0266");
 });
 
-test("B85 XSEM-01 再裁定: 符号なし狭型への式形も折り返し受理（バッチ2モデル、実 csc は CS0266）", async () => {
-  // D3-followup ピンそのもの
-  await expectOut("int x = 5; uint u = -x; Console.WriteLine(u);", ["4294967291"]);
+test("B85 XSEM-01: 符号なし狭型への式形も CS0266（バッチ127でモデル廃止）。u = u - 1 は実 csc 一致で不変", async () => {
+  // D3-followup ピンそのもの（バッチ127で付け替え）
+  await expectErr("int x = 5; uint u = -x; Console.WriteLine(u);", "CS0266");
   await expectOut("uint u = 0; u = u - 1; Console.WriteLine(u);", ["4294967295"]);
-  // その他の式形（土台実測）
-  await expectOut("int iv = 300; byte b = iv + 0; Console.WriteLine(b);", ["44"]);
-  await expectOut("int iv = 300; byte b = -iv; Console.WriteLine(b);", ["212"]);
-  await expectOut("int iv = 7; uint x = iv + 0; Console.WriteLine(x);", ["7"]);
-  await expectOut("long lv = 300L; ulong x = lv + 0; Console.WriteLine(x);", ["300"]);
-  await expectOut("int iv = 70000; ushort u = iv * 1; Console.WriteLine(u);", ["4464"]);
+  // その他の式形（バッチ127で実 csc 再実測のうえ反転）
+  await expectErr("int iv = 300; byte b = iv + 0; Console.WriteLine(b);", "CS0266");
+  await expectErr("int iv = 300; byte b = -iv; Console.WriteLine(b);", "CS0266");
+  await expectErr("int iv = 7; uint x = iv + 0; Console.WriteLine(x);", "CS0266");
+  await expectErr("long lv = 300L; ulong x = lv + 0; Console.WriteLine(x);", "CS0266");
+  await expectErr("int iv = 70000; ushort u = iv * 1; Console.WriteLine(u);", "CS0266");
 });
 
 test("B85 XSEM-01 再裁定: 配列要素形は CS0266 のまま（バッチ79是正の維持）", async () => {

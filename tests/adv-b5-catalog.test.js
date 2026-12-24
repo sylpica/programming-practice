@@ -107,8 +107,8 @@ test("adv-b5 templates: id 一意・refs が実在項目名で解決できる", 
 
 test("adv-b5 glossary: 件数・基礎との重複なし・形式", () => {
   const cases = [
-    ["csharp", csGlo, getDefinition("csharp"), 24],
-    ["javascript", jsGlo, getDefinition("javascript"), 21],
+    ["csharp", csGlo, getDefinition("csharp"), 25],
+    ["javascript", jsGlo, getDefinition("javascript"), 22],
   ];
   for (const [label, glo, def, expected] of cases) {
     assert.equal(glo.length, expected, `${label}: glossary count`);

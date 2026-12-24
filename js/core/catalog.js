@@ -82,6 +82,16 @@ export function mergeCatalog(base, advanced) {
     const cloned = { ...reference[idx] };
     for (const [key, value] of Object.entries(override)) {
       if (key === "name") continue; // name 自体は変更不可
+      // RG-1618（修正バッチ144）: override で null を指定したキーは、値を
+      // 代入せず複製からそのキーを削除する（継承キーの明示削除）。
+      // example だけを差し替える override が基礎の expected を継承すると、
+      // 新しい example では決して出力されない値が expected として残る
+      // ことがあるため、不要になった継承キーを明示的に落とせるように
+      // する。削除は problems へ記録しない（無言の明示削除）。
+      if (value === null) {
+        delete cloned[key];
+        continue;
+      }
       cloned[key] = value;
     }
     reference[idx] = cloned;

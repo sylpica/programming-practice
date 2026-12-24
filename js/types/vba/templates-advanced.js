@@ -65,6 +65,23 @@ End Sub`,
     refs: ["Pmt", "IPmt", "PPmt", "Debug.Print"],
   },
   {
+    id: "vba-adv-chart",
+    title: "グラフ作成 · 商品別の点数を棒グラフにする",
+    level: "応用",
+    code: `Sub グラフ作成()
+    Dim cht
+    Set cht = Charts.Add
+    cht.SetSourceData Range("A1:B4")
+    cht.ChartType = xlColumnClustered
+    cht.HasTitle = True
+    cht.ChartTitle.Text = "商品別の点数"
+    Debug.Print cht.ChartType
+End Sub`,
+    intro:
+      "モデルシートのA列（商品）とB列（点数）から棒グラフを作ります。先頭行の「点数」が系列名になり、A列がカテゴリになります。実Excelではグラフシート／埋め込みグラフとして表示されますが、本アプリではモデルシートのデータからグラフパネルに描画します。",
+    refs: ["Set", "Range", "Debug.Print"],
+  },
+  {
     id: "vba-adv-branch",
     title: "分岐 · ChooseとSwitch",
     level: "実践",

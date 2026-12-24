@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.nonmultipart.MIMENonMultipart",
   "category": "標準ライブラリ",
   "syntax": "email.mime.nonmultipart.MIMENonMultipart",
-  "description": "email.mime.nonmultipart のクラス「MIMENonMultipart」。詳細は公式ドキュメントを参照。",
+  "description": "MIME 非マルチパート型メッセージの基底クラス。添付（attach）が禁止される。",
   "example": "import email.mime.nonmultipart",
   "caution": "MIME 部の内容推測と符号化は再現できないため未対応です。",
   "status": "unsupported",

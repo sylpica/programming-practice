@@ -162,5 +162,20 @@ export const referenceDetails = {
   "Infinity": {
     "returns": "数値Infinityそのもの",
     "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Infinity"
+  },
+  // 修正バッチ185：グラフ描画関数は本アプリ独自の学習用関数であり、
+  // 実ブラウザの JavaScript には存在しない。source は描画基盤である
+  // Canvas API の一次資料を指す（関数自体の仕様は本アプリの実装が正本）。
+  "lineChart": {
+    "returns": "undefined（グラフはグラフパネルに表示されます）",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API"
+  },
+  "scatterChart": {
+    "returns": "undefined（グラフはグラフパネルに表示されます）",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API"
+  },
+  "barChart": {
+    "returns": "undefined（グラフはグラフパネルに表示されます）",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API"
   }
 };

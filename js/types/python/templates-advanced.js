@@ -5,6 +5,16 @@
 
 export const templatesAdvanced = [
  {
+  "id": "tpl-adv-pyplot",
+  "title": "グラフを描く（matplotlib.pyplot の基本形）",
+  "code": "import matplotlib.pyplot as plt\nxs = [1, 2, 3, 4]\nys = [2, 5, 4, 8]\nplt.plot(xs, ys, label=\"測定値\")\nplt.title(\"測定結果\")\nplt.xlabel(\"回数\")\nplt.ylabel(\"値\")\nplt.legend()\nplt.show()\nprint(\"最大:\", max(ys))",
+  "intro": "matplotlib.pyplot は、plot で折れ線を現在の図に足していき、show() でグラフとして確定させる書き方が基本です。title／xlabel／ylabel でタイトルと軸ラベルを付け、plot の label と legend() で凡例を出します。このアプリで対応しているのは plot／scatter／bar／title／xlabel／ylabel／legend／show の基本形だけで、グラフは画面のグラフ欄に簡略化して表示されます（実物の matplotlib の表示とは異なります）。xs や ys の数列を変えて、グラフと最大値がどう変わるか確認してください。",
+  "refs": [
+   "print"
+  ],
+  "level": "中級"
+ },
+ {
   "id": "tpl-adv-property",
   "title": "クラスとプロパティ",
   "code": "class Temp:\n    def __init__(self, c):\n        self._c = c\n    @property\n    def celsius(self):\n        return self._c\n    @celsius.setter\n    def celsius(self, v):\n        if v < -273:\n            raise ValueError(\"too cold\")\n        self._c = v\n    @property\n    def fahrenheit(self):\n        return self._c * 9 / 5 + 32\nt = Temp(25)\nprint(t.fahrenheit)\nt.celsius = 30\nprint(t.celsius, t.fahrenheit)",

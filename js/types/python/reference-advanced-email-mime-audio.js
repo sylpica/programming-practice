@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.audio.MIMEAudio",
   "category": "標準ライブラリ",
   "syntax": "email.mime.audio.MIMEAudio",
-  "description": "email.mime.audio のクラス「MIMEAudio」。詳細は公式ドキュメントを参照。",
+  "description": "audio/* の MIME ドキュメントを生成するクラス。音声データからサブタイプを推測でき、既定で Base64 エンコードする。",
   "example": "import email.mime.audio",
   "caution": "MIME 部の内容推測と符号化は再現できないため未対応です。",
   "status": "unsupported",

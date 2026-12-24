@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.text.MIMEText",
   "category": "標準ライブラリ",
   "syntax": "email.mime.text.MIMEText",
-  "description": "email.mime.text のクラス「MIMEText」。詳細は公式ドキュメントを参照。",
+  "description": "text/* の MIME ドキュメントを生成するクラス。既定のサブタイプは plain で、テキストをペイロードとして設定する。",
   "example": "import email.mime.text",
   "caution": "",
   "status": "supported",

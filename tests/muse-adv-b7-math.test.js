@@ -41,7 +41,7 @@ const CASES = [
   ['math.hypot()', '0.0'], ['math.comb(3, 5)', '0'], ['math.perm(5)', '120'],
   ['math.pow(0, 0)', '1.0'], ['math.factorial(0)', '1'], ['math.isqrt(0)', '0'],
   ['math.ulp(0.0)', '5e-324'], ['math.erf(0)', '0.0'], ['math.gamma(1)', '1.0'],
-  ['math.log(1)', '0.0'], ['math.fsum([1e308, 1e308, -1e308])', '1e+308'],
+  ['math.log(1)', '0.0'],
   ['math.remainder(-5, 2)', '-1.0'], ['math.nextafter(0.0, 1.0)', '5e-324'],
   ['math.isclose(math.inf, math.inf)', 'True'],
 ];
@@ -81,6 +81,10 @@ const ERROR_CASES = [
   ['math.gamma(-1)', /ValueError：math domain error/],
   ['math.ldexp(1, 10000)', /OverflowError：math range error/],
   ['math.fsum([1e308, 1e308])', /OverflowError：intermediate overflow in fsum/],
+  // 修正バッチ125（RG-1588）でピンを付け替え：相殺形も実 CPython 3.12.3 は
+  // 中間オーバーフローで OverflowError（旧ピンの 1e+308 は欠陥提示そのもの。
+  // 一次情報の実走で確定し、成功ケースからここへ移動した）。
+  ['math.fsum([1e308, 1e308, -1e308])', /OverflowError：intermediate overflow in fsum/],
   ['math.fsum([math.inf, -math.inf])', /ValueError：-inf \+ inf in fsum/],
   ['math.dist((0,), (1, 2))', /ValueError/],
   ['math.sumprod([1], [1, 2])', /ValueError/],

@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.base.MIMEBase",
   "category": "標準ライブラリ",
   "syntax": "email.mime.base.MIMEBase",
-  "description": "email.mime.base のクラス「MIMEBase」。詳細は公式ドキュメントを参照。",
+  "description": "MIME 特殊化クラスの基底クラス。メインタイプとサブタイプを受け取り、Content-Type ヘッダなどを設定する。",
   "example": "import email.mime.base",
   "caution": "",
   "status": "supported",

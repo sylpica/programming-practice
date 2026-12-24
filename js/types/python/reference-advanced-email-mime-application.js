@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.application.MIMEApplication",
   "category": "標準ライブラリ",
   "syntax": "email.mime.application.MIMEApplication",
-  "description": "email.mime.application のクラス「MIMEApplication」。詳細は公式ドキュメントを参照。",
+  "description": "application/* の MIME ドキュメントを生成するクラス。既定のサブタイプは octet-stream で、既定で Base64 エンコードする。",
   "example": "import email.mime.application",
   "caution": "MIME 部の内容推測と符号化は再現できないため未対応です。",
   "status": "unsupported",

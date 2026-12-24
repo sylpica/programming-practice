@@ -20,6 +20,15 @@
 //      -2147483648 + 0x00 〜 0x18 の負値になる。JS 数値でも符号付き値で登録する。
 // 文字列定数（vbCrLf 等）は基礎層が解決済みなので登録しない。
 export const advancedConstants = {
+  // fix185: XlChartType 定数（Microsoft Learn「XlChartType enumeration」、
+  // 確認日 2026-12-24）。グラフ機能（Chart.ChartType）で使う3種のみ収録。
+  // fix188（RG-1669）: バッチ188で一次資料（Microsoft Learn「XlChartType
+  // enumeration」）を実読して是正した。正しい対応は 51=xlColumnClustered／
+  // 53=xlColumnStacked100 であり、fix185 で 53 を xlColumnClustered と
+  // していたのは誤りだった（本ファイルの ChartType 定数はこの3件のみ）。
+  xlline: 4,
+  xlxyscatter: -4169,
+  xlcolumnclustered: 51,
   // DriveType constants
   unknown: 0,
   removable: 1,

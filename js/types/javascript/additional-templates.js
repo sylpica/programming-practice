@@ -35,6 +35,16 @@ const data = [
       "appendChild",
       "console.log"
     ]
+  },
+  {
+    "id": "js-chart-line",
+    "title": "折れ線グラフを描く",
+    "level": "実践",
+    "code": "const days = [1, 2, 3, 4];\nconst scores = [3, 5, 4, 6];\nlineChart(days, scores, {title: \"学習の記録\", xlabel: \"日\", ylabel: \"点数\", label: \"点数\"});",
+    "intro": "xとyの配列を渡すと、呼び出した時点で折れ線グラフが確定し、グラフパネルに表示されます。このアプリ内のモデル描画で、実ブラウザにはlineChartという関数はありません。",
+    "refs": [
+      "lineChart"
+    ]
   }
 ];
 

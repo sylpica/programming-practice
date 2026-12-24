@@ -5,7 +5,7 @@ export const referenceAdvanced = [
   "name": "email.mime.image.MIMEImage",
   "category": "標準ライブラリ",
   "syntax": "email.mime.image.MIMEImage",
-  "description": "email.mime.image のクラス「MIMEImage」。詳細は公式ドキュメントを参照。",
+  "description": "image/* の MIME ドキュメントを生成するクラス。画像データからサブタイプを推測でき、既定で Base64 エンコードする。",
   "example": "import email.mime.image",
   "caution": "MIME 部の内容推測と符号化は再現できないため未対応です。",
   "status": "unsupported",
