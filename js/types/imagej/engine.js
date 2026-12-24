@@ -486,18 +486,53 @@ function simDemoImage(){
     /* 空間校正（D1）: [幅, 高さ, 奥行, 単位]。setVoxelSize で画像ごとに変わる */
     voxel: [1, 1, 1, "pixels"] };
 }
+/* FIX191-ENG1: 実画像（data）用ヘルパー。data がある画像では data が正本で、
+   buckets は data から再計算した正確な分布、統計読み取り口は遅延同期する */
+function simHasData(img){ return !!(img && Array.isArray(img.data)); }
+function simRefreshData(img){
+  if (!simHasData(img)) return;
+  img.mapOps = [];
+  if (img.bit === 24){ img.buckets = null; img.dataDirty = false; return; }
+  var total = img.data.length;
+  if (!total){ img.buckets = []; img.dataDirty = false; return; }
+  var counts = new Map();
+  img.data.forEach(function(v){ counts.set(v, (counts.get(v) || 0) + 1); });
+  var vals = Array.from(counts.keys()).sort(function(a, b){ return a - b; });
+  img.buckets = vals.map(function(v){ return [v, v, counts.get(v) / total * 100]; });
+  img.dataDirty = false;
+}
+function simSyncData(img){
+  if (simHasData(img) && img.dataDirty) simRefreshData(img);
+}
+function simDataApply(img, f){
+  if (!simHasData(img)) return;
+  for (var i = 0; i < img.data.length; i++){
+    var v = f(img.data[i]);
+    if (img.bit === 8 || img.bit === 16){
+      var mxv = Math.pow(2, img.bit) - 1;
+      v = Math.round(v);
+      if (v < 0) v = 0;
+      if (v > mxv) v = mxv;
+    }
+    img.data[i] = v;
+  }
+  simRefreshData(img);
+}
 function simImgMean(img){
+  simSyncData(img);
   if (!img.buckets) return SIM_UNK;
   var m = 0; img.buckets.forEach(function(b){ m += (b[0] + b[1]) / 2 * b[2] / 100; });
   return m;
 }
 function simImgStd(img){
+  simSyncData(img);
   if (!img.buckets) return SIM_UNK;
   var mean = simImgMean(img), v = 0;
   img.buckets.forEach(function(b){ var mid = (b[0] + b[1]) / 2; v += (mid - mean) * (mid - mean) * b[2] / 100 + (b[1] - b[0]) * (b[1] - b[0]) / 12 * b[2] / 100; });
   return Math.sqrt(v);
 }
 function simImgRange(img){
+  simSyncData(img);
   if (!img.buckets) return null;
   return [img.buckets[0][0], img.buckets[img.buckets.length - 1][1]];
 }
@@ -516,6 +551,7 @@ function simApplyOps(img, v){
 function simImgRangeNow(img){ return simImgRange(img); }
 /* 値変換を1つ適用：変化表用の合成列へ積み、分布（buckets）にも畳み込む */
 function simPushOp(img, f){
+  if (simHasData(img)){ simDataApply(img, f); return; }
   img.mapOps.push({ f: f });
   if (!img.buckets) return;
   img.buckets = img.buckets.map(function(b){
@@ -525,6 +561,7 @@ function simPushOp(img, f){
 }
 /* 画素値 lo..hi が全体に占める割合（%）。現在の値変換をサンプル点で近似する */
 function simImgPct(img, lo, hi){
+  simSyncData(img);
   if (!img.buckets) return SIM_UNK;
   var inside = 0, steps = 24;
   img.buckets.forEach(function(b){
@@ -581,6 +618,7 @@ function ijRidlerHist(h0){
 }
 /* 画像の分布を 256 階調ヒストグラムにする（16/32bit は実際の値域を表示範囲として換算） */
 function simHistNorm(img){
+  simSyncData(img);
   if (!img.buckets) return null;
   if (img.bit === 8) return simHist256(img);
   var rg = simImgRange(img); if (!rg || rg[1] <= rg[0]) return null;
@@ -610,6 +648,7 @@ function simGaussBlur1d(h, sigma){
 /* 引数なし setAutoThreshold / 閾値未設定の Convert to Mask が使う旧方式（ISODATA2）。
    ピークのクリップ＋IJ_IsoData で閾値を決め、平滑化したヒストグラムの最頻値の位置で前景の側を選ぶ */
 function simIsodata2(img){
+  simSyncData(img);
   var h0 = simHistNorm(img);
   if (!h0) return null;
   var t = ijDefaultHist(h0);
@@ -628,10 +667,12 @@ function simIsodata2(img){
   return { lo: Math.round(rg[0] + lo / 256 * span), hi: Math.round(rg[0] + hi / 256 * span), t: Math.round(rg[0] + t / 256 * span) };
 }
 function simIsoData(img){
+  simSyncData(img);
   var h = simHistNorm(img);
   return h ? ijDefaultHist(h) : SIM_UNK;
 }
 function simOtsu(img){
+  simSyncData(img);
   if (!img.buckets) return SIM_UNK;
   var hist = new Array(256).fill(0), total = 0;
   img.buckets.forEach(function(b){
@@ -794,7 +835,7 @@ function simRunProgram(code, forkCtl, model){
   var S = {
     files: structuredClone(model?.files || {}), directories: structuredClone(model?.directories || {}), runtime: structuredClone(model?.runtime || {}),
     funcs: funcs, steps: out.steps, diags: out.diags, log: out.log, logLines: out.logLines,
-    images: model?.images ? model.images.map(x=>({...simDemoImage(),...structuredClone(x),buckets:x.buckets??null,pix:x.pix??{},writtenPix:{},mapOps:[]})) : [simDemoImage()], active: 0, results: [], roi: null, roiList: [],
+    images: model?.images ? model.images.map(x=>({...simDemoImage(),...structuredClone(x),buckets:x.buckets??null,pix:x.pix??{},writtenPix:{},mapOps:[],dataDirty:Array.isArray(x.data)})) : [simDemoImage()], active: 0, results: [], roi: null, roiList: [],
     /* R7-99: 画像IDは画像の同一性に紐づく安定した番号（実 ImageJ の ImagePlus.getID()）。
        配列位置から導くと close の詰めで生存画像の ID が変わってしまうため、
        生成順に単調増加する負数を各画像へ割り当て、以後は変えない */
@@ -2574,6 +2615,7 @@ function simSplitStr(s, delim, line){
   }, [""]).filter(function(x){ return x !== ""; });
 }
 function simHist256(img){
+  simSyncData(img);
   var hist = new Array(256).fill(0);
   if (!img.buckets) return null;
   img.buckets.forEach(function(b){
@@ -2583,6 +2625,7 @@ function simHist256(img){
   return hist;
 }
 function simStats(img){
+  simSyncData(img);
   var hist = simHist256(img);
   if (!hist) return null;
   var total = 0, sum = 0, min = null, max = null, i;
@@ -3347,6 +3390,7 @@ function simBuiltin(S, e, args, refs, H){
     }
     case "getHistogram": {
       var imC = needImg("getHistogram");
+      simSyncData(imC);
       /* R25-N20: 任意引数 histMin／histMax は組でのみ現れる（Functions.java は
          片方だけの4引数形では引数読み取りが破綻しエラーになる）。第4引数を
          黙って破棄せず、引数個数のエラーで止める。 */
@@ -3642,6 +3686,22 @@ function simBuiltin(S, e, args, refs, H){
          （数値座標で書かれた画素を文字列座標で読み直せるようにする） */
       var gx = simNumArg(args[0]), gy = simNumArg(args[1]);
       if(gx<0||gy<0||gx>=imK.w||gy>=imK.h)return 0;
+      if (simHasData(imK) && typeof gx === "number" && typeof gy === "number"){
+        if (Number.isInteger(gx) && Number.isInteger(gy)){
+          var dv = imK.data[gy * imK.w + gx];
+          step(line, "(" + gx + ", " + gy + ") の画素値 " + dv + "を読みます");
+          return dv;
+        }
+        var bx0 = Math.floor(gx), by0 = Math.floor(gy);
+        var bx1 = Math.min(bx0 + 1, imK.w - 1), by1 = Math.min(by0 + 1, imK.h - 1);
+        var bdx = gx - bx0, bdy = gy - by0;
+        var bv = (1 - bdx) * (1 - bdy) * imK.data[by0 * imK.w + bx0]
+          + bdx * (1 - bdy) * imK.data[by0 * imK.w + bx1]
+          + (1 - bdx) * bdy * imK.data[by1 * imK.w + bx0]
+          + bdx * bdy * imK.data[by1 * imK.w + bx1];
+        step(line, "(" + simFmt(gx) + ", " + simFmt(gy) + ") の画素値 " + simFmt(bv) + "を読みます");
+        return bv;
+      }
       var key = gx + "," + gy;
       if (Object.prototype.hasOwnProperty.call(imK.pix, key)){
         /* pix にはモデルで予め与えられた値と、このコードの setPixel 等で書き込んだ値が
@@ -3683,6 +3743,7 @@ function simBuiltin(S, e, args, refs, H){
       imL.pix[spx + "," + spy] = spv;
       if (!imL.writtenPix) imL.writtenPix = {};
       imL.writtenPix[spx + "," + spy] = 1;
+      if (simHasData(imL) && typeof spx === "number" && typeof spy === "number"){ imL.data[spy * imL.w + spx] = spv; imL.dataDirty = true; }
       step(line, "(" + simFmt(spx) + ", " + simFmt(spy) + ") の画素値を " + simFmt(spv) + " に書き換えます");
       return SIM_UNK;
     }
@@ -3715,6 +3776,7 @@ function simBuiltin(S, e, args, refs, H){
       var cvHit = function(v){ return (typeof v === "number" && cvNaNRange && Number.isNaN(v)) || (cvCmp(v) >= cv0 && cvCmp(v) <= cv1); };
       simPushOp(imM, function(v){ return cvHit(v) ? cv2 : v; });
       if (imM.pix) Object.keys(imM.pix).forEach(function(k){ var pv = imM.pix[k]; if (typeof pv === "number" && cvHit(pv)){ imM.pix[k] = cv2; if (!imM.writtenPix) imM.writtenPix = {}; imM.writtenPix[k] = 1; } });
+      if (simHasData(imM)) imM.dataDirty = true;
       step(line, "画素値が " + simFmt(cv0) + "〜" + simFmt(cv1) + " の画素を、すべて " + simFmt(cv2) + " に置き換えます");
       return SIM_UNK;
     }
@@ -3926,7 +3988,7 @@ function simRunCmd(S, cmdRaw, opt, line, H){
   // A command can change pixels even when its high-level description is known.
   // Never retain pre-command point samples as if they were its result.
   var nonPixel = ["Measure", "Set Scale", "Set Measurements", "Select All", "Select None", "Restore Selection", "Create Selection", "Grays", "Fire", "Ice", "Spectrum", "Threshold", "Plot Profile", "Histogram", "Save", "Line Width", "Properties", "Close", "Close All"];
-  if (nonPixel.indexOf(base) < 0 && img()) {
+  if (nonPixel.indexOf(base) < 0 && img() && !simHasData(img())) {
     img().pix = {};
     img().writtenPix = {};
     step(line, "このコマンド後の個別画素値は未確認です。以前の画素値は引き継ぎません");
@@ -3935,6 +3997,67 @@ function simRunCmd(S, cmdRaw, opt, line, H){
   }
   opt = typeof opt === "string" ? opt : "";
   function optNum(key){ var m = new RegExp(key + "=(-?[0-9.]+(?:e[+-]?[0-9]+)?)", "i").exec(opt); return m ? parseFloat(m[1]) : null; }
+  /* FIX191-ENG2: 実画像（data）では未対応として名指し停止するコマンド。
+     data がある場合のみ、switch の前に振り分ける（モデル画像では従来どおり説明のみ） */
+  var unsupportedData = ["Watershed", "Subtract Background", "Skeletonize", "Distance Map", "FFT", "Bandpass Filter", "Rotate", "Straighten", "Canvas Size", "Scale Bar", "Draw", "Fill", "Clear"];
+  if (unsupportedData.indexOf(base) >= 0 && img() && simHasData(img())){
+    throw simErr(line, "未対応：実画像（取り込んだ画像）では「" + base + "」は未対応です", "モデル画像では説明のみ表示されますが、実画像では実画素への適用がモデル化されていないため、後続結果は生成しません。");
+  }
+  /* FIX191-ENG2: 実画素処理の共通部品（data がある画像専用。data が無い画像からは呼ばれない） */
+  function dataStore(im, v){
+    if (im.bit === 8 || im.bit === 16){
+      var mxv = Math.pow(2, im.bit) - 1;
+      v = Math.round(v);
+      if (v < 0) v = 0;
+      if (v > mxv) v = mxv;
+    }
+    return v;
+  }
+  function dataFinish(im){ im.pix = {}; im.writtenPix = {}; simRefreshData(im); }
+  function dataNeigh(src, w, h, x, y, r){
+    var out = [];
+    for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++){
+      var nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < w && ny >= 0 && ny < h) out.push(src[ny * w + nx]);
+    }
+    return out;
+  }
+  function dataMedian(vals){
+    var s = vals.slice().sort(function(a, b){ return a - b; });
+    var mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+  function dataGauss(src, w, h, sigma){
+    var rad = Math.max(1, Math.ceil(3 * sigma)), kern = [], sum = 0, k, i, j;
+    for (k = -rad; k <= rad; k++){ var gw = Math.exp(-(k * k) / (2 * sigma * sigma)); kern.push(gw); sum += gw; }
+    kern = kern.map(function(gw){ return gw / sum; });
+    /* 端は既存の simGaussBlur1d と同じく座標クランプ（端画素の複製）で処理する */
+    var tmp = new Array(src.length), out = new Array(src.length);
+    for (i = 0; i < h; i++) for (j = 0; j < w; j++){
+      var acc = 0;
+      for (k = -rad; k <= rad; k++){ var nx = Math.max(0, Math.min(w - 1, j + k)); acc += src[i * w + nx] * kern[k + rad]; }
+      tmp[i * w + j] = acc;
+    }
+    for (i = 0; i < h; i++) for (j = 0; j < w; j++){
+      var acc2 = 0;
+      for (k = -rad; k <= rad; k++){ var ny = Math.max(0, Math.min(h - 1, i + k)); acc2 += tmp[ny * w + j] * kern[k + rad]; }
+      out[i * w + j] = acc2;
+    }
+    return out;
+  }
+  function dataConvolve(im, src, kern, ks){
+    var w = im.w, h = im.h, half = Math.floor(ks / 2), out = new Array(src.length);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++){
+      var acc = 0;
+      for (var ky = 0; ky < ks; ky++) for (var kx = 0; kx < ks; kx++){
+        var nx = Math.max(0, Math.min(w - 1, x + kx - half)), ny = Math.max(0, Math.min(h - 1, y + ky - half));
+        acc += src[ny * w + nx] * kern[ky * ks + kx];
+      }
+      out[y * w + x] = dataStore(im, acc);
+    }
+    return out;
+  }
+  function dataApplyRaw(im, raw){ for (var i = 0; i < raw.length; i++) im.data[i] = dataStore(im, raw[i]); dataFinish(im); }
   function mathOp(label, f, desc){
     var im = needImg("run(\"" + cmd + "\")");
     simPushOp(im, function(v){
@@ -3954,6 +4077,20 @@ function simRunCmd(S, cmdRaw, opt, line, H){
     case "8-bit": case "16-bit": case "32-bit": {
       var im = needImg("run(\"" + cmd + "\")"), target = parseInt(base, 10);
       if (im.bit === target){ step(line, "すでに " + target + " ビットなので、画素値は変わりません"); return SIM_UNK; }
+      if (simHasData(im)){
+        /* FIX191-ENG2: data がある場合は実値で換算する（値域は data から分かる） */
+        var dMin = Infinity, dMax = -Infinity, di;
+        for (di = 0; di < im.data.length; di++){ if (im.data[di] < dMin) dMin = im.data[di]; if (im.data[di] > dMax) dMax = im.data[di]; }
+        if (!im.data.length){ dMin = 0; dMax = 0; }
+        var dOld = im.bit;
+        if (target === 32){ im.bit = 32; dataFinish(im); step(line, "32 ビット（浮動小数）に変換します。画素値はそのまま（現在の値の範囲 " + dMin + "〜" + dMax + " は変わらず）実数として扱われます。取り込んだ画像の実画素に適用しました"); return SIM_UNK; }
+        if (dOld === 8 && target === 16){ im.bit = 16; dataFinish(im); step(line, "16 ビットに変換します。画素値は 0〜255 のまま保持されます（257 倍に広がることはありません）。より細かい階調が使えるようになるのは、この後に計算や描画で新しい値が生まれてからです。取り込んだ画像の実画素に適用しました"); return SIM_UNK; }
+        var dto = Math.pow(2, target) - 1, dScale = dMax > dMin ? (dto + 1) / (dMax - dMin + 1) : 0;
+        var dNew = im.data.map(function(v){ return dMax > dMin ? Math.max(0, Math.min(dto, Math.round((v - dMin) * dScale))) : 0; });
+        im.bit = target; im.data = dNew; dataFinish(im);
+        step(line, target + " ビットに変換します。現在の値の範囲（" + dMin + "〜" + dMax + "）が 0〜" + dto + " に換算されます" + (target === 8 ? "。階調は粗くなり、元には戻せません" : "") + "。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
       var oldBit = im.bit;
       if (target === 32){ im.bit = 32; step(line, "32 ビット（浮動小数）に変換します。画素値はそのまま（" + (oldBit === 8 ? "0〜255 のまま" : "値の範囲は変わらず") + "）実数として扱われます"); return SIM_UNK; }
       if (oldBit === 8 && target === 16){
@@ -3984,7 +4121,17 @@ function simRunCmd(S, cmdRaw, opt, line, H){
       else step(line, target + " ビットに変換します。現在の値の範囲はモデルでは未確定です" + (target === 8 ? "。階調は粗くなり、元には戻せません" : ""));
       return SIM_UNK;
     }
-    case "RGB Color": { var im2 = needImg("run"); step(line, "RGB カラーに変換します（表示・保存用）。解析の測定は通常、グレースケールのまま行います"); im2.kind = "RGB"; return SIM_UNK; }
+    case "RGB Color": {
+      var im2 = needImg("run");
+      if (simHasData(im2)){
+        /* FIX191-ENG2: 各値 v を (v<<16)|(v<<8)|v へ詰め替える */
+        im2.data = im2.data.map(function(v){ return (v << 16) | (v << 8) | v; });
+        im2.bit = 24; im2.kind = "RGB"; dataFinish(im2);
+        step(line, "RGB カラーに変換します（表示・保存用）。解析の測定は通常、グレースケールのまま行います。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      step(line, "RGB カラーに変換します（表示・保存用）。解析の測定は通常、グレースケールのまま行います"); im2.kind = "RGB"; return SIM_UNK;
+    }
     case "Convert to Mask": case "Make Binary": {
       var im3 = needImg("run(\"" + cmd + "\")");
       if (!im3.thr){
@@ -3994,8 +4141,13 @@ function simRunCmd(S, cmdRaw, opt, line, H){
       }
       var fg = simImgPct(im3, im3.thr[0], im3.thr[1]);
       var lo = im3.thr[0], hi = im3.thr[1];
-      if (im3.buckets && !simIsUnk(fg)) im3.buckets = [[0, 0, Math.round((100 - fg) * 10) / 10], [255, 255, Math.round(fg * 10) / 10]];
-      im3.mapOps.push({ f: function(v){ return v >= lo && v <= hi ? 255 : 0; } });
+      if (simHasData(im3)){
+        simDataApply(im3, function(v){ return v >= lo && v <= hi ? 255 : 0; });
+        simRefreshData(im3);
+      } else {
+        if (im3.buckets && !simIsUnk(fg)) im3.buckets = [[0, 0, Math.round((100 - fg) * 10) / 10], [255, 255, Math.round(fg * 10) / 10]];
+        im3.mapOps.push({ f: function(v){ return v >= lo && v <= hi ? 255 : 0; } });
+      }
       im3.kind = "2値（マスク）"; im3.thr = null; im3.bit = 8;
       step(line, "二値化します。閾値 " + lo + "〜" + hi + " の画素は 255（白）、それ以外はすべて 0（黒）になります" + (simIsUnk(fg) ? "" : "（モデルでは白が全体の約 " + Math.round(fg) + "%）") + "。中間の灰色は消えます");
       return SIM_UNK;
@@ -4016,6 +4168,43 @@ function simRunCmd(S, cmdRaw, opt, line, H){
     case "Analyze Particles": {
       var im6 = needImg("run(\"Analyze Particles\")");
       var mSz = /size=([0-9.]+)-([0-9.]+|Infinity)/.exec(opt);
+      if (simHasData(im6)){
+        /* FIX191-ENG2: data がある場合は 8 近傍連結ラベリングで実数する */
+        if (im6.kind !== "2値（マスク）" && !im6.thr){
+          warn(line, "Analyze Particles の前に閾値設定（または二値化）がありません", "閾値がないと対象を背景と区別できず、正しく数えられません。setAutoThreshold や setThreshold を前に置いてください。");
+          step(line, "粒子解析は実行されません。閾値が設定されていないため、取り込んだ画像では粒子を数えません");
+          return SIM_UNK;
+        }
+        var isFg = im6.kind === "2値（マスク）"
+          ? function(v){ return v === 255; }
+          : function(v){ return v >= im6.thr[0] && v <= im6.thr[1]; };
+        var pw = im6.w, ph = im6.h, seen = new Uint8Array(pw * ph), pCount = 0;
+        var szMin = mSz ? parseFloat(mSz[1]) : 0, szMax = mSz ? (mSz[2] === "Infinity" ? Infinity : parseFloat(mSz[2])) : Infinity;
+        var vsc = simVoxelAreaScale(im6);
+        for (var py = 0; py < ph; py++) for (var px = 0; px < pw; px++){
+          var p0 = py * pw + px;
+          if (seen[p0] || !isFg(im6.data[p0])) continue;
+          var stack = [p0], area = 0, psum = 0, pmin = Infinity, pmax = -Infinity;
+          seen[p0] = 1;
+          while (stack.length){
+            var cur = stack.pop(), cx = cur % pw, cy = Math.floor(cur / pw), cv = im6.data[cur];
+            area++; psum += cv; if (cv < pmin) pmin = cv; if (cv > pmax) pmax = cv;
+            for (var ddy = -1; ddy <= 1; ddy++) for (var ddx = -1; ddx <= 1; ddx++){
+              if (!ddx && !ddy) continue;
+              var nnx = cx + ddx, nny = cy + ddy;
+              if (nnx < 0 || nnx >= pw || nny < 0 || nny >= ph) continue;
+              var ni = nny * pw + nnx;
+              if (!seen[ni] && isFg(im6.data[ni])){ seen[ni] = 1; stack.push(ni); }
+            }
+          }
+          var calArea = (typeof vsc === "number") ? area * vsc : area;
+          if (calArea < szMin || calArea > szMax) continue;
+          S.results.push({ Label: im6.title, Area: calArea, Mean: Math.round(psum / area * 100) / 100, Min: pmin, Max: pmax });
+          pCount++;
+        }
+        step(line, "粒子解析を実行します。取り込んだ画像の実画素から " + pCount + " 個の粒子を数え、結果表に " + pCount + " 行追加しました" + (mSz ? "（対象の大きさは " + mSz[1] + "〜" + mSz[2] + "）" : "") + (/summarize/.test(opt) ? "（Summary 表は対象外です）" : ""));
+        return SIM_UNK;
+      }
       if (im6.kind !== "2値（マスク）" && !im6.thr) warn(line, "Analyze Particles の前に閾値設定（または二値化）がありません", "閾値がないと対象を背景と区別できず、正しく数えられません。setAutoThreshold や setThreshold を前に置いてください。");
       step(line, "粒子解析を実行します。二値化された白い連結領域を1つずつ数え、大きさや形状を結果表に出します" + (mSz ? "（対象の大きさは " + mSz[1] + "〜" + mSz[2] + "）" : "") + (/summarize/.test(opt) ? "。summarize 指定のため、件数などの要約が Summary 表にも出ます" : "") + "。件数そのものは画像依存のため、モデルでは算出できません");
       return SIM_UNK;
@@ -4026,14 +4215,121 @@ function simRunCmd(S, cmdRaw, opt, line, H){
       step(line, "くっついた粒子を、細いくびれの部分で切り離します（距離変換を使った分離処理）");
       return SIM_UNK;
     }
-    case "Gaussian Blur": { var im8 = needImg("run"); im8.spatial = true; var sg = optNum("sigma"); step(line, "ガウスぼかしをかけます" + (sg ? "（sigma=" + sg + "）" : "") + "。画素が周囲となじみ、細かいノイズが減る一方、輪郭も少し甘くなります"); return SIM_UNK; }
-    case "Median": case "Mean": { var im9 = needImg("run"); im9.spatial = true; var rd = optNum("radius"); step(line, (base === "Median" ? "メディアン" : "平均") + "フィルタをかけます" + (rd ? "（半径 " + rd + "）" : "") + "。ノイズが減ります"); return SIM_UNK; }
-    case "Despeckle": { var imA = needImg("run"); imA.spatial = true; step(line, "孤立したノイズ画素を取り除きます（メディアンフィルタ相当）"); return SIM_UNK; }
-    case "Sharpen": { var imB = needImg("run"); imB.spatial = true; step(line, "輪郭を強調します。ノイズも目立ちやすくなります"); return SIM_UNK; }
-    case "Find Edges": { var imC = needImg("run"); imC.spatial = true; step(line, "明るさの変化が大きい場所（輪郭）だけを抽出します。平らな部分はほぼ黒になります"); return SIM_UNK; }
-    case "Remove Outliers": { var imD = needImg("run"); imD.spatial = true; step(line, "周囲から極端に外れた画素（飛び値ノイズ）だけを周囲の値で置き換えます"); return SIM_UNK; }
-    case "Unsharp Mask": { var imE = needImg("run"); imE.spatial = true; step(line, "アンシャープマスクで輪郭を強調します"); return SIM_UNK; }
-    case "Convolve": { var imF = needImg("run"); imF.spatial = true; step(line, "指定したカーネルで畳み込み（フィルタ処理）をします"); return SIM_UNK; }
+    case "Gaussian Blur": {
+      var im8 = needImg("run"); var sg = optNum("sigma");
+      if (simHasData(im8)){
+        var sgv = sg === null ? 2 : sg;
+        if (sgv > 0) dataApplyRaw(im8, dataGauss(im8.data, im8.w, im8.h, sgv));
+        else dataFinish(im8);
+        step(line, "ガウスぼかしをかけます（sigma=" + sgv + "）。画素が周囲となじみ、細かいノイズが減る一方、輪郭も少し甘くなります。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      im8.spatial = true; step(line, "ガウスぼかしをかけます" + (sg ? "（sigma=" + sg + "）" : "") + "。画素が周囲となじみ、細かいノイズが減る一方、輪郭も少し甘くなります"); return SIM_UNK;
+    }
+    case "Median": case "Mean": {
+      var im9 = needImg("run"); var rd = optNum("radius");
+      if (simHasData(im9)){
+        var rdv = Math.max(0, Math.round(rd === null ? 2 : rd));
+        var src9 = im9.data.slice(), raw9 = new Array(src9.length);
+        for (var y9 = 0; y9 < im9.h; y9++) for (var x9 = 0; x9 < im9.w; x9++){
+          var nb9 = dataNeigh(src9, im9.w, im9.h, x9, y9, rdv);
+          raw9[y9 * im9.w + x9] = base === "Median" ? dataMedian(nb9) : nb9.reduce(function(a, b){ return a + b; }, 0) / nb9.length;
+        }
+        dataApplyRaw(im9, raw9);
+        step(line, (base === "Median" ? "メディアン" : "平均") + "フィルタをかけます（半径 " + rdv + "）。ノイズが減ります。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      im9.spatial = true; step(line, (base === "Median" ? "メディアン" : "平均") + "フィルタをかけます" + (rd ? "（半径 " + rd + "）" : "") + "。ノイズが減ります"); return SIM_UNK;
+    }
+    case "Despeckle": {
+      var imA = needImg("run");
+      if (simHasData(imA)){
+        var srcA = imA.data.slice(), rawA = new Array(srcA.length);
+        for (var yA = 0; yA < imA.h; yA++) for (var xA = 0; xA < imA.w; xA++) rawA[yA * imA.w + xA] = dataMedian(dataNeigh(srcA, imA.w, imA.h, xA, yA, 1));
+        dataApplyRaw(imA, rawA);
+        step(line, "孤立したノイズ画素を取り除きます（メディアンフィルタ相当）。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      imA.spatial = true; step(line, "孤立したノイズ画素を取り除きます（メディアンフィルタ相当）"); return SIM_UNK;
+    }
+    case "Sharpen": {
+      var imB = needImg("run");
+      if (simHasData(imB)){
+        imB.data = dataConvolve(imB, imB.data.slice(), [-1, -1, -1, -1, 12, -1, -1, -1, -1].map(function(v){ return v / 4; }), 3);
+        dataFinish(imB);
+        step(line, "輪郭を強調します。ノイズも目立ちやすくなります。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      imB.spatial = true; step(line, "輪郭を強調します。ノイズも目立ちやすくなります"); return SIM_UNK;
+    }
+    case "Find Edges": {
+      var imC = needImg("run");
+      if (simHasData(imC)){
+        var srcC = imC.data.slice(), rawC = new Array(srcC.length), kxC = [-1, 0, 1, -2, 0, 2, -1, 0, 1], kyC = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+        for (var yC = 0; yC < imC.h; yC++) for (var xC = 0; xC < imC.w; xC++){
+          var gx = 0, gy = 0;
+          for (var ky2 = 0; ky2 < 3; ky2++) for (var kx2 = 0; kx2 < 3; kx2++){
+            var nxC = Math.max(0, Math.min(imC.w - 1, xC + kx2 - 1)), nyC = Math.max(0, Math.min(imC.h - 1, yC + ky2 - 1));
+            var vv = srcC[nyC * imC.w + nxC];
+            gx += vv * kxC[ky2 * 3 + kx2]; gy += vv * kyC[ky2 * 3 + kx2];
+          }
+          rawC[yC * imC.w + xC] = Math.sqrt(gx * gx + gy * gy);
+        }
+        dataApplyRaw(imC, rawC);
+        step(line, "明るさの変化が大きい場所（輪郭）だけを抽出します。平らな部分はほぼ黒になります。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      imC.spatial = true; step(line, "明るさの変化が大きい場所（輪郭）だけを抽出します。平らな部分はほぼ黒になります"); return SIM_UNK;
+    }
+    case "Remove Outliers": {
+      var imD = needImg("run");
+      if (simHasData(imD)){
+        var rO = optNum("radius"), tO = optNum("threshold"), wO = /which=(bright|dark)/i.exec(opt);
+        var rOv = Math.max(0, Math.round(rO === null ? 2 : rO)), tOv = tO === null ? 50 : tO, wOv = wO ? wO[1].toLowerCase() : "bright";
+        var srcD = imD.data.slice(), rawD = srcD.slice();
+        for (var yD = 0; yD < imD.h; yD++) for (var xD = 0; xD < imD.w; xD++){
+          var medD = dataMedian(dataNeigh(srcD, imD.w, imD.h, xD, yD, rOv)), vD = srcD[yD * imD.w + xD];
+          if (wOv === "bright" ? (vD - medD > tOv) : (medD - vD > tOv)) rawD[yD * imD.w + xD] = medD;
+        }
+        dataApplyRaw(imD, rawD);
+        step(line, "周囲から極端に外れた画素（飛び値ノイズ）だけを周囲の値で置き換えます。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      imD.spatial = true; step(line, "周囲から極端に外れた画素（飛び値ノイズ）だけを周囲の値で置き換えます"); return SIM_UNK;
+    }
+    case "Unsharp Mask": {
+      var imE = needImg("run");
+      if (simHasData(imE)){
+        var rU = optNum("radius"), wU = optNum("weight");
+        var rUv = rU === null ? 2 : rU, wUv = wU === null ? 0.60 : wU;
+        var blurU = dataGauss(imE.data, imE.w, imE.h, Math.max(0.01, rUv));
+        var rawE = imE.data.map(function(v, i){ return v + wUv * (v - blurU[i]); });
+        dataApplyRaw(imE, rawE);
+        step(line, "アンシャープマスクで輪郭を強調します。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      imE.spatial = true; step(line, "アンシャープマスクで輪郭を強調します"); return SIM_UNK;
+    }
+    case "Convolve": {
+      var imF = needImg("run");
+      if (simHasData(imF)){
+        var tm1 = /text1=/.exec(opt), kern = null;
+        if (tm1){
+          var kTxt = opt.slice(tm1.index + tm1[0].length).replace(/[\[\]]/g, " ");
+          var kEnd = kTxt.search(/text[0-9]=|normalize/);
+          if (kEnd >= 0) kTxt = kTxt.slice(0, kEnd);
+          var kNums = kTxt.split(/[\s,]+/).filter(function(s){ return s.length; }).map(Number);
+          var kSide = Math.sqrt(kNums.length);
+          if (kNums.length && kNums.every(function(n){ return isFinite(n); }) && Number.isInteger(kSide)) kern = { nums: kNums, side: kSide };
+        }
+        if (!kern) throw simErr(line, "未対応：実画像（取り込んだ画像）では「Convolve」はカーネル指定（text1=）がないため未対応です", "モデル画像では説明のみ表示されますが、実画像ではカーネルが指定されない限り実画素への適用を確定できないため、後続結果は生成しません。");
+        imF.data = dataConvolve(imF, imF.data.slice(), kern.nums, kern.side);
+        dataFinish(imF);
+        step(line, "指定したカーネルで畳み込み（フィルタ処理）をします。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      imF.spatial = true; step(line, "指定したカーネルで畳み込み（フィルタ処理）をします"); return SIM_UNK;
+    }
     case "Subtract Background": { var imG = needImg("run"); imG.spatial = true; var rb = optNum("rolling"); step(line, "背景のムラ（シェーディング）を推定して差し引きます" + (rb ? "（rolling ball 半径 " + rb + "）" : "") + "。対象の明るさが均一な背景の上にそろいます"); return SIM_UNK; }
     case "Z Project": {
       var imH = needImg("run(\"Z Project\")");
@@ -4057,6 +4353,7 @@ function simRunCmd(S, cmdRaw, opt, line, H){
       var imJ = needImg("run(\"Duplicate\")");
       var tm = /title=([^\s]+)/.exec(opt);
       var dup = Object.assign({}, imJ, { title: tm ? tm[1] : imJ.title + "-1", pix: {}, writtenPix: {}, buckets: imJ.buckets ? imJ.buckets.slice() : null, mapOps: imJ.mapOps.slice() });
+      if (simHasData(imJ)) dup.data = imJ.data.slice(); /* FIX191-ENG2: 実画像は data も独立に複製する */
       dup.__ijid = S.newImgId(); /* R7-99: 複製は別画像なので新しい安定 ID */
       S.images.push(dup);
       step(line, "画像のコピー「" + dup.title + "」を作ります（元画像は変わりません）");
@@ -4070,13 +4367,70 @@ function simRunCmd(S, cmdRaw, opt, line, H){
     }
     case "Crop": {
       var imL = needImg("run(\"Crop\")");
-      if (S.roi && typeof S.roi.w === "number"){ imL.w = S.roi.w; imL.h = S.roi.h; step(line, "ROI の範囲で切り抜きます（新しい大きさは " + imL.w + "×" + imL.h + "）"); S.roi = null; }
+      if (S.roi && typeof S.roi.w === "number"){
+        if (simHasData(imL) && typeof S.roi.h === "number"){
+          /* FIX191-ENG2: data を ROI の範囲（画像内にクランプ）で切り抜く */
+          var cx0 = Math.max(0, Math.min(imL.w, Math.round(S.roi.x || 0))), cy0 = Math.max(0, Math.min(imL.h, Math.round(S.roi.y || 0)));
+          var cx1 = Math.max(cx0, Math.min(imL.w, Math.round((S.roi.x || 0) + S.roi.w))), cy1 = Math.max(cy0, Math.min(imL.h, Math.round((S.roi.y || 0) + S.roi.h)));
+          var cData = [];
+          for (var cyy = cy0; cyy < cy1; cyy++) for (var cxx = cx0; cxx < cx1; cxx++) cData.push(imL.data[cyy * imL.w + cxx]);
+          imL.data = cData; imL.w = cx1 - cx0; imL.h = cy1 - cy0; dataFinish(imL);
+          step(line, "ROI の範囲で切り抜きます（新しい大きさは " + imL.w + "×" + imL.h + "）。取り込んだ画像の実画素に適用しました");
+          S.roi = null;
+          return SIM_UNK;
+        }
+        imL.w = S.roi.w; imL.h = S.roi.h; step(line, "ROI の範囲で切り抜きます（新しい大きさは " + imL.w + "×" + imL.h + "）"); S.roi = null;
+      }
       else step(line, "切り抜きですが、ROI がないため変化はありません");
       return SIM_UNK;
     }
-    case "Scale": { var imM = needImg("run"); var fx = optNum("x"); if (fx && typeof imM.w === "number"){ imM.w = Math.round(imM.w * fx); imM.h = Math.round(imM.h * fx); } step(line, "画像を拡大・縮小します" + (fx ? "（倍率 " + fx + "、新しい大きさ " + imM.w + "×" + imM.h + "）" : "")); imM.spatial = true; return SIM_UNK; }
-    case "Rotate 90 Degrees Right": case "Rotate 90 Degrees Left": { var imN = needImg("run"); var tmp = imN.w; imN.w = imN.h; imN.h = tmp; step(line, "画像を90度回転します（幅と高さが入れ替わります）"); return SIM_UNK; }
-    case "Flip Horizontally": case "Flip Vertically": needImg("run"); step(line, "画像を" + (base.indexOf("Horizontally") >= 0 ? "左右" : "上下") + "に反転します（画素値そのものは変わりません）"); return SIM_UNK;
+    case "Scale": {
+      var imM = needImg("run"); var fx = optNum("x");
+      if (simHasData(imM) && fx){
+        /* FIX191-ENG2: 双線形補間でリサイズする */
+        var nwM = Math.max(1, Math.round(imM.w * fx)), nhM = Math.max(1, Math.round(imM.h * fx));
+        var srcM = imM.data.slice(), rawM = new Array(nwM * nhM);
+        for (var dyM = 0; dyM < nhM; dyM++) for (var dxM = 0; dxM < nwM; dxM++){
+          var sxM = Math.max(0, Math.min(imM.w - 1, (dxM + 0.5) / fx - 0.5)), syM = Math.max(0, Math.min(imM.h - 1, (dyM + 0.5) / fx - 0.5));
+          var x0M = Math.floor(sxM), y0M = Math.floor(syM), x1M = Math.min(imM.w - 1, x0M + 1), y1M = Math.min(imM.h - 1, y0M + 1);
+          var axM = sxM - x0M, ayM = syM - y0M;
+          rawM[dyM * nwM + dxM] = srcM[y0M * imM.w + x0M] * (1 - axM) * (1 - ayM) + srcM[y0M * imM.w + x1M] * axM * (1 - ayM) + srcM[y1M * imM.w + x0M] * (1 - axM) * ayM + srcM[y1M * imM.w + x1M] * axM * ayM;
+        }
+        imM.w = nwM; imM.h = nhM; imM.data = rawM.map(function(v){ return dataStore(imM, v); }); dataFinish(imM);
+        step(line, "画像を拡大・縮小します（倍率 " + fx + "、新しい大きさ " + imM.w + "×" + imM.h + "）。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      if (fx && typeof imM.w === "number"){ imM.w = Math.round(imM.w * fx); imM.h = Math.round(imM.h * fx); } step(line, "画像を拡大・縮小します" + (fx ? "（倍率 " + fx + "、新しい大きさ " + imM.w + "×" + imM.h + "）" : "")); imM.spatial = true; return SIM_UNK;
+    }
+    case "Rotate 90 Degrees Right": case "Rotate 90 Degrees Left": {
+      var imN = needImg("run");
+      if (simHasData(imN)){
+        /* FIX191-ENG2: data を転置し、幅と高さを入れ替える */
+        var srcN = imN.data.slice(), rawN = new Array(srcN.length), right = base === "Rotate 90 Degrees Right";
+        for (var yN = 0; yN < imN.h; yN++) for (var xN = 0; xN < imN.w; xN++){
+          var dxN = right ? (imN.h - 1 - yN) : yN, dyN = right ? xN : (imN.w - 1 - xN);
+          rawN[dyN * imN.h + dxN] = srcN[yN * imN.w + xN];
+        }
+        imN.data = rawN; var tmpN = imN.w; imN.w = imN.h; imN.h = tmpN; dataFinish(imN);
+        step(line, "画像を90度回転します（幅と高さが入れ替わります）。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      var tmp = imN.w; imN.w = imN.h; imN.h = tmp; step(line, "画像を90度回転します（幅と高さが入れ替わります）"); return SIM_UNK;
+    }
+    case "Flip Horizontally": case "Flip Vertically": {
+      var imFl = needImg("run");
+      if (simHasData(imFl)){
+        var srcF = imFl.data.slice(), horiz = base.indexOf("Horizontally") >= 0;
+        for (var yF = 0; yF < imFl.h; yF++) for (var xF = 0; xF < imFl.w; xF++){
+          var sxF = horiz ? (imFl.w - 1 - xF) : xF, syF = horiz ? yF : (imFl.h - 1 - yF);
+          imFl.data[yF * imFl.w + xF] = srcF[syF * imFl.w + sxF];
+        }
+        dataFinish(imFl);
+        step(line, "画像を" + (horiz ? "左右" : "上下") + "に反転します（画素値そのものは変わりません）。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      step(line, "画像を" + (base.indexOf("Horizontally") >= 0 ? "左右" : "上下") + "に反転します（画素値そのものは変わりません）"); return SIM_UNK;
+    }
     case "Set Scale": { var ds = optNum("distance"), kn = optNum("known");
       /* D1 の兄弟表面: Set Scale も同じ空間校正なので、ボクセルサイズへ反映する */
       var imSS = img();
@@ -4097,6 +4451,40 @@ function simRunCmd(S, cmdRaw, opt, line, H){
       var imP = needImg("run(\"" + cmd + "\")");
       if (imP.kind !== "2値（マスク）") warn(line, cmd + " は二値画像向けの処理です", "先に二値化してください。グレースケールでは意図しない結果になります。");
       var txts = { "Erode": "白い領域の輪郭を1画素ずつ削ります（細い部分は消えます）", "Dilate": "白い領域の輪郭を1画素ずつ広げます（近い粒子はくっつきます）", "Fill Holes": "白い領域の中の黒い穴を埋めます", "Skeletonize": "白い領域を1画素幅の骨格（中心線）まで細くします", "Outline": "白い領域の輪郭線だけを残します", "Distance Map": "各画素について、背景までの距離を明るさにした画像に変換します" };
+      if (simHasData(imP) && (base === "Erode" || base === "Dilate" || base === "Fill Holes" || base === "Outline")){
+        /* FIX191-ENG2: 二値形態素を 8 近傍で実適用する（画像外は背景 0 として扱う） */
+        var srcP = imP.data.slice(), rawP = new Array(srcP.length).fill(0), pwP = imP.w, phP = imP.h;
+        var atP = function(x, y){ return (x < 0 || x >= pwP || y < 0 || y >= phP) ? 0 : srcP[y * pwP + x]; };
+        if (base === "Fill Holes"){
+          var reach = new Uint8Array(pwP * phP), qP = [];
+          for (var bx = 0; bx < pwP; bx++){ if (srcP[bx] === 0){ reach[bx] = 1; qP.push(bx); } if (srcP[(phP - 1) * pwP + bx] === 0){ reach[(phP - 1) * pwP + bx] = 1; qP.push((phP - 1) * pwP + bx); } }
+          for (var by = 0; by < phP; by++){ if (srcP[by * pwP] === 0){ reach[by * pwP] = 1; qP.push(by * pwP); } if (srcP[by * pwP + pwP - 1] === 0){ reach[by * pwP + pwP - 1] = 1; qP.push(by * pwP + pwP - 1); } }
+          while (qP.length){
+            var curP = qP.pop(), cxP = curP % pwP, cyP = Math.floor(curP / pwP);
+            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(dd){
+              var nxP = cxP + dd[0], nyP = cyP + dd[1];
+              if (nxP < 0 || nxP >= pwP || nyP < 0 || nyP >= phP) return;
+              var niP = nyP * pwP + nxP;
+              if (!reach[niP] && srcP[niP] === 0){ reach[niP] = 1; qP.push(niP); }
+            });
+          }
+          for (var fi = 0; fi < srcP.length; fi++) rawP[fi] = (srcP[fi] === 0 && reach[fi]) ? 0 : 255;
+        } else {
+          for (var yP = 0; yP < phP; yP++) for (var xP = 0; xP < pwP; xP++){
+            var anyFg = false, allFg = true, anyBg = false;
+            for (var ddy2 = -1; ddy2 <= 1; ddy2++) for (var ddx2 = -1; ddx2 <= 1; ddx2++){
+              var nv = atP(xP + ddx2, yP + ddy2);
+              if (nv === 255) anyFg = true; else { allFg = false; anyBg = true; }
+            }
+            if (base === "Erode") rawP[yP * pwP + xP] = allFg ? 255 : 0;
+            else if (base === "Dilate") rawP[yP * pwP + xP] = anyFg ? 255 : 0;
+            else rawP[yP * pwP + xP] = (srcP[yP * pwP + xP] === 255 && anyBg) ? 255 : 0;
+          }
+        }
+        imP.data = rawP; dataFinish(imP);
+        step(line, txts[base] + "。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
       step(line, txts[base]); return SIM_UNK;
     }
     case "Find Maxima": needImg("run"); step(line, "局所的に最も明るい点（極大点）を検出します。件数は画像とノイズ許容値に依存するため、モデルでは算出できません"); return SIM_UNK;
@@ -4158,7 +4546,22 @@ function simRunCmd(S, cmdRaw, opt, line, H){
     case "Line Width": step(line, "線の太さの初期設定を変えます"); return SIM_UNK;
     case "Properties": step(line, "画像のプロパティ（寸法・単位など）のダイアログが開きます"); return SIM_UNK;
     case "Rotate": { var imS = needImg("run"); imS.spatial = true; step(line, "画像を任意の角度で回転します。はみ出し部分は切り取られ、隅には背景が入ります"); return SIM_UNK; }
-    case "Translate": step(line, "画像をずらします（ずれた分、反対側には背景が入ります）"); return SIM_UNK;
+    case "Translate": {
+      var imT = img();
+      if (imT && simHasData(imT)){
+        /* FIX191-ENG2: data をずらし、はみ出しは切り捨て、空きは 0 で埋める */
+        var txT = Math.trunc(optNum("x") || 0), tyT = Math.trunc(optNum("y") || 0);
+        var srcT = imT.data.slice(), rawT = new Array(srcT.length).fill(0);
+        for (var yT = 0; yT < imT.h; yT++) for (var xT = 0; xT < imT.w; xT++){
+          var nxT = xT + txT, nyT = yT + tyT;
+          if (nxT >= 0 && nxT < imT.w && nyT >= 0 && nyT < imT.h) rawT[nyT * imT.w + nxT] = srcT[yT * imT.w + xT];
+        }
+        imT.data = rawT; dataFinish(imT);
+        step(line, "画像をずらします（ずれた分、反対側には背景が入ります）。取り込んだ画像の実画素に適用しました");
+        return SIM_UNK;
+      }
+      step(line, "画像をずらします（ずれた分、反対側には背景が入ります）"); return SIM_UNK;
+    }
     case "Canvas Size": step(line, "キャンバス（画像の枠）の大きさを変えます"); return SIM_UNK;
     case "Enlarge": step(line, "ROI を指定量だけ拡大・縮小します"); return SIM_UNK;
     case "Save": step(line, "画像を現在のファイル名で上書き保存します"); return SIM_UNK;

@@ -3904,6 +3904,22 @@ function staticConvert(method, env) {
   }
 }
 function charOf(v, H, argNode, s, fail) {
+  // 修正バッチ125（RG-1587 引数面）：Char.* の char 引数に整数型・
+  // 浮動小数点型・string 型の式が渡された形は、実 csc では適用
+  // 可能なオーバーロードが無く CS1503（実 Roslyn csc 8.0.428
+  // 実測：Char.IsDigit(65)／IsDigit(int 変数)／ToUpper(97)／
+  // GetNumericValue(53)／IsDigit("a")／IsDigit(65.0) は全て
+  // CS1503）。従来は値の形だけで判定し、範囲内の数値を文字
+  // コードとして受理していた。引数の静的型が char と解決できる
+  // 場合と、型が解決できない場合（従来経路）は対象外とする。
+  let at125 = null;
+  try { at125 = H.typeOf(argNode, s); } catch { at125 = null; }
+  if (
+    at125 &&
+    at125 !== "char" &&
+    ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "decimal", "string", "bool"].includes(at125)
+  )
+    fail(`引数を 'char' へ変換できません（CS1503）`, "CompileError");
   if (typeof v === "string" && v.length === 1) return v;
   if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 65535) return String.fromCharCode(v);
   fail("char 型の値が必要です", "CompileError");
@@ -9022,9 +9038,35 @@ function callResultType(H, node, s, depth) {
     if (baseName === "Convert") {
       const conv = { ToInt32: "int", ToInt64: "long", ToInt16: "short", ToUInt32: "uint", ToUInt64: "ulong", ToUInt16: "ushort", ToDouble: "double", ToSingle: "float", ToDecimal: "decimal", ToBoolean: "bool", ToChar: "char", ToByte: "byte", ToSByte: "sbyte", ToDateTime: "DateTime" }[method];
       if (conv) return conv;
+      // 修正バッチ129（RG-1596）：文字列・配列・object を返す Convert
+      // メソッドも実 API どおり解決する。従来は表に無く、呼び出し側
+      // （c-family の配列照合 csRhsArrayIncompat 等）が変換元型を特定
+      // できず、byte[] 宣言・代入への FromBase64String の不一致が
+      // 素通しになっていた（実 Roslyn csc 8.0.428 実測：戻り型は
+      // FromBase64String／FromBase64CharArray／FromHexString が
+      // byte[]、ToBase64CharArray が char[]、ToBase64String／
+      // ToHexString が string、ChangeType が object）。
+      const conv2 = { ToBase64String: "string", ToHexString: "string", FromBase64String: "byte[]", FromBase64CharArray: "byte[]", FromHexString: "byte[]", ToBase64CharArray: "char[]", ChangeType: "object" }[method];
+      if (conv2) return conv2;
+    }
+    if (baseName === "Char" || baseName === "char") {
+      // 修正バッチ129（RG-1596）：Char の数値・大小変換も実 API どおり
+      // 解決する（GetNumericValue は double、ToLower／ToUpper 系は
+      // char。従来は表に無く int 倒れで変換検査をすり抜けていた）。
+      if (method === "GetNumericValue") return "double";
+      if (["ToLower", "ToUpper", "ToLowerInvariant", "ToUpperInvariant"].includes(method)) return "char";
+      return null;
     }
     if (baseName === "Math") {
-      const argT = node.args?.length ? exprStaticType(H, node.args[0], s, depth + 1) : null;
+      let argT = node.args?.length ? exprStaticType(H, node.args[0], s, depth + 1) : null;
+      // 修正バッチ129（RG-1596）：単項 -, +, ~ で包んだ引数（Math.Abs
+      // (-1.5) 等）は exprStaticType が単項形を解決しないため、内側の
+      // 型へ C# の単項昇格（sbyte／byte／short／ushort／char→int、
+      // uint→long）を適用して引く。
+      if (!argT && node.args?.[0]?.k === "unary" && ["-", "+", "~"].includes(node.args[0].op)) {
+        const inner = exprStaticType(H, node.args[0].arg, s, depth + 1);
+        if (inner) argT = ["sbyte", "byte", "short", "ushort", "char"].includes(inner) ? "int" : inner === "uint" ? "long" : inner;
+      }
       if (["Max", "Min", "Clamp", "Abs"].includes(method))
         return argT && NUMERIC_TYPE_NAMES.includes(String(argT).toLowerCase()) ? String(argT) : null;
       if (["Round", "Floor", "Ceiling", "Truncate"].includes(method))
@@ -11733,6 +11775,24 @@ export function advancedCompoundAssignError(node, s, typeOfFn, callNameFn) {
         };
     }
   }
+  // 修正バッチ133（RG-1605）：TimeSpan 変数への /= TimeSpan。複合代入は
+  // 左辺÷右辺（TimeSpan÷TimeSpan＝double）の結果を左辺型へ戻す形だが、
+  // double から TimeSpan への変換は存在せず実 csc は CS0029。従来は
+  // 右辺が先に数値へ崩れ、左辺÷数値（TimeSpan÷数値＝TimeSpan）と
+  // して受理され誤った値が格納されていた。右辺の静的型が TimeSpan
+  // の /= だけを対象とする（/= 数値は正当形のため対象外）。要素位置
+  // は compoundStoredValue 側の既存帰属が担うため変数位置に限る。
+  if (node.target?.k === "var" && base === "/") {
+    const tt133 = csStaticTypeOfNode(H, node.target, s);
+    if (tt133 && csNormTypeName(tt133) === "timeSpan") {
+      const rt133 = exprStaticType(H, node.value, s);
+      if (rt133 && csNormTypeName(rt133) === "timeSpan")
+        return {
+          message: `型 'double' を 'TimeSpan' へ変換できません（CS0029）`,
+          category: "CompileError",
+        };
+    }
+  }
   if (!arithBase89) return null;
   if (node.target?.k !== "index" || !node.target.target) return null;
   // 修正バッチ86（XPARSE-B N3）：object 要素スロットへの複合代入。
@@ -12385,6 +12445,14 @@ export function advancedElemArgIncompat(receiverNode, method, argNodes, s, typeO
     // 定数式で範囲外なら不一致として返す。
     if (!at) {
       if (csConstExprConvertible(argNode, null, elem) === false) return true;
+      // 修正バッチ125（RG-1587 引数面）：静的型が解決できない単項
+      // 形（-1／+65／~0 等）は上の定数式変換判定が char を対象外
+      // として null を返すため素通りしていた（List<char>.Add(-1)
+      // が受理され、実 csc は CS1503）。char 要素への整数定数式は
+      // 定数式変換の対象外であり、型が char の定数（(char)65 等）
+      // を除いて常に不一致とする。
+      const typedA125 = csConstIntTyped(argNode);
+      if (typedA125 && elem === "char" && typedA125.t !== "char") return true;
       continue;
     }
     if (!csImplicitConvertible(at, elem) && csConstExprConvertible(argNode, at, elem) !== true) return true;

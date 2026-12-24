@@ -269,7 +269,7 @@ export const referenceAdvanced = [
  "name": "Classes_Details",
  "category": "methodsパッケージ",
  "syntax": "Classes_Details",
- "description": "methods パッケージの関数で、公式見出しは「Class Definitions」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Class Definitions」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Classes_Details",
  "caution": "",
  "status": "unsupported"
@@ -278,7 +278,7 @@ export const referenceAdvanced = [
  "name": "__ClassMetaData",
  "category": "methodsパッケージ",
  "syntax": "__ClassMetaData",
- "description": "methods パッケージの関数で、公式見出しは「Class Definitions」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Class Definitions」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "help(\"__ClassMetaData\")",
  "caution": "",
  "status": "unsupported"
@@ -323,7 +323,7 @@ export const referenceAdvanced = [
  "name": "Classes",
  "category": "methodsパッケージ",
  "syntax": "Classes",
- "description": "methods パッケージの関数で、公式見出しは「S4 Class Documentation」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「S4 Class Documentation」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Classes",
  "caution": "",
  "status": "unsupported"
@@ -377,7 +377,7 @@ export const referenceAdvanced = [
  "name": "Documentation",
  "category": "methodsパッケージ",
  "syntax": "Documentation",
- "description": "methods パッケージの関数で、公式見出しは「Using and Creating On-line Documentation for Classes and\n  Methods」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Using and Creating On-line Documentation for Classes and Methods」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Documentation",
  "caution": "",
  "status": "unsupported"
@@ -386,7 +386,7 @@ export const referenceAdvanced = [
  "name": "Documentation-class",
  "category": "methodsパッケージ",
  "syntax": "Documentation-class",
- "description": "methods パッケージのドキュメント見出し「Using and Creating On-line Documentation for Classes and\n  Methods」で扱われる S4 メソッド／クラス「Documentation-class」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
+ "description": "methods パッケージのドキュメント見出し「Using and Creating On-line Documentation for Classes and Methods」で扱われる S4 メソッド／クラス「Documentation-class」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
  "example": "Documentation-class",
  "caution": "",
  "status": "unsupported"
@@ -395,7 +395,7 @@ export const referenceAdvanced = [
  "name": "Documentation-methods",
  "category": "methodsパッケージ",
  "syntax": "Documentation-methods",
- "description": "methods パッケージのドキュメント見出し「Using and Creating On-line Documentation for Classes and\n  Methods」で扱われる S4 メソッド／クラス「Documentation-methods」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
+ "description": "methods パッケージのドキュメント見出し「Using and Creating On-line Documentation for Classes and Methods」で扱われる S4 メソッド／クラス「Documentation-methods」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
  "example": "Documentation-methods",
  "caution": "",
  "status": "unsupported"
@@ -404,7 +404,7 @@ export const referenceAdvanced = [
  "name": "dotsMethods",
  "category": "methodsパッケージ",
  "syntax": "dotsMethods",
- "description": "methods パッケージの関数で、公式見出しは「The Use of ... in Method Signatures」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「The Use of ... in Method Signatures」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "cc <- function(...)c(...)\n\nsetGeneric(\"cc\")\n\nsetMethod(\"cc\", \"character\", function(...)paste(...))\n\nsetClassUnion(\"Number\", c(\"numeric\", \"complex\"))\n\nsetMethod(\"cc\", \"Number\", function(...) sum(...))\n\nsetClass(\"cdate\", contains = \"character\", slots = c(date = \"Date\"))\n\nsetClass(\"vdate\", contains = \"vector\", slots = c(date = \"Date\"))\n\ncd1 <- new(\"cdate\", \"abcdef\", date = Sys.Date())\n\ncd2 <- new(\"vdate\", \"abcdef\", date = Sys.Date())\n\nstopifnot(identical(cc(letters, character(), cd1),\n           paste(letters, character(), cd1))) # the \"character\" method\n",
  "caution": "",
  "status": "unsupported"
@@ -899,7 +899,7 @@ export const referenceAdvanced = [
  "name": "Introduction",
  "category": "methodsパッケージ",
  "syntax": "Introduction",
- "description": "methods パッケージの関数で、公式見出しは「Basic use of S4 Methods and Classes」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Basic use of S4 Methods and Classes」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Introduction",
  "caution": "",
  "status": "unsupported"
@@ -1124,7 +1124,7 @@ export const referenceAdvanced = [
  "name": "Methods_Details",
  "category": "methodsパッケージ",
  "syntax": "Methods_Details",
- "description": "methods パッケージの関数で、公式見出しは「General Information on Methods」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「General Information on Methods」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Methods_Details",
  "caution": "",
  "status": "unsupported"
@@ -1133,7 +1133,7 @@ export const referenceAdvanced = [
  "name": "Methods_for_Nongenerics",
  "category": "methodsパッケージ",
  "syntax": "Methods_for_Nongenerics",
- "description": "methods パッケージの関数で、公式見出しは「Methods for Non-Generic Functions in Other Packages」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Methods for Non-Generic Functions in Other Packages」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## A class that extends a registered S3 class inherits that class' S3\n## methods.\n\nsetClass(\"myFrame\", contains = \"data.frame\",\n         slots = c(timestamps = \"POSIXt\"))\ndf1 <- data.frame(x = 1:10, y = rnorm(10), z = sample(letters,10))\nmydf1 <- new(\"myFrame\", df1, timestamps = Sys.time())\n\n## \"myFrame\" objects inherit \"data.frame\" S3 methods; e.g., for `[`\n\n## IGNORE_RDIFF_BEGIN\nmydf1[1:2, ] # a data frame object (with extra attributes)\n## IGNORE_RDIFF_END\n\n\n## a method explicitly for \"myFrame\" class\n",
  "caution": "",
  "status": "unsupported"
@@ -1142,7 +1142,7 @@ export const referenceAdvanced = [
  "name": "Methods_for_S3",
  "category": "methodsパッケージ",
  "syntax": "Methods_for_S3",
- "description": "methods パッケージの関数で、公式見出しは「Methods For S3 and S4 Dispatch」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Methods For S3 and S4 Dispatch」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Methods_for_S3",
  "caution": "",
  "status": "unsupported"
@@ -1304,7 +1304,7 @@ export const referenceAdvanced = [
  "name": "methods-deprecated",
  "category": "methodsパッケージ",
  "syntax": "methods-deprecated",
- "description": "methods パッケージの関数で、公式見出しは「Deprecated Functions in Package methods」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「Deprecated Functions in Package methods」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "methods-deprecated",
  "caution": "",
  "status": "unsupported"
@@ -1322,7 +1322,7 @@ export const referenceAdvanced = [
  "name": "Methods",
  "category": "methodsパッケージ",
  "syntax": "Methods",
- "description": "methods パッケージの関数で、公式見出しは「S4 Class Documentation」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「S4 Class Documentation」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "Methods",
  "caution": "",
  "status": "unsupported"
@@ -4094,7 +4094,7 @@ export const referenceAdvanced = [
  "name": "testInheritedMethods",
  "category": "methodsパッケージ",
  "syntax": "testInheritedMethods(f, signatures, test = TRUE, virtual = FALSE, groupMethods = TRUE, where = .GlobalEnv)",
- "description": "methods パッケージの関数で、公式見出しは「Test for and Report about  Selection of Inherited Methods」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "methods パッケージの関数で、公式見出しは「Test for and Report about Selection of Inherited Methods」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
  "example": "## if no other attached packages have methods for `+` or its group\n## generic functions, this returns a 16 by 2 matrix of selection\n## patterns (in R 2.9.0)\ntestInheritedMethods(\"+\")",
  "caution": "",
  "status": "unsupported"
@@ -4103,7 +4103,7 @@ export const referenceAdvanced = [
  "name": "MethodSelectionReport-class",
  "category": "methodsパッケージ",
  "syntax": "MethodSelectionReport-class",
- "description": "methods パッケージのドキュメント見出し「Test for and Report about  Selection of Inherited Methods」で扱われる S4 メソッド／クラス「MethodSelectionReport-class」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
+ "description": "methods パッケージのドキュメント見出し「Test for and Report about Selection of Inherited Methods」で扱われる S4 メソッド／クラス「MethodSelectionReport-class」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
  "example": "MethodSelectionReport-class",
  "caution": "",
  "status": "unsupported"
@@ -4112,7 +4112,7 @@ export const referenceAdvanced = [
  "name": ".Other-class",
  "category": "methodsパッケージ",
  "syntax": ".Other-class",
- "description": "methods パッケージのドキュメント見出し「Test for and Report about  Selection of Inherited Methods」で扱われる S4 メソッド／クラス「.Other-class」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
+ "description": "methods パッケージのドキュメント見出し「Test for and Report about Selection of Inherited Methods」で扱われる S4 メソッド／クラス「.Other-class」です。【未対応の理由】S4クラスのオブジェクトを前提とするドキュメント見出しであり、値モデルで表せないため",
  "example": ".Other-class",
  "caution": "",
  "status": "unsupported"
@@ -4292,7 +4292,7 @@ export const referenceAdvanced = [
  "name": ".BasicFunsList",
  "category": "methodsパッケージ",
  "syntax": ".BasicFunsList",
- "description": "methods パッケージの関数で、公式見出しは「List of Builtin and Special Functions」です。【未対応の理由】S4クラスの定義・メソッドディスパッチ機構を操作するため、値モデルで表せないため",
+ "description": "「List of Builtin and Special Functions」の非関数オブジェクトです。【未対応の理由】リストオブジェクトであり、呼び出せる関数ではないため",
  "example": ".BasicFunsList",
  "caution": "",
  "status": "unsupported"
@@ -4832,7 +4832,7 @@ export const referenceAdvanced = [
  "name": "tcltk",
  "category": "tcltkパッケージ",
  "syntax": "tcltk",
- "description": "tcltk パッケージの関数で、公式見出しは「Tcl/Tk Interface」です。【未対応の理由】Tk ウィジェット等の GUI オブジェクトを生成・操作するため、ホスト環境に依存し値モデルで表せないため",
+ "description": "「Tcl/Tk Interface」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "tcltk",
  "caution": "",
  "status": "unsupported"
