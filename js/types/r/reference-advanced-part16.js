@@ -503,7 +503,7 @@ export const referenceAdvanced = [
  "name": "Devices",
  "category": "grDevicesパッケージ",
  "syntax": "Devices",
- "description": "grDevices パッケージの関数で、公式見出しは「List of Graphical Devices」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「List of Graphical Devices」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## open the default screen device on this platform if no device is\n## open\nif(dev.cur() == 1) dev.new()",
  "caution": "",
  "status": "unsupported"
@@ -512,7 +512,7 @@ export const referenceAdvanced = [
  "name": "device",
  "category": "grDevicesパッケージ",
  "syntax": "device",
- "description": "grDevices パッケージの関数で、公式見出しは「List of Graphical Devices」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「List of Graphical Devices」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## open the default screen device on this platform if no device is\n## open\nif(dev.cur() == 1) dev.new()",
  "caution": "",
  "status": "unsupported"
@@ -854,7 +854,7 @@ export const referenceAdvanced = [
  "name": "grDevices",
  "category": "grDevicesパッケージ",
  "syntax": "grDevices",
- "description": "grDevices パッケージの関数で、公式見出しは「The R Graphics Devices and Support for Colours and Fonts」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「The R Graphics Devices and Support for Colours and Fonts」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "grDevices",
  "caution": "",
  "status": "unsupported"
@@ -899,7 +899,7 @@ export const referenceAdvanced = [
  "name": "Japanese",
  "category": "grDevicesパッケージ",
  "syntax": "Japanese",
- "description": "grDevices パッケージの関数で、公式見出しは「Japanese characters in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Japanese characters in R」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nplot(1:9, type = \"n\", axes = FALSE, frame.plot = TRUE, ylab = \"\",\n     main = \"example(Japanese)\", xlab = \"using Hershey fonts\")\npar(cex = 3)\nVf <- c(\"serif\", \"plain\")\ntext(4, 2, \"\\\\#J244b\\\\#J245b\\\\#J2473\", vfont = Vf)\ntext(4, 4, \"\\\\#J2538\\\\#J2563\\\\#J2551\\\\#J2573\", vfont = Vf)\ntext(4, 6, \"\\\\#J467c\\\\#J4b5c\", vfont = Vf)\ntext(4, 8, \"Japan\", vfont = Vf)\npar(cex = 1)\ntext(8, 2, \"Hiragana\")\ntext(8, 4, \"Katakana\")\ntext(8, 6, \"Kanji\")\ntext(8, 8, \"English\")",
  "caution": "",
  "status": "unsupported"
@@ -1088,7 +1088,7 @@ export const referenceAdvanced = [
  "name": "plotmath",
  "category": "grDevicesパッケージ",
  "syntax": "plotmath",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1097,7 +1097,7 @@ export const referenceAdvanced = [
  "name": "symbol",
  "category": "grDevicesパッケージ",
  "syntax": "symbol",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1106,7 +1106,7 @@ export const referenceAdvanced = [
  "name": "plain",
  "category": "grDevicesパッケージ",
  "syntax": "plain",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1115,7 +1115,7 @@ export const referenceAdvanced = [
  "name": "bold",
  "category": "grDevicesパッケージ",
  "syntax": "bold",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1124,7 +1124,7 @@ export const referenceAdvanced = [
  "name": "italic",
  "category": "grDevicesパッケージ",
  "syntax": "italic",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1133,7 +1133,7 @@ export const referenceAdvanced = [
  "name": "bolditalic",
  "category": "grDevicesパッケージ",
  "syntax": "bolditalic",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1142,7 +1142,7 @@ export const referenceAdvanced = [
  "name": "bar",
  "category": "grDevicesパッケージ",
  "syntax": "bar",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1151,7 +1151,7 @@ export const referenceAdvanced = [
  "name": "dot",
  "category": "grDevicesパッケージ",
  "syntax": "dot",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1160,7 +1160,7 @@ export const referenceAdvanced = [
  "name": "ring",
  "category": "grDevicesパッケージ",
  "syntax": "ring",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1169,7 +1169,7 @@ export const referenceAdvanced = [
  "name": "widehat",
  "category": "grDevicesパッケージ",
  "syntax": "widehat",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1178,7 +1178,7 @@ export const referenceAdvanced = [
  "name": "widetilde",
  "category": "grDevicesパッケージ",
  "syntax": "widetilde",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1187,7 +1187,7 @@ export const referenceAdvanced = [
  "name": "displaystyle",
  "category": "grDevicesパッケージ",
  "syntax": "displaystyle",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1196,7 +1196,7 @@ export const referenceAdvanced = [
  "name": "textstyle",
  "category": "grDevicesパッケージ",
  "syntax": "textstyle",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1205,7 +1205,7 @@ export const referenceAdvanced = [
  "name": "scriptstyle",
  "category": "grDevicesパッケージ",
  "syntax": "scriptstyle",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1214,7 +1214,7 @@ export const referenceAdvanced = [
  "name": "scriptscriptstyle",
  "category": "grDevicesパッケージ",
  "syntax": "scriptscriptstyle",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1223,7 +1223,7 @@ export const referenceAdvanced = [
  "name": "underline",
  "category": "grDevicesパッケージ",
  "syntax": "underline",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1232,7 +1232,7 @@ export const referenceAdvanced = [
  "name": "phantom",
  "category": "grDevicesパッケージ",
  "syntax": "phantom",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1241,7 +1241,7 @@ export const referenceAdvanced = [
  "name": "over",
  "category": "grDevicesパッケージ",
  "syntax": "over",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1250,7 +1250,7 @@ export const referenceAdvanced = [
  "name": "frac",
  "category": "grDevicesパッケージ",
  "syntax": "frac",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1259,7 +1259,7 @@ export const referenceAdvanced = [
  "name": "atop",
  "category": "grDevicesパッケージ",
  "syntax": "atop",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1268,7 +1268,7 @@ export const referenceAdvanced = [
  "name": "integral",
  "category": "grDevicesパッケージ",
  "syntax": "integral",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1277,7 +1277,7 @@ export const referenceAdvanced = [
  "name": "inf",
  "category": "grDevicesパッケージ",
  "syntax": "inf",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1286,7 +1286,7 @@ export const referenceAdvanced = [
  "name": "sup",
  "category": "grDevicesパッケージ",
  "syntax": "sup",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1295,7 +1295,7 @@ export const referenceAdvanced = [
  "name": "group",
  "category": "grDevicesパッケージ",
  "syntax": "group",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1304,7 +1304,7 @@ export const referenceAdvanced = [
  "name": "bgroup",
  "category": "grDevicesパッケージ",
  "syntax": "bgroup",
- "description": "grDevices パッケージの関数で、公式見出しは「Mathematical Annotation in R」です。【未対応の理由】グラフィックスデバイスやホストのグラフィックス機能に依存するため",
+ "description": "「Mathematical Annotation in R」の plotmath 構文要素です。【未対応の理由】数式組版（plotmath）の構文要素であり、呼び出せる関数ではないため",
  "example": "require(graphics)\n\nx <- seq(-4, 4, length.out = 101)\ny <- cbind(sin(x), cos(x))\nmatplot(x, y, type = \"l\", xaxt = \"n\",\n        main = expression(paste(plain(sin) * phi, \"  and  \",\n                                plain(cos) * phi)),\n        ylab = expression(\"sin\" * phi, \"cos\" * phi), # only 1st is taken\n        xlab = expression(paste(\"Phase Angle \", phi)),\n        col.main = \"blue\")\naxis(1, at = c(-pi, -pi/2, 0, pi/2, pi),\n     labels = expression(-pi, -pi/2, 0, pi/2, pi))\n\n\n## How to combine \"math\" and numeric variables :\nplot(1:10, type=\"n\", xlab=\"\", ylab=\"\", main = \"plot math & numbers\")",
  "caution": "",
  "status": "unsupported"
@@ -1808,7 +1808,7 @@ export const referenceAdvanced = [
  "name": "Adobe_glyphs",
  "category": "toolsパッケージ",
  "syntax": "charset_to_Unicode Adobe_glyphs",
- "description": "tools パッケージの関数で、公式見出しは「Conversion Tables between Character Sets」です。【未対応の理由】パッケージ開発・文書処理のための機能で、ファイルシステムや R セッションの状態に依存するため",
+ "description": "「Conversion Tables between Character Sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "## find Adobe names for ISOLatin2 chars.\nlatin2 <- charset_to_Unicode[, \"ISOLatin2\"]\naUnicode <- as.hexmode(paste0(\"0x\", Adobe_glyphs$unicode))\nkeep <- aUnicode %in% latin2\naUnicode <- aUnicode[keep]\naAdobe <- Adobe_glyphs[keep, 1]\n## first match\naLatin2 <- aAdobe[match(latin2, aUnicode)]\n## all matches\nbLatin2 <- lapply(1:256, function(x) aAdobe[aUnicode == latin2[x]])\nformat(bLatin2, justify = \"none\")",
  "caution": "",
  "status": "unsupported"
@@ -1817,7 +1817,7 @@ export const referenceAdvanced = [
  "name": "charset_to_Unicode",
  "category": "toolsパッケージ",
  "syntax": "charset_to_Unicode Adobe_glyphs",
- "description": "tools パッケージの関数で、公式見出しは「Conversion Tables between Character Sets」です。【未対応の理由】パッケージ開発・文書処理のための機能で、ファイルシステムや R セッションの状態に依存するため",
+ "description": "「Conversion Tables between Character Sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "## find Adobe names for ISOLatin2 chars.\nlatin2 <- charset_to_Unicode[, \"ISOLatin2\"]\naUnicode <- as.hexmode(paste0(\"0x\", Adobe_glyphs$unicode))\nkeep <- aUnicode %in% latin2\naUnicode <- aUnicode[keep]\naAdobe <- Adobe_glyphs[keep, 1]\n## first match\naLatin2 <- aAdobe[match(latin2, aUnicode)]\n## all matches\nbLatin2 <- lapply(1:256, function(x) aAdobe[aUnicode == latin2[x]])\nformat(bLatin2, justify = \"none\")",
  "caution": "",
  "status": "unsupported"
@@ -3005,7 +3005,7 @@ export const referenceAdvanced = [
  "name": "tools-deprecated",
  "category": "toolsパッケージ",
  "syntax": "tools-deprecated",
- "description": "tools パッケージの関数で、公式見出しは「Deprecated Objects in Package tools」です。【未対応の理由】パッケージ開発・文書処理のための機能で、ファイルシステムや R セッションの状態に依存するため",
+ "description": "「Deprecated Objects in Package tools」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "tools-deprecated",
  "caution": "",
  "status": "unsupported"
@@ -3023,7 +3023,7 @@ export const referenceAdvanced = [
  "name": "tools",
  "category": "toolsパッケージ",
  "syntax": "tools",
- "description": "tools パッケージの関数で、公式見出しは「Tools for Package Development」です。【未対応の理由】パッケージ開発・文書処理のための機能で、ファイルシステムや R セッションの状態に依存するため",
+ "description": "「Tools for Package Development」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "tools",
  "caution": "",
  "status": "unsupported"
@@ -3500,7 +3500,7 @@ export const referenceAdvanced = [
  "name": "graphics",
  "category": "graphicsパッケージ",
  "syntax": "graphics",
- "description": "graphics パッケージの関数で、公式見出しは「The R Graphics Package」です。【未対応の理由】作図を行う関数で、描画デバイスと作図状態（par 等）に依存するため",
+ "description": "「The R Graphics Package」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "graphics",
  "caution": "",
  "status": "unsupported"
@@ -4481,7 +4481,7 @@ export const referenceAdvanced = [
  "name": "datasets",
  "category": "datasetsパッケージ",
  "syntax": "datasets",
- "description": "「The R Datasets Package」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
+ "description": "datasets パッケージのドキュメント見出し「The R Datasets Package」（パッケージ概要）です。【未対応の理由】呼び出し可能な関数ではなく、パッケージの説明ドキュメントであるため",
  "example": "datasets",
  "caution": "",
  "status": "unsupported"

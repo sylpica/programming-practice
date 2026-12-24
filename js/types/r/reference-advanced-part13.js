@@ -35,7 +35,7 @@ export const referenceAdvanced = [
  "name": "Alfalfa",
  "category": "nlmeパッケージ",
  "syntax": "Alfalfa",
- "description": "nlme パッケージの関数で、公式見出しは「Split-Plot Experiment on Varieties of Alfalfa」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Split-Plot Experiment on Varieties of Alfalfa」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Alfalfa",
  "caution": "",
  "status": "unsupported"
@@ -44,7 +44,7 @@ export const referenceAdvanced = [
  "name": "Assay",
  "category": "nlmeパッケージ",
  "syntax": "Assay",
- "description": "nlme パッケージの関数で、公式見出しは「Bioassay on Cell Culture Plate」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Bioassay on Cell Culture Plate」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Assay",
  "caution": "",
  "status": "unsupported"
@@ -53,7 +53,7 @@ export const referenceAdvanced = [
  "name": "BodyWeight",
  "category": "nlmeパッケージ",
  "syntax": "BodyWeight",
- "description": "nlme パッケージの関数で、公式見出しは「Rat weight over time for different diets」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Rat weight over time for different diets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "BodyWeight",
  "caution": "",
  "status": "unsupported"
@@ -62,7 +62,7 @@ export const referenceAdvanced = [
  "name": "Cefamandole",
  "category": "nlmeパッケージ",
  "syntax": "Cefamandole",
- "description": "nlme パッケージの関数で、公式見出しは「Pharmacokinetics of Cefamandole」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Pharmacokinetics of Cefamandole」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "plot(Cefamandole)\nfm1 <- nlsList(SSbiexp, data = Cefamandole)\nsummary(fm1)",
  "caution": "",
  "status": "unsupported"
@@ -107,7 +107,7 @@ export const referenceAdvanced = [
  "name": "Dialyzer",
  "category": "nlmeパッケージ",
  "syntax": "Dialyzer",
- "description": "nlme パッケージの関数で、公式見出しは「High-Flux Hemodialyzer」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「High-Flux Hemodialyzer」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Dialyzer",
  "caution": "",
  "status": "unsupported"
@@ -206,7 +206,7 @@ export const referenceAdvanced = [
  "name": "Earthquake",
  "category": "nlmeパッケージ",
  "syntax": "Earthquake",
- "description": "nlme パッケージの関数で、公式見出しは「Earthquake Intensity」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Earthquake Intensity」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Earthquake",
  "caution": "",
  "status": "unsupported"
@@ -242,7 +242,7 @@ export const referenceAdvanced = [
  "name": "Fatigue",
  "category": "nlmeパッケージ",
  "syntax": "Fatigue",
- "description": "nlme パッケージの関数で、公式見出しは「Cracks caused by metal fatigue」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Cracks caused by metal fatigue」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Fatigue",
  "caution": "",
  "status": "unsupported"
@@ -251,7 +251,7 @@ export const referenceAdvanced = [
  "name": "Gasoline",
  "category": "nlmeパッケージ",
  "syntax": "Gasoline",
- "description": "nlme パッケージの関数で、公式見出しは「Refinery yield of gasoline」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Refinery yield of gasoline」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Gasoline",
  "caution": "",
  "status": "unsupported"
@@ -260,7 +260,7 @@ export const referenceAdvanced = [
  "name": "Glucose",
  "category": "nlmeパッケージ",
  "syntax": "Glucose",
- "description": "nlme パッケージの関数で、公式見出しは「Glucose levels over time」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Glucose levels over time」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Glucose",
  "caution": "",
  "status": "unsupported"
@@ -269,7 +269,7 @@ export const referenceAdvanced = [
  "name": "Glucose2",
  "category": "nlmeパッケージ",
  "syntax": "Glucose2",
- "description": "nlme パッケージの関数で、公式見出しは「Glucose Levels Following Alcohol Ingestion」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Glucose Levels Following Alcohol Ingestion」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Glucose2",
  "caution": "",
  "status": "unsupported"
@@ -278,7 +278,7 @@ export const referenceAdvanced = [
  "name": "Gun",
  "category": "nlmeパッケージ",
  "syntax": "Gun",
- "description": "nlme パッケージの関数で、公式見出しは「Methods for firing naval guns」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Methods for firing naval guns」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Gun",
  "caution": "",
  "status": "unsupported"
@@ -287,7 +287,7 @@ export const referenceAdvanced = [
  "name": "IGF",
  "category": "nlmeパッケージ",
  "syntax": "IGF",
- "description": "nlme パッケージの関数で、公式見出しは「Radioimmunoassay of IGF-I Protein」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Radioimmunoassay of IGF-I Protein」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "IGF",
  "caution": "",
  "status": "unsupported"
@@ -512,7 +512,7 @@ export const referenceAdvanced = [
  "name": "Machines",
  "category": "nlmeパッケージ",
  "syntax": "Machines",
- "description": "nlme パッケージの関数で、公式見出しは「Productivity Scores for Machines and Workers」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Productivity Scores for Machines and Workers」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Machines",
  "caution": "",
  "status": "unsupported"
@@ -521,7 +521,7 @@ export const referenceAdvanced = [
  "name": "MathAchSchool",
  "category": "nlmeパッケージ",
  "syntax": "MathAchSchool",
- "description": "nlme パッケージの関数で、公式見出しは「School demographic data for MathAchieve」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「School demographic data for MathAchieve」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "MathAchSchool",
  "caution": "",
  "status": "unsupported"
@@ -530,7 +530,7 @@ export const referenceAdvanced = [
  "name": "MathAchieve",
  "category": "nlmeパッケージ",
  "syntax": "MathAchieve",
- "description": "nlme パッケージの関数で、公式見出しは「Mathematics achievement scores」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Mathematics achievement scores」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "summary(MathAchieve)",
  "caution": "",
  "status": "unsupported"
@@ -575,7 +575,7 @@ export const referenceAdvanced = [
  "name": "Meat",
  "category": "nlmeパッケージ",
  "syntax": "Meat",
- "description": "nlme パッケージの関数で、公式見出しは「Tenderness of meat」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Tenderness of meat」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Meat",
  "caution": "",
  "status": "unsupported"
@@ -584,7 +584,7 @@ export const referenceAdvanced = [
  "name": "Milk",
  "category": "nlmeパッケージ",
  "syntax": "Milk",
- "description": "nlme パッケージの関数で、公式見出しは「Protein content of cows' milk」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Protein content of cows' milk」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Milk",
  "caution": "",
  "status": "unsupported"
@@ -593,7 +593,7 @@ export const referenceAdvanced = [
  "name": "Muscle",
  "category": "nlmeパッケージ",
  "syntax": "Muscle",
- "description": "nlme パッケージの関数で、公式見出しは「Contraction of heart muscle sections」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Contraction of heart muscle sections」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Muscle",
  "caution": "",
  "status": "unsupported"
@@ -692,7 +692,7 @@ export const referenceAdvanced = [
  "name": "Nitrendipene",
  "category": "nlmeパッケージ",
  "syntax": "Nitrendipene",
- "description": "nlme パッケージの関数で、公式見出しは「Assay of nitrendipene」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Assay of nitrendipene」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Nitrendipene",
  "caution": "",
  "status": "unsupported"
@@ -701,7 +701,7 @@ export const referenceAdvanced = [
  "name": "Oats",
  "category": "nlmeパッケージ",
  "syntax": "Oats",
- "description": "nlme パッケージの関数で、公式見出しは「Split-plot Experiment on Varieties of Oats」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Split-plot Experiment on Varieties of Oats」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Oats",
  "caution": "",
  "status": "unsupported"
@@ -710,7 +710,7 @@ export const referenceAdvanced = [
  "name": "Orthodont",
  "category": "nlmeパッケージ",
  "syntax": "Orthodont",
- "description": "nlme パッケージの関数で、公式見出しは「Growth curve data on an orthdontic measurement」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Growth curve data on an orthdontic measurement」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "formula(Orthodont)\nplot(Orthodont)",
  "caution": "",
  "status": "unsupported"
@@ -719,7 +719,7 @@ export const referenceAdvanced = [
  "name": "Ovary",
  "category": "nlmeパッケージ",
  "syntax": "Ovary",
- "description": "nlme パッケージの関数で、公式見出しは「Counts of Ovarian Follicles」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Counts of Ovarian Follicles」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Ovary",
  "caution": "",
  "status": "unsupported"
@@ -728,7 +728,7 @@ export const referenceAdvanced = [
  "name": "Oxboys",
  "category": "nlmeパッケージ",
  "syntax": "Oxboys",
- "description": "nlme パッケージの関数で、公式見出しは「Heights of Boys in Oxford」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Heights of Boys in Oxford」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Oxboys",
  "caution": "",
  "status": "unsupported"
@@ -737,7 +737,7 @@ export const referenceAdvanced = [
  "name": "Oxide",
  "category": "nlmeパッケージ",
  "syntax": "Oxide",
- "description": "nlme パッケージの関数で、公式見出しは「Variability in Semiconductor Manufacturing」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Variability in Semiconductor Manufacturing」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Oxide",
  "caution": "",
  "status": "unsupported"
@@ -746,7 +746,7 @@ export const referenceAdvanced = [
  "name": "PBG",
  "category": "nlmeパッケージ",
  "syntax": "PBG",
- "description": "nlme パッケージの関数で、公式見出しは「Effect of Phenylbiguanide on Blood Pressure」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Effect of Phenylbiguanide on Blood Pressure」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "PBG",
  "caution": "",
  "status": "unsupported"
@@ -755,7 +755,7 @@ export const referenceAdvanced = [
  "name": "Phenobarb",
  "category": "nlmeパッケージ",
  "syntax": "Phenobarb",
- "description": "nlme パッケージの関数で、公式見出しは「Phenobarbitol Kinetics」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Phenobarbitol Kinetics」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Phenobarb",
  "caution": "",
  "status": "unsupported"
@@ -764,7 +764,7 @@ export const referenceAdvanced = [
  "name": "Pixel",
  "category": "nlmeパッケージ",
  "syntax": "Pixel",
- "description": "nlme パッケージの関数で、公式見出しは「X-ray pixel intensities over time」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「X-ray pixel intensities over time」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "fm1 <- lme(pixel ~ day + I(day^2), data = Pixel,\n           random = list(Dog = ~ day, Side = ~ 1))\nsummary(fm1)\nVarCorr(fm1)",
  "caution": "",
  "status": "unsupported"
@@ -773,7 +773,7 @@ export const referenceAdvanced = [
  "name": "Quinidine",
  "category": "nlmeパッケージ",
  "syntax": "Quinidine",
- "description": "nlme パッケージの関数で、公式見出しは「Quinidine Kinetics」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Quinidine Kinetics」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Quinidine",
  "caution": "",
  "status": "unsupported"
@@ -782,7 +782,7 @@ export const referenceAdvanced = [
  "name": "Rail",
  "category": "nlmeパッケージ",
  "syntax": "Rail",
- "description": "nlme パッケージの関数で、公式見出しは「Evaluation of Stress in Railway Rails」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Evaluation of Stress in Railway Rails」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Rail",
  "caution": "",
  "status": "unsupported"
@@ -791,7 +791,7 @@ export const referenceAdvanced = [
  "name": "RatPupWeight",
  "category": "nlmeパッケージ",
  "syntax": "RatPupWeight",
- "description": "nlme パッケージの関数で、公式見出しは「The weight of rat pups」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「The weight of rat pups」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "RatPupWeight",
  "caution": "",
  "status": "unsupported"
@@ -800,7 +800,7 @@ export const referenceAdvanced = [
  "name": "Relaxin",
  "category": "nlmeパッケージ",
  "syntax": "Relaxin",
- "description": "nlme パッケージの関数で、公式見出しは「Assay for Relaxin」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Assay for Relaxin」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Relaxin",
  "caution": "",
  "status": "unsupported"
@@ -809,7 +809,7 @@ export const referenceAdvanced = [
  "name": "Remifentanil",
  "category": "nlmeパッケージ",
  "syntax": "data(\"Remifentanil\", package = \"nlme\")",
- "description": "nlme パッケージの関数で、公式見出しは「Pharmacokinetics of Remifentanil」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Pharmacokinetics of Remifentanil」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "plot(Remifentanil, type = \"l\", lwd = 2) # shows the 65 patients' remi profiles\n\n## The same on  log-log  scale  (*more* sensible for modeling ?):\nplot(Remifentanil, type = \"l\", lwd = 2, scales = list(log=TRUE))\n\nstr(Remifentanil)\nsummary(Remifentanil)\n\nplot(xtabs(~Subject, Remifentanil))\nsummary(unclass(table(Remifentanil$Subject)))\n## between 20 and 54 measurements per patient (median: 24; mean: 32.42)\n\n## Only first measurement of each patient :\ndim(Remi.1 <- Remifentanil[!duplicated(Remifentanil[,\"ID\"]),]) #  65 x 12\n",
  "caution": "",
  "status": "unsupported"
@@ -818,7 +818,7 @@ export const referenceAdvanced = [
  "name": "Soybean",
  "category": "nlmeパッケージ",
  "syntax": "Soybean",
- "description": "nlme パッケージの関数で、公式見出しは「Growth of soybean plants」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Growth of soybean plants」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "summary(fm1 <- nlsList(SSlogis, data = Soybean))",
  "caution": "",
  "status": "unsupported"
@@ -827,7 +827,7 @@ export const referenceAdvanced = [
  "name": "Spruce",
  "category": "nlmeパッケージ",
  "syntax": "Spruce",
- "description": "nlme パッケージの関数で、公式見出しは「Growth of Spruce Trees」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Growth of Spruce Trees」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Spruce",
  "caution": "",
  "status": "unsupported"
@@ -836,7 +836,7 @@ export const referenceAdvanced = [
  "name": "Tetracycline1",
  "category": "nlmeパッケージ",
  "syntax": "Tetracycline1",
- "description": "nlme パッケージの関数で、公式見出しは「Pharmacokinetics of tetracycline」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Pharmacokinetics of tetracycline」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Tetracycline1",
  "caution": "",
  "status": "unsupported"
@@ -845,7 +845,7 @@ export const referenceAdvanced = [
  "name": "Tetracycline2",
  "category": "nlmeパッケージ",
  "syntax": "Tetracycline2",
- "description": "nlme パッケージの関数で、公式見出しは「Pharmacokinetics of tetracycline」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Pharmacokinetics of tetracycline」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Tetracycline2",
  "caution": "",
  "status": "unsupported"
@@ -989,7 +989,7 @@ export const referenceAdvanced = [
  "name": "Wafer",
  "category": "nlmeパッケージ",
  "syntax": "Wafer",
- "description": "nlme パッケージの関数で、公式見出しは「Modeling of Analog MOS Circuits」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Modeling of Analog MOS Circuits」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Wafer",
  "caution": "",
  "status": "unsupported"
@@ -998,7 +998,7 @@ export const referenceAdvanced = [
  "name": "Wheat",
  "category": "nlmeパッケージ",
  "syntax": "Wheat",
- "description": "nlme パッケージの関数で、公式見出しは「Yields by growing conditions」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Yields by growing conditions」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Wheat",
  "caution": "",
  "status": "unsupported"
@@ -1007,7 +1007,7 @@ export const referenceAdvanced = [
  "name": "Wheat2",
  "category": "nlmeパッケージ",
  "syntax": "Wheat2",
- "description": "nlme パッケージの関数で、公式見出しは「Wheat Yield Trials」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Wheat Yield Trials」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "Wheat2",
  "caution": "",
  "status": "unsupported"
@@ -1151,7 +1151,7 @@ export const referenceAdvanced = [
  "name": "bdf",
  "category": "nlmeパッケージ",
  "syntax": "data(bdf)",
- "description": "nlme パッケージの関数で、公式見出しは「Language scores」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Language scores」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "summary(bdf)\n\n## More examples, including lme() fits  reproducing parts in the above\n## book, are available in the R script files\nsystem.file(\"mlbook\", \"ch04.R\", package =\"nlme\") # and\nsystem.file(\"mlbook\", \"ch05.R\", package =\"nlme\")",
  "caution": "",
  "status": "unsupported"
@@ -1754,7 +1754,7 @@ export const referenceAdvanced = [
  "name": "corClasses",
  "category": "nlmeパッケージ",
  "syntax": "corClasses",
- "description": "nlme パッケージの関数で、公式見出しは「Correlation Structure Classes」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Correlation Structure Classes」のクラス一覧トピックです。【未対応の理由】オブジェクトのクラス一覧を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "corClasses",
  "caution": "",
  "status": "unsupported"
@@ -1763,7 +1763,7 @@ export const referenceAdvanced = [
  "name": "corStruct",
  "category": "nlmeパッケージ",
  "syntax": "corStruct",
- "description": "nlme パッケージの関数で、公式見出しは「Correlation Structure Classes」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Correlation Structure Classes」のクラス一覧トピックです。【未対応の理由】オブジェクトのクラス一覧を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "corStruct",
  "caution": "",
  "status": "unsupported"
@@ -2087,7 +2087,7 @@ export const referenceAdvanced = [
  "name": "ergoStool",
  "category": "nlmeパッケージ",
  "syntax": "ergoStool",
- "description": "nlme パッケージの関数で、公式見出しは「Ergometrics experiment with stool types」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Ergometrics experiment with stool types」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "fm1 <-\n   lme(effort ~ Type, data = ergoStool, random = ~ 1 | Subject)\nanova( fm1 )",
  "caution": "",
  "status": "unsupported"
@@ -2573,7 +2573,7 @@ export const referenceAdvanced = [
  "name": "glsObject",
  "category": "nlmeパッケージ",
  "syntax": "glsObject",
- "description": "nlme パッケージの関数で、公式見出しは「Fitted gls Object」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Fitted gls Object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "glsObject",
  "caution": "",
  "status": "unsupported"
@@ -2609,7 +2609,7 @@ export const referenceAdvanced = [
  "name": "gnlsObject",
  "category": "nlmeパッケージ",
  "syntax": "gnlsObject",
- "description": "nlme パッケージの関数で、公式見出しは「Fitted gnls Object」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Fitted gnls Object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "gnlsObject",
  "caution": "",
  "status": "unsupported"
@@ -2888,7 +2888,7 @@ export const referenceAdvanced = [
  "name": "lmeObject",
  "category": "nlmeパッケージ",
  "syntax": "lmeObject",
- "description": "nlme パッケージの関数で、公式見出しは「Fitted lme Object」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Fitted lme Object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "lmeObject",
  "caution": "",
  "status": "unsupported"
@@ -3248,7 +3248,7 @@ export const referenceAdvanced = [
  "name": "nlmeObject",
  "category": "nlmeパッケージ",
  "syntax": "nlmeObject",
- "description": "nlme パッケージの関数で、公式見出しは「Fitted nlme Object」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Fitted nlme Object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "nlmeObject",
  "caution": "",
  "status": "unsupported"
@@ -3338,7 +3338,7 @@ export const referenceAdvanced = [
  "name": "pdClasses",
  "category": "nlmeパッケージ",
  "syntax": "pdClasses",
- "description": "nlme パッケージの関数で、公式見出しは「Positive-Definite Matrix Classes」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Positive-Definite Matrix Classes」のクラス一覧トピックです。【未対応の理由】オブジェクトのクラス一覧を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "pdClasses",
  "caution": "",
  "status": "unsupported"
@@ -3644,7 +3644,7 @@ export const referenceAdvanced = [
  "name": "pdMatrix.reStruct",
  "category": "nlmeパッケージ",
  "syntax": "pdMatrixreStruct(object, factor)",
- "description": "nlme パッケージの関数で、公式見出しは「Extract Matrix or Square-Root Factor from Components of an\n  reStruct Object」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "nlme パッケージの関数で、公式見出しは「Extract Matrix or Square-Root Factor from Components of an reStruct Object」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
  "example": "rs1 <- reStruct(pdSymm(diag(3), ~age+Sex, data = Orthodont))\npdMatrix(rs1)",
  "caution": "",
  "status": "unsupported"
@@ -4751,7 +4751,7 @@ export const referenceAdvanced = [
  "name": "varClasses",
  "category": "nlmeパッケージ",
  "syntax": "varClasses",
- "description": "nlme パッケージの関数で、公式見出しは「Variance Function Classes」です。【未対応の理由】適合済みモデル／グループ化データのオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Variance Function Classes」のクラス一覧トピックです。【未対応の理由】オブジェクトのクラス一覧を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "varClasses",
  "caution": "",
  "status": "unsupported"
@@ -5219,7 +5219,7 @@ export const referenceAdvanced = [
  "name": "leukemia",
  "category": "survivalパッケージ",
  "syntax": "aml leukemia data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Acute Myelogenous Leukemia survival data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Acute Myelogenous Leukemia survival data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "leukemia",
  "caution": "",
  "status": "unsupported"
@@ -5282,7 +5282,7 @@ export const referenceAdvanced = [
  "name": "bladder",
  "category": "survivalパッケージ",
  "syntax": "bladder1 bladder bladder2 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Bladder Cancer Recurrences」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Bladder Cancer Recurrences」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "bladder",
  "caution": "",
  "status": "unsupported"
@@ -5291,7 +5291,7 @@ export const referenceAdvanced = [
  "name": "bladder1",
  "category": "survivalパッケージ",
  "syntax": "bladder1 bladder bladder2 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Bladder Cancer Recurrences」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Bladder Cancer Recurrences」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "bladder1",
  "caution": "",
  "status": "unsupported"
@@ -5300,7 +5300,7 @@ export const referenceAdvanced = [
  "name": "bladder2",
  "category": "survivalパッケージ",
  "syntax": "bladder1 bladder bladder2 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Bladder Cancer Recurrences」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Bladder Cancer Recurrences」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "bladder2",
  "caution": "",
  "status": "unsupported"
@@ -5363,7 +5363,7 @@ export const referenceAdvanced = [
  "name": "cgd",
  "category": "survivalパッケージ",
  "syntax": "cgd data(cgd)",
- "description": "survival パッケージの関数で、公式見出しは「Chronic Granulotamous Disease data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Chronic Granulotamous Disease data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "cgd",
  "caution": "",
  "status": "unsupported"
@@ -5372,7 +5372,7 @@ export const referenceAdvanced = [
  "name": "cgd.raw",
  "category": "survivalパッケージ",
  "syntax": "cgd data(cgd)",
- "description": "survival パッケージの関数で、公式見出しは「Chronic Granulotamous Disease data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Chronic Granulotamous Disease data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "cgd.raw",
  "caution": "",
  "status": "unsupported"
@@ -5381,7 +5381,7 @@ export const referenceAdvanced = [
  "name": "cgd0",
  "category": "survivalパッケージ",
  "syntax": "cgd0",
- "description": "survival パッケージの関数で、公式見出しは「Chronic Granulotomous Disease data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Chronic Granulotomous Disease data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "cgd0",
  "caution": "",
  "status": "unsupported"
@@ -5498,7 +5498,7 @@ export const referenceAdvanced = [
  "name": "print.cox.zph",
  "category": "survivalパッケージ",
  "syntax": "cox.zph(fit, transform=\"km\", terms=TRUE, singledf=FALSE, global=TRUE)",
- "description": "survival パッケージの関数で、公式見出しは「Test the Proportional Hazards Assumption of a Cox Regression」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Test the Proportional Hazards Assumption of a Cox Regression」です。【未対応の理由】cox.zph オブジェクト（Cox 回帰の比例ハザード性検定の結果）を前提とするため",
  "example": "fit <- coxph(Surv(futime, fustat) ~ age + ecog.ps,  \n             data=ovarian) \ntemp <- cox.zph(fit) \nprint(temp)                  # display the results \nplot(temp)                   # plot curves",
  "caution": "",
  "status": "unsupported"
@@ -5516,7 +5516,7 @@ export const referenceAdvanced = [
  "name": "print.coxph.null",
  "category": "survivalパッケージ",
  "syntax": "coxph(formula, data=, weights, subset, na.action, init, control, ties=c(\"efron\",\"breslow\",\"exact\"), singular.ok=TRUE, robust, model=FALSE, x=FALSE, y=TRUE, tt, method=ties, id, cluster, istate, statedata, nocenter=c(-1, 0, 1), ...)",
- "description": "survival パッケージの関数で、公式見出しは「Fit Proportional Hazards Regression Model」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Fit Proportional Hazards Regression Model」です。【未対応の理由】coxph オブジェクト（帰無モデル：共変量なしの Cox モデル適合結果）を前提とするため",
  "example": "# Create the simplest test data set \ntest1 <- list(time=c(4,3,1,1,2,2,3), \n              status=c(1,1,1,0,1,1,0), \n              x=c(0,2,1,1,1,0,0), \n              sex=c(0,0,0,0,1,1,1)) \n# Fit a stratified model \ncoxph(Surv(time, status) ~ x + strata(sex), test1) \n# Create a simple data set for a time-dependent model \ntest2 <- list(start=c(1,2,5,2,1,7,3,4,8,8), \n              stop=c(2,3,6,7,8,9,9,9,14,17), \n              event=c(1,1,1,1,1,1,1,0,0,0), \n              x=c(1,0,0,1,0,1,1,1,0,0)) \nsummary(coxph(Surv(start, stop, event) ~ x, test2)) \n\n#",
  "caution": "",
  "status": "unsupported"
@@ -5525,7 +5525,7 @@ export const referenceAdvanced = [
  "name": "print.coxph.penal",
  "category": "survivalパッケージ",
  "syntax": "coxph(formula, data=, weights, subset, na.action, init, control, ties=c(\"efron\",\"breslow\",\"exact\"), singular.ok=TRUE, robust, model=FALSE, x=FALSE, y=TRUE, tt, method=ties, id, cluster, istate, statedata, nocenter=c(-1, 0, 1), ...)",
- "description": "survival パッケージの関数で、公式見出しは「Fit Proportional Hazards Regression Model」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Fit Proportional Hazards Regression Model」です。【未対応の理由】coxph オブジェクト（ペナルティ付き Cox モデル適合結果）を前提とするため",
  "example": "# Create the simplest test data set \ntest1 <- list(time=c(4,3,1,1,2,2,3), \n              status=c(1,1,1,0,1,1,0), \n              x=c(0,2,1,1,1,0,0), \n              sex=c(0,0,0,0,1,1,1)) \n# Fit a stratified model \ncoxph(Surv(time, status) ~ x + strata(sex), test1) \n# Create a simple data set for a time-dependent model \ntest2 <- list(start=c(1,2,5,2,1,7,3,4,8,8), \n              stop=c(2,3,6,7,8,9,9,9,14,17), \n              event=c(1,1,1,1,1,1,1,0,0,0), \n              x=c(1,0,0,1,0,1,1,1,0,0)) \nsummary(coxph(Surv(start, stop, event) ~ x, test2)) \n\n#",
  "caution": "",
  "status": "unsupported"
@@ -5597,7 +5597,7 @@ export const referenceAdvanced = [
  "name": "print.coxph",
  "category": "survivalパッケージ",
  "syntax": "print.coxph",
- "description": "survival パッケージの関数で、公式見出しは「Proportional Hazards Regression Object」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Proportional Hazards Regression Object」です。【未対応の理由】coxph オブジェクト（Cox 比例ハザードモデルの適合結果）を前提とするため",
  "example": "print.coxph",
  "caution": "",
  "status": "unsupported"
@@ -5633,7 +5633,7 @@ export const referenceAdvanced = [
  "name": "diabetic",
  "category": "survivalパッケージ",
  "syntax": "diabetic data(diabetic, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Ddiabetic retinopathy」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Ddiabetic retinopathy」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# juvenile diabetes is defined as and age less than 20\njuvenile <- 1*(diabetic$age < 20)\ncoxph(Surv(time, status) ~ trt + juvenile, cluster= id,\n            data= diabetic)",
  "caution": "",
  "status": "unsupported"
@@ -5687,7 +5687,7 @@ export const referenceAdvanced = [
  "name": "flchain",
  "category": "survivalパッケージ",
  "syntax": "flchain data(flchain, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Assay of serum free light chain for 7874 subjects.」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Assay of serum free light chain for 7874 subjects.」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "data(flchain)\nage.grp <-  cut(flchain$age, c(49,54, 59,64, 69,74,79, 89, 110),\n               labels= paste(c(50,55,60,65,70,75,80,90),\n                             c(54,59,64,69,74,79,89,109), sep='-'))\ntable(flchain$sex, age.grp)",
  "caution": "",
  "status": "unsupported"
@@ -5732,7 +5732,7 @@ export const referenceAdvanced = [
  "name": "gbsg",
  "category": "survivalパッケージ",
  "syntax": "gbsg data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Breast cancer data sets used in Royston and Altman (2013)」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Breast cancer data sets used in Royston and Altman (2013)」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "gbsg",
  "caution": "",
  "status": "unsupported"
@@ -5741,7 +5741,7 @@ export const referenceAdvanced = [
  "name": "jasa1",
  "category": "survivalパッケージ",
  "syntax": "heart data(heart, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Stanford Heart Transplant data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Stanford Heart Transplant data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "jasa1",
  "caution": "",
  "status": "unsupported"
@@ -5750,7 +5750,7 @@ export const referenceAdvanced = [
  "name": "jasa",
  "category": "survivalパッケージ",
  "syntax": "heart data(heart, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Stanford Heart Transplant data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Stanford Heart Transplant data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "jasa",
  "caution": "",
  "status": "unsupported"
@@ -5759,7 +5759,7 @@ export const referenceAdvanced = [
  "name": "heart",
  "category": "survivalパッケージ",
  "syntax": "heart data(heart, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Stanford Heart Transplant data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Stanford Heart Transplant data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "heart",
  "caution": "",
  "status": "unsupported"
@@ -5768,7 +5768,7 @@ export const referenceAdvanced = [
  "name": "hoel",
  "category": "survivalパッケージ",
  "syntax": "data(\"cancer\")",
- "description": "survival パッケージの関数で、公式見出しは「Mouse cancer data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Mouse cancer data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "hsurv <- survfit(Surv(days, outcome) ~ trt, data = hoel, id= id)\nplot(hsurv, lty=1:2, col=rep(1:3, each=2), lwd=2, xscale=30.5,\n      xlab=\"Months\", ylab= \"Death\")\nlegend(\"topleft\", c(\"Lymphoma control\", \"Lymphoma germ free\",\n                    \"Sarcoma control\", \"Sarcoma germ free\",\n                    \"Other control\", \"Other germ free\"),\n       col=rep(1:3, each=2), lty=1:2, lwd=2, bty='n')\nhfit <- coxph(Surv(days, outcome) ~ trt, data= hoel, id = id)",
  "caution": "",
  "status": "unsupported"
@@ -5867,7 +5867,7 @@ export const referenceAdvanced = [
  "name": "logan",
  "category": "survivalパッケージ",
  "syntax": "logan data(logan, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Data from the 1972-78 GSS data used by Logan」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Data from the 1972-78 GSS data used by Logan」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "logan",
  "caution": "",
  "status": "unsupported"
@@ -5876,7 +5876,7 @@ export const referenceAdvanced = [
  "name": "cancer",
  "category": "survivalパッケージ",
  "syntax": "lung data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「NCCTG Lung Cancer Data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「NCCTG Lung Cancer Data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "cancer",
  "caution": "",
  "status": "unsupported"
@@ -5885,7 +5885,7 @@ export const referenceAdvanced = [
  "name": "lung",
  "category": "survivalパッケージ",
  "syntax": "lung data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「NCCTG Lung Cancer Data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「NCCTG Lung Cancer Data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "lung",
  "caution": "",
  "status": "unsupported"
@@ -5894,7 +5894,7 @@ export const referenceAdvanced = [
  "name": "mgus",
  "category": "survivalパッケージ",
  "syntax": "mgus mgus1 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Monoclonal gammopathy data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Monoclonal gammopathy data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Create the competing risk curves for time to first of death or PCM\nsfit <- survfit(Surv(start, stop, event) ~ sex, mgus1, id=id,\n                subset=(enum==1))\nprint(sfit)  # the order of printout is the order in which they plot\n\nplot(sfit, xscale=365.25, lty=c(2,2,1,1), col=c(1,2,1,2),\n     xlab=\"Years after MGUS detection\", ylab=\"Proportion\")\nlegend(0, .8, c(\"Death/male\", \"Death/female\", \"PCM/male\", \"PCM/female\"),\n       lty=c(1,1,2,2), col=c(2,1,2,1), bty='n')\n\ntitle(\"Curves for the first of plasma cell malignancy or death\")",
  "caution": "",
  "status": "unsupported"
@@ -5903,7 +5903,7 @@ export const referenceAdvanced = [
  "name": "mgus1",
  "category": "survivalパッケージ",
  "syntax": "mgus mgus1 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Monoclonal gammopathy data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Monoclonal gammopathy data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Create the competing risk curves for time to first of death or PCM\nsfit <- survfit(Surv(start, stop, event) ~ sex, mgus1, id=id,\n                subset=(enum==1))\nprint(sfit)  # the order of printout is the order in which they plot\n\nplot(sfit, xscale=365.25, lty=c(2,2,1,1), col=c(1,2,1,2),\n     xlab=\"Years after MGUS detection\", ylab=\"Proportion\")\nlegend(0, .8, c(\"Death/male\", \"Death/female\", \"PCM/male\", \"PCM/female\"),\n       lty=c(1,1,2,2), col=c(2,1,2,1), bty='n')\n\ntitle(\"Curves for the first of plasma cell malignancy or death\")",
  "caution": "",
  "status": "unsupported"
@@ -5912,7 +5912,7 @@ export const referenceAdvanced = [
  "name": "mgus2",
  "category": "survivalパッケージ",
  "syntax": "mgus2 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Monoclonal gammopathy data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Monoclonal gammopathy data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "mgus2",
  "caution": "",
  "status": "unsupported"
@@ -5939,7 +5939,7 @@ export const referenceAdvanced = [
  "name": "myeloid",
  "category": "survivalパッケージ",
  "syntax": "myeloid data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Acute myeloid leukemia」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Acute myeloid leukemia」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "coxph(Surv(futime, death) ~ trt + flt3, data=myeloid)\n# See the mstate vignette for a more complete analysis",
  "caution": "",
  "status": "unsupported"
@@ -5948,7 +5948,7 @@ export const referenceAdvanced = [
  "name": "myeloma",
  "category": "survivalパッケージ",
  "syntax": "myeloma data(\"cancer\", package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Survival times of patients with multiple myeloma」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Survival times of patients with multiple myeloma」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Incorrect survival curve, which ignores left truncation\nfit1 <- survfit(Surv(futime, death) ~ 1, myeloma)\n# Correct curve\nfit2 <- survfit(Surv(entry, futime, death) ~1, myeloma)",
  "caution": "",
  "status": "unsupported"
@@ -5957,7 +5957,7 @@ export const referenceAdvanced = [
  "name": "nafld1",
  "category": "survivalパッケージ",
  "syntax": "nafld1 nafld2 nafld3 data(nafld, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Non-alcohol fatty liver disease」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Non-alcohol fatty liver disease」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "nafld1",
  "caution": "",
  "status": "unsupported"
@@ -5966,7 +5966,7 @@ export const referenceAdvanced = [
  "name": "nafld2",
  "category": "survivalパッケージ",
  "syntax": "nafld1 nafld2 nafld3 data(nafld, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Non-alcohol fatty liver disease」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Non-alcohol fatty liver disease」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "nafld2",
  "caution": "",
  "status": "unsupported"
@@ -5975,7 +5975,7 @@ export const referenceAdvanced = [
  "name": "nafld3",
  "category": "survivalパッケージ",
  "syntax": "nafld1 nafld2 nafld3 data(nafld, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Non-alcohol fatty liver disease」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Non-alcohol fatty liver disease」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "nafld3",
  "caution": "",
  "status": "unsupported"
@@ -5984,7 +5984,7 @@ export const referenceAdvanced = [
  "name": "neardate",
  "category": "survivalパッケージ",
  "syntax": "neardate(id1, id2, y1, y2, best = c(\"after\", \"prior\"), nomatch = NA_integer_)",
- "description": "survival パッケージの関数で、公式見出しは「Find the index of the closest value in data set 2, for each entry in\n  data set one.」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Find the index of the closest value in data set 2, for each entry in data set one.」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
  "example": "data1 <- data.frame(id = 1:10,\n                    entry.dt = as.Date(paste(\"2011\", 1:10, \"5\", sep='-')))\ntemp1 <- c(1,4,5,1,3,6,9, 2,7,8,12,4,6,7,10,12,3)\ndata2 <- data.frame(id = c(1,1,1,2,2,4,4,5,5,5,6,8,8,9,10,10,12),\n                    lab.dt = as.Date(paste(\"2011\", temp1, \"1\", sep='-')),\n                    chol = round(runif(17, 130, 280)))\n\n#first cholesterol on or after enrollment\nindx1 <- neardate(data1$id, data2$id, data1$entry.dt, data2$lab.dt)\ndata2[indx1, \"chol\"]\n\n# Closest one, either before or after. \n# ",
  "caution": "",
  "status": "unsupported"
@@ -6002,7 +6002,7 @@ export const referenceAdvanced = [
  "name": "nwtco",
  "category": "survivalパッケージ",
  "syntax": "nwtco data(nwtco, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Data from the National Wilm's Tumor Study」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Data from the National Wilm's Tumor Study」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "with(nwtco, table(instit,histol))\nanova(coxph(Surv(edrel,rel)~histol+instit,data=nwtco))\nanova(coxph(Surv(edrel,rel)~instit+histol,data=nwtco))",
  "caution": "",
  "status": "unsupported"
@@ -6011,7 +6011,7 @@ export const referenceAdvanced = [
  "name": "ovarian",
  "category": "survivalパッケージ",
  "syntax": "ovarian data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Ovarian Cancer Survival Data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Ovarian Cancer Survival Data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "ovarian",
  "caution": "",
  "status": "unsupported"
@@ -6020,7 +6020,7 @@ export const referenceAdvanced = [
  "name": "pbc",
  "category": "survivalパッケージ",
  "syntax": "pbc data(pbc, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Mayo Clinic Primary Biliary Cholangitis Data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Mayo Clinic Primary Biliary Cholangitis Data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "pbc",
  "caution": "",
  "status": "unsupported"
@@ -6029,7 +6029,7 @@ export const referenceAdvanced = [
  "name": "pbcseq",
  "category": "survivalパッケージ",
  "syntax": "pbcseq data(pbc, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Mayo Clinic Primary Biliary Cirrhosis, sequential data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Mayo Clinic Primary Biliary Cirrhosis, sequential data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Create the start-stop-event triplet needed for coxph\nfirst <- with(pbcseq, c(TRUE, diff(id) !=0)) #first id for each subject\nlast  <- c(first[-1], TRUE)  #last id\n\ntime1 <- with(pbcseq, ifelse(first, 0, day))\ntime2 <- with(pbcseq, ifelse(last,  futime, c(day[-1], 0)))\nevent <- with(pbcseq, ifelse(last,  status, 0))\n\nfit1 <- coxph(Surv(time1, time2, event) ~ age + sex + log(bili), pbcseq)",
  "caution": "",
  "status": "unsupported"
@@ -6101,7 +6101,7 @@ export const referenceAdvanced = [
  "name": "print.aareg",
  "category": "survivalパッケージ",
  "syntax": "printaareg(x, maxtime, test=c(\"aalen\", \"nrisk\"),scale=1,...)",
- "description": "survival パッケージの関数で、公式見出しは「Print an aareg object」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Print an aareg object」です。【未対応の理由】aareg オブジェクト（Aalen 加法回帰モデルの適合結果）を前提とするため",
  "example": "print.aareg",
  "caution": "",
  "status": "unsupported"
@@ -6110,7 +6110,7 @@ export const referenceAdvanced = [
  "name": "print.summary.coxph",
  "category": "survivalパッケージ",
  "syntax": "printsummary.coxph(x, digits=max(getOption(\"digits\") - 3, 3), signif.stars = getOption(\"show.signif.stars\"), expand=FALSE, ...)",
- "description": "survival パッケージの関数で、公式見出しは「Print method for summary.coxph objects」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Print method for summary.coxph objects」です。【未対応の理由】summary.coxph オブジェクト（coxph 適合結果の要約）を前提とするため",
  "example": "print.summary.coxph",
  "caution": "",
  "status": "unsupported"
@@ -6119,7 +6119,7 @@ export const referenceAdvanced = [
  "name": "print.summary.survexp",
  "category": "survivalパッケージ",
  "syntax": "printsummary.survexp(x, digits = max(options()$digits - 4, 3), ...)",
- "description": "survival パッケージの関数で、公式見出しは「Print Survexp Summary」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Print Survexp Summary」です。【未対応の理由】summary.survexp オブジェクト（期待生存の要約結果）を前提とするため",
  "example": "print.summary.survexp",
  "caution": "",
  "status": "unsupported"
@@ -6128,7 +6128,7 @@ export const referenceAdvanced = [
  "name": "print.summary.survfit",
  "category": "survivalパッケージ",
  "syntax": "printsummary.survfit(x, digits = max(options() $digits-4, 3), ...)",
- "description": "survival パッケージの関数で、公式見出しは「Print Survfit Summary」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Print Survfit Summary」です。【未対応の理由】summary.survfit オブジェクト（survfit の要約結果）を前提とするため",
  "example": "print.summary.survfit",
  "caution": "",
  "status": "unsupported"
@@ -6137,7 +6137,7 @@ export const referenceAdvanced = [
  "name": "print.survfit",
  "category": "survivalパッケージ",
  "syntax": "printsurvfit(x, scale=1, digits = max(options()$digits - 4,3), print.rmean=getOption(\"survfit.print.rmean\"), rmean = getOption('survfit.rmean'),...)",
- "description": "survival パッケージの関数で、公式見出しは「Print a Short Summary of a Survival Curve」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Print a Short Summary of a Survival Curve」です。【未対応の理由】survfit オブジェクト（生存曲線の推定結果）を前提とするため",
  "example": "print.survfit",
  "caution": "",
  "status": "unsupported"
@@ -6227,7 +6227,7 @@ export const referenceAdvanced = [
  "name": "rats",
  "category": "survivalパッケージ",
  "syntax": "rats data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Rat treatment data from Mantel et al」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Rat treatment data from Mantel et al」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "rats",
  "caution": "",
  "status": "unsupported"
@@ -6236,7 +6236,7 @@ export const referenceAdvanced = [
  "name": "rats2",
  "category": "survivalパッケージ",
  "syntax": "rats2 data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Rat data from Gail et al.」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Rat data from Gail et al.」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "rats2",
  "caution": "",
  "status": "unsupported"
@@ -6245,7 +6245,7 @@ export const referenceAdvanced = [
  "name": "reliability",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6254,7 +6254,7 @@ export const referenceAdvanced = [
  "name": "capacitor",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6263,7 +6263,7 @@ export const referenceAdvanced = [
  "name": "cracks",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6272,7 +6272,7 @@ export const referenceAdvanced = [
  "name": "genfan",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6281,7 +6281,7 @@ export const referenceAdvanced = [
  "name": "ifluid",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6290,7 +6290,7 @@ export const referenceAdvanced = [
  "name": "imotor",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6299,7 +6299,7 @@ export const referenceAdvanced = [
  "name": "turbine",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6308,7 +6308,7 @@ export const referenceAdvanced = [
  "name": "valveSeat",
  "category": "survivalパッケージ",
  "syntax": "data(reliability, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Reliability data sets」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Reliability data sets」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survreg(Surv(time, status) ~ temperature + voltage, capacitor)",
  "caution": "",
  "status": "unsupported"
@@ -6380,7 +6380,7 @@ export const referenceAdvanced = [
  "name": "retinopathy",
  "category": "survivalパッケージ",
  "syntax": "retinopathy data(retinopathy, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Diabetic Retinopathy」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Diabetic Retinopathy」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "coxph(Surv(futime, status) ~ type + trt, cluster= id, retinopathy)",
  "caution": "",
  "status": "unsupported"
@@ -6389,7 +6389,7 @@ export const referenceAdvanced = [
  "name": "rhDNase",
  "category": "survivalパッケージ",
  "syntax": "rhDNase data(rhDNase, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「rhDNASE data set」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「rhDNASE data set」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Build the start-stop data set for analysis, and\n#  replicate line 2 of table 8.13 in the book\nfirst <- subset(rhDNase, !duplicated(id)) #first row for each subject\ndnase <- tmerge(first, first, id=id, tstop=as.numeric(end.dt -entry.dt))\n\n# Subjects whose fu ended during the 6 day window are the reason for\n#  this next line\ntemp.end <- with(rhDNase, pmin(ivstop+6, end.dt-entry.dt))\ndnase <- tmerge(dnase, rhDNase, id=id,\n                       infect=event(ivstart),\n                       end=  event(temp.end))\n# toss out the non-at-risk intervals, and extra variables",
  "caution": "",
  "status": "unsupported"
@@ -6407,7 +6407,7 @@ export const referenceAdvanced = [
  "name": "rotterdam",
  "category": "survivalパッケージ",
  "syntax": "rotterdam data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Breast cancer data set used in Royston and Altman (2013)」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Breast cancer data set used in Royston and Altman (2013)」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# liberal definition of rfs (count later deaths)\nrfs  <- pmax(rotterdam$recur, rotterdam$death)\nrfstime <- with(rotterdam, ifelse(recur==1, rtime, dtime))\nfit1 <- coxph(Surv(rfstime, rfs) ~ pspline(age) + meno + size + \n        pspline(nodes) + er,  data = rotterdam)\n\n# conservative (no deaths after last fu for recurrence)\nignore <- with(rotterdam, recur ==0 & death==1 & rtime < dtime)\ntable(ignore)\nrfs2 <- with(rotterdam, ifelse(recur==1 | ignore, recur, death))\nrfstime2 <- with(rotterdam, ifelse(recur==1 | ignore, rtime, dtime))",
  "caution": "",
  "status": "unsupported"
@@ -6434,7 +6434,7 @@ export const referenceAdvanced = [
  "name": "stanford2",
  "category": "survivalパッケージ",
  "syntax": "stanford2",
- "description": "survival パッケージの関数で、公式見出しは「More Stanford Heart Transplant data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「More Stanford Heart Transplant data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "stanford2",
  "caution": "",
  "status": "unsupported"
@@ -6542,7 +6542,7 @@ export const referenceAdvanced = [
  "name": "print.survdiff",
  "category": "survivalパッケージ",
  "syntax": "survdiff(formula, data, subset, na.action, rho=0, timefix=TRUE)",
- "description": "survival パッケージの関数で、公式見出しは「Test Survival Curve Differences」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Test Survival Curve Differences」です。【未対応の理由】survdiff オブジェクト（生存曲線の差の検定結果）を前提とするため",
  "example": "## Two-sample test\nsurvdiff(Surv(futime, fustat) ~ rx,data=ovarian)\n\n## Stratified 7-sample test\n\nsurvdiff(Surv(time, status) ~ pat.karno + strata(inst), data=lung)\n\n## Expected survival for heart transplant patients based on\n## US mortality tables\nexpect <- survexp(futime ~ 1, data=jasa, cohort=FALSE,\n                  rmap= list(age=(accept.dt - birth.dt), sex=1, year=accept.dt),\n                  ratetable=survexp.us)\n## actual survival is much worse (no surprise)\nsurvdiff(Surv(jasa$futime, jasa$fustat) ~ offset(expect))\n\n# The free light chain data set is close to the population.",
  "caution": "",
  "status": "unsupported"
@@ -6560,7 +6560,7 @@ export const referenceAdvanced = [
  "name": "print.survexp",
  "category": "survivalパッケージ",
  "syntax": "survexp(formula, data, weights, subset, na.action, rmap, times, method=c(\"ederer\", \"hakulinen\", \"conditional\", \"individual.h\", \"individual.s\"), cohort=TRUE, conditional=FALSE, ratetable=survival::survexp.us, scale=1, se.fit, model=FALSE, x=FALSE, y=FALSE)",
- "description": "survival パッケージの関数で、公式見出しは「Compute Expected Survival」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Compute Expected Survival」です。【未対応の理由】survexp オブジェクト（期待生存の計算結果）を前提とするため",
  "example": "# \n# Stanford heart transplant data\n#  We don't have sex in the data set, but know it to be nearly all males.\n# Estimate of conditional survival  \nfit1 <- survexp(futime ~ 1, rmap=list(sex=\"male\", year=accept.dt,   \n          age=(accept.dt-birth.dt)), method='conditional', data=jasa)\nsummary(fit1, times=1:10*182.5, scale=365) #expected survival by 1/2 years\n\n# Estimate of expected  survival stratified by prior surgery \nsurvexp(~ surgery, rmap= list(sex=\"male\", year=accept.dt,  \n\tage=(accept.dt-birth.dt)), method='ederer', data=jasa,\n        times=1:10 * 182.5) \n",
  "caution": "",
  "status": "unsupported"
@@ -6587,7 +6587,7 @@ export const referenceAdvanced = [
  "name": "survexp.us",
  "category": "survivalパッケージ",
  "syntax": "data(survexp, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Census Data Sets for the Expected Survival and Person Years Functions」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Census Data Sets for the Expected Survival and Person Years Functions」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survexp.uswhite <- survexp.usr[,,\"white\",]",
  "caution": "",
  "status": "unsupported"
@@ -6596,7 +6596,7 @@ export const referenceAdvanced = [
  "name": "survexp.usr",
  "category": "survivalパッケージ",
  "syntax": "data(survexp, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Census Data Sets for the Expected Survival and Person Years Functions」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Census Data Sets for the Expected Survival and Person Years Functions」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survexp.uswhite <- survexp.usr[,,\"white\",]",
  "caution": "",
  "status": "unsupported"
@@ -6605,7 +6605,7 @@ export const referenceAdvanced = [
  "name": "survexp.mn",
  "category": "survivalパッケージ",
  "syntax": "data(survexp, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Census Data Sets for the Expected Survival and Person Years Functions」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Census Data Sets for the Expected Survival and Person Years Functions」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "survexp.uswhite <- survexp.usr[,,\"white\",]",
  "caution": "",
  "status": "unsupported"
@@ -6659,7 +6659,7 @@ export const referenceAdvanced = [
  "name": "survfit.matrix",
  "category": "survivalパッケージ",
  "syntax": "survfitmatrix(formula, p0, method = c(\"discrete\", \"matexp\"), start.time, ...)",
- "description": "survival パッケージの関数で、公式見出しは「Create Aalen-Johansen estimates of multi-state survival from\n  a matrix of hazards.」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Create Aalen-Johansen estimates of multi-state survival from a matrix of hazards.」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
  "example": "etime <- with(mgus2, ifelse(pstat==0, futime, ptime))\nevent <- with(mgus2, ifelse(pstat==0, 2*death, 1))\nevent <- factor(event, 0:2, labels=c(\"censor\", \"pcm\", \"death\"))\n\ncfit1 <- coxph(Surv(etime, event==\"pcm\") ~ age + sex, mgus2)\ncfit2 <- coxph(Surv(etime, event==\"death\") ~ age + sex, mgus2)\n\n# predicted competing risk curves for a 72 year old with mspike of 1.2\n# (median values), male and female.\n# The survfit call is a bit faster without standard errors.\nnewdata <- expand.grid(sex=c(\"F\", \"M\"), age=72, mspike=1.2)\n\nAJmat <- matrix(list(), 3,3)",
  "caution": "",
  "status": "unsupported"
@@ -6920,7 +6920,7 @@ export const referenceAdvanced = [
  "name": "print.survreg.penal",
  "category": "survivalパッケージ",
  "syntax": "survreg(formula, data, weights, subset, na.action, dist=\"weibull\", init=NULL, scale=0, control,parms=NULL,model=FALSE, x=FALSE, y=TRUE, robust=FALSE, cluster, score=FALSE, ...)",
- "description": "survival パッケージの関数で、公式見出しは「Regression for a Parametric Survival Model」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Regression for a Parametric Survival Model」です。【未対応の理由】survreg オブジェクト（ペナルティ付きパラメトリック生存回帰の適合結果）を前提とするため",
  "example": "# Fit an exponential model: the two fits are the same\nsurvreg(Surv(futime, fustat) ~ ecog.ps + rx, ovarian, dist='weibull',\n                                    scale=1)\nsurvreg(Surv(futime, fustat) ~ ecog.ps + rx, ovarian,\n        dist=\"exponential\")\n\n#\n# A model with different baseline survival shapes for two groups, i.e.,\n#   two different scale parameters\nsurvreg(Surv(time, status) ~ ph.ecog + age + strata(sex), lung)\n\n# There are multiple ways to parameterize a Weibull distribution. The survreg \n# function embeds it in a general location-scale family, which is a ",
  "caution": "",
  "status": "unsupported"
@@ -6929,7 +6929,7 @@ export const referenceAdvanced = [
  "name": "print.summary.survreg",
  "category": "survivalパッケージ",
  "syntax": "survreg(formula, data, weights, subset, na.action, dist=\"weibull\", init=NULL, scale=0, control,parms=NULL,model=FALSE, x=FALSE, y=TRUE, robust=FALSE, cluster, score=FALSE, ...)",
- "description": "survival パッケージの関数で、公式見出しは「Regression for a Parametric Survival Model」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Regression for a Parametric Survival Model」です。【未対応の理由】summary.survreg オブジェクト（survreg 適合結果の要約）を前提とするため",
  "example": "# Fit an exponential model: the two fits are the same\nsurvreg(Surv(futime, fustat) ~ ecog.ps + rx, ovarian, dist='weibull',\n                                    scale=1)\nsurvreg(Surv(futime, fustat) ~ ecog.ps + rx, ovarian,\n        dist=\"exponential\")\n\n#\n# A model with different baseline survival shapes for two groups, i.e.,\n#   two different scale parameters\nsurvreg(Surv(time, status) ~ ph.ecog + age + strata(sex), lung)\n\n# There are multiple ways to parameterize a Weibull distribution. The survreg \n# function embeds it in a general location-scale family, which is a ",
  "caution": "",
  "status": "unsupported"
@@ -6983,7 +6983,7 @@ export const referenceAdvanced = [
  "name": "survreg.object",
  "category": "survivalパッケージ",
  "syntax": "survreg.object",
- "description": "survival パッケージの関数で、公式見出しは「Parametric Survival Model Object」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Parametric Survival Model Object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "survreg.object",
  "caution": "",
  "status": "unsupported"
@@ -6992,7 +6992,7 @@ export const referenceAdvanced = [
  "name": "print.survreg",
  "category": "survivalパッケージ",
  "syntax": "print.survreg",
- "description": "survival パッケージの関数で、公式見出しは「Parametric Survival Model Object」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "survival パッケージの関数で、公式見出しは「Parametric Survival Model Object」です。【未対応の理由】survreg オブジェクト（パラメトリック生存回帰モデルの適合結果）を前提とするため",
  "example": "print.survreg",
  "caution": "",
  "status": "unsupported"
@@ -7055,7 +7055,7 @@ export const referenceAdvanced = [
  "name": "tobin",
  "category": "survivalパッケージ",
  "syntax": "tobin data(tobin, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Tobin's Tobit data」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Tobin's Tobit data」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "tfit <- survreg(Surv(durable, durable>0, type='left') ~age + quant,\n                data=tobin, dist='gaussian')\n\npredict(tfit,type=\"response\")",
  "caution": "",
  "status": "unsupported"
@@ -7064,7 +7064,7 @@ export const referenceAdvanced = [
  "name": "transplant",
  "category": "survivalパッケージ",
  "syntax": "transplant data(transplant, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Liver transplant waiting list」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Liver transplant waiting list」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "#since event is a factor, survfit creates competing risk curves\npfit <- survfit(Surv(futime, event) ~ abo, transplant)\npfit[,2]  #time to liver transplant, by blood type\nplot(pfit[,2], mark.time=FALSE, col=1:4, lwd=2, xmax=735,\n       xscale=30.5, xlab=\"Months\", ylab=\"Fraction transplanted\",\n       xaxt = 'n')\ntemp <- c(0, 6, 12, 18, 24)\naxis(1, temp*30.5, temp)\nlegend(450, .35, levels(transplant$abo), lty=1, col=1:4, lwd=2)\n\n# competing risks for type O\nplot(pfit[4,], xscale=30.5, xmax=735, col=1:3, lwd=2)\nlegend(450, .4, c(\"Death\", \"Transpant\", \"Withdrawal\"), col=1:3, lwd=2)",
  "caution": "",
  "status": "unsupported"
@@ -7073,7 +7073,7 @@ export const referenceAdvanced = [
  "name": "udca",
  "category": "survivalパッケージ",
  "syntax": "udca udca2 data(udca, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Data from a trial of usrodeoxycholic acid」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Data from a trial of usrodeoxycholic acid」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# values found in table 8.3 of the book\nfit1 <- coxph(Surv(futime, status) ~ trt + log(bili) + stage,\n          cluster =id , data=udca1)\nfit2 <- coxph(Surv(futime, status) ~ trt + log(bili) + stage +\n          strata(endpoint), cluster=id,  data=udca2)",
  "caution": "",
  "status": "unsupported"
@@ -7082,7 +7082,7 @@ export const referenceAdvanced = [
  "name": "udca1",
  "category": "survivalパッケージ",
  "syntax": "udca udca2 data(udca, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Data from a trial of usrodeoxycholic acid」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Data from a trial of usrodeoxycholic acid」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# values found in table 8.3 of the book\nfit1 <- coxph(Surv(futime, status) ~ trt + log(bili) + stage,\n          cluster =id , data=udca1)\nfit2 <- coxph(Surv(futime, status) ~ trt + log(bili) + stage +\n          strata(endpoint), cluster=id,  data=udca2)",
  "caution": "",
  "status": "unsupported"
@@ -7091,7 +7091,7 @@ export const referenceAdvanced = [
  "name": "udca2",
  "category": "survivalパッケージ",
  "syntax": "udca udca2 data(udca, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Data from a trial of usrodeoxycholic acid」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Data from a trial of usrodeoxycholic acid」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# values found in table 8.3 of the book\nfit1 <- coxph(Surv(futime, status) ~ trt + log(bili) + stage,\n          cluster =id , data=udca1)\nfit2 <- coxph(Surv(futime, status) ~ trt + log(bili) + stage +\n          strata(endpoint), cluster=id,  data=udca2)",
  "caution": "",
  "status": "unsupported"
@@ -7109,7 +7109,7 @@ export const referenceAdvanced = [
  "name": "uspop2",
  "category": "survivalパッケージ",
  "syntax": "uspop2",
- "description": "survival パッケージの関数で、公式見出しは「Projected US Population」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Projected US Population」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "us50 <- uspop2[51:101,, \"2000\"]  #US 2000 population, 50 and over\nage <- as.integer(dimnames(us50)[[1]])\nsmat <- model.matrix( ~ factor(floor(age/5)) -1)\nustot <- t(smat) %*% us50  #totals by 5 year age groups\ntemp <- c(50,55, 60, 65, 70, 75, 80, 85, 90, 95)\ndimnames(ustot) <- list(c(paste(temp, temp+4, sep=\"-\"), \"100+\"),\n                         c(\"male\", \"female\"))",
  "caution": "",
  "status": "unsupported"
@@ -7136,7 +7136,7 @@ export const referenceAdvanced = [
  "name": "veteran",
  "category": "survivalパッケージ",
  "syntax": "veteran data(cancer, package=\"survival\")",
- "description": "survival パッケージの関数で、公式見出しは「Veterans' Administration Lung Cancer study」です。【未対応の理由】モデル適合・検定の結果オブジェクトを返すため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、結果の生成には数式（formula）・terms と適合・検定の計算が必要で、それらが未実装のため",
+ "description": "「Veterans' Administration Lung Cancer study」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "veteran",
  "caution": "",
  "status": "unsupported"

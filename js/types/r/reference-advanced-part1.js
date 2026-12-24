@@ -19,7 +19,7 @@ export const referenceAdvanced = [
     "syntax": "agrep(pattern, x, max.distance = 0.1, costs = NULL, ignore.case = FALSE, value = FALSE, fixed = TRUE, useBytes = FALSE)",
     "description": "一般化Levenshtein編集距離による近似（あいまい）文字列マッチングを行い、一致した要素の添字または論理値を返します。",
     "example": "agrep(\"lasy\", \"1 lazy 2\")",
-    "caution": "max.distanceの解釈はコスト指定で変わります。fixed=FALSEでも正規表現としては解釈されません。",
+    "caution": "max.distanceの解釈はコスト指定で変わります。fixed=FALSEではパターンは正規表現として解釈されます（既定の fixed=TRUE ではリテラルとして解釈されます）。",
     "status": "supported"
   },
   {
@@ -28,7 +28,7 @@ export const referenceAdvanced = [
     "syntax": "agrepl(pattern, x, max.distance = 0.1, costs = NULL, ignore.case = FALSE, fixed = TRUE, useBytes = FALSE)",
     "description": "一般化Levenshtein編集距離による近似（あいまい）文字列マッチングを行い、一致した要素の添字または論理値を返します。",
     "example": "agrepl(\"lays\", c(\"lay\", \"lays\", \"layer\"))",
-    "caution": "max.distanceの解釈はコスト指定で変わります。fixed=FALSEでも正規表現としては解釈されません。",
+    "caution": "max.distanceの解釈はコスト指定で変わります。fixed=FALSEではパターンは正規表現として解釈されます（既定の fixed=TRUE ではリテラルとして解釈されます）。",
     "status": "supported"
   },
   {
