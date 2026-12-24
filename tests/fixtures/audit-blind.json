@@ -656,11 +656,9 @@
     "kind": "csharp",
     "name": "short circuit",
     "code": "if (false && missing) { Console.WriteLine(1); } else { Console.WriteLine(0); }",
-    "outputs": [
-      "0"
-    ],
+    "outputs": null,
     "paths": 1,
-    "error": null,
+    "error": "未定義の名前",
     "model": null
   },
   {

@@ -117,7 +117,7 @@ export const definition = {
     description:
       "ImageJ学習アプリのマクロパーサ・評価器と教材を移植。画像・ROI・測定表を明示したモデル上で説明します。",
     support:
-      "実画像の粒子数・外部ファイル・ダイアログの入力値は未確定です。画像フィルタ等はモデル上の近似として表示する項目があります。",
+      "実画像の粒子数・外部ファイル・ダイアログの入力値は未確定です。画像フィルタ等はモデル上の近似として表示する項目があります。取り込んだ画像（data を持つ画像）では実画素へ処理を適用し、結果画像を画像パネルに表示します。",
     sources: [
       {
         title: "ImageJ公式マクロ関数",
@@ -169,6 +169,17 @@ export const definition = {
             return `モデルの images[${idx}].pix はオブジェクトで指定してください`;
           if (im.buckets !== undefined && im.buckets !== null && !Array.isArray(im.buckets))
             return `モデルの images[${idx}].buckets は配列で指定してください`;
+          // バッチ191: data（実画素、行優先）がある画像は形状を入口で検証
+          // する。配列でない／長さが w×h と違う／有限でない値がある場合は
+          // 名指しでモデルエラーにする（黙って補正・捏造しない）。
+          if (im.data !== undefined && im.data !== null) {
+            if (!Array.isArray(im.data))
+              return `モデルの images[${idx}].data は配列で指定してください`;
+            if (typeof im.w === "number" && typeof im.h === "number" && im.data.length !== im.w * im.h)
+              return `モデルの images[${idx}].data の長さ（${im.data.length}）が w×h（${im.w * im.h}）と一致しません`;
+            if (im.data.some((v) => !Number.isFinite(v)))
+              return `モデルの images[${idx}].data には有限の数値だけを指定してください`;
+          }
         }
         return null;
       })();
@@ -276,6 +287,12 @@ export const definition = {
           error: error
             ? { line: error.line || 1, message: error.text }
             : undefined,
+          // バッチ191: data を持つ画像だけを結果画像として返す（app.js が
+          // #panelImage へ描く）。モデル画像（data なし）は従来どおり
+          // 対象外で、パス結果の形は変えない。
+          images: (r.modelState?.images || [])
+            .filter((i) => Array.isArray(i.data))
+            .map((i) => ({ title: i.title, w: i.w, h: i.h, bit: i.bit, data: i.data })),
         };
       });
       return {
@@ -303,7 +320,50 @@ export const definition = {
 // RG-84（R21-N15）: ij-3「関数の定義」のレベルは名前側の分類どおり基礎。
 // （以前は実践になっており、名前の【基礎】表記と矛盾していた。名前側の
 // 【基礎】は RG-84 で除去済みで、レベルはこの配列が唯一の保持場所。）
-["基礎", "基礎", "基礎", "基礎", "基礎", "応用", "応用", "実践", "応用", "応用"].forEach((level, i) => { definition.templates[i].level = level; });
+["基礎", "基礎", "基礎", "基礎", "基礎", "応用", "応用", "実践", "応用", "応用", "応用", "実践"].forEach((level, i) => { definition.templates[i].level = level; });
+
+// バッチ191: 画素ループテンプレート（ij-11）は画素の実値が前提のため、
+// data つきの小さなサンプル画像を持つ専用モデルを持たせる（他種別の
+// templates.model 先例・types.test.js の t.model 優先と同じ作法）。
+// 既定モデル（data なし）へ直接実行すると未確定画素で停止するのが
+// 従来どおりの正しい挙動で、既定モデル自体は変更しない。
+{
+  const loopTemplate = definition.templates.find(
+    (t) => t.title === "画素を1つずつ反転する",
+  );
+  if (loopTemplate) {
+    const w = 32,
+      h = 24,
+      data = [];
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const dx = x - 11,
+          dy = y - 9;
+        data.push(
+          dx * dx + dy * dy <= 25 ? 255 : Math.round((x / (w - 1)) * 255),
+        );
+      }
+    const model = structuredClone(definition.model.defaults);
+    model.images = [
+      {
+        title: "sample-small.png",
+        w,
+        h,
+        bit: 8,
+        channels: 1,
+        slices: 1,
+        frames: 1,
+        slice: 1,
+        buckets: null,
+        thr: null,
+        pix: {},
+        kind: "グレースケール",
+        data,
+      },
+    ];
+    loopTemplate.model = model;
+  }
+}
 
 import { referenceDetails } from "./reference-details.js";
 for (const r of definition.reference) if (referenceDetails[r.name]) Object.assign(r, referenceDetails[r.name]);

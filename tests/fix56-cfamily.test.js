@@ -179,8 +179,14 @@ test("R13-01: 単項否定・加減乗の定数オーバーフロー（文脈表
   await ok("csharp", "int x = unchecked(100000 * 100000); Console.WriteLine(x);", ["1410065408"]);
   await ok("csharp", "unchecked { int x = -(-2147483648); Console.WriteLine(x); }", ["-2147483648"]);
   await ng("csharp", "checked { int x = -(-2147483648); Console.WriteLine(x); }");
-  // 非定数の単項否定は従来ピンどおり（既定は折り返し相当、checked は例外）
-  await ok("csharp", "Console.WriteLine(-int.MinValue);", ["-2147483648"]);
+  // 非定数（変数）の単項否定は従来ピンどおり（既定は折り返し相当、checked は例外）
+  await ok("csharp", "int i = int.MinValue; Console.WriteLine(-i);", ["-2147483648"]);
+  // RG-1571（修正バッチ119・cs119）でピンを付け替え：-int.MinValue は
+  // メンバー定数を含む定数式であり、実 Roslyn csc 8.0.428 実測では
+  // 既定／checked 文脈とも CS0220。従来は非定数形として扱われていた。
+  await ng("csharp", "Console.WriteLine(-int.MinValue);", "オーバーフロー");
+  await ng("csharp", "checked { Console.WriteLine(-int.MinValue); }", "オーバーフロー");
+  await ok("csharp", "Console.WriteLine(unchecked(-int.MinValue));", ["-2147483648"]);
 });
 
 test("R13-01: uint の定数オーバーフローとキャスト（文脈表）", async () => {

@@ -393,6 +393,31 @@ const ArrayDef = {
   },
   hash: () => null,
   truthy: (ctx, self) => self.data.items.length > 0,
+  /* バッチ171 レーンB（RG-1638／RG-1646 是正）：array の in-place
+   * 意味論。従来は inplaceBinop が無く二項演算の新規構築へ落ち、
+   * 別名へ反映されなかった。+= は同 typecode の array だけをその場で
+   * 取り込み（それ以外は実 CPython どおり TypeError）、*= はその場で
+   * 繰り返す */
+  inplaceBinop: (ctx, self, op, other) => {
+    const poisonA171 = () => { for (const k of Object.keys(self)) delete self[k]; self.__unk = true; self.desc = '中身が実行時に決まる値'; };
+    if (op === '+') {
+      if (isUnk(other)) { poisonA171(); return true; }
+      if (!other || other.__native !== 'array.array') ctx.err('TypeError', 'can only extend array with array (not "' + ctx.typeName(other) + '")', '');
+      if (other.data.typecode !== self.data.typecode) ctx.err('TypeError', 'can only extend with array of same kind', '型コードの異なる array は連結できません');
+      for (const v of other.data.items) self.data.items.push(v);
+      return true;
+    }
+    if (op === '*') {
+      if (isUnk(other)) { poisonA171(); return true; }
+      if (!((isNum(other) && !other.f) || isBool(other))) ctx.err('TypeError', "can't multiply sequence by non-int of type '" + ctx.typeName(other) + "'", '');
+      const n = intVal(ctx, other);
+      const orig = self.data.items.slice();
+      self.data.items.length = 0;
+      for (let r = 0; r < Math.max(0, n); r++) for (const v of orig) self.data.items.push(v);
+      return true;
+    }
+    return ctx.NOT_HANDLED;
+  },
   binop: (ctx, self, op, other, reflected) => {
     if (op === '+') {
       const a = reflected ? other : self, b = reflected ? self : other;

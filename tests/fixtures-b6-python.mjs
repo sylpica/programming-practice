@@ -347,6 +347,7 @@ export const PY_ITEM_EXPECTED = {
 };
 
 export const PY_TEMPLATE_EXPECTED = {
+ "tpl-adv-pyplot": "最大: 8",
  "tpl-adv-property": "77.0\n30 86.0",
  "tpl-adv-vector": "Vec(4, 6)\nTrue",
  "tpl-adv-classmethod": "Point(3, 4)",

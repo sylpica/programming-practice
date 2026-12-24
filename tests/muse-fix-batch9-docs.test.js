@@ -261,8 +261,8 @@ test("batch9-docs PRG-5: PROGRESS.md latest current-state bullet matches measure
   const lines = prog.split("\n").filter((l) => headingRe.test(l));
   assert.ok(lines.length >= 2, "現在の状態 bullet が想定より少ない");
   const last = lines[lines.length - 1];
-  // ピンは最新バッチへ追従させる（修正バッチ108＝収束後の記録工程で更新。数値列は基礎側の実測と一致）。
-  assert.equal(num(last.match(headingRe)[1]), 108, "最後の現在の状態 bullet は修正バッチ108時点のもののはず");
+  // ピンは最新バッチへ追従させる（修正バッチ185＝グラフ機能バッチで更新し、記録工程187で187へ、記録工程189で189へ、記録工程190で190へ、記録工程192で192へ、記録工程193で193へ進めた。数値列は基礎側の実測と一致）。
+  assert.equal(num(last.match(headingRe)[1]), 193, "最後の現在の状態 bullet は修正バッチ193時点のもののはず");
   const m = last.match(/全(\d+)種類、([\d,]+)教材、([\d,]+)リファレンス（対応([\d,]+)／参照専用([\d,]+)）、用語集([\d,]+)件/);
   assert.ok(m, "最後の現在の状態 bullet の数値列が見つからない");
   assert.equal(num(m[1]), kinds);

@@ -207,9 +207,11 @@ assert.ok(itemOf(merged, n), n);
 // バッチ53統合裁定：XDATA は源泉除去としたが、JS レーン（JS-R9-30(a)）が ECMA-262 の
 // 内在オブジェクト自体の表記 %TypedArray.prototype% としてフィールドを書き分け、
 // 別項目として正当化したため、除去せず区別を正とする（JS 総数は 528 のまま）。
+// 修正バッチ185：JavaScript 基礎カタログへグラフ描画関数3件
+// （lineChart／scatterChart／barChart）を追加し、JS 総数は 531 へ。
 assert.equal(merged.reference.filter((r) => r.name === '%TypedArray%.prototype').length, 1);
 assert.equal(merged.reference.filter((r) => r.name === '%TypedArray.prototype%').length, 1);
-assert.equal(countByStatus(merged.reference).total, 528);
+assert.equal(countByStatus(merged.reference).total, 531);
 const engineSrc = readFileSync(join(root, 'js/types/javascript/advanced-engine.js'), 'utf8');
 assert.ok(!engineSrc.includes('アクセサリ記述子'));
 assert.ok(engineSrc.includes('アクセサー記述子'));

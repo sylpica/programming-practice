@@ -307,7 +307,7 @@ test("R7: レイアウトは保存失敗でも例外を出さずメモリで継�
     setItem() { throw Error("QuotaExceededError"); },
     removeItem() {},
   };
-  const custom = { slots: { side: ["used"], bottom: ["trace", "final"] }, sideWidthPct: 30, bottomHeightPx: 300 };
+  const custom = { slots: { side: ["used"], bottom: ["trace", "final"] }, sideWidthPct: 30, panelHeightsPx: { editor: null, trace: 300, final: null, chart: null, image: null } };
   assert.deepEqual(layoutMod.setLayoutSettings(custom, throwing), custom);
   assert.deepEqual(layoutMod.getLayoutSettings(throwing), layoutMod.defaultLayoutSettings());
 });

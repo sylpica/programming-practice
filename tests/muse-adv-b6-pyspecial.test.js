@@ -2,6 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getDefinition } from "../js/types/registry.js";
 import { pySpecialItems as items, pyAdvancedTemplates as ADVANCED_TEMPLATES, pyAdvancedGlossaryRaw as ADVANCED_GLOSSARY } from "./helpers-b6.mjs";
+// 修正バッチ185：高度テンプレートに matplotlib.pyplot を使う
+// tpl-adv-pyplot が加わり、その実行には高度バンドル（advanced-engine）
+// のレジストリ登録が必要になったため、アプリの正規経路と同じく
+// 高度エンジンを読み込んでから実行する（他テンプレートは基礎エンジン
+// 機能のみで従来どおり動く）。
+import "../js/types/python/advanced-engine.js";
 import { GLOSSARY } from "../js/types/python/glossary.js";
 
 // 高度モード ブロックB6 Python班3（特殊メソッド・クラス機構）。
@@ -534,7 +540,7 @@ test("B6P3 every supported special-method example runs in syntax form", async ()
 /* ---------- テンプレート・用語集 ---------- */
 
 test("B6P3 advanced templates all run to their expected output", async () => {
-  assert.equal(ADVANCED_TEMPLATES.length, 6);
+  assert.equal(ADVANCED_TEMPLATES.length, 7);
   for (const t of ADVANCED_TEMPLATES) {
     const r = await run(t.code);
     assert.deepEqual(errors(r), [], t.id);

@@ -57,7 +57,7 @@ test("R25-N7(a): every reference item is found by its own name (all 1403)", () =
       n++;
       assert.ok(searchHit(r, r.name), `${d.id}/${r.name} が項目名で到達しない`);
     }
-  assert.equal(n, 1407); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 998 + 修正バッチ4 Python追随班の例外44件×2種（Python＋CloudFormation伝播）+ 修正バッチ6 R27-N20 組み込み定数3件×2種（同）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4件（53→57、EXP-E0-PSEUDO）
+  assert.equal(n, 1410); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 998 + 修正バッチ4 Python追随班の例外44件×2種（Python＋CloudFormation伝播）+ 修正バッチ6 R27-N20 組み込み定数3件×2種（同）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4件（53→57、EXP-E0-PSEUDO）+ 修正バッチ185 JavaScript グラフ描画関数3件（lineChart／scatterChart／barChart）
 });
 
 // ---------- R25-N7(b)：比較演算子の description に基本形8綴りを列挙 ----------
@@ -219,8 +219,8 @@ test("R25-N17: REQUIREMENTS.md reference counts match the measured definitions a
     );
   }
   assert.equal(rows, 16);
-  assert.equal(sum, 1407, "表の合計が本文の1407と一致しない");
-  assert.match(req, /1407リファレンス/);
+  assert.equal(sum, 1410, "表の合計が本文の1410と一致しない");
+  assert.match(req, /1410リファレンス/);
 });
 
 // ---------- R25-N30：AutoHotkey for の文面 ----------

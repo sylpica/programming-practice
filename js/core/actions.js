@@ -171,6 +171,57 @@ export function interpolate(text, s, options = {}) {
     ? derivedUnknown("変数を展開した文字列による", text, ...unknownValues)
     : value;
 }
+// RG-1545（修正バッチ113）: uiCondition の quotedPercentLiteral 用の
+// 引用符対応置換。引用符の外側の ${名前}／%変数% は put で置換し、
+// 引用符の内側は（'${名前}' の完全引用形を除き）一切置換せず原文の
+// まま残す。引用内のバックスラッシュエスケープは式パーサ（js 方言）
+// と同じく2文字で1単位として読み飛ばす。
+function substituteConditionRefs(text, put) {
+  let out = "",
+    i = 0;
+  const refAt = (at) => {
+    let m = /^\$\{([^}]+)\}/.exec(text.slice(at));
+    if (m) return [put(m[1], false, false), at + m[0].length];
+    m = /^%([A-Za-z_]\w*)%/.exec(text.slice(at));
+    if (m) return [put(m[1], true, false), at + m[0].length];
+    return null;
+  };
+  while (i < text.length) {
+    let c = text[i];
+    if (c === "'" || c === '"') {
+      let exact = /^\$\{([^}]+)\}/.exec(text.slice(i + 1));
+      if (exact && text[i + 1 + exact[0].length] === c) {
+        out += put(exact[1], false, true);
+        i += 1 + exact[0].length + 1;
+        continue;
+      }
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === "\\") {
+          j += 2;
+          continue;
+        }
+        if (text[j] === c) {
+          j++;
+          break;
+        }
+        j++;
+      }
+      out += text.slice(i, j);
+      i = j;
+      continue;
+    }
+    let sub = refAt(i);
+    if (sub) {
+      out += sub[0];
+      i = sub[1];
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
 export function uiCondition(text, s, api, options = {}) {
   if (typeof text === "boolean") return text;
   if (typeof text !== "string")
@@ -191,8 +242,15 @@ export function uiCondition(text, s, api, options = {}) {
     let id = "__condition_" + Object.keys(vars).length;
     idNames.push([id, key]);
     let v = s.vars[resolved];
+    // PAD-CMP-01（修正バッチ111）: noNumericCoerce 指定時は、数値様の
+    // 文字列変数を Number 化せず文字列のまま式評価へ渡す。Power
+    // Automate Desktop の条件では異なる型同士の比較は常に false で
+    // ある（Microsoft Learn「Using conditionals」）ため、型を保った
+    // まま PAD 側の型ガードに判定させる。指定のない種類（UI.Vision
+    // 等）は従来どおり Number 化する。
     vars[id] =
       !asString &&
+      !options.noNumericCoerce &&
       typeof v === "string" &&
       v.trim() !== "" &&
       !Number.isNaN(Number(v))
@@ -200,11 +258,25 @@ export function uiCondition(text, s, api, options = {}) {
         : v;
     return id;
   };
-  text = text
-    .replace(/(["'])\$\{([^}]+)\}\1/g, (_, q, name) => put(name, false, true))
-    .replace(/\$\{([^}]+)\}|%([A-Za-z_]\w*)%/g, (_, a, b) =>
-      put(a || b, Boolean(b), false),
-    );
+  // RG-1545（修正バッチ113）: quotedPercentLiteral 指定時（PAD の条件
+  // 経路のみ）は引用符の内側を走査で保護する。Microsoft Learn
+  // 「Variable manipulation and the % notation」の Hardcoded values
+  // 節（引用符の間の値はテキスト値として扱われ、変数名ではない）に
+  // 従い、引用内の %変数% は置換せずリテラル文字列のまま残す。従来は
+  // 引用内の %変数% も一律に置換され、引用文字列が一時識別子名
+  // （__condition_N）そのものに化けて出現ごとに異なる文字列になって
+  // いた（自己比較で = が false、< が true になる意味論崩壊）。
+  // 引用で完全に囲まれた '${名前}' 形だけは従来どおり asString 置換
+  // する。指定のない種類（UI.Vision 等）は従来の正規表現経路のまま。
+  text = options.quotedPercentLiteral
+    ? substituteConditionRefs(text, put)
+    : text
+        .replace(/(["'])\$\{([^}]+)\}\1/g, (_, q, name) =>
+          put(name, false, true),
+        )
+        .replace(/\$\{([^}]+)\}|%([A-Za-z_]\w*)%/g, (_, a, b) =>
+          put(a || b, Boolean(b), false),
+        );
   let previous = {};
   for (let [k, v] of Object.entries(vars)) {
     previous[k] = s.vars[k];

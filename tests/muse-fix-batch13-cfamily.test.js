@@ -52,17 +52,25 @@ test("R7-57: C# variable-to-narrower implicit conversions are CS0266", async () 
   await expectError("csharp", `int n = 65; char c = n;`, /CS0266/, "CompileError");
   await expectError("csharp", `ushort s = 1; short x = s;`, /CS0266/, "CompileError");
   await expectError("csharp", `ulong l = 1; long x = l;`, /CS0266/, "CompileError");
-  // 符号なし型への実行時値の代入は、修正バッチ2で確定したモデル規則
-  // （unchecked の折り返し。符号なし各項目の caution に開示済み）を
-  // 維持するため、ここでは止めない（R7-57 の対象は符号付き縮小系）。
-  assert.equal(await out1("csharp", `int n = 1; uint u = n; Console.WriteLine(u);`), "1");
-  assert.equal(await out1("csharp", `int x = -1; uint u = x; Console.WriteLine(u);`), "4294967295");
+  // 修正バッチ127（RG-1591 家族A・統括裁定）でピンを付け替え：符号なし型
+  // への実行時値の代入も、暗黙変換が存在しない組合せは値によらず実
+  // Roslyn csc 8.0.428 が CS0266 で拒否する。バッチ2以来のモデル規則
+  // （unchecked の折り返しで受理）は廃止し、以下の2行は受理から
+  // CS0266／CompileError へ反転した（R7-57 の対象は符号付き・符号なし
+  // 双方の暗黙変換不存在の組合せへ拡張）。
+  await expectError("csharp", `int n = 1; uint u = n; Console.WriteLine(u);`, /CS0266/, "CompileError");
+  await expectError("csharp", `int x = -1; uint u = x; Console.WriteLine(u);`, /CS0266/, "CompileError");
   // 拡大変換・明示キャスト・定数変換は従来どおり通る。
   assert.equal(await out1("csharp", `int n = 1; long l = n; Console.WriteLine(l);`), "1");
   assert.equal(await out1("csharp", `int n = 1; short x = (short)n; Console.WriteLine(x);`), "1");
   assert.equal(await out1("csharp", `short x = 300; Console.WriteLine(x);`), "300");
   assert.equal(await out1("csharp", `byte b = 200; Console.WriteLine(b);`), "200");
-  assert.equal(await out1("csharp", `char c = 65; Console.WriteLine(c);`), "A");
+  // 修正バッチ125（RG-1587）でピンを付け替え：int 定数→char の暗黙変換は
+  // 実 C# に存在せず実 csc は CS0266（定数式変換の対象は sbyte／byte／
+  // short／ushort／uint／ulong のみ）。旧ピンの成功提示は第45試行で確定した
+  // 虚偽受理そのものだったため、拒否側へ移した（byte／short の定数ピンは
+  // 実 csc と一致するため不変）。
+  await expectError("csharp", `char c = 65; Console.WriteLine(c);`, /CS0266/, "CompileError");
   assert.equal(await out1("csharp", `char c = 'a'; int n = c; Console.WriteLine(n);`), "97");
   // 複合代入は、右辺が代入先の型へ暗黙変換できる場合だけ受理される
   // （キャストバックがあるのは受理された後の変換だけ）。第7試行
@@ -170,8 +178,15 @@ test("R7-170: Console.WriteLine(null) is ambiguous (CS0121)", async () => {
 });
 
 /* ---------- R7-172：MinValue % -1 は OverflowException ---------- */
+/* RG-1571（修正バッチ119・cs119）でピンを一部付け替え：メンバー定数
+   形の % は定数式の剰余であり、実 Roslyn csc 8.0.428 実測では全ての
+   文脈（既定／checked／unchecked）で 0 になる（バッチ56 の定数形
+   行列と同一）。従来ピンの unchecked 形の例外断定は、メンバー定数を
+   実行時値として扱う前提に基づいていたため、定数形は 0 に付け替え、
+   変数形の例外断定は従来どおり保持する。 */
 test("R7-172: int.MinValue % -1 throws OverflowException", async () => {
-  await expectError("csharp", `Console.WriteLine(unchecked(int.MinValue % -1));`, /オーバーフロー/, "OverflowException");
+  assert.equal(await out1("csharp", `Console.WriteLine(unchecked(int.MinValue % -1));`), "0");
+  assert.equal(await out1("csharp", `Console.WriteLine(int.MinValue % -1);`), "0");
   await expectError("csharp", `int m = int.MinValue; Console.WriteLine(m % -1);`, /オーバーフロー/, "OverflowException");
   await expectError("csharp", `int m = int.MinValue; Console.WriteLine(m / -1);`, /オーバーフロー/, "OverflowException");
   // 通常の剰余は従来どおり。

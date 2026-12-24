@@ -130,7 +130,7 @@ test("adv-b4 vba-data: 定数46件はメンバー名単位で全件 supported", 
 });
 
 test("adv-b4 vba-data: テンプレート5件の形式と使用項目の範囲", () => {
-  assert.equal(templatesAdvanced.length, 5);
+  assert.equal(templatesAdvanced.length, 6);
   // 合成カタログ：基礎 → referenceOverrides で差し替え → referenceAdvanced を追加
   const byName = new Map();
   for (const r of baseReference) byName.set(r.name, r);

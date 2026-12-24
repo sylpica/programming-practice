@@ -193,7 +193,7 @@ test("RG-29 scan of all template intros: preserve legacy links and reject mid-wo
     }
   }
   assert.equal(templates, definitions.reduce((n,d)=>n+d.templates.length,0));
-  assert.equal(legacyTemplates,137);
+  assert.equal(legacyTemplates,140);
   assert.equal(midWord, 0);
   // RG-58 で let／const／var の項目が増え、解説文からのリンクが4件増えた（83→87）。
   // リファレンス完全性修正（RG-116〜RG-135）で A_Index／PI／return／TypeError／$／NA の
@@ -207,7 +207,13 @@ test("RG-29 scan of all template intros: preserve legacy links and reject mid-wo
   // 16件増えた（103→119）。
   // 修正バッチ73（G09-R30-01／02 是正）で ImageJ ROI 雛形と tpl-csv の
   // 文面に正当な言及が増え、リンクが2件増えた（119→121）。
-  assert.equal(legacyLinks, 121);
+  // 修正バッチ185で JavaScript グラフテンプレート（js-chart-line）が
+  // legacy 側へ1件増え（137→138）、その intro 中の lineChart 言及が
+  // リンク化されて1件増えた（121→122）。
+  // 修正バッチ191で ImageJ 実画像テンプレート2件が legacy 側へ増え
+  // （138→140）、その guide 中の正当な言及（setThreshold／getWidth／
+  // getHeight／getPixel／setPixel 等）がリンク化されて9件増えた（122→131）。
+  assert.equal(legacyLinks, 131);
   assert.ok(total >= legacyLinks);
 });
 

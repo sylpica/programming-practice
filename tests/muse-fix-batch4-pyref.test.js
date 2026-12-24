@@ -150,7 +150,7 @@ const r2 = JSON.parse(
 );
 
 test("F-02(pyref): reference-r2 rows for python/cloudformation are fully in sync (fields + sha256)", () => {
-  assert.equal(r2.length, 1327); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 919 + python 44 + cloudformation 44 + 修正バッチ6 R27-N20 python 3 + cloudformation 伝播3（統合時に追加）+ R27-N7 VBA 定数94 + 修正バッチ7 R28-N9 VBA 定数141 + 修正バッチ8 VBA 参照専用12 + 第16種 IPA擬似言語 53（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4（EXP-E0-PSEUDO）
+  assert.equal(r2.length, 1330); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 919 + python 44 + cloudformation 44 + 修正バッチ6 R27-N20 python 3 + cloudformation 伝播3（統合時に追加）+ R27-N7 VBA 定数94 + 修正バッチ7 R28-N9 VBA 定数141 + 修正バッチ8 VBA 参照専用12 + 第16種 IPA擬似言語 53（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4（EXP-E0-PSEUDO）+ 修正バッチ185 JavaScript グラフ描画関数3件（lineChart／scatterChart／barChart、本アプリ独自項目）
   for (const [kind, def] of [
     ["python", py],
     ["cloudformation", cf],
@@ -232,8 +232,8 @@ for (const [label, code, expect] of HANDLER_CASES) {
   });
 }
 
-test("except-handler: totals across all definitions stay 1327 after the propagation", () => {
+test("except-handler: totals across all definitions stay 1410 after the propagation", () => {
   let n = 0;
   for (const d of definitions) n += d.reference.length;
-  assert.equal(n, 1407); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 1086 + 修正バッチ6 R27-N20 組み込み定数3件×2種（Python＋CloudFormation伝播）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子1件＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4件（53→57、EXP-E0-PSEUDO）
+  assert.equal(n, 1410); // +4 修正バッチ13 Python班（属性項目2件×2種）＋統合時に C／C++ NULL項目3件・UI.Vision 3件で +6 // 1086 + 修正バッチ6 R27-N20 組み込み定数3件×2種（Python＋CloudFormation伝播）+ R27-N7 VBA 定数94件 + 修正バッチ7 R28-N9 VBA 定数141件 + 修正バッチ8 13件（PowerShell 三項演算子1件＋VBA 参照専用12件）+ 第16種 IPA擬似言語 53件（MUSE-ADD-PSEUDO）+ 拡張E0 擬似言語4件（53→57、EXP-E0-PSEUDO）+ 修正バッチ185 JavaScript グラフ描画関数3件
 });

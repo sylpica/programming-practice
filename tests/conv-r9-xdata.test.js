@@ -211,7 +211,7 @@ test('conv-r9-xdata: バッチ50変更面（email 名前指し停止・calendar 
 
 test('conv-r9-xdata: 個票 reference-r2.json 全行 sha256 と バッチ50同期5行の一致', async () => {
   const rows = JSON.parse(readFileSync(join(root, 'docs/audit/reference-r2.json'), 'utf8'));
-  assert.equal(rows.length, 1327);
+  assert.equal(rows.length, 1330);
   const pyDumps = (obj) => '{' + Object.keys(obj).sort().map((k) => JSON.stringify(k) + ': ' + JSON.stringify(obj[k])).join(', ') + '}';
   const bad = rows.filter((row) => createHash('sha256').update(pyDumps(row.fields), 'utf8').digest('hex') !== row.sha256);
   assert.deepEqual(bad.map((r) => `${r.kind}/${r.name}`), []);
@@ -234,7 +234,7 @@ test('conv-r9-xdata: PowerApps Value のバッチ50是正（桁区切り変換�
   assert.equal(r.paths[0].vars.X, 123456);
 });
 
-test('conv-r9-xdata: F-02 は XDATA 変更では不変（全型合併 30,224。バッチ53統合後は CATALOG の Error 追加を反映し、バッチ60の inspect 3型14件の裁定新設とバッチ61の inspect 関数2件（unsupported）の新設で 11,927／18,064／232、バッチ95 A2 項目2の Date.prototype.* 41件是正で 11,886／18,105／232、バッチ97 A2 の month.name 追加で 11,887／18,105／232）', async () => {
+test('conv-r9-xdata: F-02 は XDATA 変更では不変（全型合併 30,227。バッチ53統合後は CATALOG の Error 追加を反映し、バッチ60の inspect 3型14件の裁定新設とバッチ61の inspect 関数2件（unsupported）の新設で 11,927／18,064／232、バッチ95 A2 項目2の Date.prototype.* 41件是正で 11,886／18,105／232、バッチ97 A2 の month.name 追加で 11,887／18,105／232、バッチ185の JavaScript グラフ描画関数3件（supported）追加で 11,890／18,105／232）', async () => {
   let total = { total: 0, supported: 0, unsupported: 0, unverified: 0 };
   for (const def of [...definitions, ...advancedOnlyDefinitions]) {
     const c = countByStatus(mergeCatalog(def, await loadAdvanced(def)).reference);
@@ -250,5 +250,5 @@ test('conv-r9-xdata: F-02 は XDATA 変更では不変（全型合併 30,224。�
   // （C++ +4／ImageJ +1／Python −2／AHK +1）、未対応 18,062。
   // 修正バッチ58前提更新：Python リファレンス新規29件（全て supported、
   // 実 CPython 3.12.3 検証済み）の追加で総数 +29／対応 +29。
-  assert.deepEqual(total, { total: 30224, supported: 11887, unsupported: 18105, unverified: 232 });
+  assert.deepEqual(total, { total: 30227, supported: 11890, unsupported: 18105, unverified: 232 });
 });

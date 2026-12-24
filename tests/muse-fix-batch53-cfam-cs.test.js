@@ -57,10 +57,19 @@ test("CS-R10-02: checked の char ++ は OverflowException", async () => {
 });
 
 /* ---------------- CS-R10-03: -int.MinValue ---------------- */
+/* RG-1571（修正バッチ119・cs119）でピンを付け替え：-int.MinValue は
+   メンバー定数を含む定数式であり、実 Roslyn csc 8.0.428 の直接実測
+   では既定／checked 文脈とも CS0220（コンパイル時オーバーフロー）。
+   従来ピン（既定で折り返し・checked で OverflowException）は変数形の
+   実行時意味論と混同した誤りだったため、メンバー定数形は
+   CompileError に、変数形は従来どおりの実行時意味論に分けて固定する。 */
 
-test("CS-R10-03: -(-2147483648) は unchecked で折り返し、checked で例外", async () => {
-  await expectOut(cs(`Console.WriteLine(-int.MinValue);`), ["-2147483648"]);
-  await expectErr(cs(`checked { Console.WriteLine(-int.MinValue); }`), /OverflowException/);
+test("CS-R10-03: -int.MinValue（定数形）は CS0220 相当、変数形は実行時意味論", async () => {
+  await expectErr(cs(`Console.WriteLine(-int.MinValue);`), /CompileError:整数のオーバーフロー/);
+  await expectErr(cs(`checked { Console.WriteLine(-int.MinValue); }`), /CompileError:整数のオーバーフロー/);
+  await expectOut(cs(`Console.WriteLine(unchecked(-int.MinValue));`), ["-2147483648"]);
+  await expectOut(cs(`int i = int.MinValue; Console.WriteLine(-i);`), ["-2147483648"]);
+  await expectErr(cs(`int i = int.MinValue; checked { Console.WriteLine(-i); }`), /OverflowException/);
 });
 
 /* ---------------- CS-R10-04: 多次元 char 配列の既定値 ---------------- */

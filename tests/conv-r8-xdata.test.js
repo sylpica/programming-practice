@@ -291,7 +291,7 @@ test('conv-r8-xdata: AHK StrLen（高度）と C# ulong.MinValue が実際に動
 
 /* ---------- F-02 不変（文面是正のみでステータスは動かない） ---------- */
 
-test('conv-r8-xdata: F-02 は不変（全型合併 30,224＝11,887／18,105／232。バッチ60で inspect 3型14件の裁定新設により総数 +14／対応 +14、バッチ61で inspect 関数2件（unsupported）の新設により総数 +2／未対応 +2、バッチ95 A2 項目2で Date.prototype.* 41件が supported→unsupported へ是正され対応 −41／未対応 +41、バッチ97 A2 で month.name 個別エントリ追加により総数 +1／対応 +1）', async () => {
+test('conv-r8-xdata: F-02 は不変（全型合併 30,227＝11,890／18,105／232。バッチ60で inspect 3型14件の裁定新設により総数 +14／対応 +14、バッチ61で inspect 関数2件（unsupported）の新設により総数 +2／未対応 +2、バッチ95 A2 項目2で Date.prototype.* 41件が supported→unsupported へ是正され対応 −41／未対応 +41、バッチ97 A2 で month.name 個別エントリ追加により総数 +1／対応 +1、バッチ185で JavaScript グラフ描画関数3件（supported）追加により総数 +3／対応 +3）', async () => {
   // CONV-R9-CATALOG 前提更新（2026-11-22）：第8試行で R 項目 ** と
   // tarfile.FilterError.tarinfo の2件が証拠つきで対応へ反転したため
   // 対応 +2／未対応 -2。根拠は docs/audit/CONV-R9-CATALOG.md。
@@ -308,5 +308,5 @@ test('conv-r8-xdata: F-02 は不変（全型合併 30,224＝11,887／18,105／23
   // 11,884（C++ +4／ImageJ +1／Python −2／AHK +1）、未対応 18,062。
   // 修正バッチ58前提更新：Python リファレンス新規29件（全て supported、
   // 実 CPython 3.12.3 検証済み）の追加で総数 +29／対応 +29。
-  assert.deepEqual(total, { total: 30224, supported: 11887, unsupported: 18105, unverified: 232 });
+  assert.deepEqual(total, { total: 30227, supported: 11890, unsupported: 18105, unverified: 232 });
 });

@@ -387,6 +387,7 @@ export const referenceOverrides = [
   "syntax": "open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None)",
   "description": "ファイルを開き、読み書きに使うファイルオブジェクトを返す関数（このアプリでは未対応）。",
   "example": "open(\"memo.txt\")",
+  "expected": null,
   "caution": "実ファイルを開く操作はブラウザ内シミュレーション（実ファイル操作なし）では再現できないため、このアプリでは未対応として停止する。",
   "status": "unsupported",
   "returns": "ファイルオブジェクト",

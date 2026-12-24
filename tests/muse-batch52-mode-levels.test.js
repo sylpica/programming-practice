@@ -72,7 +72,7 @@ test("batch52: js/core/mode.js は削除されている", () => {
 
 // ---- 2. レベル表の整合性 ----
 
-test("batch52: レベル表は全17種を覆い、L1 合計が基礎カタログ実数 1,407 に一致する", () => {
+test("batch52: レベル表は全17種を覆い、L1 合計が基礎カタログ実数 1,410 に一致する", () => {
   const ids = [...definitions, ...advancedOnlyDefinitions].map((d) => d.id);
   assert.deepEqual(Object.keys(REF_LEVELS).sort(), [...ids].sort());
   let l1 = 0,
@@ -87,7 +87,7 @@ test("batch52: レベル表は全17種を覆い、L1 合計が基礎カタログ
     l1 += entry.l1.length;
     l2 += entry.l2.length;
   }
-  assert.equal(l1, 1407, "L1 合計＝基礎カタログ（基礎16種の base 合計）");
+  assert.equal(l1, 1410, "L1 合計＝基礎カタログ（基礎16種の base 合計）");
   /* バッチ53統合再生成の最終実測 2,498（CAT-R10-01 の scan 是正 +560、
      IJ-12 の imagej −1、SR-15 の autohotkey +1、XDATA・PYREF の python +3）
      修正バッチ59前提更新：バッチ58でレベル表の再生成が漏れていた分を
@@ -154,7 +154,7 @@ test("batch52: referenceLevel は L1／L2／L3 を正しく返し、未知の名
   assert.equal(referenceLevel("python", null), 3);
 });
 
-test("batch52: 全種のレベル別件数の算術（F-02 総数 30,224 と一致）", async () => {
+test("batch52: 全種のレベル別件数の算術（F-02 総数 30,227 と一致）", async () => {
   // データ表＋合成カタログ総数から全種のレベル分布を再構成し、
   // F-02 の総数・内訳がレベル導入で変わらないことを担保する。
   let total = { total: 0, supported: 0, unsupported: 0, unverified: 0 };
@@ -181,7 +181,7 @@ test("batch52: 全種のレベル別件数の算術（F-02 総数 30,224 と一�
   // 2,495 から imagej −1（IJ-12 の lineTo 除去）／autohotkey +1（SR-15 の
   // scan 解決）／python +3（XDATA・PYREF の例文是正）で 2,498、L3 は 26,273。
   assert.deepEqual(total, {
-    total: 30224,
+    total: 30227,
     /* バッチ53統合実測（全レーン統合後の再集計）：総数 +1 は CATALOG
        CAT-R10-06 の AHK Error 束ね項目追加。対応 11,884 の内訳は
        バッチ52時点 11,880 から C++ +4（CFAM-CC-14）／ImageJ +1
@@ -195,7 +195,11 @@ test("batch52: 全種のレベル別件数の算術（F-02 総数 30,224 と一�
        いずれも unsupported）の追加で総数 +2／未対応 +2。 */
     /* 修正バッチ95 A2 項目2前提更新：Date.prototype.* 41件の
        supported→unsupported 是正で対応 −41／未対応 +41（総数不変）。 */
-    supported: 11887,
+    /* 修正バッチ185前提更新：JavaScript 基礎カタログにグラフ描画関数
+       3件（lineChart／scatterChart／barChart、全て supported）を追加し
+       総数 +3／対応 +3。レベルは L1 のみ +3（build-ref-levels --measure
+       実測：L1 1,410／L2 2,516／L3 26,301）。 */
+    supported: 11890,
     unsupported: 18105,
     unverified: 232,
   });
@@ -216,5 +220,5 @@ test("batch52: 全種のレベル別件数の算術（F-02 総数 30,224 と一�
   /* 修正バッチ101：A2b 是正で cpp の6項目（ATOMIC_FLAG_INIT／L_tmpnam／
      MB_LEN_MAX／SIGINT／TIME_UTC／math_errhandling）が L3→L2 へ移動し
      L2 +6／L3 −6（総数不変）。 */
-  assert.deepEqual(levels, { 1: 1407, 2: 2516, 3: 26301 });
+  assert.deepEqual(levels, { 1: 1410, 2: 2516, 3: 26301 });
 });

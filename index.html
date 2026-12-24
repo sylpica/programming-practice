@@ -166,6 +166,39 @@
                 実行すると、変数とセルの変化がここに表示されます。
               </div>
             </section>
+            <section class="panel chart-panel" id="panelChart" hidden>
+              <div class="panel-heading">
+                <h2><span class="number">04</span> グラフ</h2>
+              </div>
+              <div id="chartList" class="chart-body"></div>
+            </section>
+            <section class="panel image-panel" id="panelImage" hidden>
+              <div class="panel-heading">
+                <h2><span class="number">05</span> 画像</h2>
+              </div>
+              <div class="image-body">
+                <div class="image-controls">
+                  <input id="ijFile" type="file" accept="image/*" /><button
+                    type="button"
+                    id="ijSample"
+                  >
+                    サンプル画像を使う</button
+                  ><button type="button" id="ijClear" hidden>
+                    取り込みを解除</button
+                  ><span id="ijStatus" class="muted"></span>
+                </div>
+                <canvas
+                  id="ijBefore"
+                  class="image-canvas"
+                  aria-label="取り込んだ画像"
+                  hidden
+                ></canvas>
+                <div id="ijResultList" class="image-result-list"></div>
+                <p class="image-note">
+                  取り込んだ画像は、ImageJの既定の変換式（(R+G+B)/3）で8ビットグレースケールに変換してから実行に使います。実画像では未対応のコマンドは、実行時に名前を挙げて停止します。16/32ビットやRGBの結果画像は、表示用に明るさを換算して表示します（8ビットはそのまま表示します）。
+                </p>
+              </div>
+            </section>
             </div>
           </div>
           <aside class="right-column">
@@ -290,15 +323,67 @@
               </button>
             </div>
             <div class="size-row">
-              <label for="layoutBottomHeight">下スロットの高さ</label
+              <label for="layoutEditorHeight">エディタ（コード入力欄）の高さ</label
               ><input
-                id="layoutBottomHeight"
+                id="layoutEditorHeight"
                 type="range"
-                min="240"
-                max="900"
+                min="200"
+                max="2000"
                 step="10"
-              /><output id="layoutBottomHeightValue"></output
-              ><button type="button" id="layoutBottomHeightAuto">
+              /><output id="layoutEditorHeightValue"></output
+              ><button type="button" id="layoutEditorHeightAuto">
+                標準に戻す
+              </button>
+            </div>
+            <div class="size-row">
+              <label for="layoutTraceHeight">コードの動きの高さ</label
+              ><input
+                id="layoutTraceHeight"
+                type="range"
+                min="200"
+                max="2000"
+                step="10"
+              /><output id="layoutTraceHeightValue"></output
+              ><button type="button" id="layoutTraceHeightAuto">
+                標準に戻す
+              </button>
+            </div>
+            <div class="size-row">
+              <label for="layoutFinalHeight">終わったときの状態の高さ</label
+              ><input
+                id="layoutFinalHeight"
+                type="range"
+                min="160"
+                max="2000"
+                step="10"
+              /><output id="layoutFinalHeightValue"></output
+              ><button type="button" id="layoutFinalHeightAuto">
+                標準に戻す
+              </button>
+            </div>
+            <div class="size-row">
+              <label for="layoutChartHeight">グラフの高さ</label
+              ><input
+                id="layoutChartHeight"
+                type="range"
+                min="160"
+                max="2000"
+                step="10"
+              /><output id="layoutChartHeightValue"></output
+              ><button type="button" id="layoutChartHeightAuto">
+                標準に戻す
+              </button>
+            </div>
+            <div class="size-row">
+              <label for="layoutImageHeight">画像の高さ</label
+              ><input
+                id="layoutImageHeight"
+                type="range"
+                min="160"
+                max="2000"
+                step="10"
+              /><output id="layoutImageHeightValue"></output
+              ><button type="button" id="layoutImageHeightAuto">
                 標準に戻す
               </button>
             </div>
@@ -311,7 +396,7 @@
           </div>
         </section>
         <p class="hint">
-          変更はすぐにコード練習へ反映され、このブラウザに保存されます。横スロットはエディタの横、下スロットはエディタの下の置き場所です。大きさの「標準」は画面幅に応じた自動配分です。狭い画面ではパネルは縦に並び、配置で決めた順序（下スロット→横スロット）で表示されます。
+          変更はすぐにコード練習へ反映され、このブラウザに保存されます。横スロットはエディタの横、下スロットはエディタの下の置き場所です。大きさの「標準」は画面幅に応じた自動配分です。高さはパネルごとに設定でき、大きくすると画面は縦にスクロールします。狭い画面ではパネルは縦に並び、大きさは反映されず、配置で決めた順序（下スロット→横スロット）だけが反映されます。
         </p>
       </section>
       <details class="panel support">

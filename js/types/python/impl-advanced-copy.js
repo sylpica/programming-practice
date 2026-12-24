@@ -4,7 +4,7 @@
  * replace は 3.13+ の追加で、ローカル 3.12 では裏付けできないため未検証に倒し、
  * _replace を持つ自群ネイティブ（namedtuple 等）には最善努力で委譲する。 */
 import { registerStdlibModule, registerStdlibException } from './stdlib-registry.js';
-import { NONE, LIST, TUPLE, DICT, SET, isList, isTuple, isDict, isSet, isNone, isUnk, arity, dictPairs, dictKeyId } from './impl-advanced-g4-common.js';
+import { NONE, LIST, TUPLE, DICT, SET, UNK, isList, isTuple, isDict, isSet, isNone, isUnk, arity, dictPairs, dictKeyId } from './impl-advanced-g4-common.js';
 import { getattrOf, callWithKwargs } from './impl-advanced-g5-common.js';
 
 registerStdlibException('copy.Error', ['Exception']);
@@ -41,11 +41,78 @@ function copyLedger(dst, src) {
   if (src.__cwKeyId) dst.__cwKeyId = src.__cwKeyId;
   if (src.__ptbl) dst.__ptbl = src.__ptbl;
 }
+/* バッチ181 レーンP4（RG-1664／RG-1665 是正）：未確定 dict 担体の複写。
+ * lit 構築の dict は UNK＋__unkDictSnapshot（実体 dict はスナップショット側）、
+ * setitem 構築の dict は __dict が空プレースホルダの DICT＋UNK＋__cwDicts
+ * （実体は世界別 dict 側）という表現を取る。従来の shallowCopy／deepCopy は
+ * 前者を素通りして同一オブジェクトを返し（エイリアス化し、元の clear が
+ * コピーへ／コピーの clear が元へ伝播した＝RG-1664）、後者を __dict の
+ * 転写だけで処理して空 dict を返した（RG-1665）。担体を持つ dict 値は、
+ * 担体 dict とその記録類を複写した独立の担体として返す（d.copy() の
+ * バッチ99 スナップショット複写・dict() の copySnapRecords105 と同作法で、
+ * 記録は落とさずエントリ参照は複写先へ貼り替える）。 */
+function cloneCarrierDict181(d, deepFn) {
+  const nd = DICT();
+  const byOld = new Map();
+  for (const [id, e] of d.__dict) {
+    const ne = { k: deepFn ? deepFn(e.k) : e.k, v: deepFn ? deepFn(e.v) : e.v, ...(e.h !== undefined ? { h: e.h } : {}) };
+    for (const k of Object.keys(e)) if (k !== 'k' && k !== 'v' && k !== 'h') ne[k] = e[k];
+    nd.__dict.set(id, ne);
+    byOld.set(e, ne);
+  }
+  for (const k of Object.keys(d)) {
+    if (k === '__dict') continue;
+    const val = d[k];
+    if (k === '__delKeys98' && Array.isArray(val)) {
+      nd[k] = val.map((rec) => {
+        if (!rec || typeof rec !== 'object' || !(rec.ents instanceof Map)) return rec;
+        const m = new Map();
+        for (const [oe, ov] of rec.ents) { const ne2 = byOld.get(oe); if (ne2) m.set(ne2, ov); }
+        return { ...rec, ents: m };
+      });
+    } else if (Array.isArray(val)) nd[k] = val.slice();
+    else if (val instanceof Map) nd[k] = new Map(val);
+    else if (val instanceof Set) nd[k] = new Set(val);
+    else if (val && typeof val === 'object') nd[k] = { ...val };
+    else nd[k] = val;
+  }
+  return nd;
+}
+function copyDictCarrier181(v, deepFn) {
+  const out = isDict(v) ? DICT() : UNK(v.desc);
+  if (isDict(v)) {
+    /* setitem 形：__dict 側（通常は空プレースホルダ）も複写して同じ表現形を保つ */
+    const nd0 = cloneCarrierDict181(v, deepFn);
+    for (const [id, e] of nd0.__dict) out.__dict.set(id, e);
+    for (const k of Object.keys(nd0)) if (k !== '__dict' && !(k in out)) out[k] = nd0[k];
+    out.__unk = true;
+    if (v.desc !== undefined) out.desc = v.desc;
+  }
+  for (const k of Object.keys(v)) {
+    if (k === '__dict' || k === '__unkDictSnapshot' || k === '__cwDicts') continue;
+    if (isDict(v) && k in out) continue;
+    const val = v[k];
+    if (Array.isArray(val)) out[k] = val.slice();
+    else if (val instanceof Map) out[k] = new Map(val);
+    else if (val instanceof Set) out[k] = new Set(val);
+    else if (val && typeof val === 'object' && k !== '__unk') out[k] = { ...val };
+    else out[k] = val;
+  }
+  if (v.__unkDictSnapshot && v.__unkDictSnapshot.__dict instanceof Map) out.__unkDictSnapshot = cloneCarrierDict181(v.__unkDictSnapshot, deepFn);
+  if (v.__cwDicts && Array.isArray(v.__cwDicts.dicts)) {
+    out.__cwDicts = { ...v.__cwDicts, pvs: (v.__cwDicts.pvs || []).slice(), dicts: v.__cwDicts.dicts.map((dd) => cloneCarrierDict181(dd, deepFn)) };
+  }
+  return out;
+}
+const hasDictCarrier181 = (v) => !!v && typeof v === 'object' && ((v.__unkDictSnapshot && v.__unkDictSnapshot.__dict instanceof Map) || (v.__cwDicts && Array.isArray(v.__cwDicts.dicts)));
 function shallowCopy(ctx, v) {
   /* PYENGINE-R26-05 是正（バッチ69）：copy.copy(MappingProxyType) は
    * 実 CPython では pickle 経路で TypeError（cannot pickle
    * 'mappingproxy' object）。従来は黙って成功していた */
   if (v && v.__native === 'types.MappingProxyType') ctx.err('TypeError', "cannot pickle 'mappingproxy' object", '');
+  /* バッチ181 P4（RG-1664／RG-1665）：dict 担体（スナップショット／世界別）は
+   * 通常の転写・素通りでは実体を失う／共有するため、担体複写を先に行う */
+  if (hasDictCarrier181(v) && (isUnk(v) || isDict(v))) return copyDictCarrier181(v, null);
   /* PYENGINE-R27-03 是正（バッチ70）：list／set サブクラス（__ucls 値）
    * も実 CPython の copy は型を保つためタグを引き継ぐ */
   if (isList(v)) { const o = LIST(v.__list.slice()); if (v.__ucls) o.__ucls = v.__ucls; return o; }
@@ -90,6 +157,17 @@ function shallowCopy(ctx, v) {
   return v;
 }
 function deepCopy(ctx, v, memo) {
+  /* バッチ181 P4（RG-1664／RG-1665）：dict 担体の deepcopy も同一オブジェクト
+   * 返し（エイリアス）／空転写にせず、エントリのキー・値を深く複写した
+   * 独立担体にする。メモ化は担体の同一性保持のため複写前に登録する */
+  if (hasDictCarrier181(v) && (isUnk(v) || isDict(v))) {
+    const out181 = copyDictCarrier181(v, null);
+    memo.set(v, out181);
+    const redo181 = copyDictCarrier181(v, (x) => deepCopy(ctx, x, memo));
+    for (const k of Object.keys(out181)) delete out181[k];
+    Object.assign(out181, redo181);
+    return out181;
+  }
   if (isUnk(v) || v === null || typeof v !== 'object') return v;
   /* PYENGINE-R26-05 是正（バッチ69）：deepcopy(MappingProxyType) も
    * 実 CPython では TypeError（cannot pickle 'mappingproxy' object） */
