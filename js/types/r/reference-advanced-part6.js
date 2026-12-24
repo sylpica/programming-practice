@@ -986,7 +986,7 @@ export const referenceAdvanced = [
   {
     "name": "model.tables",
     "category": "モデル",
-    "syntax": "model.tables(x, type = c(\"effects\", \"means\"), se = FALSE, na.action = na.pass, ...)",
+    "syntax": "model.tables(x, type = \"effects\", se = FALSE, cterms, ...)",
     "description": "aov の適合から効果または平均の表を計算し、リストで返します。【未対応の理由】aovクラスのモデルオブジェクトを前提とし、リストを返すため",
     "example": "model.tables(fit)",
     "caution": "",

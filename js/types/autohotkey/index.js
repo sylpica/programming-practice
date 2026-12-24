@@ -2255,6 +2255,14 @@ export const definition = {
     )
       return modelFailure("モデルeventは文字列または null で指定してください");
     try {
+      // バッチ109（RG-1520 項目1 形(a) 是正）：ソース長上限は prepareAHK
+      // 変換前の生入力に対して適用する。従来は変換後ソースへの
+      // ScriptParser 検査だけだったため、変換で除去される #Requires 行
+      // の反復で生入力 100,000 字超でも上限を回避できた。
+      if (typeof code === "string" && code.length > LIMITS.source)
+        throw new PracticeError(
+          `コードは${LIMITS.source}文字以内にしてください`,
+        );
       let { nodes } = parseAHK(code, model.event);
       // RG-72／RG-73: v2 では数値文字列は数値として解釈される。空文字列や
       // 空白だけの文字列は数値文字列ではない（数値として解釈できる場合は

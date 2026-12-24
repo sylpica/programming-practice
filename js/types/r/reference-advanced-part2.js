@@ -2458,7 +2458,7 @@ export const referenceAdvanced = [
     "syntax": "beta(a, b)",
     "description": "ベータ関数 B(a, b) の値を返します。",
     "example": "beta(2, 3)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "beta は R では非負の引数に対して定義され、引数のいずれかが0のとき Inf になります。負の引数では NaN になります（警告が出ます）。",
     "status": "supported"
   },
   {
@@ -2467,7 +2467,7 @@ export const referenceAdvanced = [
     "syntax": "choose(n, k)",
     "description": "二項係数（n個からk個を選ぶ組み合わせの数）を返します。",
     "example": "choose(5, 2)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "choose の n が負の場合等は定義が拡張されています（例：choose(-5, 2) = 15）。k が負のとき、または k が n より大きいときは 0 になります。",
     "status": "supported"
   },
   {
@@ -2476,7 +2476,7 @@ export const referenceAdvanced = [
     "syntax": "digamma(x)",
     "description": "ディガンマ関数（ガンマ関数の対数微分）を返します。",
     "example": "digamma(1)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "digamma は0と負の整数では NaN になります（警告が出ます）。",
     "status": "supported"
   },
   {
@@ -2485,7 +2485,7 @@ export const referenceAdvanced = [
     "syntax": "factorial(x)",
     "description": "階乗 x!（ガンマ関数による一般化を含む）を返します。",
     "example": "factorial(100)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "factorial は負の整数では NaN になります（警告が出ます）。大きな引数ではオーバーフローして Inf になります。",
     "status": "supported"
   },
   {
@@ -2494,7 +2494,7 @@ export const referenceAdvanced = [
     "syntax": "gamma(x)",
     "description": "ガンマ関数 Γ(x) の値を返します。",
     "example": "gamma(c(0.5, 1, 2, 5))",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "gamma は0と負の整数では NaN になります（警告が出ます）。大きな引数ではオーバーフローして Inf になります。",
     "status": "supported"
   },
   {
@@ -2503,7 +2503,7 @@ export const referenceAdvanced = [
     "syntax": "lbeta(a, b)",
     "description": "ベータ関数の絶対値の自然対数を返します。",
     "example": "lbeta(2, 3)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "lbeta は引数のいずれかが0のとき Inf になります。負の引数では NaN になります（警告が出ます）。",
     "status": "supported"
   },
   {
@@ -2512,7 +2512,7 @@ export const referenceAdvanced = [
     "syntax": "lchoose(n, k)",
     "description": "二項係数の絶対値の自然対数を返します。",
     "example": "lchoose(10, 3)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "lchoose は choose の絶対値の自然対数です。choose の n が負の場合等は定義が拡張されています。choose の値が0になるとき、lchoose は -Inf になります。",
     "status": "supported"
   },
   {
@@ -2521,7 +2521,7 @@ export const referenceAdvanced = [
     "syntax": "lfactorial(x)",
     "description": "階乗の自然対数を返します。",
     "example": "lfactorial(10000)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "lfactorial は負の整数では Inf になります（lfactorial(x) = lgamma(x + 1) であり、lgamma は0と負の整数で Inf になるため）。大きな引数でも対数を取るため有限の値を返します。",
     "status": "supported"
   },
   {
@@ -2530,7 +2530,7 @@ export const referenceAdvanced = [
     "syntax": "lgamma(x)",
     "description": "ガンマ関数の絶対値の自然対数を返します。",
     "example": "x <- 2\nlgamma(x)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "lgamma は0と負の整数では Inf になります。対数を取るため、gamma がオーバーフローする大きな引数でも有限の値を返します。",
     "status": "supported"
   },
   {
@@ -2539,7 +2539,7 @@ export const referenceAdvanced = [
     "syntax": "psigamma(x, deriv = 0)",
     "description": "ポリガンマ関数（ディガンマ関数のderiv階微分）を返します。",
     "example": "psigamma(2, deriv = 1)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "psigamma は0と負の整数では、deriv が偶数のとき NaN になります（警告が出ます）。deriv が奇数のときは Inf になります。",
     "status": "supported"
   },
   {
@@ -2548,7 +2548,7 @@ export const referenceAdvanced = [
     "syntax": "trigamma(x)",
     "description": "トリガンマ関数（ディガンマ関数の微分）を返します。",
     "example": "trigamma(1)",
-    "caution": "gammaは負の整数ではInf、大きな引数ではオーバーフローしてInfになります。chooseのnが負の場合等は定義が拡張されています。",
+    "caution": "trigamma は0と負の整数では Inf になります。",
     "status": "supported"
   },
   {

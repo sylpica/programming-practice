@@ -8,6 +8,11 @@ import {
   PracticeError,
 } from "../../core/script.js";
 import { rows } from "../../core/data.js";
+import {
+  buildChartSpec,
+  ChartInputError,
+  CHART_UNKNOWN_MESSAGE,
+} from "./chart.js";
 import { formatModelValue as formatValue, unknown, isUnknown, LIMITS } from "../../core/contract.js";
 // 高度モード ブロックB5（JSエンジン班）：高度差分の意味論は
 // advanced-engine.js に分離し、このファイルからは委譲だけを行う。
@@ -170,6 +175,30 @@ const reference = rows([
     'alert("メッセージ")',
     "メッセージを出力欄に記録します。",
     'alert("完了");',
+  ],
+  [
+    "lineChart",
+    "グラフ",
+    "lineChart(x配列, y配列, {title, xlabel, ylabel, label})",
+    "xとyの配列から折れ線グラフを作り、呼び出した時点でグラフとして確定します。1回の呼び出しで1つのグラフ（1系列）を作ります。",
+    "lineChart([1, 2, 3], [3, 5, 4]);",
+    "このアプリ内のモデル描画です。実ブラウザのJavaScriptにlineChartという関数はありません。未確定値を含むデータではグラフを作らず、出力へ注記します。",
+  ],
+  [
+    "scatterChart",
+    "グラフ",
+    "scatterChart(x配列, y配列, {title, xlabel, ylabel, label})",
+    "xとyの配列から散布図を作り、呼び出した時点でグラフとして確定します。1回の呼び出しで1つのグラフ（1系列）を作ります。",
+    "scatterChart([1, 2, 3], [3, 5, 4]);",
+    "このアプリ内のモデル描画です。実ブラウザのJavaScriptにscatterChartという関数はありません。未確定値を含むデータではグラフを作らず、出力へ注記します。",
+  ],
+  [
+    "barChart",
+    "グラフ",
+    "barChart(カテゴリ配列, 値配列, {title, xlabel, ylabel, label})",
+    "カテゴリ（文字列）の配列と値の配列から棒グラフを作り、呼び出した時点でグラフとして確定します。1回の呼び出しで1つのグラフ（1系列）を作ります。",
+    'barChart(["A", "B"], [3, 5]);',
+    "このアプリ内のモデル描画です。実ブラウザのJavaScriptにbarChartという関数はありません。未確定値を含むデータではグラフを作らず、出力へ注記します。",
   ],
   [
     "if",
@@ -339,6 +368,10 @@ const GLOBAL_FUNCTION_ROOTS98 = new Set([
   // レシーバにするメンバー呼び出しでも「未定義の名前」という虚偽の
   // ReferenceError を出さないため、同じ存在判定に載せる。
   "eval", "escape", "unescape", "Function",
+  // バッチ185（グラフ機能）：アプリが提供するグラフ描画関数。実
+  // ブラウザには存在しないが、このアプリ自身が定義済みと扱う名前
+  // として同じ存在判定に載せる（typeof は "function"）。
+  "lineChart", "scatterChart", "barChart",
 ]);
 const exampleSetup = {"console.log":"let total=3;",appendChild:'const p=document.createElement("p");',push:"const values=[1,2,3];",pop:"const values=[1,2,3]; let last;",join:"const values=[1,2,3];",if:"let score=2;",for:"let total=0;"};
 for (const r of reference) if (exampleSetup[r.name]) r.example = exampleSetup[r.name] + "\n" + r.example;
@@ -1057,6 +1090,9 @@ export const definition = {
         // 可能性を advanced-engine が裁定する。
         deleteProperty: (obj, key) => modelDeleteProperty(obj, key),
         initialize(s, api, nodes) {
+          // バッチ185（グラフ機能）：パス結果の charts 配列（共通契約
+          // §1.2）。分岐時の structuredClone でパスごとに複製される。
+          s.charts = [];
           // CONV-R10-JS（JS-R9-06(a)）：Symbol.for のレジストリは実行
           // ごとにリセットする（前の実行の登録が漏れると、別実行の
           // 同名キーが同一シンボルとして一致してしまう）。
@@ -1576,7 +1612,7 @@ export const definition = {
               // グローバル関数・コンストラクタは "function"、グローバル
               // オブジェクトは "object"（実 Node／ECMAScript 仕様どおり）。
               // ここに無い名前だけが「存在しない名前」として "undefined"。
-              if (["Number", "String", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "prompt", "alert", "BigInt", "Array", "Object", "Symbol", "Function", "Date", "RegExp", "Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError", "Map", "Set", "WeakMap", "WeakSet", "Promise", "Proxy", "ArrayBuffer", "DataView", "console.log", "Math.abs", "Math.floor", "Math.round", "JSON.stringify", "document.getElementById", "document.querySelector", "document.createElement", ...TYPEOF_FUNCTION_NAMES].includes(name)) return { handled: true, value: "function" };
+              if (["Number", "String", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "prompt", "alert", "BigInt", "Array", "Object", "Symbol", "Function", "Date", "RegExp", "Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError", "Map", "Set", "WeakMap", "WeakSet", "Promise", "Proxy", "ArrayBuffer", "DataView", "console.log", "Math.abs", "Math.floor", "Math.round", "JSON.stringify", "document.getElementById", "document.querySelector", "document.createElement", "lineChart", "scatterChart", "barChart", ...TYPEOF_FUNCTION_NAMES].includes(name)) return { handled: true, value: "function" };
               if (["console", "Math", "JSON", "document", "globalThis", "window", "Intl", "Reflect"].includes(name)) return { handled: true, value: "object" };
             }
             if (a.arg.k === "var" && !Object.hasOwn(s.vars, a.arg.name) && !["undefined", "NaN", "Infinity", "true", "false", "null"].includes(a.arg.name))
@@ -2149,6 +2185,8 @@ export const definition = {
           // どおり関数名を名指して停止する（引数を評価しない）。
           const EAGER = new Set([
             "console.log", "alert", "prompt",
+            // バッチ185（グラフ機能）：グラフ描画関数も引数を先に評価する。
+            "lineChart", "scatterChart", "barChart",
             "document.getElementById", "document.querySelector",
             "document.createElement",
             "Number", "String", "Boolean", "parseInt",
@@ -2192,6 +2230,9 @@ export const definition = {
               // 束縛が優先する（R7-180 の流儀の拡張）。
               "encodeURI", "decodeURI", "encodeURIComponent",
               "decodeURIComponent", "eval",
+              // バッチ185（グラフ機能）：グラフ描画関数も同名のローカル
+              // 束縛が優先する（R7-180 の流儀の拡張）。
+              "lineChart", "scatterChart", "barChart",
               "EvalError", "URIError", "AggregateError", "SuppressedError",
               "Atomics", "Iterator", "WeakRef", "FinalizationRegistry",
               "SharedArrayBuffer", "DisposableStack", "AsyncDisposableStack",
@@ -2249,6 +2290,38 @@ export const definition = {
                       : jsStringValue(isRecordLikeArray(v) ? displayValue(v) : v),
                 line: node.line,
               });
+              return undefined;
+            }
+            case "lineChart":
+            case "scatterChart":
+            case "barChart": {
+              // バッチ185（グラフ機能）：呼び出した時点で chart spec を
+              // そのパスの charts へ確定する（show() 相当の後段確定は
+              // 置かない）。系列に未確定値があれば chart を作らず、
+              // 出力へ誠実な注記だけを出す（捏造禁止・共通契約§1.2）。
+              const chartType =
+                name === "lineChart"
+                  ? "line"
+                  : name === "scatterChart"
+                    ? "scatter"
+                    : "bar";
+              let built;
+              try {
+                built = buildChartSpec(chartType, arg(0), arg(1), arg(2), name);
+              } catch (e) {
+                if (e instanceof ChartInputError)
+                  api.fail(e.message, node, e.category);
+                throw e;
+              }
+              if (built.unknown) {
+                s.outputs.push({
+                  channel: "chart",
+                  text: CHART_UNKNOWN_MESSAGE + "（" + name + "）",
+                  line: node.line,
+                });
+                return undefined;
+              }
+              (s.charts ??= []).push(built.spec);
               return undefined;
             }
             case "prompt":

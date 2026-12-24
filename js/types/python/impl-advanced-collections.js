@@ -1908,6 +1908,35 @@ const dequeDef = {
       return NONE;
     },
   },
+  /* バッチ171 レーンB（RG-1638 是正）：deque の in-place 意味論。
+   * 従来は inplaceBinop が無く二項演算へ落ち、+= が虚偽 TypeError、
+   * *= が binop 側の一時オブジェクト不整合（data を持たない tmp へ
+   * dequePush）で内部クラッシュしていた。+= は extend と同じく
+   * その場で追加（maxlen は dequePush が切り捨て）、*= は元の並びの
+   * 繰り返しをその場で組み替える（maxlen は末尾側が残る） */
+  inplaceBinop: (ctx, self, op, other) => {
+    const poisonD171 = () => { for (const k of Object.keys(self)) delete self[k]; self.__unk = true; self.desc = '中身が実行時に決まる値'; };
+    if (op === '+') {
+      if (isUnk(other)) { poisonD171(); return true; }
+      const arr = toArray(ctx, other, 'deque への +=');
+      if (arr === null) ctx.err('TypeError', "'" + ctx.typeName(other) + "' object is not iterable", '+= の右側には、リストや文字列などの「並び」を渡してください');
+      for (const v of arr) dequePush(ctx, self, v, false);
+      return true;
+    }
+    if (op === '*') {
+      if (isUnk(other)) { poisonD171(); return true; }
+      if (!((isNum(other) && !other.f) || isBool(other))) ctx.err('TypeError', "can't multiply sequence by non-int of type '" + ctx.typeName(other) + "'", '');
+      const n = intVal(ctx, other);
+      const orig = self.data.items.slice();
+      const rep = [];
+      for (let r = 0; r < Math.max(0, n); r++) for (const v of orig) rep.push(v);
+      const kept = dequeCheckMaxlen(ctx, rep, self.data.maxlen);
+      self.data.items.length = 0;
+      for (const v of kept) self.data.items.push(v);
+      return true;
+    }
+    return ctx.NOT_HANDLED;
+  },
   attrs: {
     maxlen: (ctx, self) => (self.data.maxlen === null ? NONE : I(self.data.maxlen)),
   },

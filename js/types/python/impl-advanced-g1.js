@@ -13,7 +13,6 @@ const { NUM, BOOL, NONE, TUPLE, UNK } = PyAPI;
 const F = (v) => NUM(v, true);
 const I = (v) => NUM(v, false);
 const BIGDESC = 'とても大きな整数・この説明では正確に計算しません';
-const SAFE_BIG = (b) => b <= 9007199254740991n && b >= -9007199254740991n;
 /* バッチ107 A2（横展開）：Fraction の分子・分母等の整数戻り値は、安全範囲
  * 外でも UNK へ倒さず EXACT 構築子へ載せる（PyAPI.EXACT が安全範囲では
  * 通常の NUM へ正規化し、桁数上限超過時は BIG へ倒す） */
@@ -657,7 +656,7 @@ function parseFractionString(ctx, s) {
     let n = BigInt(mNum[2].replace(/_/g, ''));
     if (mNum[1] === '-') n = -n;
     const d = BigInt(mDen[1].replace(/_/g, ''));
-    if (d === 0n) ctx.err('ZeroDivisionError', 'Fraction(' + n.toString() + ', 0)', '');
+    if (d === 0n) { const fm109 = 'Fraction(' + n.toString() + ', 0)'; ctx.errAttrs('ZeroDivisionError', fm109, { args: TUPLE([fm109]) }, ''); }
     return [n, d];
   }
   const m = FRAC_STR_RE.exec(t);
@@ -712,7 +711,7 @@ function constructFraction(ctx, args, kwargs) {
   const rn = asRational(ctx, numV);
   const rd = asRational(ctx, denV);
   if (!rn || !rd) ctx.err('TypeError', 'both arguments should be Rational instances', '');
-  if (rd.n === 0n) ctx.err('ZeroDivisionError', 'Fraction(' + rn.n.toString() + ', 0)', '');
+  if (rd.n === 0n) { const fm109 = 'Fraction(' + rn.n.toString() + ', 0)'; ctx.errAttrs('ZeroDivisionError', fm109, { args: TUPLE([fm109]) }, ''); }
   // (rn.n/rn.d) / (rd.n/rd.d)
   return makeFrac(ctx, rn.n * rd.d, rn.d * rd.n);
 }
@@ -871,8 +870,34 @@ const FractionDef = {
   // CONV-R8-PYENGINE 是正：float()／int() 変換（エンジンの toFloat／toInt
   // フックが欠落し、float(Fraction) が「変換できません」の TypeError に
   // なっていた。int() は実 CPython どおり 0 方向への切り捨て）
-  toFloat: (ctx, self) => F(fracToFloat(self.data.n, self.data.d)),
+  /* バッチ123 RG-1581：fracToFloat は溢れを ±Infinity で返すため、
+   * float(Fraction) が実 CPython の OverflowError: integer division
+   * result too large for a float を失い inf の誤値を提示していた。
+   * Fraction は常に有限の有理数なので、変換結果が有限でなければ
+   * それは変換溢れであり、CPython どおり送出する */
+  toFloat: (ctx, self) => {
+    const f = fracToFloat(self.data.n, self.data.d);
+    if (!Number.isFinite(f)) { const m = 'integer division result too large for a float'; ctx.errAttrs('OverflowError', m, { args: TUPLE([m]) }, ''); }
+    return F(f);
+  },
   toInt: (ctx, self) => intVal(self.data.n / self.data.d),
+  /* バッチ109 RG-1519 是正：round()／単項演算子／abs() のエンジン フックが
+   * 欠落し、round(Fraction)・+Fraction・abs(Fraction) が虚偽の TypeError
+   * になっていた。round は既存の __round__ メソッド（偶数丸め・ndigits の
+   * 正負とも実装済み）へ委譲し、単項は符号操作を直接行う（- は従来
+   * binop フォールバックでも到達していたが、+ と abs は到達不能だった） */
+  round: (ctx, self, ndRaw) => {
+    if (ctx.isUnk(ndRaw)) return ctx.unk('round の結果');
+    if (ndRaw === undefined || (ndRaw && ctx.isNone(ndRaw))) return FractionDef.methods.__round__(ctx, self, [], {});
+    return FractionDef.methods.__round__(ctx, self, [ndRaw], {});
+  },
+  unary: (ctx, self, op) => {
+    const { n, d } = self.data;
+    if (op === '+') return makeFrac(ctx, n, d);
+    if (op === '-') return makeFrac(ctx, -n, d);
+    if (op === 'abs') return makeFrac(ctx, n < 0n ? -n : n, d);
+    return NOT_HANDLED;
+  },
   attrs: {
     numerator: (ctx, self) => intVal(self.data.n),
     denominator: (ctx, self) => intVal(self.data.d),
@@ -909,9 +934,19 @@ const FractionDef = {
       return makeFrac(ctx, p0 + k * p1, q0 + k * q1);
     },
     conjugate: (ctx, self) => self,
+    /* バッチ109 RG-1519 是正：__abs__／__trunc__／__pos__／__neg__ が欠落し
+     * AttributeError になっていた（__floor__／__ceil__／__round__ は既存）。
+     * __trunc__ は int() と同じ 0 方向への切り捨て */
+    __abs__: (ctx, self) => makeFrac(ctx, self.data.n < 0n ? -self.data.n : self.data.n, self.data.d),
+    __trunc__: (ctx, self) => intVal(self.data.n / self.data.d),
+    __pos__: (ctx, self) => makeFrac(ctx, self.data.n, self.data.d),
+    __neg__: (ctx, self) => makeFrac(ctx, -self.data.n, self.data.d),
     __floor__: (ctx, self) => intVal(floorDivBig(self.data.n, self.data.d)),
     __ceil__: (ctx, self) => intVal(-floorDivBig(-self.data.n, self.data.d)),
-    __round__: (ctx, self, args) => {
+    __round__: (ctx, self, args, kwargs) => {
+      /* バッチ109 是正：実 CPython の Fraction.__round__ はキーワード
+       * ndigits= も受理する（実測：Fraction(7, 2).__round__(ndigits=0) は 4） */
+      if (args.length === 0 && kwargs && 'ndigits' in kwargs) args = [kwargs.ndigits];
       if (args.length === 0 || (args.length === 1 && ctx.isNone(args[0]))) {
         return intVal(roundHalfEvenDiv(self.data.n, self.data.d));
       }
@@ -1067,15 +1102,15 @@ const FractionDef = {
         case '-': return F(x - y);
         case '*': return F(x * y);
         case '/':
-          if (y === 0) ctx.err('ZeroDivisionError', 'float division by zero', '');
+          if (y === 0) ctx.errAttrs('ZeroDivisionError', 'float division by zero', { args: TUPLE(['float division by zero']) }, '');
           return F(x / y);
         case '**': {
           const r = Math.pow(x, y);
           if (Number.isNaN(r)) { ctx.diag('結果が複素数になるため確定しません'); return ctx.unk('複素数になる冪乗（未対応）'); }
           return F(r);
         }
-        case '//': if (y === 0) ctx.err('ZeroDivisionError', 'float floor division by zero', ''); return F(Math.floor(x / y));
-        case '%': if (y === 0) ctx.err('ZeroDivisionError', 'float modulo', ''); return F(x - Math.floor(x / y) * y);
+        case '//': if (y === 0) ctx.errAttrs('ZeroDivisionError', 'float floor division by zero', { args: TUPLE(['float floor division by zero']) }, ''); return F(Math.floor(x / y));
+        case '%': if (y === 0) ctx.errAttrs('ZeroDivisionError', 'float modulo', { args: TUPLE(['float modulo']) }, ''); return F(x - Math.floor(x / y) * y);
         default: return NOT_HANDLED;
       }
     }
@@ -1092,17 +1127,17 @@ const FractionDef = {
       case '-': return makeFrac(ctx, L.n * R.d - R.n * L.d, L.d * R.d);
       case '*': return makeFrac(ctx, L.n * R.n, L.d * R.d);
       case '/':
-        if (R.n === 0n) ctx.err('ZeroDivisionError', 'Fraction(1, 0)', '');
+        if (R.n === 0n) ctx.errAttrs('ZeroDivisionError', 'Fraction(1, 0)', { args: TUPLE(['Fraction(1, 0)']) }, '');
         return makeFrac(ctx, L.n * R.d, L.d * R.n);
       case '//': {
-        if (R.n === 0n) ctx.err('ZeroDivisionError', 'integer division or modulo by zero', '');
+        if (R.n === 0n) ctx.errAttrs('ZeroDivisionError', 'integer division or modulo by zero', { args: TUPLE(['integer division or modulo by zero']) }, '');
         // floor((L.n*R.d) / (L.d*R.n))（分母の符号を正に直してから）
         let num = L.n * R.d, den = L.d * R.n;
         if (den < 0n) { num = -num; den = -den; }
         return intVal(floorDivBig(num, den));
       }
       case '%': {
-        if (R.n === 0n) ctx.err('ZeroDivisionError', 'integer modulo by zero', '');
+        if (R.n === 0n) ctx.errAttrs('ZeroDivisionError', 'integer modulo by zero', { args: TUPLE(['integer modulo by zero']) }, '');
         let num = L.n * R.d, den = L.d * R.n;
         if (den < 0n) { num = -num; den = -den; }
         const q = floorDivBig(num, den);
@@ -1118,7 +1153,7 @@ const FractionDef = {
         }
         const p = R.n;
         if (p >= 0n) return makeFrac(ctx, L.n ** p, L.d ** p);
-        if (L.n === 0n) ctx.err('ZeroDivisionError', 'Fraction(' + (L.d ** (-p)).toString() + ', 0)', '');
+        if (L.n === 0n) { const fm109 = 'Fraction(' + (L.d ** (-p)).toString() + ', 0)'; ctx.errAttrs('ZeroDivisionError', fm109, { args: TUPLE([fm109]) }, ''); }
         if (L.n > 0n) return makeFrac(ctx, L.d ** (-p), L.n ** (-p));
         return makeFrac(ctx, (-L.d) ** (-p), (-L.n) ** (-p));
       }

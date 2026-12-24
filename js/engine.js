@@ -87,6 +87,15 @@ export function display(v) {
   if (v?.kind === "err")
     return typeof v.code === "number" ? `Error ${v.code}` : "Error";
   if (v?.kind === "range") return `Range("${v.cells.join(":")}")`;
+  // fix185: Chart 関連オブジェクトの表示（実体はグラフパネル側で描く）。
+  if (v?.kind === "chart") return "Chart";
+  if (v?.kind === "chartobject") return "ChartObject";
+  if (v?.kind === "series") return "Series";
+  if (v?.kind === "seriescollection") return "SeriesCollection";
+  if (v?.kind === "charts") return "Charts";
+  if (v?.kind === "chartobjects") return "ChartObjects";
+  if (v?.kind === "charttitle") return "ChartTitle";
+  if (v?.kind === "worksheet") return "Worksheet";
   if (v?.kind === "array")
     return truncateDisplayText(
       `[${v.values.map(display).join(", ")}]（${v.low}〜${v.low + v.values.length - 1}）`,
@@ -1352,6 +1361,49 @@ export function parse(source) {
         }
         if (["end", "else", "elseif", "case", "next", "loop"].includes(w))
           fail(`対応する開始文がありません：${row.map((t) => t.v).join(" ")}`);
+        // fix185: メソッド呼び出し文（括弧なし引数形式を含む）。
+        // 例: chart.SetSourceData Range("A1:B4")
+        // 先頭がメンバー式で、残りが引数列として解釈できる場合だけ
+        // 呼び出し文として受理し、それ以外は従来どおり未対応にする。
+        {
+          let stmtCall = null;
+          try {
+            const whole = expression(row);
+            if (whole.k === "call" && whole.target.k === "member")
+              stmtCall = whole;
+          } catch {
+            /* 下の分割解釈へ */
+          }
+          if (!stmtCall) {
+            for (let i = 1; i < row.length && !stmtCall; i++) {
+              try {
+                const p = new ExprParser(row.slice(0, i));
+                const target = p.expr();
+                if (p.i !== i || target.k !== "member") continue;
+                const args = split(row.slice(i)).map((part) =>
+                  expression(part),
+                );
+                stmtCall = { k: "call", target, args };
+              } catch {
+                /* 次の分割位置を試す */
+              }
+            }
+          }
+          if (stmtCall) {
+            // fix185 統合裁定: 組み込みコレクション Workbooks は本アプリが
+            // モデル化していない対象であり、メソッド呼び出し文として受理
+            // すると未宣言変数と同じ 424 に誤帰属する。文として未対応の
+            // ままにする（engine.test.js の「unsupported never silently
+            // executes」が固定する従来挙動）。
+            let root = stmtCall.target;
+            while (root.k === "member") root = root.a;
+            if (root.k === "id" && root.name === "workbooks") stmtCall = null;
+          }
+          if (stmtCall) {
+            out.push({ ...node, k: "exprstmt", expr: stmtCall });
+            continue;
+          }
+        }
         unsupported(row.map((t) => t.v).join(" "));
       } catch (e) {
         e.line = e.line || line;
@@ -1456,6 +1508,9 @@ function staticValidate(ast) {
     "freefile",
     "doevents",
     "imestatus",
+    // fix185: Chart 機能の入口（Option Explicit 下でも組み込みとして扱う）
+    "activesheet",
+    "charts",
   ]);
   const declared = new Map();
   const collectDecl = (nodes) => {
@@ -1529,6 +1584,9 @@ function staticValidate(ast) {
         case "assign":
           checkExpr(n.target, line);
           checkExpr(n.value, line);
+          break;
+        case "exprstmt":
+          checkExpr(n.expr, line);
           break;
         case "output":
           for (const a of n.args) checkExpr(a, line);
@@ -1887,7 +1945,23 @@ function cast(v, type) {
   if (type === "variant") return v;
   if (v?.kind === "null") fail("Null の使い方が不正です", 94);
   if (["object", "range", "worksheet", "workbook"].includes(type)) {
-    if (!["range", "nothing"].includes(v?.kind))
+    // fix185 統合裁定：Chart 関連オブジェクト（assign の Set 対象一覧と
+    // 同じ集合）も Object 型変数へ代入できる。従来は range／nothing の
+    // みで、Dim ch As Object + Set ch = Charts.Add が 424 に化けていた。
+    if (
+      ![
+        "range",
+        "nothing",
+        "chart",
+        "chartobject",
+        "series",
+        "seriescollection",
+        "charttitle",
+        "worksheet",
+        "charts",
+        "chartobjects",
+      ].includes(v?.kind)
+    )
       fail("オブジェクトが必要です", 424);
     return v;
   }
@@ -1919,6 +1993,174 @@ function cellsOf(address) {
       cells.push(String.fromCharCode(c) + r);
   if (!cells.length) fail("Range の範囲指定が不正です", 1004);
   return cells;
+}
+/* ===== fix185: Excel VBA Chart モデル =====
+   実 Excel のグラフはグラフシート／埋め込みグラフとして表示されるが、
+   本アプリではモデルシート（A1:C5）のデータからグラフパネル用の
+   chart spec を作る（共通契約 MUSE-FIX-185 §1.2）。系列データに
+   未確定（「?」）セルが含まれる場合は spec を作らず、誠実な注記だけを
+   出す（捏造禁止）。spec の確定は実行終了時（パスごと）に
+   finalizeCharts で行い、系列はその時点のセル値を参照する。 */
+const VBA_CHART_NOTE =
+  "実 Excel ではグラフシート／埋め込みグラフとして表示されますが、本アプリではモデルシートのデータからグラフパネルに描画します";
+const VBA_CHART_TYPE_BY_VALUE = { 4: "line", "-4169": "scatter", 51: "bar" };
+const VBA_CHART_TYPE_VALUE = { line: 4, scatter: -4169, bar: 51 };
+function makeChartObject(s) {
+  const chart = {
+    kind: "chart",
+    chartType: "bar",
+    hasTitle: false,
+    title: null,
+    series: [],
+  };
+  (s.chartObjs ??= []).push(chart);
+  return chart;
+}
+function chartSeriesData(data, s) {
+  if (!data) return null;
+  if (data.cells) return data.cells.map((c) => s.cells[c] ?? EMPTY);
+  return [...data.values];
+}
+function storeSeriesData(raw) {
+  if (raw?.kind === "range") return { cells: [...raw.cells] };
+  if (raw?.kind === "array") return { values: [...raw.values] };
+  unsupported("系列データは Range または配列で指定してください");
+}
+function setSourceData(chart, range) {
+  const cells = range.cells;
+  const colLetters = [...new Set(cells.map((c) => c[0]))];
+  const rowNums = [...new Set(cells.map((c) => Number(c.slice(1))))].sort(
+    (a, b) => a - b,
+  );
+  chart.series = [];
+  if (colLetters.length >= 2) {
+    // 先頭列をカテゴリ／X値、残りの列を系列とする（実 Excel の
+    // 「行／列」既定のうち、データが縦に並ぶ形に相当）。先頭行が
+    // 文字列なら系列名として使う（確定は finalizeCharts）。
+    const xCol = colLetters[0];
+    for (const col of colLetters.slice(1))
+      chart.series.push({
+        kind: "series",
+        name: null,
+        nameCell: col + rowNums[0],
+        values: { cells: rowNums.map((r) => col + r) },
+        xvalues: { cells: rowNums.map((r) => xCol + r) },
+      });
+  } else {
+    chart.series.push({
+      kind: "series",
+      name: null,
+      nameCell: null,
+      values: { cells: [...cells] },
+      xvalues: null,
+    });
+  }
+}
+function finalizeCharts(s) {
+  const specs = [],
+    notes = [];
+  for (const chart of s.chartObjs || []) {
+    const seriesSpecs = [];
+    let unknownData = false,
+      noData = false,
+      badScatterX = false;
+    for (const ser of chart.series) {
+      let ys = chartSeriesData(ser.values, s);
+      let xs = chartSeriesData(ser.xvalues, s);
+      if (!ys || !ys.length) {
+        noData = true;
+        break;
+      }
+      let label = ser.name ?? null;
+      if (ser.nameCell) {
+        const hv = s.cells[ser.nameCell];
+        if (typeof hv === "string") {
+          label = hv;
+          ys = ys.slice(1);
+          if (xs) xs = xs.slice(1);
+        }
+      }
+      if (!ys.length) {
+        noData = true;
+        break;
+      }
+      if (ys.some(isU) || (xs && xs.some(isU))) {
+        unknownData = true;
+        break;
+      }
+      // fix188（RG-1670）: 折れ線の水平軸はカテゴリ軸であり、実 Excel では
+      // 文字列カテゴリを等間隔に描画する。系列に文字列 x が1つでもあれば
+      // 系列全体をカテゴリ扱いにする（数値は display で文字列化）。
+      // 散布図は数値軸のみのため、文字列 x は「データが無い」とは別の
+      // 理由（badScatterX）として区別する。
+      const lineCategory =
+        chart.chartType === "line" &&
+        xs &&
+        xs.slice(0, ys.length).some((x) => typeof x === "string");
+      const points = [];
+      let bad = false;
+      for (let i = 0; i < ys.length; i++) {
+        const y = ys[i];
+        if (typeof y !== "number") {
+          bad = true;
+          break;
+        }
+        let x = xs ? xs[i] : undefined;
+        if (x === undefined)
+          x = chart.chartType === "bar" ? String(i + 1) : i + 1;
+        else if (chart.chartType === "bar") {
+          if (typeof x === "string") {
+            /* カテゴリ文字列 */
+          } else if (typeof x === "number") x = display(x);
+          else {
+            bad = true;
+            break;
+          }
+        } else if (lineCategory) {
+          if (typeof x === "string") {
+            /* カテゴリ文字列 */
+          } else if (typeof x === "number") x = display(x);
+          else {
+            bad = true;
+            break;
+          }
+        } else if (typeof x !== "number") {
+          if (chart.chartType === "scatter" && typeof x === "string")
+            badScatterX = true;
+          bad = true;
+          break;
+        }
+        points.push([x, y]);
+      }
+      if (bad) {
+        if (!badScatterX) noData = true;
+        break;
+      }
+      seriesSpecs.push({ label, points });
+    }
+    if (unknownData) {
+      notes.push("データが未確定のためグラフを描画できませんでした");
+      continue;
+    }
+    if (badScatterX) {
+      notes.push("X値が数値でないため散布図を描画できませんでした");
+      continue;
+    }
+    if (noData || !seriesSpecs.length) {
+      notes.push("グラフのデータが無いためグラフを描画できませんでした");
+      continue;
+    }
+    specs.push({
+      source: "vba",
+      type: chart.chartType,
+      title: chart.hasTitle ? chart.title : null,
+      xlabel: null,
+      ylabel: null,
+      series: seriesSpecs,
+      note: VBA_CHART_NOTE,
+    });
+  }
+  return { specs, notes };
 }
 function value(v, s) {
   if (isU(v) && !v.op) {
@@ -2653,6 +2895,11 @@ function evalExpr(a, s) {
           ...(changing ? { symbol: `${a.name}-${s.inputId++}` } : {}),
         });
       }
+      // fix185: Excel オブジェクトモデルの入口。単一シートモデルなので
+      // ActiveSheet はモデルシート、Charts はグラフ作成コレクション。
+      if (a.name === "activesheet" && !(a.name in s.vars))
+        return { kind: "worksheet" };
+      if (a.name === "charts" && !(a.name in s.vars)) return { kind: "charts" };
       if (!(a.name in s.vars)) {
         if (s.explicit) fail(`変数が定義されていません：${a.name}`);
         s.vars[a.name] = EMPTY;
@@ -2741,6 +2988,48 @@ function evalExpr(a, s) {
         if (a.name === "row") return Number(obj.cells[0].slice(1));
         if (a.name === "column") return obj.cells[0].charCodeAt(0) - 64;
       }
+      // fix185: Chart 関連のプロパティ読み取り。
+      // 括弧なしの Charts.Add 参照もメソッド呼び出しとして扱う。
+      if (obj?.kind === "charts" && a.name === "add") return makeChartObject(s);
+      if (obj?.kind === "worksheet" && a.name === "chartobjects")
+        return { kind: "chartobjects" };
+      if (obj?.kind === "chartobject" && a.name === "chart") return obj.chart;
+      if (obj?.kind === "chart") {
+        if (a.name === "seriescollection")
+          return { kind: "seriescollection", chart: obj };
+        if (a.name === "charttitle") {
+          if (!obj.hasTitle)
+            unsupported("ChartTitle（HasTitle = True の後に使えます）");
+          return { kind: "charttitle", chart: obj };
+        }
+        if (a.name === "hastitle") return obj.hasTitle;
+        if (a.name === "charttype") return VBA_CHART_TYPE_VALUE[obj.chartType];
+      }
+      if (obj?.kind === "charttitle" && a.name === "text")
+        return obj.chart.title ?? "";
+      if (obj?.kind === "seriescollection" && a.name === "count")
+        return obj.chart.series.length;
+      // fix185: 括弧なしの NewSeries 参照もメソッド呼び出しとして扱う。
+      if (obj?.kind === "seriescollection" && a.name === "newseries") {
+        const ser = {
+          kind: "series",
+          name: null,
+          nameCell: null,
+          values: null,
+          xvalues: null,
+        };
+        obj.chart.series.push(ser);
+        return ser;
+      }
+      if (obj?.kind === "series") {
+        if (a.name === "name") return obj.name ?? EMPTY;
+        if (a.name === "values" || a.name === "xvalues") {
+          const d = a.name === "values" ? obj.values : obj.xvalues;
+          if (!d) return EMPTY;
+          if (d.cells) return { kind: "range", cells: [...d.cells] };
+          return { kind: "array", low: s.base, values: [...d.values] };
+        }
+      }
       unsupported(`プロパティ ${a.name}`);
       break;
     }
@@ -2768,6 +3057,40 @@ function evalExpr(a, s) {
             typeof recv === "boolean"
           )
             fail("オブジェクトが必要です", 424);
+        }
+        // fix185: Chart 関連のメソッド呼び出し。引数は Range を
+        // 既定プロパティ解決せず、そのまま受け取る。
+        if (a.target.k === "member") {
+          if (
+            a.target.a.k === "id" &&
+            a.target.a.name === "charts" &&
+            a.target.name === "add" &&
+            !("charts" in s.vars)
+          )
+            return makeChartObject(s);
+          const recv = evalExpr(a.target.a, s);
+          if (recv?.kind === "chartobjects" && a.target.name === "add")
+            return { kind: "chartobject", chart: makeChartObject(s) };
+          if (recv?.kind === "seriescollection" && a.target.name === "newseries") {
+            const ser = {
+              kind: "series",
+              name: null,
+              nameCell: null,
+              values: null,
+              xvalues: null,
+            };
+            recv.chart.series.push(ser);
+            return ser;
+          }
+          if (recv?.kind === "chart" && a.target.name === "setsourcedata") {
+            if (a.args.length < 1 || a.args.length > 2)
+              fail("引数の数が一致していません", 450);
+            const rng = evalExpr(a.args[0], s);
+            if (rng?.kind !== "range")
+              unsupported("SetSourceData は Range のみ対応");
+            setSourceData(recv, rng);
+            return recv;
+          }
         }
         unsupported("オブジェクトのメソッド呼び出し");
       }
@@ -3779,7 +4102,21 @@ function assign(target, v, s, set = false) {
     }
     let type = s.types[name] || "variant";
     if (set) {
-      if (!["range", "nothing"].includes(v?.kind))
+      // fix185: Chart 関連オブジェクトも Set の対象にする。
+      if (
+        ![
+          "range",
+          "nothing",
+          "chart",
+          "chartobject",
+          "series",
+          "seriescollection",
+          "charttitle",
+          "worksheet",
+          "charts",
+          "chartobjects",
+        ].includes(v?.kind)
+      )
         fail("オブジェクトが必要です", 424);
     } else v = value(v, s);
     s.vars[name] = cast(v, type);
@@ -3812,6 +4149,43 @@ function assign(target, v, s, set = false) {
     let stored = cast(value(v, s), arr.type || "variant");
     arr.values[idx - arr.low] = stored;
     return `${target.target.name}(${idx}) ← ${display(stored)}`;
+  }
+  // fix185: Chart 関連オブジェクトへのプロパティ代入。
+  if (target.k === "member") {
+    const recv = evalExpr(target.a, s);
+    if (recv?.kind === "chart") {
+      if (target.name === "hastitle") {
+        recv.hasTitle = !!value(v, s);
+        return `HasTitle ← ${display(recv.hasTitle)}`;
+      }
+      if (target.name === "charttype") {
+        const n = value(v, s);
+        const t = VBA_CHART_TYPE_BY_VALUE[n];
+        if (!t)
+          unsupported(
+            "ChartType は xlLine／xlXYScatter／xlColumnClustered のみ対応",
+          );
+        recv.chartType = t;
+        return `ChartType ← ${display(n)}`;
+      }
+      unsupported(`プロパティ ${target.name} への代入`);
+    }
+    if (recv?.kind === "charttitle" && target.name === "text") {
+      recv.chart.title = str(value(v, s));
+      return `ChartTitle.Text ← ${display(recv.chart.title)}`;
+    }
+    if (recv?.kind === "series") {
+      if (target.name === "name") {
+        const nv = value(v, s);
+        recv.name = nv?.kind === "empty" ? null : str(nv);
+        return `Series.Name ← ${display(recv.name)}`;
+      }
+      if (target.name === "values" || target.name === "xvalues") {
+        recv[target.name] = storeSeriesData(v);
+        return `Series.${target.name === "values" ? "Values" : "XValues"} を設定します`;
+      }
+      unsupported(`プロパティ ${target.name} への代入`);
+    }
   }
   let obj = target;
   if (target.k === "member" && ["value", "value2"].includes(target.name))
@@ -4845,6 +5219,12 @@ function simulateImpl(source, model = {}, custom = {}) {
         let text = assign(n.target, v, s, n.set);
         s.facts = {};
         note(s, n, text);
+        return [s];
+      }
+      case "exprstmt": {
+        // fix185: メソッド呼び出し文（戻り値は使わない）。
+        evalExpr(n.expr, s);
+        note(s, n, "オブジェクトのメソッドを実行します");
         return [s];
       }
       case "output": {
@@ -6001,6 +6381,8 @@ function simulateImpl(source, model = {}, custom = {}) {
     // 小文字化した絶対パスをキーとする。driveDirs はドライブごとの
     // 現在フォルダ（パス要素の配列、大文字小文字は入力どおり保持）。
     openFiles: {},
+    // fix185: 作成された Chart オブジェクト（パスごとに複製される）。
+    chartObjs: [],
     fsFiles: {},
     fsDirs: {},
     curDrive: "c",
@@ -6055,6 +6437,17 @@ function simulateImpl(source, model = {}, custom = {}) {
     p.changes = Object.entries(p.cells).filter(
       ([k, v]) => JSON.stringify(v) !== JSON.stringify(baseline[k]),
     );
+    // fix185: chart spec の確定は実行終了時（パスごと）。系列はこの
+    // 時点のセル値を参照する。未確定セルを含む chart は spec を作らず、
+    // 誠実な注記を出力へ出す。
+    const finalized = finalizeCharts(p);
+    p.charts = finalized.specs;
+    for (const text of finalized.notes)
+      p.outputs.push({
+        channel: "グラフ",
+        text,
+        line: p.trace.at(-1)?.line || 1,
+      });
   }
   return {
     paths,

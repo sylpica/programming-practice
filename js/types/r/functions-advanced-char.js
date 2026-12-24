@@ -4112,6 +4112,84 @@ const prettyNumHandler = (ctx) => {
     })();
   pnIntervalTypeCheck87(ctx, b, bigMark, "big.interval", pnCharX87);
   pnIntervalTypeCheck87(ctx, b, smallMark, "small.interval", pnCharX87);
+  // 修正バッチ109（RPR-01）：prettyNum の nMark 比較段（Stage A）の
+  // 検証欠落を是正する。実 R 4.3.3 の prettyNum 本体は、文字入力では
+  // nMark = big.mark == "" && small.mark == "" &&
+  //   (notChar || decimal.mark == input.d.mark)
+  // を関数冒頭で評価し、if (nMark && nZero) の条件評価で停止する。
+  // そのため big.mark／small.mark が共に空のときは、drop0trailing や
+  // zero.print の指定にかかわらず decimal.mark == input.d.mark の
+  // 比較が必ず評価され、比較結果が NA なら "missing value where
+  // TRUE/FALSE needed"、長さ0なら比較結果が長さ0となり && が NA を
+  // 返して同じく missing、長さ>1 なら "'length = N' in coercion to
+  // 'logical(1)'" で停止する（いずれも実 R 4.3.3 逐語実測。素の実走
+  // では Error in if (nMark && nZero) と出る）。従来は下段の Stage B
+  // （nchar 段）到達条件（drop0trailing 真値または mark 非空）でしか
+  // input.d.mark を検証しておらず、mark 空・drop0trailing 非真値の
+  // 通常経路では NA／NULL／list()／長さ0／長さ2 の input.d.mark が
+  // 素通りして確定値を返していた（N38R-008／055 を含む54ケースで
+  // 実測）。drop0trailing 真値のときは実 R も nMark の NA を
+  // NA && FALSE = FALSE で吸収して nchar 段へ進むため、その経路は
+  // 従来どおり下段の Stage B が正本であり Stage A は発火させない。
+  // decimal.mark が list 形（単一要素以上）の場合は従来の構造検査・
+  // 併用形の経路（バッチ92〜94）が正本のため対象外とする。
+  if (
+    pnCharX87 &&
+    !pnDrop0True(ctx, b) &&
+    bigMark === "" &&
+    smallMark === "" &&
+    !(b.has("decimal.mark") && isDf(b.val("decimal.mark"))) &&
+    !(b.has("input.d.mark") && isDf(b.val("input.d.mark"))) &&
+    !(
+      b.has("decimal.mark") &&
+      b.val("decimal.mark")?.kind === "r-list" &&
+      b.val("decimal.mark").items.length > 0
+    )
+  ) {
+    const flatA109 = (v) => {
+      if (v === null || v === undefined) return { els: [], fromList: false };
+      if (v?.kind === "r-list") {
+        const els = [];
+        for (const it of v.items) els.push(...(Array.isArray(it) ? it : [it]));
+        return { els, fromList: true };
+      }
+      return { els: H.vec(v), fromList: false };
+    };
+    const dA109 = b.has("decimal.mark")
+      ? flatA109(b.val("decimal.mark"))
+      : { els: ["."], fromList: false };
+    const iA109 = b.has("input.d.mark") ? flatA109(b.val("input.d.mark")) : dA109;
+    if (dA109.els.length === 0 || iA109.els.length === 0)
+      fail(ctx, "missing value where TRUE/FALSE needed");
+    if (dA109.els.length > 1 || iA109.els.length > 1)
+      fail(
+        ctx,
+        `'length = ${Math.max(dA109.els.length, iA109.els.length)}' in coercion to 'logical(1)'`,
+      );
+    const dEl109 = dA109.els[0];
+    const iEl109 = iA109.els[0];
+    let naA109 = false;
+    if (H.isNA(dEl109)) naA109 = true;
+    else if (H.isNA(iEl109)) {
+      // list(NA) のような非文字 NA の list 要素は、相手が文字スカラの
+      // ときは "NA" へ強制変換されて FALSE になり停止しない（実測：
+      // decimal.mark="." ＋ list(NA) は値返し、decimal.mark=1 ＋
+      // list(NA) は NA になり missing 停止）。文字 NA は常に NA。
+      if (H.isChNA?.(iEl109)) naA109 = true;
+      else if (iA109.fromList) naA109 = typeof dEl109 !== "string";
+      else naA109 = true;
+    } else if (
+      iA109.fromList &&
+      typeof iEl109 === "string" &&
+      typeof dEl109 !== "string"
+    ) {
+      // 数値側との list 経由の文字列比較は数値化できない文字列で NA
+      // になる（実測：decimal.mark=1 ＋ list(".") は missing 停止、
+      // list(1) は値返し）。
+      naA109 = !(iEl109.trim() !== "" && !Number.isNaN(Number(iEl109)));
+    }
+    if (naA109) fail(ctx, "missing value where TRUE/FALSE needed");
+  }
   // バッチ80（(19)／N1）：検証の到達条件は drop0trailing 真値だけ
   // ではない。実 R 4.3.3 の prettyNum は big.mark／small.mark の
   // 非空指定があると nMark が FALSE になり、drop0trailing が
@@ -4127,11 +4205,21 @@ const prettyNumHandler = (ctx) => {
   ) {
     const v = b.val("input.d.mark");
     const xElsIdm = xV === null || xV === undefined ? [] : H.vec(xV);
+    // 修正バッチ109（RPR-02）：長さ>1 の文言は到達段で分かれる。
+    // mark 非空のときは実 R 4.3.3 では nMark の短絡評価で
+    // decimal.mark == input.d.mark の比較段へ到達せず、nchar 段の
+    // 条件長で "the condition has length > 1" になる（文字入力でも
+    // 同文言。実測：big.mark=","／small.mark="_"／その drop0trailing
+    // 併用形はいずれも同文言）。mark 空＋drop0trailing 真値のときは
+    // 比較段が評価されるため従来どおり文字／複素数入力では
+    // coercion 文言になる。
     const idmLenMsg = (n) =>
-      xV?.ctype === "character" ||
-      xElsIdm.some((el) => typeof el === "string" || el?.kind === "complex")
-        ? `'length = ${n}' in coercion to 'logical(1)'`
-        : "the condition has length > 1";
+      bigMark !== "" || smallMark !== ""
+        ? "the condition has length > 1"
+        : xV?.ctype === "character" ||
+            xElsIdm.some((el) => typeof el === "string" || el?.kind === "complex")
+          ? `'length = ${n}' in coercion to 'logical(1)'`
+          : "the condition has length > 1";
     if (v !== null && v !== undefined && v?.kind === "r-list") {
       const items = v.items;
       if (items.length === 0) fail(ctx, "argument is of length zero");

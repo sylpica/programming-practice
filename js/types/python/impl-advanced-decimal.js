@@ -61,6 +61,15 @@ function decFromIntNum(v) {
   const s = v < 0 ? 1 : 0;
   return mkFin(s, String(Math.abs(v)), 0);
 }
+/* バッチ109 R-6 是正：エンジン int 値 → Decimal データ。正確値（__exact）を
+ * 保持する int は double へ潰さず正確な係数で構築する（従来は安全整数超で
+ * 呼び出し側が未確定へ倒し、Decimal(2**53 + 1) だけが文字列経由と食い違う
+ * 精度残余になっていた）。正確値が無く安全整数でもない場合は null */
+function decFromIntVal(v) {
+  if (v.__exact) { const s = v.__exact; const neg = s[0] === '-'; return mkFin(neg ? 1 : 0, neg ? s.slice(1) : s, 0); }
+  if (!Number.isSafeInteger(v.v)) return null;
+  return decFromIntNum(v.v);
+}
 
 /* ============ 文字列パース（Decimal コンストラクタ文法） ============ */
 const ND_ZEROS = [0x30, 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xDE6, 0xE50, 0xED0, 0xF20, 0x1040, 0x1090, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0, 0xFF10];
@@ -118,7 +127,16 @@ function emptySignals(v) { const o = {}; for (const n of SIG_ORDER) o[n] = !!v; 
 function templateData() { return { prec: 28, rounding: 'ROUND_HALF_EVEN', Emin: -999999, Emax: 999999, capitals: 1, clamp: 0, traps: defaultTraps(), flags: emptySignals(false) }; }
 function basicData() { const d = templateData(); d.prec = 9; d.rounding = 'ROUND_HALF_UP'; for (const n of SIG_ORDER) d.traps[n] = ['Clamped', 'InvalidOperation', 'DivisionByZero', 'Overflow', 'Underflow'].includes(n); return d; }
 function extendedData() { const d = templateData(); d.prec = 9; for (const n of SIG_ORDER) d.traps[n] = false; return d; }
-function copyCxData(d) { return { prec: d.prec, rounding: d.rounding, Emin: d.Emin, Emax: d.Emax, capitals: d.capitals, clamp: d.clamp, traps: { ...d.traps }, flags: { ...d.flags } }; }
+function copyCxData(d) { const o = { prec: d.prec, rounding: d.rounding, Emin: d.Emin, Emax: d.Emax, capitals: d.capitals, clamp: d.clamp, traps: { ...d.traps }, flags: { ...d.flags } }; for (const f of ['prec', 'Emin', 'Emax']) if (d[f + 'Exact'] !== undefined) o[f + 'Exact'] = d[f + 'Exact']; return o; }
+/* バッチ135 レーンB（RG-1609 是正）：prec／Emin／Emax の正確値の保持。
+ * |値|≧2^53 の値は JS Number では正確に保持できないため、正確な10進
+ * 文字列を <field>Exact に併記する（エンジン int の __exact と同じ作法）。
+ * data[field] 自体は内部演算用に Number(big) の近似を保持する（係数桁は
+ * エンジン内で保持できる範囲では prec より常に十分小さいため丸め判定に
+ * 影響しない）。読戻し・repr・Etiny／Etop は Exact 側から正確に提示する */
+const cxFieldStr = (d, f) => (d[f + 'Exact'] !== undefined ? d[f + 'Exact'] : String(d[f]));
+const cxFieldBig = (d, f) => (d[f + 'Exact'] !== undefined ? BigInt(d[f + 'Exact']) : BigInt(d[f]));
+const cxFieldVal = (d, f) => (d[f + 'Exact'] !== undefined ? EXACT(BigInt(d[f + 'Exact'])) : I(d[f]));
 
 const DefaultContextNative = makeNative('decimal.Context', templateData());
 const BasicContextNative = makeNative('decimal.Context', basicData());
@@ -281,8 +299,10 @@ function toDecMethod(ctx, v) {
   if (isDecNative(v)) return decDataOf(v);
   if (ctx.isBool(v)) return mkFin(0, v.v ? '1' : '0', 0);
   if (ctx.isNum(v) && !v.f) {
-    if (!Number.isSafeInteger(v.v)) return null;
-    return decFromIntNum(v.v);
+    /* バッチ113 RG-1530 是正：binop 側ガードと同根。正確値（__exact）を
+     * 保持する int は decFromIntVal で正確な係数にし、安全整数でも正確値
+     * でもない int は null（呼び出し側が未確定へ倒す） */
+    return decFromIntVal(v);
   }
   if (ctx.isNum(v) && v.f) ctx.err('TypeError', 'conversion from float to Decimal is not supported', '');
   if (typeof v === 'string') ctx.err('TypeError', 'conversion from str to Decimal is not supported', '');
@@ -290,14 +310,22 @@ function toDecMethod(ctx, v) {
   ctx.err('TypeError', 'conversion from ' + ctx.typeName(v) + ' to Decimal is not supported', '');
   return null;
 }
-/* 比較（演算子）用の変換：float は正確変換してよい */
+/* 比較（演算子）用の変換：float は正確変換してよい。
+ * バッチ113 RG-1530 是正：int は binop 側ガード（!isSafeInteger → 未確定）と
+ * 対称に扱うが、正確値（__exact）を保持する int は decFromIntVal で正確な
+ * 係数にできるため未確定化しない（2^53 を含む正確表現可能な int は正しい
+ * 比較結果を返す）。正確値が無く安全整数でもない int は null を返し、
+ * 呼び出し側（eq／compare）が未確定（null）へ倒す——従来は null を
+ * eq が誤値 False に、compare が虚偽 TypeError に変換していたのが欠陥。 */
 function toDecCompare(ctx, v) {
   if (isDecNative(v)) return { d: decDataOf(v), isFloat: false };
   if (ctx.isBool(v)) return { d: mkFin(0, v.v ? '1' : '0', 0), isFloat: false };
-  if (ctx.isNum(v) && !v.f) { if (!Number.isSafeInteger(v.v)) return null; return { d: decFromIntNum(v.v), isFloat: false }; }
+  if (ctx.isNum(v) && !v.f) { const dd = decFromIntVal(v); if (!dd) return null; return { d: dd, isFloat: false }; }
   if (ctx.isNum(v) && v.f) return { d: decFromDouble(v.v), isFloat: true };
   return null;
 }
+/* toDecCompare が null を返す理由が「正確に表現できない int 引数」かどうか */
+const isUnrepIntArg = (ctx, v) => !!(ctx.isNum(v) && !v.f && !decFromIntVal(v));
 /* 整数として解釈（scaleb／shift／rotate 用）。{n: BigInt} か null（非整数・変換不可） */
 function toIntExact(ctx, v) {
   const d = toDecMethod(ctx, v);
@@ -1022,7 +1050,7 @@ function decRepr(d) { return "Decimal('" + sciString(d, 1) + "')"; }
 function ctxRepr(d) {
   const fl = REPR_ORDER.filter((n) => d.flags[n]);
   const tr = REPR_ORDER.filter((n) => d.traps[n]);
-  return 'Context(prec=' + d.prec + ', rounding=' + d.rounding + ', Emin=' + d.Emin + ', Emax=' + d.Emax + ', capitals=' + d.capitals + ', clamp=' + d.clamp + ', flags=[' + fl.join(', ') + '], traps=[' + tr.join(', ') + '])';
+  return 'Context(prec=' + cxFieldStr(d, 'prec') + ', rounding=' + d.rounding + ', Emin=' + cxFieldStr(d, 'Emin') + ', Emax=' + cxFieldStr(d, 'Emax') + ', capitals=' + d.capitals + ', clamp=' + d.clamp + ', flags=[' + fl.join(', ') + '], traps=[' + tr.join(', ') + '])';
 }
 function numberClassOf(cx, d) {
   if (d.k === 'i') return (d.s ? '-' : '+') + 'Infinity';
@@ -1210,7 +1238,40 @@ function integralOperand(ctx, cx, v) { // scaleb／shift／rotate の第2引数
   return d;
 }
 
+/* バッチ109 RG-1519 是正：Decimal → 整数（BigInt の10進文字列）変換。
+ * mode は 'floor'／'ceil'／'trunc'。NaN・無限大の例外は実 CPython 3.12.3
+ * の文言どおり（__floor__ 等と int() 変換で共通）。係数と指数から厳密に
+ * 求めるため、2^53 を超える係数でも誤差は出ない */
+function decToIntBig(ctx, d, mode) {
+  if (d.k === 'n' || d.k === 's') ctx.err('ValueError', 'cannot convert NaN to integer', '');
+  if (d.k === 'i') ctx.err('OverflowError', 'cannot convert Infinity to integer', '');
+  let mag;
+  if (d.e >= 0) mag = BigInt(d.d) * pow10(d.e);
+  else {
+    const cut = d.d.length + d.e;
+    const frac = cut <= 0 ? d.d : d.d.slice(cut);
+    mag = cut <= 0 ? 0n : BigInt(d.d.slice(0, cut));
+    if (/[1-9]/.test(frac)) {
+      if (mode === 'floor' && d.s === 1) mag += 1n;
+      else if (mode === 'ceil' && d.s === 0) mag += 1n;
+    }
+  }
+  return (d.s === 1 && mag !== 0n ? '-' : '') + mag.toString();
+}
+
 const DEC_METHODS = {
+  /* バッチ109 RG-1519 是正：数値プロトコルのダンダーが欠落し AttributeError
+   * になっていた。__abs__／__pos__／__neg__ は実 CPython どおり
+   * コンテキスト（精度・丸め・シグナル）を適用する cxUnaryCore 経由。
+   * __floor__／__ceil__／__trunc__ は decToIntBig の厳密変換。
+   * __round__ は DEC_CLASS.round フック（偶数丸め）へ委譲する */
+  __abs__: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.__abs__'); return wrapDec(ctx, cxUnaryCore(ctx, curData(), self.data, 'abs')); },
+  __ceil__: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.__ceil__'); return EXACT(decToIntBig(ctx, self.data, 'ceil')); },
+  __floor__: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.__floor__'); return EXACT(decToIntBig(ctx, self.data, 'floor')); },
+  __neg__: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.__neg__'); return wrapDec(ctx, cxUnaryCore(ctx, curData(), self.data, 'minus')); },
+  __pos__: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.__pos__'); return wrapDec(ctx, cxUnaryCore(ctx, curData(), self.data, 'plus')); },
+  __round__: (ctx, self, args) => DEC_CLASS.round(ctx, self, args.length ? args[0] : undefined),
+  __trunc__: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.__trunc__'); return EXACT(decToIntBig(ctx, self.data, 'trunc')); },
   adjusted: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.adjusted'); const d = self.data; return I(d.k === 'f' && !isZeroD(d) ? adjOf(d) : 0); },
   as_integer_ratio: (ctx, self, args, kwargs) => { noArgsKw(ctx, args, kwargs, 'Decimal.as_integer_ratio');
     const d = self.data;
@@ -1295,12 +1356,15 @@ const DEC_METHODS = {
  * to_integral 系は rounding、copy_sign は other）を受理し、それ以外の
  * キーワードは TypeError。noArgsKw で全面拒否済みのメソッドは対象外。 */
 const DEC_KW_ALLOWED = {
+  /* バッチ109 是正：実 CPython 3.12.3 は Decimal.__round__() のキーワード
+   * 引数を一切受理しない（TypeError: takes no keyword arguments） */
+  __round__: [],
   compare_total: ['context'], compare_total_mag: ['context'], same_quantum: ['context'], fma: ['context'],
   quantize: ['exp', 'rounding', 'context'],
   to_integral: ['rounding', 'context'], to_integral_exact: ['rounding', 'context'], to_integral_value: ['rounding', 'context'],
   copy_sign: ['other', 'context'],
 };
-const DEC_KW_NONE = new Set(['adjusted', 'as_integer_ratio', 'as_tuple', 'canonical', 'conjugate', 'copy_abs', 'copy_negate', 'is_canonical', 'is_finite', 'is_infinite', 'is_nan', 'is_qnan', 'is_snan', 'is_signed', 'is_zero', 'radix']);
+const DEC_KW_NONE = new Set(['adjusted', 'as_integer_ratio', 'as_tuple', 'canonical', 'conjugate', 'copy_abs', 'copy_negate', 'is_canonical', 'is_finite', 'is_infinite', 'is_nan', 'is_qnan', 'is_snan', 'is_signed', 'is_zero', 'radix', '__abs__', '__ceil__', '__floor__', '__neg__', '__pos__', '__trunc__']); /* バッチ109：追加ダンダーは noArgsKw で自前検証するためラッパ対象外 */
 for (const k of Object.keys(DEC_METHODS)) {
   if (DEC_KW_NONE.has(k)) continue;
   const orig = DEC_METHODS[k];
@@ -1465,8 +1529,8 @@ function constructDecimal(ctx, args, kwargs) {
   if (isDecNative(v)) return wrapDec(ctx, cloneDec(v.data));
   if (ctx.isBool(v)) return wrapDec(ctx, mkFin(0, v.v ? '1' : '0', 0));
   if (ctx.isNum(v) && !v.f) {
-    if (!Number.isSafeInteger(v.v)) return ctx.unk(BIGDESC);
-    return wrapDec(ctx, decFromIntNum(v.v));
+    const dd = decFromIntVal(v); if (!dd) return ctx.unk(BIGDESC); /* バッチ109 R-6：正確 int は正確な係数で構築 */
+    return wrapDec(ctx, dd);
   }
   if (ctx.isNum(v) && v.f) {
     sig(ctx, cx, 'FloatOperation');
@@ -1553,12 +1617,31 @@ const DEC_CLASS = {
     else ctx.err('TypeError', 'optional arg must be an integer', '');
     return wrapDec(ctx, opQuantize(ctx, curData(), d, mkFin(0, '1', -n)));
   },
+  /* バッチ109 RG-1519 是正：単項演算子／abs()／int()／float() のエンジン
+   * フックが欠落し、+Decimal・abs(Decimal)・int(Decimal)・float(Decimal)
+   * が虚偽の TypeError になっていた。単項は実 CPython どおりコンテキスト
+   * を適用する cxUnaryCore 経由。ただし '-' は従来の binop 経由（0 - x）が
+   * 既に実物と一致しているため NOT_HANDLED で現行経路を維持する。
+   * int() は 0 方向への切り捨て（decToIntBig）、float() は通常文字列経由
+   * の最近傍変換（巨大な指数は inf へ、実 CPython 3.12.3 実測どおり） */
+  unary: (ctx, self, op) => {
+    if (op === '+') return wrapDec(ctx, cxUnaryCore(ctx, curData(), self.data, 'plus'));
+    if (op === 'abs') return wrapDec(ctx, cxUnaryCore(ctx, curData(), self.data, 'abs'));
+    return NOT_HANDLED;
+  },
+  toInt: (ctx, self) => EXACT(decToIntBig(ctx, self.data, 'trunc')),
+  toFloat: (ctx, self) => {
+    const d = self.data;
+    if (d.k === 'i') return NUM(d.s ? -Infinity : Infinity, true);
+    if (d.k === 'n' || d.k === 's') return NUM(NaN, true);
+    return NUM(parseFloat(sciString(d, false)), true);
+  },
   classMethods: {
     from_float: (ctx, args) => {
       const v = args[0];
       if (ctx.isBool(v)) return wrapDec(ctx, mkFin(0, v.v ? '1' : '0', 0));
       if (ctx.isNum(v) && v.f) return wrapDec(ctx, decFromDouble(v.v));
-      if (ctx.isNum(v) && !v.f) { if (!Number.isSafeInteger(v.v)) return ctx.unk(BIGDESC); return wrapDec(ctx, decFromIntNum(v.v)); }
+      if (ctx.isNum(v) && !v.f) { const dd = decFromIntVal(v); if (!dd) return ctx.unk(BIGDESC); return wrapDec(ctx, dd); } /* バッチ109 R-6 */
       if (ctx.isUnk(v)) return ctx.unk('Decimal の値');
       ctx.err('TypeError', 'argument must be int or float', '');
       return ctx.unk('Decimal の値');
@@ -1580,7 +1663,8 @@ const DEC_CLASS = {
       return an * other.data.d === other.data.n * ad;
     }
     const conv = other && other.__native === 'decimal.Decimal' ? { d: other.data } : toDecCompare(ctx, other);
-    if (!conv) return ctx.isUnk(other) ? null : false;
+    /* RG-1530：正確に表現できない int 引数は誤値 False にせず未確定（null）へ */
+    if (!conv) return (ctx.isUnk(other) || isUnrepIntArg(ctx, other)) ? null : false;
     // float との等価比較は例外にはならないが FloatOperation フラグは立つ（CPython 実走）
     if (conv.isFloat) { try { curData().flags.FloatOperation = true; } catch (e) { /* 現在のコンテキスト未生成時は無視 */ } }
     const b = conv.d;
@@ -1614,7 +1698,8 @@ const DEC_CLASS = {
     }
     const conv = toDecCompare(ctx, other);
     if (!conv) {
-      if (ctx.isUnk(other)) return null;
+      /* RG-1530：正確に表現できない int 引数は虚偽 TypeError にせず未確定（null）へ */
+      if (ctx.isUnk(other) || isUnrepIntArg(ctx, other)) return null;
       ctx.err('TypeError', "'" + op + "' not supported between instances of 'decimal.Decimal' and '" + ctx.typeName(other) + "'", '');
       return false;
     }
@@ -1660,41 +1745,67 @@ const DEC_CLASS = {
 
 /* ============ Context クラス ============ */
 const MAX_PREC_LIM = 999999999999999999;
+const CX_BIG_LIM = 999999999999999999n; // MAX_PREC／MAX_EMAX／|MIN_EMIN|
+const CX_SSIZE_MAX = 9223372036854775807n, CX_SSIZE_MIN = -9223372036854775808n;
+/* バッチ135 レーンB（RG-1609 是正）：従来の needInt は Number.isSafeInteger
+ * 不成立で null を返し、呼び出し側（特に setattr）がその未確定戻り値を
+ * 捨てるため、|値|≧2^53 の代入が検証・適用とも無言で落ちていた（読戻し
+ * 旧値の誤提示／範囲外エラーの欠落）。エンジン int は __exact に正確な
+ * 10進文字列を保持するので、BigInt 経由で正確に解釈する。正確値が無く
+ * 安全整数でもない int と未確定値は null（呼び出し側が未確定へ倒す） */
 function needInt(ctx, v) {
-  if (ctx.isBool(v)) return v.v ? 1 : 0;
-  if (ctx.isNum(v) && !v.f) { if (!Number.isSafeInteger(v.v)) return null; return v.v; }
+  if (ctx.isBool(v)) return BigInt(v.v ? 1 : 0);
+  if (ctx.isUnk && ctx.isUnk(v)) return null;
+  if (ctx.isNum(v) && !v.f) {
+    if (v.__exact) { try { return BigInt(v.__exact); } catch (e) { return null; } }
+    if (!Number.isSafeInteger(v.v)) return null;
+    return BigInt(v.v);
+  }
   ctx.err('TypeError', 'an integer is required', '');
   return null;
 }
+/* CPython 3.12.3 実走：Context 属性の整数変換は C ssize_t 経由であり、
+ * 範囲外は属性ごとの範囲検証より先に OverflowError になる（全属性共通） */
+function needCxInt(ctx, v) {
+  const p = needInt(ctx, v);
+  if (p === null) return null;
+  if (p > CX_SSIZE_MAX || p < CX_SSIZE_MIN) ctx.err('OverflowError', 'Python int too large to convert to C ssize_t', '');
+  return p;
+}
+function setCxInt(d, f, p) { // p: BigInt（ssize 範囲内）
+  d[f] = Number(p);
+  if (p >= -9007199254740991n && p <= 9007199254740991n) delete d[f + 'Exact'];
+  else d[f + 'Exact'] = p.toString();
+}
 function applyCxFields(ctx, d, fields) { // fields: {prec, rounding, Emin, Emax, capitals, clamp, flags, traps}（エンジン値）
   if (fields.prec !== undefined) {
-    const p = needInt(ctx, fields.prec); if (p === null) return ctx.unk('Context');
-    if (p < 1 || p > MAX_PREC_LIM) ctx.err('ValueError', 'valid range for prec is [1, MAX_PREC]', '');
-    d.prec = p;
+    const p = needCxInt(ctx, fields.prec); if (p === null) return ctx.unk('Context');
+    if (p < 1n || p > CX_BIG_LIM) ctx.err('ValueError', 'valid range for prec is [1, MAX_PREC]', '');
+    setCxInt(d, 'prec', p);
   }
   if (fields.rounding !== undefined) {
     if (typeof fields.rounding !== 'string' || !ROUNDINGS.includes(fields.rounding)) ctx.err('TypeError', 'valid values for rounding are:\n  [ROUND_CEILING, ROUND_FLOOR, ROUND_UP, ROUND_DOWN,\n   ROUND_HALF_UP, ROUND_HALF_DOWN, ROUND_HALF_EVEN,\n   ROUND_05UP]', '');
     d.rounding = fields.rounding;
   }
   if (fields.Emin !== undefined) {
-    const p = needInt(ctx, fields.Emin); if (p === null) return ctx.unk('Context');
-    if (p > 0) ctx.err('ValueError', 'valid range for Emin is [MIN_EMIN, 0]', '');
-    d.Emin = p;
+    const p = needCxInt(ctx, fields.Emin); if (p === null) return ctx.unk('Context');
+    if (p > 0n || p < -CX_BIG_LIM) ctx.err('ValueError', 'valid range for Emin is [MIN_EMIN, 0]', '');
+    setCxInt(d, 'Emin', p);
   }
   if (fields.Emax !== undefined) {
-    const p = needInt(ctx, fields.Emax); if (p === null) return ctx.unk('Context');
-    if (p < 0) ctx.err('ValueError', 'valid range for Emax is [0, MAX_EMAX]', '');
-    d.Emax = p;
+    const p = needCxInt(ctx, fields.Emax); if (p === null) return ctx.unk('Context');
+    if (p < 0n || p > CX_BIG_LIM) ctx.err('ValueError', 'valid range for Emax is [0, MAX_EMAX]', '');
+    setCxInt(d, 'Emax', p);
   }
   if (fields.capitals !== undefined) {
-    const p = needInt(ctx, fields.capitals); if (p === null) return ctx.unk('Context');
-    if (p !== 0 && p !== 1) ctx.err('ValueError', 'valid values for capitals are 0 or 1', '');
-    d.capitals = p;
+    const p = needCxInt(ctx, fields.capitals); if (p === null) return ctx.unk('Context');
+    if (p !== 0n && p !== 1n) ctx.err('ValueError', 'valid values for capitals are 0 or 1', '');
+    d.capitals = Number(p);
   }
   if (fields.clamp !== undefined) {
-    const p = needInt(ctx, fields.clamp); if (p === null) return ctx.unk('Context');
-    if (p !== 0 && p !== 1) ctx.err('ValueError', 'valid values for clamp are 0 or 1', '');
-    d.clamp = p;
+    const p = needCxInt(ctx, fields.clamp); if (p === null) return ctx.unk('Context');
+    if (p !== 0n && p !== 1n) ctx.err('ValueError', 'valid values for clamp are 0 or 1', '');
+    d.clamp = Number(p);
   }
   for (const key of ['flags', 'traps']) {
     if (fields[key] !== undefined) {
@@ -1736,9 +1847,37 @@ function constructContext(ctx, args, kwargs) {
   if (bad) return bad;
   return ctx.native('decimal.Context', d);
 }
-function ctxFlagsDict(ctx, map) {
+/* バッチ109 traps 是正：実 CPython 3.12.3 では Context の traps／flags
+ * dict への代入はキー検証され、正当なシグナル名（信号クラス値）以外は
+ * KeyError になる（従来は無言で受理・無反映だった）。スナップショット
+ * dict に所有者データと種別への書戻しフック（__decSigHook）を付け、
+ * エンジンの subSet がそれを経由して検証と反映を行う。値は実物どおり
+ * 真理値で解釈する */
+const SIG_KEYERR_MSG = "'valid values for signals are:\n  [InvalidOperation, FloatOperation, DivisionByZero,\n   Overflow, Underflow, Subnormal, Inexact, Rounded,\n   Clamped]'";
+function ctxFlagsDict(ctx, data, kind) {
+  const map = data[kind];
   const d = DICT();
   for (const n of SIG_ORDER) dictSet(d, ctx.ncls('decimal.' + n), BOOL(!!map[n]));
+  d.__decSigHook = (c2, key, val) => {
+    const nm = key && key.__ncls ? key.__ncls.split('.').pop() : null;
+    if (!nm || key.__ncls !== 'decimal.' + nm || !SIG_ORDER.includes(nm)) c2.err('KeyError', SIG_KEYERR_MSG, '');
+    const t = c2.truthy(val);
+    data[kind][nm] = t === null || t === undefined ? true : !!t;
+    return true;
+  };
+  /* バッチ113 CAT（RG-1529 是正）：読出経路。実 CPython 3.12.3 では
+   * SignalDict の読出もキー検証され、正当な信号クラス以外（文字列・
+   * 数値・基底クラス DecimalException・サブクラスを含む）は代入と
+   * 同じ valid values 文言の KeyError になる（従来は素 dict の汎用
+   * KeyError 文言だった）。値は所有者データが正本（代入フックが
+   * 書戻すためスナップショットと一致する）。未確定キーは検証でき
+   * ないため未確定へ倒す（KeyError 世界の捏造も確定値の捏造もしない） */
+  d.__decSigGetHook = (c2, key) => {
+    if (c2.isUnk(key)) return c2.unk('信号の値');
+    const nm = key && key.__ncls ? key.__ncls.split('.').pop() : null;
+    if (!nm || key.__ncls !== 'decimal.' + nm || !SIG_ORDER.includes(nm)) c2.err('KeyError', SIG_KEYERR_MSG, '');
+    return BOOL(!!data[kind][nm]);
+  };
   return d;
 }
 function cxOperand(ctx, cx, v) { // Context メソッドのオペランド（toDecMethod と同じ変換）
@@ -1752,8 +1891,8 @@ function cxUnaryCore(ctx, cx, d, kind) { // plus／minus／abs
   return finish(ctx, cx, applyCtx(s, d.d, d.e, cx));
 }
 const CX_METHODS = {
-  Etiny: (ctx, self) => I(self.data.Emin - self.data.prec + 1),
-  Etop: (ctx, self) => I(self.data.Emax - self.data.prec + 1),
+  Etiny: (ctx, self) => EXACT(cxFieldBig(self.data, 'Emin') - cxFieldBig(self.data, 'prec') + 1n),
+  Etop: (ctx, self) => EXACT(cxFieldBig(self.data, 'Emax') - cxFieldBig(self.data, 'prec') + 1n),
   abs: (ctx, self, args) => { const o = cxOperand(ctx, self.data, args[0]); if (!o) return ctx.unk('結果'); return wrapDec(ctx, cxUnaryCore(ctx, self.data, o, 'abs')); },
   add: (ctx, self, args) => { const a = cxOperand(ctx, self.data, args[0]), b = cxOperand(ctx, self.data, args[1]); if (!a || !b) return ctx.unk('結果'); return wrapDec(ctx, opAdd(ctx, self.data, a, b)); },
   canonical: (ctx, self, args) => { const o = cxOperand(ctx, self.data, args[0]); if (!o) return ctx.unk('結果'); return wrapDec(ctx, cloneDec(o)); },
@@ -1774,7 +1913,7 @@ const CX_METHODS = {
     let d;
     if (isDecNative(v)) d = cloneDec(v.data);
     else if (ctx.isBool(v)) d = mkFin(0, v.v ? '1' : '0', 0);
-    else if (ctx.isNum(v) && !v.f) { if (!Number.isSafeInteger(v.v)) return ctx.unk(BIGDESC); d = decFromIntNum(v.v); }
+    else if (ctx.isNum(v) && !v.f) { const dd = decFromIntVal(v); if (!dd) return ctx.unk(BIGDESC); d = dd; } /* バッチ109 R-6 */
     else if (ctx.isNum(v) && v.f) { sig(ctx, cx, 'FloatOperation'); d = decFromDouble(v.v); }
     else if (typeof v === 'string') {
       const p = parseDecimalString(v, false);
@@ -1791,7 +1930,7 @@ const CX_METHODS = {
     const v = args[0];
     let d;
     if (ctx.isNum(v) && v.f) d = decFromDouble(v.v);
-    else if (ctx.isNum(v) && !v.f) { if (!Number.isSafeInteger(v.v)) return ctx.unk(BIGDESC); d = decFromIntNum(v.v); }
+    else if (ctx.isNum(v) && !v.f) { const dd = decFromIntVal(v); if (!dd) return ctx.unk(BIGDESC); d = dd; } /* バッチ109 R-6 */
     else if (ctx.isBool(v)) d = mkFin(0, v.v ? '1' : '0', 0);
     else { ctx.err('TypeError', 'argument must be a float', ''); return ctx.unk('Decimal の値'); }
     return wrapDec(ctx, finish(ctx, self.data, applyCtx(d.s, d.d, d.e, self.data)));
@@ -1884,14 +2023,14 @@ const CX_CLASS = {
     applyCxFields(ctx, self.data, fields);
   },
   attrs: {
-    prec: (ctx, self) => I(self.data.prec),
+    prec: (ctx, self) => cxFieldVal(self.data, 'prec'),
     rounding: (ctx, self) => self.data.rounding,
-    Emin: (ctx, self) => I(self.data.Emin),
-    Emax: (ctx, self) => I(self.data.Emax),
+    Emin: (ctx, self) => cxFieldVal(self.data, 'Emin'),
+    Emax: (ctx, self) => cxFieldVal(self.data, 'Emax'),
     capitals: (ctx, self) => I(self.data.capitals),
     clamp: (ctx, self) => I(self.data.clamp),
-    flags: (ctx, self) => ctxFlagsDict(ctx, self.data.flags),
-    traps: (ctx, self) => ctxFlagsDict(ctx, self.data.traps),
+    flags: (ctx, self) => ctxFlagsDict(ctx, self.data, 'flags'),
+    traps: (ctx, self) => ctxFlagsDict(ctx, self.data, 'traps'),
   },
   methods: CX_METHODS,
   repr: (ctx, self) => ctxRepr(self.data),

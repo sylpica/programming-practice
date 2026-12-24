@@ -16,6 +16,7 @@ import {
   mergeCatalog,
 } from "./core/catalog.js";
 import { referenceLevel, countByLevel } from "./core/ref-levels.js";
+import { drawChart } from "./core/chart-render.js";
 import { loadAdvanced } from "./core/advanced-loader.js";
 let active = getDefinition("vba"),
   templates = active.templates,
@@ -1797,6 +1798,14 @@ function run() {
     $("resultStatus").textContent = e.message;
     return;
   }
+  // バッチ191: ImageJ で取り込み画像がある場合に限り、モデルのコピーで
+  // images[0] を取り込み画像（data つき）へ差し替えて Worker へ渡す。
+  // 元の model オブジェクトとモデル JSON テキストは変更しない（下書き
+  // 保存にも影響させない）。元の images[1..] はそのまま残す。
+  if (active.id === "imagej" && ijImage) {
+    const rest = Array.isArray(model?.images) ? model.images.slice(1) : [];
+    model = { ...model, images: [ijImportedImage(), ...rest] };
+  }
   // 統合第1弾: Worker 内でも高度エンジンを有効化できるよう、カタログ
   // 適用の成否を渡す（メインスレッドの有効化状態は Worker に引き継が
   // れないため）。バッチ52: モード分岐は廃止し、有効化は常時試みる。
@@ -1937,9 +1946,222 @@ function renderPath() {
     grid.append(group);
   }
   $("final").append(grid);
+  renderCharts(p);
+  renderImages(p);
   updateUsed();
   save();
 }
+// バッチ185: 表示中パスの charts を #panelChart に描く。charts が無い
+// パスではパネルごと隠す。chart の note はパネル内の注記として出す。
+// パネルは下スロットの #panelFinal の後ろに固定で、スロット移動対象外。
+function renderCharts(p) {
+  const panel = $("panelChart"),
+    list = $("chartList");
+  if (!panel || !list) return;
+  const charts = Array.isArray(p?.charts) ? p.charts : [];
+  list.replaceChildren();
+  panel.hidden = charts.length === 0;
+  if (!charts.length) return;
+  for (const spec of charts) {
+    const item = el("div", undefined, "chart-item");
+    const canvas = document.createElement("canvas");
+    canvas.className = "chart-canvas";
+    canvas.setAttribute(
+      "aria-label",
+      spec?.title ? `グラフ: ${spec.title}` : "グラフ",
+    );
+    item.append(canvas);
+    if (spec?.note) item.append(el("p", String(spec.note), "chart-note"));
+    list.append(item);
+  }
+  // 表示状態で寸法を確定させてから描く（hidden 中は clientWidth が 0）。
+  for (let i = 0; i < charts.length; i++)
+    drawChart(list.children[i].querySelector("canvas"), charts[i]);
+  // グラフの高さ設定があるときは下スロット合計へ反映し直す
+  // （レイアウト初期化前は TDZ のため try で守る）。
+  try {
+    if (layoutSettings) applyLayout(layoutSettings);
+  } catch {}
+}
+// バッチ191: ImageJ の画像取り込み（#panelImage）。取り込んだ画像は
+// 8ビットグレースケールの画素配列（data、行優先）として保持し、実行時に
+// run() がモデルのコピーへ差し替える。ijImage 自体は下書きへ保存しない。
+let ijImage = null;
+function ijImportedImage() {
+  return {
+    title: ijImage.title,
+    w: ijImage.w,
+    h: ijImage.h,
+    bit: 8,
+    channels: 1,
+    slices: 1,
+    frames: 1,
+    slice: 1,
+    buckets: null,
+    thr: null,
+    pix: {},
+    kind: "グレースケール",
+    data: [...ijImage.data],
+  };
+}
+function ijDrawPreview() {
+  const canvas = $("ijBefore");
+  if (!canvas) return;
+  if (!ijImage) {
+    canvas.hidden = true;
+    return;
+  }
+  canvas.width = ijImage.w;
+  canvas.height = ijImage.h;
+  canvas.hidden = false;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(ijImage.w, ijImage.h);
+  for (let i = 0; i < ijImage.data.length; i++) {
+    const v = ijImage.data[i];
+    img.data[i * 4] = v;
+    img.data[i * 4 + 1] = v;
+    img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function ijSetImage(title, w, h, data) {
+  ijImage = { title, w, h, data };
+  ijDrawPreview();
+  $("ijClear").hidden = false;
+  $("ijStatus").textContent =
+    `${title}（${w}×${h}、8ビットグレースケールに変換しました）`;
+}
+async function ijLoadFile(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("decode"));
+      img.src = url;
+    });
+    // 長い辺 512px を上限に縮小してから画素を読む（実画像の処理量上限に
+    // 収めるため。拡大はしない）。
+    const scale = Math.min(
+      1,
+      512 / Math.max(img.naturalWidth, img.naturalHeight),
+    );
+    const w = Math.max(1, Math.round(img.naturalWidth * scale)),
+      h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const work = document.createElement("canvas");
+    work.width = w;
+    work.height = h;
+    const ctx = work.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+    const rgba = ctx.getImageData(0, 0, w, h).data;
+    const data = new Array(w * h);
+    // ImageJ 既定の RGB→グレースケール変換（加重なし）: (R+G+B)/3。
+    for (let i = 0; i < w * h; i++)
+      data[i] = Math.round((rgba[i * 4] + rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 3);
+    ijSetImage(file.name, w, h, data);
+  } catch {
+    $("ijStatus").textContent =
+      "画像を読み込めませんでした。別の画像ファイルを選んでください。";
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+$("ijFile").onchange = (e) => {
+  const file = e.target.files?.[0];
+  if (file) ijLoadFile(file);
+};
+$("ijSample").onclick = () => {
+  // 決定的なテストパターン（128×96）: 左→右の水平グラデーション、中央
+  // 付近の白い円、右下の黒い矩形、下部の階調ステップ。外部素材は使わない。
+  const w = 128,
+    h = 96,
+    data = new Array(w * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let v = Math.round((x / (w - 1)) * 255);
+      if (y >= h - 16) v = Math.floor(x / (w / 8)) * 36;
+      data[y * w + x] = v;
+    }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const dx = x - 46,
+        dy = y - 38;
+      if (dx * dx + dy * dy <= 16 * 16) data[y * w + x] = 255;
+    }
+  for (let y = 54; y < 78; y++)
+    for (let x = 92; x < 120; x++) data[y * w + x] = 0;
+  ijSetImage("sample.png", w, h, data);
+};
+$("ijClear").onclick = () => {
+  ijImage = null;
+  $("ijFile").value = "";
+  $("ijClear").hidden = true;
+  $("ijStatus").textContent = "";
+  ijDrawPreview();
+  $("ijResultList").replaceChildren();
+};
+// バッチ191: 表示中パスの images（data を持つ画像だけが index.js 側で
+// 組み立てられる）を #ijResultList へ実寸 Canvas で描く。8ビットは値
+// そのまま、16/32ビットは data の最小〜最大を 0〜255 へ表示換算、
+// 24ビット（RGB 詰め込み）は成分へ展開する（いずれも表示用）。
+function renderImages(p) {
+  const list = $("ijResultList");
+  if (!list) return;
+  list.replaceChildren();
+  const images = Array.isArray(p?.images) ? p.images : [];
+  for (const im of images) {
+    if (!im || !Array.isArray(im.data)) continue;
+    const item = el("div", undefined, "image-result-item");
+    item.append(el("h3", String(im.title ?? ""), "image-result-title"));
+    const canvas = document.createElement("canvas");
+    canvas.className = "image-canvas";
+    canvas.width = im.w;
+    canvas.height = im.h;
+    canvas.setAttribute(
+      "aria-label",
+      im.title ? `結果画像: ${im.title}` : "結果画像",
+    );
+    const ctx = canvas.getContext("2d");
+    const img = ctx.createImageData(im.w, im.h);
+    let min = Infinity,
+      max = -Infinity;
+    if (im.bit === 16 || im.bit === 32)
+      for (const v of im.data) {
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+    for (let i = 0; i < im.data.length; i++) {
+      const v = im.data[i];
+      let r, g, b;
+      if (im.bit === 24) {
+        r = (v >> 16) & 255;
+        g = (v >> 8) & 255;
+        b = v & 255;
+      } else if (im.bit === 16 || im.bit === 32) {
+        r = g = b =
+          max > min ? Math.round(((v - min) / (max - min)) * 255) : 0;
+      } else {
+        r = g = b = Math.max(0, Math.min(255, Math.round(v)));
+      }
+      img.data[i * 4] = r;
+      img.data[i * 4 + 1] = g;
+      img.data[i * 4 + 2] = b;
+      img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    item.append(canvas);
+    list.append(item);
+  }
+}
+let chartResizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(chartResizeTimer);
+  chartResizeTimer = setTimeout(() => {
+    const p = paths[current];
+    if (p && Array.isArray(p.charts) && p.charts.length) renderCharts(p);
+  }, 150);
+});
 function navigate(n) {
   if (!paths.length) return;
   current = Math.min(paths.length - 1, Math.max(0, n));
@@ -2196,7 +2418,28 @@ const LAYOUT_PANEL_LABELS = {
   final: "終わったときの状態",
 };
 // スライダーが「標準（大きさ未設定）」のときに表示位置へ置く名目値。
-const LAYOUT_SIZE_NOMINAL = { sideWidthPct: 25, bottomHeightPx: 420 };
+const LAYOUT_SIZE_NOMINAL = {
+  sideWidthPct: 25,
+  editor: 300,
+  trace: 250,
+  final: 160,
+  chart: 280,
+  image: 280,
+};
+// パネルごとの高さスライダーの配線定義（キー／要素 ID 接頭辞／CSS 変数）。
+const LAYOUT_HEIGHT_CONTROLS = [
+  { key: "editor", id: "layoutEditorHeight", cssVar: "--editor-h" },
+  { key: "trace", id: "layoutTraceHeight", cssVar: "--trace-h" },
+  { key: "final", id: "layoutFinalHeight", cssVar: "--final-h" },
+  { key: "chart", id: "layoutChartHeight", cssVar: "--chart-h" },
+  { key: "image", id: "layoutImageHeight", cssVar: "--image-h" },
+];
+// 下スロットに片方だけ高さ設定があるとき、もう一方の最小高さ
+// （layout.js の PANEL_HEIGHT_RANGES の下限と一致させる）。
+const LAYOUT_PANEL_MIN_HEIGHT = { trace: 200, final: 160, chart: 160, image: 160 };
+// 下スロット名目合計（片方だけ設定があるときの床）とスロット内 gap。
+const LAYOUT_BOTTOM_NOMINAL_TOTAL = 420;
+const LAYOUT_BOTTOM_GAP_PX = 12;
 function applyLayout(settings) {
   const side = $("sideSlot"),
     bottom = $("bottomSlot");
@@ -2209,14 +2452,60 @@ function applyLayout(settings) {
   const workspace = document.querySelector(".workspace");
   if (settings.sideWidthPct == null) workspace.style.removeProperty("--side-w");
   else workspace.style.setProperty("--side-w", settings.sideWidthPct + "%");
-  if (settings.bottomHeightPx == null)
-    workspace.style.removeProperty("--bottom-h");
-  else
-    workspace.style.setProperty("--bottom-h", settings.bottomHeightPx + "px");
+  const heights = settings.panelHeightsPx;
+  for (const { key, cssVar } of LAYOUT_HEIGHT_CONTROLS) {
+    if (heights[key] == null) workspace.style.removeProperty(cssVar);
+    else workspace.style.setProperty(cssVar, heights[key] + "px");
+    workspace.classList.toggle("has-" + key + "-size", heights[key] != null);
+  }
   workspace.classList.toggle(
-    "has-bottom-size",
-    settings.bottomHeightPx != null,
+    "has-panel-heights",
+    heights.trace != null ||
+      heights.final != null ||
+      heights.chart != null ||
+      heights.image != null,
   );
+  workspace.classList.toggle("has-editor-size", heights.editor != null);
+  // 下スロット行の高さ: スロット内の trace／final の設定から合計を出す。
+  // 両方設定ありは合計＋gap、片方だけならもう一方の最小高さを確保した
+  // 床つき合計、対象パネルが下スロットに無い／両方未設定なら標準配分。
+  // chart はスロット移動対象外で下スロット末尾に固定。表示中のみ合計へ
+  // 数える（非表示時は高さを占有しない）。
+  const chartPanel = $("panelChart");
+  const bottomPanels = ["trace", "final"].filter((id) =>
+    settings.slots.bottom.includes(id),
+  );
+  if (chartPanel && !chartPanel.hidden) bottomPanels.push("chart");
+  // バッチ191: 画像パネルもグラフと同じく下スロット末尾固定で、表示中
+  // のみ合計へ数える。
+  const imagePanel = $("panelImage");
+  if (imagePanel && !imagePanel.hidden) bottomPanels.push("image");
+  const bottomHeights = bottomPanels.filter((id) => heights[id] != null);
+  if (bottomHeights.length === 0) {
+    workspace.style.removeProperty("--bottom-total");
+  } else if (bottomPanels.length === 1) {
+    workspace.style.setProperty(
+      "--bottom-total",
+      heights[bottomPanels[0]] + "px",
+    );
+  } else if (bottomHeights.length === bottomPanels.length) {
+    const total =
+      bottomPanels.reduce((sum, id) => sum + heights[id], 0) +
+      LAYOUT_BOTTOM_GAP_PX * (bottomPanels.length - 1);
+    workspace.style.setProperty("--bottom-total", total + "px");
+  } else {
+    const setTotal = bottomHeights.reduce((sum, id) => sum + heights[id], 0);
+    const unsetMin = bottomPanels
+      .filter((id) => heights[id] == null)
+      .reduce((sum, id) => sum + LAYOUT_PANEL_MIN_HEIGHT[id], 0);
+    workspace.style.setProperty(
+      "--bottom-total",
+      Math.max(
+        LAYOUT_BOTTOM_NOMINAL_TOTAL,
+        setTotal + unsetMin + LAYOUT_BOTTOM_GAP_PX * (bottomPanels.length - 1),
+      ) + "px",
+    );
+  }
   document
     .querySelector(".left-column")
     .classList.toggle("no-bottom", settings.slots.bottom.length === 0);
@@ -2264,12 +2553,11 @@ function syncLayoutSizeControls() {
     layoutSettings.sideWidthPct == null
       ? "標準"
       : layoutSettings.sideWidthPct + "%";
-  $("layoutBottomHeight").value =
-    layoutSettings.bottomHeightPx ?? LAYOUT_SIZE_NOMINAL.bottomHeightPx;
-  $("layoutBottomHeightValue").textContent =
-    layoutSettings.bottomHeightPx == null
-      ? "標準"
-      : layoutSettings.bottomHeightPx + "px";
+  for (const { key, id } of LAYOUT_HEIGHT_CONTROLS) {
+    const value = layoutSettings.panelHeightsPx[key];
+    $(id).value = value ?? LAYOUT_SIZE_NOMINAL[key];
+    $(id + "Value").textContent = value == null ? "標準" : value + "px";
+  }
 }
 function renderLayoutControls() {
   renderSlotList($("sideSlotList"), "side", layoutSettings.slots.side);
@@ -2312,18 +2600,26 @@ $("layoutSideWidth").addEventListener("input", (e) => {
   applyLayout(layoutSettings);
   syncLayoutSizeControls();
 });
-$("layoutBottomHeight").addEventListener("input", (e) => {
-  layoutSettings = setLayoutSettings({
-    ...layoutSettings,
-    bottomHeightPx: Number(e.target.value),
+for (const { key, id } of LAYOUT_HEIGHT_CONTROLS) {
+  $(id).addEventListener("input", (e) => {
+    layoutSettings = setLayoutSettings({
+      ...layoutSettings,
+      panelHeightsPx: {
+        ...layoutSettings.panelHeightsPx,
+        [key]: Number(e.target.value),
+      },
+    });
+    applyLayout(layoutSettings);
+    syncLayoutSizeControls();
   });
-  applyLayout(layoutSettings);
-  syncLayoutSizeControls();
-});
+  $(id + "Auto").onclick = () =>
+    commitLayout({
+      ...layoutSettings,
+      panelHeightsPx: { ...layoutSettings.panelHeightsPx, [key]: null },
+    });
+}
 $("layoutSideWidthAuto").onclick = () =>
   commitLayout({ ...layoutSettings, sideWidthPct: null });
-$("layoutBottomHeightAuto").onclick = () =>
-  commitLayout({ ...layoutSettings, bottomHeightPx: null });
 $("layoutReset").onclick = () => commitLayout(LAYOUT_PRESETS.standard);
 applyLayout(layoutSettings);
 renderLayoutControls();
@@ -2354,6 +2650,14 @@ function switchType(id, savePrevious = true) {
   $("trace").replaceChildren();
   $("outputs").replaceChildren();
   $("final").textContent = "実行すると状態を表示します";
+  // バッチ191: 画像パネルは ImageJマクロ選択時のみ表示する。表示状態が
+  // 変わるためレイアウトの下スロット合計へ反映し直す（renderCharts 内の
+  // try/applyLayout と同じ先例。初期化順の TDZ は try で守る）。
+  const imagePanelEl = $("panelImage");
+  if (imagePanelEl) imagePanelEl.hidden = active.id !== "imagej";
+  try {
+    if (layoutSettings) applyLayout(layoutSettings);
+  } catch {}
   $("pathNav").hidden = true;
   $("limit").hidden = true;
   editorPlugin?.destroy?.();
