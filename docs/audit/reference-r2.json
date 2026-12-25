@@ -12722,11 +12722,11 @@
   "fields": {
    "description": "32ビット符号なし整数（System.UInt32）です。範囲は 0〜4294967295。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "既定（unchecked）では、範囲を超える演算・変換は 2^32 の剰余で折り返します。checked では OverflowException になります。uint.MaxValue 自体も参照できます。",
+   "caution": "既定（unchecked）では、範囲を超える演算と明示キャストは 2^32 の剰余で折り返します。checked では OverflowException になります。暗黙の変換が存在しない型からの代入は、値によらずコンパイルエラー（CS0266）になります。uint.MaxValue 自体も参照できます。",
    "example": "using System;\nclass Program {\n    static void Main() {\nuint n = 1;\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types"
   },
-  "sha256": "3e7bac254cdc817b181d035e8d430354b407a7f35fa9dfab49b46e6c184da19e"
+  "sha256": "481b9ba3d2ff771b3289395fa9b44f693ece810366c7df039d151d7b3b49479b"
  },
  {
   "kind": "csharp",
@@ -12748,11 +12748,11 @@
   "fields": {
    "description": "16ビット符号なし整数（System.UInt16）です。範囲は 0〜65535。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "既定（unchecked）では、範囲を超える演算・変換は 65536 の剰余で折り返します。checked では OverflowException になります。ushort.MaxValue／MinValue 自体も参照できます。",
+   "caution": "既定（unchecked）では、範囲を超える演算と明示キャストは 65536 の剰余で折り返します。checked では OverflowException になります。暗黙の変換が存在しない型からの代入は、値によらずコンパイルエラー（CS0266）になります。ushort.MaxValue／MinValue 自体も参照できます。",
    "example": "using System;\nclass Program {\n    static void Main() {\nushort n = 1;\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types"
   },
-  "sha256": "c16302f514856673d2711395b8157d7166c73a7f2f6211ec43b0f86d1a1d05ed"
+  "sha256": "7a3cae921f132d64fd2c0c81909096c911b34aa9bf8d5f6e0efb9dcd32b4eea6"
  },
  {
   "kind": "csharp",
@@ -12761,11 +12761,11 @@
   "fields": {
    "description": "8ビット符号なし整数（System.Byte）です。範囲は 0〜255。",
    "returns": "戻り値なし（宣言または制御文）",
-   "caution": "既定（unchecked）では、範囲を超える演算・変換は 256 の剰余で折り返します。checked では OverflowException になります。byte.MaxValue 自体も参照できます。",
+   "caution": "既定（unchecked）では、範囲を超える演算と明示キャストは 256 の剰余で折り返します。checked では OverflowException になります。暗黙の変換が存在しない型からの代入は、値によらずコンパイルエラー（CS0266）になります。byte.MaxValue 自体も参照できます。",
    "example": "using System;\nclass Program {\n    static void Main() {\nbyte n = 1;\n    }\n}",
    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types"
   },
-  "sha256": "524b7be7013a396544ad64e1723e3cf1ebc4acc036d043309829d7402b6c8c36"
+  "sha256": "3e396f0b40f451a4e6f5ffa38bfdd35bbdad36ecad53dbc32aacefddbbe5e015"
  },
  {
   "kind": "csharp",
@@ -19043,5 +19043,53 @@
   "description": "照合済",
   "returns": "照合済",
   "caution": "照合済（モデル固有の限定は実装・試験で確認）"
+ },
+ {
+  "kind": "javascript",
+  "name": "lineChart",
+  "supported": true,
+  "fields": {
+   "description": "xとyの配列から折れ線グラフを作り、呼び出した時点でグラフとして確定します。1回の呼び出しで1つのグラフ（1系列）を作ります。",
+   "returns": "undefined（グラフはグラフパネルに表示されます）",
+   "caution": "このアプリ内のモデル描画です。実ブラウザのJavaScriptにlineChartという関数はありません。未確定値を含むデータではグラフを作らず、出力へ注記します。",
+   "example": "lineChart([1, 2, 3], [3, 5, 4]);",
+   "source": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API"
+  },
+  "sha256": "5d30d10b12f3eb08a690b7cfc31bc60b7ee4b4b445235dc9ed427ea119a291aa",
+  "description": "本アプリ独自項目（外部原稿なし。仕様は実装が正本）",
+  "returns": "本アプリ独自項目（外部原稿なし）",
+  "caution": "本アプリ独自項目（モデル固有の限定は実装・試験で確認）"
+ },
+ {
+  "kind": "javascript",
+  "name": "scatterChart",
+  "supported": true,
+  "fields": {
+   "description": "xとyの配列から散布図を作り、呼び出した時点でグラフとして確定します。1回の呼び出しで1つのグラフ（1系列）を作ります。",
+   "returns": "undefined（グラフはグラフパネルに表示されます）",
+   "caution": "このアプリ内のモデル描画です。実ブラウザのJavaScriptにscatterChartという関数はありません。未確定値を含むデータではグラフを作らず、出力へ注記します。",
+   "example": "scatterChart([1, 2, 3], [3, 5, 4]);",
+   "source": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API"
+  },
+  "sha256": "e4d2eaf35565b4ff1d1addaff4adaa79786e67df9627ad8549206ba364e51b6e",
+  "description": "本アプリ独自項目（外部原稿なし。仕様は実装が正本）",
+  "returns": "本アプリ独自項目（外部原稿なし）",
+  "caution": "本アプリ独自項目（モデル固有の限定は実装・試験で確認）"
+ },
+ {
+  "kind": "javascript",
+  "name": "barChart",
+  "supported": true,
+  "fields": {
+   "description": "カテゴリ（文字列）の配列と値の配列から棒グラフを作り、呼び出した時点でグラフとして確定します。1回の呼び出しで1つのグラフ（1系列）を作ります。",
+   "returns": "undefined（グラフはグラフパネルに表示されます）",
+   "caution": "このアプリ内のモデル描画です。実ブラウザのJavaScriptにbarChartという関数はありません。未確定値を含むデータではグラフを作らず、出力へ注記します。",
+   "example": "barChart([\"A\", \"B\"], [3, 5]);",
+   "source": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API"
+  },
+  "sha256": "e0d2b8477b3ed2dc9d1de15d5ec5bb19baaf21f1d479b66c3ac17b0e2ed67235",
+  "description": "本アプリ独自項目（外部原稿なし。仕様は実装が正本）",
+  "returns": "本アプリ独自項目（外部原稿なし）",
+  "caution": "本アプリ独自項目（モデル固有の限定は実装・試験で確認）"
  }
 ]
