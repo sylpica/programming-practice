@@ -789,16 +789,56 @@ function fxEffDefault(info) {
 }
 // 整数二項演算の定数畳み込み型（実 csc 8.0.428 実測：uint と非負の
 // int 定数は uint で畳み、uint と負の int 定数は long へ昇格する）。
+// 修正バッチ131（RG-1601）：二項昇格の定数例外は int 型定数だけに
+// 効く（バッチ129 §4 確定）。従来は sbyte／short 定数にも例外を広げ、
+// 非負なら uint へ畳んでいたため、実 csc が long として CS1750 で
+// 拒否する形を虚偽受理していた。sbyte／short 定数は符号によらず
+// long へ昇格する。byte／ushort／char との混合は正当に uint。
 function fxFoldIntType(L, R) {
   if (L.type === "ulong" || R.type === "ulong") return "ulong";
   if (L.type === "long" || R.type === "long") return "long";
   if (L.type === "uint" || R.type === "uint") {
     const other = L.type === "uint" ? R : L;
-    if (["sbyte", "short", "int"].includes(other.type) && typeof other.value === "number" && other.value < 0)
-      return "long";
-    return "uint";
+    if (other.type === "uint") return "uint";
+    if (["byte", "ushort", "char"].includes(other.type)) return "uint";
+    if (other.type === "int" && typeof other.value === "number" && other.value >= 0)
+      return "uint";
+    return "long";
   }
   return "int";
+}
+// トークン列 toks の位置 idx が「型名だけを包む括弧＝キャストの閉じ
+// 括弧」かどうか（修正バッチ131 RG-1601 の共有判定）。キャストの
+// 閉じ括弧の直後に来る +/- はキャスト対象への単項符号であり、二項
+// 演算子ではない（(sbyte)-1 等）。数値や式を包む括弧は対象外。
+function fxIsCastCloseParen(toks, idx) {
+  if (!toks[idx] || toks[idx].k === "string" || toks[idx].v !== ")") return false;
+  let d = 0, open = -1;
+  for (let i = idx; i >= 0; i--) {
+    if (toks[i].k === "string") continue;
+    if (toks[i].v === ")") d++;
+    else if (toks[i].v === "(") { d--; if (d === 0) { open = i; break; } }
+  }
+  if (open < 0) return false;
+  // 開き括弧の直前が識別子・リテラル・閉じ括弧の場合は呼出／添字の
+  // 括弧でありキャストではない（nameof(System) や sizeof(int) の
+  // 括弧をキャストと誤認すると、後続の二項演算子まで単項符号扱い
+  // されて定数式が壊れる。バッチ131 初版で fix87／fix90 を壊した
+  // ため対照で確認済み）。
+  if (open > 0) {
+    const before = toks[open - 1];
+    if (before.k === "id" || before.k === "number" || before.k === "string" ||
+        (before.k !== "string" && (before.v === ")" || before.v === "]")))
+      return false;
+  }
+  let hasId = false;
+  for (let i = open + 1; i < idx; i++) {
+    const t = toks[i];
+    if (t.k === "id") { hasId = true; continue; }
+    if (t.k !== "string" && t.v === ".") continue;
+    return false;
+  }
+  return hasId;
 }
 // 三項分岐の「実効の型名」を取り出す（enum は型名、new は生成型、
 // default(T) は T、Nullable は末尾 ? つきで返す）。
@@ -932,6 +972,32 @@ function fxDefaultConstInfo(toks) {
           typeToks = parts.join(".");
         }
       }
+    }
+    // 修正バッチ131（RG-1601）：キャストが式全体にかかるのは、キャスト
+    // 対象（単項符号＋主式）が式末尾まで届く場合だけである。対象の
+    // 後ろに最上位の二項演算子が続く形（(uint)65 + (short)1、
+    // (short)1 + (uint)65 等）まで全体をキャストとして取り込むと、
+    // 内側の二項畳み込みが誤って型付け・溢れ判定され、虚偽受理と
+    // 虚偽拒否の双方を生む。対象が末尾まで届かない場合はキャスト
+    // 分岐を降り、後段の二項分割に委ねる。
+    if (castEnd > 0) {
+      const BINOPS131 = ["||", "&&", "|", "^", "&", "==", "!=", "<", ">", "<=", ">=", "<<", ">>", "+", "-", "*", "/", "%", "?"];
+      let depth131 = 0, primary131 = false, operandEnd131 = toks.length;
+      for (let j = castEnd + 1; j < toks.length; j++) {
+        const t = toks[j];
+        if (t.k === "string") { primary131 = true; continue; }
+        if (t.v === "(" || t.v === "[") { depth131++; primary131 = true; continue; }
+        if (t.v === ")" || t.v === "]") { depth131--; continue; }
+        if (depth131 === 0 && BINOPS131.includes(t.v)) {
+          const prev = toks[j - 1];
+          const prevValue = prev.k === "number" || prev.k === "string" || prev.k === "id" ||
+            (prev.k !== "string" && (prev.v === ")" || prev.v === "]"));
+          if (primary131 && prevValue && !fxIsCastCloseParen(toks, j - 1)) { operandEnd131 = j; break; }
+          continue;
+        }
+        if (t.k === "number" || t.k === "id") primary131 = true;
+      }
+      if (operandEnd131 < toks.length) castEnd = -1;
     }
     if (castEnd > 0) {
       const target = csNormalizeLeafName(typeToks);
@@ -1267,7 +1333,12 @@ function fxDefaultConstInfo(toks) {
         const prev = toks[i - 1];
         const prevIsPrefix = prev.k !== "string" &&
           ["(", "[", "?", ":", ",", "+", "-", "*", "/", "%", "!", "~", "&", "|", "^", "<", ">", "=", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>"].includes(prev.v);
-        if (g.includes(t.v) && depthAt(i) === 0 && !prevIsPrefix &&
+        // 修正バッチ131（RG-1601）：キャストの閉じ括弧の直後の +/-
+        // はキャスト対象への単項符号であり二項の分割点ではない
+        // （(uint)65 + (sbyte)-1 が - で割れ、左辺が非定数化して
+        // CS1736 の虚偽拒否になっていた）。
+        const prevIsCastClose = (t.v === "+" || t.v === "-") && fxIsCastCloseParen(toks, i - 1);
+        if (g.includes(t.v) && depthAt(i) === 0 && !prevIsPrefix && !prevIsCastClose &&
             !toks.slice(0, i).every((u) => isOp(u, "-", "+", "!", "~"))) { cand = i; candOp = t.v; }
       }
       if (cand > 0) { split = cand; splitOp = candOp; break; }
@@ -1516,7 +1587,18 @@ function fxDefaultTypeCompat(info, declTypeRaw) {
       return true; // int 定数→int／long／ulong／float／double／decimal は拡大
     }
     if (ct === "uint") return ["uint", "long", "ulong", "float", "double", "decimal"].includes(decl);
-    if (ct === "long") return ["long", "float", "double", "decimal"].includes(decl);
+    if (ct === "long") {
+      // 修正バッチ131（RG-1601）：long 型定数から ulong への定数式
+      // 変換は、値が非負なら実 csc も受理する。従来は一律に不適合
+      // としており、畳み込み型が正しく long になる ulong 引数形
+      // （(uint)65 + (sbyte)-1 等）まで CS1750 で虚偽拒否していた。
+      if (decl === "ulong") {
+        const bv = fxBigVal(info);
+        if (bv !== null) return bv >= 0n;
+        return typeof info.value === "number" && info.value >= 0;
+      }
+      return ["long", "float", "double", "decimal"].includes(decl);
+    }
     if (ct === "ulong") return ["ulong", "float", "double", "decimal"].includes(decl);
     if (ct === "float") return ["float", "double"].includes(decl);
     if (ct === "double") return decl === "double";
@@ -2086,8 +2168,12 @@ function transformSource(source, language, budget) {
         continue;
       }
       const m = codePart.match(/^[ \t]*#\s*(\w+)/);
+      // バッチ109（RG-1520 項目1 形(b) 是正の補助）：ディレクティブ名が
+      // 異常に長い場合は切り詰め、入力行全体がエラーメッセージへ
+      // 埋め込まれないようにする（通常のディレクティブ名は十分短い）。
+      const dirName = m ? m[1] : "";
       unsupported(
-        `プリプロセッサディレクティブ #${m ? m[1] : ""}`,
+        `プリプロセッサディレクティブ #${dirName.length > 32 ? dirName.slice(0, 32) + "…" : dirName}`,
         idx + 1,
       );
     }
@@ -2591,9 +2677,17 @@ function transformSource(source, language, budget) {
         // std:: を落とすと基盤エンジンの NULL リテラルとして評価され、
         // 未対応の表示に反して黙って成功してしまう。実C++にも std::NULL は
         // 存在しないため、変換層で名指しして止める。
+        // STDNULL-SPACE-01（バッチ115）：空白はトークン区切りに影響しない
+        // ため、`::` の後に空白類（C++ の空白6種）やコメントを挟んだ形
+        // （std:: NULL／std::\tNULL 等）も std::NULL そのものであり、
+        // 名指し停止は空白非依存でなければならない。区切りの読み飛ばしは
+        // matchColon2Sep（`::` の前側）と対称のトークン区切り類で行う。
+        // std と `::` の間の空白は matchColon2Sep が既に読み飛ばす。
         if (
           language === "cpp" &&
-          /^NULL(?![A-Za-z0-9_])/.test(src.slice(stdSepEnd))
+          /^(?:[ \t\n\r\v\f]|\/\*[\s\S]*?\*\/|\/\/[^\n]*)*NULL(?![A-Za-z0-9_])/.test(
+            src.slice(stdSepEnd),
+          )
         )
           unsupported("std::NULL は未対応です", line);
         advance(stdSepEnd);
@@ -3091,6 +3185,18 @@ function csCheckStatementExpr(v, line) {
     );
 }
 function parse(source, language, budget) {
+  // バッチ109（RG-1520 項目1 形(a)・形(b) 是正）：ソース長上限は変換前の
+  // 生入力に対して適用する。従来は transformSource 後のソースへの
+  // ScriptParser 検査だけだったため、変換で除去されるディレクティブ行
+  // （#include／using 等）の反復で生入力 100,000 字超でも上限を回避
+  // できた（形(a)）。また先頭 # の巨大単一行では、上限検査より前に
+  // プリプロセッサ未対応エラーが発生し入力行全体をメッセージへ埋め
+  // 込んでいた（形(b)）。ここで生入力を先に検査することで両形とも
+  // 解消する。変換後検査（ScriptParser）は補助として残す。
+  if (typeof source === "string" && source.length > LIMITS.source)
+    throw new PracticeError(
+      `コードは${LIMITS.source}文字以内にしてください`,
+    );
   let classes = {},
     code = transformSource(source, language, budget);
   let p = new ScriptParser(code, language),
@@ -3974,6 +4080,11 @@ function parse(source, language, budget) {
               // === 高度モード ブロックB5（C#）修正2A（ここから） ===
               // bool／string の out 宣言は数値 0 では初期化できない
               // ため、型の既定値を置く（数値型は従来どおり 0）。
+              // 修正バッチ125（RG-1587 波及修正）：合成した既定値
+              // リテラルはユーザーの書いた定数式ではないため目印を
+              // 付け、cast 側の定数式変換検査の対象外とする（数値 0
+              // の合成リテラルが out char 宣言で CS0266 と誤認された）。
+              syntheticDefault: true,
               value: {
                 k: "literal",
                 value: declType === "bool" ? false : declType === "string" ? null : 0,
@@ -4080,6 +4191,9 @@ function parse(source, language, budget) {
                   k: "declare",
                   name: n2.v,
                   type: declType,
+                  // 修正バッチ125（RG-1587 波及修正）：上の TryParse
+                  // 側と同じく合成既定値の目印を付ける。
+                  syntheticDefault: true,
                   value: {
                     k: "literal",
                     value: declType === "bool" ? false : declType === "string" ? null : 0,
@@ -8223,7 +8337,7 @@ export function createCFamily({ id, name, extensions, language, library = null }
       "uint n = 1;",
       // D3 是正に合わせた文面：符号なし範囲で扱い、unchecked では
       // 折り返し、checked では OverflowException になる。
-      "既定（unchecked）では、範囲を超える演算・変換は 2^32 の剰余で折り返します。checked では OverflowException になります。uint.MaxValue 自体も参照できます。",
+      "既定（unchecked）では、範囲を超える演算と明示キャストは 2^32 の剰余で折り返します。checked では OverflowException になります。暗黙の変換が存在しない型からの代入は、値によらずコンパイルエラー（CS0266）になります。uint.MaxValue 自体も参照できます。",
     ],
     [
       "ulong",
@@ -8241,7 +8355,7 @@ export function createCFamily({ id, name, extensions, language, library = null }
       "ushort n = 1;",
       "16ビット符号なし整数（System.UInt16）です。範囲は 0〜65535。",
       "ushort n = 1;",
-      "既定（unchecked）では、範囲を超える演算・変換は 65536 の剰余で折り返します。checked では OverflowException になります。ushort.MaxValue／MinValue 自体も参照できます。",
+      "既定（unchecked）では、範囲を超える演算と明示キャストは 65536 の剰余で折り返します。checked では OverflowException になります。暗黙の変換が存在しない型からの代入は、値によらずコンパイルエラー（CS0266）になります。ushort.MaxValue／MinValue 自体も参照できます。",
     ],
     [
       "byte",
@@ -8249,7 +8363,7 @@ export function createCFamily({ id, name, extensions, language, library = null }
       "byte n = 1;",
       "8ビット符号なし整数（System.Byte）です。範囲は 0〜255。",
       "byte n = 1;",
-      "既定（unchecked）では、範囲を超える演算・変換は 256 の剰余で折り返します。checked では OverflowException になります。byte.MaxValue 自体も参照できます。",
+      "既定（unchecked）では、範囲を超える演算と明示キャストは 256 の剰余で折り返します。checked では OverflowException になります。暗黙の変換が存在しない型からの代入は、値によらずコンパイルエラー（CS0266）になります。byte.MaxValue 自体も参照できます。",
     ],
     [
       "sbyte",
@@ -8641,6 +8755,14 @@ export function createCFamily({ id, name, extensions, language, library = null }
         // limits.milliseconds は互換のため受け取るが判定には使わない。
         const prepBudget = makePrepBudget(limits);
         let { nodes, classes } = parse(code, language, prepBudget);
+        // RG-1582（修正バッチ123）：静的走査で見つけた定数整数 0 除算
+        // ノードの記録先（後処理で使用）。
+        let constDivZero1582 = null;
+        // RG-1585／RG-1586（修正バッチ125）：静的診断の記録先（後処理で使用）。
+        let staticDiagRec1585 = null;
+        // RG-1610（修正バッチ135）：初期化済み char 変数への
+        // TimeSpan÷TimeSpan 代入の診断記録先（後処理で使用）。
+        let rg1610Diag135 = null;
         // CS-R10-17：void Main 内の値を返す return は CS0127（実 C#
         // では到達可能性によらないコンパイルエラー）。本体は void
         // Main として実行されるため、ラムダ式の内部を除く全ての
@@ -8662,6 +8784,931 @@ export function createCFamily({ id, name, extensions, language, library = null }
             for (const v of Object.values(x)) walkReturn(v);
           };
           walkReturn(nodes);
+          // RG-1582（修正バッチ123）：定数整数式の 0 除算・0 剰余は、
+          // 実 csc では到達可能性・評価順序・checked／unchecked 文脈に
+          // よらず CS0020 のコンパイルエラーになる（実 csc 8.0.428 で
+          // 死枝・三項の不採用側・短絡評価の右辺・for の実行されない
+          // 本体まで実測）。しかし文単位評価では、到達しない枝や実行時
+          // 例外より後ろにある定数 0 除算を評価段が検出できず、正常
+          // 完了や実行時例外として提示されていた（C20／C25）。実行前に
+          // AST 全体を静的に走査して定数整数の 0 除算・0 剰余の位置を
+          // 記録し、実行後の後処理で CompileError へ寄せる（評価段が
+          // 既に CompileError を検出した形の提示形は保持するため、
+          // ここでは投げない）。対象は整数定数式だけに限る：浮動小数点の 0 除算
+          // は合法（∞）、decimal 定数式は評価段の対象範囲外として
+          // 従来どおりに残す。リテラルの整数性は raw（接尾辞・小数点・
+          // 指数の有無）で判定し、文字リテラルは文字コードとして扱う。
+          const constIntVal1582 = (n) => {
+            if (!n || typeof n !== "object") return null;
+            if (n.k === "literal") {
+              if (n.quote === "'" && typeof n.value === "string" && n.value.length === 1)
+                return n.value.charCodeAt(0);
+              if (typeof n.value !== "number") return null;
+              if (typeof n.raw === "string") {
+                const raw = n.raw.replaceAll("_", "");
+                if (/[.eE]/.test(raw) || /[fFdDmM]$/.test(raw)) return null;
+              }
+              return Number.isSafeInteger(n.value) ? n.value : null;
+            }
+            if (n.k === "unary" && ["-", "+", "~"].includes(n.op)) {
+              const v = constIntVal1582(n.arg);
+              if (v === null) return null;
+              return n.op === "-" ? -v : n.op === "~" ? ~v : v;
+            }
+            if (n.k === "binary") {
+              const x = constIntVal1582(n.a), y = constIntVal1582(n.b);
+              if (x === null || y === null) return null;
+              const safe = (v) => (Number.isSafeInteger(v) ? v : null);
+              switch (n.op) {
+                case "+": return safe(x + y);
+                case "-": return safe(x - y);
+                case "*": return safe(x * y);
+                case "/": return y === 0 ? null : Math.trunc(x / y);
+                case "%": return y === 0 ? null : x % y;
+                case "<<": return safe(x << (y & 31));
+                case ">>": return x >> (y & 31);
+                case "&": return x & y;
+                case "|": return x | y;
+                case "^": return x ^ y;
+                default: return null;
+              }
+            }
+            if (n.k === "cast" && ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char"].includes(n.type))
+              return constIntVal1582(n.arg);
+            if (n.k === "ternary" && n.test?.k === "literal" && typeof n.test.value === "boolean")
+              return constIntVal1582(n.test.value ? n.then : n.els);
+            if (
+              n.k === "call" &&
+              ["checked", "unchecked"].includes(n.target?.name) &&
+              n.args?.length === 1
+            )
+              return constIntVal1582(n.args[0]);
+            return null;
+          };
+          const walkConstDivZero1582 = (x) => {
+            if (!x || typeof x !== "object" || constDivZero1582) return;
+            if (Array.isArray(x)) {
+              for (const el of x) walkConstDivZero1582(el);
+              return;
+            }
+            if (
+              x.k === "binary" &&
+              ["/", "%"].includes(x.op) &&
+              constIntVal1582(x.b) === 0 &&
+              constIntVal1582(x.a) !== null
+            ) {
+              constDivZero1582 = x;
+              return;
+            }
+            for (const v of Object.values(x)) walkConstDivZero1582(v);
+          };
+          walkConstDivZero1582(nodes);
+          // RG-1610（修正バッチ135）：`char v = 0; v = TimeSpan÷TimeSpan;`
+          // の3形では、実 csc 8.0.428 は同一プログラムに2つの CS0266
+          // を報告する（初期化子への int→char と、代入への
+          // double→char）。文単位評価では初期化子の RG-1587 診断
+          // （int から char）が先に立ち、代入の診断に到達しないため、
+          // 裁定（第50試行 adjud §2(e)3）に基づき、この形に限り代入側
+          // の診断（double から char）を提示する。対象は「int 定数式で
+          // 初期化された char 宣言（RG-1587 で拒否される形そのもの）
+          // の後、同一変数への通常代入の右辺に TimeSpan÷TimeSpan を
+          // 含む」場合だけに限定し、記録は RG-1585 と同じ「静的に
+          // 記録し後処理で寄せる」方式とする。`char v = 0;` 単体や
+          // 他の右辺への代入は従来どおり RG-1587 の診断を保持する。
+          {
+            const tsVars135 = new Set();
+            const tsType135 = (e, depth = 0) => {
+              if (!e || typeof e !== "object" || depth > 10) return null;
+              if (e.k === "var") return tsVars135.has(e.name) ? "TimeSpan" : null;
+              if (e.k === "member") {
+                if (e.target?.k === "var" && e.target.name === "TimeSpan" &&
+                    ["Zero", "MaxValue", "MinValue"].includes(e.name))
+                  return "TimeSpan";
+                return null;
+              }
+              if (e.k === "call" && e.target?.k === "member") {
+                const recv = e.target.target;
+                const meth = e.target.name;
+                if (recv?.k === "var" && recv.name === "TimeSpan" &&
+                    ["FromDays", "FromHours", "FromMinutes", "FromSeconds", "FromMilliseconds", "FromTicks", "FromMicroseconds", "FromNanoseconds"].includes(meth))
+                  return "TimeSpan";
+                if (tsType135(recv, depth + 1) === "TimeSpan") {
+                  if (["Add", "Subtract", "Negate", "Duration", "Multiply"].includes(meth)) return "TimeSpan";
+                  if (meth === "Divide")
+                    return e.args?.length && tsType135(e.args[0], depth + 1) === "TimeSpan" ? "double" : null;
+                }
+                return null;
+              }
+              if (e.k === "binary") {
+                const L = tsType135(e.a, depth + 1), R = tsType135(e.b, depth + 1);
+                if ((e.op === "+" || e.op === "-") && L === "TimeSpan" && R === "TimeSpan") return "TimeSpan";
+                if (e.op === "*" && (L === "TimeSpan" || R === "TimeSpan")) return "TimeSpan";
+                if (e.op === "/") {
+                  if (L === "TimeSpan" && R === "TimeSpan") return "double";
+                  if (L === "TimeSpan") return "TimeSpan";
+                }
+                return null;
+              }
+              if (e.k === "unary" && ["-", "+"].includes(e.op))
+                return tsType135(e.arg, depth + 1) === "TimeSpan" ? "TimeSpan" : null;
+              if (e.k === "ternary") {
+                const T = tsType135(e.then, depth + 1), F = tsType135(e.els, depth + 1);
+                return T && T === F ? T : null;
+              }
+              return null;
+            };
+            const containsTsDiv135 = (e, depth = 0) => {
+              if (!e || typeof e !== "object" || depth > 14) return false;
+              if (e.k === "binary" && e.op === "/" &&
+                  tsType135(e.a) === "TimeSpan" && tsType135(e.b) === "TimeSpan")
+                return true;
+              for (const key of Object.keys(e)) {
+                const c = e[key];
+                if (Array.isArray(c)) { if (c.some((x) => containsTsDiv135(x, depth + 1))) return true; }
+                else if (c && typeof c === "object" && typeof c.k === "string") {
+                  if (containsTsDiv135(c, depth + 1)) return true;
+                }
+              }
+              return false;
+            };
+            // RG-1587 が「int から char」で止める初期化子（接尾辞なし
+            // 整数リテラルだけからなる int 定数式。(char)0 や char
+            // リテラル、接尾辞付き・浮動小数リテラルは対象外）。
+            const isIntConstInit135 = (e) => {
+              if (!e || typeof e !== "object" || constIntVal1582(e) === null) return false;
+              let ok = true;
+              const walkLit = (n) => {
+                if (!ok || !n || typeof n !== "object") return;
+                if (Array.isArray(n)) { n.forEach(walkLit); return; }
+                if (n.k === "literal") {
+                  if (n.quote) { ok = false; return; }
+                  if (typeof n.value !== "number" || !Number.isSafeInteger(n.value)) { ok = false; return; }
+                  if (typeof n.raw === "string" && /[.eE]|[fFdDmMuUlL]$/.test(n.raw.replaceAll("_", ""))) ok = false;
+                  return;
+                }
+                if (n.k === "cast") {
+                  if (!["int", "Int32", "System.Int32"].includes(n.type)) ok = false;
+                  walkLit(n.arg);
+                  return;
+                }
+                for (const v of Object.values(n)) walkLit(v);
+              };
+              walkLit(e);
+              return ok;
+            };
+            let pending1610 = null;
+            let blocked1610 = false;
+            const walk1610 = (x) => {
+              if (rg1610Diag135 || !x || typeof x !== "object") return;
+              if (Array.isArray(x)) { for (const el of x) walk1610(el); return; }
+              if (x.k === "declare" && typeof x.name === "string") {
+                if (x.type === "TimeSpan") tsVars135.add(x.name);
+                if ((x.type === "char" || x.type === "Char") &&
+                    x.syntheticDefault !== true && x.array !== true &&
+                    x.value && isIntConstInit135(x.value)) {
+                  if (pending1610 === null && !blocked1610) pending1610 = x.name;
+                  else if (pending1610 !== x.name) blocked1610 = true;
+                }
+              }
+              if (x.k === "assign" && (!x.op || x.op === "=") &&
+                  x.target?.k === "var" && pending1610 !== null && !blocked1610 &&
+                  x.target.name === pending1610 && x.value && containsTsDiv135(x.value)) {
+                rg1610Diag135 = { node: x };
+                return;
+              }
+              for (const v of Object.values(x)) walk1610(v);
+            };
+            walk1610(nodes);
+          }
+          // RG-1585／RG-1586（修正バッチ125）：コンパイル時診断は到達
+          // 可能性によらないため、未実行枝（if(false) 本体・while(false)
+          // 本体・実行されない for 本体・三項の不採用側・短絡評価の
+          // 右辺）にある定数オーバーフロー（CS0220／CS0221）・宣言
+          // 初期化子の型不一致／範囲外（CS0029／CS0031）・未定義名／
+          // 未対応関数（CS0103）・同一スコープ再宣言（CS0128）・
+          // 演算子適用不可（CS0019）も実 csc は拒否するが、文単位評価
+          // では検出されず正常完了として提示されていた（RG-1585）。
+          // また decimal 定数式の 0 除算・0 剰余は CS0020 のコンパ
+          // イルエラーだが、評価段は実行時 DivideByZeroException へ
+          // 誤分類していた（RG-1586）。RG-1582 の静的走査と同じ
+          // 「位置を記録し後処理で寄せる」方式で、AST 全体を静的に
+          // 走査して最初の診断を記録する。定数式の評価は BigInt で
+          // 行い、int64／uint64 境界も正確に扱う。checked／unchecked
+          // 文脈は定数オーバーフローと定数キャストにだけ効く（宣言
+          // の定数変換 CS0031 は unchecked でも残る。実 csc 8.0.428
+          // で実測）。変数を含む式は定数式ではないため対象にしない
+          // （実行時例外が正しい形を誤検出しない）。
+          let staticDiag1585 = null;
+          let staticDecDiv1585 = null;
+          const setDiag1585 = (node, kind, message) => {
+            if (!staticDiag1585) staticDiag1585 = { node, kind, message };
+            if (kind === "decimalDivZero" && !staticDecDiv1585)
+              staticDecDiv1585 = { node, kind, message };
+          };
+          const INT_RANGES_1585 = {
+            sbyte: [-128n, 127n],
+            byte: [0n, 255n],
+            short: [-32768n, 32767n],
+            ushort: [0n, 65535n],
+            int: [-2147483648n, 2147483647n],
+            uint: [0n, 4294967295n],
+            long: [-9223372036854775808n, 9223372036854775807n],
+            ulong: [0n, 18446744073709551615n],
+            char: [0n, 65535n],
+          };
+          const INT_WIDTH_1585 = {
+            sbyte: [8, true], byte: [8, false], short: [16, true],
+            ushort: [16, false], int: [32, true], uint: [32, false],
+            long: [64, true], ulong: [64, false], char: [16, false],
+          };
+          const NUM_TYPES_1585 = new Set([
+            ...Object.keys(INT_RANGES_1585), "float", "double", "decimal",
+          ]);
+          // 宣言名と型の事前収集（未定義名の判定用）。
+          const declaredTypes1585 = new Map();
+          const knownNames1585 = new Set([
+            "sbyte", "byte", "short", "ushort", "int", "uint", "long",
+            "ulong", "char", "bool", "string", "object", "decimal",
+            "double", "float", "var", "dynamic", "void", "Console",
+            "Math", "Convert", "Array", "String", "Char", "Int16",
+            "Int32", "Int64", "UInt16", "UInt32", "UInt64", "Double",
+            "Single", "Decimal", "Boolean", "Byte", "SByte", "DateTime",
+            "TimeSpan", "Random", "Guid", "Environment", "Enum", "Type",
+            "Exception", "List", "Dictionary", "HashSet", "Queue",
+            "Stack", "Enumerable", "StringBuilder", "Task", "Func",
+            "Action", "Predicate", "Program", "Object", "ValueType",
+            ...Object.keys(classes || {}),
+          ]);
+          const collectDecls1585 = (x) => {
+            if (!x || typeof x !== "object") return;
+            if (Array.isArray(x)) {
+              for (const el of x) collectDecls1585(el);
+              return;
+            }
+            if (x.k === "declare" && typeof x.name === "string") {
+              knownNames1585.add(x.name);
+              if (!declaredTypes1585.has(x.name) && typeof x.type === "string")
+                declaredTypes1585.set(x.name, x.type);
+            }
+            if (x.k === "each" && typeof x.name === "string") {
+              // foreach の反復変数（declare ノードにはならない）。
+              knownNames1585.add(x.name);
+              if (!declaredTypes1585.has(x.name) && typeof x.varType === "string")
+                declaredTypes1585.set(x.name, x.varType);
+            }
+            if (x.k === "lambda" && Array.isArray(x.params))
+              for (const prm of x.params) {
+                const nm = typeof prm === "string" ? prm : prm?.name;
+                if (typeof nm === "string") knownNames1585.add(nm);
+              }
+            for (const v of Object.values(x)) collectDecls1585(v);
+          };
+          collectDecls1585(nodes);
+          // 整数リテラルの正確な型と BigInt 値（raw 優先）。
+          const litInt1585 = (n) => {
+            if (typeof n.raw !== "string") {
+              if (typeof n.value !== "number" || !Number.isSafeInteger(n.value))
+                return null;
+              const v = BigInt(n.value);
+              const t =
+                v >= INT_RANGES_1585.int[0] && v <= INT_RANGES_1585.int[1]
+                  ? "int"
+                  : v >= 0n && v <= INT_RANGES_1585.uint[1]
+                    ? "uint"
+                    : v >= INT_RANGES_1585.long[0] && v <= INT_RANGES_1585.long[1]
+                      ? "long"
+                      : "ulong";
+              return { t, v };
+            }
+            const raw = n.raw.replaceAll("_", "");
+            if (/[.eE]/.test(raw) || /[fFdDmM]$/.test(raw)) return null;
+            let digits = raw, t = null;
+            if (/[uU][lL]$|[lL][uU]$/.test(raw)) { digits = raw.slice(0, -2); t = "ulong"; }
+            else if (/[lL]$/.test(raw)) { digits = raw.slice(0, -1); t = "long"; }
+            else if (/[uU]$/.test(raw)) { digits = raw.slice(0, -1); t = "uint"; }
+            let v;
+            try { v = BigInt(digits); } catch { return null; }
+            if (t === "long" && v > INT_RANGES_1585.long[1]) t = "ulong";
+            if (t === "uint" && v > INT_RANGES_1585.uint[1]) t = "ulong";
+            if (!t)
+              t =
+                v <= INT_RANGES_1585.int[1]
+                  ? "int"
+                  : v <= INT_RANGES_1585.uint[1]
+                    ? "uint"
+                    : v <= INT_RANGES_1585.long[1]
+                      ? "long"
+                      : "ulong";
+            return { t, v };
+          };
+          const wrapInt1585 = (v, t) => {
+            const w = INT_WIDTH_1585[t];
+            if (!w) return v;
+            const mod = 1n << BigInt(w[0]);
+            let r = ((v % mod) + mod) % mod;
+            if (w[1] && r >= mod / 2n) r -= mod;
+            return r;
+          };
+          const promoteInt1585 = (a, b) => {
+            if (a === "ulong" || b === "ulong")
+              return a === "ulong" && b === "ulong" ? "ulong" : null;
+            if (a === "long" || b === "long") return "long";
+            if (a === "uint" || b === "uint") {
+              // 修正バッチ129（RG-1595）：実 C# の二項数値昇格では
+              // uint と byte／ushort／char の混合は uint になる（相手が
+              // sbyte／short／int のときだけ long）。従来は uint 同士
+              // 以外を一律 long としており、constEval1585 経由で
+              // (uint)65 + (byte)1 等まで long 定数として宣言照合され
+              // 虚偽拒否になっていた。uint と int 定数（値が uint
+              // 範囲内）の混合は constEval1585 の二項分岐側で値を
+              // 見て uint へ是正する（そちらが定数専用経路）。
+              const other = a === "uint" ? b : a;
+              return ["uint", "byte", "ushort", "char"].includes(other) ? "uint" : "long";
+            }
+            return "int";
+          };
+          // 修正バッチ135（RG-1608）：メンバー定数（MinValue／MaxValue）
+          // の変換元解決。CLR 別名形（Int64 等）と System. 修飾形
+          // （System.Int64 等）は従来 constEval1585／typeOf1585 の
+          // メンバー分岐が INT_RANGES_1585（キーワード名のみ）で照合
+          // していたため認識されず、宣言診断が発火しないまま虚偽
+          // 受理されていた。キーワード形・別名形・System. 修飾形を
+          // キーワード型名へ正規化して返す（対象外は null）。
+          const MEMBER_CONST_ALIAS_135 = {
+            SByte: "sbyte", Byte: "byte", Int16: "short", UInt16: "ushort",
+            Int32: "int", UInt32: "uint", Int64: "long", UInt64: "ulong",
+            Char: "char", Single: "float", Double: "double", Decimal: "decimal",
+          };
+          const memberConstSrc135 = (n) => {
+            if (!n || n.k !== "member" || !["MinValue", "MaxValue"].includes(n.name))
+              return null;
+            let form = null, raw = null;
+            if (n.target?.k === "var") {
+              raw = n.target.name;
+              form = INT_RANGES_1585[raw] || ["float", "double", "decimal"].includes(raw)
+                ? "kw" : MEMBER_CONST_ALIAS_135[raw] ? "alias" : null;
+              if (!form) return null;
+              return { t: MEMBER_CONST_ALIAS_135[raw] ?? raw, form, mm: n.name };
+            }
+            if (n.target?.k === "member" && n.target.target?.k === "var" &&
+              n.target.target.name === "System") {
+              raw = n.target.name;
+              if (!MEMBER_CONST_ALIAS_135[raw]) return null;
+              return { t: MEMBER_CONST_ALIAS_135[raw], form: "system", mm: n.name };
+            }
+            return null;
+          };
+          const memberConstVal135 = (n) => {
+            const src = memberConstSrc135(n);
+            if (!src) return null;
+            const isMin = src.mm === "MinValue";
+            if (INT_RANGES_1585[src.t])
+              return { ...src, kind: "int", v: INT_RANGES_1585[src.t][isMin ? 0 : 1] };
+            if (src.t === "float")
+              return { ...src, kind: "float", v: isMin ? -3.4028234663852886e38 : 3.4028234663852886e38 };
+            if (src.t === "double")
+              return { ...src, kind: "double", v: isMin ? -1.7976931348623157e308 : 1.7976931348623157e308 };
+            if (src.t === "decimal")
+              return { ...src, kind: "decimal", v: isMin ? -7.922816251426434e28 : 7.922816251426434e28 };
+            return null;
+          };
+          // 定数式の評価。{cat:"int",t,v:BigInt}／{cat:"decimal",zero,v}／
+          // {cat:"double"|"float",v}／{cat:"string",v}／{cat:"bool",v}／
+          // {cat:"char",v}／{cat:"null"}、定数でなければ null を返す。
+          // 評価の過程で見つけた定数診断は setDiag1585 へ記録する。
+          const constEval1585 = (n, mode, quiet) => {
+            const setD = quiet ? () => {} : setDiag1585;
+            if (!n || typeof n !== "object") return null;
+            if (n.k === "literal") {
+              if (n.quote === "'")
+                return typeof n.value === "string" && n.value.length >= 1
+                  ? { cat: "char", v: n.value.codePointAt(0) }
+                  : null;
+              if (n.quote === '"') return { cat: "string", v: n.value };
+              if (typeof n.value === "boolean") return { cat: "bool", v: n.value };
+              if (n.value === null) return { cat: "null" };
+              if (typeof n.value !== "number") return null;
+              const raw = typeof n.raw === "string" ? n.raw.replaceAll("_", "") : "";
+              if (/[mM]$/.test(raw)) {
+                const num = raw.slice(0, -1);
+                return { cat: "decimal", zero: /^0*\.?0*$/.test(num), v: Number(num) };
+              }
+              if (/[fF]$/.test(raw)) return { cat: "float", v: n.value };
+              if (/[dD]$/.test(raw) || /[.eE]/.test(raw)) return { cat: "double", v: n.value };
+              const li = litInt1585(n);
+              return li ? { cat: "int", t: li.t, v: li.v } : null;
+            }
+            if (n.k === "member" && ["MinValue", "MaxValue"].includes(n.name)) {
+              const mc135 = memberConstVal135(n);
+              if (mc135 && mc135.kind === "int") {
+                const t = mc135.t;
+                return { cat: "int", t: t === "char" ? "int" : t, v: mc135.v };
+              }
+              if (n.target?.k === "var" &&
+                INT_RANGES_1585[n.target.name]) {
+                const t = n.target.name;
+                return { cat: "int", t: t === "char" ? "int" : t, v: INT_RANGES_1585[t][n.name === "MinValue" ? 0 : 1] };
+              }
+            }
+            if (n.k === "unary") {
+              const a = constEval1585(n.arg, mode, quiet);
+              if (!a) return null;
+              if (n.op === "!") return a.cat === "bool" ? { cat: "bool", v: !a.v } : null;
+              if (n.op === "-" || n.op === "+") {
+                if (a.cat === "decimal") return { cat: "decimal", zero: a.zero, v: n.op === "-" ? -a.v : a.v };
+                if (a.cat === "double" || a.cat === "float") return { cat: a.cat, v: n.op === "-" ? -a.v : a.v };
+                if (a.cat === "char") return { cat: "int", t: "int", v: n.op === "-" ? -BigInt(a.v) : BigInt(a.v) };
+                if (a.cat !== "int") return null;
+                if (n.op === "+") {
+                  const t = INT_WIDTH_1585[a.t]?.[0] < 32 ? "int" : a.t;
+                  return { cat: "int", t, v: a.v };
+                }
+                // -2147483648／-9223372036854775808 の特別形。
+                if (a.t === "uint" && a.v === 2147483648n) return { cat: "int", t: "int", v: -2147483648n };
+                if (a.t === "ulong" && a.v === 9223372036854775808n) return { cat: "int", t: "long", v: -9223372036854775808n };
+                if (a.t === "ulong") return null;
+                // 単項 - の型：小さい型は int へ、uint は long へ昇格。
+                const t = INT_WIDTH_1585[a.t]?.[0] < 32 ? "int" : a.t === "uint" ? "long" : a.t;
+                const r = -a.v;
+                const range = INT_RANGES_1585[t];
+                if (range && (r < range[0] || r > range[1])) {
+                  if (mode === "checked")
+                    setD(n, "overflow", "整数のオーバーフロー");
+                  return { cat: "int", t, v: wrapInt1585(r, t) };
+                }
+                return { cat: "int", t, v: r };
+              }
+              if (n.op === "~") {
+                if (a.cat !== "int" && a.cat !== "char") return null;
+                const t = a.cat === "char" || INT_WIDTH_1585[a.t]?.[0] < 32 ? "int" : a.t;
+                return { cat: "int", t, v: wrapInt1585(~a.v, t) };
+              }
+              return null;
+            }
+            if (n.k === "cast") {
+              const a = constEval1585(n.arg, mode, quiet);
+              if (!a) return null;
+              const t = String(n.type || "").replace(/\?$/, "");
+              if (INT_RANGES_1585[t]) {
+                let iv = null;
+                if (a.cat === "int") iv = a.v;
+                else if (a.cat === "char") iv = BigInt(a.v);
+                else if ((a.cat === "double" || a.cat === "float" || a.cat === "decimal") &&
+                  typeof a.v === "number" && Number.isFinite(a.v) && Math.abs(a.v) < 1.8e19)
+                  iv = BigInt(Math.trunc(a.v));
+                if (iv === null) return null;
+                const range = INT_RANGES_1585[t];
+                if (iv < range[0] || iv > range[1]) {
+                  if (mode === "checked")
+                    setD(n, "cast",
+                      `定数値 '${iv}' は '${t}' へ変換できません（CS0221：定数キャストが範囲外です。unchecked を使うと折り返します）`);
+                  return { cat: "int", t, v: wrapInt1585(iv, t) };
+                }
+                return { cat: "int", t, v: iv };
+              }
+              if (t === "decimal") {
+                if (a.cat === "int") return { cat: "decimal", zero: a.v === 0n, v: Number(a.v) };
+                if (a.cat === "char") return { cat: "decimal", zero: a.v === 0, v: a.v };
+                if (a.cat === "decimal") return a;
+                if (a.cat === "double" || a.cat === "float") return { cat: "decimal", zero: a.v === 0, v: a.v };
+                return null;
+              }
+              if (t === "double" || t === "float") {
+                if (a.cat === "int") return { cat: t, v: Number(a.v) };
+                if (a.cat === "char") return { cat: t, v: a.v };
+                if (a.cat === "decimal" || a.cat === "double" || a.cat === "float") return { cat: t, v: a.v };
+                return null;
+              }
+              if (t === "string" || t === "bool") return null;
+              return null;
+            }
+            if (n.k === "call" && ["checked", "unchecked"].includes(n.target?.name) && n.args?.length === 1)
+              return constEval1585(n.args[0], n.target.name, quiet);
+            if (n.k === "ternary") {
+              const test = constEval1585(n.test, mode, quiet);
+              if (test?.cat === "bool") return constEval1585(test.v ? n.then : n.els, mode, quiet);
+              const x = constEval1585(n.then, mode, quiet), y = constEval1585(n.els, mode, quiet);
+              if (x && y && x.cat === y.cat && (x.cat !== "int" || x.t === y.t)) return x;
+              return null;
+            }
+            if (n.k === "binary") {
+              if (n.op === "&&" || n.op === "||") {
+                const x = constEval1585(n.a, mode, quiet), y = constEval1585(n.b, mode, quiet);
+                if (x?.cat === "bool" && y?.cat === "bool")
+                  return { cat: "bool", v: n.op === "&&" ? x.v && y.v : x.v || y.v };
+                return null;
+              }
+              const x = constEval1585(n.a, mode, quiet), y = constEval1585(n.b, mode, quiet);
+              if (!x || !y) return null;
+              if (["==", "!=", "<", ">", "<=", ">="].includes(n.op)) {
+                const num = (c) => c.cat === "int" ? c.v : c.cat === "char" ? BigInt(c.v) : null;
+                const nx = num(x), ny = num(y);
+                if (nx !== null && ny !== null) {
+                  const v = n.op === "==" ? nx === ny : n.op === "!=" ? nx !== ny :
+                    n.op === "<" ? nx < ny : n.op === ">" ? nx > ny :
+                    n.op === "<=" ? nx <= ny : nx >= ny;
+                  return { cat: "bool", v };
+                }
+                if (x.cat === "bool" && y.cat === "bool" && (n.op === "==" || n.op === "!="))
+                  return { cat: "bool", v: n.op === "==" ? x.v === y.v : x.v !== y.v };
+                if (x.cat === "string" && y.cat === "string" && (n.op === "==" || n.op === "!="))
+                  return { cat: "bool", v: n.op === "==" ? x.v === y.v : x.v !== y.v };
+                return null;
+              }
+              if (x.cat === "string" || y.cat === "string") {
+                if (n.op === "+" && x.cat === "string" && y.cat === "string")
+                  return { cat: "string", v: String(x.v) + String(y.v) };
+                return null;
+              }
+              if (x.cat === "bool" || y.cat === "bool" || x.cat === "null" || y.cat === "null")
+                return null;
+              const isDec = x.cat === "decimal" || y.cat === "decimal";
+              const isFloat = x.cat === "double" || x.cat === "float" || y.cat === "double" || y.cat === "float";
+              if (isDec) {
+                if (isFloat) return null; // decimal と double の混算は CS0019（型検査側）
+                const dv = (c) => c.cat === "decimal" ? { zero: c.zero, v: c.v } :
+                  c.cat === "int" ? { zero: c.v === 0n, v: Number(c.v) } :
+                  c.cat === "char" ? { zero: c.v === 0, v: c.v } : null;
+                const dx = dv(x), dy = dv(y);
+                if (!dx || !dy) return null;
+                if ((n.op === "/" || n.op === "%") && dy.zero) {
+                  setD(n, "decimalDivZero", "定数の 0 除算です");
+                  return { cat: "decimal", zero: false, v: 0 };
+                }
+                if (typeof dx.v !== "number" || typeof dy.v !== "number" ||
+                  !Number.isFinite(dx.v) || !Number.isFinite(dy.v)) return null;
+                const v = n.op === "+" ? dx.v + dy.v : n.op === "-" ? dx.v - dy.v :
+                  n.op === "*" ? dx.v * dy.v : n.op === "/" ? dx.v / dy.v :
+                  n.op === "%" ? dx.v % dy.v : null;
+                if (v === null) return null;
+                return { cat: "decimal", zero: v === 0, v };
+              }
+              if (isFloat) {
+                const fv = (c) => c.cat === "int" ? Number(c.v) : c.cat === "char" ? c.v :
+                  (c.cat === "double" || c.cat === "float") ? c.v : null;
+                const fx = fv(x), fy = fv(y);
+                if (fx === null || fy === null) return null;
+                const cat = x.cat === "double" || y.cat === "double" ? "double" : "float";
+                const v = n.op === "+" ? fx + fy : n.op === "-" ? fx - fy :
+                  n.op === "*" ? fx * fy : n.op === "/" ? fx / fy :
+                  n.op === "%" ? fx % fy : null;
+                return v === null ? null : { cat, v };
+              }
+              if (x.cat !== "int" && x.cat !== "char") return null;
+              if (y.cat !== "int" && y.cat !== "char") return null;
+              const xt = x.cat === "char" ? "int" : x.t, yt = y.cat === "char" ? "int" : y.t;
+              const xv = x.cat === "char" ? BigInt(x.v) : x.v, yv = y.cat === "char" ? BigInt(y.v) : y.v;
+              let pt = promoteInt1585(xt, yt);
+              // 修正バッチ129（RG-1595）：uint と int の定数式の混合は、
+              // int 側の値が uint の範囲（0〜4294967295）に収まれば
+              // 実 C# では uint 演算になる（実 Roslyn csc 8.0.428
+              // 実測：(uint)65 + 0 は uint、(uint)65 + -1 は long、
+              // (uint)4294967295 + 1 は uint の定数オーバーフロー
+              // CS0220）。この定数例外は int 型の定数だけに効き、
+              // sbyte／short 型の定数（(short)1 等）は値が非負でも
+              // long へ昇格する（同実測）。評価側 csBinaryType と
+              // 同じ規則を定数評価側にも揃える。
+              if (pt === "long") {
+                if (xt === "uint" && yt === "int" && yv >= 0n && yv <= 4294967295n) pt = "uint";
+                else if (yt === "uint" && xt === "int" && xv >= 0n && xv <= 4294967295n) pt = "uint";
+              }
+              if (!pt) return null;
+              if (n.op === "/" || n.op === "%") {
+                if (yv === 0n) {
+                  setD(n, "divZero", "整数の0除算です");
+                  return { cat: "int", t: pt, v: 0n };
+                }
+                if (n.op === "/") {
+                  const range = INT_RANGES_1585[pt];
+                  if (xv === range[0] && yv === -1n) {
+                    if (mode === "checked")
+                      setD(n, "overflow", "整数のオーバーフロー");
+                    return { cat: "int", t: pt, v: wrapInt1585(xv, pt) };
+                  }
+                  return { cat: "int", t: pt, v: xv / yv };
+                }
+                return { cat: "int", t: pt, v: xv % yv };
+              }
+              if (n.op === "<<" || n.op === ">>") {
+                // シフトの結果型は左辺の型（単項昇格のみ）で、ビット
+                // 単位で折り返すため定数でもオーバーフローにならない。
+                const st = INT_WIDTH_1585[xt]?.[0] < 32 ? "int" : xt;
+                const bits = INT_WIDTH_1585[st][0];
+                const cnt = Number(yv & BigInt(bits - 1));
+                const r = n.op === "<<" ? xv << BigInt(cnt) : xv >> BigInt(cnt);
+                return { cat: "int", t: st, v: wrapInt1585(r, st) };
+              }
+              if (n.op === "&" || n.op === "|" || n.op === "^") {
+                const r = n.op === "&" ? xv & yv : n.op === "|" ? xv | yv : xv ^ yv;
+                return { cat: "int", t: pt, v: wrapInt1585(r, pt) };
+              }
+              const r = n.op === "+" ? xv + yv : n.op === "-" ? xv - yv :
+                n.op === "*" ? xv * yv : null;
+              if (r === null) return null;
+              const range = INT_RANGES_1585[pt];
+              if (r < range[0] || r > range[1]) {
+                if (mode === "checked")
+                  setD(n, "overflow", "整数のオーバーフロー");
+                return { cat: "int", t: pt, v: wrapInt1585(r, pt) };
+              }
+              return { cat: "int", t: pt, v: r };
+            }
+            return null;
+          };
+          // 式の静的な型（分かる範囲だけ）。型名文字列か null。
+          const typeOf1585 = (n) => {
+            if (!n || typeof n !== "object") return null;
+            const c = constEval1585(n, "checked", true);
+            if (c) return c.cat === "int" ? c.t : c.cat;
+            if (n.k === "var") {
+              const t = declaredTypes1585.get(n.name);
+              return typeof t === "string" ? t : null;
+            }
+            if (n.k === "cast") return String(n.type || "").replace(/\?$/, "") || null;
+            if (n.k === "member") {
+              if (n.name === "Length" || n.name === "Count") return "int";
+              if (n.target?.k === "var" && INT_RANGES_1585[n.target.name] &&
+                ["MinValue", "MaxValue"].includes(n.name)) return n.target.name;
+              const mc135 = memberConstSrc135(n);
+              if (mc135) return mc135.t;
+              return null;
+            }
+            if (n.k === "call" && ["checked", "unchecked"].includes(n.target?.name))
+              return typeOf1585(n.args?.[0]);
+            if (n.k === "unary") {
+              if (n.op === "!") return "bool";
+              const t = typeOf1585(n.arg);
+              if (!t) return null;
+              if (NUM_TYPES_1585.has(t)) return INT_WIDTH_1585[t]?.[0] < 32 ? "int" : t;
+              return t;
+            }
+            if (n.k === "binary") {
+              if (["&&", "||", "==", "!=", "<", ">", "<=", ">="].includes(n.op)) return "bool";
+              const ta = typeOf1585(n.a), tb = typeOf1585(n.b);
+              if (n.op === "+" && (ta === "string" || tb === "string")) return "string";
+              if (!ta || !tb) return null;
+              if (ta === "decimal" || tb === "decimal") return "decimal";
+              if (ta === "double" || tb === "double") return "double";
+              if (ta === "float" || tb === "float") return "float";
+              if (NUM_TYPES_1585.has(ta) && NUM_TYPES_1585.has(tb)) {
+                const pt = promoteInt1585(ta === "char" ? "int" : ta, tb === "char" ? "int" : tb);
+                return pt;
+              }
+              return null;
+            }
+            if (n.k === "ternary") {
+              const test = constEval1585(n.test, "checked", true);
+              if (test?.cat === "bool") return typeOf1585(test.v ? n.then : n.els);
+              const ta = typeOf1585(n.then), tb = typeOf1585(n.els);
+              if (ta && ta === tb) return ta;
+              if (ta && tb && NUM_TYPES_1585.has(ta) && NUM_TYPES_1585.has(tb))
+                return promoteInt1585(ta === "char" ? "int" : ta, tb === "char" ? "int" : tb);
+              return null;
+            }
+            if (n.k === "index") {
+              const t = typeOf1585(n.target);
+              if (t === "string") return "char";
+              if (typeof t === "string" && t.endsWith("[]")) return t.slice(0, -2);
+              return null;
+            }
+            return null;
+          };
+          const catOfType1585 = (t) =>
+            t === null ? null :
+            NUM_TYPES_1585.has(t) ? "num" :
+            t === "string" ? "string" :
+            t === "bool" ? "bool" :
+            t === "char" ? "char" : "other";
+          // AST 全体の診断走査。
+          const walkDiag1585 = (x, mode, memberTarget) => {
+            if (!x || typeof x !== "object") return;
+            if (Array.isArray(x)) {
+              // 同一文リスト内の二重宣言（CS0128）。
+              const seen = new Set();
+              for (const el of x) {
+                if (el?.k === "declare" && typeof el.name === "string") {
+                  if (seen.has(el.name))
+                    setDiag1585(el, "dup", `同じスコープで名前が重複しています：${el.name}`);
+                  seen.add(el.name);
+                }
+              }
+              for (const el of x) walkDiag1585(el, mode, false);
+              return;
+            }
+            if (x.k === "action" && ["checked", "unchecked"].includes(x.action)) {
+              for (const [key, v] of Object.entries(x))
+                walkDiag1585(v, key === "body" ? x.action : mode, false);
+              return;
+            }
+            if (x.k === "call" && ["checked", "unchecked"].includes(x.target?.name)) {
+              for (const arg of x.args || []) walkDiag1585(arg, x.target.name, false);
+              return;
+            }
+            if (x.k === "declare") {
+              if (x.value) {
+                walkDiag1585(x.value, mode, false);
+                const dt = String(x.type || "").replace(/\?$/, "");
+                const simple = dt && !dt.includes("[") && !dt.includes("<") && !x.pointer;
+                if (simple && dt !== "char") {
+                  // 修正バッチ129（RG-1594）：char.MinValue／MaxValue は
+                  // constEval1585 のメンバ分岐が t="int" へ写像するため、
+                  // そのままでは int 定数と区別できず、暗黙変換の無い
+                  // sbyte／byte／short 目標で MinValue 形が虚偽受理され、
+                  // MaxValue 形は CS0031（範囲外）になっていた（実 csc
+                  // 8.0.428 はいずれも CS0266：char から当該型への暗黙
+                  // 変換は存在しない）。宣言値が char メンバー定数その
+                  // ものの場合だけ、ソース型を char として特例判定する
+                  // （constEval の写像自体は二項昇格・typeOf 等への波及
+                  // を避けて変更しない。評価段の提示是正は cast() 側の
+                  // 同形状ガードが担う）。
+                  if (
+                    x.value?.k === "member" &&
+                    x.value.target?.k === "var" &&
+                    (x.value.target.name === "char" || x.value.target.name === "Char") &&
+                    ["MinValue", "MaxValue"].includes(x.value.name) &&
+                    ["sbyte", "byte", "short"].includes(dt)
+                  )
+                    setDiag1585(x, "type",
+                      `char から ${dt} への暗黙の変換はできません（CS0266：明示キャストが必要です）`);
+                  const v = constEval1585(x.value, mode);
+                  // 修正バッチ135（RG-1608）：別名・System. 修飾形の
+                  // メンバー定数から bool／string への宣言は、実 csc
+                  // どおり CS0029 で止める（キーワード形の従来文面
+                  // 「bool型が必要です」等は保持表面のため触らない）。
+                  {
+                    const mc135 = memberConstVal135(x.value);
+                    const dtN135 = ({ Boolean: "bool", String: "string" })[dt] ?? dt;
+                    if (mc135 && mc135.kind === "int" && mc135.form !== "kw" &&
+                      (dtN135 === "bool" || dtN135 === "string"))
+                      setDiag1585(x, "type",
+                        `型 '${mc135.t}' を '${dtN135}' へ変換できません（CS0029）`);
+                  }
+                  const dcat = catOfType1585(dt);
+                  if (v && v.cat !== "null") {
+                    if (dcat === "num" && (v.cat === "string" || v.cat === "bool"))
+                      setDiag1585(x, "type", "数値型が一致しません");
+                    else if (dcat === "string" && v.cat !== "string")
+                      setDiag1585(x, "type", "文字列型が一致しません");
+                    else if (dcat === "bool" && v.cat !== "bool")
+                      setDiag1585(x, "type", "bool型が必要です");
+                    else if (dcat === "num" && v.cat === "int" && INT_RANGES_1585[dt]) {
+                      // 定数変換：int 定数は範囲内なら小さい型へも可。
+                      // それ以外の整数型同士は暗黙変換のある組合せだけ。
+                      // 暗黙数値変換表（実 csc 8.0.428 実測に一致。dt は
+                      // INT_RANGES_1585 のキー＝整数型のみがここへ来るため、
+                      // 浮動小数点・decimal 方向の変換先は表に含めない）。
+                      // 修正バッチ127（RG-1592／RG-1591 家族B 遷移分）：
+                      // sbyte／byte／short／ushort／char ソースのキーが
+                      // 欠落していたため、実在する暗黙変換まで CS0031 で
+                      // 誤拒否していた（RG-1592）。あわせて、暗黙変換が
+                      // 存在しない組合せは範囲の問題ではなく変換自体の
+                      // 不存在であり実 csc は CS0266 のため、文面を既存の
+                      // CS0266 形式へ是正した（家族B 遷移4件）。
+                      const implicit = {
+                        sbyte: ["sbyte", "short", "int", "long"],
+                        byte: ["byte", "short", "ushort", "int", "uint", "long", "ulong"],
+                        short: ["short", "int", "long"],
+                        ushort: ["ushort", "int", "uint", "long", "ulong"],
+                        int: ["int", "uint", "long", "ulong"],
+                        uint: ["uint", "long", "ulong"],
+                        long: ["long"],
+                        ulong: ["ulong"],
+                        char: ["char", "ushort", "int", "uint", "long", "ulong"],
+                      };
+                      if (v.t === "int") {
+                        const range = INT_RANGES_1585[dt];
+                        if (v.v < range[0] || v.v > range[1])
+                          setDiag1585(x, "range",
+                            `定数値 '${v.v}' は '${dt}' へ変換できません（CS0031：定数値が型の範囲外です）`);
+                      } else if (v.t !== dt && !(implicit[v.t] || []).includes(dt)) {
+                        if (v.t === "long" && dt === "ulong") {
+                          // long 定数は非負なら ulong へ暗黙変換できる
+                          // （定数式変換。実 csc で実測）。負の場合は
+                          // 従来どおり CS0031（範囲外。実 csc でも CS0031）。
+                          if (v.v < 0n)
+                            setDiag1585(x, "range",
+                              `定数値 '${v.v}' は '${dt}' へ変換できません（CS0031：定数値が型の範囲外です）`);
+                        } else
+                          // 暗黙変換が存在しない組合せは、値の範囲の問題では
+                          // なく変換自体の不存在であり実 csc は CS0266。
+                          // 文面は既存の CS0266 形式に揃える。
+                          setDiag1585(x, "type",
+                            `${v.t} から ${dt} への暗黙の変換はできません（CS0266：明示キャストが必要です）`);
+                      }
+                    }
+                    else if (dcat === "num" && v.cat === "char" && INT_RANGES_1585[dt] &&
+                      !["ushort", "int", "uint", "long", "ulong"].includes(dt)) {
+                      // 修正バッチ127（RG-1591 家族B）：char リテラル
+                      // （constEval の cat="char"）の数値目標。暗黙変換は
+                      // ushort／int／uint／long／ulong 方向のみで、sbyte／
+                      // byte／short へは存在せず実 csc は CS0266。sbyte／
+                      // short は評価段も同一文面で拒否するため提示は従来
+                      // どおり。byte は評価段が受理してしまうため、本診断
+                      // が提示され FALSE-ACCEPT が解消する。float／double／
+                      // decimal 目標は INT_RANGES_1585 に無いため対象外
+                      // （実 csc でも暗黙変換あり＝受理）。
+                      setDiag1585(x, "type",
+                        `char から ${dt} への暗黙の変換はできません（CS0266：明示キャストが必要です）`);
+                    }
+                  } else if (!v) {
+                    const vt = typeOf1585(x.value);
+                    const vcat = catOfType1585(vt);
+                    if (vcat && dcat &&
+                      ((dcat === "num" && (vcat === "string" || vcat === "bool")) ||
+                        (dcat === "string" && (vcat === "num" || vcat === "bool" || vcat === "char")) ||
+                        (dcat === "bool" && vcat !== "bool")))
+                      setDiag1585(x, "type",
+                        dcat === "num" ? "数値型が一致しません" :
+                        dcat === "string" ? "文字列型が一致しません" : "bool型が必要です");
+                  }
+                }
+              }
+              for (const [key, val] of Object.entries(x))
+                if (key !== "value") walkDiag1585(val, mode, false);
+              return;
+            }
+            if (x.k === "binary") {
+              walkDiag1585(x.a, mode, false);
+              walkDiag1585(x.b, mode, false);
+              constEval1585(x, mode);
+              const ta = typeOf1585(x.a), tb = typeOf1585(x.b);
+              const ca = catOfType1585(ta), cb = catOfType1585(tb);
+              if (ca && cb) {
+                if (["-", "*", "/", "%", "<<", ">>", "&", "|", "^"].includes(x.op) &&
+                  (ca === "string" || cb === "string"))
+                  setDiag1585(x, "operator", "演算する型が一致しません");
+                else if (["+", "-", "*", "/", "%"].includes(x.op) &&
+                  (ca === "bool" || cb === "bool") &&
+                  // 文字列との + は連結であり相手の型を問わない。
+                  !(x.op === "+" && (ca === "string" || cb === "string")))
+                  setDiag1585(x, "operator", "演算する型が一致しません");
+                else if (["<", ">", "<=", ">="].includes(x.op) &&
+                  (ca === "bool" || cb === "bool" || ca === "string" || cb === "string"))
+                  setDiag1585(x, "operator", "演算する型が一致しません");
+                else if (["+", "-", "*", "/", "%"].includes(x.op) &&
+                  ((ta === "decimal" && (tb === "double" || tb === "float")) ||
+                    (tb === "decimal" && (ta === "double" || ta === "float"))))
+                  setDiag1585(x, "operator", "演算する型が一致しません");
+              }
+              return;
+            }
+            if (x.k === "cast" || x.k === "unary") {
+              walkDiag1585(x.arg, mode, false);
+              // 修正バッチ135（RG-1608）：メンバー定数を直接キャスト
+              // する形の静的診断。従来は constEval1585 のキャスト分岐
+              // が別名・System. 修飾源を評価できず、bool／string 目標
+              // では診断自体が無く、float／double 源（MinValue／
+              // MaxValue は int 化できない巨大値）も範囲外判定に届か
+              // なかったため、評価段の未確定素通りで虚偽受理されて
+              // いた（実 Roslyn csc 8.0.428 は CS0030／CS0221）。
+              if (x.k === "cast") {
+                const mc135 = memberConstVal135(x.arg);
+                if (mc135) {
+                  const tgtRaw135 = String(x.type || "").replace(/\?$/, "").replace(/^System\./, "");
+                  const tgt135 = MEMBER_CONST_ALIAS_135[tgtRaw135] ??
+                    ({ Boolean: "bool", String: "string", Object: "object" })[tgtRaw135] ?? tgtRaw135;
+                  if (tgt135 === "bool" || tgt135 === "string")
+                    setDiag1585(x, "type",
+                      `${mc135.t} から ${tgt135} へのキャストはできません（CS0030）`);
+                  else if (INT_RANGES_1585[tgt135] && mode === "checked") {
+                    let iv135 = null;
+                    if (mc135.kind === "int") iv135 = mc135.v;
+                    else if (Number.isFinite(mc135.v))
+                      iv135 = BigInt(Math.trunc(mc135.v));
+                    const range135 = INT_RANGES_1585[tgt135];
+                    if (iv135 !== null && (iv135 < range135[0] || iv135 > range135[1]))
+                      setDiag1585(x, "cast",
+                        `定数値 '${iv135}' は '${tgt135}' へ変換できません（CS0221：定数キャストが範囲外です。unchecked を使うと折り返します）`);
+                  }
+                }
+              }
+              constEval1585(x, mode);
+              return;
+            }
+            if (x.k === "var") {
+              if (!memberTarget && typeof x.name === "string" &&
+                !x.name.startsWith("__") && !knownNames1585.has(x.name))
+                setDiag1585(x, "name", `未定義の名前：${x.name}`);
+              return;
+            }
+            if (x.k === "call") {
+              const tgt = x.target;
+              if (tgt?.k === "var") {
+                if (!knownNames1585.has(tgt.name) && !tgt.name.startsWith("__"))
+                  setDiag1585(x, "name", `未定義の名前：${tgt.name}`);
+              } else if (tgt) walkDiag1585(tgt, mode, false);
+              for (const arg of x.args || []) walkDiag1585(arg, mode, false);
+              return;
+            }
+            if (x.k === "member") {
+              if (x.target) walkDiag1585(x.target, mode, x.target.k === "var");
+              return;
+            }
+            for (const v of Object.values(x)) walkDiag1585(v, mode, false);
+          };
+          walkDiag1585(nodes, "checked", false);
+          // 後処理で参照する記録を外側へ持ち出す。
+          staticDiagRec1585 = { diag: staticDiag1585, decDiv: staticDecDiv1585 };
         }
         // R31-N12：モデルが null／undefined の場合は共有実行系の初期化が
         // モデル参照でホスト例外になり汎用文言へ落ちるため、initialize の
@@ -9427,7 +10474,20 @@ export function createCFamily({ id, name, extensions, language, library = null }
         // R29-N20：添字の個数が対象の形と一致しなければ CS0022
         // （dotnet 実測：矩形への a[0]／a[0][1]、ジャグ・1次元への
         // a[0,1] は全て CS0022）。形を導出できない対象は対象外。
-        function csCheckIndex(node, s, api, errNode) {
+        function csCheckIndex(node, s, api, errNode, forWrite = false) {
+          // バッチ109（UC-XPARSE-B-R33-02 是正）：空添字 a[] は個数の
+          // 不一致（CS0022）ではなく構文エラーである（実 Roslyn csc
+          // 8.0.428 実測：読み取り位置は CS0443、代入対象位置は
+          // CS1001）。個数が1個以上の不一致（a[0,1] 等）は従来どおり
+          // CS0022 が実 csc と一致するため、空の場合だけを切り分ける。
+          if (node.indexes.length === 0)
+            api.fail(
+              forWrite
+                ? "識別子が必要です（CS1001）"
+                : "構文エラー：値が必要です（CS0443）",
+              errNode || node,
+              "CompileError",
+            );
           const targetStr = csTypeStrOf(node.target, s);
           if (!targetStr) return;
           const fail = (expected) =>
@@ -9449,6 +10509,48 @@ export function createCFamily({ id, name, extensions, language, library = null }
           }
           if (/^(\[\])+$/.test(p.suffix) && node.indexes.length !== 1)
             fail(1);
+        }
+        // 修正バッチ131（RG-1597(b)）：System. 修飾つきメンバー
+        // アクセス（System.Math.PI 等）について、根が名前 "System"
+        // で第2セグメントが既知のフレームワーク型（無修飾形が
+        // メンバー読み取り・型推論で解決される型）の場合だけ、
+        // 接頭辞を落とした等価なメンバー連鎖ノードを返す。
+        // Guid／Environment／BitConverter／Version／Uri／GC／
+        // Random／IO／Text 等のモデル未知型は対象に含めない
+        // （従来どおりの停止を保持する）。利用者が変数・型として
+        // System を宣言している場合は名前解決を優先する。
+        function stripSystemPrefix131(a, s) {
+          if (!a || a.k !== "member") return null;
+          const segs = [];
+          let root = a;
+          while (root?.k === "member") {
+            segs.unshift(root.name);
+            root = root.target;
+          }
+          if (
+            root?.k !== "var" ||
+            root.name !== "System" ||
+            segs.length < 2 ||
+            Object.hasOwn(s?.vars ?? {}, "System") ||
+            Object.hasOwn(s?.types ?? {}, "System") ||
+            ![
+              "Math", "DateTime", "TimeSpan", "String", "string",
+              "Int32", "Int64", "Int16", "UInt16", "UInt32", "UInt64",
+              "SByte", "Byte", "Char", "Boolean", "Single", "Double",
+              "Decimal", "decimal", "int", "long", "ulong", "uint",
+              "short", "ushort", "byte", "sbyte", "char", "bool",
+              "float", "double", "CultureInfo", "Console",
+              "ConsoleColor", "DayOfWeek", "DateTimeKind",
+              "StringComparison", "MidpointRounding", "CultureTypes",
+              "StringSplitOptions", "NumberStyles", "DateTimeStyles",
+              "CompareOptions", "UnicodeCategory",
+            ].includes(segs[0])
+          )
+            return null;
+          let equiv = { k: "var", name: segs[0], line: root.line ?? a.line };
+          for (const seg of segs.slice(1))
+            equiv = { k: "member", target: equiv, name: seg, line: a.line };
+          return equiv;
         }
         function typeOf(a, s) {
           if (!a) return "int";
@@ -9662,6 +10764,12 @@ export function createCFamily({ id, name, extensions, language, library = null }
             if (tt === "div_t") return "int";
           }
           if (managed && a.k === "member") {
+            // 修正バッチ131（RG-1597(b)）：System. 修飾形の型は
+            // 接頭辞を落とした等価形の型と同一にする（修飾形だけ
+            // 型が "int" 倒れになり、Double／Single の最大値の
+            // 表示書式が無修飾形と食い違っていた）。
+            const equivT131 = stripSystemPrefix131(a, s);
+            if (equivT131) return typeOf(equivT131, s);
             // === 高度モード ブロックB5（C#）修正2A（ここから） ===
             // CS-F02 随伴：静的定数メンバーはレジストリの型を返す。
             const memberTypeB5 = CS_B5_MEMBER_TYPES[callName(a)];
@@ -10156,9 +11264,49 @@ export function createCFamily({ id, name, extensions, language, library = null }
         // 範囲内のときだけ許され、範囲外は CS0031 のコンパイルエラーに
         // なるため、単項マイナス経由（uint u = -1; 等）や定数同士の演算
         // （byte b = 100 + 200; 等）でもリテラル単体と同じく停止させる。
+        // RG-1571（修正バッチ119・cs119）：数値型の MaxValue／MinValue
+        // メンバー定数は C# 仕様上も定数式であり（実 Roslyn csc
+        // 8.0.428 実測：uint.MaxValue + 1u 等は全形 CS0220）、値が
+        // JS の安全整数で正確に表せる型だけをここに登録する。
+        // long／ulong はアプリ側で値自体が未確定（64ビット境界値）と
+        // して扱われており（静的定数表の unknown 返却）、精度残余
+        // （第42試行報告書 §5）と衝突するため対象外のままにする。
+        // char は文字コード（0〜65535）を整数値とする（定数式の
+        // 文脈では char 定数は int へ変換されて扱われる）。
+        const CS_MEMBER_CONST_INT_VALUES = {
+          "int.MaxValue": 2147483647, "int.MinValue": -2147483648,
+          "Int32.MaxValue": 2147483647, "Int32.MinValue": -2147483648,
+          "uint.MaxValue": 4294967295, "uint.MinValue": 0,
+          "UInt32.MaxValue": 4294967295, "UInt32.MinValue": 0,
+          "short.MaxValue": 32767, "short.MinValue": -32768,
+          "Int16.MaxValue": 32767, "Int16.MinValue": -32768,
+          "ushort.MaxValue": 65535, "ushort.MinValue": 0,
+          "UInt16.MaxValue": 65535, "UInt16.MinValue": 0,
+          "byte.MaxValue": 255, "byte.MinValue": 0,
+          "Byte.MaxValue": 255, "Byte.MinValue": 0,
+          "sbyte.MaxValue": 127, "sbyte.MinValue": -128,
+          "SByte.MaxValue": 127, "SByte.MinValue": -128,
+          "char.MaxValue": 65535, "char.MinValue": 0,
+          "Char.MaxValue": 65535, "Char.MinValue": 0,
+        };
+        function csMemberConstIntValue(node) {
+          if (!managed || !node || node.k !== "member") return undefined;
+          if (node.name !== "MaxValue" && node.name !== "MinValue")
+            return undefined;
+          if (!node.target || node.target.k !== "var") return undefined;
+          const key = node.target.name + "." + node.name;
+          return Object.hasOwn(CS_MEMBER_CONST_INT_VALUES, key)
+            ? CS_MEMBER_CONST_INT_VALUES[key]
+            : undefined;
+        }
         function isConstantIntegerExpr(node) {
           if (!node || typeof node !== "object") return false;
           if (node.k === "literal") return typeof node.value === "number";
+          // RG-1571：メンバー定数（型名.MaxValue／MinValue）も定数式。
+          // 従来はメンバー参照というだけで対象外だったため、定数
+          // 折り畳み時の範囲検査（CS0220 相当）が及ばず、既定文脈で
+          // ラップした確定値を提示していた。
+          if (csMemberConstIntValue(node) !== undefined) return true;
           if (node.k === "unary" && ["-", "+", "~"].includes(node.op))
             return isConstantIntegerExpr(node.arg);
           if (node.k === "binary")
@@ -10183,6 +11331,10 @@ export function createCFamily({ id, name, extensions, language, library = null }
         // 含む式等）は null を返す。
         function constIntExprValue(node) {
           if (!node || typeof node !== "object") return null;
+          // RG-1571：メンバー定数の静的な値（isConstantIntegerExpr と
+          // 同じ文法範囲。char は文字コード）。
+          const mv = csMemberConstIntValue(node);
+          if (mv !== undefined) return mv;
           if (node.k === "literal")
             return typeof node.value === "number" && Number.isSafeInteger(node.value)
               ? node.value
@@ -10540,6 +11692,130 @@ export function createCFamily({ id, name, extensions, language, library = null }
             (e.k === "ternary"
               ? constTernary71(e.then) && constTernary71(e.els)
               : isConstantIntegerExpr(e));
+          // 修正バッチ133（RG-1605）：TimeSpan÷TimeSpan を含む式の静的型
+          // 解決。結果型は double（実 Roslyn csc 8.0.428）だが、汎用
+          // typeOf は二項式を "int" へ倒すため、数値目標への宣言・代入・
+          // 複合代入で int からの暗黙変換が存在する目標（int／long／
+          // float／decimal 等）へ虚偽受理されていた。resolveSrc131 は
+          // 変更せず、本レーン専用の解決器 resolveSrc133 を新設する
+          // （導出規則は resolveSrc131／advancedExprTypeOf と同一）。
+          const norm133 = (t) => {
+            if (typeof t !== "string" || !t) return null;
+            let x = t.replace(/^System\./, "").replace(/\s+/g, "");
+            let suffix = "";
+            while (/\[\,*\]$/.test(x)) {
+              const i = x.lastIndexOf("[");
+              suffix = x.slice(i) + suffix;
+              x = x.slice(0, i);
+            }
+            const base = {
+              SByte: "sbyte", Byte: "byte", Int16: "short", UInt16: "ushort",
+              Int32: "int", UInt32: "uint", Int64: "long", UInt64: "ulong",
+              Char: "char", Boolean: "bool", Single: "float", Double: "double",
+              Decimal: "decimal", String: "string", Object: "object",
+            }[x] ?? x;
+            return base + suffix;
+          };
+          const resolveSrc133 = (e, depth = 0) => {
+            if (!e || typeof e !== "object" || depth > 10) return null;
+            let adv = null;
+            try { adv = advancedExprTypeOf(e, s, typeOf, callName); } catch { adv = null; }
+            if (adv) return norm133(adv);
+            if (e.k === "binary") {
+              if (["==", "!=", "<", ">", "<=", ">=", "&&", "||"].includes(e.op)) return "bool";
+              const L = resolveSrc133(e.a, depth + 1);
+              const R = resolveSrc133(e.b, depth + 1);
+              if (!L || !R) return null;
+              if (e.op === "+" && (L === "string" || R === "string")) return "string";
+              const tsNum133 = (t) =>
+                ["sbyte", "byte", "short", "ushort", "char", "int", "uint", "long", "ulong", "float", "double"].includes(t);
+              if (e.op === "+" || e.op === "-") {
+                if (L === "TimeSpan" && R === "TimeSpan") return "TimeSpan";
+                if (L === "DateTime" && R === "TimeSpan") return "DateTime";
+                if (e.op === "-" && L === "DateTime" && R === "DateTime") return "TimeSpan";
+                if (L === "DateTime" || L === "TimeSpan" || R === "DateTime" || R === "TimeSpan") return null;
+              }
+              if (e.op === "*" || e.op === "/") {
+                if (L === "TimeSpan" && tsNum133(R)) return "TimeSpan";
+                if (e.op === "*" && R === "TimeSpan" && tsNum133(L)) return "TimeSpan";
+                if (e.op === "/" && L === "TimeSpan" && R === "TimeSpan") return "double";
+                if (L === "DateTime" || L === "TimeSpan" || R === "DateTime" || R === "TimeSpan") return null;
+              }
+              try { return norm133(typeOf(e, s)); } catch { return null; }
+            }
+            if (e.k === "unary" && ["-", "+", "~"].includes(e.op)) {
+              const A = resolveSrc133(e.arg, depth + 1);
+              if (A === "TimeSpan") return e.op === "~" ? null : "TimeSpan";
+              if (A === "DateTime") return null;
+              if (A) { try { return norm133(typeOf(e, s)); } catch { return null; } }
+              return null;
+            }
+            if (e.k === "ternary") {
+              const T = resolveSrc133(e.then, depth + 1);
+              const F = resolveSrc133(e.els, depth + 1);
+              if (T && F && T === F) return T;
+              if (T && F) { try { return norm133(typeOf(e, s)); } catch { return null; } }
+              return null;
+            }
+            if (e.k === "call" && e.target?.k === "member") {
+              const recv = resolveSrc133(e.target.target, depth + 1);
+              const meth = e.target.name;
+              if (recv === "TimeSpan") {
+                if (["Add", "Subtract", "Negate", "Duration", "Multiply"].includes(meth)) return "TimeSpan";
+                if (meth === "Divide") {
+                  const argT = e.args?.length ? resolveSrc133(e.args[0], depth + 1) : null;
+                  return argT === "TimeSpan" ? "double" : argT ? "TimeSpan" : null;
+                }
+                if (meth === "CompareTo") return "int";
+                if (meth === "Equals") return "bool";
+                if (meth === "ToString") return "string";
+                return null;
+              }
+              if (recv === "DateTime") {
+                if (["Add", "AddDays", "AddHours", "AddMilliseconds", "AddMinutes", "AddMonths", "AddSeconds", "AddTicks", "AddYears", "Subtract"].includes(meth)) return "DateTime";
+                if (meth === "CompareTo") return "int";
+                if (meth === "Equals") return "bool";
+                if (meth === "ToString") return "string";
+                return null;
+              }
+              return null;
+            }
+            if (e.k === "member") {
+              const recv = e.target ? resolveSrc133(e.target, depth + 1) : null;
+              if (recv === "DateTime") {
+                if (e.name === "Date") return "DateTime";
+                if (e.name === "TimeOfDay") return "TimeSpan";
+              }
+              try { return norm133(typeOf(e, s)); } catch { return null; }
+            }
+            try { return norm133(typeOf(e, s)); } catch { return null; }
+          };
+          // 式内に TimeSpan÷TimeSpan（演算子形、または Divide(TimeSpan)
+          // 呼び出し形）が現れるかを全ノード走査で判定する。
+          const containsTsDiv133 = (e, depth = 0) => {
+            if (!e || typeof e !== "object" || depth > 14) return false;
+            if (e.k === "binary" && e.op === "/") {
+              let L = null, R = null;
+              try { L = resolveSrc133(e.a); R = resolveSrc133(e.b); } catch { /* ignore */ }
+              if (L === "TimeSpan" && R === "TimeSpan") return true;
+            }
+            if (e.k === "call" && e.target?.k === "member" && e.target.name === "Divide") {
+              let recv = null, argT = null;
+              try {
+                recv = resolveSrc133(e.target.target);
+                argT = e.args?.length ? resolveSrc133(e.args[0]) : null;
+              } catch { /* ignore */ }
+              if (recv === "TimeSpan" && argT === "TimeSpan") return true;
+            }
+            for (const key of Object.keys(e)) {
+              const c = e[key];
+              if (Array.isArray(c)) { if (c.some((x) => containsTsDiv133(x, depth + 1))) return true; }
+              else if (c && typeof c === "object" && typeof c.k === "string") {
+                if (containsTsDiv133(c, depth + 1)) return true;
+              }
+            }
+            return false;
+          };
           // 修正バッチ68（候補 UC-XPARSE-R25-01 の確定・是正）：
           // StringBuilder への変換は、StringBuilder 値・null・
           // 未確定値だけが通る。それ以外（文字列等）は実 csc
@@ -10628,6 +11904,243 @@ export function createCFamily({ id, name, extensions, language, library = null }
             }
             api.fail("複素数型へ変換できない値です", node, "CompileError");
           }
+          // 修正バッチ131（RG-1599）：配列型・DateTime・TimeSpan 目標への
+          // 宣言・通常代入には、変換元の静的型による整合検査が cast 内に
+          // 一切無く、スカラー値が数値前提の後段へ落ちてそのまま格納
+          // されていた（実 Roslyn csc 8.0.428 との全数照合 6,596件で
+          // 確定：スカラー→配列目標 1,033件・数値等→DateTime／TimeSpan
+          // 目標 240件の虚偽受理。ソース種別・宣言／代入を問わない一般
+          // 表面）。配列への暗黙変換は配列型同士（互換性は既存の配列
+          // 照合が担う）だけに存在し、DateTime／TimeSpan への暗黙変換は
+          // 同型からだけに存在するため、静的型が確定して目標と両立
+          // しない形をここで止める。null（配列への正当な代入・値型への
+          // CS0037 は従来経路が担う）・明示キャスト・複合代入・合成
+          // 既定値・配列初期化子の要素位置（node.array。要素型で cast
+          // されるが node.value は初期化子全体を指すため、要素位置の
+          // 検査は従来の要素セッター機構が担う）は対象外。静的型が
+          // 引けない形は従来経路へ委ねる。
+          if (
+            managed &&
+            node?.value &&
+            node.k !== "cast" &&
+            (node.k === "declare" || node.k === "assign") &&
+            !(node.k === "assign" && node.op && node.op !== "=") &&
+            node.syntheticDefault !== true &&
+            node.array !== true &&
+            v !== null &&
+            !(node.value.k === "literal" && node.value.value === null) &&
+            typeof type === "string"
+          ) {
+            const dst131 = type.replace(/^System\./, "").replace(/\s+/g, "");
+            const isArrDst131 = /\[\,*\]$/.test(dst131);
+            const isAdvDst131 = dst131 === "DateTime" || dst131 === "TimeSpan";
+            if (isArrDst131 || isAdvDst131) {
+              const norm131 = (t) => {
+                if (typeof t !== "string" || !t) return null;
+                let x = t.replace(/^System\./, "").replace(/\s+/g, "");
+                let suffix = "";
+                while (/\[\,*\]$/.test(x)) {
+                  const i = x.lastIndexOf("[");
+                  suffix = x.slice(i) + suffix;
+                  x = x.slice(0, i);
+                }
+                const base = {
+                  SByte: "sbyte", Byte: "byte", Int16: "short", UInt16: "ushort",
+                  Int32: "int", UInt32: "uint", Int64: "long", UInt64: "ulong",
+                  Char: "char", Boolean: "bool", Single: "float", Double: "double",
+                  Decimal: "decimal", String: "string", Object: "object",
+                }[x] ?? x;
+                return base + suffix;
+              };
+              // 修正バッチ131 フィニッシャー（RG-1599 回帰是正）：
+              // 変換元の静的型解決を一般化する。従来は呼び出し形だけ
+              // advancedExprTypeOf を優先し、それ以外は typeOf の
+              // 汎用規則へ委ねていたため、二項式（被演算子が呼び出し・
+              // 変数・静的メンバー定数の DateTime／TimeSpan 形）の型が
+              // "int" へ倒れ、同型の正当な宣言・代入・配列要素代入まで
+              // CS0029 で虚偽拒否していた（fix81／82-xsem の B81-4／
+              // B82-3 で検出）。advancedExprTypeOf を全形の第一候補とし、
+              // それが解決できない形（二項式の被演算子側で静的メンバー
+              // 定数を受ける呼び出し＝DateTime.MinValue.AddDays 等、
+              // 単項式、三項の分岐等）は被演算子・レシーバの型から
+              // 再帰的に導出する。導出できない形は null（従来経路へ
+              // 委ねる）であり、typeOf の "int" 既定へは、高度側・
+              // 再帰導出のいずれでも型が付かない呼び出し形では倒さない。
+              const resolveSrc131 = (e, depth = 0) => {
+                if (!e || typeof e !== "object" || depth > 10) return null;
+                let adv = null;
+                try { adv = advancedExprTypeOf(e, s, typeOf, callName); } catch { adv = null; }
+                if (adv) return norm131(adv);
+                if (e.k === "binary") {
+                  if (["==", "!=", "<", ">", "<=", ">=", "&&", "||"].includes(e.op)) return "bool";
+                  const L = resolveSrc131(e.a, depth + 1);
+                  const R = resolveSrc131(e.b, depth + 1);
+                  if (!L || !R) return null;
+                  if (e.op === "+" && (L === "string" || R === "string")) return "string";
+                  const tsNum131 = (t) =>
+                    ["sbyte", "byte", "short", "ushort", "char", "int", "uint", "long", "ulong", "float", "double"].includes(t);
+                  if (e.op === "+" || e.op === "-") {
+                    if (L === "TimeSpan" && R === "TimeSpan") return "TimeSpan";
+                    if (L === "DateTime" && R === "TimeSpan") return "DateTime";
+                    if (e.op === "-" && L === "DateTime" && R === "DateTime") return "TimeSpan";
+                    if (L === "DateTime" || L === "TimeSpan" || R === "DateTime" || R === "TimeSpan") return null;
+                  }
+                  if (e.op === "*" || e.op === "/") {
+                    if (L === "TimeSpan" && tsNum131(R)) return "TimeSpan";
+                    if (e.op === "*" && R === "TimeSpan" && tsNum131(L)) return "TimeSpan";
+                    if (e.op === "/" && L === "TimeSpan" && R === "TimeSpan") return "double";
+                    if (L === "DateTime" || L === "TimeSpan" || R === "DateTime" || R === "TimeSpan") return null;
+                  }
+                  try { return norm131(typeOf(e, s)); } catch { return null; }
+                }
+                if (e.k === "unary" && ["-", "+", "~"].includes(e.op)) {
+                  const A = resolveSrc131(e.arg, depth + 1);
+                  if (A === "TimeSpan") return e.op === "~" ? null : "TimeSpan";
+                  if (A === "DateTime") return null;
+                  if (A) { try { return norm131(typeOf(e, s)); } catch { return null; } }
+                  return null;
+                }
+                if (e.k === "ternary") {
+                  const T = resolveSrc131(e.then, depth + 1);
+                  const F = resolveSrc131(e.els, depth + 1);
+                  if (T && F && T === F) return T;
+                  if (T && F) { try { return norm131(typeOf(e, s)); } catch { return null; } }
+                  return null;
+                }
+                if (e.k === "call" && e.target?.k === "member") {
+                  const recv = resolveSrc131(e.target.target, depth + 1);
+                  const meth = e.target.name;
+                  if (recv === "DateTime") {
+                    if (["Add", "AddDays", "AddHours", "AddMilliseconds", "AddMinutes", "AddMonths", "AddSeconds", "AddTicks", "AddYears", "Subtract"].includes(meth)) return "DateTime";
+                    if (meth === "CompareTo") return "int";
+                    if (meth === "Equals") return "bool";
+                    if (meth === "ToString") return "string";
+                    return null;
+                  }
+                  if (recv === "TimeSpan") {
+                    if (["Add", "Subtract", "Negate", "Duration", "Multiply"].includes(meth)) return "TimeSpan";
+                    if (meth === "Divide") {
+                      const argT = e.args?.length ? resolveSrc131(e.args[0], depth + 1) : null;
+                      return argT === "TimeSpan" ? "double" : argT ? "TimeSpan" : null;
+                    }
+                    if (meth === "CompareTo") return "int";
+                    if (meth === "Equals") return "bool";
+                    if (meth === "ToString") return "string";
+                    return null;
+                  }
+                  return null;
+                }
+                if (e.k === "member") {
+                  const recv = e.target ? resolveSrc131(e.target, depth + 1) : null;
+                  if (recv === "DateTime") {
+                    if (e.name === "Date") return "DateTime";
+                    if (e.name === "TimeOfDay") return "TimeSpan";
+                  }
+                  try { return norm131(typeOf(e, s)); } catch { return null; }
+                }
+                try { return norm131(typeOf(e, s)); } catch { return null; }
+              };
+              let src131 = null;
+              try { src131 = resolveSrc131(node.value); } catch { src131 = null; }
+              if (isArrDst131) {
+                if (
+                  src131 &&
+                  !/\[\,*\]$/.test(src131) &&
+                  src131 !== "null" &&
+                  node.value.k !== "array" &&
+                  !Array.isArray(v)
+                )
+                  api.fail("配列型が一致しません", node, "CompileError");
+              } else if (src131 && src131 !== dst131 && src131 !== "null") {
+                if (src131 === "object")
+                  api.fail(
+                    `object から ${dst131} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                    node,
+                    "CompileError",
+                  );
+                api.fail(
+                  `型 '${src131}' を '${dst131}' へ変換できません（CS0029）`,
+                  node,
+                  "CompileError",
+                );
+              }
+            }
+          }
+          // 修正バッチ133（RG-1605）：TimeSpan÷TimeSpan を含む式の数値
+          // 目標への宣言・通常代入。結果型 double から int／long／float／
+          // decimal／char 等への暗黙変換は存在せず実 csc は CS0266。
+          // 従来は汎用 typeOf の "int" 倒れで、int から暗黙変換のある
+          // 目標へ虚偽受理され、分数比では切り捨て誤値（真値 1.5 に対し
+          // "1"）を提示していた。式内に TimeSpan÷TimeSpan を含む形だけ
+          // を対象とし、含まない形（double 変数等）は従来経路が担う。
+          // 明示キャスト形は変換元の静的型がキャスト先型になるため
+          // 従来どおり受理される。複合代入は後段の複合代入ブロックが
+          // 担い、TimeSpan への /= だけは結果型 double から TimeSpan
+          // への変換自体が無いため CS0029 でここで止める。
+          if (
+            managed &&
+            node?.value &&
+            node.k !== "cast" &&
+            (node.k === "declare" || node.k === "assign") &&
+            node.syntheticDefault !== true &&
+            node.array !== true &&
+            typeof type === "string" &&
+            containsTsDiv133(node.value)
+          ) {
+            const dst133 = norm133(type.replace(/^System\./, ""));
+            if (node.k === "assign" && node.op === "/=" && dst133 === "TimeSpan") {
+              let srcC133 = null;
+              try { srcC133 = resolveSrc133(node.value); } catch { srcC133 = null; }
+              if (srcC133 === "double")
+                api.fail(
+                  `型 'double' を 'TimeSpan' へ変換できません（CS0029）`,
+                  node,
+                  "CompileError",
+                );
+            } else if (
+              !(node.k === "assign" && node.op && node.op !== "=") &&
+              ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "decimal", "char"].includes(dst133)
+            ) {
+              let src133 = null;
+              try { src133 = resolveSrc133(node.value); } catch { src133 = null; }
+              if (src133 && src133 !== dst133) {
+                const implicit133 = {
+                  sbyte: ["short", "int", "long", "float", "double", "decimal"],
+                  byte: ["short", "ushort", "int", "uint", "long", "ulong", "float", "double", "decimal"],
+                  short: ["int", "long", "float", "double", "decimal"],
+                  ushort: ["int", "uint", "long", "ulong", "float", "double", "decimal"],
+                  int: ["long", "float", "double", "decimal"],
+                  uint: ["long", "ulong", "float", "double", "decimal"],
+                  long: ["float", "double", "decimal"],
+                  ulong: ["float", "double", "decimal"],
+                  float: ["double"],
+                  double: [],
+                  decimal: [],
+                  char: ["ushort", "int", "uint", "long", "ulong", "float", "double", "decimal"],
+                };
+                let ok133 = (implicit133[src133] || []).includes(dst133);
+                if (!ok133 && isConstantIntegerExpr(node.value)) {
+                  const cv133 = constIntExprValue(node.value);
+                  const rg133 = {
+                    sbyte: [-128, 127], byte: [0, 255], short: [-32768, 32767],
+                    ushort: [0, 65535], uint: [0, 4294967295], ulong: [0, null],
+                    char: [0, 65535],
+                  }[dst133];
+                  if (
+                    cv133 !== null && rg133 &&
+                    cv133 >= rg133[0] && (rg133[1] === null || cv133 <= rg133[1]) &&
+                    (src133 === "int" || (src133 === "long" && dst133 === "ulong" && cv133 >= 0))
+                  ) ok133 = true;
+                }
+                if (!ok133)
+                  api.fail(
+                    `${src133} から ${dst133} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                    node,
+                    "CompileError",
+                  );
+              }
+            }
+          }
           // R7-57（修正バッチ13）：C# の整数型同士の暗黙変換は、変換先が
           // 変換元の全ての値を表せる場合だけ存在する（int 変数→short は
           // CS0266）。従来は接尾辞定数だけを検査し、変数・実行時値は
@@ -10635,20 +12148,327 @@ export function createCFamily({ id, name, extensions, language, library = null }
           // （範囲内なら可）が別に効くため対象外とし、複合代入は組み込み
           // のキャストバックがあるため対象外とする。浮動小数点が絡む
           // 既存の縮小検査はこの後の既存ブロックが従来の文面で担う。
-          // 対象は符号付き系と char への変換だけに限る：符号なし型
-          // （byte／ushort／uint／ulong）への実行時値の代入は、修正
-          // バッチ2で確定したモデル規則（unchecked の折り返し。各符号
-          // なし項目の caution に開示済み）を維持し、ここでは止めない。
+          // 修正バッチ127（RG-1591 家族A）：対象を符号なし型（byte／
+          // ushort／uint／ulong）への変換にも広げる。バッチ2以来の
+          // モデル規則（符号なし目標への実行時値代入を unchecked の
+          // 折り返しで受理）は、実 Roslyn csc 8.0.428 の実測（暗黙変換
+          // の存在しない組合せは値によらず全て CS0266）と矛盾する
+          // ため廃止する（統括裁定・ピン付け替えは台帳 RG-1591）。
+          // 折り返しは明示キャストと unchecked 演算に限って従来どおり
+          // 維持する。符号なし項目の caution も追随して是正する。
+          // 追随（統合時是正）：long／ulong のメンバー定数（MinValue／
+          // MaxValue）は CS_MEMBER_CONST_INT_VALUES の対象外（バッチ
+          // 119 の精度裁定で値が未確定扱い）のため isConstantIntegerExpr
+          // では定数式にならないが、C# 仕様上は定数式であり、ulong
+          // 目標についてはその診断（long 定数→ulong の定数式変換・
+          // CS0031 等）を walkDiag1585 の定数診断が担う。本ブロック
+          // （実行時値の規則）を先行発火させると ulong v =
+          // long.MaxValue; が虚偽拒否され、ulong v = long.MinValue;
+          // の番号が CS0031 から CS0266 へずれる（統合ツリー検証で
+          // 実測）ため、ulong 目標に限って、メンバー定数を葉に含む
+          // 形を形状だけで本ブロックの対象から外す。ulong 以外の目標
+          // では土台でも本ブロックが CS0266 を担っていた（char 目標の
+          // long メンバー定数等）ため、免除を広げるとそちらが虚偽受理
+          // 化する（ゲート再測定で実測し、対象を ulong へ限定した）。
+          // 修正バッチ136（RG-1614）：System. 修飾形のメンバー定数
+          // （System.Int32.MaxValue 等）は、パーサ上は
+          // member(member(var "System", 型名), "MaxValue") になり、
+          // csMemberConstIntValue の target.k === "var" 要求に落ちて
+          // 定数整数式として認識されなかった。そのため評価段の
+          // 本ブロック（R7-57）が先行発火し、実 csc が定数式の暗黙
+          // 変換で受理する System.Int32.MaxValue→uint／ulong 宣言・
+          // 代入と System.Int64.MaxValue→ulong 宣言・代入が CS0266
+          // で虚偽拒否されていた（キーワード形・CLR 別名形は受理）。
+          // 共有述語（isConstantIntegerExpr／constIntExprValue／
+          // csMemberConstIntValue）は消費者が多く（バッチ127パート2
+          // ガード、RG-1600 ガード、constTernary71、isNullPtrConstExpr、
+          // walkDiag1585 等）、そちらの変更は波及範囲が大きいため
+          // 触らず、本ブロックとパート2 の免除・値取得だけに効く
+          // ローカル述語で System. 修飾形を別名形と同等に扱う。
+          const csSysMemberConstIntValue136 = (n) => {
+            if (!n || n.k !== "member") return undefined;
+            if (n.name !== "MaxValue" && n.name !== "MinValue")
+              return undefined;
+            if (!n.target || n.target.k !== "member") return undefined;
+            if (
+              !n.target.target ||
+              n.target.target.k !== "var" ||
+              n.target.target.name !== "System"
+            )
+              return undefined;
+            const key = n.target.name + "." + n.name;
+            return Object.hasOwn(CS_MEMBER_CONST_INT_VALUES, key)
+              ? CS_MEMBER_CONST_INT_VALUES[key]
+              : undefined;
+          };
+          // isConstantIntegerExpr と同じ文法範囲で、葉が
+          // System.Int32 のメンバー定数の場合だけ System. 修飾形も
+          // 定数式として数えるローカル版。定数式変換（§10.2.11）が
+          // 効くのは int 定数（対象範囲内）と long 定数→ulong だけ
+          // であり、byte／sbyte／short／ushort／uint／char 源の
+          // メンバー定数まで免除すると、暗黙変換の無い組合せで
+          // 従来の CS0266 表面（RG-1594／RG-1600 等で固定）が
+          // 実行時変換の OverflowException 等へ変わってしまうため、
+          // 免除の葉は Int32 源に限定する（long 源は下の
+          // hasMemberConst127 の ulong 目標免除が従来どおり担う）。
+          const isSysInt32ConstExpr136 = (n) => {
+            if (!n || typeof n !== "object") return false;
+            if (
+              n.k === "member" &&
+              (n.name === "MaxValue" || n.name === "MinValue") &&
+              n.target?.k === "member" &&
+              n.target.target?.k === "var" &&
+              n.target.target.name === "System" &&
+              n.target.name === "Int32"
+            )
+              return true;
+            if (n.k === "literal") return typeof n.value === "number";
+            if (csMemberConstIntValue(n) !== undefined) return true;
+            if (n.k === "unary" && ["-", "+", "~"].includes(n.op))
+              return isSysInt32ConstExpr136(n.arg);
+            if (n.k === "binary")
+              return (
+                isSysInt32ConstExpr136(n.a) && isSysInt32ConstExpr136(n.b)
+              );
+            if (n.k === "cast") return isSysInt32ConstExpr136(n.arg);
+            if (
+              n.k === "call" &&
+              ["checked", "unchecked"].includes(callName(n.target)) &&
+              n.args?.length === 1
+            )
+              return isSysInt32ConstExpr136(n.args[0]);
+            return false;
+          };
+          // constIntExprValue と同じ文法範囲で、葉のメンバー定数
+          // だけ System. 修飾形も評価するローカル版（パート2 の
+          // 定数式変換の範囲判定用）。long／ulong メンバー定数は
+          // CS_MEMBER_CONST_INT_VALUES の対象外のため従来どおり
+          // null（未確定）になる。
+          const constIntExprValue136 = (n) => {
+            if (!n || typeof n !== "object") return null;
+            const mv = csSysMemberConstIntValue136(n);
+            if (mv !== undefined) return mv;
+            if (n.k === "literal")
+              return typeof n.value === "number" &&
+                Number.isSafeInteger(n.value)
+                ? n.value
+                : null;
+            if (n.k === "unary" && ["-", "+", "~"].includes(n.op)) {
+              const v = constIntExprValue136(n.arg);
+              if (v === null) return null;
+              return n.op === "-" ? -v : n.op === "~" ? ~v : v;
+            }
+            if (n.k === "binary") {
+              const x = constIntExprValue136(n.a),
+                y = constIntExprValue136(n.b);
+              if (x === null || y === null) return null;
+              const safe = (v) => (Number.isSafeInteger(v) ? v : null);
+              switch (n.op) {
+                case "+": return safe(x + y);
+                case "-": return safe(x - y);
+                case "*": return safe(x * y);
+                case "/": return y === 0 ? null : Math.trunc(x / y);
+                case "%": return y === 0 ? null : x % y;
+                case "<<": return safe(x << (y & 31));
+                case ">>": return x >> (y & 31);
+                case "&": return x & y;
+                case "|": return x | y;
+                case "^": return x ^ y;
+                default: return null;
+              }
+            }
+            if (n.k === "cast") return constIntExprValue136(n.arg);
+            if (
+              n.k === "call" &&
+              ["checked", "unchecked"].includes(callName(n.target)) &&
+              n.args?.length === 1
+            )
+              return constIntExprValue136(n.args[0]);
+            return constIntExprValue(n);
+          };
+          const hasMemberConst127 = (n) => {
+            if (!n || typeof n !== "object") return false;
+            if (n.k === "member")
+              return (
+                (n.target?.k === "var" &&
+                  ["long", "ulong", "Int64", "UInt64"].includes(
+                    n.target.name,
+                  ) &&
+                  ["MinValue", "MaxValue"].includes(n.name)) ||
+                // バッチ136（RG-1614）：System.Int64／System.UInt64
+                // 修飾形も同じメンバー定数として数える（従来は
+                // target.k === "var" 要求で落ち、ulong 目標の免除が
+                // 効かず System.Int64.MaxValue→ulong が CS0266 に
+                // なっていた。宣言の定数診断は walkDiag1585 が担う）。
+                (n.target?.k === "member" &&
+                  n.target.target?.k === "var" &&
+                  n.target.target.name === "System" &&
+                  ["Int64", "UInt64"].includes(n.target.name) &&
+                  ["MinValue", "MaxValue"].includes(n.name))
+              );
+            if (n.k === "unary") return hasMemberConst127(n.arg);
+            if (n.k === "binary")
+              return hasMemberConst127(n.a) || hasMemberConst127(n.b);
+            if (n.k === "cast") return hasMemberConst127(n.arg);
+            return false;
+          };
           if (
             managed &&
             node?.value &&
             !(node.k === "assign" && node.op && node.op !== "=") &&
             !isConstantIntegerExpr(node.value) &&
+            // バッチ136（RG-1614）：System.Int32 メンバー定数を葉に
+            // 含む定数整数式は、定数式変換の対象型（sbyte／byte／
+            // short／ushort／uint／ulong）への変換に限り本ブロック
+            // の対象から外す。範囲内の値は定数式変換で受理され、
+            // 範囲外は下の RG-1614 ガード（宣言・代入とも CS0031、
+            // walkDiag1585 の宣言診断と同一文面）が止める。char
+            // 目標は定数式変換の対象外としてきた従来の帰属
+            // （バッチ125／RG-1594）を保持し、免除に含めない。
+            !(
+              ["sbyte", "byte", "short", "ushort", "uint", "ulong"].includes(
+                type,
+              ) && isSysInt32ConstExpr136(node.value)
+            ) &&
+            !(type === "ulong" && hasMemberConst127(node.value)) &&
             !constTernary71(node.value)
           ) {
             const csIntegral = ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char"];
-            if (["sbyte", "short", "int", "long", "char"].includes(type)) {
-              const srcT = typeOf(node.value, s);
+            // 追随（統合時是正2）：typeOf はメンバー呼び出しの戻り型を
+            // 一律 "int" へ倒すため、<数値型>.Parse(...) と
+            // Convert.To<数値型>(...) の戻り型（レシーバ型そのもの）を
+            // ここで正す。符号なし目標への拡張で、この倒れが同一変換
+            // （ulong.Parse→ulong 等）まで虚偽拒否するようになった
+            // （全スイートの fix100 CSC-01 で検出）。符号付き目標では
+            // 土台でも同じ倒れで同一変換が誤拒否されており、同根の
+            // 是正として一緒に正す。
+            const parseRetType127 = (e) => {
+              if (!e || e.k !== "call") return null;
+              const t = e.target;
+              if (!t || t.k !== "member" || t.target?.k !== "var") return null;
+              const recv = t.target.name, meth = t.name;
+              const aliases = {
+                sbyte: "sbyte", SByte: "sbyte", byte: "byte", Byte: "byte",
+                short: "short", Int16: "short", ushort: "ushort", UInt16: "ushort",
+                int: "int", Int32: "int", uint: "uint", UInt32: "uint",
+                long: "long", Int64: "long", ulong: "ulong", UInt64: "ulong",
+                char: "char", Char: "char",
+              };
+              if (meth === "Parse") return aliases[recv] ?? null;
+              if (recv === "Convert") {
+                const conv = {
+                  ToSByte: "sbyte", ToByte: "byte", ToInt16: "short",
+                  ToUInt16: "ushort", ToInt32: "int", ToUInt32: "uint",
+                  ToInt64: "long", ToUInt64: "ulong", ToChar: "char",
+                };
+                return conv[meth] ?? null;
+              }
+              return null;
+            };
+            // 修正バッチ129（RG-1596）：メンバー呼び出しの戻り型解決を
+            // parseRetType127（Parse／Convert.To<数値型> のみ）から一般
+            // 化する。byte[] 宣言への Convert.FromBase64String（実戻り
+            // byte[]）が int 倒れで CS0266 の虚偽拒否になり、逆に
+            // double／float／object 戻りが int 倒れで整数型・decimal
+            // 目標へ虚偽受理されていた（実 Roslyn csc 8.0.428 との
+            // 全数照合：呼び出し49種×宣言型32種×宣言・代入2形＝
+            // 3,136件で確定）。呼び出し形の初期化子・代入に限り、高度
+            // 側の静的型解決（advancedExprTypeOf。Parse 全型・
+            // TryParse→bool・Convert 全表・Math 引数型・文字列の
+            // ToCharArray／Split・List<T>.ToArray 等を実 API どおり
+            // 引く）を先に使い、引けない形は従来どおり
+            // parseRetType127 → typeOf へ落とす（非呼び出し形の
+            // srcT は従来と完全同一）。
+            const normRet129 = (t) => {
+              if (typeof t !== "string" || !t) return null;
+              let x = t.replace(/^System\./, "").replace(/\s+/g, "");
+              let suffix = "";
+              while (/\[\,*\]$/.test(x)) {
+                const i = x.lastIndexOf("[");
+                suffix = x.slice(i) + suffix;
+                x = x.slice(0, i);
+              }
+              const base = {
+                SByte: "sbyte", Byte: "byte", Int16: "short", UInt16: "ushort",
+                Int32: "int", UInt32: "uint", Int64: "long", UInt64: "ulong",
+                Char: "char", Boolean: "bool", Single: "float", Double: "double",
+                Decimal: "decimal", String: "string", Object: "object",
+              }[x] ?? x;
+              return base + suffix;
+            };
+            const srcT =
+              normRet129(node.value.k === "call" ? advancedExprTypeOf(node.value, s, typeOf, callName) : null) ??
+              parseRetType127(node.value) ??
+              typeOf(node.value, s);
+            if (node.value.k === "call" && typeof srcT === "string" && srcT.endsWith("]")) {
+              // 配列を返すメンバー呼び出し（FromBase64String の
+              // byte[]、ToCharArray の char[]、Split の string[]、
+              // ToArray の T[] 等）。宣言形は要素型で cast に届く
+              // ため、宣言型を組み立て直して既存の配列照合と同じ
+              // 文言で止める。代入形の配列目標は後段の配列照合
+              // （csRhsArrayIncompat 等）が担うためここでは触らない。
+              // スカラー目標への配列の代入は変換自体が存在しない
+              // （実 csc CS0029。object 目標は参照変換で受理）。
+              if (node.k === "declare" && node.array) {
+                const dstArr =
+                  node.arrayKind === "rect"
+                    ? `${type}[${",".repeat(Math.max(0, (node.arrayRank || 1) - 1))}]`
+                    : `${type}[]`;
+                if (!csArrayTypeCompat(dstArr, srcT))
+                  api.fail("配列型が一致しません", node, "CompileError");
+              } else if (type === "object" || type === "Object") {
+                // 配列→object は参照変換で受理（実 csc どおり）。
+              } else if (typeof type === "string" && type.endsWith("]")) {
+                // 代入形の配列目標は後段の配列照合が担う。
+              } else {
+                api.fail(
+                  `型 '${srcT}' を '${type}' へ変換できません（CS0029）`,
+                  node,
+                  "CompileError",
+                );
+              }
+            } else if (
+              node.value.k === "call" &&
+              ["bool", "DateTime", "string"].includes(srcT) &&
+              srcT !== type &&
+              csIntegral.includes(type)
+            ) {
+              // bool／DateTime／string 戻りから整数型への変換は存在
+              // しない（実 csc CS0029）。int 倒れ由来の CS0266 を
+              // 出さず、実診断どおり CS0029 で止める。
+              api.fail(
+                `型 '${srcT}' を '${type}' へ変換できません（CS0029）`,
+                node,
+                "CompileError",
+              );
+            } else if (
+              node.value.k === "call" &&
+              srcT === "object" &&
+              (csIntegral.includes(type) || ["float", "double", "decimal"].includes(type))
+            ) {
+              // object 戻り（Convert.ChangeType 等）から値型への
+              // アンボックスは明示変換のみ（実 csc CS0266）。
+              api.fail(
+                `object から ${type} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                node,
+                "CompileError",
+              );
+            } else if (
+              node.value.k === "call" &&
+              ["double", "float"].includes(srcT) &&
+              (csIntegral.includes(type) || type === "decimal" || (type === "float" && srcT === "double"))
+            ) {
+              // double／float 戻りから整数型・decimal（と double→
+              // float）への暗黙変換は無い（実 csc CS0266）。従来は
+              // int 倒れで同一変換扱いになり虚偽受理されていた。
+              // decimal 戻りは後段の decimal ブロックが担う。
+              api.fail(
+                `${srcT} から ${type} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                node,
+                "CompileError",
+              );
+            }
+            if (["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char"].includes(type)) {
               const implicitTargets = {
                 sbyte: ["short", "int", "long"],
                 byte: ["short", "ushort", "int", "uint", "long", "ulong"],
@@ -10671,6 +12491,327 @@ export function createCFamily({ id, name, extensions, language, library = null }
                   "CompileError",
                 );
             }
+          }
+          // 修正バッチ127（RG-1591 家族B）：キャスト包みの定数式は
+          // isConstantIntegerExpr が true になるため上の R7-57 検査を
+          // 素通りするが、定数式変換が効くのは int 定数（対象範囲内）
+          // と long 定数→ulong（非負）だけで、(char)65／(byte)65 の
+          // ような他型の定数式には効かない（実 Roslyn csc 8.0.428
+          // 実測：byte v = (char)65;、sbyte v = (byte)65; は宣言・
+          // 代入とも CS0266。一方 (int)65→byte 等は範囲内なら受理）。
+          // キャスト結果の静的型から暗黙変換の無い目標は、定数式で
+          // あっても CS0266 で止める。char 目標は定数式変換の対象外
+          // のため範囲表に含めない（バッチ125の char ガードと同帰属）。
+          // 明示キャストの対象型付け（node.k === "cast"）・複合代入は
+          // 対象外。
+          if (
+            managed &&
+            node?.value &&
+            node.k !== "cast" &&
+            !(node.k === "assign" && node.op && node.op !== "=") &&
+            node.value.k === "cast" &&
+            // ulong 目標の、long／ulong メンバー定数を葉に含むキャスト
+            // 包み定数式は、パート1と同じ理由で対象外（定数診断は
+            // walkDiag1585 が担う）。
+            !(type === "ulong" && hasMemberConst127(node.value) && !isConstantIntegerExpr(node.value))
+          ) {
+            const srcT2 = typeOf(node.value, s);
+            const csIntegralB = ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char"];
+            const implicitTargetsB = {
+              sbyte: ["short", "int", "long"],
+              byte: ["short", "ushort", "int", "uint", "long", "ulong"],
+              short: ["int", "long"],
+              ushort: ["int", "uint", "long", "ulong"],
+              int: ["long"],
+              uint: ["long", "ulong"],
+              long: [],
+              ulong: [],
+              char: ["ushort", "int", "uint", "long", "ulong"],
+            };
+            if (
+              csIntegralB.includes(srcT2) &&
+              csIntegralB.includes(type) &&
+              srcT2 !== type &&
+              !implicitTargetsB[srcT2].includes(type)
+            ) {
+              // バッチ136（RG-1614）：(int)System.Int32.MaxValue の
+              // ような System. 修飾形を葉に含むキャスト包み定数式も
+              // 別名形と同じ値で範囲判定する。
+              const cvB = constIntExprValue136(node.value);
+              const rangeB = {
+                sbyte: [-128, 127], byte: [0, 255], short: [-32768, 32767],
+                ushort: [0, 65535], uint: [0, 4294967295], ulong: [0, null],
+              }[type];
+              const constConvOkB =
+                (srcT2 === "int" && cvB !== null && !!rangeB &&
+                  cvB >= rangeB[0] && (rangeB[1] === null || cvB <= rangeB[1])) ||
+                (srcT2 === "long" && type === "ulong" && cvB !== null && cvB >= 0);
+              if (!constConvOkB)
+                api.fail(
+                  `${srcT2} から ${type} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                  node,
+                  "CompileError",
+                );
+            }
+          }
+          // 修正バッチ129（RG-1594）：char.MinValue／MaxValue の直接形は
+          // isConstantIntegerExpr が true になるため R7-57 検査を素通りし、
+          // 値が目標範囲内なら無言受理（MinValue 形の虚偽受理）、範囲外
+          // なら実行時変換の OverflowException になっていた（実 Roslyn
+          // csc 8.0.428 は宣言・代入とも CS0266：char から sbyte／byte／
+          // short への暗黙変換は存在せず、定数式変換も int 定数と
+          // long→ulong に限るため char 定数には効かない）。変換元の
+          // 静的型が char のメンバー定数そのものの場合だけ、暗黙変換の
+          // 無い整数目標を CS0266 で止める（パート2と同型の限定。
+          // 明示キャスト・複合代入は対象外。char 以外のメンバー定数は
+          // walkDiag1585 の定数診断と従来の帰属を保持し対象外）。
+          if (
+            managed &&
+            node?.value &&
+            node.k !== "cast" &&
+            !(node.k === "assign" && node.op && node.op !== "=") &&
+            node.value.k === "member" &&
+            node.value.target?.k === "var" &&
+            (node.value.target.name === "char" || node.value.target.name === "Char") &&
+            ["MinValue", "MaxValue"].includes(node.value.name)
+          ) {
+            const implicitTargets129 = ["ushort", "int", "uint", "long", "ulong"];
+            if (
+              ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char"].includes(type) &&
+              type !== "char" &&
+              !implicitTargets129.includes(type)
+            )
+              api.fail(
+                `char から ${type} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                node,
+                "CompileError",
+              );
+          }
+          // 修正バッチ131（RG-1600）：代入文脈・char 以外のメンバー
+          // 定数（sbyte／byte／short／ushort／long の MinValue／
+          // MaxValue）の直接形。宣言形は walkDiag1585 の宣言分岐が
+          // constEval1585 のソース型＋暗黙変換表で CS0266／CS0031 を
+          // 静的診断するが、walkDiag1585 に代入分岐は無く、評価段では
+          // sbyte／byte／short／ushort 源が CS_MEMBER_CONST_INT_VALUES
+          // 収載のため isConstantIntegerExpr が true になり R7-57 を
+          // 素通りする（定数式変換が効くのは int 定数と long→ulong
+          // 非負だけで、これらの型の定数には効かない）。バッチ109
+          // ガードは uint／ulong 源のみ、バッチ127パート2はキャスト
+          // 包みのみ、バッチ129ガードは char 源のみのため、値が目標
+          // 範囲に収まる代入だけが末尾の範囲チェックを通過し虚偽受理
+          // されていた（実 Roslyn csc 8.0.428 は全件 CS0266。範囲外の
+          // 代入は従来どおり OverflowException で拒否される保持表面
+          // ＝DIFF であり、本ガードは範囲内に収まる場合だけ発火して
+          // その表面に触れない）。long 源は CS_MEMBER_CONST_INT_VALUES
+          // の対象外で値が未確定扱いのため範囲チェック自体が働かず、
+          // ulong 目標は hasMemberConst127 の免除で宣言診断に委ねられ
+          // ているため代入では受け手が無く素通りしていた。long→ulong
+          // の負値は定数式変換の範囲外であり、宣言形の walkDiag1585
+          // と同一文面の CS0031 で止める（非負は定数式変換で受理が
+          // 正しい）。宣言・明示キャスト・複合代入は対象外（宣言は
+          // walkDiag1585 が担う）。
+          if (
+            managed &&
+            node?.value &&
+            node.k === "assign" &&
+            !(node.op && node.op !== "=") &&
+            node.value.k === "member" &&
+            (node.value.target?.k === "var" ||
+              // バッチ136（RG-1614）：System. 修飾形も同じメンバー
+              // 定数として扱う。R7-57 の System. 形免除（isConstInt
+              // Expr136）で本ガードが受け手になる形（範囲内の代入と
+              // long→ulong 負値）があり、未修飾形と同一の CS0266／
+              // CS0031 で止める（RG-1603 ガードの System. 形受理と
+              // 同じ前例）。
+              (node.value.target?.k === "member" &&
+                node.value.target.target?.k === "var" &&
+                node.value.target.target.name === "System")) &&
+            ["MinValue", "MaxValue"].includes(node.value.name)
+          ) {
+            const srcName131 = {
+              sbyte: "sbyte", SByte: "sbyte", byte: "byte", Byte: "byte",
+              short: "short", Int16: "short", ushort: "ushort", UInt16: "ushort",
+              long: "long", Int64: "long",
+            }[node.value.target.name];
+            const tgt131 = ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong"].includes(type)
+              ? type
+              : null;
+            if (srcName131 && tgt131 && srcName131 !== tgt131) {
+              const implicit131 = {
+                sbyte: ["short", "int", "long"],
+                byte: ["short", "ushort", "int", "uint", "long", "ulong"],
+                short: ["int", "long"],
+                ushort: ["int", "uint", "long", "ulong"],
+                long: ["long"],
+              }[srcName131];
+              if (!implicit131.includes(tgt131)) {
+                const range131 = {
+                  sbyte: [-128n, 127n], byte: [0n, 255n],
+                  short: [-32768n, 32767n], ushort: [0n, 65535n],
+                  int: [-2147483648n, 2147483647n], uint: [0n, 4294967295n],
+                  long: [-9223372036854775808n, 9223372036854775807n],
+                  ulong: [0n, 18446744073709551615n],
+                }[tgt131];
+                let val131 = null;
+                if (srcName131 === "long")
+                  val131 = node.value.name === "MinValue"
+                    ? -9223372036854775808n
+                    : 9223372036854775807n;
+                else {
+                  // バッチ136：System. 修飾形の値も引く。
+                  const cv131 = constIntExprValue136(node.value);
+                  if (cv131 !== null) val131 = BigInt(cv131);
+                }
+                if (val131 !== null) {
+                  if (srcName131 === "long" && tgt131 === "ulong") {
+                    // 非負は定数式変換で受理（従来どおり）。負値だけ
+                    // 宣言形と同一文面の CS0031 で止める。
+                    if (val131 < 0n)
+                      api.fail(
+                        `定数値 '${val131}' は 'ulong' へ変換できません（CS0031：定数値が型の範囲外です）`,
+                        node,
+                        "CompileError",
+                      );
+                  } else if (val131 >= range131[0] && val131 <= range131[1])
+                    api.fail(
+                      `${srcName131} から ${tgt131} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                      node,
+                      "CompileError",
+                    );
+                }
+              }
+            }
+          }
+          // 修正バッチ136（RG-1614）：宣言・代入文脈・System.Int32
+          // メンバー定数（MinValue／MaxValue）の直接形で、定数式
+          // 変換の対象型（sbyte／byte／short／ushort／uint／ulong）
+          // の範囲外のもの。宣言形は walkDiag1585 の宣言診断が
+          // CS0031 を記録するが、静的診断の提示は評価が無エラー
+          // （符号なし型の折り返し）か未確認の場合に限られるため、
+          // 符号付き狭型（評価段が OverflowException を投げる）と
+          // 代入形（walkDiag1585 に代入分岐が無い）では提示されず、
+          // 従来は R7-57 の CS0266 が先行していた。本ガードが宣言・
+          // 代入とも同一文面の CS0031 で止めることで、宣言形の
+          // walkDiag1585 診断とも一致する。範囲内は定数式変換で
+          // 受理が正しく対象外。キーワード／別名形は RG-1531 の
+          // 保持表面（OverflowException）のため対象に含めない。
+          // 明示キャスト・複合代入も対象外。
+          if (
+            managed &&
+            node?.value &&
+            (node.k === "declare" || node.k === "assign") &&
+            !(node.k === "assign" && node.op && node.op !== "=") &&
+            node.value.k === "member" &&
+            (node.value.name === "MinValue" ||
+              node.value.name === "MaxValue") &&
+            node.value.target?.k === "member" &&
+            node.value.target.target?.k === "var" &&
+            node.value.target.target.name === "System" &&
+            node.value.target.name === "Int32" &&
+            ["sbyte", "byte", "short", "ushort", "uint", "ulong"].includes(
+              type,
+            )
+          ) {
+            const cv136 = csSysMemberConstIntValue136(node.value);
+            const range136 = {
+              sbyte: [-128, 127], byte: [0, 255],
+              short: [-32768, 32767], ushort: [0, 65535],
+              uint: [0, 4294967295], ulong: [0, null],
+            }[type];
+            if (
+              cv136 !== undefined &&
+              range136 &&
+              (cv136 < range136[0] ||
+                (range136[1] !== null && cv136 > range136[1]))
+            )
+              api.fail(
+                `定数値 '${cv136}' は '${type}' へ変換できません（CS0031：定数値が型の範囲外です）`,
+                node,
+                "CompileError",
+              );
+          }
+          // 修正バッチ133（RG-1603）：代入文脈・long／ulong メンバー
+          // 定数（MinValue／MaxValue、CLR 別名 Int64／UInt64 形を含む）
+          // から bool／string 目標への直接形。long／ulong メンバー定数
+          // は CS_MEMBER_CONST_INT_VALUES の対象外で値が未確定扱いに
+          // なるため、上の RG-1600 ガード（数値目標のみ）にも後段の
+          // bool／string 型チェックにも届かず、未確定値の素通り経路
+          // （isUnknown 分岐）で虚偽受理されていた（実 Roslyn csc
+          // 8.0.428 は宣言・代入とも CS0029：long／ulong から bool／
+          // string への暗黙変換は存在しない）。宣言形は従来経路で
+          // 拒否済み、明示キャスト・複合代入は対象外とし、代入形だけ
+          // を実 csc と同一の CS0029 で止める。ulong.MinValue 形は
+          // 従来も汎用文言で拒否されていた表面だが、本ガードの組合せ
+          // （long／ulong 源×bool／string 目標）として番号・文面を
+          // 実 csc に一致させる方向でのみ変化する。
+          if (
+            managed &&
+            node?.value &&
+            node.k === "assign" &&
+            !(node.op && node.op !== "=") &&
+            node.value.k === "member" &&
+            (node.value.target?.k === "var" ||
+              (node.value.target?.k === "member" &&
+                node.value.target.target?.k === "var" &&
+                node.value.target.target.name === "System")) &&
+            ["MinValue", "MaxValue"].includes(node.value.name)
+          ) {
+            const srcName133 = {
+              long: "long", Int64: "long",
+              ulong: "ulong", UInt64: "ulong",
+            }[node.value.target.name] ?? (
+              // System.Int64／System.UInt64 修飾形も同一組合せ
+              // （数値目標では他機構が拒否するが bool／string 目標
+              // では同じ未確定素通りで虚偽受理だった）。
+              node.value.target.k === "member" &&
+              node.value.target.target?.k === "var" &&
+              node.value.target.target.name === "System"
+                ? { Int64: "long", UInt64: "ulong" }[node.value.target.name] ?? null
+                : null
+            );
+            const tgt133 = { bool: "bool", Boolean: "bool", string: "string", String: "string" }[type] ?? null;
+            if (srcName133 && tgt133)
+              api.fail(
+                `型 '${srcName133}' を '${tgt133}' へ変換できません（CS0029）`,
+                node,
+                "CompileError",
+              );
+          }
+          // バッチ109（UC-CFAM-CS-R33-01 是正）：uint／ulong 定数から
+          // 暗黙変換の存在しない型への変換はコンパイル時に CS0266 で
+          // 拒否される（実 Roslyn csc 8.0.428 実測：int x = 2147483648;
+          // はリテラルの型 uint からの暗黙変換が無いため CS0266。
+          // int x = 5u; も値によらず CS0266）。従来は定数式を上の
+          // R7-57 検査の対象外としていたため、範囲外の値は実行時変換
+          // の OverflowException、範囲内の値は無言受理になっていた。
+          // なお int 定数が狭型・符号なし型の範囲外の場合（実 csc は
+          // CS0031）は、ローカル宣言・配列初期化子の表面では従来の
+          // OverflowException 文言がバッチ2／バッチ79 の意図的な決定
+          // として既存テスト（muse-fix-batch2-cfamily）に固定されて
+          // いるため、本バッチでは変更しない（要素代入形のみバッチ79
+          // で CS0031 へ是正済み）。char 目標は従来の保持中の表面
+          // （int 定数式→char）に触れないよう対象外とする。明示
+          // キャスト（CS0221 等）・複合代入のキャストバックは対象外。
+          if (
+            managed &&
+            node?.value &&
+            !(node.k === "assign" && node.op && node.op !== "=") &&
+            node.k !== "cast" &&
+            isConstantIntegerExpr(node.value)
+          ) {
+            const srcT = typeOf(node.value, s);
+            if (
+              ((srcT === "uint" &&
+                ["sbyte", "byte", "short", "ushort", "int"].includes(type)) ||
+                (srcT === "ulong" &&
+                  ["sbyte", "byte", "short", "ushort", "int", "uint", "long"].includes(type))) &&
+              srcT !== type
+            )
+              api.fail(
+                `${srcT} から ${type} への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                node,
+                "CompileError",
+              );
           }
           // R8-1 三項表面（第7試行 CFAM-CS）：型付き変数への初期化・
           // 代入で、分岐が ulong と符号付き型の三項は共通型が無く実
@@ -11291,7 +13432,12 @@ export function createCFamily({ id, name, extensions, language, library = null }
                     "CompileError",
                   );
               }
-              api.fail("文字列型が一致しません", node);
+              // RG-1582（修正バッチ123）：C# では型の一致しない代入・
+              // 初期化は CS0029 のコンパイルエラーであり実行は起きない
+              // ため、managed の場合のみ CompileError と分類する
+              // （RG-1578 の後処理で先行出力が抑制される）。C／C++ は
+              // 従来どおり汎用「エラー」のまま変えない。
+              api.fail("文字列型が一致しません", node, managed ? "CompileError" : undefined);
             }
             return v;
           }
@@ -11318,7 +13464,11 @@ export function createCFamily({ id, name, extensions, language, library = null }
             if (managed && v === null)
               api.fail(`null を 'bool' へ変換できません（CS0037：null 非許容の値型です）`, node, "CompileError");
             if (managed && typeof v !== "boolean")
-              api.fail("bool型が必要です", node);
+              // RG-1582（修正バッチ123）：本分岐は managed 専用であり、
+              // C# では CS0029 のコンパイルエラーに相当するため
+              // CompileError と分類する（先行出力は RG-1578 の後処理で
+              // 抑制される）。
+              api.fail("bool型が必要です", node, "CompileError");
             // 第5試行で是正：C／C++ の bool 変換は「0 でない」ことであり
             // NaN も真になる（g++ 実測：bool b = 0.0/0.0 は true、代入も
             // 同じ）。JS の Boolean は NaN を偽にするため、数値は !== 0
@@ -11378,8 +13528,24 @@ export function createCFamily({ id, name, extensions, language, library = null }
                   x?.k === "literal" && typeof x.value === "number"
                     ? "int"
                     : null;
-                const lt = l || plain(el.a),
-                  rt = r || plain(el.b);
+                // 修正バッチ129（RG-1595）：相手側が接尾辞形でなくても、
+                // 定数整数式と確定する形（(short)1 や -1 等）は typeOf
+                // で型を補う。従来は片側の型が引けないと式全体を
+                // null（対象外）に落としており、(uint)65 + -1 や
+                // (uint)65 + (short)1（実型 long）の代入が sbyte／
+                // byte／ushort／uint 目標へ虚偽受理されていた。定数
+                // 式でない相手（変数等）は従来どおり対象外のまま。
+                const typed = (x, own) => {
+                  if (own) return own;
+                  const p = plain(x);
+                  if (p) return p;
+                  if (!isConstantIntegerExpr(x)) return null;
+                  let t = null;
+                  try { t = typeOf(x, s); } catch { t = null; }
+                  return ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char"].includes(t) ? t : null;
+                };
+                const lt = typed(el.a, l),
+                  rt = typed(el.b, r);
                 // XPARSE-R15-04（修正バッチ58）：シフト式の結果型は
                 // 左被演算子の昇格型だけで決まる（typeOf 側と同規則）。
                 // 二項昇格で導くと uint << int が long に化け、宣言の
@@ -11388,7 +13554,17 @@ export function createCFamily({ id, name, extensions, language, library = null }
                   return ["byte", "sbyte", "short", "ushort", "char"].includes(lt)
                     ? "int"
                     : lt;
-                return lt && rt ? arithmeticType(lt, rt, s) : null;
+                // 修正バッチ129（RG-1595）：結果型は評価側の typeOf と
+                // 同じ csBinaryType で導く。uint と int 定数式の混合は、
+                // int 側が uint の範囲（0〜4294967295）に収まる定数
+                // なら実 C# では uint 演算になる（実 Roslyn csc
+                // 8.0.428 実測：(uint)65 + 0 の型は uint であり uint
+                // 宣言・代入を受理し、(uint)4294967295 + 1 は uint の
+                // 定数オーバーフロー CS0220、(uint)65 + -1 は long へ
+                // 昇格する）。従来は arithmeticType の一律昇格
+                // （uint＋int→long）で型を導いていたため、uint 目標
+                // への宣言・代入が虚偽の CS0266 になっていた。
+                return lt && rt ? csBinaryType(el.a, lt, el.b, rt, s) : null;
               }
               return null;
             };
@@ -11432,7 +13608,13 @@ export function createCFamily({ id, name, extensions, language, library = null }
             typeof v === "number" &&
             ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char", "float", "double"].includes(type)
           ) {
-            const rhsType = typeOf(node.value, s);
+            // 修正バッチ133（RG-1605）：右辺に TimeSpan÷TimeSpan を含む
+            // 形は結果型 double を解決器で引く（汎用 typeOf の "int"
+            // 倒れでは int += (TS/TS) 等が虚偽受理されていた。実 csc
+            // は CS0266）。含まない形は従来どおり typeOf。
+            const rhsType = containsTsDiv133(node.value)
+              ? (resolveSrc133(node.value) ?? typeOf(node.value, s))
+              : typeOf(node.value, s);
             const implicitTo = {
               sbyte: ["short", "int", "long", "float", "double", "decimal"],
               byte: ["short", "ushort", "int", "uint", "long", "ulong", "float", "double", "decimal"],
@@ -11507,6 +13689,44 @@ export function createCFamily({ id, name, extensions, language, library = null }
               if (srcTC === "double" || srcTC === "float")
                 api.fail(
                   `${srcTC} から char への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                  node,
+                  "CompileError",
+                );
+              // 修正バッチ125（RG-1587）：char への暗黙の定数式変換は
+              // 実 csc に存在しない（int 定数→sbyte／byte／short／
+              // ushort／uint／ulong のみが対象で char は対象外。実
+              // Roslyn csc 8.0.428 実測で宣言・代入の全形 CS0266）。
+              // 従来はバッチ80の検査が double／float だけを対象とし、
+              // 範囲内の整数値が下の値形判定で文字コードとして受理
+              // されていた。変換元の静的型が char 以外の整数系なら
+              // CS0266 で止める。静的型が解決できない場合も、構文的
+              // に整数定数式と確定する形（(byte)65 等のキャスト包み
+              // を含む）は int 定数として同じく止める（(char)65 や
+              // char.MaxValue は静的型が char のため対象外）。配列
+              // 初期化子の要素位置（node.array）はバッチ13で確定した
+              // モデル規則のピン（fix69／fix70 のテストで保持）が
+              // 同じ cast を通るため、対象外として従来どおり通す。
+              // out 宣言の合成既定値（node.syntheticDefault）も
+              // ユーザーの定数式ではないため対象外とする。
+              if (
+                node?.array !== true &&
+                node?.syntheticDefault !== true &&
+                ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong"].includes(srcTC)
+              )
+                api.fail(
+                  `${srcTC} から char への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
+                  node,
+                  "CompileError",
+                );
+              if (
+                node?.array !== true &&
+                node?.syntheticDefault !== true &&
+                !srcTC &&
+                isConstantIntegerExpr(node.value) &&
+                constIntExprValue(node.value) !== null
+              )
+                api.fail(
+                  `int から char への暗黙の変換はできません（CS0266：明示キャストが必要です）`,
                   node,
                   "CompileError",
                 );
@@ -11591,7 +13811,12 @@ export function createCFamily({ id, name, extensions, language, library = null }
             ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "decimal", "char", "bool", "DateTime", "TimeSpan"].includes(type)
           )
             api.fail(`null を '${type}' へ変換できません（CS0037：null 非許容の値型です）`, node, "CompileError");
-          if (typeof v !== "number") api.fail("数値型が一致しません", node);
+          // RG-1582（修正バッチ123）：C# では数値型への変換不能は
+          // CS0029／CS0030 系のコンパイルエラーであり実行は起きない
+          // ため、managed の場合のみ CompileError と分類する
+          // （RG-1578 の後処理で先行出力が抑制される）。C／C++ は
+          // 従来どおり汎用「エラー」のまま変えない。
+          if (typeof v !== "number") api.fail("数値型が一致しません", node, managed ? "CompileError" : undefined);
           if (["float", "double"].includes(type)) {
             const converted = type === "float" ? Math.fround(v) : v;
             if (!managed && Number.isFinite(v) && !Number.isFinite(converted)) api.fail("浮動小数点変換が型の範囲外です", node, "未定義動作");
@@ -24704,6 +26929,24 @@ export function createCFamily({ id, name, extensions, language, library = null }
                       )
                     )
                       api.fail("配列型が一致しません", n, "CompileError");
+                    // 修正バッチ131（RG-1599）：未確定値の格納経路でも、
+                    // 変換元の静的型がスカラーと確定する形（long／ulong
+                    // メンバー定数等）は配列型とは両立しないため同じ
+                    // 文言で止める（従来はメンバー形というだけで素通り
+                    // し、スカラー未確定値が配列変数へ格納されていた）。
+                    // 呼び出し・構築形は高度側の静的型がスカラーと
+                    // 確定する場合だけを対象とし、typeOf の int 倒れ
+                    // には委ねない。
+                    {
+                      let advT131 = null;
+                      try { advT131 = n.value ? advancedExprTypeOf(n.value, s, typeOf, callName) : null; } catch { advT131 = null; }
+                      const scalarKnown131 =
+                        (typeof advT131 === "string" && advT131 && !/\[\,*\]$/.test(advT131.replace(/^System\./, ""))) ||
+                        (["member", "ternary"].includes(n.value?.k) &&
+                          typeof initType === "string" && initType && !initType.endsWith("[]"));
+                      if (scalarKnown131)
+                        api.fail("配列型が一致しません", n, "CompileError");
+                    }
                     s.vars[n.name] = v;
                     allocate(s, n.name, v, n.type);
                     s.types[n.name] = type;
@@ -26030,9 +28273,14 @@ export function createCFamily({ id, name, extensions, language, library = null }
                 // ロー）でエラーにする（実測）。従来は s.checked しか
                 // 見ておらず、既定文脈の定数形を無言で折り返していた。
                 // unchecked 文脈の定数形と、変数等の非定数形は従来
-                // どおり折り返す（-int.MinValue のピンも非定数形と
-                // して維持される。int.MinValue はメンバー参照のため
-                // isConstantIntegerExpr の対象外）。
+                // どおり折り返す。
+                // RG-1571（修正バッチ119・cs119）裁定：int.MinValue は
+                // メンバー定数であり定数式（実 Roslyn csc 8.0.428 実測
+                // で -int.MinValue は既定／checked 文脈とも CS0220）。
+                // 従来の「メンバー参照のため対象外」という分類と、
+                // それに基づく CS-R10-03／R13-01 のピン（既定で
+                // -2147483648 を返す）は実測と矛盾するため、RG-1571 で
+                // 上書きする（ピンの付け替えは各テスト側に明記）。
                 // XPARSE-R15-05（修正バッチ58）：定数式の単項否定
                 // オーバーフローは実 csc では CS0220（コンパイル時
                 // エラー）であり、「整数への変換」という帰属も誤り。
@@ -27137,6 +29385,22 @@ export function createCFamily({ id, name, extensions, language, library = null }
                 return { handled: true, value: -1 };
             }
             if (managed && a.k === "member") {
+              // 修正バッチ131（RG-1597(b)）：System. 修飾つき静的
+              // フィールド／プロパティ参照（非呼び出し）は実 csc が
+              // 受理する正当な形だが、従来はこの読み取りフックが
+              // 単一セグメント形（Math.PI 等）しか処理せず、連鎖形は
+              // 共有エンジンが var "System" を読んで NameError
+              // 「未定義の名前：System」になり、先行出力まで抑制
+              // されていた。呼び出し経路（call の XPARSE-R13-04）が
+              // 既知のフレームワーク型について System. 接頭辞を落と
+              // すのと同旨で、メンバー読み取りでも接頭辞を落とした
+              // 等価形（stripSystemPrefix131）を読み直して同一の
+              // 結果を返す。対象の画定は同ヘルパーのコメント参照。
+              {
+                const equiv131 = stripSystemPrefix131(a, s);
+                if (equiv131)
+                  return { handled: true, value: api.read(equiv131, s) };
+              }
               if (a.target.k === "var") {
                 const key = a.target.name + "." + a.name,
                   statics = {
@@ -27732,7 +29996,7 @@ export function createCFamily({ id, name, extensions, language, library = null }
               }
               // R29-N20：書き込み側も読み取りと同じ添字形の照合を行う
               // （矩形への a[0][1]／a[1]、ジャグへの a[0,1] は CS0022）。
-              csCheckIndex(a, s, api, node);
+              csCheckIndex(a, s, api, node, true);
               // R28-N19：a[1,1]（矩形）／a[0][1]（ジャグ連鎖）の書き込み
               // にも対応する。対象の入れ子配列を全添字でたどり、最後の
               // 添字の位置へ要素型で cast して書き込む。ジャグの行代入
@@ -28889,10 +31153,20 @@ export function createCFamily({ id, name, extensions, language, library = null }
               } else if (divConst && s.checkMode === "unchecked") {
                 result = a;
               } else
+                // RG-1582（修正バッチ123）：定数形の除算（既定／checked
+                // 文脈）は実 csc では CS0220 のコンパイルエラーであり
+                // 実行自体が起きないため、CompileError として分類する
+                // （RG-1578 の後処理で先行出力が抑制される）。非定数形は
+                // 従来どおり実行時 OverflowException（実 .NET 8.0.428
+                // 実測で一致）。C／C++ は従来どおり未定義動作。
                 api.fail(
                   "整数除算のオーバーフロー",
                   node,
-                  managed ? "OverflowException" : "未定義動作",
+                  managed
+                    ? divConst && op === "/"
+                      ? "CompileError"
+                      : "OverflowException"
+                    : "未定義動作",
                 );
             }
             if (type === "float") {
@@ -30729,6 +33003,183 @@ export function createCFamily({ id, name, extensions, language, library = null }
           }
         if (result.error?.message)
           result.error.message = translateEofMessage(result.error.message);
+        // RG-1582（修正バッチ123）：静的走査で定数整数の 0 除算・
+        // 0 剰余が見つかり、評価段が CompileError を検出しなかった
+        // パス（到達不能枝＝エラーなしで完了／評価順序で実行時例外が
+        // 先行）は、実 csc では CS0020 でコンパイル拒否され実行自体が
+        // 起きないため、エラーを CompileError へ寄せて出力を抑制する
+        // （後段の RG-1578／RG-1582 抑制でトレースの出力手順も除去
+        // される）。評価段が既に CompileError を検出したパスは従来の
+        // 提示形を保持するため対象外。
+        if (managed && constDivZero1582 && result.paths)
+          for (const p of result.paths) {
+            if (p.error?.category === "CompileError") continue;
+            p.error = {
+              line: constDivZero1582.line ?? 1,
+              message: "整数の0除算です",
+              category: "CompileError",
+            };
+            p.halt = true;
+            if (p.trace) {
+              p.trace = p.trace.filter((tr) => tr.kind !== "error");
+              p.trace.push({
+                line: constDivZero1582.line ?? 1,
+                text: "整数の0除算です",
+                category: "CompileError",
+                kind: "error",
+                refs: [],
+              });
+            }
+          }
+        // RG-1585／RG-1586（修正バッチ125）：静的走査で記録した診断を
+        // 後処理で寄せる。適用範囲は意図的に限定する：(1) エラーの
+        // 無いパス（未実行枝の診断漏れ＝正常完了の捏造提示が対象）
+        // と、(2) decimal 定数 0 除算の診断がある場合の
+        // DivideByZeroException パス（実行時例外への誤分類が対象）、
+        // (3) 静的診断が記録された場合の未確認パス（RG-1582 残件
+        // C23 の解消。修正バッチ125 の統括裁定で採用）。(3) のキーは
+        // カテゴリ／文面ではなく検出された定数式そのものであり、
+        // オーバーフローする定数式を持たない正常プログラム（long
+        // 最大値リテラル単体等）では診断が記録されないため未確認
+        // 提示は従来どおり保持される。評価段が既に立てた
+        // CompileError／NameError／SyntaxError／汎用エラー／
+        // OverflowException 等のパスは従来の提示形を保持する
+        // （RG-1582 の保持ピン：T04 の NameError 分類と RG-1531
+        // HOLD の OverflowException は不変。T07 の汎用エラーは
+        // 修正バッチ127で限定キー版を採用し、下記の第4分岐でのみ
+        // CompileError へ寄せる）。
+        // 修正バッチ127（RG-1582 残件 T07・限定キー版を統括裁定で
+        // 採用）：汎用エラーパスのうち、呼び出し評価の最終フォール
+        // バック（「この関数は説明に対応していません：＜名前＞」）が
+        // 立てたものだけを対象に、静的走査の name 診断（「未定義の
+        // 名前：＜名前＞」）と名前が完全一致する場合に限り
+        // CompileError へ寄せる。キーはカテゴリでも文面の種類でも
+        // なく診断対象の名前そのものであり、C23 採用分と同じ検出
+        // キー方式。実 csc が受理する定義形（ローカル関数・メソッド・
+        // デリゲート・using static）はパーサが全て未対応で弾くため
+        // パス自体が生成されず、フォールバックへ到達する裸呼び出しは
+        // 未定義名（実 csc CS0103）か、name 診断の記録されない型名
+        // 呼び出し（実 csc CS1955・本分岐の対象外）だけであることを
+        // 全59形の列挙で確認済み。名前が一致しない汎用エラーは従来
+        // どおり保持される。
+        const t07NameKey127 = (err, diag) => {
+          if (!diag || diag.kind !== "name" || typeof err?.message !== "string")
+            return false;
+          const m = /^未定義の名前：(.+)$/.exec(diag.message || "");
+          return !!m && err.message === `この関数は説明に対応していません：${m[1]}`;
+        };
+        if (managed && staticDiagRec1585 && result.paths)
+          for (const p of result.paths) {
+            const cat = p.error?.category;
+            const useDiag = !p.error
+              ? staticDiagRec1585.diag
+              : cat === "DivideByZeroException"
+                ? staticDiagRec1585.decDiv
+                : cat === "未確認"
+                  ? staticDiagRec1585.diag
+                  : cat === "エラー" && t07NameKey127(p.error, staticDiagRec1585.diag)
+                    ? staticDiagRec1585.diag
+                    : null;
+            if (!useDiag) continue;
+            p.error = {
+              line: useDiag.node.line ?? 1,
+              message: useDiag.message,
+              category: "CompileError",
+            };
+            p.halt = true;
+            if (p.trace) {
+              p.trace = p.trace.filter((tr) => tr.kind !== "error");
+              p.trace.push({
+                line: useDiag.node.line ?? 1,
+                text: useDiag.message,
+                category: "CompileError",
+                kind: "error",
+                refs: [],
+              });
+            }
+          }
+        // RG-1610（修正バッチ135）：静的走査で記録した「int 定数式で
+        // 初期化された char 変数への TimeSpan÷TimeSpan 代入」形では、
+        // 評価段のエラーが RG-1587 の初期化子診断（int から charへの
+        // CS0266）である場合に限り、提示を代入側の診断（double から
+        // char への CS0266、実 csc 8.0.428 が同一プログラムに報告
+        // する第2の診断）へ寄せる。カテゴリ・番号は不変で、出力抑制
+        // （RG-1578）はこの後の後処理が従来どおり担う。
+        if (managed && rg1610Diag135 && result.paths)
+          for (const p of result.paths) {
+            if (
+              p.error?.category === "CompileError" &&
+              p.error.message ===
+                "int から char への暗黙の変換はできません（CS0266：明示キャストが必要です）"
+            ) {
+              const msg1610 =
+                "double から char への暗黙の変換はできません（CS0266：明示キャストが必要です）";
+              p.error = {
+                line: rg1610Diag135.node.line ?? p.error.line ?? 1,
+                message: msg1610,
+                category: "CompileError",
+              };
+              p.halt = true;
+              if (p.trace) {
+                p.trace = p.trace.filter((tr) => tr.kind !== "error");
+                p.trace.push({
+                  line: rg1610Diag135.node.line ?? 1,
+                  text: msg1610,
+                  category: "CompileError",
+                  kind: "error",
+                  refs: [],
+                });
+              }
+            }
+          }
+        // RG-1578（修正バッチ121）：C# で評価段に category "CompileError"
+        // のエラーが立つプログラムは、実 csc ではコンパイル拒否となり
+        // 実行自体が起きないため、出力は存在しない。共有エンジンの
+        // 文単位実行は先行文の出力を保持したまま停止するため、定数式
+        // エラー（CS0020／CS0220 等）・定数キャスト（CS0221）・
+        // CS0136・CS0019 など評価段で検出されるコンパイルエラーでは
+        // 先行文の出力が捏造として提示されていた。当該パスの出力を
+        // 全て抑制し、実 csc の「実行なし」に一致させる。実行時例外
+        // （DivideByZeroException／OverflowException／
+        // IndexOutOfRangeException／NullReferenceException 等）は実
+        // 挙動でも先行出力が存在するため保持する（不変）。エラーの
+        // 種別・文面自体は変更しない。
+        if (managed && result.paths)
+          for (const p of result.paths)
+            if (p.error?.category === "CompileError") p.outputs = [];
+        // RG-1582（修正バッチ123）：C# では未定義名（CS0103）と
+        // 同一スコープ再宣言（CS0128）もコンパイルエラーであり実行は
+        // 起きないが、共有エンジン由来のカテゴリは NameError／
+        // SyntaxError のため RG-1578 の抑制が届かず先行出力が残って
+        // いた。カテゴリ・文面自体は共有エンジンと他言語の表示に
+        // 使われるため変更せず（RG-1553 の領域）、managed の場合のみ
+        // 出力抑制の対象に加える。C# に実行時の NameError／SyntaxError
+        // は存在しないため、実行時例外形の保持とは衝突しない。
+        // あわせて、抑制したパスのトレース（手順表示）からは出力手順
+        // のステップ（「標準出力へ出します：…」）だけを取り除く。
+        // 出力欄が空なのに手順表示だけが実行されなかった出力を主張
+        // すると、学習者が「出力された」と誤信する（トレース残存の
+        // 裁定：抑制する）。宣言等の読み取り手順と末尾のエラー手順は
+        // モデルの読み取り過程の説明として残す。実行時例外形では
+        // 出力は実在するためトレースも従来どおり保持する。
+        if (managed && result.paths)
+          for (const p of result.paths)
+            if (
+              ["CompileError", "NameError", "SyntaxError"].includes(
+                p.error?.category,
+              )
+            ) {
+              p.outputs = [];
+              if (p.trace)
+                p.trace = p.trace.filter(
+                  (tr) =>
+                    !(
+                      tr.kind === "step" &&
+                      typeof tr.text === "string" &&
+                      tr.text.startsWith("標準出力へ出します")
+                    ),
+                );
+            }
         if (result.paths) {
           // User-defined names (C# class names and their field names) can
           // never be reference entries, so they must not leak into trace

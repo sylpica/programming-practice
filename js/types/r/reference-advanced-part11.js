@@ -831,7 +831,7 @@ export const referenceAdvanced = [
   "name": "corresp",
   "category": "MASSパッケージ",
   "syntax": "corresp(x, ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -840,7 +840,7 @@ export const referenceAdvanced = [
   "name": "corresp.xtabs",
   "category": "MASSパッケージ",
   "syntax": "corresp.xtabs(x, ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -849,7 +849,7 @@ export const referenceAdvanced = [
   "name": "corresp.data.frame",
   "category": "MASSパッケージ",
   "syntax": "corresp.data.frame(x, ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -858,7 +858,7 @@ export const referenceAdvanced = [
   "name": "corresp.default",
   "category": "MASSパッケージ",
   "syntax": "corresp.default(x, ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -867,7 +867,7 @@ export const referenceAdvanced = [
   "name": "corresp.factor",
   "category": "MASSパッケージ",
   "syntax": "corresp.factor(x, y, ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -876,7 +876,7 @@ export const referenceAdvanced = [
   "name": "corresp.formula",
   "category": "MASSパッケージ",
   "syntax": "corresp.formula(formula, data = parent.frame(), ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -885,7 +885,7 @@ export const referenceAdvanced = [
   "name": "corresp.matrix",
   "category": "MASSパッケージ",
   "syntax": "corresp.matrix(x, nf = 1, ...)",
-  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "コレスポンデンス分析（対応分析）を行います。【未対応の理由】二元分割表の対応分析（主正準相関と行・列スコアの計算）を必要とし、その計算が未実装のため",
   "example": "(ct <- corresp(~ Age + Eth, data = quine))\nplot(ct)\ncorresp(caith)",
   "caution": "",
   "status": "unsupported"
@@ -984,7 +984,7 @@ export const referenceAdvanced = [
   "name": "print.glm.dose",
   "category": "MASSパッケージ",
   "syntax": "print.glm.dose(x, ...)",
-  "description": "glm の結果から有効用量（ED50 等）を計算します。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "glm の結果から有効用量（ED50 等）を計算します。【未対応の理由】glm.dose オブジェクト（dose.p による二項アッセイモデルの用量予測の結果）を前提とするため",
   "example": "ldose <- rep(0:5, 2)\nnumdead <- c(1, 4, 9, 13, 18, 20, 0, 2, 6, 10, 12, 16)\nsex <- factor(rep(c(\"M\", \"F\"), c(6, 6)))",
   "caution": "",
   "status": "unsupported"
@@ -1236,7 +1236,7 @@ export const referenceAdvanced = [
   "name": "print.gamma.shape",
   "category": "MASSパッケージ",
   "syntax": "print.gamma.shape(x, ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Estimate the Shape Parameter of the Gamma Distribution in a GLM Fit」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Estimate the Shape Parameter of the Gamma Distribution in a GLM Fit」です。【未対応の理由】gamma.shape オブジェクト（GLM 適合に対するガンマ分布の形状パラメータの最尤推定の結果）を前提とするため",
   "example": "print.gamma.shape(x)",
   "caution": "",
   "status": "unsupported"
@@ -1479,7 +1479,7 @@ export const referenceAdvanced = [
   "name": "print.lda",
   "category": "MASSパッケージ",
   "syntax": "print.lda(x, ...)",
-  "description": "「Linear Discriminant Analysis」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Linear Discriminant Analysis」に関する 表示を行う S3 メソッドです。【未対応の理由】lda オブジェクト（線形判別分析の適合結果）を前提とするため",
   "example": "Iris <- data.frame(rbind(iris3[,,1], iris3[,,2], iris3[,,3]),\n                   Sp = rep(c(\"s\",\"c\",\"v\"), rep(50,3)))\ntrain <- sample(1:150, 75)",
   "caution": "",
   "status": "unsupported"
@@ -1542,7 +1542,7 @@ export const referenceAdvanced = [
   "name": "print.ridgelm",
   "category": "MASSパッケージ",
   "syntax": "print.ridgelm(x, ...)",
-  "description": "「Ridge Regression」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Ridge Regression」に関する 表示を行う S3 メソッドです。【未対応の理由】ridgelm オブジェクト（リッジ回帰の適合結果）を前提とするため",
   "example": "longley # not the same as the S-PLUS dataset\nnames(longley)[1] <- \"y\"\nlm.ridge(y ~ ., longley)",
   "caution": "",
   "status": "unsupported"
@@ -1713,7 +1713,7 @@ export const referenceAdvanced = [
   "name": "print.mca",
   "category": "MASSパッケージ",
   "syntax": "print.mca(x, ...)",
-  "description": "「Multiple Correspondence Analysis」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Multiple Correspondence Analysis」に関する 表示を行う S3 メソッドです。【未対応の理由】mca オブジェクト（多重対応分析の結果）を前提とするため",
   "example": "farms.mca <- mca(farms, abbrev=TRUE)\nfarms.mca\nplot(farms.mca)",
   "caution": "",
   "status": "unsupported"
@@ -1893,7 +1893,7 @@ export const referenceAdvanced = [
   "name": "plot.mca",
   "category": "MASSパッケージ",
   "syntax": "plot.mca(x, rows = TRUE, col, cex = par(\"cex\"), ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Plot Method for Objects of Class 'mca'」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Plot Method for Objects of Class 'mca'」です。【未対応の理由】mca オブジェクト（多重対応分析の結果）を前提とするため",
   "example": "plot(mca(farms, abbrev = TRUE))",
   "caution": "",
   "status": "unsupported"
@@ -1938,7 +1938,7 @@ export const referenceAdvanced = [
   "name": "predict.mca",
   "category": "MASSパッケージ",
   "syntax": "predict.mca(object, newdata, type = c(\"row\", \"factor\"), ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Predict Method for Class 'mca'」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Predict Method for Class 'mca'」です。【未対応の理由】mca オブジェクト（多重対応分析の結果）を前提とするため",
   "example": "predict.mca(object)",
   "caution": "",
   "status": "unsupported"
@@ -2010,7 +2010,7 @@ export const referenceAdvanced = [
   "name": "print.qda",
   "category": "MASSパッケージ",
   "syntax": "print.qda(x, ...)",
-  "description": "「Quadratic Discriminant Analysis」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Quadratic Discriminant Analysis」に関する 表示を行う S3 メソッドです。【未対応の理由】qda オブジェクト（二次判別分析の適合結果）を前提とするため",
   "example": "tr <- sample(1:50, 25)\ntrain <- rbind(iris3[tr,,1], iris3[tr,,2], iris3[tr,,3])\ntest <- rbind(iris3[-tr,,1], iris3[-tr,,2], iris3[-tr,,3])",
   "caution": "",
   "status": "unsupported"
@@ -2037,7 +2037,7 @@ export const referenceAdvanced = [
   "name": ".rat",
   "category": "MASSパッケージ",
   "syntax": ".rat(x, cycles = 10, max.denominator = 2000)",
-  "description": "MASS パッケージの関数で、公式見出しは「Rational Approximation」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Rational Approximation」です。【未対応の理由】連分数法による有理近似の計算を必要とし、その計算が未実装のため",
   "example": "X <- matrix(runif(25), 5, 5)\nzapsmall(solve(X, X/5)) # print near-zeroes as zero\nrational(solve(X, X/5))",
   "caution": "",
   "status": "unsupported"
@@ -2091,7 +2091,7 @@ export const referenceAdvanced = [
   "name": "print.rlm",
   "category": "MASSパッケージ",
   "syntax": "print.rlm(x, ...)",
-  "description": "「Robust Fitting of Linear Models」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Robust Fitting of Linear Models」に関する 表示を行う S3 メソッドです。【未対応の理由】rlm オブジェクト（ロバスト線形モデルの適合結果）を前提とするため",
   "example": "summary(rlm(stack.loss ~ ., stackloss))\nrlm(stack.loss ~ ., stackloss, psi = psi.hampel, init = \"lts\")\nrlm(stack.loss ~ ., stackloss, psi = psi.bisquare)",
   "caution": "",
   "status": "unsupported"
@@ -2145,7 +2145,7 @@ export const referenceAdvanced = [
   "name": "print.rms.curv",
   "category": "MASSパッケージ",
   "syntax": "print.rms.curv(x, ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Relative Curvature Measures for Non-Linear Regression」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Relative Curvature Measures for Non-Linear Regression」です。【未対応の理由】rms.curv オブジェクト（非線形回帰の相対曲率の計算結果）を前提とするため",
   "example": "mmcurve <- deriv3(~ Vm * conc/(K + conc), c(\"Vm\", \"K\"),\n                  function(Vm, K, conc) NULL)\nTreated <- Puromycin[Puromycin$state == \"treated\", ]",
   "caution": "",
   "status": "unsupported"
@@ -2325,7 +2325,7 @@ export const referenceAdvanced = [
   "name": "print.summary.loglm",
   "category": "MASSパッケージ",
   "syntax": "print.summary.loglm(x, ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Summary Method Function for Objects of Class 'loglm'」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Summary Method Function for Objects of Class 'loglm'」です。【未対応の理由】summary.loglm オブジェクト（loglm 適合結果の要約）を前提とするため",
   "example": "print.summary.loglm(x)",
   "caution": "",
   "status": "unsupported"
@@ -2343,7 +2343,7 @@ export const referenceAdvanced = [
   "name": "print.summary.negbin",
   "category": "MASSパッケージ",
   "syntax": "print.summary.negbin(x, ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Summary Method Function for Objects of Class 'negbin'」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Summary Method Function for Objects of Class 'negbin'」です。【未対応の理由】summary.negbin オブジェクト（negbin 適合結果の要約）を前提とするため",
   "example": "summary(glm.nb(Days ~ Eth*Age*Lrn*Sex, quine, link = log))",
   "caution": "",
   "status": "unsupported"
@@ -2361,7 +2361,7 @@ export const referenceAdvanced = [
   "name": "print.summary.rlm",
   "category": "MASSパッケージ",
   "syntax": "print.summary.rlm(x, digits = max(3, .Options$digits - 3), ...)",
-  "description": "MASS パッケージの関数で、公式見出しは「Summary Method for Robust Linear Models」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "MASS パッケージの関数で、公式見出しは「Summary Method for Robust Linear Models」です。【未対応の理由】summary.rlm オブジェクト（rlm 適合結果の要約）を前提とするため",
   "example": "summary(rlm(calls ~ year, data = phones, maxit = 50))",
   "caution": "",
   "status": "unsupported"
@@ -2784,7 +2784,7 @@ export const referenceAdvanced = [
   "name": "ppregion",
   "category": "spatialパッケージ",
   "syntax": "ppregion(xl = 0, xu = 1, yl = 0, yu = 1)",
-  "description": "spatial パッケージの関数で、公式見出しは「Set Domain for Spatial Point Pattern Analyses」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "spatial パッケージの関数で、公式見出しは「Set Domain for Spatial Point Pattern Analyses」です。【未対応の理由】空間点過程解析の矩形ドメイン（領域）の状態を設定する関数で、その状態保持の機構が値モデルにないため",
   "example": "ppregion(xl)",
   "caution": "",
   "status": "unsupported"
@@ -2946,7 +2946,7 @@ export const referenceAdvanced = [
   "name": "print.multinom",
   "category": "nnetパッケージ",
   "syntax": "print.multinom(x, ...)",
-  "description": "「Fit Multinomial Log-linear Models」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Fit Multinomial Log-linear Models」に関する 表示を行う S3 メソッドです。【未対応の理由】multinom オブジェクト（多項ログ線形モデルの適合結果）を前提とするため",
   "example": "oc <- options(contrasts = c(\"contr.treatment\", \"contr.poly\"))\nexample(birthwt)\n(bwt.mu <- multinom(low ~ ., bwt))",
   "caution": "",
   "status": "unsupported"
@@ -2964,7 +2964,7 @@ export const referenceAdvanced = [
   "name": "print.summary.multinom",
   "category": "nnetパッケージ",
   "syntax": "print.summary.multinom(x, digits = x$digits, ...)",
-  "description": "多項ロジットモデル（ニューラルネットワーク形式）を当てはめます。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "多項ロジットモデル（ニューラルネットワーク形式）を当てはめます。【未対応の理由】summary.multinom オブジェクト（multinom 適合結果の要約）を前提とするため",
   "example": "oc <- options(contrasts = c(\"contr.treatment\", \"contr.poly\"))\nexample(birthwt)\n(bwt.mu <- multinom(low ~ ., bwt))",
   "caution": "",
   "status": "unsupported"
@@ -3072,7 +3072,7 @@ export const referenceAdvanced = [
   "name": "print.nnet",
   "category": "nnetパッケージ",
   "syntax": "print.nnet(x, ...)",
-  "description": "「Fit Neural Networks」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Fit Neural Networks」に関する 表示を行う S3 メソッドです。【未対応の理由】nnet オブジェクト（ニューラルネットワークの適合結果）を前提とするため",
   "example": "ir <- rbind(iris3[,,1],iris3[,,2],iris3[,,3])\ntargets <- class.ind( c(rep(\"s\", 50), rep(\"c\", 50), rep(\"v\", 50)) )\nsamp <- c(sample(1:50,25), sample(51:100,25), sample(101:150,25))",
   "caution": "",
   "status": "unsupported"
@@ -3090,7 +3090,7 @@ export const referenceAdvanced = [
   "name": "print.summary.nnet",
   "category": "nnetパッケージ",
   "syntax": "print.summary.nnet(x, ...)",
-  "description": "単一隠れ層のニューラルネットワークを当てはめます。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "単一隠れ層のニューラルネットワークを当てはめます。【未対応の理由】summary.nnet オブジェクト（nnet 適合結果の要約）を前提とするため",
   "example": "ir <- rbind(iris3[,,1],iris3[,,2],iris3[,,3])\ntargets <- class.ind( c(rep(\"s\", 50), rep(\"c\", 50), rep(\"v\", 50)) )\nsamp <- c(sample(1:50,25), sample(51:100,25), sample(101:150,25))",
   "caution": "",
   "status": "unsupported"
@@ -3396,7 +3396,7 @@ export const referenceAdvanced = [
   "name": "print.rpart",
   "category": "rpartパッケージ",
   "syntax": "print.rpart(x, minlength = 0L, spaces = 2L, cp, digits = getOption(\"digits\"), nsmall = min(20, digits), ...)",
-  "description": "rpart パッケージの関数で、公式見出しは「Print an Rpart Object」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "rpart パッケージの関数で、公式見出しは「Print an Rpart Object」です。【未対応の理由】rpart オブジェクト（再帰分割・回帰木の適合結果）を前提とするため",
   "example": "z.auto <- rpart(Mileage ~ Weight, car.test.frame)\nz.auto",
   "caution": "",
   "status": "unsupported"
@@ -5124,7 +5124,7 @@ export const referenceAdvanced = [
   "name": "print.boot",
   "category": "bootパッケージ",
   "syntax": "print.boot(x, digits = getOption(\"digits\"), index = 1L:ncol(boot.out$t), ...)",
-  "description": "boot パッケージの関数で、公式見出しは「Print a Summary of a Bootstrap Object」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "boot パッケージの関数で、公式見出しは「Print a Summary of a Bootstrap Object」です。【未対応の理由】boot オブジェクト（ブートストラップ結果）を前提とするため",
   "example": "print.boot(x)",
   "caution": "",
   "status": "unsupported"
@@ -5133,7 +5133,7 @@ export const referenceAdvanced = [
   "name": "print.bootci",
   "category": "bootパッケージ",
   "syntax": "print.bootci(x, hinv = NULL, ...)",
-  "description": "boot パッケージの関数で、公式見出しは「Print Bootstrap Confidence Intervals」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "boot パッケージの関数で、公式見出しは「Print Bootstrap Confidence Intervals」です。【未対応の理由】bootci オブジェクト（boot.ci が返すブートストラップ信頼区間の結果）を前提とするため",
   "example": "print.bootci(x)",
   "caution": "",
   "status": "unsupported"
@@ -5142,7 +5142,7 @@ export const referenceAdvanced = [
   "name": "print.saddle.distn",
   "category": "bootパッケージ",
   "syntax": "print.saddle.distn(x, ...)",
-  "description": "boot パッケージの関数で、公式見出しは「Print Quantiles of Saddlepoint Approximations」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "boot パッケージの関数で、公式見出しは「Print Quantiles of Saddlepoint Approximations」です。【未対応の理由】saddle.distn オブジェクト（鞍点近似の結果）を前提とするため",
   "example": "print.saddle.distn(x)",
   "caution": "",
   "status": "unsupported"
@@ -5151,7 +5151,7 @@ export const referenceAdvanced = [
   "name": "print.simplex",
   "category": "bootパッケージ",
   "syntax": "print.simplex(x, ...)",
-  "description": "boot パッケージの関数で、公式見出しは「Print Solution to Linear Programming Problem」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "boot パッケージの関数で、公式見出しは「Print Solution to Linear Programming Problem」です。【未対応の理由】simplex オブジェクト（線形計画問題の解）を前提とするため",
   "example": "print.simplex(x)",
   "caution": "",
   "status": "unsupported"
@@ -5205,7 +5205,7 @@ export const referenceAdvanced = [
   "name": "simplex",
   "category": "bootパッケージ",
   "syntax": "simplex(a, A1 = NULL, b1 = NULL, A2 = NULL, b2 = NULL, A3 = NULL, b3 = NULL, maxi = FALSE, n.iter = n + 2 * m, eps = 1e-10)",
-  "description": "線形計画法をシンプレックス法で解きます。【未対応の理由】boot オブジェクトの生成・利用を前提とし、boot() 自体が statistic としてユーザー定義関数（関数値）を必須とするため、関数値を扱えないエンジンでは再現できないため",
+  "description": "線形計画法をシンプレックス法で解きます。【未対応の理由】線形計画問題を解くソルバ（2相タブロー・シンプレックス法による最適化計算）を必要とし、その計算が未実装のため",
   "example": "enj <- c(200, 6000, 3000, -200)\nfat <- c(800, 6000, 1000, 400)\nvitx <- c(50, 3, 150, 100)",
   "caution": "",
   "status": "unsupported"
@@ -5322,7 +5322,7 @@ export const referenceAdvanced = [
   "name": "agnes",
   "category": "clusterパッケージ",
   "syntax": "agnes(x, diss = inherits(x, \"dist\"), metric = \"euclidean\", stand = FALSE, method = \"average\", par.method, keep.diss = n < 100, keep.data = !diss, trace.lev = 0)",
-  "description": "凝集型階層クラスタリング（AGNES）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "凝集型階層クラスタリング（AGNES）を行います。【未対応の理由】凝集型階層クラスタリング（AGNES）の計算を必要とし、その計算が未実装のため",
   "example": "agn1 <- agnes(votes.repub, metric = \"manhattan\", stand = TRUE)\nagn1\nplot(agn1)",
   "caution": "",
   "status": "unsupported"
@@ -5376,7 +5376,7 @@ export const referenceAdvanced = [
   "name": "clara",
   "category": "clusterパッケージ",
   "syntax": "clara(x, k, metric = c(\"euclidean\", \"manhattan\", \"jaccard\"), stand = FALSE, cluster.only = FALSE, samples = 5, sampsize = min(n, 40 + 2 * k), trace = 0, medoids.x = TRUE, keep.data = medoids.x, rngR = FALSE, pamLike = FALSE, correct.d = TRUE)",
-  "description": "大規模データ向けのクラスタリング（CLARA）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "大規模データ向けのクラスタリング（CLARA）を行います。【未対応の理由】大規模データ向けクラスタリング（CLARA：サンプリングと PAM の反復）の計算を必要とし、その計算が未実装のため",
   "example": "x <- rbind(cbind(rnorm(200,0,8), rnorm(200,0,8)),\n           cbind(rnorm(300,50,8), rnorm(300,50,8)))\nclarax <- clara(x, 2, samples=50)",
   "caution": "",
   "status": "unsupported"
@@ -5394,7 +5394,7 @@ export const referenceAdvanced = [
   "name": "clusGap",
   "category": "clusterパッケージ",
   "syntax": "clusGap(x, FUNcluster, K.max, B = 100, d.power = 1, spaceH0 = c(\"scaledPCA\", \"original\"), verbose = interactive(), ...)",
-  "description": "ギャップ統計量でクラスタ数を推定します。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "ギャップ統計量でクラスタ数を推定します。【未対応の理由】ギャップ統計量の計算（参照分布からのブートストラップ標本との比較を含む）を必要とし、その計算が未実装のため",
   "example": "(mets <- eval(formals(maxSE)$method))\nfk <- c(2,3,5,4,7,8,5,4)\nsk <- c(1,1,2,1,1,3,1,1)/2",
   "caution": "",
   "status": "unsupported"
@@ -5403,7 +5403,7 @@ export const referenceAdvanced = [
   "name": "maxSE",
   "category": "clusterパッケージ",
   "syntax": "maxSE(f, SE.f, method = c(\"firstSEmax\", \"Tibs2001SEmax\", \"globalSEmax\", \"firstmax\", \"globalmax\"), SE.factor = 1)",
-  "description": "ギャップ統計量でクラスタ数を推定します。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "ギャップ統計量でクラスタ数を推定します。【未対応の理由】ギャップ統計量の標準誤差に基づく maxSE 規則の計算を必要とし、その計算が未実装のため",
   "example": "(mets <- eval(formals(maxSE)$method))\nfk <- c(2,3,5,4,7,8,5,4)\nsk <- c(1,1,2,1,1,3,1,1)/2",
   "caution": "",
   "status": "unsupported"
@@ -5412,7 +5412,7 @@ export const referenceAdvanced = [
   "name": "print.clusGap",
   "category": "clusterパッケージ",
   "syntax": "print.clusGap(x, method = \"firstSEmax\", SE.factor = 1, ...)",
-  "description": "「Gap Statistic for Estimating the Number of Clusters」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Gap Statistic for Estimating the Number of Clusters」に関する 表示を行う S3 メソッドです。【未対応の理由】clusGap オブジェクト（ギャップ統計量の計算結果）を前提とするため",
   "example": "(mets <- eval(formals(maxSE)$method))\nfk <- c(2,3,5,4,7,8,5,4)\nsk <- c(1,1,2,1,1,3,1,1)/2",
   "caution": "",
   "status": "unsupported"
@@ -5466,7 +5466,7 @@ export const referenceAdvanced = [
   "name": "coefHier",
   "category": "clusterパッケージ",
   "syntax": "coefHier(object)",
-  "description": "cluster パッケージの関数で、公式見出しは「Agglomerative / Divisive Coefficient for 'hclust' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Agglomerative / Divisive Coefficient for 'hclust' Objects」です。【未対応の理由】hclust オブジェクト（階層クラスタリングの結果）を前提とするため",
   "example": "aa <- agnes(agriculture)\ncoef(aa) # really just extracts aa$ac\ncoef(as.hclust(aa))# recomputes",
   "caution": "",
   "status": "unsupported"
@@ -5475,7 +5475,7 @@ export const referenceAdvanced = [
   "name": "coef.hclust",
   "category": "clusterパッケージ",
   "syntax": "coef.hclust(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Agglomerative / Divisive Coefficient for 'hclust' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Agglomerative / Divisive Coefficient for 'hclust' Objects」です。【未対応の理由】hclust オブジェクト（階層クラスタリングの結果）を前提とするため",
   "example": "aa <- agnes(agriculture)\ncoef(aa) # really just extracts aa$ac\ncoef(as.hclust(aa))# recomputes",
   "caution": "",
   "status": "unsupported"
@@ -5484,7 +5484,7 @@ export const referenceAdvanced = [
   "name": "coef.twins",
   "category": "clusterパッケージ",
   "syntax": "coef.twins(object, ...)",
-  "description": "「Agglomerative / Divisive Coefficient for 'hclust' Objects」に関する 係数の抽出を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Agglomerative / Divisive Coefficient for 'hclust' Objects」に関する 係数の抽出を行う S3 メソッドです。【未対応の理由】twins オブジェクト（階層クラスタリングの結果）を前提とするため",
   "example": "aa <- agnes(agriculture)\ncoef(aa) # really just extracts aa$ac\ncoef(as.hclust(aa))# recomputes",
   "caution": "",
   "status": "unsupported"
@@ -5502,7 +5502,7 @@ export const referenceAdvanced = [
   "name": "diana",
   "category": "clusterパッケージ",
   "syntax": "diana(x, diss = inherits(x, \"dist\"), metric = \"euclidean\", stand = FALSE, stop.at.k = FALSE, keep.diss = n < 100, keep.data = !diss, trace.lev = 0)",
-  "description": "分割型階層クラスタリング（DIANA）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "分割型階層クラスタリング（DIANA）を行います。【未対応の理由】分割型階層クラスタリング（DIANA）の計算を必要とし、その計算が未実装のため",
   "example": "dv <- diana(votes.repub, metric = \"manhattan\", stand = TRUE)\nprint(dv)\nplot(dv)",
   "caution": "",
   "status": "unsupported"
@@ -5529,7 +5529,7 @@ export const referenceAdvanced = [
   "name": "ellipsoidhull",
   "category": "clusterパッケージ",
   "syntax": "ellipsoidhull(x, tol = 0.01, maxit = 5000, ret.wt = FALSE, ret.sqdist = FALSE, ret.pr = FALSE)",
-  "description": "データの周りの楕円体ハルを計算します。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "データの周りの楕円体ハルを計算します。【未対応の理由】最小体積の包含楕円体（楕円体ハル）の計算を必要とし、その計算が未実装のため",
   "example": "x <- rnorm(100)\nxy <- unname(cbind(x, rnorm(100) + 2*x + 10))\nexy. <- ellipsoidhull(xy)",
   "caution": "",
   "status": "unsupported"
@@ -5538,7 +5538,7 @@ export const referenceAdvanced = [
   "name": "print.ellipsoid",
   "category": "clusterパッケージ",
   "syntax": "print.ellipsoid(x, digits = max(1, getOption(\"digits\") - 2), ...)",
-  "description": "「Compute the Ellipsoid Hull or Spanning Ellipsoid of a Point Set」に関する 表示を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Compute the Ellipsoid Hull or Spanning Ellipsoid of a Point Set」に関する 表示を行う S3 メソッドです。【未対応の理由】ellipsoid オブジェクト（楕円体ハルの計算結果）を前提とするため",
   "example": "x <- rnorm(100)\nxy <- unname(cbind(x, rnorm(100) + 2*x + 10))\nexy. <- ellipsoidhull(xy)",
   "caution": "",
   "status": "unsupported"
@@ -5547,7 +5547,7 @@ export const referenceAdvanced = [
   "name": "fanny",
   "category": "clusterパッケージ",
   "syntax": "fanny(x, k, diss = inherits(x, \"dist\"), memb.exp = 2, metric = c(\"euclidean\", \"manhattan\", \"SqEuclidean\"), stand = FALSE, iniMem.p = NULL, cluster.only = FALSE, keep.diss = !diss && !cluster.only && n < 100, keep.data = !diss && !cluster.only, maxit = 500, tol = 1e-15, trace.lev = 0)",
-  "description": "ファジィクラスタリング（FANNY）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "ファジィクラスタリング（FANNY）を行います。【未対応の理由】ファジィクラスタリング（FANNY）の計算を必要とし、その計算が未実装のため",
   "example": "x <- rbind(cbind(rnorm(10, 0, 0.5), rnorm(10, 0, 0.5)),\n           cbind(rnorm(15, 5, 0.5), rnorm(15, 5, 0.5)),\n           cbind(rnorm( 3,3.2,0.5), rnorm( 3,3.2,0.5)))",
   "caution": "",
   "status": "unsupported"
@@ -5592,7 +5592,7 @@ export const referenceAdvanced = [
   "name": "medoids",
   "category": "clusterパッケージ",
   "syntax": "medoids",
-  "description": "パッケージやオブジェクトのドキュメント見出し「Compute pam -consistent Medoids from Clustering」です。【未対応の理由】ドキュメント専用の見出しであり、実在する関数ではないため",
+  "description": "パッケージやオブジェクトのドキュメント見出し「Compute pam-consistent Medoids from Clustering」です。【未対応の理由】ドキュメント専用の見出しであり、実在する関数ではないため",
   "example": "agn1 <- agnes(votes.repub, metric = \"manhattan\", stand = TRUE)\nagn2 <- agnes(daisy(votes.repub), diss = TRUE, method = \"complete\")\nagnS <- agnes(votes.repub, method = \"flexible\", par.meth = 0.625)",
   "caution": "",
   "status": "unsupported"
@@ -5601,7 +5601,7 @@ export const referenceAdvanced = [
   "name": "mona",
   "category": "clusterパッケージ",
   "syntax": "mona(x, trace.lev = 0)",
-  "description": "二値データの単調クラスタリング（MONA）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "二値データの単調クラスタリング（MONA）を行います。【未対応の理由】二値変数の分割型階層クラスタリング（MONA）の計算を必要とし、その計算が未実装のため",
   "example": "ma <- mona(animals)\nma\nplot(ma)",
   "caution": "",
   "status": "unsupported"
@@ -5619,7 +5619,7 @@ export const referenceAdvanced = [
   "name": "pam",
   "category": "clusterパッケージ",
   "syntax": "pam(x, k, diss = inherits(x, \"dist\"), metric = c(\"euclidean\", \"manhattan\"), medoids = if (is.numeric(nstart)) \"random\", nstart = if (variant == \"faster\") 1L else NA, stand = FALSE, cluster.only = FALSE, do.swap = TRUE, keep.diss = !diss && !cluster.only && n < 100, keep.data = !diss && !cluster.only, variant = c(\"original\", \"o_1\", \"o_2\", \"f_3\", \"f_4\", \"f_5\", \"faster\"), pamonce = FALSE, trace.lev = 0)",
-  "description": "メドイド分割クラスタリング（PAM）を行います。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "メドイド分割クラスタリング（PAM）を行います。【未対応の理由】メドイド分割（PAM）の計算を必要とし、その計算が未実装のため",
   "example": "x <- rbind(cbind(rnorm(10,0,0.5), rnorm(10,0,0.5)),\n           cbind(rnorm(15,5,0.5), rnorm(15,5,0.5)))\npamx <- pam(x, 2)",
   "caution": "",
   "status": "unsupported"
@@ -5745,7 +5745,7 @@ export const referenceAdvanced = [
   "name": "print.agnes",
   "category": "clusterパッケージ",
   "syntax": "print.agnes(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print Method for AGNES Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print Method for AGNES Objects」です。【未対応の理由】agnes オブジェクト（凝集型階層クラスタリングの結果）を前提とするため",
   "example": "print.agnes(x)",
   "caution": "",
   "status": "unsupported"
@@ -5754,7 +5754,7 @@ export const referenceAdvanced = [
   "name": "print.clara",
   "category": "clusterパッケージ",
   "syntax": "print.clara(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print Method for CLARA Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print Method for CLARA Objects」です。【未対応の理由】clara オブジェクト（CLARA クラスタリングの結果）を前提とするため",
   "example": "print.clara(x)",
   "caution": "",
   "status": "unsupported"
@@ -5763,7 +5763,7 @@ export const referenceAdvanced = [
   "name": "print.diana",
   "category": "clusterパッケージ",
   "syntax": "print.diana(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print Method for DIANA Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print Method for DIANA Objects」です。【未対応の理由】diana オブジェクト（分割型階層クラスタリングの結果）を前提とするため",
   "example": "print.diana(x)",
   "caution": "",
   "status": "unsupported"
@@ -5772,7 +5772,7 @@ export const referenceAdvanced = [
   "name": "print.dissimilarity",
   "category": "clusterパッケージ",
   "syntax": "print.dissimilarity(x, diag = NULL, upper = NULL, digits = getOption(\"digits\"), justify = \"none\", right = TRUE, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for Dissimilarity Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for Dissimilarity Objects」です。【未対応の理由】dissimilarity オブジェクト（非類似度オブジェクト）を前提とするため",
   "example": "sd <- summary(daisy(matrix(rnorm(100), 20,5)))\n sd # -> print.summary.dissimilarity(.)\n str(sd)",
   "caution": "",
   "status": "unsupported"
@@ -5781,7 +5781,7 @@ export const referenceAdvanced = [
   "name": "summary.dissimilarity",
   "category": "clusterパッケージ",
   "syntax": "summary.dissimilarity(object, digits = max(3, getOption(\"digits\") - 2), ...)",
-  "description": "「Print and Summary Methods for Dissimilarity Objects」に関する 要約を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Print and Summary Methods for Dissimilarity Objects」に関する 要約を行う S3 メソッドです。【未対応の理由】dissimilarity オブジェクト（非類似度オブジェクト）を前提とするため",
   "example": "sd <- summary(daisy(matrix(rnorm(100), 20,5)))\n sd # -> print.summary.dissimilarity(.)\n str(sd)",
   "caution": "",
   "status": "unsupported"
@@ -5790,7 +5790,7 @@ export const referenceAdvanced = [
   "name": "print.summary.dissimilarity",
   "category": "clusterパッケージ",
   "syntax": "print.summary.dissimilarity(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for Dissimilarity Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for Dissimilarity Objects」です。【未対応の理由】dissimilarity オブジェクト（非類似度オブジェクト）を前提とするため",
   "example": "sd <- summary(daisy(matrix(rnorm(100), 20,5)))\n sd # -> print.summary.dissimilarity(.)\n str(sd)",
   "caution": "",
   "status": "unsupported"
@@ -5799,7 +5799,7 @@ export const referenceAdvanced = [
   "name": "print.fanny",
   "category": "clusterパッケージ",
   "syntax": "print.fanny(x, digits = getOption(\"digits\"), ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for FANNY Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for FANNY Objects」です。【未対応の理由】fanny オブジェクト（ファジィクラスタリングの結果）を前提とするため",
   "example": "print.fanny(x)",
   "caution": "",
   "status": "unsupported"
@@ -5808,7 +5808,7 @@ export const referenceAdvanced = [
   "name": "summary.fanny",
   "category": "clusterパッケージ",
   "syntax": "summary.fanny(object, ...)",
-  "description": "「Print and Summary Methods for FANNY Objects」に関する 要約を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Print and Summary Methods for FANNY Objects」に関する 要約を行う S3 メソッドです。【未対応の理由】fanny オブジェクト（ファジィクラスタリングの結果）を前提とするため",
   "example": "summary.fanny(object)",
   "caution": "",
   "status": "unsupported"
@@ -5817,7 +5817,7 @@ export const referenceAdvanced = [
   "name": "print.summary.fanny",
   "category": "clusterパッケージ",
   "syntax": "print.summary.fanny(x, digits = getOption(\"digits\"), ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for FANNY Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print and Summary Methods for FANNY Objects」です。【未対応の理由】fanny オブジェクト（ファジィクラスタリングの結果）を前提とするため",
   "example": "print.summary.fanny(x)",
   "caution": "",
   "status": "unsupported"
@@ -5826,7 +5826,7 @@ export const referenceAdvanced = [
   "name": "print.mona",
   "category": "clusterパッケージ",
   "syntax": "print.mona(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print Method for MONA Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print Method for MONA Objects」です。【未対応の理由】mona オブジェクト（二値変数の階層クラスタリングの結果）を前提とするため",
   "example": "print.mona(x)",
   "caution": "",
   "status": "unsupported"
@@ -5835,7 +5835,7 @@ export const referenceAdvanced = [
   "name": "print.pam",
   "category": "clusterパッケージ",
   "syntax": "print.pam(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Print Method for PAM Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Print Method for PAM Objects」です。【未対応の理由】pam オブジェクト（メドイド分割の結果）を前提とするため",
   "example": "print.pam(x)",
   "caution": "",
   "status": "unsupported"
@@ -5898,7 +5898,7 @@ export const referenceAdvanced = [
   "name": "summary.silhouette",
   "category": "clusterパッケージ",
   "syntax": "summary.silhouette(object, FUN = mean, ...)",
-  "description": "「Compute or Extract Silhouette Information from Clustering」に関する 要約を行う S3 メソッドです。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "「Compute or Extract Silhouette Information from Clustering」に関する 要約を行う S3 メソッドです。【未対応の理由】silhouette オブジェクト（属性つき行列）を前提とするため",
   "example": "pr4 <- pam(ruspini, 4)\nstr(si <- silhouette(pr4))\n(ssi <- summary(si))",
   "caution": "",
   "status": "unsupported"
@@ -5907,7 +5907,7 @@ export const referenceAdvanced = [
   "name": "print.summary.silhouette",
   "category": "clusterパッケージ",
   "syntax": "print.summary.silhouette(x, ...)",
-  "description": "シルエット係数を計算します。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "シルエット係数を計算します。【未対応の理由】silhouette オブジェクト（属性つき行列）を前提とするため",
   "example": "pr4 <- pam(ruspini, 4)\nstr(si <- silhouette(pr4))\n(ssi <- summary(si))",
   "caution": "",
   "status": "unsupported"
@@ -5934,7 +5934,7 @@ export const referenceAdvanced = [
   "name": "summary.agnes",
   "category": "clusterパッケージ",
   "syntax": "summary.agnes(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'agnes' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'agnes' Objects」です。【未対応の理由】agnes オブジェクト（凝集型階層クラスタリングの結果）を前提とするため",
   "example": "summary(agnes(agriculture))",
   "caution": "",
   "status": "unsupported"
@@ -5943,7 +5943,7 @@ export const referenceAdvanced = [
   "name": "print.summary.agnes",
   "category": "clusterパッケージ",
   "syntax": "print.summary.agnes(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'agnes' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'agnes' Objects」です。【未対応の理由】agnes オブジェクト（凝集型階層クラスタリングの結果）を前提とするため",
   "example": "summary(agnes(agriculture))",
   "caution": "",
   "status": "unsupported"
@@ -5952,7 +5952,7 @@ export const referenceAdvanced = [
   "name": "summary.clara",
   "category": "clusterパッケージ",
   "syntax": "summary.clara(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'clara' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'clara' Objects」です。【未対応の理由】clara オブジェクト（CLARA クラスタリングの結果）を前提とするため",
   "example": "set.seed(47)",
   "caution": "",
   "status": "unsupported"
@@ -5961,7 +5961,7 @@ export const referenceAdvanced = [
   "name": "print.summary.clara",
   "category": "clusterパッケージ",
   "syntax": "print.summary.clara(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'clara' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'clara' Objects」です。【未対応の理由】clara オブジェクト（CLARA クラスタリングの結果）を前提とするため",
   "example": "set.seed(47)",
   "caution": "",
   "status": "unsupported"
@@ -5970,7 +5970,7 @@ export const referenceAdvanced = [
   "name": "summary.diana",
   "category": "clusterパッケージ",
   "syntax": "summary.diana(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'diana' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'diana' Objects」です。【未対応の理由】diana オブジェクト（分割型階層クラスタリングの結果）を前提とするため",
   "example": "summary.diana(object)",
   "caution": "",
   "status": "unsupported"
@@ -5979,7 +5979,7 @@ export const referenceAdvanced = [
   "name": "print.summary.diana",
   "category": "clusterパッケージ",
   "syntax": "print.summary.diana(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'diana' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'diana' Objects」です。【未対応の理由】diana オブジェクト（分割型階層クラスタリングの結果）を前提とするため",
   "example": "print.summary.diana(x)",
   "caution": "",
   "status": "unsupported"
@@ -5988,7 +5988,7 @@ export const referenceAdvanced = [
   "name": "summary.mona",
   "category": "clusterパッケージ",
   "syntax": "summary.mona(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'mona' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'mona' Objects」です。【未対応の理由】mona オブジェクト（二値変数の階層クラスタリングの結果）を前提とするため",
   "example": "summary.mona(object)",
   "caution": "",
   "status": "unsupported"
@@ -5997,7 +5997,7 @@ export const referenceAdvanced = [
   "name": "print.summary.mona",
   "category": "clusterパッケージ",
   "syntax": "print.summary.mona(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'mona' Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for 'mona' Objects」です。【未対応の理由】mona オブジェクト（二値変数の階層クラスタリングの結果）を前提とするため",
   "example": "print.summary.mona(x)",
   "caution": "",
   "status": "unsupported"
@@ -6006,7 +6006,7 @@ export const referenceAdvanced = [
   "name": "summary.pam",
   "category": "clusterパッケージ",
   "syntax": "summary.pam(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for PAM Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for PAM Objects」です。【未対応の理由】pam オブジェクト（メドイド分割の結果）を前提とするため",
   "example": "summary.pam(object)",
   "caution": "",
   "status": "unsupported"
@@ -6015,7 +6015,7 @@ export const referenceAdvanced = [
   "name": "print.summary.pam",
   "category": "clusterパッケージ",
   "syntax": "print.summary.pam(x, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for PAM Objects」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Summary Method for PAM Objects」です。【未対応の理由】pam オブジェクト（メドイド分割の結果）を前提とするため",
   "example": "print.summary.pam(x)",
   "caution": "",
   "status": "unsupported"
@@ -6042,7 +6042,7 @@ export const referenceAdvanced = [
   "name": "volume",
   "category": "clusterパッケージ",
   "syntax": "volume(object, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Compute the Volume (of an Ellipsoid)」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Compute the Volume (of an Ellipsoid)」です。【未対応の理由】幾何オブジェクト（楕円体）の体積計算を必要とし、その計算が未実装のため",
   "example": "myEl <- structure(list(cov = rbind(c(3,1),1:2), loc = c(0,0), d2 = 10),\n                   class = \"ellipsoid\")\nvolume(myEl)# i.e. \"area\" here (d = 2)",
   "caution": "",
   "status": "unsupported"
@@ -6051,7 +6051,7 @@ export const referenceAdvanced = [
   "name": "volume.ellipsoid",
   "category": "clusterパッケージ",
   "syntax": "volume.ellipsoid(object, log = FALSE, ...)",
-  "description": "cluster パッケージの関数で、公式見出しは「Compute the Volume (of an Ellipsoid)」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+  "description": "cluster パッケージの関数で、公式見出しは「Compute the Volume (of an Ellipsoid)」です。【未対応の理由】ellipsoid オブジェクトの体積計算を必要とし、その計算が未実装のため",
   "example": "myEl <- structure(list(cov = rbind(c(3,1),1:2), loc = c(0,0), d2 = 10),\n                   class = \"ellipsoid\")\nvolume(myEl)# i.e. \"area\" here (d = 2)",
   "caution": "",
   "status": "unsupported"
