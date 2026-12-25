@@ -26,7 +26,7 @@ export const referenceAdvanced = [
  "name": "NCV",
  "category": "mgcvパッケージ",
  "syntax": "NCV",
- "description": "mgcv パッケージの関数で、公式見出しは「Neighbourhood Cross Validation」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Neighbourhood Cross Validation」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "require(mgcv)\nnei.cor <- function(h,n) { ## construct nei structure\n  nei <- list(mi=1:n,i=1:n)\n  nei$m <- cumsum(c((h+1):(2*h+1),rep(2*h+1,n-2*h-2),(2*h+1):(h+1)))\n  k0 <- rep(0,0); if (h>0) for (i in 1:h) k0 <- c(k0,1:(h+i))\n  k1 <- n-k0[length(k0):1]+1\n  nei$k <- c(k0,1:(2*h+1)+rep(0:(n-2*h-1),each=2*h+1),k1)\n  nei\n}\nset.seed(1)\nn <- 500;sig <- .6\nx <- 0:(n-1)/(n-1)\nf <- sin(4*pi*x)*exp(-x*2)*5/2\ne <- rnorm(n,0,sig)\nfor (i in 2:n) e[i] <- 0.6*e[i-1] + e[i]\ny <- f + e ## autocorrelated data\nnei <- nei.cor(4,n) ## construct neighbourhoods to mitigate \nb0 <- gam(y~s(x,k=40)) ## GCV based fit",
  "caution": "",
  "status": "unsupported"
@@ -260,7 +260,7 @@ export const referenceAdvanced = [
  "name": "print.anova.gam",
  "category": "mgcvパッケージ",
  "syntax": "anovagam(object, ..., dispersion = NULL, test = NULL, freq = FALSE) printanova.gam(x, digits = max(3, getOption(\"digits\") - 3),...)",
- "description": "mgcv パッケージの関数で、公式見出しは「Approximate hypothesis tests related to  GAM fits」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "mgcv パッケージの関数で、公式見出しは「Approximate hypothesis tests related to  GAM fits」です。【未対応の理由】anova.gam オブジェクト（GAM 適合に関する仮説検定の結果）を前提とするため",
  "example": "library(mgcv)\nset.seed(0)\ndat <- gamSim(5,n=200,scale=2)\n\nb<-gam(y ~ x0 + s(x1) + s(x2) + s(x3),data=dat)\nanova(b)\nb1<-gam(y ~ x0 + s(x1) + s(x2),data=dat)\nanova(b,b1,test=\"F\")",
  "caution": "",
  "status": "unsupported"
@@ -305,7 +305,7 @@ export const referenceAdvanced = [
  "name": "bug.reports.mgcv",
  "category": "mgcvパッケージ",
  "syntax": "bug.reports.mgcv",
- "description": "mgcv パッケージの関数で、公式見出しは「Reporting mgcv bugs.」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Reporting mgcv bugs.」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "bug.reports.mgcv",
  "caution": "",
  "status": "unsupported"
@@ -341,7 +341,7 @@ export const referenceAdvanced = [
  "name": "choose.k",
  "category": "mgcvパッケージ",
  "syntax": "choose.k",
- "description": "mgcv パッケージの関数で、公式見出しは「Basis dimension choice for smooths」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Basis dimension choice for smooths」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## Simulate some data ....\nlibrary(mgcv)\nset.seed(1) \ndat <- gamSim(1,n=400,scale=2)\n\n## fit a GAM with quite low `k'\nb<-gam(y~s(x0,k=6)+s(x1,k=6)+s(x2,k=6)+s(x3,k=6),data=dat)\nplot(b,pages=1,residuals=TRUE) ## hint of a problem in s(x2)\n\n## the following suggests a problem with s(x2)\ngam.check(b)\n\n## Another approach (see below for more obvious method)....\n## check for residual pattern, removeable by increasing `k'\n## typically `k', below, chould be substantially larger than \n## the original, `k' but certainly less than n/2.\n## Note use of cheap \"cs\" shrinkage smoothers, and gamma=1.4",
  "caution": "",
  "status": "unsupported"
@@ -404,7 +404,7 @@ export const referenceAdvanced = [
  "name": "cox.pht",
  "category": "mgcvパッケージ",
  "syntax": "cox.pht",
- "description": "mgcv パッケージの関数で、公式見出しは「Additive Cox proportional hazard models with time varying covariates」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Additive Cox proportional hazard models with time varying covariates」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "require(mgcv);require(survival)\n\n## First define functions for producing Poisson model data frame\n\napp <- function(x,t,to) {\n## wrapper to approx for calling from apply...\n  y <- if (sum(!is.na(x))<1) rep(NA,length(to)) else\n       approx(t,x,to,method=\"constant\",rule=2)$y\n  if (is.factor(x)) factor(levels(x)[y],levels=levels(x)) else y\n} ## app\n",
  "caution": "",
  "status": "unsupported"
@@ -458,7 +458,7 @@ export const referenceAdvanced = [
  "name": "factor.smooth.interaction",
  "category": "mgcvパッケージ",
  "syntax": "factor.smooth.interaction",
- "description": "mgcv パッケージの関数で、公式見出しは「Factor smooth interactions in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Factor smooth interactions in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "library(mgcv)\nset.seed(0)\n## simulate data...\nf0 <- function(x) 2 * sin(pi * x)\nf1 <- function(x,a=2,b=-1) exp(a * x)+b\nf2 <- function(x) 0.2 * x^11 * (10 * (1 - x))^6 + 10 * \n            (10 * x)^3 * (1 - x)^10\nn <- 500;nf <- 25\nfac <- sample(1:nf,n,replace=TRUE)\nx0 <- runif(n);x1 <- runif(n);x2 <- runif(n)\na <- rnorm(nf)*.2 + 2;b <- rnorm(nf)*.5\nf <- f0(x0) + f1(x1,a[fac],b[fac]) + f2(x2)\nfac <- factor(fac)\ny <- f + rnorm(n)*2\n## so response depends on global smooths of x0 and \n## x2, and a smooth of x1 for each level of fac.\n\n## fit model...",
  "caution": "",
  "status": "unsupported"
@@ -467,7 +467,7 @@ export const referenceAdvanced = [
  "name": "factor.smooth",
  "category": "mgcvパッケージ",
  "syntax": "factor.smooth",
- "description": "mgcv パッケージの関数で、公式見出しは「Factor smooth interactions in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Factor smooth interactions in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "library(mgcv)\nset.seed(0)\n## simulate data...\nf0 <- function(x) 2 * sin(pi * x)\nf1 <- function(x,a=2,b=-1) exp(a * x)+b\nf2 <- function(x) 0.2 * x^11 * (10 * (1 - x))^6 + 10 * \n            (10 * x)^3 * (1 - x)^10\nn <- 500;nf <- 25\nfac <- sample(1:nf,n,replace=TRUE)\nx0 <- runif(n);x1 <- runif(n);x2 <- runif(n)\na <- rnorm(nf)*.2 + 2;b <- rnorm(nf)*.5\nf <- f0(x0) + f1(x1,a[fac],b[fac]) + f2(x2)\nfac <- factor(fac)\ny <- f + rnorm(n)*2\n## so response depends on global smooths of x0 and \n## x2, and a smooth of x1 for each level of fac.\n\n## fit model...",
  "caution": "",
  "status": "unsupported"
@@ -476,7 +476,7 @@ export const referenceAdvanced = [
  "name": "family.mgcv",
  "category": "mgcvパッケージ",
  "syntax": "family.mgcv",
- "description": "mgcv パッケージの関数で、公式見出しは「Distribution families in mgcv」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Distribution families in mgcv」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "family.mgcv",
  "caution": "",
  "status": "unsupported"
@@ -611,7 +611,7 @@ export const referenceAdvanced = [
  "name": "gam.convergence",
  "category": "mgcvパッケージ",
  "syntax": "gam.convergence",
- "description": "mgcv パッケージの関数で、公式見出しは「GAM convergence and performance issues」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「GAM convergence and performance issues」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "gam.convergence",
  "caution": "",
  "status": "unsupported"
@@ -620,7 +620,7 @@ export const referenceAdvanced = [
  "name": "gam.performance",
  "category": "mgcvパッケージ",
  "syntax": "gam.performance",
- "description": "mgcv パッケージの関数で、公式見出しは「GAM convergence and performance issues」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「GAM convergence and performance issues」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "gam.performance",
  "caution": "",
  "status": "unsupported"
@@ -674,7 +674,7 @@ export const referenceAdvanced = [
  "name": "gam.models",
  "category": "mgcvパッケージ",
  "syntax": "gam.models",
- "description": "mgcv パッケージの関数で、公式見出しは「Specifying generalized additive models」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Specifying generalized additive models」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "require(mgcv)\nset.seed(10)\n## simulate date from y = f(x2)*x1 + error\ndat <- gamSim(3,n=400)\n\nb<-gam(y ~ s(x2,by=x1),data=dat)\nplot(b,pages=1)\nsummary(b)\n\n## Factor `by' variable example (with a spurious covariate x0)\n## simulate data...\n\ndat <- gamSim(4)\n\n## fit model...\nb <- gam(y ~ fac+s(x2,by=fac)+s(x0),data=dat)\nplot(b,pages=1)\nsummary(b)\n\n## note that the preceding fit is the same as....\nb1<-gam(y ~ s(x2,by=as.numeric(fac==1))+s(x2,by=as.numeric(fac==2))+\n            s(x2,by=as.numeric(fac==3))+s(x0)-1,data=dat)\n## ... the `-1' is because the intercept is confounded with the ",
  "caution": "",
  "status": "unsupported"
@@ -701,7 +701,7 @@ export const referenceAdvanced = [
  "name": "gam.scale",
  "category": "mgcvパッケージ",
  "syntax": "gam.scale",
- "description": "mgcv パッケージの関数で、公式見出しは「Scale parameter estimation in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Scale parameter estimation in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "gam.scale",
  "caution": "",
  "status": "unsupported"
@@ -710,7 +710,7 @@ export const referenceAdvanced = [
  "name": "gam.selection",
  "category": "mgcvパッケージ",
  "syntax": "gam.selection",
- "description": "mgcv パッケージの関数で、公式見出しは「Generalized Additive Model Selection」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Generalized Additive Model Selection」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## an example of automatic model selection via null space penalization\nlibrary(mgcv)\nset.seed(3);n<-200\ndat <- gamSim(1,n=n,scale=.15,dist=\"poisson\") ## simulate data\ndat$x4 <- runif(n, 0, 1);dat$x5 <- runif(n, 0, 1) ## spurious\n\nb<-gam(y~s(x0)+s(x1)+s(x2)+s(x3)+s(x4)+s(x5),data=dat,\n         family=poisson,select=TRUE,method=\"REML\")\nsummary(b)\nplot(b,pages=1)",
  "caution": "",
  "status": "unsupported"
@@ -755,7 +755,7 @@ export const referenceAdvanced = [
  "name": "gamObject",
  "category": "mgcvパッケージ",
  "syntax": "gamObject",
- "description": "mgcv パッケージの関数で、公式見出しは「Fitted gam object」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Fitted gam object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "gamObject",
  "caution": "",
  "status": "unsupported"
@@ -872,7 +872,7 @@ export const referenceAdvanced = [
  "name": "identifiability",
  "category": "mgcvパッケージ",
  "syntax": "identifiability",
- "description": "mgcv パッケージの関数で、公式見出しは「Identifiability constraints」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Identifiability constraints」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## Example of three groups, each with a different smooth dependence on x\n## but each starting at the same value...\nrequire(mgcv)\nset.seed(53)\nn <- 100;x <- runif(3*n);z <- runif(3*n)\nfac <- factor(rep(c(\"a\",\"b\",\"c\"),each=100))\ny <- c(sin(x[1:100]*4),exp(3*x[101:200])/10-.1,exp(-10*(x[201:300]-.5))/\n       (1+exp(-10*(x[201:300]-.5)))-0.9933071) + z*(1-z)*5 + rnorm(100)*.4\n\n## 'pc' used to constrain smooths to 0 at x=0...\nb <- gam(y~s(x,by=fac,pc=0)+s(z)) \nplot(b,pages=1)",
  "caution": "",
  "status": "unsupported"
@@ -971,7 +971,7 @@ export const referenceAdvanced = [
  "name": "linear.functional.terms",
  "category": "mgcvパッケージ",
  "syntax": "linear.functional.terms",
- "description": "mgcv パッケージの関数で、公式見出しは「Linear functionals of a smooth in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Linear functionals of a smooth in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "### matrix argument `linear operator' smoothing\nlibrary(mgcv)\nset.seed(0)\n\n###############################\n## simple summation example...#\n###############################\n\nn<-400\nsig<-2\nx <- runif(n, 0, .9)\nf2 <- function(x) 0.2*x^11*(10*(1-x))^6+10*(10*x)^3*(1-x)^10\nx1 <- x + .1\n\nf <- f2(x) + f2(x1)  ## response is sum of f at two adjacent x values \ny <- f + rnorm(n)*sig\n\nX <- matrix(c(x,x1),n,2) ## matrix covariate contains both x values\nb <- gam(y~s(X))         \n\nplot(b)  ## reconstruction of f\nplot(f,fitted(b))\n\n## example of prediction with summation convention...",
  "caution": "",
  "status": "unsupported"
@@ -980,7 +980,7 @@ export const referenceAdvanced = [
  "name": "function.predictors",
  "category": "mgcvパッケージ",
  "syntax": "function.predictors",
- "description": "mgcv パッケージの関数で、公式見出しは「Linear functionals of a smooth in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Linear functionals of a smooth in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "### matrix argument `linear operator' smoothing\nlibrary(mgcv)\nset.seed(0)\n\n###############################\n## simple summation example...#\n###############################\n\nn<-400\nsig<-2\nx <- runif(n, 0, .9)\nf2 <- function(x) 0.2*x^11*(10*(1-x))^6+10*(10*x)^3*(1-x)^10\nx1 <- x + .1\n\nf <- f2(x) + f2(x1)  ## response is sum of f at two adjacent x values \ny <- f + rnorm(n)*sig\n\nX <- matrix(c(x,x1),n,2) ## matrix covariate contains both x values\nb <- gam(y~s(X))         \n\nplot(b)  ## reconstruction of f\nplot(f,fitted(b))\n\n## example of prediction with summation convention...",
  "caution": "",
  "status": "unsupported"
@@ -989,7 +989,7 @@ export const referenceAdvanced = [
  "name": "signal.regression",
  "category": "mgcvパッケージ",
  "syntax": "signal.regression",
- "description": "mgcv パッケージの関数で、公式見出しは「Linear functionals of a smooth in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Linear functionals of a smooth in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "### matrix argument `linear operator' smoothing\nlibrary(mgcv)\nset.seed(0)\n\n###############################\n## simple summation example...#\n###############################\n\nn<-400\nsig<-2\nx <- runif(n, 0, .9)\nf2 <- function(x) 0.2*x^11*(10*(1-x))^6+10*(10*x)^3*(1-x)^10\nx1 <- x + .1\n\nf <- f2(x) + f2(x1)  ## response is sum of f at two adjacent x values \ny <- f + rnorm(n)*sig\n\nX <- matrix(c(x,x1),n,2) ## matrix covariate contains both x values\nb <- gam(y~s(X))         \n\nplot(b)  ## reconstruction of f\nplot(f,fitted(b))\n\n## example of prediction with summation convention...",
  "caution": "",
  "status": "unsupported"
@@ -1043,7 +1043,7 @@ export const referenceAdvanced = [
  "name": "mgcv.FAQ",
  "category": "mgcvパッケージ",
  "syntax": "mgcv.FAQ",
- "description": "mgcv パッケージの関数で、公式見出しは「Frequently Asked Questions for package mgcv」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Frequently Asked Questions for package mgcv」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "mgcv.FAQ",
  "caution": "",
  "status": "unsupported"
@@ -1052,7 +1052,7 @@ export const referenceAdvanced = [
  "name": "mgcv.package",
  "category": "mgcvパッケージ",
  "syntax": "mgcv.package",
- "description": "mgcv パッケージの関数で、公式見出しは「Mixed GAM Computation Vehicle with GCV/AIC/REML/NCV smoothness estimation and GAMMs by REML/PQL」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Mixed GAM Computation Vehicle with GCV/AIC/REML/NCV smoothness estimation and GAMMs by REML/PQL」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "## see examples for gam, bam and gamm",
  "caution": "",
  "status": "unsupported"
@@ -1070,7 +1070,7 @@ export const referenceAdvanced = [
  "name": "mgcv",
  "category": "mgcvパッケージ",
  "syntax": "mgcv",
- "description": "mgcv パッケージの関数で、公式見出しは「Mixed GAM Computation Vehicle with GCV/AIC/REML/NCV smoothness estimation and GAMMs by REML/PQL」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Mixed GAM Computation Vehicle with GCV/AIC/REML/NCV smoothness estimation and GAMMs by REML/PQL」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "## see examples for gam, bam and gamm",
  "caution": "",
  "status": "unsupported"
@@ -1079,7 +1079,7 @@ export const referenceAdvanced = [
  "name": "mgcv.parallel",
  "category": "mgcvパッケージ",
  "syntax": "mgcv.parallel",
- "description": "mgcv パッケージの関数で、公式見出しは「Parallel computation in mgcv.」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Parallel computation in mgcv.」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## illustration of multi-threading with gam...\n\nrequire(mgcv);set.seed(9)\ndat <- gamSim(1,n=2000,dist=\"poisson\",scale=.1)\nk <- 12;bs <- \"cr\";ctrl <- list(nthreads=2)\n\nsystem.time(b1<-gam(y~s(x0,bs=bs)+s(x1,bs=bs)+s(x2,bs=bs,k=k)\n            ,family=poisson,data=dat,method=\"REML\"))[3]\n\nsystem.time(b2<-gam(y~s(x0,bs=bs)+s(x1,bs=bs)+s(x2,bs=bs,k=k),\n            family=poisson,data=dat,method=\"REML\",control=ctrl))[3]\n\n## Poisson example on a cluster with 'bam'. \n## Note that there is some overhead in initializing the \n## computation on the cluster, associated with loading ",
  "caution": "",
  "status": "unsupported"
@@ -1097,7 +1097,7 @@ export const referenceAdvanced = [
  "name": "missing.data",
  "category": "mgcvパッケージ",
  "syntax": "missing.data",
- "description": "mgcv パッケージの関数で、公式見出しは「Missing data in GAMs」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Missing data in GAMs」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## The example takes a couple of minutes to run...\n\nrequire(mgcv)\npar(mfrow=c(4,4),mar=c(4,4,1,1))",
  "caution": "",
  "status": "unsupported"
@@ -1232,7 +1232,7 @@ export const referenceAdvanced = [
  "name": "one.se.rule",
  "category": "mgcvパッケージ",
  "syntax": "one.se.rule",
- "description": "mgcv パッケージの関数で、公式見出しは「The one standard error rule for smoother models」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「The one standard error rule for smoother models」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": " \nrequire(mgcv)\nset.seed(2) ## simulate some data...\ndat <- gamSim(1,n=400,dist=\"normal\",scale=2)\nb <- gam(y~s(x0)+s(x1)+s(x2)+s(x3),data=dat,method=\"REML\")\nb\n## only the first 3 smoothing parameters are candidates for\n## increasing here...\nV <- sp.vcov(b)[1:3,1:3] ## the approx cov matrix of sps\nd <- diag(V)^.5          ## sp se.\n## compute the log smoothing parameter step...\nd <- sqrt(2*length(d))/d%*%solve(V,d)*d\nsp <- b$sp ## extract original sp estimates\nsp[1:3] <- sp[1:3]*exp(d) ## apply the step\n## refit with the increased smoothing parameters...",
  "caution": "",
  "status": "unsupported"
@@ -1448,7 +1448,7 @@ export const referenceAdvanced = [
  "name": "print.gam",
  "category": "mgcvパッケージ",
  "syntax": "printgam(x, ...)",
- "description": "mgcv パッケージの関数で、公式見出しは「Print a Generalized Additive Model object.」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "mgcv パッケージの関数で、公式見出しは「Print a Generalized Additive Model object.」です。【未対応の理由】gam オブジェクト（一般化加法モデルの適合結果）を前提とするため",
  "example": "print.gam",
  "caution": "",
  "status": "unsupported"
@@ -1592,7 +1592,7 @@ export const referenceAdvanced = [
  "name": "single.index",
  "category": "mgcvパッケージ",
  "syntax": "single.index",
- "description": "mgcv パッケージの関数で、公式見出しは「Single index models with mgcv」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Single index models with mgcv」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "require(mgcv)\n",
  "caution": "",
  "status": "unsupported"
@@ -2024,7 +2024,7 @@ export const referenceAdvanced = [
  "name": "smooth.terms",
  "category": "mgcvパッケージ",
  "syntax": "smooth.terms",
- "description": "mgcv パッケージの関数で、公式見出しは「Smooth terms in GAM」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Smooth terms in GAM」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## see examples for gam and gamm",
  "caution": "",
  "status": "unsupported"
@@ -2033,7 +2033,7 @@ export const referenceAdvanced = [
  "name": "smooths",
  "category": "mgcvパッケージ",
  "syntax": "smooths",
- "description": "mgcv パッケージの関数で、公式見出しは「Smooth terms in GAM」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Smooth terms in GAM」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## see examples for gam and gamm",
  "caution": "",
  "status": "unsupported"
@@ -2105,7 +2105,7 @@ export const referenceAdvanced = [
  "name": "step.gam",
  "category": "mgcvパッケージ",
  "syntax": "step.gam",
- "description": "mgcv パッケージの関数で、公式見出しは「Alternatives to step.gam」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "「Alternatives to step.gam」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "## an example of GCV based model selection as\n## an alternative to stepwise selection, using\n## shrinkage smoothers...\nlibrary(mgcv)\nset.seed(0);n <- 400\ndat <- gamSim(1,n=n,scale=2)\ndat$x4 <- runif(n, 0, 1)\ndat$x5 <- runif(n, 0, 1)\nattach(dat)\n## Note the increased gamma parameter below to favour\n## slightly smoother models...\nb<-gam(y~s(x0,bs=\"ts\")+s(x1,bs=\"ts\")+s(x2,bs=\"ts\")+\n   s(x3,bs=\"ts\")+s(x4,bs=\"ts\")+s(x5,bs=\"ts\"),gamma=1.4)\nsummary(b)\nplot(b,pages=1)\n\n## Same again using REML/ML",
  "caution": "",
  "status": "unsupported"
@@ -2123,7 +2123,7 @@ export const referenceAdvanced = [
  "name": "print.summary.gam",
  "category": "mgcvパッケージ",
  "syntax": "summarygam(object, dispersion=NULL, freq=FALSE, re.test=TRUE, ...) printsummary.gam(x,digits = max(3, getOption(\"digits\") - 3), signif.stars = getOption(\"show.signif.stars\"),...)",
- "description": "mgcv パッケージの関数で、公式見出しは「Summary for a GAM fit」です。【未対応の理由】適合済みモデルオブジェクトを生成・前提とするため。その表現自体はリスト＋クラス属性として値モデルで可能になったが、生成には数式（formula）・terms・family オブジェクトと適合計算（IRLS・最適化）が必要で、それらが未実装のため",
+ "description": "mgcv パッケージの関数で、公式見出しは「Summary for a GAM fit」です。【未対応の理由】summary.gam オブジェクト（GAM 適合結果の要約）を前提とするため",
  "example": "library(mgcv)\nset.seed(0)\n\ndat <- gamSim(1,n=200,scale=2) ## simulate data\n\nb <- gam(y~s(x0)+s(x1)+s(x2)+s(x3),data=dat)\nplot(b,pages=1)\nsummary(b)\n\n## now check the p-values by using a pure regression spline.....\nb.d <- round(summary(b)$edf)+1 ## get edf per smooth\nb.d <- pmax(b.d,3) # can't have basis dimension less than 3!\nbc<-gam(y~s(x0,k=b.d[1],fx=TRUE)+s(x1,k=b.d[2],fx=TRUE)+\n        s(x2,k=b.d[3],fx=TRUE)+s(x3,k=b.d[4],fx=TRUE),data=dat)\nplot(bc,pages=1)\nsummary(bc)\n\n## Example where some p-values are less reliable...\ndat <- gamSim(6,n=200,scale=2)",
  "caution": "",
  "status": "unsupported"
@@ -2285,7 +2285,7 @@ export const referenceAdvanced = [
  "name": "Lattice",
  "category": "latticeパッケージ",
  "syntax": "Lattice",
- "description": "lattice パッケージの関数で、公式見出しは「Lattice Graphics」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Lattice Graphics」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "## Show brief history of changes to lattice, including\n## a summary of new features.\n\nRShowDoc(\"NEWS\", package = \"lattice\")",
  "caution": "",
  "status": "unsupported"
@@ -2294,7 +2294,7 @@ export const referenceAdvanced = [
  "name": "lattice",
  "category": "latticeパッケージ",
  "syntax": "lattice",
- "description": "lattice パッケージの関数で、公式見出しは「Lattice Graphics」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Lattice Graphics」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "## Show brief history of changes to lattice, including\n## a summary of new features.\n\nRShowDoc(\"NEWS\", package = \"lattice\")",
  "caution": "",
  "status": "unsupported"
@@ -2321,7 +2321,7 @@ export const referenceAdvanced = [
  "name": "USMortality",
  "category": "latticeパッケージ",
  "syntax": "USMortality USRegionalMortality",
- "description": "lattice パッケージの関数で、公式見出しは「Mortality Rates in US by Cause and Gender」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Mortality Rates in US by Cause and Gender」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "dotplot(reorder(Cause, Rate) ~ Rate | Status,\n        data = USMortality, groups = Sex, grid = FALSE,\n        par.settings = simpleTheme(pch = 16), auto.key = list(columns = 2),\n        scales = list(x = list(log = TRUE, equispaced.log = FALSE)))\ndotplot(reorder(Cause, Rate):Sex ~ Rate | Status,\n        data = USRegionalMortality, groups = Sex, auto.key = FALSE,\n        scales = list(x = list(log = TRUE, equispaced.log = FALSE)))",
  "caution": "",
  "status": "unsupported"
@@ -2330,7 +2330,7 @@ export const referenceAdvanced = [
  "name": "USRegionalMortality",
  "category": "latticeパッケージ",
  "syntax": "USMortality USRegionalMortality",
- "description": "lattice パッケージの関数で、公式見出しは「Mortality Rates in US by Cause and Gender」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Mortality Rates in US by Cause and Gender」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "dotplot(reorder(Cause, Rate) ~ Rate | Status,\n        data = USMortality, groups = Sex, grid = FALSE,\n        par.settings = simpleTheme(pch = 16), auto.key = list(columns = 2),\n        scales = list(x = list(log = TRUE, equispaced.log = FALSE)))\ndotplot(reorder(Cause, Rate):Sex ~ Rate | Status,\n        data = USRegionalMortality, groups = Sex, auto.key = FALSE,\n        scales = list(x = list(log = TRUE, equispaced.log = FALSE)))",
  "caution": "",
  "status": "unsupported"
@@ -2429,7 +2429,7 @@ export const referenceAdvanced = [
  "name": "barley",
  "category": "latticeパッケージ",
  "syntax": "barley",
- "description": "lattice パッケージの関数で、公式見出しは「Yield data from a Minnesota barley trial」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Yield data from a Minnesota barley trial」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Graphic suggesting the Morris data switched the years 1931 and 1932\n# Figure 1.1 from Cleveland\ndotplot(variety ~ yield | site, data = barley, groups = year,\n        key = simpleKey(levels(barley$year), space = \"right\"),\n        xlab = \"Barley Yield (bushels/acre) \",\n        aspect=0.5, layout = c(1,6), ylab=NULL)",
  "caution": "",
  "status": "unsupported"
@@ -2537,7 +2537,7 @@ export const referenceAdvanced = [
  "name": "environmental",
  "category": "latticeパッケージ",
  "syntax": "environmental",
- "description": "lattice パッケージの関数で、公式見出しは「Atmospheric environmental conditions in New York City」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Atmospheric environmental conditions in New York City」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Scatter plot matrix with loess lines\nsplom(~environmental,\n  panel=function(x,y){\n    panel.xyplot(x,y)\n    panel.loess(x,y)\n  }\n)\n\n\n# Conditioned plot similar to figure 5.3 from Cleveland\nattach(environmental)\nTemperature <- equal.count(temperature, 4, 1/2)\nWind <- equal.count(wind, 4, 1/2)",
  "caution": "",
  "status": "unsupported"
@@ -2546,7 +2546,7 @@ export const referenceAdvanced = [
  "name": "ethanol",
  "category": "latticeパッケージ",
  "syntax": "ethanol",
- "description": "lattice パッケージの関数で、公式見出しは「Engine exhaust fumes from burning ethanol」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Engine exhaust fumes from burning ethanol」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "## Constructing panel functions on the fly\nEE <- equal.count(ethanol$E, number=9, overlap=1/4)\nxyplot(NOx ~ C | EE, data = ethanol,\n       prepanel = function(x, y) prepanel.loess(x, y, span = 1),\n       xlab = \"Compression ratio\", ylab = \"NOx (micrograms/J)\",\n       panel = function(x, y) {\n           panel.grid(h=-1, v= 2)\n           panel.xyplot(x, y, grid = FALSE)\n           panel.loess(x, y, span = 1)\n       },\n       aspect = \"xy\")\n\n# Wireframe loess surface fit.  See Figure 4.61 from Cleveland.\nrequire(stats)",
  "caution": "",
  "status": "unsupported"
@@ -2771,7 +2771,7 @@ export const referenceAdvanced = [
  "name": "level.colors",
  "category": "latticeパッケージ",
  "syntax": "level.colors(x, at, col.regions, colors = TRUE, ...)",
- "description": "lattice パッケージの関数で、公式見出しは「A function to compute false colors representing a numeric or\n  categorical variable」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "lattice パッケージの関数で、公式見出しは「A function to compute false colors representing a numeric or categorical variable」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
  "example": "depth.col <-\n    with(quakes, \n         level.colors(depth, at = do.breaks(range(depth), 30),\n                      col.regions = hcl.colors))\n\n\nxyplot(lat ~ long | equal.count(stations), quakes,\n       strip = strip.custom(var.name = \"Stations\"),\n       colours = depth.col,\n       panel = function(x, y, colours, subscripts, ...) {\n           panel.xyplot(x, y, pch = 21, col = \"transparent\",\n                        fill = colours[subscripts], ...)\n       })",
  "caution": "",
  "status": "unsupported"
@@ -3959,7 +3959,7 @@ export const referenceAdvanced = [
  "name": "singer",
  "category": "latticeパッケージ",
  "syntax": "singer",
- "description": "lattice パッケージの関数で、公式見出しは「Heights of New York Choral Society singers」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「Heights of New York Choral Society singers」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "# Separate histogram for each voice part (Figure 1.2 from Cleveland)\nhistogram(~ height | voice.part,\n          data = singer,\n          aspect = 1,\n          layout = c(2, 4), \n          nint = 15,\n          xlab = \"Height (inches)\")\n\n# Quantile-Quantile plot (Figure 2.11 from Cleveland)",
  "caution": "",
  "status": "unsupported"
@@ -4184,7 +4184,7 @@ export const referenceAdvanced = [
  "name": "trellis.object",
  "category": "latticeパッケージ",
  "syntax": "trellis.object",
- "description": "lattice パッケージの関数で、公式見出しは「A Trellis Plot Object」です。【未対応の理由】作図（trellis グラフィックス）を行う関数で、描画デバイスと作図状態に依存するため",
+ "description": "「A Trellis Plot Object」のオブジェクト構造トピックです。【未対応の理由】適合結果オブジェクトの構造を示す文書トピックであり、呼び出せる関数ではないため",
  "example": "trellis.object",
  "caution": "",
  "status": "unsupported"
@@ -5831,7 +5831,7 @@ export const referenceAdvanced = [
  "name": "Grid",
  "category": "gridパッケージ",
  "syntax": "Grid",
- "description": "grid パッケージの関数で、公式見出しは「Grid Graphics」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "「Grid Graphics」のパッケージ概要ページの別名です。【未対応の理由】パッケージ概要ページの別名であり、呼び出せる関数ではないため",
  "example": "## Diagram of a simple layout\ngrid.show.layout(grid.layout(4,2,\n                     heights=unit(rep(1, 4),\n                                  c(\"lines\", \"lines\", \"lines\", \"null\")),\n                     widths=unit(c(1, 1), \"inches\")))\n## Diagram of a sample viewport\ngrid.show.viewport(viewport(x=0.6, y=0.6,\n                            width=unit(1, \"inches\"), height=unit(1, \"inches\")))\n## A flash plotting example\ngrid.multipanel(vp=viewport(0.5, 0.5, 0.8, 0.8))",
  "caution": "",
  "status": "unsupported"
@@ -6461,7 +6461,7 @@ export const referenceAdvanced = [
  "name": "stringWidth",
  "category": "gridパッケージ",
  "syntax": "stringWidth(string) stringHeight(string) stringAscent(string) stringDescent(string)",
- "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math\n  Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
  "example": "stringWidth",
  "caution": "",
  "status": "unsupported"
@@ -6470,7 +6470,7 @@ export const referenceAdvanced = [
  "name": "stringHeight",
  "category": "gridパッケージ",
  "syntax": "stringWidth(string) stringHeight(string) stringAscent(string) stringDescent(string)",
- "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math\n  Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
  "example": "stringHeight",
  "caution": "",
  "status": "unsupported"
@@ -6479,7 +6479,7 @@ export const referenceAdvanced = [
  "name": "stringAscent",
  "category": "gridパッケージ",
  "syntax": "stringWidth(string) stringHeight(string) stringAscent(string) stringDescent(string)",
- "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math\n  Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
  "example": "stringAscent",
  "caution": "",
  "status": "unsupported"
@@ -6488,7 +6488,7 @@ export const referenceAdvanced = [
  "name": "stringDescent",
  "category": "gridパッケージ",
  "syntax": "stringWidth(string) stringHeight(string) stringAscent(string) stringDescent(string)",
- "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math\n  Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "grid パッケージの関数で、公式見出しは「Create a Unit Describing the Width and Height of a String or Math Expression」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
  "example": "stringDescent",
  "caution": "",
  "status": "unsupported"
@@ -6893,7 +6893,7 @@ export const referenceAdvanced = [
  "name": "xsplinePoints",
  "category": "gridパッケージ",
  "syntax": "xsplinePoints(x) bezierPoints(x)",
- "description": "grid パッケージの関数で、公式見出しは「Return the points that would be used to draw an Xspline\n  (or a Bezier curve).」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "grid パッケージの関数で、公式見出しは「Return the points that would be used to draw an Xspline (or a Bezier curve).」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
  "example": "grid.newpage()\nxsg <- xsplineGrob(c(.1, .1, .9, .9), c(.1, .9, .9, .1), shape=1)\ngrid.draw(xsg)\ntrace <- xsplinePoints(xsg)\ngrid.circle(trace$x, trace$y, default.units=\"inches\", r=unit(.5, \"mm\"))\n\ngrid.newpage()\nvp <- viewport(width=.5)\nxg <- xsplineGrob(x=c(0, .2, .4, .2, .5, .7, .9, .7),\n                  y=c(.5, 1, .5, 0, .5, 1, .5, 0),\n                  id=rep(1:2, each=4),\n                  shape=1,\n                  vp=vp)\ngrid.draw(xg)\ntrace <- xsplinePoints(xg)\npushViewport(vp)\ninvisible(lapply(trace, function(t) grid.lines(t$x, t$y, gp=gpar(col=\"red\"))))\npopViewport()\n\ngrid.newpage()",
  "caution": "",
  "status": "unsupported"
@@ -6902,7 +6902,7 @@ export const referenceAdvanced = [
  "name": "bezierPoints",
  "category": "gridパッケージ",
  "syntax": "xsplinePoints(x) bezierPoints(x)",
- "description": "grid パッケージの関数で、公式見出しは「Return the points that would be used to draw an Xspline\n  (or a Bezier curve).」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
+ "description": "grid パッケージの関数で、公式見出しは「Return the points that would be used to draw an Xspline (or a Bezier curve).」です。【未対応の理由】作図（grid グラフィックス）のオブジェクト（grob／viewport）を生成・操作し、描画デバイスに依存するため、値モデルで表せないため",
  "example": "grid.newpage()\nxsg <- xsplineGrob(c(.1, .1, .9, .9), c(.1, .9, .9, .1), shape=1)\ngrid.draw(xsg)\ntrace <- xsplinePoints(xsg)\ngrid.circle(trace$x, trace$y, default.units=\"inches\", r=unit(.5, \"mm\"))\n\ngrid.newpage()\nvp <- viewport(width=.5)\nxg <- xsplineGrob(x=c(0, .2, .4, .2, .5, .7, .9, .7),\n                  y=c(.5, 1, .5, 0, .5, 1, .5, 0),\n                  id=rep(1:2, each=4),\n                  shape=1,\n                  vp=vp)\ngrid.draw(xg)\ntrace <- xsplinePoints(xg)\npushViewport(vp)\ninvisible(lapply(trace, function(t) grid.lines(t$x, t$y, gp=gpar(col=\"red\"))))\npopViewport()\n\ngrid.newpage()",
  "caution": "",
  "status": "unsupported"

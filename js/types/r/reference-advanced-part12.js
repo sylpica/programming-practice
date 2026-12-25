@@ -107,7 +107,7 @@ export const referenceAdvanced = [
  "name": "CAex",
  "category": "Matrixパッケージ",
  "syntax": "data(CAex)",
- "description": "Matrix パッケージの関数で、公式見出しは「Albers' example Matrix with \"Difficult\" Eigen Factorization」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Albers' example Matrix with \"Difficult\" Eigen Factorization」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "library(utils, pos = \"package:base\", verbose = FALSE)\n\ndata(CAex, package = \"Matrix\")\nstr(CAex) # of class \"dgCMatrix\"\n\nimage(CAex)# -> it's a simple band matrix with 5 bands\n## and the eigen values are basically 1 (42 times) and 0 (30 x):\nzapsmall(ev <- eigen(CAex, only.values=TRUE)$values)\n## i.e., the matrix is symmetric, hence\nsCA <- as(CAex, \"symmetricMatrix\")\n## and\nstopifnot(class(sCA) == \"dsCMatrix\",\n          as(sCA, \"matrix\") == as(CAex, \"matrix\"))",
  "caution": "",
  "status": "unsupported"
@@ -575,7 +575,7 @@ export const referenceAdvanced = [
  "name": "KNex",
  "category": "Matrixパッケージ",
  "syntax": "data(KNex)",
- "description": "Matrix パッケージの関数で、公式見出しは「Koenker-Ng Example Sparse Model Matrix and Response Vector」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Koenker-Ng Example Sparse Model Matrix and Response Vector」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "library(utils, pos = \"package:base\", verbose = FALSE)\n\ndata(KNex, package = \"Matrix\")\nclass(KNex$mm)\ndim(KNex$mm)\nimage(KNex$mm)\nstr(KNex)\n\nsystem.time( # a fraction of a second\n  sparse.sol <- with(KNex, solve(crossprod(mm), crossprod(mm, y))))\n\nhead(round(sparse.sol,3))\n\n## Compare with QR-based solution (\"more accurate, but slightly slower\"):\nsystem.time(\n  sp.sol2 <- with(KNex, qr.coef(qr(mm), y) ))\n\nall.equal(sparse.sol, sp.sol2, tolerance = 1e-13) # TRUE",
  "caution": "",
  "status": "unsupported"
@@ -3680,7 +3680,7 @@ export const referenceAdvanced = [
  "name": "coerce-methods-SparseM",
  "category": "Matrixパッケージ",
  "syntax": "coerce-methods-SparseM",
- "description": "Matrix パッケージの関数で、公式見出しは「Sparse Matrix Coercion from and to those from package SparseM」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Sparse Matrix Coercion from and to those from package SparseM」のメソッド文書トピックです。【未対応の理由】メソッドに関する文書トピックであり、呼び出せる関数ではないため",
  "example": "coerce-methods-SparseM",
  "caution": "",
  "status": "unsupported"
@@ -4544,7 +4544,7 @@ export const referenceAdvanced = [
  "name": "USCounties",
  "category": "Matrixパッケージ",
  "syntax": "data(USCounties)",
- "description": "Matrix パッケージの関数で、公式見出しは「Contiguity Matrix of U.S. Counties」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Contiguity Matrix of U.S. Counties」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "library(stats, pos = \"package:base\", verbose = FALSE)\nlibrary(utils, pos = \"package:base\", verbose = FALSE)\n\ndata(USCounties, package = \"Matrix\")\n(n <- ncol(USCounties))\nI <- .symDiagonal(n)\n\nset.seed(1)\nr <- 50L\nrho <- 1 / runif(r, 0, 0.5)\n\nsystem.time(MJ0 <- sapply(rho, function(mult)\n    determinant(USCounties + mult * I, logarithm = TRUE)$modulus))\n\n## Can be done faster by updating the Cholesky factor:\n\nC1 <- Cholesky(USCounties, Imult = 2)\nsystem.time(MJ1 <- sapply(rho, function(mult)\n    determinant(update(C1, USCounties, mult), sqrt = FALSE)$modulus))\nstopifnot(all.equal(MJ0, MJ1))\n",
  "caution": "",
  "status": "unsupported"
@@ -9764,7 +9764,7 @@ export const referenceAdvanced = [
  "name": "coerce-methods-graph",
  "category": "Matrixパッケージ",
  "syntax": "graph2T(from, use.weights = ) T2graph(from, need.uniq = !isUniqueT(from), edgemode = NULL)",
- "description": "Matrix パッケージの関数で、公式見出しは「Conversions \"graph\" <--> (sparse) Matrix」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Conversions \"graph\" <--> (sparse) Matrix」のメソッド文書トピックです。【未対応の理由】メソッドに関する文書トピックであり、呼び出せる関数ではないため",
  "example": "coerce-methods-graph",
  "caution": "",
  "status": "unsupported"
@@ -17639,7 +17639,7 @@ export const referenceAdvanced = [
  "name": "Matrix-notyet",
  "category": "Matrixパッケージ",
  "syntax": "Matrix-notyet",
- "description": "Matrix パッケージの関数で、公式見出しは「Virtual Classes Not Yet Really Implemented and Used」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Virtual Classes Not Yet Really Implemented and Used」の概念・解説トピックです。【未対応の理由】概念・解説の文書トピックであり、呼び出せる関数ではないため",
  "example": "showClass(\"iMatrix\")\nshowClass(\"zMatrix\")",
  "caution": "",
  "status": "unsupported"
@@ -17738,7 +17738,7 @@ export const referenceAdvanced = [
  "name": "wrld_1deg",
  "category": "Matrixパッケージ",
  "syntax": "data(wrld_1deg)",
- "description": "Matrix パッケージの関数で、公式見出しは「Contiguity Matrix of World One-Degree Grid Cells」です。【未対応の理由】S4クラス（疎行列クラス群）のオブジェクトを生成・前提とするため、値モデルで表せないため",
+ "description": "「Contiguity Matrix of World One-Degree Grid Cells」のデータセットです。【未対応の理由】データセット（実データ）であり、呼び出せる関数ではないため",
  "example": "library(stats, pos = \"package:base\", verbose = FALSE)\nlibrary(utils, pos = \"package:base\", verbose = FALSE)\n\ndata(wrld_1deg, package = \"Matrix\")\n(n <- ncol(wrld_1deg))\nI <- .symDiagonal(n)\n\ndoExtras <- interactive() || nzchar(Sys.getenv(\"R_MATRIX_CHECK_EXTRA\"))\nset.seed(1)\nr <- if(doExtras) 20L else 3L\nrho <- 1 / runif(r, 0, 0.5)\n\nsystem.time(MJ0 <- sapply(rho, function(mult)\n    determinant(wrld_1deg + mult * I, logarithm = TRUE)$modulus))\n\n## Can be done faster by updating the Cholesky factor:\n\nC1 <- Cholesky(wrld_1deg, Imult = 2)",
  "caution": "",
  "status": "unsupported"
