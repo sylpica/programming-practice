@@ -16,6 +16,7 @@ import { analyzeCallableSubscript } from './callable-head.js';
 
 /* ============ 値モデル ============ */
 let unknownSerial=0;const UNK = (desc) => ({ __unk: true, identity:'py-'+(++unknownSerial),desc: desc || '実行時に決まる値', ...(typeof desc === 'string' && desc.includes('とても大きな整数・この説明では正確に計算しません') ? { __bigDecl: true } : {}) });
+const intValUnks171 = new WeakSet(); /* バッチ171：int() 由来で整数性が証明できる素 UNK の台帳（値オブジェクトへ注記キーを足すと素 UNK 原子の同一性判定が壊れるため WeakSet で保持する） */
 /* バッチ95（CP0-1 是正）：巨大整数の未確定値は「実行時に決まる」値では
  * なく、エンジンの宣言済みサイズ制限で計算を止めている値である。
  * 表示では「実行時に決まる：」の接頭辞を付けず、宣言済み制限の理由
@@ -302,6 +303,11 @@ function builtinDunderApplies(obj, name) {
     case '__neg__': case '__pos__': case '__abs__': return isNumV || isBoolV || isCx;
     case '__invert__': return (isNumV && !obj.f) || isBoolV;
     case '__int__': case '__float__': return isNumV || isBoolV;
+    /* バッチ109 RG-1519 是正：int／float／bool の __trunc__／__floor__／
+     * __ceil__／__round__ も実 CPython 3.12.3 では実在する（従来は欠落し
+     * (7.5).__trunc__() 等が虚偽の AttributeError になっていた）。
+     * complex は実物でも持たないため含めない */
+    case '__trunc__': case '__floor__': case '__ceil__': case '__round__': return isNumV || isBoolV;
     case '__iter__': return coll || isRng;
     default: return false;
   }
@@ -643,6 +649,86 @@ const BIG = () => ({ __unk: true, __bigDecl: true, desc: 'とても大きな整�
  * 桁数が上限（10000桁）を超える場合は従来どおり BIG へ倒す */
 const EXACT = (big) => { const s = big.toString(); if (s.replace('-', '').length > 10000) return BIG(); const v = Number(big); if (Number.isSafeInteger(v) && BigInt(v) === big) return NUM(v, false); const o = NUM(v, false); o.__exact = s; return o; };
 const bigOf105 = (v) => v.__exact ? BigInt(v.__exact) : BigInt(Math.trunc(isBool(v) ? (v.v ? 1 : 0) : v.v));
+/* バッチ125 RG-1589 是正：int→str 変換の 4300 桁制限（出力方向）。
+ * 実 CPython 3.12.3 は 4300 桁を超える int の10進文字列化（str／repr／
+ * print／f文字列／format の整数系書式／コンテナ repr への埋め込み等）で
+ * ValueError: Exceeds the limit (4300 digits) for integer string
+ * conversion; use sys.set_int_max_str_digits() to increase the limit
+ * を送出する。入力方向（str→int）の制限は pyIntFromStr で実装済みだったが
+ * 出力方向は無制限で、完全な文字列を提示していた。提示形式は既存パターン
+ * （バッチ121 RG-1581 等）に揃え、日本語説明を本文に、原語メッセージを
+ * excStr と args に持たせる。桁数は符号を除いた10進桁数で数え（負数も
+ * 同じ境界）、書式の桁区切り文字（, ／ _）は桁数に数えない（実測：
+ * format(10**4299, ',') は 4300 桁＋区切りで正常）。16進等の2の冪の基数
+ * 変換（hex／oct／bin、書式 x／o／b）は CPython でも制限対象外のため
+ * 対象にしない（実測で不変を確認）。BIG（__bigDecl）は正確値を持たない
+ * ため従来どおり未確定表示のままとする */
+const INT_STR_LIMIT_MSG125 = 'Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit';
+const INT_STR_LIMIT_JP125 = '整数が大きすぎて文字列に変換できません（4300桁を超えています）';
+function throwIntStrLimit125(line) {
+  const d = new SimDiag(line || 0, 'ValueError', INT_STR_LIMIT_JP125, '');
+  d.excStr = INT_STR_LIMIT_MSG125;
+  d.excRepr = pyStrRepr(INT_STR_LIMIT_MSG125);
+  d.excAttrs = { args: TUPLE([INT_STR_LIMIT_MSG125]) };
+  throw d;
+}
+/* 値（コンテナの要素・辞書のキーと値・例外の args・サブクラスの基底値を
+ * 含む）を深く走査し、4300 桁を超える正確 int が文字列化の対象に含まれて
+ * いれば制限エラーを送出する。表示の入口（strValueOf／reprValueOf と
+ * その追跡版、str／repr 組み込み）から呼ぶ。未確定値（相関スカラ等）は
+ * 割当てごとの具体値が同じ入口を再帰的に通るため、ここでは素通りさせる */
+function assertIntStrLimit125(v, line, seen) {
+  if (!v || typeof v !== 'object') return;
+  if (isNum(v)) {
+    if (!v.f && v.__exact && v.__exact.replace('-', '').length > 4300) throwIntStrLimit125(line);
+    return;
+  }
+  if (isUnk(v)) return;
+  seen = seen || new Set();
+  if (seen.has(v)) return;
+  seen.add(v);
+  if (Array.isArray(v.__list)) { for (const x of v.__list) assertIntStrLimit125(x, line, seen); }
+  if (Array.isArray(v.__tuple)) { for (const x of v.__tuple) assertIntStrLimit125(x, line, seen); }
+  if (Array.isArray(v.__set)) { for (const x of v.__set) assertIntStrLimit125(x, line, seen); }
+  if (v.__dict instanceof Map) { for (const e of v.__dict.values()) { assertIntStrLimit125(e.k, line, seen); assertIntStrLimit125(e.v, line, seen); } }
+  if (v.__instance && v.__baseVal !== undefined && v.__baseVal && typeof v.__baseVal === 'object') assertIntStrLimit125(v.__baseVal, line, seen);
+  if (v.__instance && v.attrs instanceof Map) { const a = v.attrs.get('args'); if (a !== undefined) assertIntStrLimit125(a, line, seen); }
+  if (v.__exc && v.excAttrs && v.excAttrs.args !== undefined) assertIntStrLimit125(v.excAttrs.args, line, seen);
+  if (isView(v) && v.__view) assertIntStrLimit125(v.__view, line, seen);
+}
+/* バッチ121（RG-1577 是正）：int→float 変換のオーバーフロー判定。
+ * EXACT 整数の v は Number(BigInt) の最近接 double であり、丸め結果が
+ * 変換可能範囲（丸め閾値 2^1024−2^970、DBL_MAX と 2^1024 の中点）を超える
+ * 場合に限り ±Infinity になる。これは実 CPython 3.12.3 が
+ * OverflowError: int too large to convert to float を送出する条件と等価
+ * （DBL_MAX ちょうど、および DBL_MAX を超えても丸めて DBL_MAX になる
+ * 値は変換でき、v は有限のまま）。float 値（f=true）の Inf は正当な
+ * 値なので対象外。 */
+const intFloatOvfs121 = (v) => isNum(v) && !v.f && !Number.isFinite(v.v);
+/* バッチ121（RG-1577 是正）：正確整数同士の真除算 A/B を double で返す。
+ * Number(A)／Number(B) が有限な経路では使わない（従来経路を保持）。
+ * 片方でも丸め溢れする場合は BigInt の剰余で仮数を53ビットへ
+ * 偶数丸めし（切り詰め方式では 1 ulp ずれることを実測で確認したため
+ * 剰余方式にする）、正しく丸めた商を返す。溢れは overflow:true。 */
+function bigDivToFloat121(A, B) {
+  const neg = (A < 0n) !== (B < 0n);
+  if (A === 0n) return { v: neg ? -0 : 0 };
+  const a = A < 0n ? -A : A, b = B < 0n ? -B : B;
+  const blA = a.toString(2).length, blB = b.toString(2).length;
+  let e = blA - blB; // 2^e ≦ a/b ＜ 2^(e+1) になるよう調整する
+  if (e >= 0) { if (a < (b << BigInt(e))) e--; } else if ((a << BigInt(-e)) < b) e--;
+  const s = 52 - e; // t = (a/b)・2^s が [2^52, 2^53) に入る
+  const num = s >= 0 ? (a << BigInt(s)) : a, den = s >= 0 ? b : (b << BigInt(-s));
+  let Q = num / den; const R = num % den;
+  const twice = R * 2n;
+  if (twice > den || (twice === den && (Q & 1n) === 1n)) Q += 1n;
+  if (Q >= (1n << 53n)) { Q >>= 1n; e++; }
+  if (e > 1023) return { overflow: true };
+  let v = Number(Q);
+  let p = e - 52;
+  const p1 = Math.trunc(p / 2); v *= 2 ** p1; v *= 2 ** (p - p1);
+  return { v: neg ? -v : v };
+}
 /* 正確整数 A と double x の3値比較（-1／0／1、NaN は null） */
 const cmpBigFloat105 = (A, x) => { if (Number.isNaN(x)) return null; if (x === Infinity) return -1; if (x === -Infinity) return 1; const ed = exactDecimal(Math.abs(x)); let D = BigInt(ed.digits); if (x < 0) D = -D; if (ed.scale >= 0) { const B = D * (10n ** BigInt(ed.scale)); return A < B ? -1 : A > B ? 1 : 0; } const B = A * (10n ** BigInt(-ed.scale)); return B < D ? -1 : B > D ? 1 : 0; };
 const cmpExact105 = (a, b) => { const ae = isNum(a) && a.__exact, be = isNum(b) && b.__exact; if (!ae && !be) return null; const aInt = isBool(a) || (isNum(a) && !a.f), bInt = isBool(b) || (isNum(b) && !b.f); if (aInt && bInt) { const A = bigOf105(a), B = bigOf105(b); return A < B ? -1 : A > B ? 1 : 0; } if (aInt && isNum(b) && b.f) return cmpBigFloat105(bigOf105(a), b.v); if (bInt && isNum(a) && a.f) { const c = cmpBigFloat105(bigOf105(b), a.v); return c === null ? null : -c; } return null; };
@@ -739,6 +825,17 @@ function poison(v, desc) {
  * 登録し、所有者の変更時点で登録済み担体を全て未確定化する（変更追随の
  * 無効化）。実 dict／スナップショットの実ビューは裏付け dict を共有して
  * ライブに追随するため対象外 */
+/* バッチ168（RG-1625 是正）：集合であることが確定している未確定値へ
+ * __setLike105 標識を付ける。標識が無い素の未確定値は for の回数列挙
+ * （execForcedFor）へ落ち、0回／1回／2回等の到達不能な要素数を具体値
+ * として捏造する（集合リテラルの衝突未確定・集合演算の未確定化・
+ * copy／連鎖のいずれの出口でも同じ）。辞書系・中継・担体の注記を
+ * 既に持つ値は、そちらの機構が正本のため触らない */
+function unkSet168(v) {
+  if (isUnk(v) && !v.__dictLike105 && !v.__cwDicts && !v.__unkDictSnapshot && !v.__relayKind && !v.__cwVals) v.__setLike105 = true;
+  return v;
+}
+function knownSet168(v) { return isSet(v) || (isUnk(v) && (v.__setLike105 || v.__popTaint || v.__relayKind === 'set')); }
 function regView96(owner, view) { if (!owner || typeof owner !== 'object' || !view || typeof view !== 'object') return view; (owner.__liveViews96 = owner.__liveViews96 || new Set()).add(view); return view; }
 function poisonViews96(owner) { if (owner && owner.__liveViews96) { for (const v of owner.__liveViews96) poisonOne96(v); owner.__liveViews96.clear(); } }
 /* バッチ77 fin-g06fix（G-06 是正）：pop 戻り値の「値ベース再追加カバー」
@@ -1726,7 +1823,11 @@ function dictKeyId(v) {
   return null; // ハッシュ化できない
 }
 function dictGet(d, k) { const id = dictKeyId(k); if (id === null) return undefined; return d.__dict.get(id)?.v; }
-function dictSet(d, k, v) { const id = dictKeyId(k); if (id === null) return false; const cur = d.__dict.get(id); const ne103 = { k: cur ? cur.k : k, v }; if (cur) ne103.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); /* バッチ103 A1（M2）：差し替え格納のスタンプ */ d.__dict.set(id, ne103); if (!cur) histNoteIns(d, k, undefined); return true; } /* バッチ77 R-2：新規挿入を履歴へ記録（ハッシュは dictSetEq 側で補填） */
+function lwStamp133(d, e) { e.__lw133 = (d.__lwCtr133 = (d.__lwCtr133 || 0) + 1); return e; } /* バッチ133（N50D-008／RG-1604 是正）：エントリの最終書込み順スタンプ。重複キーの上書きは CPython どおり初出位置を保つため、代表 Map の反復順は「最後に書いた順」ではない。未知キー同士が衝突する世界で統合値（後勝ち）を決める消費者は、代表順でなく最終書込み順で判定しなければならない */
+function lwAfter133(a, b, ents) { if (!a || !b) return false; if (typeof a.__lw133 === 'number' && typeof b.__lw133 === 'number') return a.__lw133 > b.__lw133; return ents.indexOf(a) > ents.indexOf(b); } /* 両方にスタンプがある場合だけスタンプで比較し、それ以外は従来の代表順へフォールバックする（未スタンプ経路の挙動は不変） */
+function sdForkVal145(it, d, indetE, hitE, ents, line) { const sd = d.__sdAmb98 || []; const ic = sd.includes(indetE.k), hc = sd.includes(hitE.k); const indetDead = it.delCoveredCand103(d, hitE.k, indetE, line); const hitDead = it.delCoveredCand103(d, indetE.k, hitE, line); if (indetDead && !hitDead) return hitE.v; if (hitDead && !indetDead) return indetE.v; if (ic !== hc) return ic ? hitE.v : indetE.v; return lwAfter133(indetE, hitE, ents) ? indetE.v : hitE.v; } /* バッチ145（RG-1620 是正）：setdefault の条件付きエントリ（__sdAmb98）は、衝突世界では既存エントリへ吸収され挿入自体が起きない（setdefault は既存キーを上書きしない）。統合スロットの勝者は条件付きでない側のエントリであり、最終書込み順（lwAfter133）で判定してはならない。片側だけが条件付きの形に限りこの規則を適用し、両側同条件・両側通常の形は従来の最終書込み順を保持する（RG-1604 家族の通常上書き勝者判定を壊さないため）。加えて、相手キーの先行 pop／del 記録で被覆されるエントリは衝突世界で既に削除されており統合相手になり得ないため、被覆側でないエントリを勝者とする（delCoveredCand103 の被覆意味論と同一） */
+function entriesLw133(d) { const es = [...d.__dict.values()]; return es.sort((a, b) => (typeof a.__lw133 === 'number' && typeof b.__lw133 === 'number') ? a.__lw133 - b.__lw133 : 0); } /* 世界別複写・再構築用の最終書込み順エントリ列（安定ソート。スタンプの無い対は代表順を保つ） */
+function dictSet(d, k, v) { const id = dictKeyId(k); if (id === null) return false; const cur = d.__dict.get(id); const ne103 = { k: cur ? cur.k : k, v }; if (cur) ne103.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); /* バッチ103 A1（M2）：差し替え格納のスタンプ */ lwStamp133(d, ne103); d.__dict.set(id, ne103); if (!cur) histNoteIns(d, k, undefined); return true; } /* バッチ77 R-2：新規挿入を履歴へ記録（ハッシュは dictSetEq 側で補填） */
 
 /* ============ 字句解析：論理行への分割 ============ */
 class SimDiag extends Error { constructor(line, kind, msg, fix) { super(msg); this.line = line; this.kind = kind; this.fix = fix || ''; } }
@@ -3751,6 +3852,7 @@ function exprSrc(n) {
     case 'slicelit': return (n.lo ? exprSrc(n.lo) : '') + ':' + (n.hi ? exprSrc(n.hi) : '') + (n.step ? ':' + exprSrc(n.step) : '');
     case 'ifexp': return exprSrc(n.then) + ' if ' + exprSrc(n.cond) + ' else ' + exprSrc(n.els);
     case 'listcomp': return n.gen ? '(… for … in …)' : '[… for … in …]';
+    case '__val': return n.src || '…';
     default: return '…';
   }
 }
@@ -3889,7 +3991,11 @@ const isPrintCall = (n) => n.k === 'call' && n.fn && n.fn.k === 'name' && n.fn.n
 class Interp {
   constructor(pathCtx) {
     this.diags = []; this.steps = []; this.output = [];
+    this.charts = []; // バッチ185：グラフ機能（chart spec の確定先。pyplot 等の実装が pushChart で積む）
     this.pvCons = new Map(); // バッチ87（CP0-1）：パス内で分岐述語から得た pv 候補制約
+    this.relCons111 = []; // バッチ111（SURV-LEN 是正）：len 基数の二値性が帰着する二項等値関係（a==b／a!=b）のパス内制約
+    this.relAny115 = []; // バッチ115（RG-1555 是正）：星型複数対の選言命題（同一命題への主張の一致検査用）
+    this.relGen117 = []; // バッチ117（RG-1567／M24 再挑戦）：基数分割格子（lenParts117）のパス内制約（許可分割集合の共通部分で検証）
     this.globals = new Env(null);
     this.__futureAnnotations = false; // from __future__ import annotations（PEP 563）が有効か
     this.globals.track = { map: new Map(), line: 0 }; // グローバル変数の最終代入行（「最終状態」から該当行へ跳ぶため）
@@ -3931,6 +4037,8 @@ class Interp {
      * 割当て軸で相関する。制約同士が矛盾すれば到達不能パスとして
      * 列挙から落とす（refineCondition の infeasible と同じ作法） */
     if (meta.value) this.notePvConsFromValue(meta.value, taken);
+    if (meta.value) this.noteRelCons111(meta.value, taken);
+    this.validateRelCons111();
     if((meta.kind==='while'||meta.kind==='for')&&occ>=3&&taken){ctx.capped=true;this.truncated=true;this.step(meta.line,'2回より多く続く可能性があります。後続状態は未確定です');throw new Flow('budget');}
     return taken;
   }
@@ -4258,6 +4366,305 @@ class Interp {
     /* and の偽分岐・!= を含む or の真分岐は単一 pv の候補制限として
      * 表せないため制約を付けない（従来の未確定境界を維持） */
   }
+  /* バッチ111（SURV-LEN 是正）：len 基数比較の結果に付いた二項等値関係
+   * 注記（__relEq111：この bool の真偽は (a==b) の真偽と wantEq 経由で
+   * 対応する）を、分岐の採否と合わせてパス制約として登録する。登録後
+   * と、それ以降の全分岐で、制約が現在の原子ドメイン（refineCondition
+   * の蓄積）および pv 候補制約と両立するかを再検証し、証明可能な矛盾
+   * があれば到達不能パスとして落とす。証明できない場合は落とさない
+   * （保守的：従来の未確定境界を維持する） */
+  noteRelCons111(v, taken) {
+    if (!v || typeof v !== 'object' || !isUnk(v)) return;
+    if (v.__relEq111) {
+      const rel = v.__relEq111;
+      this.relCons111.push({ a: rel.a, b: rel.b, eqReq: taken === rel.wantEq, prov113: rel.prov113, fresh115: rel.fresh115 });
+    }
+    /* バッチ115（RG-1555 是正）：boolop 合成値の関係注記リスト。and の成立／
+     * or の不成立は各肢の真偽を一括で確定させるため、その場合だけ各肢の
+     * 関係制約を登録する（逆方向は選言になるため登録しない＝保守的） */
+    const lst115 = v.__relEqList115;
+    if (lst115 && Array.isArray(lst115.items) && lst115.items.length) {
+      if ((lst115.op === 'and' && taken) || (lst115.op === 'or' && !taken)) {
+        const limbTaken115 = lst115.op === 'and';
+        for (const rel115 of lst115.items) this.relCons111.push({ a: rel115.a, b: rel115.b, eqReq: limbTaken115 === rel115.wantEq, prov113: rel115.prov113, fresh115: rel115.fresh115 });
+      }
+    }
+    /* バッチ115（RG-1555 是正）：星型複数対の基数注記（len==dedup ⟺ 対の
+     * いずれかが一致）。述語の真偽から「全対が不一致」が帰結する場合だけ
+     * 各対へ eqReq=false を登録する（「いずれかが一致」側は選言のため
+     * 登録しない＝保守的） */
+    /* バッチ117：基数分割格子の注記（__relGen117）。述語の採否は「基数を
+     * その値にする分割の集合」またはその補集合を許可集合として登録する */
+    const gn117 = v.__relGen117;
+    if (gn117 && Array.isArray(gn117.truth) && Array.isArray(gn117.all)) {
+      const allowed117 = taken ? gn117.truth : gn117.all.filter((id117) => !gn117.truth.includes(id117));
+      (this.relGen117 = this.relGen117 || []).push({ group: gn117.group, sides: gn117.sides, sideKeys: gn117.sideKeys, parts: gn117.parts, allowed: new Set(allowed117) });
+    }
+    /* バッチ117：boolop 合成値の格子注記リスト／選言注記リスト。and 成立／
+     * or 不成立では各肢の真偽が一括確定するため、その場合だけ登録する
+     * （バッチ115 __relEqList115 と同じ作法） */
+    const gl117 = v.__relGenList117;
+    if (gl117 && Array.isArray(gl117.items) && gl117.items.length) {
+      if ((gl117.op === 'and' && taken) || (gl117.op === 'or' && !taken)) {
+        const limbTaken117 = gl117.op === 'and';
+        for (const item117 of gl117.items) {
+          const allowed117 = limbTaken117 ? item117.truth : item117.all.filter((id117) => !item117.truth.includes(id117));
+          (this.relGen117 = this.relGen117 || []).push({ group: item117.group, sides: item117.sides, sideKeys: item117.sideKeys, parts: item117.parts, allowed: new Set(allowed117) });
+        }
+      }
+    }
+    const al117 = v.__relAnyList117;
+    if (al117 && Array.isArray(al117.items) && al117.items.length) {
+      if ((al117.op === 'and' && taken) || (al117.op === 'or' && !taken)) {
+        const limbTaken117 = al117.op === 'and';
+        for (const item117 of al117.items) {
+          const anyEq117 = item117.wantAny ? limbTaken117 : !limbTaken117;
+          if (item117.key115 && !item117.key115.includes('null')) (this.relAny115 = this.relAny115 || []).push({ key: item117.key115, anyEq: anyEq117 });
+        }
+      }
+    }
+    const any115 = v.__relAnyEq115;
+    if (any115 && Array.isArray(any115.pairs) && any115.pairs.length) {
+      const anyEq115 = any115.wantAny ? taken : !taken;
+      /* 同一の選言命題（同じ対集合・同じ基数対）への再呼出は同一の真偽を
+       * 取らなければならない。主張の記録自体は validateRelCons111 が
+       * 突き合わせる（キー化できない選言は記録しない＝保守的） */
+      if (any115.key115 && !any115.key115.includes('null')) (this.relAny115 = this.relAny115 || []).push({ key: any115.key115, anyEq: anyEq115 });
+      if (!anyEq115) for (const pr115 of any115.pairs) this.relCons111.push({ a: pr115[0], b: pr115[1], eqReq: false, prov113: any115.prov113, fresh115: any115.fresh115 });
+    }
+  }
+  /* 関係の一辺の「取りうる値」の抽象：{finite:Set(repr)} は有限候補集合、
+   * {alts:[{excl:Set, lo, hi}]} は原子ドメインの代替ごとの開いた可能性 */
+  relSide111(side) {
+    if (!isUnk(side)) return { finite: new Set([reprVal(side)]) };
+    if (side.__isPopVal) {
+      const cands = this.popValCandsOf(side);
+      if (!cands.length) return { alts: [{ excl: new Set(), lo: undefined, hi: undefined }] };
+      let cons = this.pvCons ? this.pvCons.get(side) : null;
+      const out = new Set();
+      for (const cand of cands) {
+        const k = reprVal(cand);
+        if (cons) {
+          if (cons.only && !cons.only.has(k)) continue;
+          if (cons.exclude && cons.exclude.has(k)) continue;
+          if (cons.allowed && !cons.allowed.has(k)) continue;
+        }
+        out.add(k);
+      }
+      return { finite: out };
+    }
+    const sym = symbolic(side);
+    const key = 'atom:' + (sym.id || sym.symbol || sym.source);
+    const domains = (this.pathCtx && this.pathCtx.domains) || [{}];
+    const domRepr = (val) => {
+      if (typeof val === 'number') return String(val);
+      if (typeof val === 'string') return "'" + val + "'";
+      if (typeof val === 'boolean') return val ? 'True' : 'False';
+      if (val === null) return 'None';
+      if (val && val.kind === 'bigint') return val.v;
+      if (val && val.kind === 'value') return val.repr;
+      return null;
+    };
+    let allFinite = true;
+    const finite = new Set();
+    const alts = [];
+    for (const dom of domains) {
+      const conds = dom[key] || [];
+      const eq = conds.find((c) => c.op === '=');
+      if (eq) {
+        const r = domRepr(eq.value);
+        if (r === null) { allFinite = false; alts.push({ excl: new Set(), lo: undefined, hi: undefined }); }
+        else finite.add(r);
+        continue;
+      }
+      allFinite = false;
+      const excl = new Set();
+      let lo, hi;
+      for (const c of conds) {
+        const r = domRepr(c.value);
+        if (r === null) continue;
+        if (c.op === '<>') excl.add(r);
+        else if ((c.op === '>' || c.op === '>=') && typeof c.value === 'number') { const b = c.op === '>' ? c.value + 1 : c.value; if (lo === undefined || b > lo) lo = b; }
+        else if ((c.op === '<' || c.op === '<=') && typeof c.value === 'number') { const b = c.op === '<' ? c.value - 1 : c.value; if (hi === undefined || b < hi) hi = b; }
+      }
+      alts.push({ excl, lo, hi });
+    }
+    if (allFinite && finite.size) return { finite };
+    if (!alts.length) alts.push({ excl: new Set(), lo: undefined, hi: undefined });
+    return { alts, someFinite: finite };
+  }
+  relFeasible111(rel) {
+    if (rel.a === rel.b) return rel.eqReq;
+    const A = this.relSide111(rel.a), B = this.relSide111(rel.b);
+    const inOpen = (repr, open) => open.alts.some((alt) => {
+      if (alt.excl.has(repr)) return false;
+      if (alt.lo !== undefined || alt.hi !== undefined) {
+        const n = Number(repr);
+        if (!Number.isFinite(n) || String(n) !== repr) return true;
+        if (alt.lo !== undefined && n < alt.lo) return false;
+        if (alt.hi !== undefined && n > alt.hi) return false;
+      }
+      return true;
+    });
+    if (rel.eqReq) {
+      if (A.finite && B.finite) { for (const k of A.finite) if (B.finite.has(k)) return true; return false; }
+      if (A.finite) { for (const k of A.finite) if (inOpen(k, B)) return true; return false; }
+      if (B.finite) { for (const k of B.finite) if (inOpen(k, A)) return true; return false; }
+      return true;
+    }
+    /* a != b が必要：両辺が同一の単一値へ強制される場合だけ到達不能 */
+    if (A.finite && B.finite && A.finite.size === 1 && B.finite.size === 1) {
+      const [ka] = A.finite, [kb] = B.finite;
+      if (ka === kb) return false;
+    }
+    return true;
+  }
+  validateRelCons111() {
+    if (this.pathCtx && this.relAny115 && this.relAny115.length > 1) {
+      const seenAny115 = new Map();
+      for (const ra115 of this.relAny115) {
+        if (seenAny115.has(ra115.key) && seenAny115.get(ra115.key) !== ra115.anyEq) { this.pathCtx.infeasible = true; throw new Flow('infeasible'); }
+        seenAny115.set(ra115.key, ra115.anyEq);
+      }
+    }
+    if (!this.pathCtx) return;
+    if ((!this.relCons111 || !this.relCons111.length) && !(this.relGen117 && this.relGen117.length)) return;
+    for (const rel of this.relCons111) {
+      if (!this.relFeasible111(rel)) { this.pathCtx.infeasible = true; throw new Flow('infeasible'); }
+    }
+    /* バッチ113（RG-1543 是正）：同一対への相反する等値要求の合同検査。
+     * len() の再呼出は毎回新規 identity の UNK を返すため、同一コンテナの
+     * 基数述語が2つあっても各要求は単独では両立してしまい、合同の矛盾
+     * （例：len==1 の成立と不成立の同時要求＝対の等値と不等値の同時要求）
+     * を従来は検出できなかった。同一対（辺の同一性が安定して確定できる
+     * 場合に限る）へ eqReq の異なる要求が重なれば到達不能とする。同一性
+     * を確定できない辺は対象外とし、従来どおり落とさない（保守的） */
+    const seen113 = [];
+    for (const rel of this.relCons111) {
+      /* 合同検査の対象は、len() 時点の実状態から都度計算される dict／
+       * 実集合の基数注記に限る。中継集合（relay）の注記は、変更経路が
+       * 要素列へ反映されない形（add 等）で古くなりうることが実測で
+       * 確認されているため、合同検査には使わない（単独の実現可能性
+       * 検査＝従来挙動はそのまま維持する） */
+      if (!((rel.prov113 === 'dict' || rel.prov113 === 'set') || (rel.prov113 === 'relay' && rel.fresh115))) continue;
+      const k113 = this.relPairKey113(rel);
+      if (k113 === null) continue;
+      for (const prev113 of seen113) {
+        if (prev113.key === k113 && prev113.eqReq !== rel.eqReq) { this.pathCtx.infeasible = true; throw new Flow('infeasible'); }
+      }
+      seen113.push({ key: k113, eqReq: rel.eqReq });
+    }
+    /* バッチ115（RG-1555 是正）：等値要求の推移閉包（合同クラス）検査。
+     * eqReq=true の辺で結ばれた辺の集合（クラス）内では、全ての辺が同一値
+     * でなければならない。クラス内に eqReq=false の辺があれば矛盾であり、
+     * クラスの辺の有限ドメインの共通部分が空でも矛盾である（例：x∈{1,2,3}
+     * の pop 値と具体値 5 を u 経由で結ぶ形＝M23）。有限でない辺は判定に
+     * 使わない（保守的） */
+    {
+      const sideByKey115 = new Map();
+      const edges115 = [];
+      for (const rel of this.relCons111) {
+        if (!((rel.prov113 === 'dict' || rel.prov113 === 'set') || (rel.prov113 === 'relay' && rel.fresh115))) continue;
+        const ka115 = this.relSideKey113(rel.a), kb115 = this.relSideKey113(rel.b);
+        if (ka115 === null || kb115 === null || ka115 === kb115) continue;
+        if (!sideByKey115.has(ka115)) sideByKey115.set(ka115, rel.a);
+        if (!sideByKey115.has(kb115)) sideByKey115.set(kb115, rel.b);
+        edges115.push({ ka: ka115, kb: kb115, eqReq: rel.eqReq });
+      }
+      const parent115 = new Map();
+      const find115 = (k115) => { let r115 = k115; while (parent115.get(r115) !== undefined && parent115.get(r115) !== r115) r115 = parent115.get(r115); let c115 = k115; while (parent115.get(c115) !== undefined && parent115.get(c115) !== r115) { const n115 = parent115.get(c115); parent115.set(c115, r115); c115 = n115; } return r115; };
+      for (const e115 of edges115) if (e115.eqReq) { const ra115 = find115(e115.ka), rb115 = find115(e115.kb); if (ra115 !== rb115) parent115.set(ra115, rb115); }
+      for (const e115 of edges115) if (!e115.eqReq && find115(e115.ka) === find115(e115.kb)) { this.pathCtx.infeasible = true; throw new Flow('infeasible'); }
+      const classFinite115 = new Map();
+      for (const [k115, side115] of sideByKey115) {
+        const r115 = find115(k115);
+        const ab115 = this.relSide111(side115);
+        if (!ab115 || !ab115.finite) continue;
+        if (!classFinite115.has(r115)) classFinite115.set(r115, new Set(ab115.finite));
+        else { const cur115 = classFinite115.get(r115); for (const v115 of [...cur115]) if (!ab115.finite.has(v115)) cur115.delete(v115); }
+      }
+      for (const set115 of classFinite115.values()) if (set115.size === 0) { this.pathCtx.infeasible = true; throw new Flow('infeasible'); }
+    }
+    /* バッチ117：基数分割格子の検証。同一の辺集合（group）への全ての許可
+     * 集合（len 述語の採否・削除成功の立脚制約）の共通部分を取り、さらに
+     * relCons111 の対制約（合同検査と同じ prov ゲート）と両立する分割だけ
+     * を残す。空になれば到達不能パスとして落とす */
+    if (this.relGen117 && this.relGen117.length) {
+      const groups117 = new Map();
+      for (const e117 of this.relGen117) {
+        if (!groups117.has(e117.group)) groups117.set(e117.group, { sides: e117.sides, sideKeys: e117.sideKeys, parts: e117.parts, allowed: null });
+        const g117 = groups117.get(e117.group);
+        g117.allowed = g117.allowed === null ? new Set(e117.allowed) : new Set([...g117.allowed].filter((x117) => e117.allowed.has(x117)));
+      }
+      /* バッチ121（RG-1575 是正）：辺集合が包含関係にある別グループ同士も
+       * 射影で突き合わせる。*_update 後は引数辺が加わってグループが変わる
+       * ため、変更前の観測（小さいグループ）と変更後の観測（大きい
+       * グループ）が別グループになり、同一グループ内の共通部分だけでは
+       * 相関が落ちていた（三角形担体＋全引数形）。大きいグループの許可
+       * 分割を小さいグループの辺集合へ射影（ブロック番号を RGS 形へ
+       * 振り直し）し、両方向の整合が取れる分割だけを残す。射影先の分割が
+       * 小さいグループに無い場合は保守的に残す */
+      {
+        const glist121 = [...groups117.values()];
+        let changed121 = true;
+        while (changed121) {
+          changed121 = false;
+          for (const big121 of glist121) for (const small121 of glist121) {
+            if (big121 === small121) continue;
+            if (!small121.sideKeys.every((k121) => big121.sideKeys.includes(k121))) continue;
+            const idx121 = small121.sideKeys.map((k121) => big121.sideKeys.indexOf(k121));
+            const smallByAsg121 = new Map(small121.parts.map((pt121) => [pt121.asg.join(','), pt121.id]));
+            const proj121 = new Map();
+            for (const pt121 of big121.parts) {
+              const renum121 = new Map();
+              const canon121 = idx121.map((i121) => { const b121 = pt121.asg[i121]; if (!renum121.has(b121)) renum121.set(b121, renum121.size); return renum121.get(b121); });
+              const sid121 = smallByAsg121.get(canon121.join(','));
+              if (sid121 !== undefined) proj121.set(pt121.id, sid121);
+            }
+            const projAllowed121 = new Set();
+            for (const pt121 of big121.parts) if (big121.allowed.has(pt121.id) && proj121.has(pt121.id)) projAllowed121.add(proj121.get(pt121.id));
+            for (const id121 of [...small121.allowed]) if (!projAllowed121.has(id121)) { small121.allowed.delete(id121); changed121 = true; }
+            for (const pt121 of big121.parts) if (big121.allowed.has(pt121.id) && proj121.has(pt121.id) && !small121.allowed.has(proj121.get(pt121.id))) { big121.allowed.delete(pt121.id); changed121 = true; }
+          }
+        }
+      }
+      for (const g117 of groups117.values()) {
+        let cand117 = g117.parts.filter((pt117) => g117.allowed.has(pt117.id));        for (const rel of this.relCons111) {
+          if (!cand117.length) break;
+          if (!((rel.prov113 === 'dict' || rel.prov113 === 'set') || (rel.prov113 === 'relay' && rel.fresh115))) continue;
+          const ka117 = this.relSideKey113(rel.a), kb117 = this.relSideKey113(rel.b);
+          if (ka117 === null || kb117 === null) continue;
+          const ia117 = g117.sideKeys.indexOf(ka117), ib117 = g117.sideKeys.indexOf(kb117);
+          if (ia117 < 0 || ib117 < 0 || ia117 === ib117) continue;
+          cand117 = cand117.filter((pt117) => (pt117.asg[ia117] === pt117.asg[ib117]) === rel.eqReq);
+        }
+        if (!cand117.length) { this.pathCtx.infeasible = true; throw new Flow('infeasible'); }
+      }
+    }
+  }
+  /* バッチ113：関係の一辺の安定した同一性キー。未確定辺は記号形の
+   * identity（原子 identity／symbol／source、複合記号形はその JSON）、
+   * 具体辺はスカラの repr のみを同一性とし、それ以外（同一性を確定
+   * できない担体・コンテナ）は null を返して合同検査の対象外とする */
+  relSideKey113(side) {
+    if (isUnk(side)) {
+      if (side.__unkDictSnapshot || side.__cwDicts || side.__cwWorldLists || side.__relayElems) return null;
+      const sym = symbolic(side);
+      if (!sym || typeof sym !== 'object') return null;
+      if (sym.id || sym.symbol || sym.source) return 'u:' + (sym.id || sym.symbol || sym.source);
+      if (sym.kind === 'unknown' && sym.op) { try { return 'u:expr:' + JSON.stringify(sym); } catch (e) { return null; } }
+      return null;
+    }
+    if (side === null || typeof side === 'number' || typeof side === 'string' || typeof side === 'boolean') return 'c:' + reprVal(side);
+    if (isNum(side) || isBool(side) || isNone(side)) return 'c:' + reprVal(side);
+    if (side && side.kind === 'bigint') return 'c:' + side.v;
+    return null;
+  }
+  relPairKey113(rel) {
+    const ka = this.relSideKey113(rel.a), kb = this.relSideKey113(rel.b);
+    if (ka === null || kb === null || ka === kb) return null;
+    return ka < kb ? ka + '|' + kb : kb + '|' + ka;
+  }
   // パス列挙モードで、繰り返しの対象が実行時に決まる for を進める。
   // 「入らない（対象が空）」か「入る（要素は実行時に決まる値として、本体を1回分だけ代表して実行）」のどちらかを仮定する。
   execForcedFor(s,env,ctx){const bid=this.bidOf(s);let broke=false,count=0;for(;;){let taken=this.branchChoice('for:'+bid,{line:s.line,kind:'for',textT:'次の要素がある',textF:'ここで終了する'},occ=>occ<=1);if(!taken)break;this.step(s.line,'実行時の対象による繰り返し '+(++count)+'回目');this.assignTo(s.target,UNK('実行時の繰り返し要素'),env,s.line,false);try{this.execBlock(s.body,env,{...ctx,inLoop:true});}catch(e){if(e instanceof Flow&&e.kind==='break'){broke=true;break;}if(!(e instanceof Flow&&e.kind==='continue'))throw e;}}if(!broke&&s.elseBody)this.execBlock(s.elseBody,env,ctx);}
@@ -4379,7 +4786,7 @@ class Interp {
     }
     if (curOut !== '') { outArr.push(curOut); outLineMap.push(curOutLine); }
     this.output = outArr; this.outputLines = outLineMap;
-    return { diags: this.diags, steps: this.steps, output: this.output, outputLines: this.outputLines, vars, dynCalls: this.dynCalls, truncated: this.truncated, captures:Object.fromEntries((this.pathCtx?.capture||[]).map(k=>[k,toModel(this.globals.get(k))])) };
+    return { diags: this.diags, steps: this.steps, output: this.output, outputLines: this.outputLines, vars, dynCalls: this.dynCalls, truncated: this.truncated, charts: this.charts, captures:Object.fromEntries((this.pathCtx?.capture||[]).map(k=>[k,toModel(this.globals.get(k))])) };
   }
   execBlock(stmts, env, ctx) { for (const s of stmts) this.execStmt(s, env, ctx); }
 
@@ -4780,9 +5187,12 @@ class Interp {
           // D-R10-06：展開はキューの末尾ではなく現在位置の直後へ差し込み、
           // 深さ優先・左から右の削除順を保つ（実 CPython の del 文の規則）。
           if (t.k === 'tuple' || t.k === 'list') { delTargets.splice(dti + 1, 0, ...t.items.map(it => it.e)); continue; }
-          if (t.k === 'name') { if (!env.del(t.name)) { /* D-R10-08：未代入ローカルの del は UnboundLocalError */ if (env.__funcEnv && env.vars.has(t.name)) this.err(s.line, 'UnboundLocalError', '関数の中で代入している変数「' + t.name + '」を、代入する前に消そうとしています', ''); this.err(s.line, 'NameError', '変数「' + t.name + '」はありません', ''); } this.step(s.line, '変数「' + t.name + '」を消します'); continue; }
+          if (t.k === 'name') { if (!env.del(t.name)) { /* D-R10-08：未代入ローカルの del は UnboundLocalError */ if (env.__funcEnv && env.vars.has(t.name)) this.err109(s.line, 'UnboundLocalError', '関数の中で代入している変数「' + t.name + '」を、代入する前に消そうとしています', '', "cannot access local variable '" + t.name + "' where it is not associated with a value"); this.err109(s.line, 'NameError', '変数「' + t.name + '」はありません', '', "name '" + t.name + "' is not defined"); } this.step(s.line, '変数「' + t.name + '」を消します'); continue; }
           if (t.k === 'sub') {
             const obj = this.eval(t.obj, env), idx = this.eval(t.idx, env);
+            /* バッチ117 自己是正6：dict への del も削除の試行として登録する */
+            if (isDict(obj) || (isUnk(obj) && (obj.__unkDictSnapshot || obj.__cwDicts))) (this.delHist117 = this.delHist117 || []).push(idx);
+            if (obj && obj.__decSigHook) this.err(s.line, 'ValueError', 'signal keys cannot be deleted', ''); /* バッチ113 CAT（RG-1529／RG-1551 是正）：decimal の traps／flags（SignalDict）への del は、キーの正当性・ハッシュ可能性を問わず実 CPython 3.12.3 どおり常に ValueError（従来は正当キーでは無言で削除成功、不正キーでは汎用 KeyError だった） */
             if (obj && obj.__delType97) this.err(s.line, 'TypeError', obj.__delType97 + ' の要素は del で消せません', ''); /* バッチ97（F21-PYDEL-04 是正）：型注記つき未確定値（frozenset 由来）への del は型が確定しているため全世界 TypeError */
             /* バッチ99 A1h（F23-HC-2 是正）：ChainMap の先頭マップが __cwDicts 担体の del は、impl の一括削除＋所有者毒化（取得済み遅延ビューが空に誤確定する）へ落とさず、担体の世界 dict ごとに削除して衝突世界を保持する */
             if (obj && obj.__native === 'collections.ChainMap' && obj.data && Array.isArray(obj.data.maps)) { const m0h = obj.data.maps[0]; if (isUnk(m0h) && m0h.__cwDicts && isUnk(idx)) { this.cwDictsExpand(m0h, [idx], s.line); const cdh = m0h.__cwDicts; const asgsDh = this.cwAssignments(cdh.pvs, s.line); if (asgsDh && asgsDh.length === cdh.dicts.length) { const hitsDh = cdh.dicts.map((ddh, ih) => { const rkh = this.cwResolveDeep(idx, asgsDh[ih], s.line, 0); if (!rkh || rkh.length !== 1 || isUnk(rkh[0])) return undefined; return this.dictFindEntryW(ddh, rkh[0], asgsDh[ih], s.line); }); if (hitsDh.every((hh) => hh !== undefined)) { if (hitsDh.every((hh) => !hh)) this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (hitsDh.some((hh) => !hh)) { const modeDh = this.dictKeyFork90({ pvs: cdh.pvs, asgs: asgsDh, hits: hitsDh.map((hh) => !!hh) }, s.line, reprVal(idx), 'del'); if (modeDh === 'none' || modeDh === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } for (let ih = 0; ih < cdh.dicts.length; ih++) if (hitsDh[ih]) cdh.dicts[ih].__dict.delete(hitsDh[ih].id); this.step(s.line, 'ChainMap のキー ' + reprVal(idx) + ' を消します'); continue; } } } }
@@ -4805,13 +5215,13 @@ class Interp {
             }
             /* バッチ85 fin-verify（V5-PY-02 是正）：相関キーでの __cwDicts del は未確定添字の毒化短絡より先に世界 dict ごとに適用する */
             if (isUnk(obj) && obj.__cwDicts) { this.cwDictsExpand(obj, [idx], s.line); const cd = obj.__cwDicts; const asgsDel2 = this.cwAssignments(cd.pvs, s.line); let doneDel2 = false; if (asgsDel2 && asgsDel2.length === cd.dicts.length) { const hitsDel2 = []; let okDel2 = true; for (let i = 0; i < asgsDel2.length; i++) { let rk = null; if (isUnk(idx)) { const rsDel2 = this.cwResolveScalar(idx, asgsDel2[i], cd.pvs, s.line); if (rsDel2 && rsDel2.length === 1 && !isUnk(rsDel2[0])) rk = rsDel2; } if (!rk) rk = isUnk(idx) ? this.cwResolveDeep(idx, asgsDel2[i], s.line, 0) : [idx]; if (!rk || rk.length !== 1 || isUnk(rk[0])) { okDel2 = false; break; } hitsDel2.push(this.dictFindEntryW(cd.dicts[i], rk[0], asgsDel2[i], s.line)); } if (okDel2 && obj.__goneKeys100 && obj.__goneKeys100.length) { /* バッチ103 A1（M1）：既存の削除記録と同一キーへ解決される世界のヒットは、実 dict では統合済みエントリが1段目で削除されているためミスとして扱う（2段目の条件付き KeyError を系列全体の記録で接続する） */ const rkW103 = (val103, i103) => { let rk103 = null; if (isUnk(val103)) { const rs103 = this.cwResolveScalar(val103, asgsDel2[i103], cd.pvs, s.line); if (rs103 && rs103.length === 1 && !isUnk(rs103[0])) rk103 = rs103; } if (!rk103) rk103 = isUnk(val103) ? this.cwResolveDeep(val103, asgsDel2[i103], s.line, 0) : [val103]; return rk103 && rk103[0]; }; for (let i103 = 0; i103 < cd.dicts.length; i103++) { const h103 = hitsDel2[i103]; if (!h103) continue; const rkN103 = rkW103(idx, i103); if (!rkN103 || isUnk(rkN103)) continue; for (const rec103 of obj.__goneKeys100) { if (rec103.__reAdd103) continue; /* バッチ103 A1（M4）：再追加の印が付いた記録は被覆に使わない */ if (rec103.k === idx) continue; const rkR103 = rkW103(rec103.k, i103); if (!rkR103 || isUnk(rkR103)) continue; if (this.eqByVal(rkN103, rkR103, s.line) !== true) continue; const entsW103 = rec103.entsPerWorld && rec103.entsPerWorld[i103]; if (entsW103 && entsW103.has(h103.e) && entsW103.get(h103.e) === h103.e.v) { hitsDel2[i103] = null; break; } } } } if (okDel2) { /* バッチ97（F21-MUT-3／S017 是正）：部分衝突（__atomAmb）世界では、全世界が確定ミス（削除済みキー記録 __lastDel97 または未確定エントリとの非重なりで決着）の場合に限り KeyError を確定させる。それ以外は削除後の状態（衝突エントリの残存）が世界依存で確定できないため従来どおり毒化へ落とす（バッチ96 F20-P1-4／DEL-01 の安全側。R02-A4／N03-14／S119 の len・実体化の過剰確定を自己検査で検出し制限した） */ const amb97 = cd.dicts.some((d96) => d96.__atomAmb); let ambDel2 = amb97; if (amb97 && hitsDel2.every((h) => !h)) { let allDef97 = true; for (let i = 0; i < cd.dicts.length && allDef97; i++) { const dd = cd.dicts[i]; let rkI = null; if (isUnk(idx)) { const rsR = this.cwResolveScalar(idx, asgsDel2[i], cd.pvs, s.line); if (rsR && rsR.length === 1 && !isUnk(rsR[0])) rkI = rsR; } if (!rkI) rkI = isUnk(idx) ? this.cwResolveDeep(idx, asgsDel2[i], s.line, 0) : [idx]; const kidI = rkI && rkI[0] ? dictKeyId(rkI[0]) : null; if (dd.__lastDel97 && kidI !== null && dd.__lastDel97.id === kidI && dd.__lastDel97.ver === (dd.__mutVer97 || 0)) continue; for (const e of dd.__dict.values()) { if (isUnk(e.k) && rkI && rkI[0] && this.elemRelDet(rkI[0], e.k, s.line) === 'indet') { allDef97 = false; break; } } } if (allDef97) { this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); doneDel2 = true; ambDel2 = false; } } if (ambDel2 && hitsDel2.every((h) => h)) { /* バッチ102 A1（F26A-FUZZ-E4 是正）：部分衝突世界でも針が全世界で解決・ヒットする del（del d[x] 等）は、世界別に削除して担体を保持し、削除記録（__goneKeys100）を残す。従来は ambDel2 のため毒化へ落ち、担体情報が全損して後続の getitem の全世界 KeyError が無言になっていた（分割 update 構築担体の delx） */ const recEnts102 = cd.dicts.map((dd102, i102) => { const m102 = new Map(); for (const e102 of dd102.__dict.values()) if (e102 !== hitsDel2[i102].e) m102.set(e102, e102.v); return m102; }); for (let i102 = 0; i102 < cd.dicts.length; i102++) { cd.dicts[i102].__dict.delete(hitsDel2[i102].id); const kid102 = dictKeyId(hitsDel2[i102].e.k); if (kid102 !== null) cd.dicts[i102].__lastDel97 = { id: kid102, ver: cd.dicts[i102].__mutVer97 || 0 }; } for (const dd102 of cd.dicts) for (const e102 of dd102.__dict.values()) if (isUnk(e102.k) && this.elemRelDet(idx, e102.k, s.line) === 'indet') e102.__delRisk101 = true; obj.__lenIndet95 = true; delete obj.__relayLen; (obj.__goneKeys100 = obj.__goneKeys100 || []).push({ k: idx, entsPerWorld: recEnts102, __ctrPerWorld103: cd.dicts.map((dd103) => dd103.__setCtr103 || 0) }); doneDel2 = true; } if (!ambDel2) { const rkOf2 = (i) => { let rk = null; if (isUnk(idx)) { const rsR = this.cwResolveScalar(idx, asgsDel2[i], cd.pvs, s.line); if (rsR && rsR.length === 1 && !isUnk(rsR[0])) rk = rsR; } if (!rk) rk = isUnk(idx) ? this.cwResolveDeep(idx, asgsDel2[i], s.line, 0) : [idx]; return rk && rk[0]; }; for (let i = 0; i < cd.dicts.length && !ambDel2; i++) { if (hitsDel2[i]) continue; const dd = cd.dicts[i]; const rkI = rkOf2(i); const kidI = rkI ? dictKeyId(rkI) : null; if (dd.__lastDel97 && kidI !== null && dd.__lastDel97.id === kidI && dd.__lastDel97.ver === (dd.__mutVer97 || 0)) continue; for (const e of dd.__dict.values()) { if (isUnk(e.k) && rkI && this.elemRelDet(rkI, e.k, s.line) === 'indet') { ambDel2 = true; break; } } } if (!ambDel2) { if (hitsDel2.every((h) => h)) { const recEnts103 = cd.dicts.map((dd103, i103) => { const m103 = new Map(); for (const e103 of dd103.__dict.values()) if (e103 !== hitsDel2[i103].e) m103.set(e103, e103.v); return m103; }); for (let i = 0; i < cd.dicts.length; i++) { cd.dicts[i].__dict.delete(hitsDel2[i].id); const rkI = rkOf2(i); const kidI = rkI ? dictKeyId(rkI) : null; if (kidI !== null) cd.dicts[i].__lastDel97 = { id: kidI, ver: cd.dicts[i].__mutVer97 || 0 }; } (obj.__goneKeys100 = obj.__goneKeys100 || []).push({ k: idx, entsPerWorld: recEnts103, __ctrPerWorld103: cd.dicts.map((dd103) => dd103.__setCtr103 || 0) }); /* バッチ103 A1（M1）：全世界ヒットの del でも削除記録を残し、2段目の削除・後段フォークへ系列を接続する */ const szsDel2 = cd.dicts.map((x) => x.__dict.size); if (szsDel2.every((z) => z === szsDel2[0])) obj.__relayLen = szsDel2[0]; else delete obj.__relayLen; doneDel2 = true; } else if (hitsDel2.every((h) => !h)) { this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); doneDel2 = true; } else { const mode90 = this.dictKeyFork90({ pvs: cd.pvs, asgs: asgsDel2, hits: hitsDel2.map((h) => !!h) }, s.line, reprVal(idx), 'del'); if (mode90 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (let i = 0; i < cd.dicts.length; i++) if (hitsDel2[i]) cd.dicts[i].__dict.delete(hitsDel2[i].id); const szsDel2 = cd.dicts.map((x) => x.__dict.size); if (szsDel2.every((z) => z === szsDel2[0])) obj.__relayLen = szsDel2[0]; else delete obj.__relayLen; doneDel2 = true; } } } } if (!doneDel2) { /* バッチ100 A1（F24-FUZZ-E1 是正）：削除キーが全世界 dict に同一性エントリとして存在する形は、削除自体は全世界で確定するため、担体ごと毒化せず世界別に同一性削除して担体を保持し、削除記録（__goneKeys100）を残す。従来は毒化で担体情報が全損し、削除済みキーの引きが無言の未確定に落ちて全世界 KeyError が提示されなかった */ { /* バッチ103 A1（M1）：同一性削除へ落ちる2段目の del でも、同一性エントリが既存の削除記録で覆われる世界は実 dict では削除済みキーへの再削除になる。全世界で覆われれば確定 KeyError、一部なら成否分岐で列挙する */ const covW103 = cd.dicts.map((dd103, i103) => { const e103 = [...dd103.__dict.values()].find((e) => e.k === idx); if (!e103) return false; return (obj.__goneKeys100 || []).some((rec103) => !rec103.__reAdd103 && rec103.k !== idx && this.elemRelDet(idx, rec103.k, s.line) === 'indet' && rec103.entsPerWorld && rec103.entsPerWorld[i103] && rec103.entsPerWorld[i103].has(e103) && rec103.entsPerWorld[i103].get(e103) === e103.v); /* バッチ103 A1（M4）：再追加の印が付いた記録は被覆に使わない */ }); if (covW103.some(Boolean)) { /* 担体世界は pv 軸だけの列挙で、軸を持たない原子（u 等）との衝突は担体世界単位では確定できないため、全世界で覆われていても確定 KeyError にはせず成否分岐で列挙する */ const mf103 = this.delFork97(idx, s.line); if (mf103 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } }
-            let identDel100 = false; if (cd.dicts.length && cd.dicts.every((dd) => [...dd.__dict.values()].some((e) => e.k === idx))) { const recEnts100 = cd.dicts.map((dd) => { const m = new Map(); for (const e of dd.__dict.values()) if (e.k !== idx) m.set(e, e.v); return m; }); for (const dd of cd.dicts) { for (const [eid100, ee100] of [...dd.__dict]) if (ee100.k === idx) dd.__dict.delete(eid100); } obj.__lenIndet95 = true; delete obj.__relayLen; (obj.__goneKeys100 = obj.__goneKeys100 || []).push({ k: idx, entsPerWorld: recEnts100, __ctrPerWorld103: cd.dicts.map((dd103) => dd103.__setCtr103 || 0) }); identDel100 = true; } if (!identDel100) { /* バッチ97（F21-FUZZ-03 是正）：成否が世界依存の del は毒化の前に成否分岐で KeyError 世界を列挙する（M1 是正）。ヒット可能性（確定ヒットまたは未確定エントリとの重なり）とミス可能性（同一キーオブジェクトが全世界に在る等の確定存在でない世界）が両方ある場合だけ分岐する */ let pHit97 = false, pMiss97 = false; const rkOf97 = (i) => { let rk = null; if (isUnk(idx)) { const rsR = this.cwResolveScalar(idx, asgsDel2[i], cd.pvs, s.line); if (rsR && rsR.length === 1 && !isUnk(rsR[0])) rk = rsR; } if (!rk) rk = isUnk(idx) ? this.cwResolveDeep(idx, asgsDel2[i], s.line, 0) : [idx]; return rk && rk[0]; }; for (let i = 0; i < cd.dicts.length; i++) { const dd = cd.dicts[i]; const ents97 = [...dd.__dict.values()]; const idE97 = ents97.find((e) => e.k === idx); if (idE97) { pHit97 = true; /* バッチ103 A1（M1）：同一性エントリが既存の削除記録で覆われる世界は、実 dict では統合済みエントリが削除済みのためミス世界として数える */ if ((obj.__goneKeys100 || []).some((rec103) => rec103.k !== idx && this.elemRelDet(idx, rec103.k, s.line) === 'indet' && rec103.entsPerWorld && rec103.entsPerWorld[i] && rec103.entsPerWorld[i].has(idE97) && rec103.entsPerWorld[i].get(idE97) === idE97.v)) pMiss97 = true; continue; } const rkI = rkOf97(i) || idx; if (okDel2 && hitsDel2[i]) { pHit97 = true; if (rkI && !isUnk(rkI) && hitsDel2[i].e && !isUnk(hitsDel2[i].e.k)) continue; } let indet97 = false; if (rkI) for (const e of ents97) { if ((isUnk(e.k) || isUnk(rkI)) && this.elemRelDet(rkI, e.k, s.line) === 'indet') { indet97 = true; break; } } /* 針自体が未確定で具体キーと衝突しうる形（del d[u] 対 具体キー群）もヒット可能性に数える */ if (indet97) pHit97 = true; pMiss97 = true; } if (pHit97 && pMiss97) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } delete obj.__cwDicts; delete obj.__relayLen; delete obj.__dict; poison(obj, '消されたかもしれない辞書'); } } poisonViews96(obj); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } if (!doneDel2) { /* バッチ97（F21-FUZZ-03 是正）：割当てが取れず世界別処理へ届かなかった形でも、世界 dict を直接走査して成否が世界依存なら KeyError 世界を分岐で列挙する */ let pHit97 = false, pMiss97 = false; for (let i103 = 0; i103 < cd.dicts.length; i103++) { const dd = cd.dicts[i103]; const ents97 = [...dd.__dict.values()]; const idE97 = ents97.find((e) => e.k === idx); if (idE97) { pHit97 = true; /* バッチ103 A1（M1）：削除記録で覆われる同一性エントリの世界はミス世界として数える */ if ((obj.__goneKeys100 || []).some((rec103) => rec103.k !== idx && this.elemRelDet(idx, rec103.k, s.line) === 'indet' && rec103.entsPerWorld && rec103.entsPerWorld[i103] && rec103.entsPerWorld[i103].has(idE97) && rec103.entsPerWorld[i103].get(idE97) === idE97.v)) pMiss97 = true; continue; } if (ents97.some((e) => (isUnk(e.k) || isUnk(idx)) && this.elemRelDet(idx, e.k, s.line) === 'indet')) pHit97 = true; pMiss97 = true; } if (pHit97 && pMiss97) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } delete obj.__cwDicts; delete obj.__relayLen; delete obj.__dict; poison(obj, '消されたかもしれない辞書'); poisonViews96(obj); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } }
+            let identDel100 = false; if (cd.dicts.length && cd.dicts.every((dd) => [...dd.__dict.values()].some((e) => e.k === idx))) { const recEnts100 = cd.dicts.map((dd) => { const m = new Map(); for (const e of dd.__dict.values()) if (e.k !== idx) m.set(e, e.v); return m; }); for (const dd of cd.dicts) { for (const [eid100, ee100] of [...dd.__dict]) if (ee100.k === idx) dd.__dict.delete(eid100); } obj.__lenIndet95 = true; delete obj.__relayLen; (obj.__goneKeys100 = obj.__goneKeys100 || []).push({ k: idx, entsPerWorld: recEnts100, __ctrPerWorld103: cd.dicts.map((dd103) => dd103.__setCtr103 || 0) }); identDel100 = true; } if (!identDel100) { /* バッチ97（F21-FUZZ-03 是正）：成否が世界依存の del は毒化の前に成否分岐で KeyError 世界を列挙する（M1 是正）。ヒット可能性（確定ヒットまたは未確定エントリとの重なり）とミス可能性（同一キーオブジェクトが全世界に在る等の確定存在でない世界）が両方ある場合だけ分岐する */ let pHit97 = false, pMiss97 = false; const rkOf97 = (i) => { let rk = null; if (isUnk(idx)) { const rsR = this.cwResolveScalar(idx, asgsDel2[i], cd.pvs, s.line); if (rsR && rsR.length === 1 && !isUnk(rsR[0])) rk = rsR; } if (!rk) rk = isUnk(idx) ? this.cwResolveDeep(idx, asgsDel2[i], s.line, 0) : [idx]; return rk && rk[0]; }; for (let i = 0; i < cd.dicts.length; i++) { const dd = cd.dicts[i]; const ents97 = [...dd.__dict.values()]; const idE97 = ents97.find((e) => e.k === idx); if (idE97) { pHit97 = true; /* バッチ103 A1（M1）：同一性エントリが既存の削除記録で覆われる世界は、実 dict では統合済みエントリが削除済みのためミス世界として数える */ if ((obj.__goneKeys100 || []).some((rec103) => rec103.k !== idx && this.elemRelDet(idx, rec103.k, s.line) === 'indet' && rec103.entsPerWorld && rec103.entsPerWorld[i] && rec103.entsPerWorld[i].has(idE97) && rec103.entsPerWorld[i].get(idE97) === idE97.v)) pMiss97 = true; continue; } const rkI = rkOf97(i) || idx; if (okDel2 && hitsDel2[i]) { pHit97 = true; if (rkI && !isUnk(rkI) && hitsDel2[i].e && !isUnk(hitsDel2[i].e.k)) continue; } let indet97 = false; if (rkI) for (const e of ents97) { if ((isUnk(e.k) || isUnk(rkI)) && this.elemRelDet(rkI, e.k, s.line) === 'indet') { indet97 = true; break; } } /* 針自体が未確定で具体キーと衝突しうる形（del d[u] 対 具体キー群）もヒット可能性に数える */ if (indet97) pHit97 = true; pMiss97 = true; } if (pHit97 && pMiss97) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); }  delete obj.__cwDicts; delete obj.__relayLen; delete obj.__dict; poison(obj, '消されたかもしれない辞書'); } } poisonViews96(obj); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } if (!doneDel2) { /* バッチ97（F21-FUZZ-03 是正）：割当てが取れず世界別処理へ届かなかった形でも、世界 dict を直接走査して成否が世界依存なら KeyError 世界を分岐で列挙する */ let pHit97 = false, pMiss97 = false; for (let i103 = 0; i103 < cd.dicts.length; i103++) { const dd = cd.dicts[i103]; const ents97 = [...dd.__dict.values()]; const idE97 = ents97.find((e) => e.k === idx); if (idE97) { pHit97 = true; /* バッチ103 A1（M1）：削除記録で覆われる同一性エントリの世界はミス世界として数える */ if ((obj.__goneKeys100 || []).some((rec103) => rec103.k !== idx && this.elemRelDet(idx, rec103.k, s.line) === 'indet' && rec103.entsPerWorld && rec103.entsPerWorld[i103] && rec103.entsPerWorld[i103].has(idE97) && rec103.entsPerWorld[i103].get(idE97) === idE97.v)) pMiss97 = true; continue; } if (ents97.some((e) => (isUnk(e.k) || isUnk(idx)) && this.elemRelDet(idx, e.k, s.line) === 'indet')) pHit97 = true; pMiss97 = true; } if (pHit97 && pMiss97) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); }  delete obj.__cwDicts; delete obj.__relayLen; delete obj.__dict; poison(obj, '消されたかもしれない辞書'); poisonViews96(obj); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } }
             /* バッチ94（F19-G04-03 是正）：スナップショット保持 dict への
              * del も実 dict へ適用する（従来は対象分岐が無く TypeError に
              * 落ちていた）。未確定キーと衝突しうる削除は成功が世界依存の
              * ため、エントリは残したまま __atomAmb を立てて要素数を
              * 未確定側へ倒す（proxy の len が三値で読む） */
-            if (isUnk(obj) && obj.__unkDictSnapshot) { const d = obj.__unkDictSnapshot; if (isUnk(idx)) { (d.__lastDelAt103 = d.__lastDelAt103 || new Map()).set(idx, d.__setCtr103 || 0); } /* バッチ103 A1（M2）：針の削除実行時点の格納カウンタ（再格納後の再削除の画定用） */ const rs = this.dictKeyRelScan93(d, idx, s.line); if (rs && rs.hit) { /* バッチ103 A1（M1）：2段目の del が1段目の削除記録と衝突する形は成否分岐で KeyError 世界を列挙する */ const sf103 = this.secondDelFork103(d, idx, rs.hit, s.line); if (sf103 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (const [eid, ee] of d.__dict) { if (ee === rs.hit) { d.__dict.delete(eid); break; } } if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) this.snapDelRecord98(d, idx); /* バッチ105 A1（KEYERR6 是正）：具体キーの削除でも未確定キーの残存エントリがある形は削除記録を残す。従来は未確定キー削除時しか記録されず、del d[5] の2段目が snapKeyGone98 の不在証明へ届かず成功パスを捏造していた */ if (sf103) this.forkMarkDelRecord103(d, true); /* バッチ104 A1（MECH-4） */ /* バッチ96（F20-P1-1 是正）：残存エントリが削除キーと衝突しうる場合、そのキーは衝突世界では一緒に消えているため無効化記録する */ if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } /* バッチ98 A1（F22-MUT-1 是正）：除去済みキーへの再 del は、衝突しうる残存エントリが除去時点のままなら全世界で不在が確定する（pop 側と共有の削除記録で判定） */ if (rs && !rs.hit && this.snapKeyGone98(d, idx, s.line)) this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (rs && rs.maybe) { /* バッチ103 A1（M1）：同一性エントリがあり衝突しうる別エントリがちょうど1つの形は、平 dict の delfork99i と同じく「同じキーだった世界／別のキーだった世界」で分岐して実際に削除する。従来は削除自体が行われず記録も残らないため、2段目の削除の条件付き KeyError が系列へ接続されなかった（updT／updK 構築）。同じキーだった世界では衝突エントリのキーも削除済みとして記録する */ const idE103 = [...d.__dict.values()].find((e) => e.k === idx); if (idE103 && this.pathCtx) { const indets103 = [...d.__dict.values()].filter((e) => e !== idE103 && this.elemRelDet(e.k, idx, s.line) === 'indet'); if (indets103.length === 1) { const taken103 = this.branchChoice('delfork99i:' + s.line, { line: s.line, kind: 'if', textT: '削除キー ' + reprVal(idx) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(idx) + ' とは別のキーだった世界' }, true); for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { d.__dict.delete(eid103); break; } if (taken103) { for (const [eid103, ee103] of [...d.__dict]) if (ee103 === indets103[0]) { d.__dict.delete(eid103); break; } } if (isUnk(idx)) this.snapDelRecord98(d, idx); if (taken103 && isUnk(indets103[0].k)) this.snapDelRecordCollat105(d, indets103[0].k, idx); this.forkMarkDelRecord103(d); if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } } /* バッチ97（F21-FUZZ-03 是正／自己検査で範囲確定）：スナップショット側も成否分岐の列挙は割当て軸（pop 戻り値）を持つ形に限る。軸の無い形はバッチ95 R33-18 の三値ゲートが正本（成功世界が存在すれば KeyError を出さず、エントリを残して要素数を未確定側へ倒す）。軸を持つ形（格納キーに pv を含む S068 等）では同一キーオブジェクトが格納されていない限り KeyError 世界を分岐で列挙する */ /* バッチ105 CP4修復3（S群是正）：副次削除された針が主針の再格納で復活した世界では、針は主針エントリとして現存するため、成否分岐（delFork97）へ委ねずそのエントリをヒットとして実際に削除する（collatRevivedEntry105。pop(x)→d[x]='z'→del d[u] 型） */ const revD105 = this.collatRevivedEntry105(d, idx, s.line); if (revD105) { const sfD105 = this.secondDelFork103(d, idx, revD105, s.line); if (sfD105 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (const [eidD105, eeD105] of d.__dict) { if (eeD105 === revD105) { d.__dict.delete(eidD105); break; } } if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) this.snapDelRecord98(d, idx); if (sfD105) this.forkMarkDelRecord103(d, true); if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } const pvsS97 = []; this.cwCollectPvsDeep(d, pvsS97, new Set(), 0); this.cwCollectPvsDeep(idx, pvsS97, new Set(), 0); if (pvsS97.length && ![...d.__dict.values()].some((e) => e.k === idx)) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (mf97 && isUnk(idx)) { this.snapDelRecord98(d, idx); this.forkMarkDelRecord103(d, true); } /* バッチ104 A1（MECH-3 是正）：分岐削除でも削除記録を残す。従来は記録が無く、条件付き再追加で戻ったエントリが後段の get で被覆されず確定値に捏造されていた */ } d.__atomAmb = true; (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } { /* バッチ104 A1（MECH-2 是正）：関係走査が届かない dictDeleteEq 経路でも、同一性エントリがある形はヒット経路と同じく2段目フォークへ接続する。従来は記録に fatal 印が付かず、被覆規則 (d) が届かず再格納値が捏造されていた */ const sf104 = null; const hitEq104 = isUnk(idx) ? [...d.__dict.values()].find((e) => e.k === idx) : undefined; /* バッチ104 A1（MECH-2 是正・自己是正2で形を変更）：同一性エントリがある形では、2段目削除と衝突する1段目記録へ fatal 印だけを付ける。当初は secondDelFork103 でパス分岐まで接続したが、拡張直積（pop(u)→del[x] 系6セル）で FAIL 12→18 の増加を実測したため、分岐は作らず被覆規則 (d) へ届く印付けに限る */ if (!this.dictDeleteEq(d, idx, s.line)) this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); /* バッチ100 A1（F24-FUZZ-R2 是正）：関係走査が届かない経路（dictDeleteEq）でも、未確定キーの削除はヒット経路と同じく削除記録と無効化記録を残す。従来は記録が無く、衝突しうる残存エントリ（x）が削除世界で一緒に消えることが len／get に届かず誤確定していた */ if (isUnk(idx)) { this.snapDelRecord98(d, idx); if (hitEq104) this.forkMarkDelRecord103(d, true); (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); } } /* 印付けは自記録（最後尾）へ付けるため snapDelRecord98 の後に置く */ this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; }
+            if (isUnk(obj) && obj.__unkDictSnapshot) { const d = obj.__unkDictSnapshot; if (isUnk(idx)) { (d.__lastDelAt103 = d.__lastDelAt103 || new Map()).set(idx, d.__setCtr103 || 0); } /* バッチ103 A1（M2）：針の削除実行時点の格納カウンタ（再格納後の再削除の画定用） */ const rs = this.dictKeyRelScan93(d, idx, s.line); if (rs && rs.hit) { /* バッチ103 A1（M1）：2段目の del が1段目の削除記録と衝突する形は成否分岐で KeyError 世界を列挙する */ const sf103 = this.secondDelFork103(d, idx, rs.hit, s.line); if (sf103 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (const [eid, ee] of d.__dict) { if (ee === rs.hit) { d.__dict.delete(eid); break; } } if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) this.snapDelRecord98(d, idx); /* バッチ105 A1（KEYERR6 是正）：具体キーの削除でも未確定キーの残存エントリがある形は削除記録を残す。従来は未確定キー削除時しか記録されず、del d[5] の2段目が snapKeyGone98 の不在証明へ届かず成功パスを捏造していた */ if (sf103) this.forkMarkDelRecord103(d, true); /* バッチ104 A1（MECH-4） */ /* バッチ96（F20-P1-1 是正）：残存エントリが削除キーと衝突しうる場合、そのキーは衝突世界では一緒に消えているため無効化記録する */ if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } /* バッチ98 A1（F22-MUT-1 是正）：除去済みキーへの再 del は、衝突しうる残存エントリが除去時点のままなら全世界で不在が確定する（pop 側と共有の削除記録で判定） */ if (rs && !rs.hit && this.snapKeyGone98(d, idx, s.line)) this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (rs && rs.maybe) { /* バッチ103 A1（M1）：同一性エントリがあり衝突しうる別エントリがちょうど1つの形は、平 dict の delfork99i と同じく「同じキーだった世界／別のキーだった世界」で分岐して実際に削除する。従来は削除自体が行われず記録も残らないため、2段目の削除の条件付き KeyError が系列へ接続されなかった（updT／updK 構築）。同じキーだった世界では衝突エントリのキーも削除済みとして記録する */ const idE103 = [...d.__dict.values()].find((e) => e.k === idx); if (idE103 && this.pathCtx) { const indets103 = [...d.__dict.values()].filter((e) => e !== idE103 && this.elemRelDet(e.k, idx, s.line) === 'indet'); if (indets103.length === 1) { const taken103 = this.branchChoice('delfork99i:' + s.line, { line: s.line, kind: 'if', textT: '削除キー ' + reprVal(idx) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(idx) + ' とは別のキーだった世界' }, true); for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { d.__dict.delete(eid103); break; } if (taken103) { for (const [eid103, ee103] of [...d.__dict]) if (ee103 === indets103[0]) { d.__dict.delete(eid103); break; } } if (isUnk(idx)) this.snapDelRecord98(d, idx); if (taken103 && isUnk(indets103[0].k)) this.snapDelRecordCollat105(d, indets103[0].k, idx); this.forkMarkDelRecord103(d); this.matMark111(d); if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } } /* バッチ97（F21-FUZZ-03 是正／自己検査で範囲確定）：スナップショット側も成否分岐の列挙は割当て軸（pop 戻り値）を持つ形に限る。軸の無い形はバッチ95 R33-18 の三値ゲートが正本（成功世界が存在すれば KeyError を出さず、エントリを残して要素数を未確定側へ倒す）。軸を持つ形（格納キーに pv を含む S068 等）では同一キーオブジェクトが格納されていない限り KeyError 世界を分岐で列挙する */ /* バッチ105 CP4修復3（S群是正）：副次削除された針が主針の再格納で復活した世界では、針は主針エントリとして現存するため、成否分岐（delFork97）へ委ねずそのエントリをヒットとして実際に削除する（collatRevivedEntry105。pop(x)→d[x]='z'→del d[u] 型） */ const revD105 = this.collatRevivedEntry105(d, idx, s.line); if (revD105) { const sfD105 = this.secondDelFork103(d, idx, revD105, s.line); if (sfD105 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (const [eidD105, eeD105] of d.__dict) { if (eeD105 === revD105) { d.__dict.delete(eidD105); break; } } if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) this.snapDelRecord98(d, idx); if (sfD105) this.forkMarkDelRecord103(d, true); if (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k))) (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } let forkRec140 = false; const pvsS97 = []; this.cwCollectPvsDeep(d, pvsS97, new Set(), 0); this.cwCollectPvsDeep(idx, pvsS97, new Set(), 0); if (pvsS97.length && ![...d.__dict.values()].some((e) => e.k === idx)) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (mf97 && (isUnk(idx) || [...d.__dict.values()].some((e) => isUnk(e.k) && this.elemRelDet(idx, e.k, s.line) === 'indet'))) { this.snapDelRecord98(d, idx, true); this.forkMarkDelRecord103(d, true); forkRec140 = true; } /* バッチ104 A1（MECH-3 是正）：分岐削除でも削除記録を残す。従来は記録が無く、条件付き再追加で戻ったエントリが後段の get で被覆されず確定値に捏造されていた。バッチ111 CAT（H-deldel 是正）：具体針でも衝突しうる未確定エントリが残る形は記録を残す。従来は未確定針のときだけ記録され、del d[5] の成功分岐（5 は衝突エントリとして実在し削除済み）で記録が無く、2段目の del d[5] が snapKeyGone98 の不在証明へ届かず幽霊成功パスを捏造していた */ } if (!forkRec140 && [...d.__dict.values()].some((e140) => this.elemRelDet(e140.k, idx, s.line) === 'indet')) this.snapDelRecord98(d, idx); /* バッチ140 レーンB（RG-1616 是正候補）＋レーンE精緻化：delFork97 が立脚記録を作ったパスでは二重記録しない（二重化で dictGen117 の単一記録格子が無効化され len が捏造側へ倒れる。バッチ117 len 回帰 A-11/C-11/D-23 の是正）。スナップショット del の maybe 落ち経路（キー本人エントリ無し・衝突エントリのみ）でも削除記録を残す。従来は記録が無く、u==idx 世界で一緒に消えたはずの u エントリが後段 getitem の成功側候補に残っていた（L6-C1 家族） */ d.__atomAmb = true; (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } { /* バッチ104 A1（MECH-2 是正）：関係走査が届かない dictDeleteEq 経路でも、同一性エントリがある形はヒット経路と同じく2段目フォークへ接続する。従来は記録に fatal 印が付かず、被覆規則 (d) が届かず再格納値が捏造されていた */ const sf104 = null; const hitEq104 = isUnk(idx) ? [...d.__dict.values()].find((e) => e.k === idx) : undefined; /* バッチ104 A1（MECH-2 是正・自己是正2で形を変更）：同一性エントリがある形では、2段目削除と衝突する1段目記録へ fatal 印だけを付ける。当初は secondDelFork103 でパス分岐まで接続したが、拡張直積（pop(u)→del[x] 系6セル）で FAIL 12→18 の増加を実測したため、分岐は作らず被覆規則 (d) へ届く印付けに限る */ if (!this.dictDeleteEq(d, idx, s.line)) this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); /* バッチ100 A1（F24-FUZZ-R2 是正）：関係走査が届かない経路（dictDeleteEq）でも、未確定キーの削除はヒット経路と同じく削除記録と無効化記録を残す。従来は記録が無く、衝突しうる残存エントリ（x）が削除世界で一緒に消えることが len／get に届かず誤確定していた */ if (isUnk(idx)) { this.snapDelRecord98(d, idx); if (hitEq104) this.forkMarkDelRecord103(d, true); (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(idx); } } /* 印付けは自記録（最後尾）へ付けるため snapDelRecord98 の後に置く */ this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; }
             /* バッチ95（R33-18 是正）：素 UNK を深部に含むキー（(u, 1) 等）
              * は割当て軸を持たないため dictKeyPresence90 の世界列挙に
              * 届かず、del だけが単独 KeyError に確定していた（参照・
@@ -4821,7 +5231,7 @@ class Interp {
              * エントリを残して要素数を未確定側へ倒す */
             if (isDict(obj) && !obj.__instance && !obj.__ucls && (this.hasPlainUnkDeep(idx) || [...obj.__dict.values()].some((e) => this.hasPlainUnkDeep(e.k)))) { const rs18 = this.dictKeyRelScan93(obj, idx, s.line); if (rs18 && rs18.hit) { /* バッチ103 A1（M1）：平 dict でも2段目の del が1段目の削除記録と衝突する形は成否分岐で列挙する */ const sf103 = this.secondDelFork103(obj, idx, rs18.hit, s.line); if (sf103 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (const [eid18, ee18] of obj.__dict) { if (ee18 === rs18.hit) { obj.__dict.delete(eid18); break; } } /* バッチ100 A1（F24-FUZZ-R2 是正）：平 dict の同一性ヒット削除でも削除記録を残す。従来は記録が無く、削除キーと衝突しうる残存エントリが「一緒に消える世界」が len（dictLenAmbByDel98）／get に届かず誤確定していた */ if (isUnk(idx)) this.snapDelRecord98(obj, idx); if (sf103) this.forkMarkDelRecord103(obj, true); /* バッチ104 A1（MECH-4） */ this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } if (rs18 && rs18.maybe) { /* バッチ97（F21-FUZZ-03 是正／自己検査で範囲確定）：成否分岐の列挙は割当て軸（pop 戻り値）を持つ形に限る。軸の無い素 UNK 由来キーだけの形はバッチ95 R33-18 の三値ゲートが正本（成功世界が存在すれば KeyError を出さず毒化）。軸を持つ形（格納キーに pv を含む S068 等）では KeyError 世界を分岐で列挙する */ const pvsF97 = []; this.cwCollectPvsDeep(obj, pvsF97, new Set(), 0); this.cwCollectPvsDeep(idx, pvsF97, new Set(), 0); if (pvsF97.length && ![...obj.__dict.values()].some((e) => e.k === idx)) { const mf97 = this.delFork97(idx, s.line); if (mf97 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (!pvsF97.length && this.pathCtx && isUnk(idx) && !idx.__isPopVal && !idx.__cwVals && !idx.__pvMap && !idx.__branchVals && typeof idx.__hashKey !== 'string') { const entsM105 = [...obj.__dict.values()]; if (entsM105.length === 1 && this.elemRelDet(idx, entsM105[0].k, s.line) === 'indet') { const tk105 = this.branchChoice('delfork105:' + s.line, { line: s.line, kind: 'if', textT: 'キー ' + reprVal(idx) + ' があります', textF: 'キー ' + reprVal(idx) + ' がありません（KeyError になります）' }, true); if (!tk105) this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); for (const [eidM105, eeM105] of obj.__dict) if (eeM105 === entsM105[0]) { obj.__dict.delete(eidM105); break; } if (isUnk(idx)) this.snapDelRecord98(obj, idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } } /* バッチ105 A1（AFUZZ-SURV-DEL 是正）：単一エントリ dict への軸なし未確定キー del は成否が世界で割れるため、popfork99 と同作法で KeyError 世界を列挙する（複数エントリ形は従来の三値ゲート＝毒化が正本） */ poison(obj, '消されたかもしれない辞書'); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } }
             /* バッチ99 A1フィニッシャー第4弾（F23-HC-2 是正）：平 dict への del で削除キーが同一性ヒットし、衝突しうる残存エントリがちょうど1つの形は、世界別担体化＋ビュー毒化へ落とさず、「同じキーだった世界／別のキーだった世界」を成否分岐で列挙する（同一キー世界では残存エントリも一緒に消える。ChainMap delitem の sameKeyFork99i と同作法）。ビューは平 dict のまま追随する */
-            if (isDict(obj) && !obj.__instance && !obj.__ucls && isUnk(idx) && this.pathCtx) { const hitF99i = this.dictFindEntry(obj, idx, s.line) || (() => { for (const [idF104, eF104] of obj.__dict) if (eF104.k === idx) return { id: idF104, e: eF104 }; return undefined; })(); if (hitF99i) { /* バッチ104 A1（RG3 是正）：ID 代数で引けない pv キー本人は同一性走査でも拾う。従来は dictFindEntry が null を返し、分岐削除へ届かず毒化で全世界が落ちていた */ const indetsF99i = [...obj.__dict.values()].filter((e) => e !== hitF99i.e && this.elemRelDet(e.k, idx, s.line) === 'indet'); if (indetsF99i.length === 1) { const takenF99i = this.branchChoice('delfork99i:' + s.line, { line: s.line, kind: 'if', textT: '削除キー ' + reprVal(idx) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(idx) + ' とは別のキーだった世界' }, true); obj.__dict.delete(hitF99i.id); if (takenF99i) { for (const [eidF99i, eeF99i] of obj.__dict) { if (eeF99i === indetsF99i[0]) { obj.__dict.delete(eidF99i); break; } } } /* バッチ103 A1（M1）：分岐削除でも削除記録を残し、同じキーだった世界では衝突エントリのキーも削除済みとして記録して2段目へ接続する */ if (isUnk(idx)) this.snapDelRecord98(obj, idx); if (takenF99i && isUnk(indetsF99i[0].k)) this.snapDelRecordCollat105(obj, indetsF99i[0].k, idx); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } } }
+            if (isDict(obj) && !obj.__instance && !obj.__ucls && isUnk(idx) && this.pathCtx) { const hitF99i = this.dictFindEntry(obj, idx, s.line) || (() => { for (const [idF104, eF104] of obj.__dict) if (eF104.k === idx) return { id: idF104, e: eF104 }; return undefined; })(); if (hitF99i) { /* バッチ104 A1（RG3 是正）：ID 代数で引けない pv キー本人は同一性走査でも拾う。従来は dictFindEntry が null を返し、分岐削除へ届かず毒化で全世界が落ちていた */ const indetsF99i = [...obj.__dict.values()].filter((e) => e !== hitF99i.e && this.elemRelDet(e.k, idx, s.line) === 'indet'); if (indetsF99i.length === 1) { const takenF99i = this.branchChoice('delfork99i:' + s.line, { line: s.line, kind: 'if', textT: '削除キー ' + reprVal(idx) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(idx) + ' とは別のキーだった世界' }, true); obj.__dict.delete(hitF99i.id); if (takenF99i) { for (const [eidF99i, eeF99i] of obj.__dict) { if (eeF99i === indetsF99i[0]) { obj.__dict.delete(eidF99i); break; } } } /* バッチ103 A1（M1）：分岐削除でも削除記録を残し、同じキーだった世界では衝突エントリのキーも削除済みとして記録して2段目へ接続する */ if (isUnk(idx)) this.snapDelRecord98(obj, idx); if (takenF99i && isUnk(indetsF99i[0].k)) this.snapDelRecordCollat105(obj, indetsF99i[0].k, idx); this.matMark111(obj); this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } } }
             /* バッチ90（F15-G04-01 是正）：具体 dict への del でキーの存在が世界依存の形は、成功世界を潰して KeyError 単独提示に倒れていた（相関キー側のバッチ86経路は全ヒット／全ミス前提、具体キー側は dictDeleteEq の曖昧失敗を KeyError に倒していた）。存在列挙で全ミスなら KeyError、割れる形は成否を分岐として列挙し（dictKeyFork90）、成功パスでは世界別に削除する */
             if (isDict(obj) && !obj.__instance && !obj.__ucls) { const pres90 = this.dictKeyPresence90(obj, idx, s.line); if (pres90) { const mode90 = this.dictKeyFork90(pres90, s.line, reprVal(idx), 'del'); if (mode90 === 'none' || mode90 === 'err') this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); const rets90 = this.dictStorePerWorld(obj, pres90.pvs, (cp, ja) => { let rk = idx; if (isUnk(rk) || this.keyHasCorr(rk, 0)) { const rd = this.cwResolveDeep(rk, ja, s.line, 0); if (!rd || rd.length !== 1) return { ok: false }; rk = rd[0]; } const hit = this.dictFindEntryW(cp, rk, ja, s.line); if (!hit) return { ok: true, ret: NONE }; cp.__dict.delete(hit.id); return { ok: true, ret: NONE }; }, s.line); if (rets90) { this.step(s.line, '辞書のキー ' + reprVal(idx) + ' を消します'); continue; } } }
             /* バッチ86（G04-F11-PY4 兄弟面）：具体 dict への相関キー del は候補世界ごとに適用する。全世界でヒットすれば __cwDicts 担体化して削除、全世界で不在なら KeyError。割れる形は従来の毒化へ落とす */
@@ -5061,7 +5471,7 @@ class Interp {
         }
         if (!EXC_NAMES.has(effName)) {
           if (PY_BUILTINS.has(effName) || BUILTIN_NAMES.includes(effName)) notException('「' + effName + '」');
-          this.err(s.line, 'NameError', '変数「' + headName + '」はまだ作られていません（値が入っていません）', 'raise できるのは実在の例外クラスだけです。名前の綴り（大文字・小文字）が合っているか確認してください');
+          this.err109(s.line, 'NameError', '変数「' + headName + '」はまだ作られていません（値が入っていません）', 'raise できるのは実在の例外クラスだけです。名前の綴り（大文字・小文字）が合っているか確認してください', "name '" + headName + "' is not defined");
         }
         const kind = effName;
         let msg = '', excStr, excRepr, excAttrs;
@@ -5166,19 +5576,123 @@ class Interp {
         if (t.k === 'sub') { // 添字は1回だけ評価する（CPython と同じ。x[idx()] += 1 で idx() は1回だけ呼ばれる）
           const obj = this.eval(t.obj, env);
           const idx = this.eval(t.idx, env);
-          if (isUnk(obj) || isUnk(idx)) { const rn = rootNameOf(t); if (rn) { const curR = env.get(rn); if (isMutableVal(curR)) poison(curR, '書き換えられたかもしれない値'); } return; }
+          if (isUnk(obj) || isUnk(idx)) {
+            /* バッチ171 レーンB（RG-1636 是正）：未確定添字・中継所有者の
+             * 複合代入の早期短絡は、実 CPython では全世界でエラーになる形
+             * （tuple／str／bytes への未確定添字、キーが型で一致し得ない
+             * dict、中継 tuple）でも沈黙成功し、後続の具体値（99 等）を
+             * 到達不能なまま確定提示していた。決定的な単一エラー化は
+             * 世界で種別が割れるため不可（bf 裁定）なので、読み取りの
+             * 成否をパス分岐で列挙する：範囲外パスは右辺を評価せず
+             * IndexError／KeyError、範囲内パスは右辺評価→演算→格納の
+             * 順序どおり進み、不変所有者では格納段の TypeError を出す。
+             * 順序（右辺副作用の有無が世界で割れる）も実物どおりになる */
+            if (!isUnk(obj) && isUnk(idx) && this.pathCtx) {
+              if (isDict(obj) && !obj.__instance && !obj.__ucls && ![...obj.__dict.values()].some((e) => this.elemRelDet(idx, e.k, s.line) === 'indet')) { this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); }
+              /* 整数であることが証明できる添字（int() 由来の注記つき）は、
+               * 数値・真偽キーとしか一致し得ない。一致し得るキーが1つも
+               * 無い dict では全世界 KeyError が確定する（成功分岐の捏造防止） */
+              if (isDict(obj) && !obj.__instance && !obj.__ucls && intValUnks171.has(idx) && [...obj.__dict.values()].every((e) => !isUnk(e.k) && !isNum(e.k) && !isBool(e.k))) { this.keyErr106(s.line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); }
+              if (isDict(obj) && !obj.__instance && !obj.__ucls) {
+                const curD = this.subGet(obj, idx, s.line);
+                const rhsD = this.eval(s.expr, env);
+                const nvD = this.binOpInPlace(s.op, curD, rhsD, s.line);
+                this.subSet(obj, idx, nvD === INPLACE_DONE ? curD : nvD, s.line);
+                this.step(s.line, '「' + exprSrc(t.obj) + '」の [' + reprVal(idx) + '] を ' + s.op + '= で書き換えます → ' + reprVal(obj));
+                return;
+              }
+              const seqLen171 = isList(obj) ? obj.__list.length : isTuple(obj) ? obj.__tuple.length : typeof obj === 'string' ? Array.from(obj).length : isBytes(obj) ? bytesOf(obj).length : isBytearray(obj) ? obj.__bytearray.length : null;
+              if (seqLen171 !== null) {
+                if (seqLen171 === 0) this.err(s.line, 'IndexError', '番号が範囲外です（要素は0個です）', '番号が要素の数を超えていないか確認してください');
+                const taken171 = this.branchChoice('augidx171:' + s.line, { line: s.line, kind: 'if', textT: '添字 ' + reprVal(idx) + ' が範囲内です（要素を取り出せます）', textF: '添字 ' + reprVal(idx) + ' が範囲外です（IndexError になります）' }, true);
+                if (!taken171) this.err(s.line, 'IndexError', '番号 ' + reprVal(idx) + ' の要素はありません', '番号が要素の数を超えていないか確認してください。後ろから数えるときは -1 が最後です');
+                const rhsS171 = this.eval(s.expr, env);
+                const nvS171 = this.binOpInPlace(s.op, UNK('添字で取り出した要素'), rhsS171, s.line);
+                if (isTuple(obj)) this.err(s.line, 'TypeError', 'タプルは中身を書き換えられません', '変えたいときはリストを使ってください');
+                if (typeof obj === 'string') this.err(s.line, 'TypeError', '文字列は中身を書き換えられません（文字列は変更できない決まりです）', '新しい文字列を作って代入し直してください');
+                if (isBytes(obj)) this.err(s.line, 'TypeError', "'bytes' object does not support item assignment", '変えたいときは bytearray を使ってください');
+                if (isList(obj) || isBytearray(obj)) poison(obj, '書き換えられたかもしれない値');
+                this.step(s.line, '「' + exprSrc(t.obj) + '」の [' + reprVal(idx) + '] を ' + s.op + '= で書き換えます → ' + reprVal(obj));
+                return;
+              }
+            }
+            if (isUnk(obj) && obj.__relayKind === 'tuple' && !isUnk(idx)) {
+              const elemsR171 = relayElemsOf(obj); const lenR171 = elemsR171 ? elemsR171.length : (typeof obj.__relayLen === 'number' ? obj.__relayLen : null);
+              let ivR171 = null; if (isNum(idx) && !idx.f) ivR171 = Math.trunc(idx.v); else if (isBool(idx)) ivR171 = idx.v ? 1 : 0;
+              if (lenR171 !== null && ivR171 !== null) {
+                let iR171 = ivR171; if (iR171 < 0) iR171 += lenR171;
+                if (iR171 < 0 || iR171 >= lenR171) this.err(s.line, 'IndexError', '番号 ' + ivR171 + ' の要素はありません（要素は ' + lenR171 + ' 個です）', '番号が要素の数を超えていないか確認してください');
+                const curR171 = this.subGet(obj, idx, s.line);
+                const rhsR171 = this.eval(s.expr, env);
+                this.binOpInPlace(s.op, curR171, rhsR171, s.line);
+                this.err(s.line, 'TypeError', "'tuple' object does not support item assignment", 'タプルは中身を書き換えられません。変えたいときはリストを使ってください');
+              }
+            }
+            const rn = rootNameOf(t); if (rn) { const curR = env.get(rn); if (isMutableVal(curR)) poison(curR, '書き換えられたかもしれない値'); } return;
+          }
           const curS = this.subGet(obj, idx, s.line);
           const rhsS = this.eval(s.expr, env);
           const nvS = this.binOpInPlace(s.op, curS, rhsS, s.line);
-          if (nvS !== INPLACE_DONE) this.subSet(obj, idx, nvS, s.line);
+          /* バッチ168 レーンB（RG-1626 是正）：実 CPython の添字複合代入は
+           * 「読み取り → in-place 演算 → 結果を同じ場所へ格納し直す」の
+           * 3段であり、in-place で中身が書き換わっても格納は省略されない。
+           * 従来は INPLACE_DONE のとき subSet を飛ばしていたため、不変な
+           * 所有者（tuple／namedtuple／mappingproxy／__setitem__ 無し
+           * インスタンス等）への box[0] |= {2} が TypeError にならず、
+           * 書き換え後の値をそのまま確定提示していた（RG-1626。記号形は
+           * 未確定提示、具体形は到達不能値の提示）。格納し直すことで
+           * subSet 側の既存の型検査・__setitem__ 発火・文言をそのまま
+           * 使う。演算が先に走る順序も実物どおりのため、TypeError を
+           * 捕捉した後では in-place 書き換え自体は残る（box=({1},) で
+           * except 後の len(box[0]) は 2）。
+           * 例外：list への slice オブジェクト添字
+           * （xs[slice(0, 1)] += [9]）は subSet がスライス格納を受け
+           * 付けないため本是正の対象外とし、従来挙動のまま残す
+           * （スライス複合代入は別残件。構文形 xs[0:1] += は対応外提示）。
+           * bytearray の slice オブジェクト添字は subSet が受け付ける
+           * ため除外せず、格納し直しで実物どおりになる（フィニッシャー
+           * 実測：b[slice(0,1)] += b'x'／*=／間隔つき ValueError）。 */
+          /* バッチ171 レーンB（RG-1637 是正）：list の slice オブジェクト
+           * 添字も subSet がスライス格納を受け付けるようになったため、
+           * バッチ168 の除外を外し格納し直す（旧値の沈黙提示を解消。
+           * 間隔つきで要素数が合わない場合は subSet 側が ValueError） */
+          this.subSet(obj, idx, nvS === INPLACE_DONE ? curS : nvS, s.line);
           this.step(s.line, '「' + exprSrc(t.obj) + '」の [' + reprVal(idx) + '] を ' + s.op + '= で書き換えます → ' + reprVal(obj));
           return;
         }
-        const cur = this.readTarget(t, env, s.line);
+        /* バッチ168 レーンBフィニッシャー：属性対象の所有者は実
+         * CPython どおり1回だけ評価し、読み取りと格納し直しで同じ
+         * オブジェクトを使う（従来の非 in-place 形は assignTo で
+         * 所有者式を再評価していたため f().v += 2 で f() が2回呼ばれ、
+         * in-place 形へ格納し直しを足すだけでは同じ計数欠陥を新規に
+         * 持ち込む。表示用のソース文字列は __val に保持する）。 */
+        /* バッチ171 レーンB（RG-1637 是正）：構文形スライス複合代入
+         * （xs[0:1] += [9] 等）。従来は readTarget の「対応外」で停止して
+         * いた。所有者は1回だけ評価し、スライス読み取り→in-place 演算
+         * →スライス格納し直し（assignTo のスライス分岐へ __val 経由で
+         * 委譲）の順序は実 CPython どおり。tuple／str は格納段で
+         * TypeError、間隔つき list は要素数不一致で ValueError になる */
+        if (t.k === 'slice') {
+          const objSl = this.eval(t.obj, env);
+          const loSl = t.lo ? this.eval(t.lo, env) : null, hiSl = t.hi ? this.eval(t.hi, env) : null, stSl = t.step ? this.eval(t.step, env) : null;
+          const curSl = this.sliceGet(objSl, loSl, hiSl, stSl, s.line);
+          const rhsSl = this.eval(s.expr, env);
+          const nvSl = this.binOpInPlace(s.op, curSl, rhsSl, s.line);
+          const taSl = { ...t, obj: { k: '__val', v: objSl, src: exprSrc(t.obj) } };
+          this.assignTo(taSl, nvSl === INPLACE_DONE ? curSl : nvSl, env, s.line, false);
+          return;
+        }
+        const ta = t.k === 'attr' ? { ...t, obj: { k: '__val', v: this.eval(t.obj, env), src: exprSrc(t.obj) } } : t;
+        const cur = this.readTarget(ta, env, s.line);
         const rhs = this.eval(s.expr, env);
         const nv = this.binOpInPlace(s.op, cur, rhs, s.line);
-        if (nv === INPLACE_DONE) { if (t.k === 'name') this.step(s.line, '「' + t.name + '」の中身を直接書き換えます → ' + reprVal(cur)); }
-        else this.assignTo(t, nv, env, s.line, true);
+        /* バッチ168 レーンB（RG-1626 兄弟面）：属性複合代入も同じく
+         * in-place 演算の後に格納し直す。従来は setter 無し property への
+         * c.v += [2] が AttributeError にならず、setter 有りでも setter が
+         * 発火しなかった。名前対象は同じオブジェクトへの再束縛で観測
+         * 可能な差が無いため従来どおり省略する。 */
+        if (nv === INPLACE_DONE) { if (t.k === 'name') this.step(s.line, '「' + t.name + '」の中身を直接書き換えます → ' + reprVal(cur)); else if (t.k === 'attr') this.assignTo(ta, cur, env, s.line, false); }
+        else this.assignTo(ta, nv, env, s.line, true);
         return;
       }
       case 'if': {
@@ -5188,7 +5702,7 @@ class Interp {
           const t = this.truthyOf(c, arm.line || s.line, env);
           if (t === null) {
             const bid = this.bidOf(s);
-            if (!this.pathCtx || bid < 0) {
+            if (!this.pathCtx || bid < 0 || this.setTaint168) {
               this.step(s.line, '条件「' + exprSrc(arm.cond) + '」は実行時に決まる値を含むため、どちらに進むかは実行してみないと分かりません（この説明では分岐の中身は省略し、中で代入される変数は「実行時に決まる値」とします）');
               const from = s.arms.indexOf(arm);
               this.unknownBlock([...s.arms.slice(from).map(a => a.body), s.elseBody], env, '実行時の条件', s.line);
@@ -5301,7 +5815,7 @@ class Interp {
          * スナップショットで反復し（実 CPython でも集合の反復順は不定で、
          * どの順序も起こりうる）、下の watchedSet のサイズ検査で変更を
          * RuntimeError にする（実 CPython と一致）。 */
-        if (seq === null && isSet(it) && !this.setCardIndet94(it, s.line)) seq = it.__set.slice(); /* バッチ94（F19-CFN-02 是正）：基数未確定の集合は格納順スナップショットへ落とさない（反復回数が世界依存） */
+        if (seq === null && isSet(it) && !this.setCardUnsafe168(it, s.line)) seq = it.__set.slice(); /* バッチ94（F19-CFN-02 是正）：基数未確定の集合は格納順スナップショットへ落とさない（反復回数が世界依存） */
         /* UC-XFUNC-CFN-R25-01 裁定・是正（バッチ68）：list(集合) 等の
          * 中継未確定値（__relayElems 注記）への for も、集合の直接反復と
          * 同じく格納順スナップショットで反復する（順序は実 CPython でも
@@ -5375,7 +5889,7 @@ class Interp {
           let assumed = false;
           if (t === null) {
             const bid = this.bidOf(s);
-            if (!this.pathCtx || bid < 0) {
+            if (!this.pathCtx || bid < 0 || this.setTaint168) {
               this.step(s.line, 'while の条件「' + exprSrc(s.cond) + '」は実行時に決まる値を含むため、繰り返しの回数は分かりません（中で代入される変数は「実行時に決まる値」とします）');
               this.unknownBlock([s.body, s.elseBody], env, '実行時の繰り返し', s.line);
               this.maybeReturnUnknown([s.body], ctx);
@@ -5462,9 +5976,9 @@ class Interp {
   readTarget(t, env, line) {
     if (t.k === 'name') {
       const v = env.get(t.name);
-      if (v === UNBOUND) this.err(line, 'UnboundLocalError', '関数の中で代入している変数「' + t.name + '」を、代入する前に使っています（関数の中で代入した名前は、その関数のローカル変数になります）', '外側の変数を書き換えたいなら global ' + t.name + ' と宣言するか、引数と戻り値で受け渡してください');
+      if (v === UNBOUND) this.err109(line, 'UnboundLocalError', '関数の中で代入している変数「' + t.name + '」を、代入する前に使っています（関数の中で代入した名前は、その関数のローカル変数になります）', '外側の変数を書き換えたいなら global ' + t.name + ' と宣言するか、引数と戻り値で受け渡してください', "cannot access local variable '" + t.name + "' where it is not associated with a value");
       if (v === undefined && Object.hasOwn(BUILTIN_CONSTANTS, t.name)) return BUILTIN_CONSTANTS[t.name];
-      if (v === undefined) this.err(line, 'NameError', '変数「' + t.name + '」はまだ作られていません（値が入っていません）', '使う前に「' + t.name + ' = 値」のように代入してください。綴りの違いにも注意してください');
+      if (v === undefined) this.err109(line, 'NameError', '変数「' + t.name + '」はまだ作られていません（値が入っていません）', '使う前に「' + t.name + ' = 値」のように代入してください。綴りの違いにも注意してください', "name '" + t.name + "' is not defined");
       return v;
     }
     if (t.k === 'sub') {
@@ -5538,7 +6052,7 @@ class Interp {
       const si = t.items.findIndex(x => x.k === 'starred');
       if (si >= 0) {
         const after = t.items.length - si - 1;
-        if (items.length < t.items.length - 1) this.err(line, 'ValueError', '分ける値が足りません（少なくとも ' + (t.items.length - 1) + ' 個必要ですが ' + items.length + ' 個です）', '');
+        if (items.length < t.items.length - 1) this.err109(line, 'ValueError', '分ける値が足りません（少なくとも ' + (t.items.length - 1) + ' 個必要ですが ' + items.length + ' 個です）', '', 'not enough values to unpack (expected at least ' + (t.items.length - 1) + ', got ' + items.length + ')');
         t.items.forEach((it, i2) => {
           if (i2 < si) this.assignTo(it, items[i2], env, line, record);
           else if (i2 === si) this.assignTo(it.t, relayUnpack ? relayUnknown(items.slice(si, items.length - after), 'list') : LIST(items.slice(si, items.length - after)), env, line, record);
@@ -5546,7 +6060,7 @@ class Interp {
         });
         return;
       }
-      if (items.length !== t.items.length) this.err(line, 'ValueError', '分ける数と代入先の数が合いません（値 ' + items.length + ' 個 → 代入先 ' + t.items.length + ' 個）', '左側の変数の数と、右側の要素の数を揃えてください');
+      if (items.length !== t.items.length) { if (items.length > t.items.length) this.err109(line, 'ValueError', '分ける数と代入先の数が合いません（値 ' + items.length + ' 個 → 代入先 ' + t.items.length + ' 個）', '左側の変数の数と、右側の要素の数を揃えてください', 'too many values to unpack (expected ' + t.items.length + ')'); this.err109(line, 'ValueError', '分ける数と代入先の数が合いません（値 ' + items.length + ' 個 → 代入先 ' + t.items.length + ' 個）', '左側の変数の数と、右側の要素の数を揃えてください', 'not enough values to unpack (expected ' + t.items.length + ', got ' + items.length + ')'); }
       t.items.forEach((it, i2) => this.assignTo(it, items[i2], env, line, record));
       return;
     }
@@ -5882,7 +6396,12 @@ class Interp {
         const ks = this.iterable(kv, line, true);
         if (ks === null) return null;
         const out = [];
-        for (const k of ks) { if (isUnk(k)) return null; out.push([k, this.subGet(v, k, line)]); }
+        /* バッチ171 レーンC（RG-1642 是正の整合）：供給源解決中の
+         * 内部引きは消費側のプロファイル課金（mapSrcProfile の
+         * getitem 分）が代表して数えるため、subGet 側の同一性引き
+         * 課金は _mpGetDepth で抑止する（二重計数の回避。R26-04） */
+        this._mpGetDepth = (this._mpGetDepth || 0) + 1;
+        try { for (const k of ks) { if (isUnk(k)) return null; out.push([k, this.subGet(v, k, line)]); } } finally { this._mpGetDepth--; }
         return out;
       }
     }
@@ -5903,7 +6422,8 @@ class Interp {
         const ks = this.iterable(kv, line, true);
         if (ks === null) return null;
         const out = [];
-        for (const k of ks) { if (isUnk(k)) return null; out.push([k, this.subGet(v, k, line)]); }
+        this._mpGetDepth = (this._mpGetDepth || 0) + 1;
+        try { for (const k of ks) { if (isUnk(k)) return null; out.push([k, this.subGet(v, k, line)]); } } finally { this._mpGetDepth--; }
         return out;
       }
     }
@@ -5936,7 +6456,7 @@ class Interp {
     /* バッチ94（F19-CFN-02 是正）：基数が世界依存の素集合の反復は
      * 要素列そのものが世界で変わるため実体化しない（反復回数を
      * 数える消費者が最大世界へ誤確定していた） */
-    if (isSet(v) && this.setCardIndet94(v, line)) return null;
+    if (isSet(v) && this.setCardUnsafe168(v, line)) return null; /* バッチ168: __cw担体で世界ごとの要素数が割れる集合も実体化しない（orderFree経路の格納列固定長化を防ぐ） */
     if (isView(v) && v.__snapCollItems99) return null; /* バッチ99 A1h：衝突しうるスナップショット items ビューは実体化しない（dict() だけが複写経路で受ける） */
     /* バッチ98 A1（F22-FUZZ-08 是正）：スナップショット dict のビューは、
      * エントリキーの衝突可能性や削除記録（__mutAmb96Keys）が残存エントリと
@@ -6227,6 +6747,9 @@ Interp.prototype.stdlibCtx = function (env, line) {
      * キーが未確定を含む形では捏造せず従来の送出に倒す */
     keyErr: (key, msg) => { const m = msg !== undefined ? msg : reprVal(key); if (key === undefined || isUnk(key) || self.hasIndetDeep(key)) self.err(line, 'KeyError', m, ''); const rv = reprVal(key); self.err(line, 'KeyError', m, '', rv, rv, { args: TUPLE([key]) }); },
     emit: (text) => self.emitRaw(String(text), line),
+    /* バッチ185：グラフ機能の共通契約（chart spec）をこの実行（パス）の
+     * charts へ確定する。spec の形は docs/audit/MUSE-FIX-185.md §1.2。 */
+    pushChart: (spec) => { self.charts.push(spec); },
     callKw: (fn, args, kwargs) => {
       const kw = kwargs || {};
       if (fn && fn.__builtin) return self.callBuiltin(fn.__builtin, args || [], kw, e, line, null);
@@ -6785,6 +7308,12 @@ Interp.prototype.resolveExceptHandler = function (hh, env, simErr) {
 };
 
 Interp.prototype.eval = function (n, env) {
+  const v168 = this.eval0(n, env);
+  if (n && isUnk(v168) && (n.k === 'set' || n.k === 'setcomp'
+      || (n.k === 'call' && n.fn && n.fn.k === 'name' && (n.fn.name === 'set' || n.fn.name === 'frozenset') && env && env.get(n.fn.name) === undefined))) unkSet168(v168);
+  return v168;
+};
+Interp.prototype.eval0 = function (n, env) {
   if (!n) return UNK();
   switch (n.k) {
     case 'num': /* バッチ105 A2（G01-N3 是正）：整数リテラルは正確値を保持する */ return !n.f && !SAFE(n.v) ? (n.raw !== undefined ? EXACT(BigInt(n.raw)) : BIG()) : NUM(n.v, n.f);
@@ -6798,11 +7327,11 @@ Interp.prototype.eval = function (n, env) {
       let benv = env; while (benv && benv.__compChild) benv = benv.parent; this.assignTo({ k: 'name', name: n.name, line: n.line }, v, benv || env, n.line, false); return v; }
     case 'name': {
       const v = env.get(n.name);
-      if (v === UNBOUND) this.err(n.line, 'UnboundLocalError', '関数の中で代入している変数「' + n.name + '」を、代入する前に使っています（関数の中で代入した名前は、その関数のローカル変数になります）', '外側の変数を使いたいなら global ' + n.name + ' と宣言するか、引数として渡してください');
+      if (v === UNBOUND) this.err109(n.line, 'UnboundLocalError', '関数の中で代入している変数「' + n.name + '」を、代入する前に使っています（関数の中で代入した名前は、その関数のローカル変数になります）', '外側の変数を使いたいなら global ' + n.name + ' と宣言するか、引数として渡してください', "cannot access local variable '" + n.name + "' where it is not associated with a value");
       if (v !== undefined) return v;
       if (Object.hasOwn(BUILTIN_CONSTANTS, n.name)) return BUILTIN_CONSTANTS[n.name];
       if (BUILTIN_NAMES.includes(n.name) || PY_BUILTINS.has(n.name)) return BUILTIN(n.name);
-      this.err(n.line, 'NameError', '変数「' + n.name + '」はまだ作られていません（値が入っていません）', '使う前に代入してください。綴り（大文字・小文字）が合っているかも確認してください');
+      this.err109(n.line, 'NameError', '変数「' + n.name + '」はまだ作られていません（値が入っていません）', '使う前に代入してください。綴り（大文字・小文字）が合っているかも確認してください', "name '" + n.name + "' is not defined");
       return UNK();
     }
     case 'fstr': {
@@ -6818,6 +7347,7 @@ Interp.prototype.eval = function (n, env) {
         const v = this.eval(p.e, env);
         if (isUnk(v) && v.__bigDecl) hasBig96 = true;
         this.lambdaDispStop(v, n.line); /* バッチ95 ゲート是正（項目1）：f文字列での lambda 表示を停止 */
+        assertIntStrLimit125(v, n.line); /* バッチ125 RG-1589：補間値の文字列化は制限対象（!a の reprValT 直通経路を含む） */
         if (p.doc) out += p.doc;
         /* バッチ84（F9-CFN-05）：相関スカラの f文字列補間は割当てごとに文字列化する */
         if (isUnk(v) && !isIter(v) && !p.fmt && !p.conv && !p.doc) { const apFS = this.cwScalarApply(v, (c) => this.callBuiltin('str', [c], {}, env, n.line, null), n.line); if (typeof apFS === 'string') { out += apFS; continue; } if (apFS && apFS.__pvMap) { pvParts.push(apFS.__pvMap); out += '（実行時に決まる値）'; continue; } }
@@ -6828,7 +7358,7 @@ Interp.prototype.eval = function (n, env) {
          * 実 CPython では変換後の文字列へ書式指定が適用されるため、担体分岐でも
          * 変換子がある場合は書式指定を変換結果へ適用して処理する。変換子の無い
          * 書式指定は従来どおり対象外（set 等は実物も TypeError） */
-        const fmtStr92 = (str) => { if (!p.fmt) return str; const pf = p.fmt.includes('{') ? this.expandNestedFmt(p.fmt, env, n.line) : p.fmt; if (isUnk(pf)) return null; const fs = fmtSpec(str, pf); if (fs && fs.__fmtErr) this.err(n.line, fs.kind, fs.msg, ''); return typeof fs === 'string' ? fs : null; };
+        const fmtStr92 = (str) => { if (!p.fmt) return str; const pf = p.fmt.includes('{') ? this.expandNestedFmt(p.fmt, env, n.line) : p.fmt; if (isUnk(pf)) return null; const fs = fmtSpec(str, pf); if (fs && fs.__fmtErr) throwFmtErr125(this, n.line, fs); return typeof fs === 'string' ? fs : null; };
         if ((isSet(v) || isFrozenSet(v)) && !v.__ucls && !v.__instance && (!p.fmt || p.conv) && !p.doc && (!p.conv || p.conv === 's' || p.conv === 'r' || p.conv === 'a')) { const csF = this.cwSetDisplayStringT(v, n.line); if (typeof csF === 'string') { const f92 = fmtStr92(p.conv === 'a' ? escF89(csF, this.cwDisplayPhOf(v, n.line, csF)) : csF); if (f92 === null) { hasUnk = true; out += '（実行時に決まる値）'; continue; } out += f92; continue; } if (csF && csF.__pvMap) { if (p.conv === 'a' && !csF.__pvMap.vals.every((s2, i2) => typeof s2 === 'string' && allAscii89(s2, csF.__pvMapPh ? csF.__pvMapPh[i2] : []))) { hasUnk = true; out += '（実行時に決まる値）'; continue; } if (p.conv === 'a' && csF.__pvMapPh) csF.__pvMap.vals = csF.__pvMap.vals.map((s2, i2) => escF89(s2, csF.__pvMapPh[i2])); if (p.fmt) { const mapped92 = csF.__pvMap.vals.map((s2) => fmtStr92(s2)); if (mapped92.some((x) => x === null)) { hasUnk = true; out += '（実行時に決まる値）'; continue; } csF.__pvMap.vals = mapped92; } pvParts.push(csF.__pvMap); out += '（実行時に決まる値）'; continue; } if (csF && isUnk(csF)) { hasUnk = true; out += '（実行時に決まる値）'; continue; } }
         /* バッチ88（LEDGER表示・CP0-3 是正）：f文字列の dict／list／tuple
          * 担体（dict リテラル担体・list 内包担体）も str／repr と同じ
@@ -6857,7 +7387,7 @@ Interp.prototype.eval = function (n, env) {
           // 従来は unsupported format string の虚偽 TypeError だった）
           if (p.fmt && v.__baseVal !== undefined && !p.conv) {
             const fs = fmtSpec(v.__baseVal, pfmt);
-            if (fs && fs.__fmtErr) this.err(n.line, fs.kind, fs.msg, '');
+            if (fs && fs.__fmtErr) throwFmtErr125(this, n.line, fs);
             if (fs === null) { hasUnk = true; out += '（実行時に決まる値）'; this.diag(n.line, 'note', '対応外', '書式指定「' + p.fmt + '」はこの説明では扱いません。その部分は「実行時に決まる値」として示します', ''); continue; }
             out += fs; continue;
           }
@@ -6917,7 +7447,7 @@ Interp.prototype.eval = function (n, env) {
         // R30F01B-N3（バッチ9 N28）：f文字列側でも、不正な書式指定は
         // 実 CPython どおり ValueError／TypeError で停止する（正当だが
         // 未対応な指定だけが従来どおり「対応外」の名指し停止になる）。
-        if (fs && fs.__fmtErr) this.err(n.line, fs.kind, fs.msg, '');
+        if (fs && fs.__fmtErr) throwFmtErr125(this, n.line, fs);
         if (fs === null) { hasUnk = true; out += '（実行時に決まる値）'; this.diag(n.line, 'note', '対応外', '書式指定「' + p.fmt + '」はこの説明では扱いません。その部分は「実行時に決まる値」として示します', ''); continue; }
         out += fs;
       }
@@ -6968,7 +7498,7 @@ Interp.prototype.eval = function (n, env) {
       return relayStar ? relayUnknown(arr, 'list') : LIST(arr);
     }
     case 'tuple': { const arr = []; let relayStar = false; for (const it of n.items) { if (it.e && it.e.k === 'star') { const sv = this.eval(it.e.e, env); /* バッチ85 fin-verify（V5-PY-14 是正）：TypeVarTuple の星付き展開は型引数位置でのみ意味を持つため、Unpack マーカーとして保持する（Generic[*Ts] 等の repr が未確定に落ちていた） */ if (sv && sv.__native === 'typing.TypeVarTuple') { arr.push({ __unpackTs: sv }); continue; } let seq = this.unpackSeq(sv, n.line); if (seq === null) { /* XFUNC-CFN-R27-04 是正（バッチ70）：リスト形と同じく中継注記を引き継ぐ（hash((*s,)) の確定誤値 0 の是正を含む） */ const det = detElemsOf(sv); if (det) { seq = det; relayStar = true; } } if (seq === null) return UNK(); arr.push(...seq); } else arr.push(this.eval(it.e, env)); } return relayStar ? relayUnknown(arr, 'tuple') : TUPLE(arr); }
-    case 'set': { const arr = []; let sawPick = false; let soleStarSet = null; /* バッチ76（GF1-G04-01 是正）：構築の重複排除も set_add_entry の探査歩行で数える（bt／bOk はそのための構築テーブル。探査できない要素が来たら従来の線形走査へ落とす） */ let bt = new SetProbe(), bOk = true; for (const it of n.items) { let vs; let reuse = false; let starSet = null; if (it.e && it.e.k === 'star') { const sv = this.eval(it.e.e, env); this.checkUnpackable(sv, n.line); if (isSet(sv)) starSet = sv; if (starSet && n.items.length === 1) soleStarSet = starSet; /* PYENGINE-R23-01 是正（バッチ66）：集合・辞書からのアンパック構築は実 CPython では格納済みハッシュを再利用し __hash__ を呼ばない（{*s} は実物0回） */ /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（マッピング供給源は挿入1回＋反復課金） */ reuse = isSet(sv) || (isDict(sv) && !sv.__instance && !sv.__ucls); if (reuse && isDict(sv)) this.harvestDictHashes(sv); /* PYENGINE-R27-01 是正（バッチ70）：保持ハッシュの引き継ぎ */ const prev = this.orderFree; this.orderFree = true; vs = this.iterable(sv, n.line); this.orderFree = prev; if (vs === null) { const relay = relayElemsOf(sv); if (relay) { vs = relay; reuse = false; } else { /* バッチ76 fin-py-1 是正（RG-1108(b) 残差）：{*taint} 単独形でも pop 台帳（taint）を引き継ぐ */ if (n.items.length === 1 && isUnk(sv) && sv.__popTaint) { const u = UNK(); const t0 = sv.__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; return u; } return UNK(); } } /* XFUNC-CFN-R24-01 是正（バッチ67）：{*list(s)} は中継経路のため再計算する */ } else vs = [this.eval(it.e, env)]; /* バッチ76：{*s} の先頭転写は実 CPython ではテーブル移植になり __eq__ が発火しない（実測 e0）。構築テーブルが空のときだけ、要素列とテーブルをそのまま移す */ if (soleStarSet && soleStarSet.__popCands) { const w = SET(vs.slice()); this.setLedgerCopy(w, soleStarSet); const ctW = this.setCopyTable(soleStarSet); if (ctW) w.__ptbl = ctW; return w; } if (starSet && reuse && bOk && arr.length === 0) { const ctTL = this.setCopyTable(starSet); if (ctTL) { bt = ctTL; for (const v of vs) arr.push(v); continue; } } for (const v of vs) { if (!reuse) this.needHash(v, n.line); /* バッチ85 fin-verify（V5-PY-08 是正）：要素が __cwVals 担体（リスト世界）の場合は実 CPython どおり unhashable で TypeError */ if (isUnk(v) && v.__cwVals && v.__cwVals.vals.flat().some((Lv) => isList(Lv) || isSet(Lv) || isDict(Lv))) this.err(n.line, 'TypeError', '集合の要素にできない型です（list）', '要素には文字列や数値を使ってください'); /* XFUNC-CFN-R29-07 是正（バッチ72）：抽出要素（pick）も集合リテラルの要素として保持する。__hash__ は上で実物どおり呼ばれており、要素が1個存在することも確定するため、要素列注記つきの中継値として返す（従来は素の未確定に落ち len が落ちていた） */ if (isUnk(v)) { /* バッチ77（F2-01）：pop 戻り値は同一性が確定した要素として集合リテラルへ取り込む（{x} が素の未確定に落ちると union 等の再追加が届かなかった） */ if (v.__isPopVal) { /* バッチ89（F14-HASH-01 是正）：変換経由要素が先行する順序でも重複排除が届くよう、pop 戻り値の取り込みでも既存要素と同一性判定（cwSameValue／cwKeyCollision 'same'）で照合する。'maybe' の場合は要素列へ残し、末尾 distinctPair で未確定へ倒す */ if (!arr.some(x => x === v || this.cwSameValue(x, v, n.line) || this.cwKeyCollision(x, v, n.line) === 'same')) arr.push(v); bOk = false; continue; } /* バッチ84（F9-HASH-06 是正）：派生相関値（{x * 2} 等）も要素として保持し、中継集合として返す（従来は素の未確定に落ち len／等値／二項演算が全て未確定だった） */ if (!pickCandsOf(v) && !v.__cwVals && !v.__pvMap && !v.__branchVals && !v.__hashKey && !v.__hashPopVal && !v.__linForm) { /* バッチ96 A1フィニッシャー（F20-HASH-03／FUZZ-D4 是正）：注記を持たない素 UNK 原子は集合全体を素の未確定へ潰さず要素として保持する（原子の同一性はオブジェクトそのもので、基数・等値・所属の消費者は既存の三値機構 setCardIndet94／setEqIndet／elemRelDet が世界依存を未確定へ倒す）。注記つき未確定値は従来どおり対象外 */ const extra96 = Object.keys(v).filter((k) => k.startsWith('__') && k !== '__unk' && k !== '__bigDecl'); if (extra96.length) return UNK(); if (!arr.some((x) => x === v)) arr.push(v); bOk = false; continue; } sawPick = true; bOk = false; /* XFUNC-CFN-R30-09 是正（バッチ73）：同一位置からの再抽出（負添字エイリアス lst[-3] 等）は同一要素のため、オブジェクト同一性だけでなく同一性キー／位置でも重複を除く（__hash__ は上で実物どおり要素ごとに呼ばれている） */ if (!arr.some(x => x === v || pickSameIdentity(x, v) || this.cwSameValue(x, v, n.line))) arr.push(v); continue; } /* バッチ76（GF1-G04-01）：従来の格納順線形走査はハッシュが異なる要素にも __eq__ を発火させ過大だった（実測：相異なるハッシュの3要素構築で実 e0／従来 e3）。探査テーブルが使える間は set_add_entry の歩行で重複排除し、完成したテーブルを集合値へ保持する（後続の基本操作がダミー込みで引き継ぐ） */ if (bOk) { const bh = this.probeHashOf(v); if (bh === null) bOk = false; else { if (bt.add(v, bh, (sv) => this.eqByVal(sv, v, n.line))) arr.push(v); continue; } } if (!arr.some(x => this.eqByVal(x, v, n.line) || this.cwSameValue(x, v, n.line))) arr.push(v); } } if (sawPick) { /* 要素同士が相異なることが確定する場合だけ要素列を注記する */ const distinctPair = (a, b) => { if (a === b) return false; const ca = pickCandsOf(a), cb = pickCandsOf(b); if (ca && cb) { const pa = a.__relayPickPos, pb = b.__relayPickPos; if (pa && pb && pa.src === pb.src) return pa.idx !== pb.idx && ca.every((x, i) => ca.every((y, j) => i === j || !this.eqByVal(x, y, n.line))); return ca.every(x => cb.every(y => !this.eqByVal(x, y, n.line))); } if (ca || cb) { const cands = ca || cb; const other = ca ? b : a; return cands.every(x => this.eqByVal(x, other, n.line) === false); } /* バッチ97（F21-FUZZ-05 是正）：相手が素 UNK の場合 eqByVal は null（未確定）を返すため、!eqByVal の誤読で相異を確定していた（{x, u} の len 誤確定の根）。相異の確定は eqByVal === false の場合に限る */ /* バッチ87 フィニッシャー（HASH 原子の変換経由の構築重複排除 是正）：ハッシュ原子を含む要素同士は、衝突関係を世界ごとに判定する。一部の世界でのみ等しい（'maybe'）要素対は相異が確定しないため未確定へ倒し、全世界で等しい（'same'）対も重複排除をすり抜けた場合は確定させない */ if (this.containsHashAtom(a, 0) || this.containsHashAtom(b, 0)) { const relS = this.cwKeyCollision(a, b, n.line); if (relS === 'maybe' || relS === 'same') return false; if (relS === 'diff') return true; } /* バッチ89（F14-HASH-02／CX-02 是正）：ハッシュ原子を含まない相関要素対（-x と -1 等、pv 派生スカラ同士・派生スカラと具体値の対）も単一同一性判定で見る。従来は eqByVal の未確定（null）を「相異」と読み、{x, hash(x), 1} 等が挿入順序依存で具体 len に虚偽確定していた（F13 DEF-02 の同根拡張）。'maybe'／'same' は相異が確定しないため未確定へ倒し、'diff' のみ相異を確定する */ if (this.keyHasCorr(a, 0) || this.keyHasCorr(b, 0)) { /* バッチ90（CP0-1／KC-02）：判定不能（null）で形状が両立する対は相異を確定しない（従来は null の後に !eqByVal へ落ち、eqByVal の null を「相異」と誤読して len を誤確定していた）。形状で相異が証明できる対だけ eqByVal の false で相異を確定する */ const relC2 = this.cwKeyCollisionIndet(a, b, n.line); if (relC2 === 'maybe' || relC2 === 'same') return false; if (relC2 === 'diff') return true; if (relC2 === null) return this.eqByVal(a, b, n.line) === false; } return !this.eqByVal(a, b, n.line); }; let det = true; for (let i = 0; i < arr.length && det; i++) for (let j = i + 1; j < arr.length; j++) if (!distinctPair(arr[i], arr[j])) { det = false; break; } if (!det) { /* バッチ97（F21-HC-CORE-02 是正）：非相異ペアが単一素 UNK 原子への基数帰着だけなら、素の未確定へ潰す前に帰着注記を付ける（{(u, 1), (5, 1)} の len が相関を失い複合形が到達不能値 1 を提示していた。union() 経由の __symCard95 と同じ注記） */ const symL97 = this.setCardSym95(SET(arr.slice()), n.line); if (symL97) { const uL97 = UNK(); uL97.__symCard95 = symL97; return uL97; } return UNK(); } const u = UNK(); u.__relayElems = arr.slice(); u.__relayKind = 'set'; return u; } /* バッチ90（CP0-1／HC-04・HC-05／F15 §2-16）：具体コンテナ要素（タプル等）同士の同一性も単一判定で最終確認する。従来は要素が未確定オブジェクトでないことを理由に eqByVal／cwSameValue だけで重複排除され、要素内部の相関（pop 由来・変換連鎖・素 UNK 内包）が届かず、世界依存ペアの相異確定（過確定72セル）・等値ペアの重複（len 2 誤値16セル）が起きていた。'same' は後者を除去し、'maybe' は集合全体を未確定へ倒す（未確定要素そのものは既存の台帳・担体機構が正本のため対象外） */ for (let i = 0; i < arr.length; i++) { if (isUnk(arr[i])) continue; for (let j = arr.length - 1; j > i; j--) { if (isUnk(arr[j])) continue; if (!this.keyHasCorr(arr[i], 0) && !this.keyHasCorr(arr[j], 0)) continue; const relP = this.cwKeyCollisionIndet(arr[i], arr[j], n.line); if (relP === 'maybe') { /* バッチ97（F21-HC-CORE-02 是正）：衝突未確定ペアが単一素 UNK 原子への基数帰着だけなら帰着注記つきで返す */ const symP97 = this.setCardSym95(SET(arr.slice()), n.line); if (symP97) { const uP97 = UNK(); uP97.__symCard95 = symP97; return uP97; } /* バッチ97（F21-HC-CORE-04 是正）：衝突の原因が単一 pv だけなら割当てごとの世界集合として構築する */ const pvsP97 = []; for (const e of arr) this.cwCollectPvsDeep(e, pvsP97, new Set(), 0); if (pvsP97.length === 1 && !arr.some((e) => this.hasPlainUnkDeep(e))) { const asgsP97 = this.cwAssignments(pvsP97, n.line); if (asgsP97) { const worldsP97 = []; let okP97 = true; for (const ja of asgsP97) { const elemsWP97 = []; for (const e of arr) { const rsWP97 = this.cwResolveDeep(e, ja, n.line, 0); if (!rsWP97 || rsWP97.length !== 1 || isUnk(rsWP97[0])) { okP97 = false; break; } if (!elemsWP97.some((y) => this.eqByVal(y, rsWP97[0], n.line) === true)) elemsWP97.push(rsWP97[0]); } if (!okP97) break; worldsP97.push([elemsWP97]); } if (okP97) { const madeP97 = this.makeCwSet(pvsP97, worldsP97, false, n.line); if (madeP97) return madeP97; } } } return UNK(); } if (relP === 'same') { arr.splice(j, 1); bOk = false; } } } for (let i = 0; i < arr.length; i++) { if (!isUnk(arr[i])) continue; for (let j = i + 1; j < arr.length; j++) { if ((arr[i].__isPopVal || arr[j].__isPopVal) && this.elemRelDet(arr[i], arr[j], n.line) === 'indet') { /* バッチ97（F21-HC-CORE-04 是正）：相異未確定の原因が単一 pv だけなら、割当てごとの世界集合として構築する（{(x, 1), (1, 1)} の len が相関を失っていた）。素 UNK 原子を含む形は対象外 */
+    case 'set': { const arr = []; let sawPick = false; let soleStarSet = null; /* バッチ76（GF1-G04-01 是正）：構築の重複排除も set_add_entry の探査歩行で数える（bt／bOk はそのための構築テーブル。探査できない要素が来たら従来の線形走査へ落とす） */ let bt = new SetProbe(), bOk = true; for (const it of n.items) { let vs; let reuse = false; let starSet = null; if (it.e && it.e.k === 'star') { const sv = this.eval(it.e.e, env); this.checkUnpackable(sv, n.line); if (isSet(sv)) starSet = sv; if (starSet && n.items.length === 1) soleStarSet = starSet; /* PYENGINE-R23-01 是正（バッチ66）：集合・辞書からのアンパック構築は実 CPython では格納済みハッシュを再利用し __hash__ を呼ばない（{*s} は実物0回） */ /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（マッピング供給源は挿入1回＋反復課金） */ reuse = isSet(sv) || (isDict(sv) && !sv.__instance && !sv.__ucls); if (reuse && isDict(sv)) this.harvestDictHashes(sv); /* PYENGINE-R27-01 是正（バッチ70）：保持ハッシュの引き継ぎ */ const prev = this.orderFree; this.orderFree = true; vs = this.iterable(sv, n.line); this.orderFree = prev; if (vs === null) { const relay = relayElemsOf(sv); if (relay) { vs = relay; reuse = false; } else { /* fix171-C（RG-1641）：二項演算後の __cw 集合の {*s} 単独再構築も、バッチ168 レーンI の set() 複写と同作法で担体・pop台帳を引き継ぐ（従来は素の未確定へ落ち remove が虚偽成功していた。基数未確定の素集合は対象外） */ if (n.items.length === 1 && isSet(sv) && sv.__cw && !this.setCardIndet94(sv, n.line)) { const cpC171 = SET(sv.__set.slice()); this.setLedgerCopy(cpC171, sv); const ctC171 = this.setCopyTable(sv); if (ctC171) cpC171.__ptbl = ctC171; return cpC171; } /* バッチ76 fin-py-1 是正（RG-1108(b) 残差）：{*taint} 単独形でも pop 台帳（taint）を引き継ぐ */ if (n.items.length === 1 && isUnk(sv) && sv.__popTaint) { const u = UNK(); const t0 = sv.__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; if (t0.maybeGone98 && t0.maybeGone98.length) u.__popTaint.maybeGone98 = t0.maybeGone98.slice(); /* バッチ181: maybeGone98（確定集合化の遮断記録）も台帳複写で引き継ぐ（従来は複写で落ち len(list(s)) が確定集合へ戻っていた） */ return u; } return UNK(); } } /* XFUNC-CFN-R24-01 是正（バッチ67）：{*list(s)} は中継経路のため再計算する */ } else vs = [this.eval(it.e, env)]; /* バッチ76：{*s} の先頭転写は実 CPython ではテーブル移植になり __eq__ が発火しない（実測 e0）。構築テーブルが空のときだけ、要素列とテーブルをそのまま移す */ if (soleStarSet && soleStarSet.__popCands) { const w = SET(vs.slice()); this.setLedgerCopy(w, soleStarSet); const ctW = this.setCopyTable(soleStarSet); if (ctW) w.__ptbl = ctW; return w; } if (starSet && reuse && bOk && arr.length === 0) { const ctTL = this.setCopyTable(starSet); if (ctTL) { bt = ctTL; for (const v of vs) arr.push(v); continue; } } for (const v of vs) { if (!reuse) this.needHash(v, n.line); /* バッチ85 fin-verify（V5-PY-08 是正）：要素が __cwVals 担体（リスト世界）の場合は実 CPython どおり unhashable で TypeError */ if (isUnk(v) && v.__cwVals && v.__cwVals.vals.flat().some((Lv) => isList(Lv) || isSet(Lv) || isDict(Lv))) this.err(n.line, 'TypeError', '集合の要素にできない型です（list）', '要素には文字列や数値を使ってください'); /* XFUNC-CFN-R29-07 是正（バッチ72）：抽出要素（pick）も集合リテラルの要素として保持する。__hash__ は上で実物どおり呼ばれており、要素が1個存在することも確定するため、要素列注記つきの中継値として返す（従来は素の未確定に落ち len が落ちていた） */ if (isUnk(v)) { /* バッチ77（F2-01）：pop 戻り値は同一性が確定した要素として集合リテラルへ取り込む（{x} が素の未確定に落ちると union 等の再追加が届かなかった） */ if (v.__isPopVal) { /* バッチ89（F14-HASH-01 是正）：変換経由要素が先行する順序でも重複排除が届くよう、pop 戻り値の取り込みでも既存要素と同一性判定（cwSameValue／cwKeyCollision 'same'）で照合する。'maybe' の場合は要素列へ残し、末尾 distinctPair で未確定へ倒す */ if (!arr.some(x => x === v || this.cwSameValue(x, v, n.line) || this.cwKeyCollision(x, v, n.line) === 'same')) arr.push(v); bOk = false; continue; } /* バッチ84（F9-HASH-06 是正）：派生相関値（{x * 2} 等）も要素として保持し、中継集合として返す（従来は素の未確定に落ち len／等値／二項演算が全て未確定だった） */ if (!pickCandsOf(v) && !v.__cwVals && !v.__pvMap && !v.__branchVals && !v.__hashKey && !v.__hashPopVal && !v.__linForm) { /* バッチ96 A1フィニッシャー（F20-HASH-03／FUZZ-D4 是正）：注記を持たない素 UNK 原子は集合全体を素の未確定へ潰さず要素として保持する（原子の同一性はオブジェクトそのもので、基数・等値・所属の消費者は既存の三値機構 setCardIndet94／setEqIndet／elemRelDet が世界依存を未確定へ倒す）。注記つき未確定値は従来どおり対象外 */ const extra96 = Object.keys(v).filter((k) => k.startsWith('__') && k !== '__unk' && k !== '__bigDecl'); if (extra96.length) return UNK(); if (!arr.some((x) => x === v)) arr.push(v); bOk = false; continue; } sawPick = true; bOk = false; /* XFUNC-CFN-R30-09 是正（バッチ73）：同一位置からの再抽出（負添字エイリアス lst[-3] 等）は同一要素のため、オブジェクト同一性だけでなく同一性キー／位置でも重複を除く（__hash__ は上で実物どおり要素ごとに呼ばれている） */ if (!arr.some(x => x === v || pickSameIdentity(x, v) || this.cwSameValue(x, v, n.line))) arr.push(v); continue; } /* バッチ76（GF1-G04-01）：従来の格納順線形走査はハッシュが異なる要素にも __eq__ を発火させ過大だった（実測：相異なるハッシュの3要素構築で実 e0／従来 e3）。探査テーブルが使える間は set_add_entry の歩行で重複排除し、完成したテーブルを集合値へ保持する（後続の基本操作がダミー込みで引き継ぐ） */ if (bOk) { const bh = this.probeHashOf(v); if (bh === null) bOk = false; else { if (bt.add(v, bh, (sv) => this.eqByVal(sv, v, n.line))) arr.push(v); continue; } } if (!arr.some(x => this.eqByVal(x, v, n.line) || this.cwSameValue(x, v, n.line))) arr.push(v); } } if (sawPick) { /* 要素同士が相異なることが確定する場合だけ要素列を注記する */ const distinctPair = (a, b) => { if (a === b) return false; const ca = pickCandsOf(a), cb = pickCandsOf(b); if (ca && cb) { const pa = a.__relayPickPos, pb = b.__relayPickPos; if (pa && pb && pa.src === pb.src) return pa.idx !== pb.idx && ca.every((x, i) => ca.every((y, j) => i === j || !this.eqByVal(x, y, n.line))); return ca.every(x => cb.every(y => !this.eqByVal(x, y, n.line))); } if (ca || cb) { const cands = ca || cb; const other = ca ? b : a; return cands.every(x => this.eqByVal(x, other, n.line) === false); } /* バッチ97（F21-FUZZ-05 是正）：相手が素 UNK の場合 eqByVal は null（未確定）を返すため、!eqByVal の誤読で相異を確定していた（{x, u} の len 誤確定の根）。相異の確定は eqByVal === false の場合に限る */ /* バッチ87 フィニッシャー（HASH 原子の変換経由の構築重複排除 是正）：ハッシュ原子を含む要素同士は、衝突関係を世界ごとに判定する。一部の世界でのみ等しい（'maybe'）要素対は相異が確定しないため未確定へ倒し、全世界で等しい（'same'）対も重複排除をすり抜けた場合は確定させない */ if (this.containsHashAtom(a, 0) || this.containsHashAtom(b, 0)) { const relS = this.cwKeyCollision(a, b, n.line); if (relS === 'maybe' || relS === 'same') return false; if (relS === 'diff') return true; } /* バッチ89（F14-HASH-02／CX-02 是正）：ハッシュ原子を含まない相関要素対（-x と -1 等、pv 派生スカラ同士・派生スカラと具体値の対）も単一同一性判定で見る。従来は eqByVal の未確定（null）を「相異」と読み、{x, hash(x), 1} 等が挿入順序依存で具体 len に虚偽確定していた（F13 DEF-02 の同根拡張）。'maybe'／'same' は相異が確定しないため未確定へ倒し、'diff' のみ相異を確定する */ if (this.keyHasCorr(a, 0) || this.keyHasCorr(b, 0)) { /* バッチ90（CP0-1／KC-02）：判定不能（null）で形状が両立する対は相異を確定しない（従来は null の後に !eqByVal へ落ち、eqByVal の null を「相異」と誤読して len を誤確定していた）。形状で相異が証明できる対だけ eqByVal の false で相異を確定する */ const relC2 = this.cwKeyCollisionIndet(a, b, n.line); if (relC2 === 'maybe' || relC2 === 'same') return false; if (relC2 === 'diff') return true; if (relC2 === null) return this.eqByVal(a, b, n.line) === false; } return !this.eqByVal(a, b, n.line); }; let det = true; for (let i = 0; i < arr.length && det; i++) for (let j = i + 1; j < arr.length; j++) if (!distinctPair(arr[i], arr[j])) { det = false; break; } if (!det) { /* バッチ97（F21-HC-CORE-02 是正）：非相異ペアが単一素 UNK 原子への基数帰着だけなら、素の未確定へ潰す前に帰着注記を付ける（{(u, 1), (5, 1)} の len が相関を失い複合形が到達不能値 1 を提示していた。union() 経由の __symCard95 と同じ注記） */ const symL97 = this.setCardSym95(SET(arr.slice()), n.line); if (symL97) { const uL97 = UNK(); uL97.__symCard95 = symL97; return uL97; } return UNK(); } const u = UNK(); u.__relayElems = arr.slice(); u.__relayKind = 'set'; return u; } /* バッチ90（CP0-1／HC-04・HC-05／F15 §2-16）：具体コンテナ要素（タプル等）同士の同一性も単一判定で最終確認する。従来は要素が未確定オブジェクトでないことを理由に eqByVal／cwSameValue だけで重複排除され、要素内部の相関（pop 由来・変換連鎖・素 UNK 内包）が届かず、世界依存ペアの相異確定（過確定72セル）・等値ペアの重複（len 2 誤値16セル）が起きていた。'same' は後者を除去し、'maybe' は集合全体を未確定へ倒す（未確定要素そのものは既存の台帳・担体機構が正本のため対象外） */ for (let i = 0; i < arr.length; i++) { if (isUnk(arr[i])) continue; for (let j = arr.length - 1; j > i; j--) { if (isUnk(arr[j])) continue; if (!this.keyHasCorr(arr[i], 0) && !this.keyHasCorr(arr[j], 0)) continue; const relP = this.cwKeyCollisionIndet(arr[i], arr[j], n.line); if (relP === 'maybe') { /* バッチ97（F21-HC-CORE-02 是正）：衝突未確定ペアが単一素 UNK 原子への基数帰着だけなら帰着注記つきで返す */ const symP97 = this.setCardSym95(SET(arr.slice()), n.line); if (symP97) { const uP97 = UNK(); uP97.__symCard95 = symP97; return uP97; } /* バッチ97（F21-HC-CORE-04 是正）：衝突の原因が単一 pv だけなら割当てごとの世界集合として構築する */ const pvsP97 = []; for (const e of arr) this.cwCollectPvsDeep(e, pvsP97, new Set(), 0); if (pvsP97.length === 1 && !arr.some((e) => this.hasPlainUnkDeep(e))) { const asgsP97 = this.cwAssignments(pvsP97, n.line); if (asgsP97) { const worldsP97 = []; let okP97 = true; for (const ja of asgsP97) { const elemsWP97 = []; for (const e of arr) { const rsWP97 = this.cwResolveDeep(e, ja, n.line, 0); if (!rsWP97 || rsWP97.length !== 1 || isUnk(rsWP97[0])) { okP97 = false; break; } if (!elemsWP97.some((y) => this.eqByVal(y, rsWP97[0], n.line) === true)) elemsWP97.push(rsWP97[0]); } if (!okP97) break; worldsP97.push([elemsWP97]); } if (okP97) { const madeP97 = this.makeCwSet(pvsP97, worldsP97, false, n.line); if (madeP97) return madeP97; } } } return UNK(); } if (relP === 'same') { arr.splice(j, 1); bOk = false; } } } for (let i = 0; i < arr.length; i++) { if (!isUnk(arr[i])) continue; for (let j = i + 1; j < arr.length; j++) { if ((arr[i].__isPopVal || arr[j].__isPopVal) && this.elemRelDet(arr[i], arr[j], n.line) === 'indet') { /* バッチ97（F21-HC-CORE-04 是正）：相異未確定の原因が単一 pv だけなら、割当てごとの世界集合として構築する（{(x, 1), (1, 1)} の len が相関を失っていた）。素 UNK 原子を含む形は対象外 */
   const pvsL97 = []; for (const e of arr) this.cwCollectPvsDeep(e, pvsL97, new Set(), 0);
   if (pvsL97.length === 1 && !arr.some((e) => this.hasPlainUnkDeep(e))) {
     const asgsL97 = this.cwAssignments(pvsL97, n.line);
@@ -6996,7 +7526,7 @@ Interp.prototype.eval = function (n, env) {
       const corrPairs88 = []; /* バッチ88（CP0-1）：実 dict へ取り込めず世界別再符号化する相関ペア */
       const plainUnkKeys93 = []; /* バッチ93（F18-HASH-01／02 是正）：素 UNK キー（入力値等、候補軸を持たないキー） */
       let cwWorldsD = null; let cwPvsD = null; let starInd98 = false; /* バッチ85 fin-verify（V5-PY-06 是正）：{**m} の供給源が相関 dict の場合は世界列で構築する */
-      for (const p of n.pairs) { if (p.dstar) { const dv = this.eval(p.dstar, env); if (isUnk(dv) && dv.__cwDicts) { /* バッチ98 A1（F22-FUZZ-09 是正）：供給源の世界 dict に衝突しうるキー対がある形は、{**d} でも相関を落とさず未確定へ倒す（dictSetEq の転写では素 UNK キーが脱落し、残りだけで確定していた）。バッチ98 A1 自己検査是正（F22 N-setitem-q5-star-xin の確定 True 喪失）：素の未確定へ潰すと所属・引きの世界別消費まで落ちるため、dict()／copy() と同じく世界別担体のまま __atomAmb＋__lenIndet95 を伝播させ、基数だけを未確定に倒す（担体消費者は世界別に判定する） */ const indPer98 = dv.__cwDicts.dicts.map((dd) => { if (dd.__atomAmb) return true; const ksS98 = [...dd.__dict.values()].map((e) => e.k); for (let i98 = 0; i98 < ksS98.length; i98++) for (let j98 = i98 + 1; j98 < ksS98.length; j98++) { if (ksS98[i98] !== ksS98[j98] && this.cardPairRel98(ksS98[i98], ksS98[j98], n.line) === 'indet') return true; } return false; }); if (dv.__lenIndet95 || indPer98.some(Boolean)) starInd98 = true; const sc = dv.__cwDicts; const starPut98 = (nd, e) => { if (this.dictSetEq(nd, e.k, e.v, n.line)) return; /* バッチ98 A1 自己検査是正：素 UNK キーは dictSetEq では同一性 ID を持てず脱落する（FUZZ-09 の転写脱落の実体）。dict()／copy() の転写と同じく同一性 ID でそのまま取り込む */ if (isUnk(e.k)) { const idI98 = identityKeyId(e.k); const curI98 = nd.__dict.get(idI98); nd.__dict.set(idI98, { k: curI98 ? curI98.k : e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); } }; if (!cwWorldsD) { cwPvsD = sc.pvs.slice(); cwWorldsD = sc.dicts.map((dd, wi98) => { const nd = DICT(); for (const e of d.__dict.values()) starPut98(nd, e); for (const e2 of dd.__dict.values()) starPut98(nd, e2); if (indPer98[wi98]) nd.__atomAmb = true; return nd; }); } else { if (sc.pvs.length !== cwPvsD.length || !sc.pvs.every((pv, i) => pv === cwPvsD[i])) return UNK(); for (let i = 0; i < cwWorldsD.length; i++) { for (const e of sc.dicts[i].__dict.values()) starPut98(cwWorldsD[i], e); if (indPer98[i]) cwWorldsD[i].__atomAmb = true; } } continue; } if (cwWorldsD && isDict(dv)) { for (const dd of cwWorldsD) for (const e of dv.__dict.values()) this.dictSetEq(dd, e.k, e.v, n.line); continue; } if (isUnk(dv) && dv.__unkDictSnapshot) { /* バッチ99 A1（CP0-2／F23-G05-02）：{**d} spread の供給源がスナップショット保持 dict の場合もエントリを転写し、結果をスナップショット化する。従来は素 UNK へ潰れて KeyError フォークが落ちていた */ for (const e of dv.__unkDictSnapshot.__dict.values()) { if (isUnk(e.k)) { const idS99 = identityKeyId(e.k); const curS99 = d.__dict.get(idS99); d.__dict.set(idS99, { k: curS99 ? curS99.k : e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); if (!plainUnkKeys93.includes(e.k)) plainUnkKeys93.push(e.k); } else if (!this.dictSetEq(d, e.k, e.v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(e.k) + '）', 'キーには文字列や数値を使ってください'); } this.copySnapRecords105(dv.__unkDictSnapshot, d); /* バッチ105 A2：{**d} でも記録を落とさない */ continue; } if (isUnk(dv)) return UNK(); /* PYENGINE-R23-01 是正（バッチ66）：{**d} は実 CPython では供給元エントリのハッシュを引き継ぎ __hash__ を呼ばない（実物0回）。生エントリに触れる供給元は e.h を hkPre として渡す（未保存なら null＝計算しない） */ /* PYENGINE-R26-01 是正（バッチ69）：fast 種別（平 dict・Counter・defaultdict）だけが転写0回で、それ以外（OrderedDict／UserDict／proxy／ChainMap／ダックタイピング）は dict() と同じ供給源種別モデルで数える */ const prof = this.mapSrcProfile(dv); const srcD = prof && prof.fast ? (isDict(dv) ? dv : (dv && dv.__native && dv.data && isDict(dv.data.dict)) ? dv.data.dict : null) : null; if (srcD) { /* PYENGINE-HASH-R31-05 是正（バッチ74）：空ターゲットへの転写は探査なし（dictTransferInto） */ if (d.__dict.size === 0) { this.dictTransferInto(d, srcD); continue; } for (const e of srcD.__dict.values()) this.dictSetEq(d, e.k, e.v, n.line, e.h !== undefined ? e.h : null); continue; } const mp = this.mappingPairsOf(dv, n.line, env); if (!mp) this.err(n.line, 'TypeError', '** のあとには辞書を書いてください', ''); if (prof && prof.fast) { for (const [dk, dvv] of mp) { const hk = this.memoHashOf(dk); this.dictSetEq(d, dk, dvv, n.line, hk !== undefined ? hk : null); } } else { const extra = prof ? prof.keysIter + prof.getitem : 0; for (const [dk, dvv] of mp) { for (let q = 0; q < extra; q++) this.needHash(dk, n.line); this.chargeSrcEqProbes(dv, prof, dk, n.line); this.dictSetEq(d, dk, dvv, n.line); } } continue; } const k = this.eval(p.k, env); const v = this.eval(p.v, env); /* バッチ85 fin-verify（V5-PY-06 是正）：{**m, k: v} の通常ペアは世界 dict ごとに適用する */ if (cwWorldsD) { if (isUnk(k) || isUnk(v)) return UNK(); for (const dd of cwWorldsD) if (!this.dictSetEq(dd, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); continue; } /* バッチ85 fin-verify（V5-PY-08 是正）：キーが __cwVals 担体（sorted(d) 等のリスト世界）の場合は実 CPython どおり unhashable で TypeError */ if (isUnk(k) && k.__cwVals && k.__cwVals.vals.flat().some((Lv) => isList(Lv) || isSet(Lv) || isDict(Lv))) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + (k.__cwVals.vals.flat().some((Lv) => isList(Lv)) ? 'list' : 'set') + '）', 'キーには文字列や数値を使ってください'); /* XFUNC-CFN-R29-07 是正（バッチ72）：抽出要素（pick）のキーも代入経路と同じ dictSetEq を通して __hash__ を実物どおり呼び、キー数の確定を注記する（従来は未確定として即座に落とし __hash__ が0回になっていた） */ if (isUnk(k)) { /* バッチ86（F11 CHAIN 是正）：タプル担体キー（tuple(sorted(d)) 等、__cwVals の値が全てタプル）は割当てごとにキーが確定するため、末尾で世界別 dict へ再符号化する */ if (k.__cwVals && k.__cwVals.vals.every((perAi) => perAi.every((Lv) => isTuple(Lv)))) { corrPairs88.push({ k, v }); continue; } /* バッチ86（F11 HASH-02 是正）：ハッシュ原子（__hashKey）のキーも同一性が確定したキーとして実 dict へ取り込む（dictKeyId の 'hk:' 規約で同一キーは統合される。従来は pick でないことを理由に dict 全体が未確定化し、キー引き表面が全て落ちていた） */ if (typeof k.__hashKey === 'string') { if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); hashKeys.push(k); continue; } /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値のキーも同一性が確定したキーとして実 dict へ取り込む（__hash__ は候補先頭を代表として1回数える。相異が確定しない pop 戻り値同士・他のキーと重なり得る場合は後段で素の未確定へ倒す） */ if (k.__isPopVal) { if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); const pc0 = this.popValCandsOf(k); if (pc0.length) this.hashOfValChecked(pc0[0], n.line); pvKeys.push(k); continue; } /* バッチ88（CP0-1 一元化）：派生スカラキー（float(x)／str(x)／(x>0) 等、候補世界を持つキー）は dictSetEq の単一同一性判定で取り込み、末尾の corrKeys88 処理で確定／世界別担体化を決める（従来は pick でないことを理由に dict 全体が未確定化していた＝F13 HC-02／HC-07／CFN-05） */ if (this.keyHasCorr(k, 0) && this.keyResolvable(k, 0) && !pickCandsOf(k)) { if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); corrKeys88.push(k); continue; } /* バッチ88 自己検査是正：pick キーは下の pickKeys 経路（同一性代数）が正本のため横取りしない（fix72 R29-07 回帰） */ if (!pickCandsOf(k)) { /* バッチ93（F18-HASH-01／02 是正）：素 UNK キー（入力値キー等）は dict 全体を素の未確定へ潰さず、実 dict へ取り込んで末尾でスナップショット注記つき未確定値として返す。従来は素の未確定に潰れていたため、MappingProxyType／ChainMap の構築側が虚偽 TypeError や空マップ化で消費していた（キー側形の全面誤確定の根因）。素 UNK は dictKeyId が null のため同一性 ID で直接格納する（dictSet と同じ格納形） */ { const id93 = identityKeyId(k); const cur93 = d.__dict.get(id93); d.__dict.set(id93, { k: cur93 ? cur93.k : k, v }); if (!cur93) histNoteIns(d, k, undefined); } plainUnkKeys93.push(k); continue; } if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); pickKeys.push(k); continue; } if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); }
+      for (const p of n.pairs) { if (p.dstar) { const dv = this.eval(p.dstar, env); if (isUnk(dv) && dv.__cwDicts) { /* バッチ98 A1（F22-FUZZ-09 是正）：供給源の世界 dict に衝突しうるキー対がある形は、{**d} でも相関を落とさず未確定へ倒す（dictSetEq の転写では素 UNK キーが脱落し、残りだけで確定していた）。バッチ98 A1 自己検査是正（F22 N-setitem-q5-star-xin の確定 True 喪失）：素の未確定へ潰すと所属・引きの世界別消費まで落ちるため、dict()／copy() と同じく世界別担体のまま __atomAmb＋__lenIndet95 を伝播させ、基数だけを未確定に倒す（担体消費者は世界別に判定する） */ const indPer98 = dv.__cwDicts.dicts.map((dd) => { if (dd.__atomAmb) return true; const ksS98 = [...dd.__dict.values()].map((e) => e.k); for (let i98 = 0; i98 < ksS98.length; i98++) for (let j98 = i98 + 1; j98 < ksS98.length; j98++) { if (ksS98[i98] !== ksS98[j98] && this.cardPairRel98(ksS98[i98], ksS98[j98], n.line) === 'indet') return true; } return false; }); if (dv.__lenIndet95 || indPer98.some(Boolean)) starInd98 = true; const sc = dv.__cwDicts; const starPut98 = (nd, e) => { if (this.dictSetEq(nd, e.k, e.v, n.line)) return; /* バッチ98 A1 自己検査是正：素 UNK キーは dictSetEq では同一性 ID を持てず脱落する（FUZZ-09 の転写脱落の実体）。dict()／copy() の転写と同じく同一性 ID でそのまま取り込む */ if (isUnk(e.k)) { const idI98 = identityKeyId(e.k); const curI98 = nd.__dict.get(idI98); nd.__dict.set(idI98, { k: curI98 ? curI98.k : e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); } }; if (!cwWorldsD) { cwPvsD = sc.pvs.slice(); cwWorldsD = sc.dicts.map((dd, wi98) => { const nd = DICT(); for (const e of d.__dict.values()) starPut98(nd, e); for (const e2 of dd.__dict.values()) starPut98(nd, e2); if (indPer98[wi98]) nd.__atomAmb = true; return nd; }); } else { if (sc.pvs.length !== cwPvsD.length || !sc.pvs.every((pv, i) => pv === cwPvsD[i])) return UNK(); for (let i = 0; i < cwWorldsD.length; i++) { for (const e of sc.dicts[i].__dict.values()) starPut98(cwWorldsD[i], e); if (indPer98[i]) cwWorldsD[i].__atomAmb = true; } } continue; } if (cwWorldsD && isDict(dv)) { for (const dd of cwWorldsD) for (const e of dv.__dict.values()) this.dictSetEq(dd, e.k, e.v, n.line); continue; } if (isUnk(dv) && dv.__unkDictSnapshot) { /* バッチ99 A1（CP0-2／F23-G05-02）：{**d} spread の供給源がスナップショット保持 dict の場合もエントリを転写し、結果をスナップショット化する。従来は素 UNK へ潰れて KeyError フォークが落ちていた */ for (const e of dv.__unkDictSnapshot.__dict.values()) { if (isUnk(e.k)) { const idS99 = identityKeyId(e.k); const curS99 = d.__dict.get(idS99); d.__dict.set(idS99, { k: curS99 ? curS99.k : e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); if (!plainUnkKeys93.includes(e.k)) plainUnkKeys93.push(e.k); } else if (!this.dictSetEq(d, e.k, e.v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(e.k) + '）', 'キーには文字列や数値を使ってください'); } this.copySnapRecords105(dv.__unkDictSnapshot, d); /* バッチ105 A2：{**d} でも記録を落とさない */ continue; } if (isUnk(dv)) return UNK(); /* PYENGINE-R23-01 是正（バッチ66）：{**d} は実 CPython では供給元エントリのハッシュを引き継ぎ __hash__ を呼ばない（実物0回）。生エントリに触れる供給元は e.h を hkPre として渡す（未保存なら null＝計算しない） */ /* PYENGINE-R26-01 是正（バッチ69）：fast 種別（平 dict・Counter・defaultdict）だけが転写0回で、それ以外（OrderedDict／UserDict／proxy／ChainMap／ダックタイピング）は dict() と同じ供給源種別モデルで数える */ const prof = this.mapSrcProfile(dv); const srcD = prof && prof.fast ? (isDict(dv) ? dv : (dv && dv.__native && dv.data && isDict(dv.data.dict)) ? dv.data.dict : null) : null; if (srcD) { /* PYENGINE-HASH-R31-05 是正（バッチ74）：空ターゲットへの転写は探査なし（dictTransferInto） */ if (d.__dict.size === 0) { this.dictTransferInto(d, srcD); continue; } for (const e of srcD.__dict.values()) this.dictSetEq(d, e.k, e.v, n.line, e.h !== undefined ? e.h : null); continue; } const mp = this.mappingPairsOf(dv, n.line, env); if (!mp) this.err(n.line, 'TypeError', '** のあとには辞書を書いてください', ''); if (prof && prof.fast) { for (const [dk, dvv] of mp) { const hk = this.memoHashOf(dk); this.dictSetEq(d, dk, dvv, n.line, hk !== undefined ? hk : null); } } else { const extra = prof ? prof.keysIter + prof.getitem : 0; for (const [dk, dvv] of mp) { for (let q = 0; q < extra; q++) this.needHash(dk, n.line); this.chargeSrcEqProbes(dv, prof, dk, n.line); this.dictSetEq(d, dk, dvv, n.line); } } continue; } const k = this.eval(p.k, env); const v = this.eval(p.v, env); /* バッチ85 fin-verify（V5-PY-06 是正）：{**m, k: v} の通常ペアは世界 dict ごとに適用する */ if (cwWorldsD) { if (isUnk(k) || isUnk(v)) return UNK(); for (const dd of cwWorldsD) if (!this.dictSetEq(dd, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); continue; } /* バッチ85 fin-verify（V5-PY-08 是正）：キーが __cwVals 担体（sorted(d) 等のリスト世界）の場合は実 CPython どおり unhashable で TypeError */ if (isUnk(k) && k.__cwVals && k.__cwVals.vals.flat().some((Lv) => isList(Lv) || isSet(Lv) || isDict(Lv))) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + (k.__cwVals.vals.flat().some((Lv) => isList(Lv)) ? 'list' : 'set') + '）', 'キーには文字列や数値を使ってください'); /* XFUNC-CFN-R29-07 是正（バッチ72）：抽出要素（pick）のキーも代入経路と同じ dictSetEq を通して __hash__ を実物どおり呼び、キー数の確定を注記する（従来は未確定として即座に落とし __hash__ が0回になっていた） */ if (isUnk(k)) { /* バッチ86（F11 CHAIN 是正）：タプル担体キー（tuple(sorted(d)) 等、__cwVals の値が全てタプル）は割当てごとにキーが確定するため、末尾で世界別 dict へ再符号化する */ if (k.__cwVals && k.__cwVals.vals.every((perAi) => perAi.every((Lv) => isTuple(Lv)))) { corrPairs88.push({ k, v }); continue; } /* バッチ86（F11 HASH-02 是正）：ハッシュ原子（__hashKey）のキーも同一性が確定したキーとして実 dict へ取り込む（dictKeyId の 'hk:' 規約で同一キーは統合される。従来は pick でないことを理由に dict 全体が未確定化し、キー引き表面が全て落ちていた） */ if (typeof k.__hashKey === 'string') { if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); hashKeys.push(k); continue; } /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値のキーも同一性が確定したキーとして実 dict へ取り込む（__hash__ は候補先頭を代表として1回数える。相異が確定しない pop 戻り値同士・他のキーと重なり得る場合は後段で素の未確定へ倒す） */ if (k.__isPopVal) { if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); const pc0 = this.popValCandsOf(k); if (pc0.length) this.hashOfValChecked(pc0[0], n.line); pvKeys.push(k); continue; } /* バッチ88（CP0-1 一元化）：派生スカラキー（float(x)／str(x)／(x>0) 等、候補世界を持つキー）は dictSetEq の単一同一性判定で取り込み、末尾の corrKeys88 処理で確定／世界別担体化を決める（従来は pick でないことを理由に dict 全体が未確定化していた＝F13 HC-02／HC-07／CFN-05） */ if (this.keyHasCorr(k, 0) && this.keyResolvable(k, 0) && !pickCandsOf(k)) { if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); corrKeys88.push(k); continue; } /* バッチ88 自己検査是正：pick キーは下の pickKeys 経路（同一性代数）が正本のため横取りしない（fix72 R29-07 回帰） */ if (!pickCandsOf(k)) { /* バッチ93（F18-HASH-01／02 是正）：素 UNK キー（入力値キー等）は dict 全体を素の未確定へ潰さず、実 dict へ取り込んで末尾でスナップショット注記つき未確定値として返す。従来は素の未確定に潰れていたため、MappingProxyType／ChainMap の構築側が虚偽 TypeError や空マップ化で消費していた（キー側形の全面誤確定の根因）。素 UNK は dictKeyId が null のため同一性 ID で直接格納する（dictSet と同じ格納形） */ { const id93 = identityKeyId(k); const cur93 = d.__dict.get(id93); const ne93 = { k: cur93 ? cur93.k : k, v }; lwStamp133(d, ne93); d.__dict.set(id93, ne93); if (!cur93) histNoteIns(d, k, undefined); } plainUnkKeys93.push(k); continue; } if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); pickKeys.push(k); continue; } if (!this.dictSetEq(d, k, v, n.line)) this.err(n.line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); }
       if (cwWorldsD) { /* バッチ87 フィニッシャー：世界 dict 内で原子の部分衝突がある形は要素数が世界依存のため未確定へ倒す。バッチ98 A1 自己検査是正：素の未確定ではなく担体のまま __lenIndet95 で基数だけを倒す（dict()／copy() の FUZZ-09 伝播と同作法。所属・引きは世界別消費者が判定する） */ const uStar = UNK(); uStar.__cwDicts = { pvs: cwPvsD, dicts: cwWorldsD }; if (starInd98 || cwWorldsD.some((x) => x.__atomAmb)) uStar.__lenIndet95 = true; else { const szsStar = cwWorldsD.map((x) => x.__dict.size); if (szsStar.every((z) => z === szsStar[0])) uStar.__relayLen = szsStar[0]; } return uStar; }
       /* バッチ86（F11 HASH-02 是正）：原子キーのみの dict は実 dict の
        * まま返す（同一キーは dictSetEq が統合済み。集合リテラルの原子
@@ -7068,7 +7598,7 @@ Interp.prototype.eval = function (n, env) {
             if (!rk || rk.length !== 1 || isUnk(rk[0]) || !rv || rv.length !== 1) return false;
             return this.dictSetEq(nd, rk[0], rv[0], n.line);
           };
-          for (const e of d.__dict.values()) { if (!applyPair(e.k, e.v)) { okC = false; break; } }
+          for (const e of entriesLw133(d)) { if (!applyPair(e.k, e.v)) { okC = false; break; } } /* バッチ133：世界別再構築は最終書込み順に適用する（重複キーの後勝ちを代表順で逆転させない） */
           if (!okC) break;
           for (const pr of corrPairs88) { if (!applyPair(pr.k, pr.v)) { okC = false; break; } }
           if (!okC) break;
@@ -7081,7 +7611,7 @@ Interp.prototype.eval = function (n, env) {
         if (szsC.every((z) => z === szsC[0])) uC.__relayLen = szsC[0];
         return uC;
       }
-      if (cwKeyPairs.length) { if (pickKeys.length || pvKeys.length || hashKeys.length) return UNK(); const pvsKD = []; for (const pr of cwKeyPairs) { this.cwCollectPvsDeep(pr.k, pvsKD, new Set(), 0); this.cwCollectPvsDeep(pr.v, pvsKD, new Set(), 0); } const asgsKD = (pvsKD.length && pvsKD.length <= 4) ? this.cwAssignments(pvsKD, n.line) : null; if (!asgsKD) return UNK(); const dictsKD = []; let okKD = true; for (const ja of asgsKD) { const dd = DICT(); for (const e of d.__dict.values()) if (!this.dictSetEq(dd, e.k, e.v, n.line)) { okKD = false; break; } if (!okKD) break; for (const pr of cwKeyPairs) { const rk = this.cwResolveScalar(pr.k, ja, pvsKD, n.line); if (!rk || rk.length !== 1 || isUnk(rk[0])) { okKD = false; break; } let rv = pr.v; if (isUnk(rv)) { const rs = this.cwResolveScalar(rv, ja, pvsKD, n.line); if (!rs || rs.length !== 1 || isUnk(rs[0])) { okKD = false; break; } rv = rs[0]; } if (!this.dictSetEq(dd, rk[0], rv, n.line)) { okKD = false; break; } } if (!okKD) break; dictsKD.push(dd); } if (!okKD) return UNK(); const uKD = UNK(); uKD.__cwDicts = { pvs: pvsKD.slice(), dicts: dictsKD }; const szsKD = dictsKD.map((x) => x.__dict.size); if (szsKD.every((z) => z === szsKD[0])) uKD.__relayLen = szsKD[0]; return uKD; }
+      if (cwKeyPairs.length) { if (pickKeys.length || pvKeys.length || hashKeys.length) return UNK(); const pvsKD = []; for (const pr of cwKeyPairs) { this.cwCollectPvsDeep(pr.k, pvsKD, new Set(), 0); this.cwCollectPvsDeep(pr.v, pvsKD, new Set(), 0); } const asgsKD = (pvsKD.length && pvsKD.length <= 4) ? this.cwAssignments(pvsKD, n.line) : null; if (!asgsKD) return UNK(); const dictsKD = []; let okKD = true; for (const ja of asgsKD) { const dd = DICT(); for (const e of entriesLw133(d)) if (!this.dictSetEq(dd, e.k, e.v, n.line)) { okKD = false; break; } /* バッチ133：同上 */ if (!okKD) break; for (const pr of cwKeyPairs) { const rk = this.cwResolveScalar(pr.k, ja, pvsKD, n.line); if (!rk || rk.length !== 1 || isUnk(rk[0])) { okKD = false; break; } let rv = pr.v; if (isUnk(rv)) { const rs = this.cwResolveScalar(rv, ja, pvsKD, n.line); if (!rs || rs.length !== 1 || isUnk(rs[0])) { okKD = false; break; } rv = rs[0]; } if (!this.dictSetEq(dd, rk[0], rv, n.line)) { okKD = false; break; } } if (!okKD) break; dictsKD.push(dd); } if (!okKD) return UNK(); const uKD = UNK(); uKD.__cwDicts = { pvs: pvsKD.slice(), dicts: dictsKD }; const szsKD = dictsKD.map((x) => x.__dict.size); if (szsKD.every((z) => z === szsKD[0])) uKD.__relayLen = szsKD[0]; return uKD; }
       if (hashKeys.length && !pvKeys.length) { if (pickKeys.length || d.__atomAmb) return UNK(); return d; } /* バッチ87 フィニッシャー：原子キー同士・原子×具体キーが一部の世界でのみ衝突する形（__atomAmb）は要素数が世界依存のため未確定へ倒す */
       /* バッチ88（CFN-05）：原子キーと pop キーの混在は pvKeys 側の確定／
        * 世界別再符号化へ委ねる（dictSetEq の単一判定が 'same' を統合済み） */
@@ -7095,7 +7625,7 @@ Interp.prototype.eval = function (n, env) {
         let detPv = true;
         for (let i = 0; i < uq.length && detPv; i++) for (let j = i + 1; j < uq.length; j++) if (this.popValEq(uq[i], uq[j], n.line) !== false) detPv = false;
         if (detPv) { const ckAll = [...d.__dict.values()].map((e) => e.k).filter((k) => !pvKeys.includes(k)); for (const pv of uq) { const cs = this.popValCandsOf(pv); for (const ck of ckAll) if (cs.some((c) => this.eqByVal(c, ck, n.line))) { detPv = false; break; } if (!detPv) break; } }
-        if (!detPv) { /* バッチ86（G04-F11-PY1 是正）：pop 戻り値キーの候補が具体キーと重なるリテラルは、素の未確定ではなく候補世界ごとの dict として保持する（{x: 7} を具体 dict へ update する形等の相関が届くように） */ const asgsL = this.cwAssignments(uq, n.line); if (asgsL) { const dictsL = []; let okL = true; for (const ja of asgsL) { const nd = DICT(); for (const e of d.__dict.values()) { const rk = e.k && e.k.__isPopVal ? [ja.get(e.k)] : (isUnk(e.k) ? this.cwResolveDeep(e.k, ja, n.line, 0) : [e.k]); const rv = isUnk(e.v) ? this.cwResolveDeep(e.v, ja, n.line, 0) : [e.v]; if (!rk || rk.length !== 1 || isUnk(rk[0]) || !rv || rv.length !== 1 || !this.dictSetEq(nd, rk[0], rv[0], n.line)) { okL = false; break; } } if (!okL) break; dictsL.push(nd); } if (okL && dictsL.length === asgsL.length) { const uL = UNK(); uL.__cwDicts = { pvs: uq.slice(), dicts: dictsL }; const szsL = dictsL.map((x) => x.__dict.size); if (szsL.every((z) => z === szsL[0])) uL.__relayLen = szsL[0]; return uL; } } return UNK(); }
+        if (!detPv) { /* バッチ86（G04-F11-PY1 是正）：pop 戻り値キーの候補が具体キーと重なるリテラルは、素の未確定ではなく候補世界ごとの dict として保持する（{x: 7} を具体 dict へ update する形等の相関が届くように） */ const asgsL = this.cwAssignments(uq, n.line); if (asgsL) { const dictsL = []; let okL = true; for (const ja of asgsL) { const nd = DICT(); for (const e of entriesLw133(d)) { const rk = e.k && e.k.__isPopVal ? [ja.get(e.k)] : (isUnk(e.k) ? this.cwResolveDeep(e.k, ja, n.line, 0) : [e.k]); const rv = isUnk(e.v) ? this.cwResolveDeep(e.v, ja, n.line, 0) : [e.v]; if (!rk || rk.length !== 1 || isUnk(rk[0]) || !rv || rv.length !== 1 || !this.dictSetEq(nd, rk[0], rv[0], n.line)) { okL = false; break; } } if (!okL) break; dictsL.push(nd); } if (okL && dictsL.length === asgsL.length) { const uL = UNK(); uL.__cwDicts = { pvs: uq.slice(), dicts: dictsL }; const szsL = dictsL.map((x) => x.__dict.size); if (szsL.every((z) => z === szsL[0])) uL.__relayLen = szsL[0]; return uL; } } return UNK(); }
         return d;
       }
       if (pickKeys.length) {
@@ -7227,7 +7757,7 @@ Interp.prototype.eval = function (n, env) {
         const t = this.truthyOf(result, n.line, env);
         if (n.op === 'and' && t === false) return result;
         if (n.op === 'or' && t === true) return result;
-        if (t === null) {if(hasNode([n.items[i]],x=>x.k==='call') && !isRegCallPred89(n.items[i]))this.err(n.line,'未対応','短絡評価が未確定の関数呼び出しは説明に対応していません','');let right=this.eval(n.items[i],env);/* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値との等値の選言は、候補全体が選言肢のいずれかと一致すれば、その pop 戻り値がどの要素でも選言全体が True と確定する（x == 1 or x == 2 or x == 3 形） */const cmps=[...(result.__popCmps||(result.__popCmp?[result.__popCmp]:[])),...(right.__popCmps||(right.__popCmp?[right.__popCmp]:[]))];if (n.op === 'or' && cmps.length) { const byPv=new Map(); for (const c of cmps) { if (c.op!=='==') continue; if (!byPv.has(c.pv)) byPv.set(c.pv,[]); byPv.get(c.pv).push(c.val); } for (const [pv, vals] of byPv) { const cands=this.popValCandsOf(pv); if (cands.length && cands.every(c=>vals.some(v=>this.eqByVal(c,v,n.line)===true))) return BOOL(true); } } /* 双対：pop 戻り値との不等値の連言は、候補全体が連言肢のいずれかで除外されれば、その pop 戻り値がどの要素でも連言全体が False と確定する（x != 1 and x != 2 and x != 3 形） */ if (n.op === 'and' && cmps.length) { const byPv=new Map(); for (const c of cmps) { if (c.op!=='!=') continue; if (!byPv.has(c.pv)) byPv.set(c.pv,[]); byPv.get(c.pv).push(c.val); } for (const [pv, vals] of byPv) { const cands=this.popValCandsOf(pv); if (cands.length && cands.every(c=>vals.some(v=>this.eqByVal(c,v,n.line)===true))) return BOOL(false); } }/* バッチ85 fin-verify（V3-2 是正）：複合述語（u != x or u == x 等）は、両肢が同一 pv への __popCmp で候補全域を評価できれば候補ごとに真偽を確定する */ if (cmps.length && (result.__popCmp || result.__popCmps) && (right.__popCmp || right.__popCmps) && cmps.every((c) => c.pv === cmps[0].pv)) { const pvG = cmps[0].pv; const candsG = this.popValCandsOf(pvG); if (candsG.length) { let allTG = true, allFG = true, okG = true; for (const cand of candsG) { const tsG = []; for (const c of cmps) { const eq = this.eqByVal(cand, c.val, n.line); if (eq === null) { okG = false; break; } tsG.push((c.op === '==') === (eq === true)); } if (!okG) break; const combG = n.op === 'or' ? tsG.some(Boolean) : tsG.every(Boolean); if (combG) allFG = false; else allTG = false; } if (okG && allTG !== allFG) return BOOL(allTG); } } /* バッチ87（G05-2 C06 是正）：両肢が bool 値として割当てごとに解決できる複合述語（担体への所属の相関 bool と pv 等値の合成等）は、割当てごとに真偽を合成して確定／再符号化する */ { const pvsB = []; this.cwCollectPvsDeep(result, pvsB, new Set(), 0); this.cwCollectPvsDeep(right, pvsB, new Set(), 0); for (const c of cmps) if (!pvsB.includes(c.pv)) pvsB.push(c.pv); const asgsB = pvsB.length && pvsB.length <= 4 ? this.cwAssignments(pvsB, n.line) : null; let doneB = false; if (asgsB) { const resolveBool = (v, ja) => { if (!isUnk(v)) return isBool(v) ? v.v : null; if (v.__pvTruth) { if (!ja.has(v.__pvTruth.pv)) return null; const t = v.__pvTruth.map.get(reprVal(ja.get(v.__pvTruth.pv))); return t === undefined ? null : t; } if (v.__popCmp) { if (!ja.has(v.__popCmp.pv)) return null; return this.pvCmpTruth(v.__popCmp, ja.get(v.__popCmp.pv), n.line); } if (v.__popCmps) { const ts = []; for (const c of v.__popCmps) { if (!ja.has(c.pv)) return null; const t = this.pvCmpTruth(c, ja.get(c.pv), n.line); if (t === null) return null; ts.push(t); } return v.__popCmpsOp === 'or' ? ts.some(Boolean) : ts.every(Boolean); } const rs = this.cwResolveScalar(v, ja, pvsB, n.line); if (!rs || !rs.length || rs.some((x) => !isBool(x))) return null; return rs.every((x) => x.v === rs[0].v) ? rs[0].v : null; }; const valsB = []; let okB = true; for (const ja of asgsB) { const a = resolveBool(result, ja), b = resolveBool(right, ja); if (a === null || b === null) { okB = false; break; } valsB.push([BOOL(n.op === 'or' ? (a || b) : (a && b))]); } if (okB) { const uniB = this.pvConsUniform(asgsB, valsB, n.line); if (uniB !== undefined) return uniB; const encB = this.makeCwScalar(pvsB, valsB, n.line); if (encB) { result = encB; doneB = true; } } } if (doneB) continue; } result={...UNK(),symbolic:{kind:'unknown',op:n.op,a:symbolic(result),b:symbolic(right)}};if (cmps.length) { result.__popCmps=cmps; result.__popCmpsOp=n.op; }continue;}
+        if (t === null) {if(hasNode([n.items[i]],x=>x.k==='call') && !isRegCallPred89(n.items[i]))this.err(n.line,'未対応','短絡評価が未確定の関数呼び出しは説明に対応していません','');let right=this.eval(n.items[i],env);/* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値との等値の選言は、候補全体が選言肢のいずれかと一致すれば、その pop 戻り値がどの要素でも選言全体が True と確定する（x == 1 or x == 2 or x == 3 形） */const cmps=[...(result.__popCmps||(result.__popCmp?[result.__popCmp]:[])),...(right.__popCmps||(right.__popCmp?[right.__popCmp]:[]))];if (n.op === 'or' && cmps.length) { const byPv=new Map(); for (const c of cmps) { if (c.op!=='==') continue; if (!byPv.has(c.pv)) byPv.set(c.pv,[]); byPv.get(c.pv).push(c.val); } for (const [pv, vals] of byPv) { const cands=this.popValCandsOf(pv); if (cands.length && cands.every(c=>vals.some(v=>this.eqByVal(c,v,n.line)===true))) return BOOL(true); } } /* 双対：pop 戻り値との不等値の連言は、候補全体が連言肢のいずれかで除外されれば、その pop 戻り値がどの要素でも連言全体が False と確定する（x != 1 and x != 2 and x != 3 形） */ if (n.op === 'and' && cmps.length) { const byPv=new Map(); for (const c of cmps) { if (c.op!=='!=') continue; if (!byPv.has(c.pv)) byPv.set(c.pv,[]); byPv.get(c.pv).push(c.val); } for (const [pv, vals] of byPv) { const cands=this.popValCandsOf(pv); if (cands.length && cands.every(c=>vals.some(v=>this.eqByVal(c,v,n.line)===true))) return BOOL(false); } }/* バッチ85 fin-verify（V3-2 是正）：複合述語（u != x or u == x 等）は、両肢が同一 pv への __popCmp で候補全域を評価できれば候補ごとに真偽を確定する */ if (cmps.length && (result.__popCmp || result.__popCmps) && (right.__popCmp || right.__popCmps) && cmps.every((c) => c.pv === cmps[0].pv)) { const pvG = cmps[0].pv; const candsG = this.popValCandsOf(pvG); if (candsG.length) { let allTG = true, allFG = true, okG = true; for (const cand of candsG) { const tsG = []; for (const c of cmps) { const eq = this.eqByVal(cand, c.val, n.line); if (eq === null) { okG = false; break; } tsG.push((c.op === '==') === (eq === true)); } if (!okG) break; const combG = n.op === 'or' ? tsG.some(Boolean) : tsG.every(Boolean); if (combG) allFG = false; else allTG = false; } if (okG && allTG !== allFG) return BOOL(allTG); } } /* バッチ87（G05-2 C06 是正）：両肢が bool 値として割当てごとに解決できる複合述語（担体への所属の相関 bool と pv 等値の合成等）は、割当てごとに真偽を合成して確定／再符号化する */ { const pvsB = []; this.cwCollectPvsDeep(result, pvsB, new Set(), 0); this.cwCollectPvsDeep(right, pvsB, new Set(), 0); for (const c of cmps) if (!pvsB.includes(c.pv)) pvsB.push(c.pv); const asgsB = pvsB.length && pvsB.length <= 4 ? this.cwAssignments(pvsB, n.line) : null; let doneB = false; if (asgsB) { const resolveBool = (v, ja) => { if (!isUnk(v)) return isBool(v) ? v.v : null; if (v.__pvTruth) { if (!ja.has(v.__pvTruth.pv)) return null; const t = v.__pvTruth.map.get(reprVal(ja.get(v.__pvTruth.pv))); return t === undefined ? null : t; } if (v.__popCmp) { if (!ja.has(v.__popCmp.pv)) return null; return this.pvCmpTruth(v.__popCmp, ja.get(v.__popCmp.pv), n.line); } if (v.__popCmps) { const ts = []; for (const c of v.__popCmps) { if (!ja.has(c.pv)) return null; const t = this.pvCmpTruth(c, ja.get(c.pv), n.line); if (t === null) return null; ts.push(t); } return v.__popCmpsOp === 'or' ? ts.some(Boolean) : ts.every(Boolean); } const rs = this.cwResolveScalar(v, ja, pvsB, n.line); if (!rs || !rs.length || rs.some((x) => !isBool(x))) return null; return rs.every((x) => x.v === rs[0].v) ? rs[0].v : null; }; const valsB = []; let okB = true; for (const ja of asgsB) { const a = resolveBool(result, ja), b = resolveBool(right, ja); if (a === null || b === null) { okB = false; break; } valsB.push([BOOL(n.op === 'or' ? (a || b) : (a && b))]); } if (okB) { const uniB = this.pvConsUniform(asgsB, valsB, n.line); if (uniB !== undefined) return uniB; const encB = this.makeCwScalar(pvsB, valsB, n.line); if (encB) { result = encB; doneB = true; } } } if (doneB) continue; } { const relItems115 = []; const collect115 = (v115) => { if (!v115 || typeof v115 !== 'object') return; if (v115.__relEq111) relItems115.push(v115.__relEq111); else if (v115.__relEqList115 && v115.__relEqList115.op === n.op) relItems115.push(...v115.__relEqList115.items); }; collect115(result); collect115(right); /* バッチ117：格子注記・選言注記の肢も boolop 合成値へ伝播させる（and 成立／or 不成立での一括登録用。再代入前の result／right から集める） */ const anyItems117 = []; const genItems117 = []; const collect117 = (v117) => { if (!v117 || typeof v117 !== 'object') return; if (v117.__relAnyEq115) anyItems117.push(v117.__relAnyEq115); else if (v117.__relAnyList117 && v117.__relAnyList117.op === n.op) anyItems117.push(...v117.__relAnyList117.items); if (v117.__relGen117) genItems117.push(v117.__relGen117); else if (v117.__relGenList117 && v117.__relGenList117.op === n.op) genItems117.push(...v117.__relGenList117.items); }; collect117(result); collect117(right); result={...UNK(),symbolic:{kind:'unknown',op:n.op,a:symbolic(result),b:symbolic(right)}};if (relItems115.length) result.__relEqList115 = { op: n.op, items: relItems115 }; if (anyItems117.length) result.__relAnyList117 = { op: n.op, items: anyItems117 }; if (genItems117.length) result.__relGenList117 = { op: n.op, items: genItems117 }; }if (cmps.length) { result.__popCmps=cmps; result.__popCmpsOp=n.op; }continue;}
         result = this.eval(n.items[i], env);
       }
       return result;
@@ -7316,7 +7846,7 @@ Interp.prototype.eval = function (n, env) {
         /* バッチ84（F9-G04-02 是正）：パス列挙モードでは条件式も if 文と
          * 同じく分岐として列挙し、各パスで選ばれた側だけを評価する
          * （従来は素の未確定で両側の破壊的変更が系列から脱落していた） */
-        if (this.pathCtx) { const taken = this.branchChoice('ifexp:' + n.line + ':' + exprSrc(n.cond), { value: c, line: n.line, kind: 'if', textT: '条件「' + shortSrcOf(n.cond) + '」が成立', textF: '条件「' + shortSrcOf(n.cond) + '」が不成立' }, true); this.noteInAssume(n.cond, taken, env, n.line); return this.eval(taken ? n.then : n.els, env); }
+        if (this.pathCtx && !this.setTaint168) { const taken = this.branchChoice('ifexp:' + n.line + ':' + exprSrc(n.cond), { value: c, line: n.line, kind: 'if', textT: '条件「' + shortSrcOf(n.cond) + '」が成立', textF: '条件「' + shortSrcOf(n.cond) + '」が不成立' }, true); this.noteInAssume(n.cond, taken, env, n.line); return this.eval(taken ? n.then : n.els, env); }
         return UNK();
       }
       return this.eval(t ? n.then : n.els, env);
@@ -7444,7 +7974,7 @@ Interp.prototype.eval = function (n, env) {
       }
       // PYENGINE-R17-09 是正：None.__class__ は NoneType（実 CPython 3.12.3 実測）
       if (isNone(obj) && n.name === '__class__') return TYPEVAL('NoneType');
-      if (isNone(obj)) this.err(n.line, 'AttributeError', 'None には属性「' + n.name + '」がありません（値が None になっていないか確認してください）', 'return を書き忘れた関数の戻り値などで None になっていないか確認してください');
+      if (isNone(obj)) this.err109(n.line, 'AttributeError', 'None には属性「' + n.name + '」がありません（値が None になっていないか確認してください）', 'return を書き忘れた関数の戻り値などで None になっていないか確認してください', "'NoneType' object has no attribute '" + n.name + "'");
       if (isNum(obj) && (n.name === 'real' || n.name === 'imag')) return n.name === 'real' ? obj : NUM(0, obj.f);
       if (isBool(obj) && (n.name === 'real' || n.name === 'imag')) return NUM(n.name === 'real' ? (obj.v ? 1 : 0) : 0, false);
       if (isNum(obj) && !obj.f && n.name === 'numerator') return obj;
@@ -7520,7 +8050,7 @@ Interp.prototype.eval = function (n, env) {
       // PYENGINE-R11-04：組み込み値型の特殊メソッド（dunder）は実在する
       // 属性としてメソッド参照を返す（従来は虚偽の AttributeError）。
       if (builtinDunderApplies(obj, n.name)) return METHODREF(obj, n.name);
-      { const tn = typeName(obj); if (TYPE_ATTRS[tn] && !TYPE_ATTRS[tn].has(n.name)) this.err(n.line, 'AttributeError', tn + ' には属性「' + n.name + '」はありません', '綴りを確認するか、リファレンスで使える名前を確認してください'); }
+      { const tn = typeName(obj); if (TYPE_ATTRS[tn] && !TYPE_ATTRS[tn].has(n.name)) this.err109(n.line, 'AttributeError', tn + ' には属性「' + n.name + '」はありません', '綴りを確認するか、リファレンスで使える名前を確認してください', "'" + tn + "' object has no attribute '" + n.name + "'"); }
       { const tn = typeName(obj); if (TYPE_ATTRS[tn] && TYPE_ATTRS[tn].has(n.name) && (typeof obj === 'string' || isList(obj) || isDict(obj) || isSet(obj) || isTuple(obj) || (obj && obj.__range) || isNum(obj) || isBool(obj) || isBytesLike(obj) || isComplex(obj) || isSlice(obj) || isMemview(obj))) return METHODREF(obj, n.name); }
       return UNK('属性「' + n.name + '」の値');
     }
@@ -7545,6 +8075,7 @@ Interp.prototype.eval = function (n, env) {
 const INPLACE_DONE = { __inplace: true };
 // 複合代入（+= など）：リスト・集合・辞書の一部は CPython では同じオブジェクトを書き換える（別名にも反映される）
 Interp.prototype.binOpInPlace = function (op, cur, rhs, line) {
+  if (cur && cur.__possElems168) delete cur.__possElems168; /* バッチ168 レーンI: 複合代入で要素上限台帳は無効 */
   // B6-Py3：__iadd__ 等の in-place 特殊メソッドを発火する
   // （NotImplemented のときは通常の二項演算へフォールバックする）
   /* PYENGINE-R19-08 是正（バッチ62）：組み込み型サブクラス（__ucls 値）
@@ -7908,6 +8439,9 @@ Interp.prototype.binOp = function (op, l, r, line) {
     if (op === '**') this.err(line, 'OverflowError', '計算結果が大きすぎて小数（float）で表せません', '');
     return res;
   }
+  /* バッチ168（RG-1625 是正）：集合が絡む |／&／-／^ の未確定結果は
+   * （正当な世界では）集合そのものなので標識を付ける */
+  if ((op === '|' || op === '&' || op === '-' || op === '^') && (knownSet168(l) || knownSet168(r))) unkSet168(res);
   return res;
 };
 // B6-Py3：二項演算の特殊メソッド発火（左の __add__ 等 → 右の反射
@@ -7942,6 +8476,35 @@ Interp.prototype.tryBinSpecial = function (op, l, r, line) {
   return undefined;
 };
 // B6-Py3：__index__ 契約で整数化する。NUM／UNK／null（解釈できない）を返す。
+/* 修正バッチ177 レーンP4（RG-1650）：__matmul__ を持たないユーザー定義
+ * インスタンスが絡む @ の逐語 TypeError 文言。binOp0 の @ 分岐に到達した
+ * 時点で tryBinSpecial は発火済み（関係 dunder が存在すれば、結果／
+ * 未確定／呼び出しエラーのいずれかで戻っている）ため、ここでの証明条件は
+ * 「関係する dunder がクラス階層に存在しない」ことだけにする。存在するが
+ * NotImplemented を返す形は証明対象外（null＝従来の未対応提示のまま）。
+ * 右辺の __rmatmul__ は左右同型では発火しない（R11-08 と同じ規則。
+ * 実 CPython 3.12.3 実測：__rmatmul__ のみの同型同士は TypeError）。
+ * ユーザー定義例外クラスのインスタンスは EXC 値（cls にユーザー定義
+ * クラスを持つもの）として届くため、それも対象に含める。未確定・
+ * pick 候補・相関世界・ネイティブ・組込み例外値は証明しない */
+Interp.prototype.matmulInstMsg177 = function (l, r) {
+  const clsOf = (v) => (v && v.__instance) ? v.cls : (v && v.__ucls ? v.__ucls : (v && v.__exc && v.cls && v.cls.__class ? v.cls : null));
+  const lCls = clsOf(l), rCls = clsOf(r);
+  if (!lCls && !rCls) return null; // インスタンスが絡まない形は binOpTypeMsg109 の担当
+  const sideOk = (v) => {
+    if (v === null || v === undefined) return false;
+    if (typeof v !== 'object') return true; // 文字列等の素値（型名は typeName で確定する）
+    if (isUnk(v) || pickCandsOf(v) || v.__cwVals || v.__branchVals) return false;
+    if (v.__native) return false;
+    if (v.__exc && !clsOf(v)) return false; // 組込み例外値・由来不明の例外値は対象外
+    return typeName(v) !== '不明';
+  };
+  if (!sideOk(l) || !sideOk(r)) return null;
+  if (lCls && this.specialLookup(l, '__matmul__') !== undefined) return null;
+  if (rCls && !(lCls && lCls === rCls) && this.specialLookup(r, '__rmatmul__') !== undefined) return null;
+  const nm = (v) => { const c = clsOf(v); return c ? c.cname : typeName(v); };
+  return "unsupported operand type(s) for @: '" + nm(l) + "' and '" + nm(r) + "'";
+};
 Interp.prototype.indexValue = function (v, line) {
   if (isBool(v)) return NUM(v.v ? 1 : 0, false);
   if (isNum(v) && !v.f) return v;
@@ -7994,7 +8557,7 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
       if (ul !== l || ur !== r) return this.binOp0(op, ul, ur, line);
     }
   }
-  if (op === '@') { this.diag(line, 'note', '対応外', '演算子 @ はこの説明では解釈できません', ''); return UNK(); }
+  if (op === '@') { /* fix171-C（RG-1639）：組込み型同士（binOpTypeMsg109 が逐語文言を確定できる具体型ペア）は実 CPython どおり TypeError。未確定・インスタンス・ネイティブ値は従来どおり未対応提示（dunder 発火は前段の tryBinSpecial が担当） */ if (binOpTypeMsg109('@', l, r) !== null) this.typeErr(line, '@', l, r); /* fix177-P4（RG-1650）：関係 dunder を持たないことが確定できるユーザー定義インスタンス形も逐語 TypeError（証明できない形は従来の未対応提示のまま） */ const mi177 = this.matmulInstMsg177(l, r); if (mi177 !== null) this.err(line, 'TypeError', typeName(l) + ' と ' + typeName(r) + ' の間では「@」は使えません', '型を確認してください。文字列と数値をくっつけたいときは str() で文字列に変えます', mi177, pyStrRepr(mi177), { args: TUPLE([mi177]) }); this.diag(line, 'note', '対応外', '演算子 @ はこの説明では解釈できません', ''); return UNK(); }
   /* バッチ105 A2（G01-N3 是正）：正確整数（__exact）が絡む二項演算は
    * BigInt で正確に計算する。整数同士は整数演算、float が混ざれば
    * 通常の float 演算（値は最近接 double を保持しているため実物と同じ
@@ -8009,11 +8572,17 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
       if (op === '&') return EXACT(A & B); if (op === '|') return EXACT(A | B); if (op === '^') return EXACT(A ^ B);
       if (op === '<<') { if (B < 0n) this.err(line, 'ValueError', '負の数だけずらすことはできません', ''); return EXACT(A << B); }
       if (op === '>>') { if (B < 0n) this.err(line, 'ValueError', '負の数だけずらすことはできません', ''); return EXACT(A >> B); }
-      if (op === '//' || op === '%') { if (B === 0n) { const zd105 = 'integer division or modulo by zero'; this.err(line, 'ZeroDivisionError', '0 で割り算（または余り）を求めることはできません', '', zd105, pyStrRepr(zd105), { args: TUPLE([zd105]) }); } let q = A / B; if (A % B !== 0n && ((A < 0n) !== (B < 0n))) q -= 1n; return EXACT(op === '//' ? q : A - q * B); }
-      if (op === '/') { if (B === 0n) { const zd105 = 'division by zero'; this.err(line, 'ZeroDivisionError', '0 で割り算（または余り）を求めることはできません', '', zd105, pyStrRepr(zd105), { args: TUPLE([zd105]) }); } return NUM(Number(A) / Number(B), true); }
-      if (op === '**') { if (B >= 0n) { if (B > 100000n) return BIG(); return EXACT(A ** B); } return NUM(Math.pow(Number(A), Number(B)), true); }
+      if (op === '//' || op === '%') { if (B === 0n) { const zd105 = op === '%' ? 'integer modulo by zero' : 'integer division or modulo by zero'; /* バッチ109（PYCORE-01 e.args 残余是正）：% と // で CPython 文言が異なる（実 CPython 3.12.3 逐語確認） */ this.err(line, 'ZeroDivisionError', '0 で割り算（または余り）を求めることはできません', '', zd105, pyStrRepr(zd105), { args: TUPLE([zd105]) }); } let q = A / B; if (A % B !== 0n && ((A < 0n) !== (B < 0n))) q -= 1n; return EXACT(op === '//' ? q : A - q * B); }
+      if (op === '/') { if (B === 0n) { const zd105 = 'division by zero'; this.err(line, 'ZeroDivisionError', '0 で割り算（または余り）を求めることはできません', '', zd105, pyStrRepr(zd105), { args: TUPLE([zd105]) }); } if (Number.isFinite(Number(A)) && Number.isFinite(Number(B))) return NUM(Number(A) / Number(B), true); /* バッチ121（RG-1577 是正）：片方でも double へ丸め溢れする真除算は BigInt 側で商を求める（従来は Inf/Inf=NaN や Inf を提示）。商自体が溢れる場合は実 CPython どおり OverflowError（文言は専用の integer division result ...） */ const dq121 = bigDivToFloat121(A, B); if (dq121.overflow) { const om121 = 'integer division result too large for a float'; this.err(line, 'OverflowError', '割り算の結果が大きすぎて小数（float）で表せません', '', om121, pyStrRepr(om121), { args: TUPLE([om121]) }); } return NUM(dq121.v, true); }
+      if (op === '**') { if (B >= 0n) { if (B > 100000n) return BIG(); return EXACT(A ** B); } /* バッチ121（RG-1577 是正）：負指数の int 冪は底を float 化してから計算するため、底が変換可能範囲を超えれば実 CPython どおり OverflowError（従来は Math.pow(±Inf, 負数)=0.0 を提示） */ if (!Number.isFinite(Number(A))) { const om121 = 'int too large to convert to float'; this.err(line, 'OverflowError', '整数が大きすぎて小数（float）に変換できません', '', om121, pyStrRepr(om121), { args: TUPLE([om121]) }); } return NUM(Math.pow(Number(A), Number(B)), true); }
     }
     if (op === '==' || op === '!=' || op === '<' || op === '<=' || op === '>' || op === '>=') { const c105 = cmpExact105(lInt ? l : NUM(l.v, l.f), rInt ? r : NUM(r.v, r.f)); if (c105 !== null) return BOOL(op === '==' ? c105 === 0 : op === '!=' ? c105 !== 0 : op === '<' ? c105 < 0 : op === '<=' ? c105 <= 0 : op === '>' ? c105 > 0 : c105 >= 0); }
+    /* バッチ121（RG-1577 是正）：float 混合の算術（+／-／*／／／／／%／**）は
+     * int 側を float へ変換してから行うため、変換可能範囲を超える正確整数が
+     * 混ざれば実 CPython どおり OverflowError（従来は v=±Infinity のまま
+     * 演算して inf／NaN を提示していた）。比較は上の正確比較が正本で不変。
+     * ビット演算・シフトと float の組合せは後段の TypeError が正本。 */
+    if (['+', '-', '*', '/', '//', '%', '**'].includes(op)) { const iv121 = lInt && isNum(r) && r.f ? l : rInt && isNum(l) && l.f ? r : null; if (iv121 && intFloatOvfs121(iv121)) { const om121 = 'int too large to convert to float'; this.err(line, 'OverflowError', '整数が大きすぎて小数（float）に変換できません', '', om121, pyStrRepr(om121), { args: TUPLE([om121]) }); } }
     /* float 混合の算術は後段の通常経路へ（v は最近接 double） */
   }
   /* バッチ82（GEN-PY-03 是正）：pop 台帳つき集合の自己差・自己対称差は
@@ -8267,6 +8836,8 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
   if (isUnk(l) || isUnk(r)) { if (!((op === '|' || op === '&' || op === '-' || op === '^') && (isView(l) || isView(r) || this.viewDescOf(l) || this.viewDescOf(r)))) return {...UNK(),symbolic:{kind:'unknown',op,a:symbolic(l),b:symbolic(r)}}; }
   const ln = isBool(l) ? NUM(l.v ? 1 : 0, false) : l, rn = isBool(r) ? NUM(r.v ? 1 : 0, false) : r;
   if (isComplex(l) || isComplex(r)) {
+    /* バッチ121（RG-1577 是正）：複素数との混合演算も int 側を float 化するため、変換可能範囲を超える整数が混ざれば実 CPython どおり OverflowError */
+    if (['+', '-', '*', '/', '**'].includes(op) && (intFloatOvfs121(l) || intFloatOvfs121(r))) { const om121 = 'int too large to convert to float'; this.err(line, 'OverflowError', '整数が大きすぎて小数（float）に変換できません', '', om121, pyStrRepr(om121), { args: TUPLE([om121]) }); }
     const pa = cxParts(l), pb = cxParts(r);
     if (pa && pb) {
       if (op === '+') return CXV(pa.re + pb.re, pa.im + pb.im);
@@ -8292,7 +8863,7 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
   }
   if (op === '-') {
     if (isNum(ln) && isNum(rn)) return NUM(ln.v - rn.v, ln.f || rn.f);
-    if (isSet(l) && isSet(r)) { const pr = this.setBinopProbe('-', l, r, line); const arrD = pr || l.__set.filter(x => !r.__set.some(y => this.eqByVal(x, y, line))); /* バッチ76（RG-1108 一般形）：二項演算子の結果にも pop 台帳を引き継ぐ */ const trD = this.setBinopLedgerTransfer(arrD, l, [r.__set], 'difference', line); if (trD) { this._lastSetTable = null; return trD; } const trDR = this.setBinopRightLedger(arrD, l, r, 'difference', line); if (trDR) { this._lastSetTable = null; return trDR; } /* バッチ76（GF1-G04-01）：探査が成立した形は結果テーブル（__ptbl）を引き継ぐ */ const wD = isFrozenSet(l) ? FROZENSET(arrD) : SET(arrD); if (pr && this._lastSetTable) { wD.__ptbl = this._lastSetTable; this._lastSetTable = null; } /* バッチ81（F6-HASH-01 是正）：引く側に pop 戻り値が含まれる差は、戻り値の値が引かれる相関を結果へ注記する（等値の消費者側 popDiffSetEq が候補割当てで判定する。差そのものの伝播・要素列は従来どおり） */ const pvsD = r.__set.filter(x => x && x.__isPopVal); if (pvsD.length && !arrD.some(isUnk)) { /* バッチ82（伝播規約の見直し）：台帳形式で表現できる差は要素列を含む確定値にせず台帳形式で返す */ const lgD = this.popDiffLedgerResult(arrD, pvsD, isFrozenSet(l), line); if (lgD) { this._lastSetTable = null; return lgD; } wD.__popDiff = { base: arrD.slice(), pvs: pvsD }; } return wD; }
+    if (isSet(l) && isSet(r)) { /* バッチ171（RG-1632）: '-' 専用ブロックは汎用集合二項ブロック（バッチ97／99）の基数帰着ガードを経由しないため、素 UNK 原子を含む形は同じ帰着を先に試す（メソッド形 difference と結論を揃える） */ { const risk171 = (A171, B171) => A171.__set.some((a171) => isUnk(a171) && this.plainUnkElem96(a171) && B171.__set.some((b171) => !isTuple(b171))); if (risk171(l, r) || risk171(r, l)) { const scD171 = this.setOpSymCard97(l, r, '-', line); if (scD171) { const uD171 = UNK(); uD171.__symCard95 = scD171; this._lastSetTable = null; return uD171; } } } { /* バッチ177（RG-1652）: 基数帰着に落ちない交差未確定対（担体 {u, w} のような複数素 UNK 原子×相手要素、除去要素と残存要素の未確定対を含む）が残る形は、代表要素の等値フィルタでは世界ごとの基数・空性が再現できないため、メソッド形 difference（setArgIndet94／setMethodIndet93 の毒化）と結論を揃えて素の未確定へ倒す。pop 戻り値が絡む対は台帳領分のため setArgIndet94 と同じ除外、タプル×素 UNK 原子の形状相異対は衝突しないため除外 */ const cross177 = (A177, B177) => A177.__set.some((x177) => B177.__set.some((y177) => { if ((x177 && x177.__isPopVal) || (y177 && y177.__isPopVal)) { const o177 = (x177 && x177.__isPopVal) ? y177 : x177; if (!(isUnk(o177) && this.hasPlainUnkDeep(o177))) return false; } if (!this.hasPlainUnkDeep(x177) && !this.hasPlainUnkDeep(y177)) return false; if (this.plainShapeDisjoint171(x177, y177)) return false; return this.elemRelDet(x177, y177, line) === 'indet'; })); if (cross177(l, r)) { this._lastSetTable = null; return UNK(); } } /* 帰着を試すのは素 UNK 原子が非タプル要素と衝突しうる形だけ（タプル要素とは形状相異で衝突しない） */ const pr = this.setBinopProbe('-', l, r, line); const arrD = pr || l.__set.filter(x => !r.__set.some(y => this.eqByVal(x, y, line))); /* バッチ76（RG-1108 一般形）：二項演算子の結果にも pop 台帳を引き継ぐ */ const trD = this.setBinopLedgerTransfer(arrD, l, [r.__set], 'difference', line); if (trD) { this._lastSetTable = null; return trD; } const trDR = this.setBinopRightLedger(arrD, l, r, 'difference', line); if (trDR) { this._lastSetTable = null; return trDR; } /* バッチ76（GF1-G04-01）：探査が成立した形は結果テーブル（__ptbl）を引き継ぐ */ const wD = isFrozenSet(l) ? FROZENSET(arrD) : SET(arrD); if (pr && this._lastSetTable) { wD.__ptbl = this._lastSetTable; this._lastSetTable = null; } /* バッチ81（F6-HASH-01 是正）：引く側に pop 戻り値が含まれる差は、戻り値の値が引かれる相関を結果へ注記する（等値の消費者側 popDiffSetEq が候補割当てで判定する。差そのものの伝播・要素列は従来どおり） */ const pvsD = r.__set.filter(x => x && x.__isPopVal); if (pvsD.length && !arrD.some(isUnk)) { /* バッチ82（伝播規約の見直し）：台帳形式で表現できる差は要素列を含む確定値にせず台帳形式で返す */ const lgD = this.popDiffLedgerResult(arrD, pvsD, isFrozenSet(l), line); if (lgD) { this._lastSetTable = null; return lgD; } wD.__popDiff = { base: arrD.slice(), pvs: pvsD }; } return wD; }
     // D-R10-21：dict_keys／dict_items ビューと集合の差（ビット演算節の
     // 集合演算と同じ規則。'-' はこちらで先に処理されるため別途置く）。
     // PYENGINE-R23-02 是正（バッチ66）：相手は集合系でなくても反復可能
@@ -8321,7 +8892,7 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
   }
   if (op === '/' || op === '//' || op === '%') {
     if (isNum(ln) && isNum(rn)) {
-      if (rn.v === 0) { /* バッチ105 A2（G01-PYCORE-01 是正）：演算由来例外にも CPython のメッセージ／args を渡し、捕捉側の str(e)／e.args を確定させる */ const zd105 = (ln.f || rn.f) ? (op === '/' ? 'float division by zero' : op === '//' ? 'float floor division by zero' : 'float modulo') : (op === '/' ? 'division by zero' : 'integer division or modulo by zero'); this.err(line, 'ZeroDivisionError', '0 で割り算（または余り）を求めることはできません', '割る数が 0 にならないよう、条件で分けるか値を確認してください', zd105, pyStrRepr(zd105), { args: TUPLE([zd105]) }); }
+      if (rn.v === 0) { /* バッチ105 A2（G01-PYCORE-01 是正）：演算由来例外にも CPython のメッセージ／args を渡し、捕捉側の str(e)／e.args を確定させる */ const zd105 = (ln.f || rn.f) ? (op === '/' ? 'float division by zero' : op === '//' ? 'float floor division by zero' : 'float modulo') : (op === '/' ? 'division by zero' : op === '%' ? 'integer modulo by zero' : 'integer division or modulo by zero'); this.err(line, 'ZeroDivisionError', '0 で割り算（または余り）を求めることはできません', '割る数が 0 にならないよう、条件で分けるか値を確認してください', zd105, pyStrRepr(zd105), { args: TUPLE([zd105]) }); }
       if (op === '/') return NUM(ln.v / rn.v, true);
       if (ln.f || rn.f) { const dm = floatDivmod(ln.v, rn.v, line, this); return NUM(op === '//' ? dm.q : dm.m, true); }
       // 整数同士は BigInt で正確に（double の割り算では切り捨ての境界を間違えることがある）
@@ -8329,13 +8900,13 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
       let q = A / B; if (A % B !== 0n && ((A < 0n) !== (B < 0n))) q -= 1n;
       return NUM(Number(op === '//' ? q : A - q * B), false);
     }
-    if (op === '%' && typeof l === 'string') { this.diag(line, 'note', '対応外', '文字列の % 書式はこの説明では解釈できません', 'f文字列（f"…{値}…"）を使うと説明できます'); return UNK(); }
+    if (op === '%' && typeof l === 'string') { /* バッチ109 adj（W-FMT-6 是正）：引数が未確定を深部に含む形（UNK 要素を含む集合・辞書・タプル等）は結果自体が実行時に決まるため未確定へ退避する。従来は未対応 diag（例外送出）で実行全体が停止し消費者台帳で唯一の APP-ERROR になっていた。完全に確定した引数は従来どおり未対応で停止する（fix96-a2 ピン不変） */ if (this.hasIndetDeep(r)) return UNK(); this.diag(line, 'note', '対応外', '文字列の % 書式はこの説明では解釈できません', 'f文字列（f"…{値}…"）を使うと説明できます'); return UNK(); }
     if (op === '%' && isBytesLike(l)) return this.bytesPercentFormat(l, r, line);
     this.typeErr(line, op, l, r);
   }
   if (op === '**') {
     if (isNum(ln) && isNum(rn)) {
-      if (ln.v === 0 && rn.v < 0) { /* バッチ105 A2（PYCORE-01） */ const zp105 = (ln.f || rn.f) ? '0.0 cannot be raised to a negative power' : '0 cannot be raised to a negative power'; this.err(line, 'ZeroDivisionError', '0 を負の数で累乗することはできません', '', zp105, pyStrRepr(zp105), { args: TUPLE([zp105]) }); }
+      if (ln.v === 0 && rn.v < 0) { /* バッチ105 A2（PYCORE-01） */ const zp105 = '0.0 cannot be raised to a negative power'; /* バッチ109（PYCORE-01 e.args 残余是正）：0**-1 は実 CPython では float 冪になり文言は int／float とも '0.0 ...'（逐語確認済み。従来の int 側文言は値相違） */ this.err(line, 'ZeroDivisionError', '0 を負の数で累乗することはできません', '', zp105, pyStrRepr(zp105), { args: TUPLE([zp105]) }); }
       if (!ln.f && !rn.f && rn.v >= 0) { // 整数の累乗は BigInt で正確に求め、安全な範囲を超えたら正直に「不明」を返す
         const E = Math.trunc(rn.v);
         if (E > 10000) return BIG();
@@ -8389,7 +8960,8 @@ Interp.prototype.binOp0 = function (op, l, r, line) {
       /* バッチ86（G04-F11-PY3 是正）：相関要素を含む集合の二項演算は
        * 候補世界ごとに評価する（探査不成立時の等値フィルタでは pop
        * 復元後の要素が落ちていた） */
-      if (op === '&' || op === '|' || op === '-' || op === '^') { const pwB = this.setBinopPerWorld(op, l, r, line); /* バッチ99 A1（F23-HC-3 是正）：要素に素 UNK 原子を含む形では、世界別合成の具体結果（未確定対を不一致として落とした要素フィルタ）が基数を誤確定しうるため、基数帰着（setOpSymCard97）が導ける形は帰着注記つき未確定を優先する。帰着できない形は従来どおり具体結果を使う */ { const plainIn99 = (v) => { const es99 = (isSet(v) || isFrozenSet(v)) ? v.__set : (isUnk(v) ? relayElemsOf(v) : null); return !!es99 && es99.some((e) => isUnk(e) && this.plainUnkElem96(e)); }; if (plainIn99(l) || plainIn99(r)) { const scP99 = this.setOpSymCard97(l, r, op, line); if (scP99) { const uP99 = UNK(); uP99.__symCard95 = scP99; this._lastSetTable = null; return uP99; } } } if (pwB && !isUnk(pwB)) { this._lastSetTable = null; return pwB; } /* バッチ97（F21-HC-CORE-02 是正）：世界別合成が素の未確定へ落ちる形でも、未確定化が単一素 UNK 原子への基数帰着だけなら帰着注記つきで返す（{(u, 1)} | {(5, 1)} の len 等） */ const scB97 = (pwB || this.hasPlainUnkDeep(l) || this.hasPlainUnkDeep(r)) ? this.setOpSymCard97(l, r, op, line) : null; /* バッチ99 A1（F23-HC-3 是正）：世界別合成の対象外（pwB=null）でも素 UNK 深部を含む形は基数帰着を試す。従来は & の等値フィルタが未確定要素を黙って落とし len が誤確定していた */ if (scB97) { const uB97 = UNK(); uB97.__symCard95 = scB97; this._lastSetTable = null; return uB97; } if (pwB) { this._lastSetTable = null; return pwB; } }
+      if (op === '&' || op === '|' || op === '-' || op === '^') { const pwB = this.setBinopPerWorld(op, l, r, line); /* バッチ99 A1（F23-HC-3 是正）：要素に素 UNK 原子を含む形では、世界別合成の具体結果（未確定対を不一致として落とした要素フィルタ）が基数を誤確定しうるため、基数帰着（setOpSymCard97）が導ける形は帰着注記つき未確定を優先する。帰着できない形は従来どおり具体結果を使う */ { const plainIn99 = (v) => { const es99 = (isSet(v) || isFrozenSet(v)) ? v.__set : (isUnk(v) ? relayElemsOf(v) : null); return !!es99 && es99.some((e) => isUnk(e) && this.plainUnkElem96(e)); }; if (plainIn99(l) || plainIn99(r)) { const scP99 = this.setOpSymCard97(l, r, op, line); if (scP99) { const uP99 = UNK(); uP99.__symCard95 = scP99; this._lastSetTable = null; return uP99; } } } if (!(l.__cw || l.__popCands || l.__popTaint || l.__popDiff) && !(r.__cw || r.__popCands || r.__popTaint || r.__popDiff) && this.setCrossIndet181(l, [r], line)) { const scX181 = this.setOpSymCard97(l, r, op, line); this._lastSetTable = null; if (scX181) { const uX181 = UNK(); uX181.__symCard95 = scX181; return uX181; } return UNK(); } /* バッチ181（RG-1662）: 交差未確定対が複数ある二項形は世界別合成・帰着の対象外で等値フィルタが代表世界へ誤確定していたため未確定へ倒す（台帳・__cw 担体は既存経路が正本のため対象外） */
+      if (pwB && !isUnk(pwB)) { this._lastSetTable = null; return pwB; } /* バッチ97（F21-HC-CORE-02 是正）：世界別合成が素の未確定へ落ちる形でも、未確定化が単一素 UNK 原子への基数帰着だけなら帰着注記つきで返す（{(u, 1)} | {(5, 1)} の len 等） */ const scB97 = (pwB || this.hasPlainUnkDeep(l) || this.hasPlainUnkDeep(r)) ? this.setOpSymCard97(l, r, op, line) : null; /* バッチ99 A1（F23-HC-3 是正）：世界別合成の対象外（pwB=null）でも素 UNK 深部を含む形は基数帰着を試す。従来は & の等値フィルタが未確定要素を黙って落とし len が誤確定していた */ if (scB97) { const uB97 = UNK(); uB97.__symCard95 = scB97; this._lastSetTable = null; return uB97; } if (pwB) { this._lastSetTable = null; return pwB; } }
       const pr = op === '|' ? (this.setMergeProbe(l, r, line) ?? this.setBinopProbe(op, l, r, line)) : this.setBinopProbe(op, l, r, line);
       let arrB = pr;
       if (!arrB) {
@@ -8547,12 +9119,42 @@ function floatDivmod(x, y, line, self) {
   if (q === 0) q = ((x < 0 || Object.is(x, -0)) !== (y < 0 || Object.is(y, -0))) ? -0 : 0; // 商が 0 のときの符号は通常の割り算 x/y に従う（-0.5 // -3 は 0.0、0.0 // -3 は -0.0）
   return { q, m: mod };
 }
+/* バッチ109（PYCORE-01 e.args 残余是正）：二項演算 TypeError の CPython
+ * 文言を (演算子, 左型, 右型) から逐語規則で再構成する。実 CPython 3.12.3
+ * で全演算子・主要型組合せを逐語確認済みの規則のみ（連結専用文言／乗算の
+ * sequence 文言／** は '** or pow()' 表記／他は unsupported operand 形）。
+ * 未確定値・インスタンス・ネイティブ値・例外値は対象外（null＝従来動作） */
+function binOpTypeMsg109(op, l, r) {
+  if (isUnk(l) || isUnk(r)) return null;
+  if ((l && (l.__instance || l.__ucls || l.__native || l.__exc)) || (r && (r.__instance || r.__ucls || r.__native || r.__exc))) return null;
+  const tl = typeName(l), tr = typeName(r);
+  const seq = (v) => typeof v === 'string' || isBytes(v) || isBytearray(v) || isList(v) || isTuple(v);
+  const intLike = (v) => isBool(v) || (isNum(v) && !v.f) || !!(v && v.__exact);
+  if (op === '+') {
+    if (typeof l === 'string' && typeof r !== 'string') return 'can only concatenate str (not "' + tr + '") to str';
+    if (isBytes(l) && !isBytes(r)) return "can't concat " + tr + ' to bytes';
+    if (isBytearray(l) && !isBytesLike(r)) return "can't concat " + tr + ' to bytearray';
+    if (isList(l) && !isList(r)) return 'can only concatenate list (not "' + tr + '") to list';
+    if (isTuple(l) && !isTuple(r)) return 'can only concatenate tuple (not "' + tr + '") to tuple';
+  }
+  if (op === '*') {
+    if (seq(l) && !intLike(r)) return "can't multiply sequence by non-int of type '" + tr + "'";
+    if (seq(r) && !intLike(l)) return "can't multiply sequence by non-int of type '" + tl + "'";
+  }
+  return 'unsupported operand type(s) for ' + (op === '**' ? '** or pow()' : op) + ": '" + tl + "' and '" + tr + "'";
+}
 Interp.prototype.typeErr = function (line, op, l, r) {
   let fix = '型を確認してください。文字列と数値をくっつけたいときは str() で文字列に変えます';
   if (typeof l === 'string' && isNum(r) && op === '+') fix = '文字列に数値をくっつけるときは str() で文字列に変えてください（例："合計は" + str(x)）';
   if (isNum(l) && typeof r === 'string' && op === '+') fix = '数値に文字列を足すことはできません。int() や float() で数値に変えるか、str() で文字列同士にしてください';
+  const m109 = binOpTypeMsg109(op, l, r);
+  if (m109 !== null) this.err(line, 'TypeError', typeName(l) + ' と ' + typeName(r) + ' の間では「' + op + '」は使えません', fix, m109, pyStrRepr(m109), { args: TUPLE([m109]) });
   this.err(line, 'TypeError', typeName(l) + ' と ' + typeName(r) + ' の間では「' + op + '」は使えません', fix);
 };
+/* バッチ109（PYCORE-01 e.args 残余是正）：CPython 文言が逐語確定できる発生箇所から
+ * e.args を接続する共通送出。excStr（=str(e)）と args=(文言,) を実 CPython 3.12.3 の
+ * 逐語値で渡す（KeyError 型の repr 規則は対象外＝呼び出し側で個別に渡す） */
+Interp.prototype.err109 = function (line, kind, msg, fix, excStr) { this.err(line, kind, msg, fix, excStr, pyStrRepr(excStr), { args: TUPLE([excStr]) }); };
 function repeatStr(s, n, line, self) {
   if (n < 0) return '';
   if (s.length * n > 100000) { self.diag(line, 'note', '注意', '文字列の繰り返しが大きすぎるため、結果は省略します', ''); return UNK('とても長い文字列'); }
@@ -10038,10 +10640,10 @@ Interp.prototype.popAmbIndet105 = function (obj, needle, line) {
   for (let i = 0; i < ents.length; i++) {
     if (i === hitIdx) continue;
     const e = ents[i];
-    if (!isUnk(e.k) && !this.hasIndetDeep(e.k)) continue;
+    if (!isUnk(e.k) && !this.hasIndetDeep(e.k) && !(isUnk(needle) && hitIdx >= 0 && lwAfter133(e, ents[hitIdx], ents))) continue; /* バッチ133（N50D-008 是正）：具体キーエントリでも、針（未確定キー）と衝突しうる形でヒットより後に書かれたものは、衝突世界では統合キーの最終書込みとして pop の戻り値を変えるため曖昧性に数える（d[2]='z' 後の pop(x) で x==2 世界の 'z' が落ちていた） */
     if (this.elemRelDet(needle, e.k, line) !== 'indet') continue;
     if (hitIdx < 0) return true;
-    if (i > hitIdx && this.eqByVal(e.v, hitVal, line) !== true) return true;
+    if (lwAfter133(e, ents[hitIdx], ents) && this.eqByVal(e.v, hitVal, line) !== true) return true; /* バッチ133（N50D-008 是正）：「ヒットより後方の衝突エントリ」は代表順でなく最終書込み順で数える（スタンプの無いエントリ対では従来の位置比較へフォールバック） */
   }
   return false;
 };
@@ -10081,6 +10683,8 @@ Interp.prototype.cwCompareWorlds97 = function (op, l, r, line) {
  * を返す。画定できない場合は undefined（従来の分岐へ委ねる） */
 Interp.prototype.identityHitSafe104 = function (obj, cd, idx, line) {
   if (!cd || !cd.dicts || !cd.dicts.length || !isUnk(idx)) return undefined;
+  /* バッチ133 C2 是正：衝突しうるキーの削除記録が針自身のキーで条件付き再追加（setdefault 等）された形（__reAdd103＋__reAddKey103）では、衝突世界でヒットエントリは一旦消えて再追加値になっているため同一性ヒットで確定せず未確定へ倒す（pop(x)→setdefault(u) 後の d[u] で、x==u 世界の 'z' が落ちて 'w' に誤確定した） */
+  if (obj && obj.__delKeys98) { for (const r133 of obj.__delKeys98) { if (r133.__reAdd103 && r133.__reAddKey103 !== undefined && (r133.__reAddKey103 === idx || this.elemRelDet(r133.__reAddKey103, idx, line) === 'same') && r133.k !== idx && this.elemRelDet(r133.k, idx, line) === 'indet') return UNK(); } }
   const cand = [];
   for (let w = 0; w < cd.dicts.length; w++) {
     const ents = [...cd.dicts[w].__dict.values()];
@@ -10193,6 +10797,22 @@ Interp.prototype.collatRevivedEntry105 = function (d, needle, line) {
     for (const e105 of d.__dict.values()) { if (e105.k === pk105 && !(rec105.ents && rec105.ents.has(e105))) return e105; }
   }
   return null;
+};
+Interp.prototype.reAddBlocked109 = function (d, idx, line, selfRec) {
+  /* バッチ109 CAT（G5-B setdefu 是正の範囲付け）：針と衝突しうる別の致命的
+   * 削除記録（既定値なし pop／del で作られ、針自身の再格納では失効しない
+   * 記録）がある形では、2段目の削除自体が持つ KeyError 世界の提示を
+   * getdel98 フォークが担っているため、再格納によるフォーク抑制を行わない。
+   * 既定値つき pop の記録（__forkDel103 かつ非致命）は単独では全世界
+   * エラーを生まないため遮断理由にしない */
+  for (const r2 of (d && d.__delKeys98) || []) {
+    if (r2 === selfRec) continue;
+    const rel2 = r2.k === idx ? 'same' : this.elemRelDet(r2.k, idx, line);
+    if (rel2 !== 'indet' && rel2 !== 'same') continue;
+    if ((r2.__forkDel103 && !r2.__forkFatal104) || (r2.__sf133 && !r2.__sf133Fatal)) continue; /* バッチ133 C2 是正：sf133（popfork 位置の2段目フォーク）由来の既定値つき pop 記録も、popfork 自身の非致命フォーク記録と同じく単独では遮断理由にしない。無印のままだと再追加の失効（delAmb99 の reAdd 免除）が遮断され、setdefault／update で再追加されたキーの引きに実在しない KeyError フォーク（getdel98）が立っていた */
+    return true;
+  }
+  return false;
 };
 Interp.prototype.delCoveredCand103 = function (d, needle, e, line) {
   const recs = d && d.__delKeys98;
@@ -11784,9 +12404,9 @@ Interp.prototype.setArgIndet94 = function (obj, args, line) {
   }
   if (!anyIndetElem) return false;
   for (const elems of argElemsList) for (const x of obj.__set) for (const y of elems) {
-    if ((x && x.__isPopVal) || (y && y.__isPopVal)) continue;
+    if ((x && x.__isPopVal) || (y && y.__isPopVal)) { const other168 = (x && x.__isPopVal) ? y : x; if (!(isUnk(other168) && this.hasPlainUnkDeep(other168))) continue; } /* バッチ168: pop戻り値と素UNK(深部含む)の対は台帳領分でなく衝突世界がある (setCardIndet94バッチ97例外と同作法) */
     if (!this.hasPlainUnkDeep(x) && !this.hasPlainUnkDeep(y)) continue;
-    if (this.elemRelDet(x, y, line) === 'indet') return true;
+    if (this.elemRelDet(x, y, line) === 'indet') { if ((x && x.__isPopVal) || (y && y.__isPopVal)) this.setTaint168 = true; return true; }
   }
   return false;
 };
@@ -11843,6 +12463,308 @@ Interp.prototype.setCardIndet94 = function (s, line) {
     if (this.elemRelDet(es[i], es[j], line) === 'indet') return true;
   }
   return false;
+};
+/* バッチ168（RG-1627）: 格納要素列の長さが基数を表さない集合か。素集合の
+ * 衝突対（setCardIndet94）に加え、__cw 担体で世界ごとの要素数が割れる／
+ * 代表要素列長と一致しない形も含める。反復の格納順スナップショット
+ * フォールバックが iterable() の棄権を上書きして固定長に誤確定していた */
+/* バッチ168: difference_update の plain109 分岐列挙が担える要素形
+ * （スカラ・タプル再帰）か。担える形は正確な分岐提示を保持し、
+ * frozenset 等の担えない形だけ未確定ガードへ回す */
+Interp.prototype.plainSetElem168 = function (v) {
+  if (isUnk(v)) return !this.keyResolvable(v, 0) && !v.__cw && !v.__relayKind && !v.__unkDictSnapshot && !v.__symEq95 && !v.__symLen95;
+  if (isNum(v) || isBool(v) || typeof v === 'string' || isNone(v)) return true;
+  if (isTuple(v)) return v.__tuple.every((e) => this.plainSetElem168(e));
+  return false;
+};
+Interp.prototype.setCardUnsafe168 = function (s, line) {
+  if (!isSet(s)) return false;
+  if (this.setCardIndet94(s, line)) return true;
+  if (s.__cw) { const cw168 = this.getCw(s, line); if (cw168) { const lens168 = new Set(); for (const poss168 of cw168.worlds) for (const w168 of poss168) lens168.add(w168.length); if (lens168.size !== 1 || !lens168.has(s.__set.length)) { this.setTaint168 = true; return true; } } }
+  return false;
+};
+/* バッチ168 是正C'（RG-1627 回帰是正）: 新規毒化は「素 UNK を深部に含む要素
+ * （(u, 1)・frozenset({u}) 等）」か __cw 世界長割れが絡む形だけに限る。
+ * トップレベル素 UNK スカラー形は世界別合成・plain109・台帳・基数帰着の
+ * 既存精度経路が正本であり、毒化すると範囲・相関注記が落ちて条件式の
+ * 分岐列挙が到達不能分岐を具体提示した（RG-1580 366件・カタログ138件）。
+ * 毒化が起きた実行では setTaint168 を立て、以後の未確定条件の分岐列挙を
+ * 止めて未確定提示へ倒す（毒化集合の len／所属／真偽は範囲・相関を
+ * 持たないため、両分岐の具体化は捏造になりうる） */
+Interp.prototype.deepPlain168 = function (v) { return !!v && typeof v === 'object' && !isUnk(v) && this.hasPlainUnkDeep(v); };
+Interp.prototype.setDeepIndet168 = function (obj, args, line) {
+  if (!isSet(obj)) return false;
+  for (const a of args) { if (!isSet(a)) continue; for (const x of obj.__set) for (const y of a.__set) {
+    if (!this.deepPlain168(x) && !this.deepPlain168(y) && !(obj.__set.length === 1 && isUnk(obj.__set[0]) && this.plainSetElem168(obj.__set[0]))) continue;
+    if (this.elemRelDet(x, y, line) === 'indet') return true;
+  } }
+  return false;
+};
+Interp.prototype.setCardUnsafeNew168 = function (s, line) {
+  if (!isSet(s)) return false;
+  const r = this.setCardUnsafe168(s, line) && (s.__cw || s.__set.some((e) => this.deepPlain168(e)));
+  if (r) this.setTaint168 = true;
+  return !!r;
+};
+/* バッチ177（RG-1652）: difference_update の第1ガードは set 引数形では
+ * setDeepIndet168（深部素 UNK 形）を要求するため、pop 戻り値の針×素 UNK
+ * 原子の交差未確定対（{u, w} -= {x} 形）が素通りし、等値フィルタが要素を
+ * 残したまま bool／== set() が代表列で誤確定していた。setArgIndet94 の
+ * バッチ168 条項（pop 戻り値×素 UNK の対は台帳領分でなく衝突世界がある）
+ * と同じ画定で、毒化ガードへ接続するための検出。タプル×素 UNK 原子の
+ * 形状相異対は衝突しないため除外する */
+/* バッチ177（RG-1652）: setCardIndet94 の形状相異対応版。素 UNK 原子と
+ * タプルの対は衝突し得ない（plainShapeDisjoint171、バッチ171 RG-1640 の
+ * 画定）ため、その対だけから立つ基数未確定は実在しない。反復実体化の
+ * ゲートではこの版を使い、{(x, 1)} | u 型の確定基数を落とさない */
+Interp.prototype.setCardIndetShape177 = function (s, line) {
+  if (!isSet(s) || s.__cw || s.__popCands || s.__popTaint || s.__popDiff || s.__popOut) return false;
+  const es = s.__set;
+  if (es.some((e) => containsPickDeep94(e))) return false;
+  for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
+    if ((es[i] && es[i].__isPopVal) || (es[j] && es[j].__isPopVal)) { const other177 = (es[i] && es[i].__isPopVal) ? es[j] : es[i]; if (!(isUnk(other177) && this.plainUnkElem96(other177))) continue; }
+    if (!this.hasIndetDeep(es[i]) && !this.hasIndetDeep(es[j])) continue;
+    if (this.plainShapeDisjoint171(es[i], es[j])) continue;
+    if (this.elemRelDet(es[i], es[j], line) === 'indet') return true;
+  }
+  return false;
+};
+/* バッチ181（RG-1662）: 交差未確定対の担体横断検出。setMethodIndet93／
+ * setArgIndet94 は担体（__cw／pop 台帳）を受信者・引数から除外し、
+ * *_update 系の第1ガードは setDeepIndet168（深部素 UNK 形）を要求する
+ * ため、トップレベル素 UNK 原子同士／原子対具体値の交差未確定対
+ * （{u, 5} & {w} 等、未確定対が複数ある形は setOpSymCard97 の単一対
+ * 帰着も届かない）が等値フィルタへ素通りし、代表世界で基数・空性が
+ * 誤確定していた（LOSS 329件）。本検出は担体を除外せず、素 UNK が
+ * 絡む交差対の elemRelDet 'indet' を毒化／未確定化の根拠にする。
+ * 形状相異対（plainShapeDisjoint171）は衝突し得ないため対象外 */
+Interp.prototype.setCrossIndet181 = function (obj, args, line) {
+  if (!isSet(obj) || !args.length || !args.every((a) => isSet(a))) return false;
+  if (obj.__cw || args.some((a) => a.__cw)) return false; /* __cw 世界担体（set([x, u]) 等の相関世界）は世界機構が正本（RG-1644 sca 家族の提示を変えないため対象外） */
+  if (obj.__set.some((e) => e && e.__isPopVal) || args.some((a) => a.__set.some((e) => e && e.__isPopVal))) return false; /* pop 戻り値要素を含む形（set([x, u]) 等）は pop 台帳・相関機構が正本であり RG-1644 sca 家族の領分。pop 残余担体のプレースホルダは pop 戻り値ではないため cpop 形は対象に残る */
+  const carrier181 = (s) => !!(s.__cw || s.__popCands || s.__popTaint || s.__popDiff);
+  for (const a of args) for (const x of obj.__set) for (const y of a.__set) {
+    if (x === y) continue;
+    /* pop 台帳担体のプレースホルダと具体値の対は台帳（候補集合）が
+     * 関係を確定できるため対象外。担体が絡む場合は相手側の素 UNK
+     * 原子が未確定の源泉である対だけを数える */
+    if (carrier181(obj) && !carrier181(a) && !this.hasPlainUnkDeep(y)) continue;
+    if (carrier181(a) && !carrier181(obj) && !this.hasPlainUnkDeep(x)) continue;
+    if (!this.hasPlainUnkDeep(x) && !this.hasPlainUnkDeep(y)) continue;
+    if (this.plainShapeDisjoint171(x, y)) continue;
+    if (this.elemRelDet(x, y, line) === 'indet') return true;
+  }
+  return false;
+};
+Interp.prototype.popPlainCrossIndet177 = function (obj, arg, line) {
+  if (!isSet(obj) || !isSet(arg)) return false;
+  for (const x of obj.__set) for (const y of arg.__set) {
+    if (obj.__set.some((e177) => e177 === y)) continue; /* 針が受信者の要素そのもの（同一性）の場合は除去が確定し、残存要素との関係は構築時の世界崩壊 semantics（基数帰着等）が正本のため対象外（{x, u} -= {u} で len が {0, 1} に帰着する形を毒化で落とさない） */
+    const px = !!(x && x.__isPopVal), py = !!(y && y.__isPopVal);
+    if (!px && !py) continue;
+    const o177 = px ? y : x;
+    if (!(isUnk(o177) && this.hasPlainUnkDeep(o177))) continue;
+    if (this.plainShapeDisjoint171(x, y)) continue;
+    if (this.elemRelDet(x, y, line) === 'indet') return true;
+  }
+  return false;
+};
+/* バッチ168 レーンI（ゲート是正）: difference_update の plain109 分岐列挙が
+ * 実際に担える形か（plain109 本体の資格をそのまま鏡写し）。担える形は
+ * 受信者が具体集合で引数側に素 UNK 深部要素がある場合（{(1,1)} からの
+ * {(u,1)} 除去）も含み、除去世界／非除去世界を正確に列挙できるため、
+ * 深部ガードで毒化しない。担えない形（複数衝突・frozenset・台帳つき等）
+ * だけをガードへ回す */
+Interp.prototype.diffUpdPlain109168 = function (obj, args, line) {
+  if (!this.pathCtx || !isSet(obj) || obj.__popCands || (obj.__popGone && obj.__popGone.length)) return false;
+  if (!args.length || !args.every((a) => isSet(a) && Array.isArray(a.__set) && !a.__cw && !a.__popCands && !a.__popTaint)) return false;
+  const recv = obj.__set;
+  if (!recv.every((e) => this.plainSetElem168(e))) return false;
+  const remSame = new Set(); const indet = [];
+  for (const a of args) for (const x of a.__set) {
+    if (!this.plainSetElem168(x)) return false;
+    for (let i = 0; i < recv.length; i++) {
+      let r = this.elemRelDet(x, recv[i], line);
+      if (r === 'indet' && this.plainShapeDisjoint171(x, recv[i])) r = 'diff'; /* バッチ171（RG-1640）: 形状で相異が証明できる対は衝突し得ない */
+      if (r === 'same') remSame.add(i);
+      else if (r === 'indet') indet.push(i);
+      else if (r !== 'diff') return false;
+    }
+  }
+  return indet.filter((i) => !remSame.has(i)).length === 1;
+};
+/* バッチ171（RG-1633 拡張）: __cw 担体受信者と引数要素の間に未確定対が
+ * あるか。担体受信者は setArgIndet94／setMethodIndet93 の対象外のため、
+ * 破壊形ガードが発火せず代表世界で bool／等値が誤確定していた */
+Interp.prototype.carrierArgIndet171 = function (obj, args, line) {
+  if (!isSet(obj) || !obj.__cw) return false;
+  const cw = this.getCw(obj, line); if (!cw) return false;
+  const elems = [];
+  for (const poss of cw.worlds) for (const w of poss) for (const e of w) elems.push(e);
+  for (const a of args) { if (!isSet(a)) continue; for (const y of a.__set) for (const e of elems) { if (this.elemRelDet(y, e, line) === 'indet') return true; } }
+  return false;
+};
+/* バッチ174（RG-1654）: setMultiDet171 の高速路の述語。要素が「未確定を
+ * 一切含まない完全な具体値」かを再帰的に判定する。既存の判別子は単独では
+ * 不十分なことを実物で確認した: hasIndetDeep／keyHasCorr／containsHashAtom／
+ * cwCollectPvsDeep はいずれもインスタンスの属性（attrs／__baseVal）へ
+ * 降りないため、属性に UNK を持つインスタンスを具体値と誤認する。
+ * 本述語は次を全て満たす場合にだけ true を返す（1つでも欠ければ false＝
+ * 従来の分類走査を維持し、「未確定→誤値」化を構造的に避ける）:
+ * - 素 UNK でない（pick 候補・pop 戻り値・相関スカラ・ハッシュ原子等の
+ *   注記つき UNK は全て isUnk で落ち、割当て軸を持つ担体は注記キーで
+ *   落ちる）
+ * - コンテナ（tuple／list／set／frozenset／dict／ネイティブ担体）は
+ *   要素・キー・値を同じ述語で再帰する（深部の UNK を見る）
+ * - インスタンス／__ucls 値は attrs の全値と __baseVal／excAttrs を
+ *   再帰する（危険箇所①: 属性深部の UNK）
+ * - 集合そのものに担体・台帳の注記（__cw／__popCands／__popTaint／
+ *   __popDiff／__popOut／__popGone／__cwDicts／__symCard95 等）が
+ *   無い（危険箇所②）。要素側の相関・pick 注記は isUnk／割当て軸で
+ *   落ちる（危険箇所③）
+ * - 形が上記で尽くせない値（関数・クラス・イテレータ・ビュー・
+ *   slice／range／例外値・kids を引けないネイティブ等）は保証できない
+ *   ため一律に高速路から除外する */
+Interp.prototype.setElemConcrete174 = function (v, seen) {
+  if (v === null || v === undefined) return false;
+  if (typeof v !== 'object') return true; /* JS 文字列・数値・真偽は具体リテラル */
+  seen = seen || new Set();
+  if (seen.has(v)) return true; /* 循環は祖先側の走査で担保する */
+  seen.add(v);
+  if (isUnk(v)) return false;
+  if (pickCandsOf(v)) return false;
+  /* 注: cwCollectPvsDeep は使わない。集合に対する getCw が世界構築の
+   * 過程で eqByVal（ユーザー __eq__）を発火させるため、述語自体が
+   * 副作用を持ってしまう（実測で担体ケースの計数が変動した）。
+   * 割当て軸を持つ値は全て UNK か担体注記つきであり、下の構造再帰
+   * （isUnk／注記キー検査）で捕捉できる */
+  const badKey174 = (k) => k === '__cw' || k === '__cwVals' || k === '__cwDicts' || k === '__pvMap' || k === '__branchVals' || k === '__branchSrc' || k === '__linForm' || k === '__hashKey' || k === '__hashPopVal' || k === '__hashSigPvs' || k === '__isPopVal' || k === '__popCmp' || k === '__popCmps' || k === '__pvTruth' || k === '__relayPick' || k === '__relayPickPos' || k === '__relayPickSrc' || k === '__relayElems' || k === '__relayKind' || k === '__relayDict' || k === '__pickKey' || k === '__subsetSig' || k === '__symCard95' || k === '__symEq95' || k === '__symLen95' || k === '__unkDictSnapshot' || k === '__popCands' || k === '__popTaint' || k === '__popDiff' || k === '__popOut' || k === '__atomAmb' || k === '__sdAmb98' || k === '__lenIndet95' || k === 'symbolic';
+  for (const k of Object.keys(v)) if (badKey174(k)) return false;
+  if (v.__popGone && v.__popGone.length) return false;
+  if (v.__mutAmb96Keys && v.__mutAmb96Keys.length) return false;
+  if (v.__wrAmb98Keys && v.__wrAmb98Keys.length) return false;
+  if (v.__delKeys98 && v.__delKeys98.length) return false;
+  if (v.__goneKeys100 && v.__goneKeys100.length) return false;
+  const extraKeys174 = (allowed) => Object.keys(v).every((k) => !k.startsWith('__') || allowed.includes(k));
+  if (isNum(v)) return extraKeys174(['__num', '__ucls']);
+  if (isBool(v)) return extraKeys174(['__bool', '__ucls']);
+  if (isNone(v) || v === ELLIPSIS || v === NOTIMPLEMENTED) return true;
+  if (isBytes(v) || isBytearray(v)) return extraKeys174(['__bytes', '__bytearray', '__ucls']);
+  if (isComplex(v)) return extraKeys174(['__complex', '__ucls']);
+  if (isTuple(v) || isList(v)) {
+    if (!extraKeys174(isTuple(v) ? ['__tuple', '__ucls'] : ['__list', '__ucls'])) return false;
+    return (isTuple(v) ? v.__tuple : v.__list).every((e) => this.setElemConcrete174(e, seen));
+  }
+  if (isSet(v)) {
+    if (!extraKeys174(['__set', '__frozenSet', '__ptbl', '__ucls'])) return false;
+    return v.__set.every((e) => this.setElemConcrete174(e, seen));
+  }
+  if (isDict(v)) {
+    if (!extraKeys174(['__dict', '__frozendict', '__ptbl', '__mutVer97', '__ucls'])) return false;
+    for (const e of v.__dict.values()) { if (!this.setElemConcrete174(e.k, seen) || !this.setElemConcrete174(e.v, seen)) return false; }
+    return true;
+  }
+  if (v.__instance) {
+    if (!extraKeys174(['__instance', '__object', '__baseVal', '__ucls'])) return false;
+    if (v.attrs instanceof Map) { for (const av of v.attrs.values()) if (!this.setElemConcrete174(av, seen)) return false; }
+    else if (v.attrs !== undefined && v.attrs !== null) return false;
+    if (v.__baseVal !== undefined && typeof v.__baseVal === 'object' && v.__baseVal !== null && !this.setElemConcrete174(v.__baseVal, seen)) return false;
+    if (v.excAttrs && typeof v.excAttrs === 'object') { for (const av of Object.values(v.excAttrs)) if (!this.setElemConcrete174(av, seen)) return false; }
+    return true;
+  }
+  if (v.__native) return false; /* バッチ174 実測: ネイティブ要素（namedtuple 等）は本体が __hash__／__eq__ を再現できない箇所があり、直接・ネストを問わず高速路から除外する */
+  return false; /* 尽くせない形は高速路から除外する */
+};
+/* バッチ174: 要素の構造内にユーザーインスタンス（__instance／__ucls
+ * タグつき値）を含むか。高速路の同質性判定に使う */
+Interp.prototype.setElemHasInst174 = function (v, seen) {
+  if (!v || typeof v !== 'object') return false;
+  seen = seen || new Set();
+  if (seen.has(v)) return false;
+  seen.add(v);
+  if (v.__instance || v.__ucls) return true;
+  if (isTuple(v)) return v.__tuple.some((e) => this.setElemHasInst174(e, seen));
+  if (isList(v)) return v.__list.some((e) => this.setElemHasInst174(e, seen));
+  if (isSet(v)) return v.__set.some((e) => this.setElemHasInst174(e, seen));
+  if (isDict(v)) return [...v.__dict.values()].some((e) => this.setElemHasInst174(e.k, seen) || this.setElemHasInst174(e.v, seen));
+  return false;
+};
+/* バッチ174（RG-1654）: 受信者・全引数が集合として担体・台帳を持たず、
+ * 全要素が完全な具体値の場合に限り、帰趨は常に決定的であり分類走査は
+ * 副作用（ユーザー __eq__ の発火）だけを残すため、走査なしで決定的と
+ * 判定できる（実行本体の探査合成が実 CPython の計数をそのまま担う）。
+ * 述語を満たさない形は従来の setMultiDet171 走査へそのまま落ちる */
+Interp.prototype.setMultiFast174 = function (obj, args) {
+  if (!isSet(obj) || !args.length || !args.every((a) => isSet(a))) return false;
+  /* 直接要素の形のうち、実行本体（探査合成）が実 CPython の計数を
+   * 再現できないことが実測で判明したものは高速路から除外する:
+   * - frozenset 要素: 単一引数形でも本体が内部 __eq__ を過少計数する
+   *   （実測: 単一引数で実4／本体2。多引数従来値は実4／従来9で、
+   *   高速路適用後は2となり方向が変わるため従来走査を維持する）
+   * - ネイティブ要素（namedtuple 等）: 本体が要素の __hash__ 自体を
+   *   数えない（実測: namedtuple 多引数で実 n2 e2／本体 n0 e0）
+   * いずれも多引数ガード以前からの本体側の既存乖離であり、本バッチの
+   * 対象（RG-1654）ではない。タプル内にネストした同種要素はタプル
+   * 等値の歩行で本体が再現できることを実測で確認したため、除外は
+   * 直接要素に限る */
+  const directOk174 = (s) => s.__set.every((e) => !isFrozenSet(e) && !(e && e.__native));
+  if (!directOk174(obj) || !args.every(directOk174)) return false;
+  if (!this.setElemConcrete174(obj)) return false;
+  if (!args.every((a) => this.setElemConcrete174(a))) return false;
+  /* 同質性: インスタンスを含む要素と含まない要素が（受信者・全引数を
+   * 通じて）混在する形は高速路から除外する。実測では、インスタンスと
+   * ハッシュの異なるプリミティブが直接要素として混在する集合は、
+   * 単一引数形でも実行本体の計数が実 CPython と乖離する既存挙動が
+   * あり（例: {C(1), 5, 'x'} の単一引数 intersection_update で
+   * 実 e1／本体 e4）、ガード起因でない乖離へ高速路が介入して
+   * 提示値を動かさないためである。全要素がインスタンスを含む形
+   * （対象セル・タプル要素形）と、全要素がプリミティブだけの形
+   * （ユーザー __eq__ が存在せず計数が自明に一致）だけを対象とする */
+  let anyInst174 = false, anyPlain174 = false;
+  for (const s of [obj, ...args]) for (const e of s.__set) {
+    if (this.setElemHasInst174(e)) anyInst174 = true; else anyPlain174 = true;
+    if (anyInst174 && anyPlain174) return false;
+  }
+  return true;
+};
+/* バッチ171（RG-1631 代償回避）: 多引数の破壊形で、受信者の全要素の
+ * 帰趨（除去／残存／交差残存）が要素対の三値関係だけで決定的に決まるか。
+ * difference_update: ある引数に 'same' の相手があれば除去確定、全引数
+ * 全対 'diff' なら残存確定。intersection_update: 全引数に 'same' が
+ * あれば残存確定、ある引数で全対 'diff' なら除外確定、さらに2引数間
+ * で候補要素同士が全対 'diff'（相互排他）なら一方にしか入り得ず除外
+ * 確定。決定的な形は毒化せず従来経路（世界別合成等）の精度を保持する */
+Interp.prototype.setMultiDet171 = function (obj, args, line, kind) {
+  if (!isSet(obj) || !args.length || !args.every((a) => isSet(a))) return false;
+  if (this.setMultiFast174(obj, args)) return true; /* バッチ174（RG-1654）: 全要素が完全な具体値の形は分類走査を省く（走査の __eq__ 発火が実 CPython に無い過大計数だった） */
+  for (const e of obj.__set) {
+    const per = args.map((a) => {
+      let same = false, indet = false;
+      const cands = [];
+      for (const y of a.__set) { const r = this.elemRelDet(y, e, line); if (r === 'same') { same = true; cands.push(y); } else if (r === 'indet') { indet = true; cands.push(y); } else if (r !== 'diff') return null; }
+      return { same, indet, cands };
+    });
+    if (per.some((p) => p === null)) return false;
+    if (kind === '-') { if (per.some((p) => p.same)) continue; if (per.every((p) => !p.indet)) continue; return false; }
+    /* '&' */
+    if (per.every((p) => p.same)) continue;
+    if (per.some((p) => !p.same && !p.indet)) continue; /* 'same' も 'indet' も無い引数では全対 'diff' のため除外確定 */
+    let excl = false;
+    for (let i = 0; i < per.length && !excl; i++) for (let j = i + 1; j < per.length; j++) {
+      if (per[i].cands.length && per[j].cands.length && per[i].cands.every((x) => per[j].cands.every((y) => this.elemRelDet(x, y, line) === 'diff'))) { excl = true; break; }
+    }
+    if (!excl) return false;
+  }
+  return true;
+};
+/* バッチ171（RG-1640）: plain109 の対分類専用の形状相異判定。素 UNK 原子
+ * （plainUnkElem96）とタプルの対は、原子がタプル値になり得ない入力由来
+ * スカラとして扱う既存経路（eqByVal が false を返す具体スカラ対タプルと
+ * 同じ結論）でのみ 'indet' を 'diff' へ読み替える。タプル同士・スカラ
+ * 同士・相関つき UNK は対象外（従来の 'indet' を維持） */
+Interp.prototype.plainShapeDisjoint171 = function (x, y) {
+  const tupVsAtom171 = (t, a) => isTuple(t) && isUnk(a) && this.plainUnkElem96(a);
+  return tupVsAtom171(x, y) || tupVsAtom171(y, x);
 };
 /* バッチ95（R33-09 是正）：集合の基数未確定が「単一素 UNK 原子と具体値の
  * 等値」に帰着する1ペアだけから生じている場合、その帰着を返す。
@@ -11970,6 +12892,645 @@ Interp.prototype.setEqAtomCond99 = function (l, r, line) {
   if (isUnk(unR[0]) && this.plainUnkElem96(unR[0]) && !isUnk(unL[0])) return { atom: unR[0], conc: unL[0] };
   return null;
 };
+/* バッチ111（SURV-LEN 是正）：基数の未確定性がちょうど1組のキー／要素対
+ * の等値だけに帰着する形（他の全対は 'diff' 確定、'same' 対なし）では、
+ * 基数は {dedup = n-1（その対が一致）, full = n（不一致）} の2値であり、
+ * 一致の成否はその対 (a, b) の等値そのものである。この帰着を注記として
+ * 返し、len 消費者が二項等値関係として相関を保持できるようにする。
+ * setCardSym95（原子×具体値）と違い、対の両辺が未確定値でもよい */
+Interp.prototype.cardRel111 = function (items, line) {
+  if (!items || items.length < 2) return null;
+  let found = null, indet = 0;
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    if (items[i] === items[j]) return null;
+    if (!this.hasIndetDeep(items[i]) && !this.hasIndetDeep(items[j])) continue;
+    const rel = this.cardPairRel98(items[i], items[j], line);
+    if (rel === 'same') return null;
+    if (rel === 'indet') { indet++; found = [items[i], items[j]]; }
+  }
+  if (indet !== 1 || !found) return null;
+  return { a: found[0], b: found[1], full: items.length, dedup: items.length - 1 };
+};
+
+/* バッチ117（RG-1567 M25変種の是正＋M24 再挑戦）：基数の分割格子注記。
+ * 要素／キー辺が最大4個の担体について、辺の等値分割（RGS 分割）ごとに
+ * 基数を厳密に数え、実現可能な分割とその基数の表を返す。実現可能性は
+ * relSide111 の有限ドメイン（ブロック内の共通部分が空でないこと＋相異なる
+ * ブロックへの相異なる代表値の割当て可能性）で判定し、有限でない辺は
+ * 開いた可能性として保守的に扱う（落とさない）。drop 辺（discard／remove／
+ * del／pop で消える値）は、その辺を含むブロックごと要素を除いた基数を
+ * 数える。drop='hard'（remove／del／pop の成功が前提）の辺は、要素辺の
+ * 少なくとも1つと同じブロックに入る分割だけを残す（成功条件そのもの）。
+ * shift は pop() のような「要素数だけが1減る」変更の補正である */
+Interp.prototype.lenParts117 = function (entries, shift, line, opt121) {
+  if (!entries) return null;
+  /* バッチ121（RG-1575 是正）：opt121.mode121（'iu117'／'sdu117'）は
+   * *_update 後の基数の数え方を指定する。引数由来の辺（oA）・両由来の辺
+   * （oB：*_update 後の add で無条件に存在する値）を持ち、ブロックの
+   * 数え方を「担体辺と引数辺の両方を含む場合だけ（iu）」「ちょうど
+   * 一方だけの場合だけ（sdu）」へ切り替える。opt121.maxSides は辺数
+   * 上限の上書き（集合 len 経路の *_update 全引数形は辺6まで要る） */
+  const mode121 = opt121 && opt121.mode121 ? opt121.mode121 : null;
+  const maxSides121 = opt121 && opt121.maxSides ? opt121.maxSides : 4;
+  const kept = [];
+  for (const e117 of entries) {
+    if (!e117 || e117.v === undefined || e117.v === null) return null;
+    if (isDict(e117.v) || isSet(e117.v) || isList(e117.v) || isTuple(e117.v) || isFrozenSet(e117.v)) return null;
+    if (isUnk(e117.v) && (e117.v.__unkDictSnapshot || e117.v.__cwDicts || e117.v.__relayElems || e117.v.__cwVals || e117.v.__cwWorldLists)) return null;
+    const eBit121 = !e117.drop && (!e117.oA || e117.oB);
+    const aBit121 = !e117.drop && (e117.oA || e117.oB);
+    const a2Bit121 = !e117.drop && (e117.oA2 || e117.oB);
+    let merged = null;
+    for (const k117 of kept) {
+      if (k117.v === e117.v) { merged = k117; break; }
+    }
+    if (!merged) {
+      for (const k117 of kept) {
+        if (this.cardPairRel98(k117.v, e117.v, line) === 'same') { merged = k117; break; }
+      }
+    }
+    if (merged) {
+      if (eBit121) merged.hasE121 = true;
+      if (aBit121) merged.hasA121 = true;
+      if (a2Bit121) merged.hasA2_121 = true;
+      /* バッチ121 是正追加：両由来フラグ（oB121）と、drop の取り消し
+       * 記録（undropOf121：drop 後に未確定のまま再追加された値）は統合
+       * 先の辺へ引き継ぐ */
+      if (e117.oB) merged.oB121 = true;
+      if (e117.undropOf121) { merged.undropOf121 = [...(merged.undropOf121 || []), ...e117.undropOf121]; }
+      /* バッチ117 自己是正：drop 辺が要素辺そのものへ統合される形
+       * （remove(x) で x が要素本人）は、その辺自身が削除ヒットである
+       * ため selfHit117 を立て、hard の「ブロック内に要素辺が必要」
+       * 検査から外す。従来は x≠u の分割まで落として基数を 0 に誤確定
+       * していた（列挙測定 removeAtom 家族で検出） */
+      if (e117.drop && !merged.drop) { merged.drop = e117.drop; merged.selfHit117 = true; }
+      else if (e117.drop === 'hard') merged.drop = 'hard';
+      else if (e117.drop === 'post' && merged.drop !== 'hard') merged.drop = 'post';
+      continue;
+    }
+    kept.push({ v: e117.v, drop: e117.drop || null, hasE121: eBit121, hasA121: aBit121, hasA2_121: a2Bit121, oB121: !!e117.oB, undropOf121: e117.undropOf121 ? e117.undropOf121.slice() : null });
+  }
+  const n117 = kept.length;
+  if (n117 > maxSides121) return null;
+  const sideKeys117 = kept.map((k117) => this.relSideKey113(k117.v));
+  if (sideKeys117.some((k117) => k117 === null)) return null;
+  if (new Set(sideKeys117).size !== sideKeys117.length) return null;
+  const diff117 = [];
+  for (let i = 0; i < n117; i++) { diff117.push([]); for (let j = 0; j < n117; j++) {
+    if (i === j) { diff117[i].push(false); continue; }
+    const rel117 = this.cardPairRel98(kept[i].v, kept[j].v, line);
+    if (rel117 === 'same') return null;
+    diff117[i].push(rel117 === 'diff');
+  } }
+  const fin117 = kept.map((k117) => { const ab117 = this.relSide111(k117.v); return ab117 && ab117.finite ? ab117.finite : null; });
+  const parts117 = [];
+  const asg117 = new Array(n117).fill(0);
+  const rec117 = (idx117, nblocks117) => {
+    if (idx117 === n117) {
+      const blocks117 = new Map();
+      for (let i = 0; i < n117; i++) { if (!blocks117.has(asg117[i])) blocks117.set(asg117[i], []); blocks117.get(asg117[i]).push(i); }
+      for (let i = 0; i < n117; i++) for (let j = i + 1; j < n117; j++) if (diff117[i][j] && asg117[i] === asg117[j]) return;
+      const doms117 = [];
+      for (const mem117 of blocks117.values()) {
+        let dom117 = null;
+        for (const mi117 of mem117) if (fin117[mi117]) { dom117 = dom117 === null ? new Set(fin117[mi117]) : new Set([...dom117].filter((x117) => fin117[mi117].has(x117))); }
+        if (dom117 !== null && dom117.size === 0) return;
+        doms117.push(dom117);
+      }
+      const finiteBlocks117 = doms117.filter((d117) => d117 !== null);
+      const assign117 = (bi117, used117) => {
+        if (bi117 === finiteBlocks117.length) return true;
+        for (const v117 of finiteBlocks117[bi117]) if (!used117.has(v117)) { used117.add(v117); if (assign117(bi117 + 1, used117)) return true; used117.delete(v117); }
+        return false;
+      };
+      if (!assign117(0, new Set())) return;
+      for (let i = 0; i < n117; i++) if (kept[i].drop === 'hard' && !kept[i].selfHit117) {
+        const b117 = asg117[i];
+        let hit117 = false;
+        for (let j = 0; j < n117; j++) if (!kept[j].drop && asg117[j] === b117) hit117 = true;
+        if (!hit117) return;
+      }
+      let card117 = 0;
+      for (const mem117 of blocks117.values()) {
+        /* バッチ121 是正追加：drop 辺を含むブロックの数え方。
+         * - drop 後に未確定のまま再追加された値（undropOf121）を含む
+         *   ブロックでは、その drop は取り消されている（hard 以外）。
+         * - モード設定後の drop（'post'）は反転後の削除であり常に勝つ。
+         * - sdu117 では、モード設定前の drop は「反転前の担体にその値が
+         *   無い」ことだけを意味し、存在は引数由来かどうかで決まる
+         *   （担体由来は drop で消える）。iu117／モデルレスでは従来
+         *   どおり drop を含むブロックは数えない */
+        const dropMems121 = mem117.filter((mi117) => kept[mi117].drop);
+        const liveDrops121 = dropMems121.filter((mi117) => !(kept[mi117].drop !== 'hard' && mem117.some((mj117) => (kept[mj117].undropOf121 || []).some((d121) => d121 === kept[mi117].v || this.cardPairRel98(d121, kept[mi117].v, line) === 'same'))));
+        if (liveDrops121.some((mi117) => kept[mi117].drop === 'post')) continue;
+        if (mem117.some((mi117) => kept[mi117].oB121)) { card117++; continue; }
+        if (mode121) {
+          let hasE121 = false, hasA121 = false, hasA2_121 = false;
+          for (const mi117 of mem117) { if (kept[mi117].hasE121) hasE121 = true; if (kept[mi117].hasA121) hasA121 = true; if (kept[mi117].hasA2_121) hasA2_121 = true; }
+          if (mode121 === 'sdu117') { if ((hasE121 && !liveDrops121.length) !== hasA121) card117++; }
+          else if (mode121 === 'iuSdu121') { if (((hasE121 && !liveDrops121.length && hasA121)) !== hasA2_121) card117++; }
+          else if (!liveDrops121.length && hasE121 && hasA121) card117++;
+          continue;
+        }
+        if (!liveDrops121.length) card117++;
+      }
+      card117 += shift || 0;
+      if (card117 < 0) return;
+      parts117.push({ id: asg117.join(','), asg: asg117.slice(), card: card117 });
+      return;
+    }
+    for (let b117 = 0; b117 <= nblocks117; b117++) {
+      asg117[idx117] = b117;
+      rec117(idx117 + 1, Math.max(nblocks117, b117 + 1));
+    }
+  };
+  rec117(0, 0);
+  if (!parts117.length) return null;
+  return { sides: kept.map((k117) => k117.v), sideKeys: sideKeys117, parts: parts117, group: sideKeys117.join(';') };
+};
+/* バッチ117：lenParts117 の結果から len() の戻り値を作る。基数が全分割で
+ * 一致すれば具体値、そうでなければ格子注記つき未確定を返す */
+Interp.prototype.lenGenValue117 = function (entries, shift, line, opt121) {
+  const info117 = this.lenParts117(entries, shift, line, opt121);
+  if (!info117) return undefined;
+  const cards117 = new Set(info117.parts.map((pt117) => pt117.card));
+  if (cards117.size === 1) return NUM(info117.parts[0].card, false);
+  const u117 = UNK();
+  u117.__symLenGen117 = info117;
+  return u117;
+};
+/* バッチ121（RG-1575 是正）：__relayEff117 の現在状態から格子エントリと
+ * 数え方オプションを組み立てる。引数由来の辺（aSides121）は oA、
+ * *_update 後の add で無条件に存在する値（postElems121）は oB（両由来）
+ * として渡す。辺数上限は *_update の全引数形（三角形担体3辺＋引数
+ * 4辺）に合わせて7とする */
+Interp.prototype.effEntries121 = function (eff121) {
+  const undropFor121 = (v121) => {
+    const ds121 = (eff121.undrops121 || []).filter((p121) => p121.v === v121 || this.cardPairRel98(p121.v, v121, 0) === 'same').map((p121) => p121.d);
+    return ds121.length ? ds121 : undefined;
+  };
+  const alsoPost121 = (v121) => (eff121.alsoPost121 || []).some((s121) => s121 === v121 || this.cardPairRel98(s121, v121, 0) === 'same');
+  return {
+    entries: [...eff121.elems.map((v121) => ({ v: v121, drop: null, oB: alsoPost121(v121) || undefined, undropOf121: undropFor121(v121) })),
+      ...(eff121.aSides121 || []).map((v121) => ({ v: v121, drop: null, oA: true, oB: alsoPost121(v121) || undefined, undropOf121: undropFor121(v121) })),
+      ...(eff121.aSidesB121 || []).map((v121) => ({ v: v121, drop: null, oA2: true, oB: alsoPost121(v121) || undefined, undropOf121: undropFor121(v121) })),
+      ...(eff121.postElems121 || []).map((v121) => ({ v: v121, drop: null, oB: true, undropOf121: undropFor121(v121) })),
+      ...eff121.drops.map((d121, idx121) => ({ v: d121.v, drop: d121.hard ? 'hard' : (eff121.mode121 && idx121 >= (eff121.modeDropBase121 || 0) ? 'post' : 'soft') }))],
+    opt: { maxSides: 7, mode121: eff121.mode121 || null },
+  };
+};
+/* バッチ117：削除成功の立脚制約の登録。del／dict.pop／set.remove の成功
+ * パスでは「削除キーが削除前の要素／キーのいずれかと一致した」ことが
+ * 成立している。この事実を格子の許可集合として relGen117 へ登録し、
+ * 削除前の観測（第1の len 述語等）との合同検証に届ける。削除キーが既存
+ * 辺と 'same' 確定の場合（成否が世界依存でない）や、どの辺とも未確定で
+ * ない場合は登録しない */
+Interp.prototype.regStand117 = function (sides, k) {
+  if (!this.pathCtx) return;
+  if (!sides || sides.length < 1 || sides.length > 3) return;
+  let indet117 = false;
+  for (const s117 of sides) {
+    const rel117 = this.elemRelDet(k, s117, 0);
+    if (rel117 === 'same') return;
+    if (rel117 === 'indet') indet117 = true;
+  }
+  if (!indet117) return;
+  const info117 = this.lenParts117([...sides.map((v117) => ({ v: v117, drop: null })), { v: k, drop: null }], 0, 0);
+  if (!info117 || info117.sides.length !== sides.length + 1) return;
+  const cards117 = new Set(info117.parts.map((pt117) => pt117.card));
+  if (cards117.size === 1 && info117.parts.length === 1) return;
+  const kIdx117 = info117.sides.length - 1;
+  const allowed117 = info117.parts.filter((pt117) => pt117.asg.some((b117, i117) => i117 !== kIdx117 && b117 === pt117.asg[kIdx117])).map((pt117) => pt117.id);
+  if (!allowed117.length || allowed117.length === info117.parts.length) return;
+  (this.relGen117 = this.relGen117 || []).push({ group: info117.group, sides: info117.sides, sideKeys: info117.sideKeys, parts: info117.parts, allowed: new Set(allowed117) });
+  /* バッチ117：登録の時点で既存の対制約と両立しないパスは、その後に
+   * 分岐点が無くても（第2述語が具体 BOOL に折れる形）落とせるよう、
+   * 登録直後に検証する（pvConsFilterAsgs が実行途中で
+   * Flow('infeasible') を投げる先例と同じ作法） */
+  this.validateRelCons111();
+};
+/* バッチ117：dict の現在キー列＋削除記録から格子注記を作る（既存の
+ * Rel111／Amb113／Multi115／DelRel115／DelMulti115 が全て届かない場合の
+ * 受け皿。M24 の三角形キー集合 {x,u,w} が主対象）。副次記録（__collat105）
+ * や再追加記録がある dict、cw 担体は対象外とする。削除記録の主キーは
+ * drop='hard' 辺（削除成功が前提）として数える。削除記録が無く変更曖昧
+ * キーが1つだけ格納キーに残っていない形は dictDelMulti115 の先例に倣い
+ * そのキーを drop='hard' 辺とする（pop の成否分岐で記録が残らない形） */
+Interp.prototype.dictGen117 = function (d, line) {
+  if (!isDict(d) || d.__cwDicts) return undefined;
+  const recs117 = d.__delKeys98 || [];
+  if (recs117.some((r117) => r117.__reAdd103 || r117.__collat105 !== undefined)) return undefined;
+  const keys117 = [...d.__dict.values()].map((e117) => e117.k);
+  /* バッチ117 自己是正2：削除記録が主記録1件だけで、削除後の追加が
+   * 無い（現在エントリが全て rec.ents に含まれる）形は、削除前のキー列
+   * （rec.ents）を要素辺とし、削除キーを hard drop 辺とする格子で数える。
+   * 現在キー列＋drop で数える従来形は、同一性ヒットで実際に除去された
+   * キー（del d[x] 等）について「削除キーは残存キーのいずれかと一致
+   * した」という誤った成功条件になり、x≠u 世界を落として基数を 0 に
+   * 誤確定していた（列挙測定 delAtom／popAtom 家族で検出） */
+  if (recs117.length === 1) {
+    const rec117 = recs117[0];
+    /* バッチ117 自己是正6：成否分岐の削除記録でも、同一キーがこのパスで
+     * 既に削除済みなら2段目削除の成功パスは到達不能であり、格子を作らない */
+    if (rec117.__forkRec117 && this.delHistCount117(rec117.k) >= 2) return undefined;
+    const curEnts117 = [...d.__dict.values()];
+    if (curEnts117.every((e117) => rec117.ents.has(e117))) {
+      const entries117 = [...rec117.ents.keys()].map((e117) => ({ v: e117.k, drop: null }));
+      /* バッチ117 自己是正3：記録の種類で ents の意味が違う。成否分岐の
+       * 成功側で作られた記録（__forkDel103）は削除前のキー列を保持する
+       * ため削除キーは drop 辺だけでよいが、同一性ヒットで実際に除去
+       * された後に作られた記録の ents は削除後のキー列であり、削除キー
+       * 自身を要素辺として復元しなければ x≠u 世界が落ちる */
+      if (!rec117.__forkRec117 && !entries117.some((e117) => e117.v === rec117.k || this.cardPairRel98(e117.v, rec117.k, line) === 'same')) entries117.push({ v: rec117.k, drop: null });
+      entries117.push({ v: rec117.k, drop: 'hard' });
+      if (entries117.length >= 2) return this.lenGenValue117(entries117, 0, line);
+    }
+    return undefined;
+  }
+  if (recs117.length > 1) return undefined;
+  const entries117 = keys117.map((k117) => ({ v: k117, drop: null }));
+  if (!recs117.length) {
+    /* バッチ117 自己是正5：__mutAmb96Keys は pop の成否分岐より前に積ま
+     * れるため失敗パス（except 捕捉で実行が続く形）にも残り、それを根拠
+     * に drop を作ると失敗パスの len を誤確定する（afuzz の try/except
+     * pop 形で喪失として検出）。分岐成功は popfork99 成功側でだけ記録
+     * される __popGen117 を根拠とし、同一性ヒット（分岐なし・失敗パス
+     * 自体が存在しない）は __lastDel97 を根拠とする */
+    const pg117 = (d.__popGen117 && this.delHistCount117(d.__popGen117.k) < 2) ? d.__popGen117 : null;
+    if (pg117 && pg117.keys.length === keys117.length && pg117.keys.every((k117) => keys117.some((k2117) => k2117 === k117 || this.cardPairRel98(k2117, k117, line) === 'same')) && !keys117.some((k117) => k117 === pg117.k || this.cardPairRel98(k117, pg117.k, line) === 'same')) {
+      for (const k117 of pg117.keys) if (!entries117.some((e117) => e117.v === k117)) entries117.push({ v: k117, drop: null });
+      entries117.push({ v: pg117.k, drop: 'hard' });
+    } else {
+      const mut117 = d.__mutAmb96Keys || [];
+      if (mut117.length === 1 && !keys117.some((k117) => k117 === mut117[0] || this.cardPairRel98(k117, mut117[0], line) === 'same')) {
+        const ld117 = d.__lastDel97;
+        const kid117 = dictKeyId(mut117[0]);
+        if (ld117 && kid117 !== null && ld117.id === kid117 && ld117.ver === (d.__mutVer97 || 0)) { entries117.push({ v: mut117[0], drop: null }); entries117.push({ v: mut117[0], drop: 'hard' }); }
+      }
+    }
+  }
+  if (entries117.length < 2) return undefined;
+  if (!entries117.some((e117) => e117.drop) && !recs117.length) {
+    /* 削除の絡まない通常キーは、未確定対が2組以上ある場合（格子が要る
+     * 場合）に限る。未確定対が1組以下なら既存注記系の担当であり、ここ
+     * では何もしない（従来挙動の保持） */
+    let indet117 = 0;
+    for (let i = 0; i < keys117.length; i++) for (let j = i + 1; j < keys117.length; j++) {
+      if (keys117[i] !== keys117[j] && this.cardPairRel98(keys117[i], keys117[j], line) === 'indet') indet117++;
+    }
+    if (indet117 < 2) return undefined;
+  }
+  return this.lenGenValue117(entries117, 0, line);
+};
+/* バッチ117：中継集合への変更系メソッドの効果を要素列レベルで追跡する
+ * （__relayEff117）。要素列へ反映されない変更経路（add 等）でも、変更後の
+ * 実要素列は「元の要素列＋追加辺／drop 辺／個数補正」で厳密に表せる。
+ * バッチ121（RG-1575 是正）：*_update 系も追跡する。difference_update は
+ * 引数辺を drop 辺として積む（drop のブロック意味論がそのまま厳密）。
+ * intersection_update／symmetric_difference_update は引数辺を aSides121
+ * として保持し、lenParts117 の数え方（mode121）で基数を数える。代数で
+ * 厳密に表せない合成（pop 後・remove 保留中・*_update の重ね掛け等）は
+ * unknown として従来挙動へ倒す */
+Interp.prototype.relayEffMut117 = function (obj, name, args) {
+  let eff117 = obj.__relayEff117;
+  if (!eff117) {
+    const re117 = relayElemsOf(obj);
+    if (!re117) return;
+    eff117 = obj.__relayEff117 = { elems: re117.slice(), drops: [], shift: 0, unknown: false, mode121: null, aSides121: [], aSidesB121: [], postElems121: [], alsoPost121: [], undrops121: [], modeDropBase121: 0 };
+  }
+  if (eff117.unknown) return;
+  if (name === 'add') { if (args.length) this.effAddOne121(eff117, args[0]); return; }
+  if (name === 'update') {
+    for (const a117 of args) {
+      const elems117 = this.relayArgElems121(a117);
+      if (!elems117) { eff117.unknown = true; return; }
+      for (const v117 of elems117) { this.effAddOne121(eff117, v117); if (eff117.unknown) return; }
+    }
+    return;
+  }
+  if (name === 'discard') { if (args.length) this.effDropPush121(eff117, args[0], false); return; }
+  if (name === 'remove') {
+    /* バッチ117 自己是正5：remove の drop は成功が確定してから登録する。
+     * callMethod 入口で登録すると、KeyError 失敗パス（except で捕捉され
+     * 実行が続く形）でも drop が残り、変更されていない集合の len を
+     * 誤確定する。ここでは引数だけを pendingRemove117 として保持し、
+     * 要素列ハンドラの成功出口（relayEffDrop117）で登録する */
+    if (args.length) eff117.pendingRemove117 = args[0];
+    return;
+  }
+  if (name === 'pop') { eff117.shift -= 1; return; }
+  if (name === 'clear') { eff117.elems = []; eff117.drops = []; eff117.shift = 0; eff117.mode121 = null; eff117.aSides121 = []; eff117.aSidesB121 = []; eff117.postElems121 = []; eff117.alsoPost121 = []; eff117.undrops121 = []; eff117.modeDropBase121 = 0; return; }
+  if (name === 'difference_update' || name === 'intersection_update' || name === 'symmetric_difference_update') { this.relayEffUpd121(eff117, name, args); return; }
+  eff117.unknown = true;
+};
+/* バッチ121（RG-1575 是正）：変更引数（集合・中継集合・リスト・タプル・
+ * 平 dict）の要素列を取り出す。取り出せない形は null（呼び出し側で
+ * unknown へ倒す） */
+Interp.prototype.relayArgElems121 = function (a121) {
+  if (isSet(a121) || isFrozenSet(a121)) return Array.isArray(a121.__set) ? a121.__set.slice() : null;
+  const re121 = relayElemsOf(a121);
+  if (re121) return re121.slice();
+  if (isList(a121)) return a121.__list.slice();
+  if (isTuple(a121)) return a121.__tuple.slice();
+  if (isDict(a121) && !a121.__instance && !a121.__ucls) return [...a121.__dict.values()].map((e121) => e121.k);
+  return null;
+};
+/* バッチ121（RG-1575 是正）：要素1個の追加を __relayEff117 へ反映する。
+ * 削除（drop 辺）の後に同じ値が再追加された場合、その値は無条件に存在
+ * するため対応する drop を取り消す（discard→add 等の系列合成でも基数が
+ * 厳密になる）。drop と未確定な値の再追加は、一致する分割でのみ drop が
+ * 取り消されるため、対（undrops121）として記録し lenParts117 側で
+ * ブロック単位に解決する。intersection_update 後（mode121='iu117'）の
+ * 追加は担体／引数の所属に依らず存在するため両由来（postElems121）と
+ * して積む。symmetric_difference_update 後（'sdu117'）の追加も同様に
+ * 無条件に存在する：既存辺と一致する値はその辺を両由来として印し
+ * （alsoPost121）、新しい値は postElems121 へ積む（追加された値の
+ * ブロックは分割格子側で常に数えるため、辺との未確定な衝突は障壁に
+ * ならない） */
+Interp.prototype.effAddOne121 = function (eff121, v121) {
+  for (let i121 = eff121.drops.length - 1; i121 >= 0; i121--) {
+    if (eff121.drops[i121].v === v121 || this.cardPairRel98(eff121.drops[i121].v, v121, 0) === 'same') eff121.drops.splice(i121, 1);
+  }
+  for (const d121 of eff121.drops) {
+    if (this.cardPairRel98(d121.v, v121, 0) === 'indet' && !(eff121.undrops121 || []).some((p121) => p121.v === v121 && p121.d === d121.v)) (eff121.undrops121 = eff121.undrops121 || []).push({ v: v121, d: d121.v });
+  }
+  if (eff121.mode121 === 'iu117' || eff121.mode121 === 'iuSdu121') { eff121.postElems121.push(v121); return; }
+  if (eff121.mode121 === 'sdu117') {
+    const sides121 = [...eff121.elems, ...(eff121.aSides121 || []), ...(eff121.postElems121 || [])];
+    if (sides121.some((s121) => s121 === v121 || this.cardPairRel98(s121, v121, 0) === 'same')) { (eff121.alsoPost121 = eff121.alsoPost121 || []).push(v121); return; }
+    eff121.postElems121.push(v121); return;
+  }
+  eff121.elems.push(v121);
+};
+/* バッチ121 是正追加：drop 辺の登録。同じ値への drop が再び登録された
+ * 場合、その値についての再追加による取り消し記録（undrops121）は
+ * 新しい drop に supersede されるため破棄する（DU→add→DU の系列で
+ * 取り消しが誤って残存しないように） */
+Interp.prototype.effDropPush121 = function (eff121, v121, hard121) {
+  eff121.drops.push({ v: v121, hard: hard121 });
+  if (eff121.undrops121) eff121.undrops121 = eff121.undrops121.filter((p121) => !(p121.d === v121 || this.cardPairRel98(p121.d, v121, 0) === 'same'));
+};
+/* バッチ121（RG-1575 是正）：*_update 系の効果を __relayEff117 へ反映
+ * する。difference_update は引数辺を drop 辺として積む（複数引数・先行
+ * する discard／remove の drop とも合成でき、モード設定後は恒等式で
+ * 引数辺側へ畳む）。intersection_update は単一引数・mode 未設定の場合に追跡するほか、
+ * iu117 設定後の重ね掛けは引数辺同士の共通部分へ畳む（辺同士の関係が
+ * 全て確定している場合だけ）。symmetric_difference_update は単一引数・
+ * mode 未設定の場合に追跡する（先行する drop は SDU で反転する側として
+ * 格子側で解決する）ほか、sdu117 設定後の重ね掛けは引数辺同士の対称差
+ * へ畳む（同じく関係が全て確定している場合だけ）。それ以外（pop 後の
+ * shift 残り、remove 保留中、iu と sdu の重ね掛け）は unknown へ倒す */
+Interp.prototype.relayEffUpd121 = function (eff121, name, args) {
+  if (eff121.pendingRemove117 !== undefined || eff121.shift !== 0) { eff121.unknown = true; return; }
+  const lists121 = [];
+  for (const a121 of args) { const els121 = this.relayArgElems121(a121); if (!els121) { eff121.unknown = true; return; } lists121.push(els121); }
+  if (name === 'difference_update') {
+    if (eff121.mode121) {
+      /* モード設定後の difference_update は恒等式 (t △ A) \ D =
+       * (t \ D) △ (A \ D)／(t ∩ A) \ D = t ∩ (A \ D) により、引数辺
+       * 側から D と一致する辺を取り除いた上で drop として積む形へ
+       * 畳む。D の値と未確定な引数辺／追加辺がある場合は畳めない */
+      for (const els121 of lists121) for (const dv121 of els121) {
+        for (const s121 of [...eff121.aSides121, ...(eff121.aSidesB121 || []), ...(eff121.postElems121 || [])]) {
+          if (this.cardPairRel98(s121, dv121, 0) === 'indet') { eff121.unknown = true; return; }
+        }
+        eff121.aSides121 = eff121.aSides121.filter((s121) => !(s121 === dv121 || this.cardPairRel98(s121, dv121, 0) === 'same'));
+        eff121.aSidesB121 = (eff121.aSidesB121 || []).filter((s121) => !(s121 === dv121 || this.cardPairRel98(s121, dv121, 0) === 'same'));
+        eff121.postElems121 = (eff121.postElems121 || []).filter((s121) => !(s121 === dv121 || this.cardPairRel98(s121, dv121, 0) === 'same'));
+      }
+    }
+    for (const els121 of lists121) for (const v121 of els121) this.effDropPush121(eff121, v121, false);
+    return;
+  }
+  if (name === 'intersection_update') {
+    if (args.length !== 1) { eff121.unknown = true; return; }
+    if (!eff121.mode121) { eff121.mode121 = 'iu117'; eff121.aSides121 = lists121[0].slice(); eff121.modeDropBase121 = eff121.drops.length; return; }
+    if (eff121.mode121 !== 'iu117') { eff121.unknown = true; return; }
+    const merged121 = [];
+    for (const s121 of [...eff121.aSides121, ...lists121[0]]) {
+      let hasSame121 = false;
+      for (const o121 of (eff121.aSides121.includes(s121) ? lists121[0] : eff121.aSides121)) {
+        const rel121 = s121 === o121 ? 'same' : this.cardPairRel98(s121, o121, 0);
+        if (rel121 === 'indet') { eff121.unknown = true; return; }
+        if (rel121 === 'same') hasSame121 = true;
+      }
+      if (hasSame121 && !merged121.some((m121) => m121 === s121 || this.cardPairRel98(m121, s121, 0) === 'same')) merged121.push(s121);
+    }
+    eff121.aSides121 = merged121;
+    return;
+  }
+  if (name === 'symmetric_difference_update') {
+    if (args.length !== 1) { eff121.unknown = true; return; }
+    if (!eff121.mode121) { eff121.mode121 = 'sdu117'; eff121.aSides121 = lists121[0].slice(); eff121.modeDropBase121 = eff121.drops.length; return; }
+    if (eff121.mode121 === 'iu117') {
+      /* バッチ121 是正追加：intersection_update の直後の
+       * symmetric_difference_update は、値ごとの存在が
+       * (担体 ∧ 引数1) ⊕ 引数2 とブロック単位の式で書けるため、
+       * 第2引数辺（aSidesB121）と mode121='iuSdu121' で追跡する。
+       * IU と SDU の間に drop が積まれた形は式が崩れるため対象外 */
+      if (eff121.drops.length !== (eff121.modeDropBase121 || 0)) { eff121.unknown = true; return; }
+      eff121.mode121 = 'iuSdu121'; eff121.aSidesB121 = lists121[0].slice();
+      return;
+    }
+    if (eff121.mode121 !== 'sdu117') { eff121.unknown = true; return; }
+    if (eff121.mode121 !== 'sdu117') { eff121.unknown = true; return; }
+    const out121 = [];
+    for (const s121 of [...eff121.aSides121, ...lists121[0]]) {
+      let hasSame121 = false;
+      for (const o121 of (eff121.aSides121.includes(s121) ? lists121[0] : eff121.aSides121)) {
+        const rel121 = s121 === o121 ? 'same' : this.cardPairRel98(s121, o121, 0);
+        if (rel121 === 'indet') { eff121.unknown = true; return; }
+        if (rel121 === 'same') hasSame121 = true;
+      }
+      if (!hasSame121 && !out121.some((m121) => m121 === s121 || this.cardPairRel98(m121, s121, 0) === 'same')) out121.push(s121);
+    }
+    eff121.aSides121 = out121;
+    return;
+  }
+  eff121.unknown = true;
+};
+/* バッチ117 自己是正5：中継集合 remove の成功出口から呼ばれる drop 登録。
+ * 立脚制約（regStand117）も成功確定後にだけ登録する */
+Interp.prototype.relayEffDrop117 = function (obj) {
+  const eff117 = obj.__relayEff117;
+  if (!eff117 || eff117.unknown || eff117.pendingRemove117 === undefined) return;
+  const arg117 = eff117.pendingRemove117;
+  delete eff117.pendingRemove117;
+  this.regStand117(eff117.elems.slice(), arg117);
+  this.effDropPush121(eff117, arg117, true);
+};
+Interp.prototype.dictCardRel111 = function (d, line) {
+  if (!isDict(d) || d.__atomAmb || d.__cwDicts || d.__unkDictSnapshot) return null;
+  const keys = [...d.__dict.values()].map((e) => e.k);
+  return this.cardRel111(keys, line);
+};
+/* バッチ113（RG-1543 是正）：__atomAmb つき dict の基数関係注記。
+ * dictCardRel111 は __atomAmb を一律に対象外とするが、atomAmb の発生源が
+ * キー同士の衝突可能性（'maybe'）だけであり、変更・削除由来の曖昧さの
+ * 標識（__mutAmb96Keys／__wrAmb98Keys／__delKeys98／削除曖昧さ判定）が
+ * 一切無い dict では、格納エントリの存在は全世界で確定しており、基数の
+ * 未確定性は格納キー対の等値だけに帰着する。その場合に限り cardRel111
+ * の対分析（indet 対ちょうど1組・'same' 対なし・他は全て 'diff' 確定）
+ * を適用し、証明できる場合だけ関係注記を返す。標識が1つでもあれば
+ * 従来どおり対象外（未確定のまま）とする */
+Interp.prototype.dictCardRelAmb113 = function (d, line) {
+  if (!isDict(d) || !d.__atomAmb || d.__cwDicts || d.__unkDictSnapshot) return null;
+  if (d.__mutAmb96Keys && d.__mutAmb96Keys.length) return null;
+  if (d.__wrAmb98Keys && d.__wrAmb98Keys.length && !d.__wrAmb98Keys.every((wk115) => (d.__wrIdent115 || []).includes(wk115))) return null;
+  if (d.__delKeys98 && d.__delKeys98.length) return null;
+  if (this.dictLenAmbByDel98(d, line)) return null;
+  const keys = [...d.__dict.values()].map((e) => e.k);
+  return this.cardRel111(keys, line);
+};
+/* バッチ115（RG-1555 是正）：星型の複数キー対へ帰着する基数注記。格納キー
+ * の未確定対がちょうど「共通の中心キー s と、互いに 'diff' 確定の端点
+ * e1..ek」の星型（k>=2）をなし、他の全対が 'diff' 確定の場合、衝突は
+ * 高々1つしか同時に起きない（s==ei かつ s==ej なら ei==ej となり 'diff'
+ * に反する）ため、基数は {full-1（いずれかの対が一致）, full（全対が
+ * 不一致）} の2値になる。この帰着を注記として返す。変更・削除由来の
+ * 曖昧さで格納エントリ集合の忠実性が証明できない dict は対象外とする
+ * （dictCardRelAmb113 と同じ作法。書込み曖昧記録は、同一キーへの書込み
+ * ＝エントリ集合不変、または現在も格納キーとして残るキーへの書込み
+ * ＝格納済みエントリとして数えられる分だけを許す） */
+Interp.prototype.dictCardMulti115 = function (d, line) {
+  if (!isDict(d) || d.__cwDicts || d.__unkDictSnapshot) return null;
+  if (d.__delKeys98 && d.__delKeys98.length) return null;
+  if (this.dictLenAmbByDel98(d, line)) return null;
+  if (d.__sdAmb98 && d.__sdAmb98.length) return null;
+  const keys = [...d.__dict.values()].map((e) => e.k);
+  if (keys.length < 3) return null;
+  /* 書込み／変更の曖昧記録は、そのキーが現在も格納キーとして残っている
+   * 分（挿入系の衝突記録＝書いたキーは格納エントリとして数えられる）に
+   * 限り基数の根拠から外す。削除系の記録キーは格納キーに残らないため
+   * 従来どおり対象外になる */
+  const accounted115 = (wk115) => (d.__wrIdent115 || []).includes(wk115) || keys.some((k115) => k115 === wk115 || (dictKeyId(k115) !== null && dictKeyId(wk115) !== null && dictKeyId(k115) === dictKeyId(wk115)));
+  if (d.__wrAmb98Keys && d.__wrAmb98Keys.length && !d.__wrAmb98Keys.every(accounted115)) return null;
+  if (d.__mutAmb96Keys && d.__mutAmb96Keys.length && !d.__mutAmb96Keys.every(accounted115)) return null;
+  const indetPairs115 = [];
+  for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+    if (keys[i] === keys[j]) return null;
+    if (!this.hasIndetDeep(keys[i]) && !this.hasIndetDeep(keys[j])) continue;
+    const rel = this.cardPairRel98(keys[i], keys[j], line);
+    if (rel === 'indet') indetPairs115.push([keys[i], keys[j]]);
+    else if (rel !== 'diff') return null;
+  }
+  if (indetPairs115.length < 2) return null;
+  let s115 = null;
+  for (const cand115 of [indetPairs115[0][0], indetPairs115[0][1]]) if (indetPairs115.every((pr115) => pr115[0] === cand115 || pr115[1] === cand115)) { s115 = cand115; break; }
+  if (s115 === null) return null;
+  const ends115 = indetPairs115.map((pr115) => (pr115[0] === s115 ? pr115[1] : pr115[0]));
+  if (new Set(ends115).size !== ends115.length) return null;
+  for (let i = 0; i < ends115.length; i++) for (let j = i + 1; j < ends115.length; j++) if (this.cardPairRel98(ends115[i], ends115[j], line) !== 'diff') return null;
+  return { a: s115, ends: ends115, dedup: keys.length - 1, full: keys.length };
+};
+/* バッチ115（RG-1555 是正）：削除後の基数関係注記。削除記録が主記録1件
+ * （＋主キーへの副次記録だけ）で、削除キー k と未確定な格納エントリが
+ * ちょうど1つ e だけの場合、削除後の基数は {e が残る形では |S|-1
+ * （k==e.k）／|S|（k!=e.k）、副次削除で e も消えた形では |S|（k==e.k）
+ * ／|S|+1（k!=e.k）} の2値で k と e.k の等値へ帰着する。記録以降に
+ * 追加されたエントリ・再格納・条件付きエントリがある形は対象外 */
+Interp.prototype.dictDelRel115 = function (d, line) {
+  if (!isDict(d) || d.__cwDicts || d.__unkDictSnapshot) return null;
+  const recs115 = d.__delKeys98 || [];
+  if (!recs115.length) return null;
+  if (recs115.some((r115) => r115.__reAdd103)) return null;
+  const mains115 = recs115.filter((r115) => r115.__collat105 === undefined);
+  if (mains115.length !== 1) return null;
+  const rec115 = mains115[0];
+  const k115 = rec115.k;
+  const collat115 = recs115.filter((r115) => r115.__collat105 !== undefined);
+  if (collat115.some((r115) => r115.__collat105 !== k115)) return null;
+  if (d.__mutAmb96Keys && d.__mutAmb96Keys.length && !d.__mutAmb96Keys.every((mk115) => mk115 === k115 || collat115.some((r115) => r115.k === mk115))) return null;
+  if (d.__sdAmb98 && d.__sdAmb98.length) return null;
+  const S115 = [...d.__dict.values()];
+  if (S115.some((e115) => !rec115.ents.has(e115))) return null;
+  for (let i = 0; i < S115.length; i++) for (let j = i + 1; j < S115.length; j++) {
+    if (S115[i].k === S115[j].k) return null;
+    if ((this.hasIndetDeep(S115[i].k) || this.hasIndetDeep(S115[j].k)) && this.cardPairRel98(S115[i].k, S115[j].k, line) !== 'diff') return null;
+  }
+  const indetSurv115 = S115.filter((e115) => this.elemRelDet(k115, e115.k, line) === 'indet');
+  if (S115.some((e115) => this.elemRelDet(k115, e115.k, line) === 'same')) return null;
+  if (indetSurv115.length === 1 && !collat115.length) {
+    const e115 = indetSurv115[0];
+    if (!S115.every((o115) => o115 === e115 || this.elemRelDet(k115, o115.k, line) === 'diff')) return null;
+    return { a: k115, b: e115.k, dedup: S115.length - 1, full: S115.length, prov113: 'dict' };
+  }
+  if (indetSurv115.length === 0 && collat115.length === 1) {
+    const ec115 = collat115[0].k;
+    if (this.elemRelDet(k115, ec115, line) !== 'indet') return null;
+    if (!S115.every((o115) => this.elemRelDet(k115, o115.k, line) === 'diff')) return null;
+    return { a: k115, b: ec115, dedup: S115.length, full: S115.length + 1, prov113: 'dict' };
+  }
+  return null;
+};
+/* バッチ115（RG-1555 是正・確認変種 V-del-conc の是正）：削除後の星型
+ * 基数注記。削除キー k が生存エントリと未確定な対を作る場合、削除後の
+ * 基数は「生存エントリ同士の未確定対」と「k と生存エントリの対」の
+ * 衝突の選言へ帰着する（衝突が同時に2つ起きると端点同士の 'diff' に
+ * 反するため高々1つ）。削除記録が主記録1件のみ・副次記録なし・記録
+ * 以後の追加エントリなしの場合に限り、dictCardMulti115 と同じ星型
+ * 条件で {基数 |S|-1, |S|} の2値注記を返す */
+Interp.prototype.dictDelMulti115 = function (d, line) {
+  if (!isDict(d) || d.__cwDicts || d.__unkDictSnapshot) return null;
+  const recs115 = d.__delKeys98 || [];
+  if (d.__sdAmb98 && d.__sdAmb98.length) return null;
+  const S115 = [...d.__dict.values()];
+  if (S115.length < 2) return null;
+  let k115 = null;
+  let rec115 = null;
+  if (recs115.length) {
+    if (recs115.some((r115) => r115.__reAdd103)) return null;
+    const mains115 = recs115.filter((r115) => r115.__collat105 === undefined);
+    if (mains115.length !== 1) return null;
+    if (recs115.some((r115) => r115.__collat105 !== undefined)) return null;
+    rec115 = mains115[0];
+    k115 = rec115.k;
+    if (d.__mutAmb96Keys && d.__mutAmb96Keys.length && !d.__mutAmb96Keys.every((mk115) => mk115 === k115)) return null;
+    if (S115.some((e115) => !rec115.ents.has(e115))) return null;
+  } else {
+    /* スナップショット dict の pop は削除キーを __delKeys98 でなく
+     * __mutAmb96Keys へ記録する（格納されていないキーがちょうど1つ）。
+     * そのキーが削除候補であることは、格納キーでないことと、書込み
+     * 曖昧記録が他に無いことで担保する。削除後に追加されたキーが
+     * 削除キーとだけ未確定になる形は、削除キーと未確定な生存
+     * エントリが1つ以下という条件で保守的に除外する */
+    const mut115 = d.__mutAmb96Keys || [];
+    if (mut115.length !== 1) return null;
+    if (d.__wrAmb98Keys && d.__wrAmb98Keys.length) return null;
+    k115 = mut115[0];
+    const stored115 = (kk115) => S115.some((e115) => e115.k === kk115 || (dictKeyId(e115.k) !== null && dictKeyId(kk115) !== null && dictKeyId(e115.k) === dictKeyId(kk115)));
+    if (stored115(k115)) return null;
+    const indetVsK115 = S115.filter((e115) => this.elemRelDet(k115, e115.k, line) === 'indet');
+    if (indetVsK115.length > 1) return null;
+  }
+  const pairs115 = [];
+  for (let i = 0; i < S115.length; i++) for (let j = i + 1; j < S115.length; j++) {
+    if (S115[i].k === S115[j].k) return null;
+    if (!this.hasIndetDeep(S115[i].k) && !this.hasIndetDeep(S115[j].k)) continue;
+    const rel = this.cardPairRel98(S115[i].k, S115[j].k, line);
+    if (rel === 'indet') pairs115.push([S115[i].k, S115[j].k]);
+    else if (rel !== 'diff') return null;
+  }
+  for (const e115 of S115) {
+    const rel = this.elemRelDet(k115, e115.k, line);
+    if (rel === 'indet') pairs115.push([k115, e115.k]);
+    else if (rel === 'same') return null;
+  }
+  if (pairs115.length < 2) return null;
+  let c115 = null;
+  for (const cand115 of [pairs115[0][0], pairs115[0][1]]) if (pairs115.every((pr115) => pr115[0] === cand115 || pr115[1] === cand115)) { c115 = cand115; break; }
+  if (c115 === null) return null;
+  const ends115 = pairs115.map((pr115) => (pr115[0] === c115 ? pr115[1] : pr115[0]));
+  if (new Set(ends115).size !== ends115.length) return null;
+  const relEnd115 = (e1, e2) => (e1 === k115 || e2 === k115) ? this.elemRelDet(e1, e2, line) : this.cardPairRel98(e1, e2, line);
+  for (let i = 0; i < ends115.length; i++) for (let j = i + 1; j < ends115.length; j++) if (relEnd115(ends115[i], ends115[j]) !== 'diff') return null;
+  return { a: c115, ends: ends115, dedup: S115.length - 1, full: S115.length };
+};
+Interp.prototype.setCardRel111 = function (s, line) {
+  if (!isSet(s) || s.__cw || s.__popCands || s.__popTaint || s.__popDiff || s.__popOut) return null;
+  if (s.__set.some((e) => containsPickDeep94(e))) return null;
+  return this.cardRel111(s.__set.slice(), line);
+};
 Interp.prototype.setCardSym95 = function (s, line) {
   if (!isSet(s) || s.__cw || s.__popCands || s.__popTaint || s.__popDiff || s.__popOut) return null;
   const es = s.__set;
@@ -11993,9 +13554,9 @@ Interp.prototype.setMethodIndet93 = function (obj, args, line) {
   const carrier = (s) => !!(s.__cw || s.__popCands || s.__popTaint || s.__popDiff);
   if (carrier(obj) || args.some((a) => carrier(a))) return false;
   for (const a of args) for (const x of obj.__set) for (const y of a.__set) {
-    if ((x && x.__isPopVal) || (y && y.__isPopVal)) continue;
+    if ((x && x.__isPopVal) || (y && y.__isPopVal)) { const other168 = (x && x.__isPopVal) ? y : x; if (!(isUnk(other168) && this.hasPlainUnkDeep(other168))) continue; } /* バッチ168: pop戻り値と素UNK(深部含む)の対は台帳領分でなく衝突世界がある (setCardIndet94バッチ97例外と同作法) */
     if (!this.hasPlainUnkDeep(x) && !this.hasPlainUnkDeep(y)) continue;
-    if (this.elemRelDet(x, y, line) === 'indet') return true;
+    if (this.elemRelDet(x, y, line) === 'indet') { if ((x && x.__isPopVal) || (y && y.__isPopVal)) this.setTaint168 = true; return true; }
   }
   return false;
 };
@@ -12171,6 +13732,68 @@ Interp.prototype.cwSetMethod = function (obj, name, args, line) {
     if (!involved) return undefined;
     /* バッチ92（F17-G04-02 是正の対称化）：obj 側に __cw が無くても要素内部に相関を含む集合（{(x, 1)} リテラル等）は、引数側と同じく割当てごとに解決した世界で合成する。象徴形のまま合成すると解決済み引数と重複排除が噛み合わず要素数が過大化する */
     const objCwEff = objCw || (isSet(obj) && obj.__set.some((e) => this.keyHasCorr(e, 0)) ? this.getElemsCw(obj, line) : null);
+    /* バッチ165（RG-1623 是正）：受信者要素の深部に割当て軸を持たない
+     * 未確定値（(u, 1) 等）があり世界へ解決できないのに、象徴要素列を
+     * そのまま具体的な単一世界として合成すると、解決済み引数要素との
+     * 重複排除（eqByVal === true のみ）が噛み合わず、到達不能な基数の
+     * 捏造・過確定になる（setBinopPerWorld 側の indetW90 に相当する
+     * maybe 検出がここに無かった）。受信者内部の対（内部衝突だけでも
+     * 基数が世界依存になるため必須）と受信者×引数の対（引数は解決済み
+     * 世界の要素で見る：生の相関要素で見るとスカラー x 対タプル等の
+     * 形状相異まで 'indet' になり精度を落とす）に三値関係 'indet' が
+     * ある場合だけ遮断する。相異確定形（(x, 99)／スカラー／空）は従来
+     * どおり世界別合成で精度を保つ。出口は汎用経路へ落とさない
+     * （intersection_update／difference_update／-= と sum(1 for ...) 等の
+     * 消費者が落下先でも要素列を数えて過確定するため）：破壊形は受信者
+     * を毒化し、非破壊形は集合標識つき未確定値を返す */
+    if (!objCwEff && isSet(obj) && obj.__set.some((e) => this.keyHasCorr(e, 0))) {
+      const els165 = obj.__set;
+      let indet165 = false;
+      for (let i165 = 0; i165 < els165.length && !indet165; i165++) for (let j165 = i165 + 1; j165 < els165.length; j165++) {
+        if (!this.keyHasCorr(els165[i165], 0) && !this.keyHasCorr(els165[j165], 0)) continue;
+        if (this.elemRelDet(els165[i165], els165[j165], line) === 'indet') { indet165 = true; break; }
+      }
+      if (!indet165) for (const acw165 of argCws) {
+        for (const poss165 of acw165.worlds) for (const w165 of poss165) for (const y165 of w165) {
+          for (const x165 of els165) {
+            if (!this.keyHasCorr(x165, 0)) continue;
+            if (this.elemRelDet(x165, y165, line) === 'indet') { indet165 = true; break; }
+          }
+          if (indet165) break;
+        }
+        if (indet165) break;
+      }
+      if (indet165) {
+        if (name.endsWith('_update') || name === 'update') { poison(obj, '書き換えられたかもしれない集合'); this.step(line, '集合を更新します（中身は実行時に決まります）'); return NONE; }
+        const u165 = UNK('実行時に決まる集合'); u165.__setLike105 = true; return u165;
+      }
+    }
+    /* バッチ168（RG-1627）: __cw 担体の世界内に割当て軸を持たない素 UNK
+     * 深部要素（(u, 1) 等）が残る形（{x} | {(u, 1)} 等）は、世界別合成の
+     * eqByVal === true のみでは解決済み引数との衝突世界を潰して基数を
+     * 過確定する。バッチ165 ガードは解決不能受信者（!objCwEff）のみで
+     * 担体化した受信者に届かなかった。世界内の対と受信者×引数の対に
+     * 素 UNK が絡む 'indet' がある場合だけ、165 と同じ出口で遮断する */
+    if (objCwEff && isSet(obj)) {
+      let indet168 = false;
+      const argEls168 = [];
+      for (const acw168 of argCws) for (const poss168 of acw168.worlds) for (const w168 of poss168) for (const y168 of w168) if (!argEls168.includes(y168)) argEls168.push(y168);
+      for (const poss168 of objCwEff.worlds) { for (const w168 of poss168) {
+        for (let i168 = 0; i168 < w168.length && !indet168; i168++) for (let j168 = i168 + 1; j168 < w168.length; j168++) {
+          if (!this.deepPlain168(w168[i168]) && !this.deepPlain168(w168[j168])) continue;
+          if (this.elemRelDet(w168[i168], w168[j168], line) === 'indet') { indet168 = true; break; }
+        }
+        if (!indet168) for (const x168 of w168) { for (const y168 of argEls168) {
+          if (!this.deepPlain168(x168) && !this.deepPlain168(y168)) continue;
+          if (this.elemRelDet(x168, y168, line) === 'indet') { indet168 = true; break; }
+        } if (indet168) break; }
+        if (indet168) break;
+      } if (indet168) break; }
+      if (indet168) { this.setTaint168 = true;
+        if (name.endsWith('_update') || name === 'update') { poison(obj, '書き換えられたかもしれない集合'); this.step(line, '集合を更新します（中身は実行時に決まります）'); return NONE; }
+        const u168 = UNK('実行時に決まる集合'); u168.__setLike105 = true; return u168;
+      }
+    }
     const allCws = [objCwEff || { pvs: [], worlds: [[obj.__set.slice()]] }, ...argCws];
     const al = this.cwAlign(allCws, line); if (!al) return undefined;
     const op = BINOPS[name];
@@ -12198,6 +13821,9 @@ Interp.prototype.cwSetMethod = function (obj, name, args, line) {
   }
   if (name === 'add' || name === 'discard' || name === 'remove') {
     if (args.length !== 1) return undefined;
+    /* バッチ168（RG-1627）: 担体受信者への add で世界内素UNK要素と
+     * 追加要素の同一性が未確定なら、世界別addが衝突世界を潰すため毒化 */
+    if (name === 'add' && isSet(obj)) { const cwA168 = this.getCw(obj, line); const worldsA168 = cwA168 ? cwA168.worlds.flat() : [obj.__set]; let indetA168 = false; for (const wA168 of worldsA168) { for (const eA168 of wA168) { if (eA168 === args[0]) continue; if (!this.deepPlain168(eA168) && !this.deepPlain168(args[0]) && !(obj.__set && obj.__set.length === 1 && isUnk(obj.__set[0]) && this.plainSetElem168(obj.__set[0]) && !(obj.__popCands || obj.__popOut))) continue; /* fix171-F: pop 残余（台帳つき単元プレースホルダ）は V3 の {u} 単元受信者と別物。残余要素と pop 戻り値の相関は台帳で確定しているため、毒化ゲートの対象から外し台帳経路へ委ねる */ if ((isTuple(eA168) && isSet(args[0])) || (isSet(eA168) && isTuple(args[0]))) continue; if (this.setPairRel(eA168, args[0], line) === 'maybe') { indetA168 = true; break; } } if (indetA168) break; } if (indetA168) { this.setTaint168 = true; poison(obj, '書き換えられたかもしれない集合'); return NONE; } }
     if (!strong(obj)) { /* バッチ89（F14-G04-01 是正）：台帳注記の無い素の具体集合へ相関要素（pop 由来変換キー等）を追加する形は、具体側が担体・pop 由来側が追加の方向として世界別に処理する（従来はこの方向だけ世界別経路の入口で落ち、衝突世界を潰して相異に倒れていた）。pop 台帳を持つ残余集合は従来台帳機械が正本のため対象外 */ const argPvs89 = []; this.cwCollectPvsDeep(args[0], argPvs89, new Set(), 0); if (!argPvs89.length) return undefined; if (obj.__popCands || obj.__popTaint || obj.__popOut || obj.__popGone) return undefined; /* バッチ89 統合時の合成（A1×A2 相互作用の是正）：格納要素自体が相関を持つ集合（{(float(x), 1)} 等）は本ブロックの世界別 add が未解決の格納要素と eqByVal で照合して重複排除に失敗するため、入口で扱わず従来経路（switch 側の setAddPerWorld、格納要素も世界ごとに解決する）へ落とす。本ブロックが担うのは「具体要素のみの集合×相関引数」の方向だけである */ if (this.setElemCorr(obj)) return undefined; }
     const objCw = this.getCw(obj, line) || (isSet(obj) && obj.__set.some((e) => this.keyHasCorr(e, 0)) ? this.getElemsCw(obj, line) : null);
     const argPvs = [];
@@ -12247,7 +13873,7 @@ Interp.prototype.cwSetMethod = function (obj, name, args, line) {
     if (!strong(obj) && !obj.__set.some((x) => x && x.__isPopVal)) return undefined;
     const objCw = this.getCw(obj, line);
     if (!objCw) return undefined;
-    if (!obj.__set.length && objCw.worlds.every((poss) => poss.every((w) => !w.length))) this.err(line, 'KeyError', '空の集合から pop() はできません', '');
+    if (!obj.__set.length && objCw.worlds.every((poss) => poss.every((w) => !w.length))) this.err(line, 'KeyError', '空の集合から pop() はできません', '', pyStrRepr('pop from an empty set'), pyStrRepr('pop from an empty set'), { args: TUPLE(['pop from an empty set']) });
     let sawEmpty = false, sawNonEmpty = false;
     const choiceVals = [];
     const worlds = objCw.worlds.map((poss) => {
@@ -12303,7 +13929,7 @@ Interp.prototype.cwSetMethod = function (obj, name, args, line) {
     this.assignCwSetInPlace(obj, made);
     /* バッチ89（F14-G04-04 是正）：一部の世界でのみ空になる集合の pop は、エラー世界（KeyError で停止する世界）が存在する。従来は全世界の残余サイズが一致することだけを見て後続の len／所属まで具体値で提示していた。混合形では担体の精度を落として未確定化し、具体値の提示を止める（混合エラー世界の表現はアプリ全体で「結果を未確定にする」が既存作法＝添字引き・remove の混合形と同型） */
     if (sawEmpty && sawNonEmpty) { for (const k of ['__cw', '__popDiff', '__popCands', '__popGone', '__ptbl', '__popCover', '__popEqAssume', '__popTaint', '__popOut', '__popPops', '__popInAssume', '__popDiffSrc']) delete obj[k]; obj.__unk = true; obj.desc = '実行時に決まる集合'; return UNK('取り出した要素'); }
-    if (sawEmpty && !sawNonEmpty) this.err(line, 'KeyError', '空の集合から pop() はできません', '');
+    if (sawEmpty && !sawNonEmpty) this.err(line, 'KeyError', '空の集合から pop() はできません', '', pyStrRepr('pop from an empty set'), pyStrRepr('pop from an empty set'), { args: TUPLE(['pop from an empty set']) });
     if (sawEmpty) return UNK('取り出した要素');
     return this.makeCwScalar(objCw.pvs, choiceVals, line);
   }
@@ -13419,8 +15045,8 @@ Interp.prototype.cwCarrierUnpack94 = function (t, wl, env, line, record) {
   const nHit = hits.filter(Boolean).length;
   const errFor = () => {
     const bad = wl.lists[hits.indexOf(false)];
-    if (siU < 0 && bad.length > nT) this.err(line, 'ValueError', '分ける値が多すぎます（too many values to unpack：値 ' + bad.length + ' 個 → 代入先 ' + nT + ' 個）', '');
-    this.err(line, 'ValueError', '分ける値が足りません（not enough values to unpack：値 ' + bad.length + ' 個 → 代入先 ' + nT + ' 個）', '');
+    if (siU < 0 && bad.length > nT) this.err109(line, 'ValueError', '分ける値が多すぎます（too many values to unpack：値 ' + bad.length + ' 個 → 代入先 ' + nT + ' 個）', '', 'too many values to unpack (expected ' + nT + ')');
+    this.err109(line, 'ValueError', '分ける値が足りません（not enough values to unpack：値 ' + bad.length + ' 個 → 代入先 ' + nT + ' 個）', '', siU < 0 ? 'not enough values to unpack (expected ' + nT + ', got ' + bad.length + ')' : 'not enough values to unpack (expected at least ' + nT + ', got ' + bad.length + ')');
   };
   if (nHit === 0) errFor();
   const bindPos = (asgs, listsByAsg) => {
@@ -13694,10 +15320,10 @@ Interp.prototype.copySnapRecords105 = function (src, dst) {
     const byOld = new Map();
     if (srcEnts.length === dstEnts.length) { for (let i = 0; i < srcEnts.length; i++) byOld.set(srcEnts[i], dstEnts[i]); }
     else { for (const de of dstEnts) { const se = srcEnts.find((x) => x.k === de.k && x.v === de.v); if (se && !byOld.has(se)) byOld.set(se, de); } }
-    dst.__delKeys98 = (dst.__delKeys98 || []).concat(src.__delKeys98.filter((rec) => !rec.__forkDel103).map((rec) => {
+    dst.__delKeys98 = (dst.__delKeys98 || []).concat(src.__delKeys98.filter((rec) => !rec.__forkDel103 || rec.__matFork111).map((rec) => { /* バッチ111 CAT（G5-B popx 転送是正）：分岐削除の主記録（副次記録でないもの）は複写先へも引き継ぐ。従来は分岐記録を一律に落としており、pop(x) 後の dict(d)／{**d} で削除記録が消え、残存エントリが削除キーの成功候補に化けて捏造値・捏造成功パスが出ていた。副次記録（__collat105）は従来どおり引き継がない（被覆の二重数え回避は主記録では起きないことを被覆規則の適用範囲で画定） */
       const m = new Map();
       for (const [oe, ov] of rec.ents) { const ne = byOld.get(oe); if (ne) m.set(ne, ov); }
-      return { k: rec.k, ents: m, ...(rec.__ctr103 !== undefined ? { __ctr103: rec.__ctr103 } : {}), ...(rec.__forkDel103 ? { __forkDel103: true } : {}), ...(rec.__forkFatal104 ? { __forkFatal104: true } : {}), ...(rec.__collat105 !== undefined ? { __collat105: rec.__collat105 } : {}), ...(rec.__reAdd103 ? { __reAdd103: true } : {}), ...(rec.__reAddKey103 !== undefined ? { __reAddKey103: rec.__reAddKey103 } : {}) }; /* バッチ106 A1（G5-B／TARGET69 是正）：致命印と副次印も引き継ぐ。従来は落ちており、転送後の消費者が被覆規則 (d)／復活画定へ届かず捏造パスが存続していた */
+      return { k: rec.k, ents: m, ...(rec.__ctr103 !== undefined ? { __ctr103: rec.__ctr103 } : {}), ...(rec.__forkDel103 ? { __forkDel103: true } : {}), ...(rec.__forkFatal104 ? { __forkFatal104: true } : {}), ...(rec.__collat105 !== undefined ? { __collat105: rec.__collat105 } : {}), ...(rec.__reAdd103 ? { __reAdd103: true } : {}), ...(rec.__reAddKey103 !== undefined ? { __reAddKey103: rec.__reAddKey103 } : {}), ...(rec.__matFork111 ? { __matFork111: true } : {}), ...(rec.__forkDel103 ? { __xferFork111: true } : {}) }; /* バッチ106 A1（G5-B／TARGET69 是正）：致命印と副次印も引き継ぐ。従来は落ちており、転送後の消費者が被覆規則 (d)／復活画定へ届かず捏造パスが存続していた */
     }));
   }
 };
@@ -14627,6 +16253,8 @@ Interp.prototype.hashRelayElems = function (v, line) {
  * SimDiag として返るため安全に試せる */
 Interp.prototype.pairIncomparable = function (x, y, line) {
   if (isUnk(x) || isUnk(y)) return false;
+  /* fix171-C（RG-1634）：外側の型種が確定し、種の組合せ自体が順序比較不能なペアは、深部に未確定値を含んでいても実 CPython では必ず TypeError（tuple と int の順序比較は中身に依存しない）。種が同じ／種が確定しない／ネイティブ・インスタンス値は従来どおり compare の実試行に委ねる */
+  { const kindC171 = (v) => { if (!v || typeof v !== 'object' || v.__instance || v.__ucls || v.__native || v.__exc) return null; if (isTuple(v)) return 'tuple'; if (isList(v)) return 'list'; if (isSet(v) || isFrozenSet(v)) return 'set'; if (isDict(v)) return 'dict'; if (isBool(v) || isNum(v)) return 'num'; if (typeof v === 'string') return 'str'; if (isBytes(v)) return 'bytes'; if (isBytearray(v)) return 'bytearray'; if (isNone(v)) return 'none'; return null; }; const ka171 = kindC171(x), kb171 = kindC171(y); if (ka171 !== null && kb171 !== null && ka171 !== kb171) return true; }
   const hasOrder = (v) => (v && (v.__instance || v.__ucls)) && ['__lt__', '__le__', '__gt__', '__ge__'].some((m) => this.specialLookup(v, m) !== undefined);
   if (hasOrder(x) || hasOrder(y)) return false;
   try { this.compare('<', x, y, line); return false; }
@@ -14648,9 +16276,15 @@ Interp.prototype.allCrossIncomparable = function (a, b, line) {
  * 「どの候補の組合せでも比較不能」なら、その列への sorted／min／max は
  * どの比較から始めても実 CPython どおり TypeError になる。該当する
  * 最初の候補ペアを返し、該当しなければ null */
+/* fix171-C（RG-1634）：相関スカラ（__cwVals の割当てごと単一値／__branchVals の候補列）も候補列として読む。全割当てで具体値に確定する形だけを対象とし、候補が1つでも未確定を含む形は従来どおり null（証明しない） */
+function candsC171(x) {
+  if (x.__cwVals && Array.isArray(x.__cwVals.vals) && x.__cwVals.vals.length && x.__cwVals.vals.every((per) => Array.isArray(per) && per.length === 1 && !isUnk(per[0]))) return x.__cwVals.vals.map((per) => per[0]);
+  if (Array.isArray(x.__branchVals) && x.__branchVals.length && x.__branchVals.every((v) => !isUnk(v))) return x.__branchVals.slice();
+  return null;
+}
 Interp.prototype.seqAllPairsIncomparable = function (seq, line) {
   if (!Array.isArray(seq) || seq.length < 2) return null;
-  const candsOf = (x) => pickCandsOf(x) || (isUnk(x) ? null : [x]);
+  const candsOf = (x) => pickCandsOf(x) || (isUnk(x) ? candsC171(x) : [x]);
   for (let i = 0; i < seq.length; i++) for (let j = i + 1; j < seq.length; j++) {
     const ca = candsOf(seq[i]), cb = candsOf(seq[j]);
     if (!ca || !cb || !this.allCrossIncomparable(ca, cb, line)) return null;
@@ -15272,6 +16906,12 @@ Interp.prototype.dictKeyRelScan93 = function (d, k, line) {
  * 所有者全体を未確定化する（平 dict の毒化と同じ安全側の倒し方で、
  * 要素数だけが確定誤値になる状態を作らない） */
 Interp.prototype.dictSetIndet94 = function (d, k, v, line) {
+  if (d.__sdAmb98 && d.__sdAmb98.length) d.__sdAmb98 = d.__sdAmb98.filter((k145) => !(k145 === k || (!isUnk(k145) && !isUnk(k) && this.eqByVal(k145, k, line) === true))); /* バッチ145（RG-1620 是正）：setdefault 以外の実格納（代入／update 等）でキーが再格納された場合、そのエントリは無条件の実書込みになるため条件付き印（__sdAmb98）を失効させる。setdefault 自身の maybe 挿入は本関数の後に印を付けるため影響しない */
+  /* バッチ115（RG-1555 是正）：同一キーオブジェクトが既に格納されている
+   * 書込みはエントリ集合を変えない（同一性スロットの上書き）ため、その
+   * キーを記録する。基数関係注記（dictCardRelAmb113／dictCardMulti115）は
+   * 書込み曖昧記録のうちこの記録で説明できる分を基数の根拠から外せる */
+  if ([...d.__dict.values()].some((e115) => e115.k === k)) (d.__wrIdent115 = d.__wrIdent115 || []).push(k);
   const ambBefore = !!d.__atomAmb;
   if (this.dictSetEq(d, k, v, line)) return (!ambBefore && d.__atomAmb) ? 'clash' : 'ok';
   if (!isUnk(k)) return false;
@@ -15285,6 +16925,7 @@ Interp.prototype.dictSetIndet94 = function (d, k, v, line) {
   const cur = d.__dict.get(id);
   const ne103 = { k: cur ? cur.k : k, v };
   if (cur) ne103.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); /* バッチ103 A1（M2）：既存エントリの差し替えも再格納としてスタンプする */
+  lwStamp133(d, ne103); /* バッチ133：同一性格納も最終書込み順へ数える */
   d.__dict.set(id, ne103);
   if (!cur) { histNoteIns(d, k, undefined); d.__mutVer97 = (d.__mutVer97 || 0) + 1; } /* バッチ97（F21-MUT-2 兄弟面）：同一性挿入も版数へ数える */
   return clash ? 'clash' : 'ok';
@@ -15832,6 +17473,7 @@ Interp.prototype.keyResolvable = function (v, depth) {
   return !!(v.__cwVals || v.__pvMap || v.__linForm || v.__branchVals || v.__hashKey || v.__isPopVal || v.__hashPopVal || Array.isArray(v.__relayPick) || v.__cwDicts || v.__popCmp || v.__popCmps);
 };
 Interp.prototype.dictSetEq = function (d, k, v, line, hkPre) {
+  if (d.__sdAmb98 && d.__sdAmb98.length) d.__sdAmb98 = d.__sdAmb98.filter((k145) => !(k145 === k || (!isUnk(k145) && !isUnk(k) && this.eqByVal(k145, k, line) === true))); /* バッチ145（RG-1620 是正）：dictSetIndet94 と同旨（実格納による条件付き印の失効） */
   /* バッチ103 A1（M4）：再追加キーと衝突しうる削除記録を失効させる（平 dict／スナップショットの setitem・update・setdefault の共有格納点） */
   if (d.__delKeys98 && d.__delKeys98.length) this.markVoidDelRecs103(d, k, line, false, true); /* バッチ103 A1（M4 自己是正）：共有格納点では記録を落とさず印付けのみ。再格納エントリの被覆解除は格納スタンプ（__setVer103）で判定する */
   if (isUnk(k) && !Array.isArray(k.__relayPick)) {
@@ -15857,7 +17499,7 @@ Interp.prototype.dictSetEq = function (d, k, v, line, hkPre) {
          * 走査は原子・派生スカラ・タプル等の相関キー同士に限る */
         if (Array.isArray(e.k.__relayPick) || Array.isArray(k.__relayPick)) continue;
         const rel = this.cwKeyCollision(k, e.k, line);
-        if (rel === 'same') { e.v = v; e.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); return true; }
+        if (rel === 'same') { e.v = v; e.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); lwStamp133(d, e); return true; }
         if (rel === 'maybe') amb = true;
       }
       if (amb) d.__atomAmb = true;
@@ -15865,7 +17507,7 @@ Interp.prototype.dictSetEq = function (d, k, v, line, hkPre) {
     return dictSet(d, k, v);
   }
   const { hit, hk } = this.dictFindEntryH(d, k, line, hkPre);
-  if (hit) { hit.e.v = v; hit.e.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); return true; } /* バッチ103 A1（M2）：再格納スタンプ（削除記録の被覆判定用） */
+  if (hit) { hit.e.v = v; hit.e.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); lwStamp133(d, hit.e); return true; } /* バッチ103 A1（M2）：再格納スタンプ（削除記録の被覆判定用） */
   /* バッチ87 フィニッシャー：具体キー／pick キーの挿入でも、既存の
    * ハッシュ原子キーとの衝突は同じ一般則で判定する（原子が先に格納
    * されている逆順の構築形）。全世界で等しい原子エントリは具体キーで
@@ -15880,7 +17522,7 @@ Interp.prototype.dictSetEq = function (d, k, v, line, hkPre) {
       const rel = this.cwKeyCollisionIndet(k, e.k, line);
       /* 全世界で等しい原子エントリは、実 CPython どおり元のキーを保って
        * 値だけを差し替える（hit 分岐と同じ扱い） */
-      if (rel === 'same') { e.v = v; e.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); return true; }
+      if (rel === 'same') { e.v = v; e.__setVer103 = (d.__setCtr103 = (d.__setCtr103 || 0) + 1); lwStamp133(d, e); return true; }
       if (rel === 'maybe') ambIns = true;
     }
     if (ambIns) d.__atomAmb = true;
@@ -15923,7 +17565,7 @@ Interp.prototype.dictUpdateEq = function (d, k, fn, line) {
      * 探査のみで __hash__ は再発火しない。ミス時は従来どおり
      * 引き（ミス）＋dictSetEq の挿入探査で2歩行が揃っている */
     if (typeof hk === 'number') this.dictProbeEqOnly(d, k, hk, line);
-    hit.e.v = nv; return nv;
+    hit.e.v = nv; lwStamp133(d, hit.e); return nv;
   }
   this.dictSetEq(d, k, nv, line, hk);
   return nv;
@@ -19371,7 +21013,7 @@ Interp.prototype.compare = function (op, l, r, line) {
   * 冒頭の基数未確定ガード（バッチ98）より先に判定する（同一性で決まる
   * 形は基数の世界依存に巻き込まれない） */
  if ((op === '==' || op === '!=') && l !== r) {
-   const elemsH99 = (v) => (isSet(v) || isFrozenSet(v)) ? (isSet(v) ? v.__set : v.__frozenset) : (isUnk(v) && v.__relayKind === 'set' ? relayElemsOf(v) : null);
+   const cardUnsafePure99 = (v) => { const t99 = this.setTaint168; const u99 = this.setCardUnsafe168(v, line); this.setTaint168 = t99; return u99; }; const elemsH99 = (v) => (isSet(v) || isFrozenSet(v)) ? ((isSet(v) && v.__cw && cardUnsafePure99(v)) ? null : (isSet(v) ? v.__set : v.__frozenset)) : (isUnk(v) && v.__relayKind === 'set' ? relayElemsOf(v) : null); /* fix171-F: setCardUnsafe168 は setTaint168 を立てる副作用があり、比較の文脈で呼ぶと後段の IfExp 分岐列挙（7845）まで止めてしまうため、判定だけを純化して使う */ /* バッチ171（RG-1633）: __cw 担体の代表要素列は空性の根拠にならない（世界によっては要素が全て落ちる） */
    const la99 = elemsH99(l), ra99 = elemsH99(r);
    if (la99 && ra99) {
      if (la99.length === ra99.length && la99.length > 0) { const used99 = new Array(ra99.length).fill(false); let ident99 = true; for (const e99 of la99) { let f99 = -1; for (let j99 = 0; j99 < ra99.length; j99++) { if (!used99[j99] && ra99[j99] === e99) { f99 = j99; break; } } if (f99 < 0) { ident99 = false; break; } used99[f99] = true; } if (ident99) return BOOL(op === '=='); }
@@ -19571,10 +21213,11 @@ Interp.prototype.compare = function (op, l, r, line) {
   * ため、格納数>=1 の担体は全世界で非空、格納数0は全世界で空と確定する。
   * 空でないことが確定した側と空コンテナとの == は False、!= は True */
  if ((op === '==' || op === '!=') && !this.carrierSelfCyclic(l) && !this.carrierSelfCyclic(r)) {
-   const emptySide99 = (v) => (isDict(v) && !(isUnk(v) && (v.__cwDicts || v.__unkDictSnapshot || v.__relayDict)) && v.__dict.size === 0) || ((isSet(v) || isFrozenSet(v)) && v.__set.length === 0); /* バッチ100 A1（F24-KEY-R1 dict 等値分／HASH2-1 是正）：担体ラッパーの __dict は実内容ではないプレースホルダ（size 0）のため、空性判定の対象から外す。従来は __cwDicts 担体が「空 dict」と誤読され、スナップショット dict との等値が全世界で虚偽 False に確定していた */
+   const cardUnsafePure99b = (v) => { const t99b = this.setTaint168; const u99b = this.setCardUnsafe168(v, line); this.setTaint168 = t99b; return u99b; }; /* fix171-F: 同上（副作用の純化） */
+   const emptySide99 = (v) => (isDict(v) && !(isUnk(v) && (v.__cwDicts || v.__unkDictSnapshot || v.__relayDict)) && v.__dict.size === 0) || ((isSet(v) || isFrozenSet(v)) && v.__set.length === 0 && !cardUnsafePure99b(v)); /* バッチ171（RG-1633）: __cw 担体は代表要素列の長さで空性を確定しない（世界長割れ） */ /* バッチ100 A1（F24-KEY-R1 dict 等値分／HASH2-1 是正）：担体ラッパーの __dict は実内容ではないプレースホルダ（size 0）のため、空性判定の対象から外す。従来は __cwDicts 担体が「空 dict」と誤読され、スナップショット dict との等値が全世界で虚偽 False に確定していた */
    const nonEmpty99 = (v) => {
      if (isDict(v) && !(isUnk(v) && (v.__cwDicts || v.__unkDictSnapshot || v.__relayDict))) return v.__dict.size >= 1;
-     if (isSet(v) || isFrozenSet(v)) return v.__set.length >= 1;
+     if (isSet(v) || isFrozenSet(v)) return v.__set.length >= 1 && !cardUnsafePure99b(v); /* バッチ171（RG-1633）: 同上（非空の確定も世界長が一様な場合だけ） */
      if (isUnk(v) && v.__cwDicts) return v.__cwDicts.dicts.length > 0 && v.__cwDicts.dicts.every((d) => d.__dict.size >= 1);
      if (isUnk(v) && v.__unkDictSnapshot) return v.__unkDictSnapshot.__dict.size >= 1;
      if (isUnk(v) && v.__relayKind === 'set') { const re99 = relayElemsOf(v); return !!re99 && re99.length >= 1; }
@@ -19737,7 +21380,7 @@ Interp.prototype.compare = function (op, l, r, line) {
     * （'2' in {str(x): …} が虚偽 False になっていた。'same' があれば
     * 所属、'maybe' があれば未確定、全て相異なら従来経路の不在確定へ） */
    { const dictR90 = isDict(r) ? r : (isUnk(r) && r.__relayDict) ? r.__relayDict : null;
-     if (dictR90 && (this.keyHasCorr(l, 0) || [...dictR90.__dict.values()].some((e) => this.keyHasCorr(e.k, 0)))) { const relIn = this.dictKeyRelLookup(dictR90, l, line); if (relIn && relIn.hit) return BOOL(op === 'in'); if (relIn && relIn.maybe) return UNK(); } }
+     if (dictR90 && (this.keyHasCorr(l, 0) || [...dictR90.__dict.values()].some((e) => this.keyHasCorr(e.k, 0)))) { const relIn = this.dictKeyRelLookup(dictR90, l, line); if (relIn && relIn.hit) { /* バッチ119（core119）：同一性ヒットがあっても、削除記録（__delKeys98／担体の __goneKeys100）のキーと針が衝突しうる形は所属を確定しない。削除されたキーが針そのものだった世界があり所属が世界依存のためである（バッチ100 A1 の cwContains／スナップショット所属／汎用 isDict 所属の各ガードと同作法。本ブロックだけガードが無く、2段系列 upd1-popx_delu-memx で pop 済みキーの所属が True に捏造されていた）。適用範囲は同一性ヒットがある形に限る（ヒットが無い形は後段の不在証明に委ねる）。再格納で失効印（__reAdd103）が付いた記録は、被覆判定（delCoveredCand103 等）の既存作法どおり数えない（再格納後の再削除は別の記録が担う）。記録キーの取り出しは記録オブジェクト（{k, ents}）と素キーの両形に対応する */ const delBlk119 = [...(dictR90.__delKeys98 || []), ...(dictR90.__goneKeys100 || [])].some((rec119) => { if (rec119 && typeof rec119 === 'object' && rec119.__reAdd103) return false; const dk119 = rec119 && typeof rec119 === 'object' && 'k' in rec119 ? rec119.k : rec119; return this.elemRelDet(l, dk119, line) === 'indet' || this.cwKeyCollisionIndet(l, dk119, line) === 'maybe'; }); if (delBlk119) return UNK(); return BOOL(op === 'in'); } if (relIn && relIn.maybe) return UNK(); } }
    /* バッチ94（CP0-2／F19-PVC-05 是正）：相関キー dict の items ビュー
     * への直接所属も割当てごとに組列を解決して判定する */
    { const viewR94 = isView(r) && r.which === 'items' ? r : null;
@@ -19782,7 +21425,7 @@ Interp.prototype.compare = function (op, l, r, line) {
    const da = mdOf(l), db = mdOf(r);
    if (da && db) { const de = this.relayDictEq(da, db, line); if (de !== null) return BOOL(op === '==' ? de : !de); }
  }
- if(isUnk(l)||isUnk(r)){ /* バッチ99 A1（F23-HASH-03 是正）：hash(原子) の結果（__hashOfAtom99 注記）と具体整数の == は、int の hash が値そのもののため原子等値へ帰着し記号形を共有する */ if (op === '==' || op === '!=') { const hA99 = isUnk(l) && l.__hashOfAtom99 ? { atom: l.__hashOfAtom99, other: r } : isUnk(r) && r.__hashOfAtom99 ? { atom: r.__hashOfAtom99, other: l } : null; if (hA99 && isNum(hA99.other) && !hA99.other.f) { const saH99 = this.symEqAtom95(hA99.atom, hA99.other, line); if (saH99) { const uH99 = UNK(); uH99.symbolic = { kind: 'unknown', op, a: symbolic(saH99.atom), b: symbolic(saH99.conc) }; return uH99; } } } /* バッチ99 A1（F23-G05-06）：基数範囲注記（__lenRange99）つき len と具体数値の比較は、範囲両端で述語が一致すれば確定する（単調述語のため範囲内の全値で一致する） */ { const lr99 = isUnk(l) && l.__lenRange99 ? { rg: l.__lenRange99, other: r, flip: false } : isUnk(r) && r.__lenRange99 ? { rg: r.__lenRange99, other: l, flip: true } : null; if (lr99 && ['==', '!=', '<', '<=', '>', '>='].includes(op) && isNum(lr99.other) && !lr99.other.f) { const kv99 = Number(lr99.other.v); const test99 = (lenVal) => { const a99 = lr99.flip ? kv99 : lenVal, b99 = lr99.flip ? lenVal : kv99; return op === '==' ? a99 === b99 : op === '!=' ? a99 !== b99 : op === '<' ? a99 < b99 : op === '<=' ? a99 <= b99 : op === '>' ? a99 > b99 : a99 >= b99; }; const tMin99 = test99(lr99.rg[0]), tMax99 = test99(lr99.rg[1]); if (tMin99 === tMax99) return BOOL(tMin99); } } /* バッチ95（R33-09 是正）：基数未確定 len の帰着注記（__symLen95）と数値の比較は原子比較の記号形で返す */ if (op === '==' || op === '!=') { const sl95v = isUnk(l) && l.__symLen95 ? l : isUnk(r) && r.__symLen95 ? r : null; if (sl95v) { const other95 = sl95v === l ? r : l; if (isNum(other95) && !other95.f) { const info95 = sl95v.__symLen95; const kv95 = Number(other95.v); if (kv95 === info95.dedup || kv95 === info95.full) { const uS95 = UNK(); uS95.symbolic = { kind: 'unknown', op: (op === '==') === (kv95 === info95.dedup) ? '==' : '!=', a: symbolic(info95.atom), b: symbolic(info95.conc) }; return uS95; } return BOOL(op === '!='); } } } /* バッチ97（F21-HC-CORE-05 是正）：基数が「原子が要素集合のどれかと一致すれば dedup、しなければ full」の2値を取る len（discard 後の基数注記 __symLenOr97）との比較は、一致側＝原子等値の選言、不一致側＝原子不等値の連言として記号形へ帰着する */
+ if(isUnk(l)||isUnk(r)){ /* バッチ99 A1（F23-HASH-03 是正）：hash(原子) の結果（__hashOfAtom99 注記）と具体整数の == は、int の hash が値そのもののため原子等値へ帰着し記号形を共有する */ if (op === '==' || op === '!=') { const hA99 = isUnk(l) && l.__hashOfAtom99 ? { atom: l.__hashOfAtom99, other: r } : isUnk(r) && r.__hashOfAtom99 ? { atom: r.__hashOfAtom99, other: l } : null; if (hA99 && isNum(hA99.other) && !hA99.other.f) { const saH99 = this.symEqAtom95(hA99.atom, hA99.other, line); if (saH99) { const uH99 = UNK(); uH99.symbolic = { kind: 'unknown', op, a: symbolic(saH99.atom), b: symbolic(saH99.conc) }; return uH99; } } } /* バッチ99 A1（F23-G05-06）：基数範囲注記（__lenRange99）つき len と具体数値の比較は、範囲両端で述語が一致すれば確定する（単調述語のため範囲内の全値で一致する） */ { const lr99 = isUnk(l) && l.__lenRange99 && !l.__symLenMulti115 && !l.__symLenGen117 ? { rg: l.__lenRange99, other: r, flip: false } : isUnk(r) && r.__lenRange99 && !r.__symLenMulti115 && !r.__symLenGen117 ? { rg: r.__lenRange99, other: l, flip: true } : null; if (lr99 && ['==', '!=', '<', '<=', '>', '>='].includes(op) && isNum(lr99.other) && !lr99.other.f) { const kv99 = Number(lr99.other.v); const test99 = (lenVal) => { const a99 = lr99.flip ? kv99 : lenVal, b99 = lr99.flip ? lenVal : kv99; return op === '==' ? a99 === b99 : op === '!=' ? a99 !== b99 : op === '<' ? a99 < b99 : op === '<=' ? a99 <= b99 : op === '>' ? a99 > b99 : a99 >= b99; }; const tMin99 = test99(lr99.rg[0]), tMax99 = test99(lr99.rg[1]); if (tMin99 === tMax99) return BOOL(tMin99); } } /* バッチ111（SURV-LEN 是正）：基数未確定 len の関係注記（__symLenRel111：基数は dedup／full の2値で、dedup 側は対 (a, b) の一致と等価）と数値の比較は、真偽が対の等値へ帰着する場合は関係注記（__relEq111）つきの未確定として返す。記号形は付けない（refineCondition が二未確定値比較を未対応として停止させるため、相関は branchChoice 側の関係制約で取る） */ { const rl111 = isUnk(l) && l.__symLenRel111 ? { info: l.__symLenRel111, other: r, flip: false } : isUnk(r) && r.__symLenRel111 ? { info: r.__symLenRel111, other: l, flip: true } : null; if (rl111 && ['==', '!=', '<', '<=', '>', '>='].includes(op) && isNum(rl111.other) && !rl111.other.f) { const kv111 = Number(rl111.other.v); const test111 = (lenVal) => { const a111 = rl111.flip ? kv111 : lenVal, b111 = rl111.flip ? lenVal : kv111; return op === '==' ? a111 === b111 : op === '!=' ? a111 !== b111 : op === '<' ? a111 < b111 : op === '<=' ? a111 <= b111 : op === '>' ? a111 > b111 : a111 >= b111; }; const tD111 = test111(rl111.info.dedup), tF111 = test111(rl111.info.full); if (tD111 === tF111) return BOOL(tD111); const u111 = UNK(); u111.__relEq111 = { a: rl111.info.a, b: rl111.info.b, wantEq: tD111, prov113: rl111.info.prov113, fresh115: rl111.info.fresh115 }; /* 記号形は従来どおり len 値自身を原子とする形を保持する（同一 len 値への再比較が原子同一性で相関する従来挙動を壊さないため。関係の相関は __relEq111 注記側が担う） */ u111.symbolic = { kind: 'unknown', op: rl111.flip ? ({ '<': '>', '>': '<', '<=': '>=', '>=': '<=' }[op] || op) : op, a: symbolic(rl111.flip ? r : l), b: symbolic(rl111.other) }; return u111; } } /* バッチ115（RG-1555 是正）：星型複数対の基数注記（__symLenMulti115：基数は dedup／full の2値で、dedup 側は「中心辺と端点のいずれかが一致」と等価）と比較は、真偽が対の選言へ帰着する場合は選言注記（__relAnyEq115）つき未確定として返す */ { const ml115 = isUnk(l) && l.__symLenMulti115 ? { info: l.__symLenMulti115, other: r, flip: false } : isUnk(r) && r.__symLenMulti115 ? { info: r.__symLenMulti115, other: l, flip: true } : null; if (ml115 && ['==', '!=', '<', '<=', '>', '>='].includes(op) && isNum(ml115.other) && !ml115.other.f) { const kv115 = Number(ml115.other.v); const test115 = (lenVal) => { const a115 = ml115.flip ? kv115 : lenVal, b115 = ml115.flip ? lenVal : kv115; return op === '==' ? a115 === b115 : op === '!=' ? a115 !== b115 : op === '<' ? a115 < b115 : op === '<=' ? a115 <= b115 : op === '>' ? a115 > b115 : a115 >= b115; }; const tD115 = test115(ml115.info.dedup), tF115 = test115(ml115.info.full); if (tD115 === tF115) return BOOL(tD115); const uM115 = UNK(); uM115.__relAnyEq115 = { pairs: ml115.info.ends.map((e115) => [ml115.info.a, e115]), wantAny: tD115, prov113: 'dict', key115: ml115.info.ends.map((e115) => this.relPairKey113({ a: ml115.info.a, b: e115 })).sort().join(';') }; uM115.symbolic = { kind: 'unknown', op: ml115.flip ? ({ '<': '>', '>': '<', '<=': '>=', '>=': '<=' }[op] || op) : op, a: symbolic(ml115.flip ? r : l), b: symbolic(ml115.other) }; return uM115; } } /* バッチ117：基数分割格子注記（__symLenGen117：基数は分割ごとの表で決まる）と数値の比較は、述語の真偽が分割の集合へ帰着する場合は格子注記（__relGen117）つき未確定として返す。全分割で一致すれば確定する */ { const gn117 = isUnk(l) && l.__symLenGen117 ? { info: l.__symLenGen117, other: r, flip: false } : isUnk(r) && r.__symLenGen117 ? { info: r.__symLenGen117, other: l, flip: true } : null; if (gn117 && ['==', '!=', '<', '<=', '>', '>='].includes(op) && isNum(gn117.other) && !gn117.other.f) { const kv117 = Number(gn117.other.v); const test117 = (cv117) => { const a117 = gn117.flip ? kv117 : cv117, b117 = gn117.flip ? cv117 : kv117; return op === '==' ? a117 === b117 : op === '!=' ? a117 !== b117 : op === '<' ? a117 < b117 : op === '<=' ? a117 <= b117 : op === '>' ? a117 > b117 : a117 >= b117; }; const truth117 = gn117.info.parts.filter((pt117) => test117(pt117.card)).map((pt117) => pt117.id); if (truth117.length === gn117.info.parts.length) return BOOL(true); if (!truth117.length) return BOOL(false); const uG117 = UNK(); uG117.__relGen117 = { group: gn117.info.group, sides: gn117.info.sides, sideKeys: gn117.info.sideKeys, parts: gn117.info.parts, truth: truth117, all: gn117.info.parts.map((pt117) => pt117.id) }; uG117.symbolic = { kind: 'unknown', op: gn117.flip ? ({ '<': '>', '>': '<', '<=': '>=', '>=': '<=' }[op] || op) : op, a: symbolic(gn117.flip ? r : l), b: symbolic(gn117.other) }; return uG117; } } /* バッチ95（R33-09 是正）：基数未確定 len の帰着注記（__symLen95）と数値の比較は原子比較の記号形で返す */ if (op === '==' || op === '!=') { const sl95v = isUnk(l) && l.__symLen95 ? l : isUnk(r) && r.__symLen95 ? r : null; if (sl95v) { const other95 = sl95v === l ? r : l; if (isNum(other95) && !other95.f) { const info95 = sl95v.__symLen95; const kv95 = Number(other95.v); if (kv95 === info95.dedup || kv95 === info95.full) { const uS95 = UNK(); uS95.symbolic = { kind: 'unknown', op: (op === '==') === (kv95 === info95.dedup) ? '==' : '!=', a: symbolic(info95.atom), b: symbolic(info95.conc) }; return uS95; } return BOOL(op === '!='); } } } /* バッチ97（F21-HC-CORE-05 是正）：基数が「原子が要素集合のどれかと一致すれば dedup、しなければ full」の2値を取る len（discard 後の基数注記 __symLenOr97）との比較は、一致側＝原子等値の選言、不一致側＝原子不等値の連言として記号形へ帰着する */
  { const slOr97 = isUnk(l) && l.__symLenOr97 ? l : isUnk(r) && r.__symLenOr97 ? r : null;
    if (slOr97 && ['==', '!=', '<', '<=', '>', '>='].includes(op)) { const otherOr97 = slOr97 === l ? r : l; if (isNum(otherOr97) && !otherOr97.f) { const infoOr97 = slOr97.__symLenOr97; const kvOr97 = Number(otherOr97.v);
      const testOr97 = (lenVal) => { const a97 = slOr97 === l ? lenVal : kvOr97, b97 = slOr97 === l ? kvOr97 : lenVal; return op === '==' ? a97 === b97 : op === '!=' ? a97 !== b97 : op === '<' ? a97 < b97 : op === '<=' ? a97 <= b97 : op === '>' ? a97 > b97 : a97 >= b97; };
@@ -19934,7 +21577,7 @@ Interp.prototype.compare = function (op, l, r, line) {
     else if (isList(r)) { /* バッチ88 フィニッシャー（EQ-10 是正）：針・要素に相関（割当て軸）がある所属は、要素ごとの eqByVal 走査では相関タプル針（(n, n) 等）を解決できず虚偽 False になっていたため、割当てごとに両辺を解決して実比較する（pvTruthAnnot）。全割当てで一様ならその真偽、割れれば未確定へ倒す */ const annM = this.pvTruthAnnot(op, l, r, line); if (annM) { const vsM = [...annM.map.values()]; if (vsM.length && vsM.every((v) => v === vsM[0])) res = op === 'in' ? vsM[0] : !vsM[0]; else res = null; } else { let unkM = false; res = r.__list.some(x => { const e = this.eqByVal(x, l, line); if (e === null) { unkM = true; return false; } return e; }); if (!res && unkM) res = null; /* バッチ97（F21-CAR-01 是正）：eqByVal が未確定対を false と返す形（pop 原子と素 UNK 原子の対等）でも三値再走査で不在を確定しない */ if (!res && res !== null && (this.hasIndetDeep(l) || r.__list.some((y) => this.hasIndetDeep(y)))) { for (const y of r.__list) { const rrM97 = this.elemRelDet(l, y, line); if (rrM97 === 'same') { res = true; break; } if (rrM97 === 'indet') unkM = true; } if (!res && unkM) res = null; } } }
     else if (isTuple(r)) { /* バッチ88 フィニッシャー（EQ-10 是正）：同上 */ const annM = this.pvTruthAnnot(op, l, r, line); if (annM) { const vsM = [...annM.map.values()]; if (vsM.length && vsM.every((v) => v === vsM[0])) res = op === 'in' ? vsM[0] : !vsM[0]; else res = null; } else { let unkM = false; res = r.__tuple.some(x => { const e = this.eqByVal(x, l, line); if (e === null) { unkM = true; return false; } return e; }); if (!res && unkM) res = null; /* バッチ97（F21-CAR-01 是正）：eqByVal が未確定対を false と返す形（pop 原子と素 UNK 原子の対等）でも三値再走査で不在を確定しない */ if (!res && res !== null && (this.hasIndetDeep(l) || r.__tuple.some((y) => this.hasIndetDeep(y)))) { for (const y of r.__tuple) { const rrM97 = this.elemRelDet(l, y, line); if (rrM97 === 'same') { res = true; break; } if (rrM97 === 'indet') unkM = true; } if (!res && unkM) res = null; } } }
     else if (isSet(r)) { if (dictKeyId(l) === null) this.err(line, 'TypeError', typeName(l) + ' は集合の要素にできません（ハッシュできない型です）', ''); const hl = this.hashOfValChecked(l, line); /* PYENGINE-HASH-R30-05 是正（バッチ73）：所属判定を探査順序で行う（探査テーブルが作れる場合）。未確定要素を含む集合はテーブル化できず従来走査へ落ちるため、pop 残余の意味論は不変 */ const tbl = (typeof hl === 'number') ? this.setProbeOf(r) : null; if (tbl) res = tbl.lookup(l, probeHashBig(hl), (sv) => this.eqByVal(sv, l, line)); else res = r.__set.some(x => { if (x === l) return true; if (hl !== null) { const hx = this.storedHashOf(x, line); if (hx !== null && hx !== hl) return false; } return this.eqByVal(x, l, line); }); /* G04-R28-02 是正（修正バッチ71）：pop 残余など未確定要素を含む集合では、候補要素の不在を確定しない（実在要素への in が虚偽 False になっていた）。候補でない要素の False は決定的に正しいため維持する */ if (!res && r.__set.some(isUnk)) { const cands = r.__popCands; /* バッチ90（DET M5）：候補が相関を含むコンテナ（(x, 1) 等）の場合、eqByVal の未確定（null）を「不在」と誤読しない。単一同一性判定で 'diff' と確定しない候補は残存可能として扱う（pop 後に実在しうる要素への in が虚偽 False に確定していた） */ const poss = !cands || cands.some(c => isUnk(c) || this.eqByVal(c, l, line) === true || ((this.keyHasCorr(c, 0) || this.keyHasCorr(l, 0)) && this.cwKeyCollisionIndet(c, l, line) !== 'diff')); if (poss) res = null; } /* バッチ90（KC 同根・DBG-2）：要素自体は具体でも内部に相関を含むコンテナ要素（(u, 1) 等）は上の some(isUnk) に届かない。相関要素との対で 'diff' と確定しないものがあれば不在を確定しない */ if (!res && !r.__popCands && (this.keyHasCorr(l, 0) || r.__set.some((x) => this.keyHasCorr(x, 0)))) { if (r.__set.some((x) => (this.keyHasCorr(x, 0) || this.keyHasCorr(l, 0)) && this.cwKeyCollisionIndet(x, l, line) === 'maybe')) res = null; } } // PYENGINE-R21-09 是正：探す側1回＋格納側は覚えたハッシュで照合
-    else if (isDict(r)) { if (dictKeyId(l) === null) this.err(line, 'TypeError', typeName(l) + ' は辞書のキーにできません（ハッシュできない型です）', ''); /* バッチ100 A1（B-fivein 是正）：削除記録のキーと針が衝突しうる形は、削除されたキーが針そのものだった世界があり所属が世界依存のため確定しない */ const delBlk100 = [...(r.__delKeys98 || []), ...((r.__goneKeys100 || []).map((g) => g.k))].some((dk100) => this.elemRelDet(l, dk100, line) === 'indet' || this.cwKeyCollisionIndet(l, dk100, line) === 'maybe'); /* バッチ102 A1（F26A-FUZZ-R1 是正）：削除記録で不在が証明できる針（del d[x] 後の x 等）は汎用ブロックより先に False を回復する（証明は snapKeyGone98＋再格納なしの画定で、衝突しうる残存エントリが削除時点で現存し値不変の場合に限る） */ const da102g = this.delAmbContains102(r, l, line); res = da102g === 'gone' ? false : (delBlk100 || da102g === 'amb') ? null : (dictGet(r, l) !== undefined || this.dictFindEntry(r, l, line) !== undefined); if (res === false && [...r.__dict.values()].some((e101) => isUnk(e101.k) && this.elemRelDet(l, e101.k, line) === 'indet' && !(r.__delKeys98 || []).some((rec101) => (rec101.k === l || this.elemRelDet(l, rec101.k, line) !== 'diff') && rec101.ents.has(e101) && rec101.ents.get(e101) === e101.v))) res = null; /* バッチ101 A1（F25-KEY-R1 是正）：平 dict に同一性格納された素 UNK キーと針が衝突しうる形は不在を確定しない（update 構築担体がスナップショット変換を経ないため、従来は ID 不一致のまま虚偽 False になっていた）。ただし針自身の削除記録で覆われるエントリは衝突世界で一緒に消えているため数えない（自己是正：OrderedDict の del 後の所属確定の回復） */ } // PYENGINE-R21-09 是正：dictFindEntry に一本化（探す側1回）
+    else if (isDict(r)) { if (dictKeyId(l) === null) this.err(line, 'TypeError', typeName(l) + ' は辞書のキーにできません（ハッシュできない型です）', ''); /* バッチ100 A1（B-fivein 是正）：削除記録のキーと針が衝突しうる形は、削除されたキーが針そのものだった世界があり所属が世界依存のため確定しない */ const delBlk100 = [...(r.__delKeys98 || []), ...((r.__goneKeys100 || []).map((g) => g.k))].some((dk100) => this.elemRelDet(l, dk100, line) === 'indet' || this.cwKeyCollisionIndet(l, dk100, line) === 'maybe'); /* バッチ102 A1（F26A-FUZZ-R1 是正）：削除記録で不在が証明できる針（del d[x] 後の x 等）は汎用ブロックより先に False を回復する（証明は snapKeyGone98＋再格納なしの画定で、衝突しうる残存エントリが削除時点で現存し値不変の場合に限る） */ const da102g = this.delAmbContains102(r, l, line); res = da102g === 'gone' ? false : (delBlk100 || da102g === 'amb') ? null : (dictGet(r, l) !== undefined || this.dictFindEntry(r, l, line) !== undefined); /* fix171-F（裁定待ち）: in の同一性ヒット補課金も .get と同じく H 家族保持セルと衝突するため戻す */ if (res === false && [...r.__dict.values()].some((e101) => isUnk(e101.k) && this.elemRelDet(l, e101.k, line) === 'indet' && !(r.__delKeys98 || []).some((rec101) => (rec101.k === l || this.elemRelDet(l, rec101.k, line) !== 'diff') && rec101.ents.has(e101) && rec101.ents.get(e101) === e101.v))) res = null; /* バッチ101 A1（F25-KEY-R1 是正）：平 dict に同一性格納された素 UNK キーと針が衝突しうる形は不在を確定しない（update 構築担体がスナップショット変換を経ないため、従来は ID 不一致のまま虚偽 False になっていた）。ただし針自身の削除記録で覆われるエントリは衝突世界で一緒に消えているため数えない（自己是正：OrderedDict の del 後の所属確定の回復） */ } // PYENGINE-R21-09 是正：dictFindEntry に一本化（探す側1回）
     else if (isIter(r)) {
       // CPython の in は、見つけた所までイテレータを進める（遅延イテレータは必要な分だけ生産する）
       /* PYENGINE-R18-15 是正（バッチ61）：要素比較を eqVal（同一性／構造）
@@ -20279,12 +21922,44 @@ Interp.prototype.forkMarkDelRecord103 = function (d, fatal) {
   const recs = d && d.__delKeys98;
   if (recs && recs.length) { recs[recs.length - 1].__forkDel103 = true; if (fatal) recs[recs.length - 1].__forkFatal104 = true; }
 };
-Interp.prototype.snapDelRecord98 = function (d, k) {
+/* バッチ117 自己是正6：同一キーの2段目削除（同一 dict 上、または削除元
+ * dict からエントリをコピーした dict 上＝カタログ refeed 形）の成否分岐
+ * 成功側は、全ての実世界では KeyError になる到達不能パスである。
+ * snapDelRecord98 を通る削除キーをパス単位で数え（delHist117）、2回目
+ * 以降の削除では立脚制約の登録と dictGen117 の格子生成を行わない
+ * （ベースの「具体化しない」挙動へ戻す） */
+Interp.prototype.delHistCount117 = function (k) {
+  const h117 = this.delHist117 || [];
+  const id117 = dictKeyId(k);
+  let n117 = 0;
+  for (const x117 of h117) if (x117 === k || (id117 !== null && dictKeyId(x117) === id117)) n117++;
+  return n117;
+};
+Interp.prototype.snapDelRecord98 = function (d, k, stand117) {
   const m = new Map();
   for (const e of d.__dict.values()) m.set(e, e.v);
   (d.__delKeys98 = d.__delKeys98 || []).push({ k, ents: m, __ctr103: (d.__setCtr103 || 0) });
+  /* バッチ117：削除成功の立脚制約（削除キーは削除前のキーのいずれかと
+   * 一致した）を格子制約として登録する。登録は成否分岐の成功側
+   * （delFork97 経由）からの明示指定がある場合に限る。同一性ヒット等の
+   * 確定成功経路で登録すると、削除後の残存キーだけを辺として「削除キー
+   * は残存キーのいずれかと一致した」という誤った制約になり、到達可能な
+   * パスを落とす（列挙測定で delAtom 家族の喪失として検出・自己是正） */
+  if (stand117) { const recs117 = d.__delKeys98; if (recs117 && recs117.length) recs117[recs117.length - 1].__forkRec117 = true; if (this.delHistCount117(k) < 2) this.regStand117([...m.keys()].map((e117) => e117.k), k); }
 };
 /* バッチ105 CP4修復（監視残差是正）：分岐削除で「同じキーだった世界」でのみ一緒に消える衝突エントリの削除記録は、主針（削除キー本人）との条件付き記録であることを __collat105 に主針を残して明示する。消費側は、主針と別の針が相異なる（'diff'）形では、その記録を根拠に別針の不在世界を作らない（主針==衝突キー==別針 が同時に要る世界は主針と別針が相異なるため存在しない。従来は無条件の削除記録として扱われ、pop(x) 後の d[5] に実在しない KeyError 世界が捏造されていた） */
+/* バッチ111 CAT：実体化フォーク（popfork99i／delfork99i 分岐でエントリが
+ * 実際に削除された）で作られた主記録への印。コピー転送（copySnapRecords105）
+ * はこの印のある分岐主記録だけを転送し、転送先では contains の 'amb' 規則
+ * （delAmbContains102）から除外する。分岐側では世界の条件で所属が確定して
+ * いるため 'amb' 化は過剰であり、A1 R1 ピン（pop(u) 後の x in dict(d) が
+ * {False, True}）を壊す。一方、実体化されていないフォーク記録（delFork97
+ * 等）は転送せず従来どおりとする（被覆に必要なため）。 */
+Interp.prototype.matMark111 = function (d) {
+  const recs = d && d.__delKeys98;
+  if (!recs) return;
+  for (let i = recs.length - 1; i >= 0; i--) { if (recs[i].__collat105 === undefined) { recs[i].__matFork111 = true; return; } }
+};
 Interp.prototype.snapDelRecordCollat105 = function (d, k, primary) { this.snapDelRecord98(d, k); const recs105 = d.__delKeys98; if (recs105 && recs105.length) recs105[recs105.length - 1].__collat105 = primary; };
 Interp.prototype.snapKeyGone98 = function (d, k, line) {
   const recs = d.__delKeys98;
@@ -20320,6 +21995,7 @@ Interp.prototype.delAmbContains102 = function (d, k, line) {
   for (const e of d.__dict.values()) { if (e.k === k || this.elemRelDet(k, e.k, line) === 'same') { hasSame = true; break; } }
   if (!hasSame && this.snapKeyGone98(d, k, line)) return 'gone';
   for (const rec of d.__delKeys98) {
+    if (rec.__xferFork111) continue;
     if (rec.k === k) continue;
     if (this.elemRelDet(k, rec.k, line) !== 'indet') continue;
     for (const e of d.__dict.values()) {
@@ -20543,6 +22219,8 @@ Interp.prototype.dictGetFork98 = function (obj, idx, line) {
     if (rr98 === 'same') { if (!hit98) hit98 = e; }
     else if (rr98 === 'indet') { /* バッチ103 A1（M2）：削除記録で覆われるエントリは、針と一致する世界では一緒に削除されているため成功側の候補にしない（覆われていれば存在自体も揺れない） */ if (this.delCoveredCand103(obj, idx, e, line)) continue; indet98 = true; if (hit98) indetAfter98 = true; cand98.push(e.v); indetEntries98.push(e); }
   }
+  /* バッチ133（N50D-008 是正）：「ヒットより後ろの衝突エントリ」は代表順でなく最終書込み順で数える。重複キーの上書きで初出位置に残ったヒットより前に見えるエントリでも、最後に書かれたのが衝突エントリならその値が世界で勝つ */
+  if (hit98 && !indetAfter98) { const ents98 = [...obj.__dict.values()]; indetAfter98 = ents98.some((e) => e !== hit98 && indetEntries98.includes(e) && lwAfter133(e, hit98, ents98)); }
   /* 削除記録のキーが針と衝突しうる形は、ヒットしたエントリ自体が
    * 削除世界で消えているため確定ヒットにしない（FUZZ-05 と同型） */
   let delRisk98 = false;
@@ -20570,6 +22248,12 @@ Interp.prototype.dictGetFork98 = function (obj, idx, line) {
   return bu98;
 };
 Interp.prototype.subGet = function (obj, idx, line) {
+  /* バッチ113 CAT（RG-1529 是正）：所有者フック付き dict（decimal の
+   * Context の traps／flags スナップショット）の読出は、フック側で
+   * キー検証と所有者データからの読出を行う（不正キーは実 CPython
+   * どおり valid values 文言の KeyError。従来は素 dict の汎用
+   * KeyError 文言に落ちていた） */
+  if (obj && obj.__decSigGetHook) return obj.__decSigGetHook(this.stdlibCtx(null, line), idx);
   /* XFUNC-CFN-R28-02 是正（バッチ71）：中継（順序未確定）リスト／タプル
    * への整数添字は、どの要素かは決まらないが要素が1個存在することは
    * 確定する。素の未確定に落とすと後段の順序非依存の消費側（Counter／
@@ -20601,7 +22285,7 @@ Interp.prototype.subGet = function (obj, idx, line) {
       if (cd.dicts.length && cd.dicts.every((ddE102) => ddE102.__dict.size === 0)) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx);
       if (!failNeedle99 && isUnk(idx) && this.pathCtx) { const pvH = []; this.cwCollectPvsDeep(idx, pvH, new Set(), 0); if (!pvH.length && cd.dicts.some((ddH) => [...ddH.__dict.values()].some((eH) => this.elemRelDet(idx, eH.k, line) === 'indet'))) failNeedle99 = idx; }
       if (failNeedle99 && this.pathCtx) { /* バッチ100 A1（F24-KEY-R2／FUZZ-R5 是正）：針が格納キー本人なら KeyError 世界は存在しないため分岐しない */ const idhF100 = this.cwIdentityHit100(cd, idx, line); if (idhF100 !== undefined) return idhF100; const ihF104 = this.identityHitSafe104(obj, cd, idx, line); if (ihF104 !== undefined) return ihF104; /* バッチ104 A1（RG1）：同上 */ const takenF99 = this.branchChoice('getamb99:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(idx) + ' があります', textF: 'キー ' + reprVal(idx) + ' がありません（KeyError になります）' }, true); if (!takenF99) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); const candF99 = []; const candEntsF99 = []; for (let wF99 = 0; wF99 < cd.dicts.length; wF99++) for (const eF99 of cd.dicts[wF99].__dict.values()) { if (this.goneCoveredEntry103(obj, idx, eF99, wF99, line) || this.delCoveredCand103(obj, idx, eF99, line)) continue; candEntsF99.push(eF99); if (!candF99.some((w) => this.eqByVal(w, eF99.v, line) === true)) candF99.push(eF99.v); } /* バッチ103 A1（M2）：削除記録で覆われるエントリの値を成功側に出さない */ if (candF99.length && candF99.every((v) => this.eqByVal(v, candF99[0], line) === true) && !this.delRecIndetVsNeedle103(obj, idx, line) && !this.delRecIndetVsEntries103(obj, candEntsF99, line)) return candF99[0]; const buF99 = UNK(); if (candF99.length) buF99.__branchVals = candF99; return buF99; } } return UNK(); }
-    if (obj.__unkDictSnapshot) { const dS97 = obj.__unkDictSnapshot; /* バッチ106 A1（G5-B 是正）：反復要素本人の引きは生存が保証されるため、削除記録の被覆・不在証明・成否分岐へ委ねない */ if (isUnk(idx) && this.symIterHit106(obj, idx)) { const candS106 = []; for (const eS106 of dS97.__dict.values()) { const rrS106 = this.elemRelDet(idx, eS106.k, line); if (rrS106 === 'same' || rrS106 === 'indet') candS106.push(eS106.v); } if (candS106.length && candS106.every((v) => this.eqByVal(v, candS106[0], line) === true)) return candS106[0]; const buS106 = UNK(); if (candS106.length) buS106.__branchVals = candS106.filter((v, i) => !candS106.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return buS106; } /* バッチ100 A1（F24-FUZZ-E1 是正）：削除済みキーの全世界不在は走査より先に確定 KeyError とする（dictGetFork98 の入口と同規則） */ if (isUnk(idx) && this.snapKeyGone98(dS97, idx, line)) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); const rsS97 = this.dictKeyRelScan93(dS97, idx, line); { /* バッチ97 自己検査是正（fix94-a1 COEX-01 契約）：dictKeyRelScan93 は同一エントリで早期 return するため後方の衝突エントリを maybe に載せない。値引きでは全走査し、ヒットより後ろに衝突しうるエントリがある形（u == x の世界では後方エントリが値を上書きする）と変更曖昧記録が残る形は確定値を返さず、候補値の注記つき未確定へ倒す */ let hitA97 = null, indetAfterA97 = false, indetAnyA97 = false, condBefore98 = false, indetBefore98 = false, indetSdAmb101 = false; const sdAmb98 = dS97.__sdAmb98 || []; for (const e of dS97.__dict.values()) { /* バッチ98 A1：setdefault の条件付きエントリ（__sdAmb98）は衝突世界で既存エントリへ吸収され他キーを上書きしないため、未確定エントリとして数えない。逆にヒット自体が条件付きエントリで、前方の未確定エントリと衝突しうる形は、衝突世界で前方エントリの値になる（condBefore98） */ const rrA97 = this.elemRelDet(idx, e.k, line); if (rrA97 === 'same') { if (!hitA97) { hitA97 = e; if (sdAmb98.includes(e.k) && indetBefore98) condBefore98 = true; } } else if (rrA97 === 'indet') { if (sdAmb98.includes(e.k)) { indetSdAmb101 = true; continue; } indetAnyA97 = true; if (hitA97) indetAfterA97 = true; else indetBefore98 = true; } } /* バッチ101 A1（F25-KEYERR K-2 是正）：setdefault 条件付きエントリ（__sdAmb98）も、針と衝突しうる形では存在自体が世界依存（条件付きキーが針そのものになる世界がある）ため、確定不在の根拠から外す。従来は読み飛ばされて成功世界が落ち、全提示の KeyError になっていた */ const ambA97 = [...(dS97.__mutAmb96Keys || []), ...(dS97.__wrAmb98Keys || [])].some((mk98) => mk98 !== idx && !(dS97.__sdAmb98 || []).includes(mk98) && this.elemRelDet(idx, mk98, line) === 'indet'); /* バッチ99 A1（CP0-2／F23-PYC-05 是正）：削除記録（__delKeys98）との衝突も値引きの曖昧性に数える。setdefault の条件付きキーとして登録されたキー（__sdAmb98）は書込み曖昧の対象外だが、そのキーへの del は衝突世界で既存エントリを一緒に消すため、削除記録側は __sdAmb98 で除外しない（len 側の dictLenAmbByDel98 と同じ値不変条件）。従来は除外され copy→setdefault→del→getitem の KeyError 世界が落ちていた */ const delAmb99 = !!hitA97 && (dS97.__delKeys98 || []).some((rec99) => rec99.k !== idx && !(rec99.__collat105 !== undefined && this.elemRelDet(rec99.__collat105, idx, line) === 'diff') && rec99.ents.has(hitA97) && rec99.ents.get(hitA97) === hitA97.v && this.elemRelDet(rec99.k, idx, line) === 'indet' && ![...dS97.__dict.values()].some((e101) => (e101.k === rec99.k || this.elemRelDet(rec99.k, e101.k, line) === 'same') && !rec99.ents.has(e101))); /* バッチ101 A1（F25-FUZZ-E4 是正）：削除キーが削除後に再格納された形（記録のエントリ写しに無い同一キーエントリが現存）は、衝突世界でも再格納でキーが戻りヒットエントリは消えないため、削除曖昧に数えない（del→setitem 系列の KeyError 捏造の是正） */ /* バッチ98 A1 自己検査是正（F22 G-setitem-q3-get5 の確定値喪失）：'same' の記録は針自身への書込みであり、その効果はヒットエントリ自体に反映済みのため値の確定を止めない。従来は書込み時のキーオブジェクトとの同一性比較（!==）が値の等しい別オブジェクトで素通りし、d[u]→d[5] の順序でも d[5] が未確定化していた。遮蔽しうるのは衝突未確定（'indet'）の記録だけである */ /* バッチ98 A1：書込み曖昧（__wrAmb98Keys）も値の確定を止めるが、針自身への書込み記録と setdefault 条件付きキー（__sdAmb98、効果は走査側で処理済み）は対象外。KeyError 分岐は削除記録（__mutAmb96Keys）だけが根拠になる */ /* バッチ98 A1（F22-FUZZ-05 是正）：削除記録（__mutAmb96Keys）のキーが針と衝突しうる形では、ヒットしたエントリ自体が削除世界で消えているため値を確定せず、成否をパス分岐で列挙する（従来は del d[u] 後の d[x] が u==x 世界の KeyError を落として 'a' に誤確定していた） */ if (hitA97 && this.pathCtx && !this.symIterHit106(obj, idx) && (delAmb99 || (ambA97 && (dS97.__mutAmb96Keys || []).some((mk98) => { /* バッチ107 A1（G5-B 是正）：現在の反復要素本人の引きは、削除記録との衝突世界では反復自体がその要素を供給しないため、getdel98 の成否分岐（KeyError パス）を立てない。del d[u] 後の refeed で k=5 を引く形（u==5 世界では 5 エントリは一緒に消えており反復されない）で実在しない KeyError パスが捏造されていた。分岐を立てずに後段の候補値未確定へ委ねる */ if (mk98 === idx) return false; const rr98 = this.elemRelDet(idx, mk98, line); if (rr98 !== 'indet' && rr98 !== 'same') return false; if (this.collatRevivedEntry105(dS97, mk98, line) === hitA97) return false; /* バッチ105 CP4修復3（S群是正）：副次削除された記録キーは、その世界では主針と同一キーであり、主針の再格納（＝ヒットエントリ）で一緒に復活しているため、ヒットエントリが削除世界で消える根拠にしない */ /* バッチ98 A1 自己検査是正：記録キーのエントリが現存する形は削除ではなく書込み曖昧（setdefault 等の方法経由の記録を含む）であり、KeyError 世界の根拠にしない */ for (const e98 of dS97.__dict.values()) { if (e98.k === mk98 || this.elemRelDet(mk98, e98.k, line) === 'same') return false; } return true; })))) { const taken98 = this.branchChoice('getdel98:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(idx) + ' があります', textF: 'キー ' + reprVal(idx) + ' がありません（KeyError になります）' }, true); if (!taken98) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (hitA97 && !indetAfterA97 && !ambA97 && !condBefore98 && !delAmb99) return hitA97.v; if (hitA97 && (indetAfterA97 || ambA97 || condBefore98 || delAmb99)) { const candA97 = [hitA97.v]; for (const e of dS97.__dict.values()) { if (this.elemRelDet(idx, e.k, line) === 'indet') candA97.push(e.v); } if (candA97.every((v) => this.eqByVal(v, candA97[0], line) === true)) return candA97[0]; const buA97 = UNK(); buA97.__branchVals = candA97.filter((v, i) => !candA97.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return buA97; } if (!hitA97 && !indetAnyA97 && !indetSdAmb101 && rsS97) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (rsS97 && !rsS97.maybe) { let indetPost101 = false; for (const ePost101 of dS97.__dict.values()) { if (this.elemRelDet(idx, ePost101.k, line) === 'indet') { indetPost101 = true; break; } } if (indetPost101) return this.dictGetFork98(dS97, idx, line); this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (rsS97 && rsS97.maybe) { /* バッチ97（F21-FUZZ-01 是正）：スナップショット dict の添字引き自体が未実装で素の未確定に落ち、KeyError 世界が提示されなかった。単一同一性走査でヒット確定なら値、不在確定なら KeyError、世界依存なら成否をパス分岐で列挙する */ if (!this.pathCtx) return UNK(); /* バッチ105 CP4修復3（S群是正）：副次削除された針が主針の再格納で復活した世界では存在が確定するため、被覆で候補が全滅した形の確定 KeyError や成否分岐へ委ねない（collatRevivedEntry105） */ { const revS105 = this.collatRevivedEntry105(dS97, idx, line); if (revS105) { const buS105 = UNK(); buS105.__branchVals = [revS105.v]; return buS105; } } const mvS97 = []; for (const e of dS97.__dict.values()) { if (this.elemRelDet(idx, e.k, line) === 'indet' && !this.delCoveredCand103(dS97, idx, e, line)) mvS97.push(e.v); } /* バッチ103 A1（M2）：削除記録で覆われるエントリは成功側の供給源にしない。全て覆われる場合は成功世界が無いため確定 KeyError */ if (!mvS97.length) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); const takenS97 = this.branchChoice('getsnap97:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(idx) + ' があります', textF: 'キー ' + reprVal(idx) + ' がありません（KeyError になります）' }, true); if (!takenS97) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (mvS97.length && mvS97.every((v) => this.eqByVal(v, mvS97[0], line) === true)) return mvS97[0]; const buS97 = UNK(); if (mvS97.length) buS97.__branchVals = mvS97.filter((v, i) => !mvS97.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return buS97; } /* バッチ98 A1（F22-FUZZ-02 是正）：dictKeyRelScan93 が分類できない形（pv キーと素 UNK キーの混在スナップショット等）は、エントリ単位の三値走査で画定する共通経路（dictGetFork98）へ委譲する。従来は素の未確定へ落ち、dict()／setitem 構築スナップショットの KeyError 世界が無言だった。全エントリと相異なる形は確定不在として KeyError とする */ if (!rsS97) { let hitF98 = null, indetF98 = false; for (const eF98 of dS97.__dict.values()) { const rrF98 = this.elemRelDet(idx, eF98.k, line); if (rrF98 === 'same') { if (!hitF98) hitF98 = eF98; } else if (rrF98 === 'indet') indetF98 = true; } if (indetF98 || hitF98) return this.dictGetFork98(dS97, idx, line); this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } return UNK(); }
+    if (obj.__unkDictSnapshot) { const dS97 = obj.__unkDictSnapshot; /* バッチ106 A1（G5-B 是正）：反復要素本人の引きは生存が保証されるため、削除記録の被覆・不在証明・成否分岐へ委ねない */ if (isUnk(idx) && this.symIterHit106(obj, idx)) { const candS106 = []; for (const eS106 of dS97.__dict.values()) { const rrS106 = this.elemRelDet(idx, eS106.k, line); if (rrS106 === 'same' || rrS106 === 'indet') candS106.push(eS106.v); } if (candS106.length && candS106.every((v) => this.eqByVal(v, candS106[0], line) === true)) return candS106[0]; const buS106 = UNK(); if (candS106.length) buS106.__branchVals = candS106.filter((v, i) => !candS106.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return buS106; } /* バッチ100 A1（F24-FUZZ-E1 是正）：削除済みキーの全世界不在は走査より先に確定 KeyError とする（dictGetFork98 の入口と同規則） */ if (isUnk(idx) && this.snapKeyGone98(dS97, idx, line)) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); const rsS97 = this.dictKeyRelScan93(dS97, idx, line); { /* バッチ97 自己検査是正（fix94-a1 COEX-01 契約）：dictKeyRelScan93 は同一エントリで早期 return するため後方の衝突エントリを maybe に載せない。値引きでは全走査し、ヒットより後ろに衝突しうるエントリがある形（u == x の世界では後方エントリが値を上書きする）と変更曖昧記録が残る形は確定値を返さず、候補値の注記つき未確定へ倒す */ let hitA97 = null, indetAfterA97 = false, indetAnyA97 = false, condBefore98 = false, indetBefore98 = false, indetSdAmb101 = false; const sdAmb98 = dS97.__sdAmb98 || []; for (const e of dS97.__dict.values()) { /* バッチ98 A1：setdefault の条件付きエントリ（__sdAmb98）は衝突世界で既存エントリへ吸収され他キーを上書きしないため、未確定エントリとして数えない。逆にヒット自体が条件付きエントリで、前方の未確定エントリと衝突しうる形は、衝突世界で前方エントリの値になる（condBefore98） */ const rrA97 = this.elemRelDet(idx, e.k, line); if (rrA97 === 'same') { if (!hitA97) { hitA97 = e; if (sdAmb98.includes(e.k) && indetBefore98) condBefore98 = true; } } else if (rrA97 === 'indet') { if (sdAmb98.includes(e.k)) { indetSdAmb101 = true; continue; } indetAnyA97 = true; if (hitA97) indetAfterA97 = true; else indetBefore98 = true; } } if (hitA97 && !indetAfterA97) { const entsA97 = [...dS97.__dict.values()]; indetAfterA97 = entsA97.some((e) => e !== hitA97 && !(dS97.__sdAmb98 || []).includes(e.k) && this.elemRelDet(idx, e.k, line) === 'indet' && lwAfter133(e, hitA97, entsA97)); } /* バッチ133（N50D-008 是正）：スナップショット添字引きでも「後方の衝突エントリ」は最終書込み順で数える（dictGetFork98 と同根） */ /* バッチ101 A1（F25-KEYERR K-2 是正）：setdefault 条件付きエントリ（__sdAmb98）も、針と衝突しうる形では存在自体が世界依存（条件付きキーが針そのものになる世界がある）ため、確定不在の根拠から外す。従来は読み飛ばされて成功世界が落ち、全提示の KeyError になっていた */ const ambA97 = [...(dS97.__mutAmb96Keys || []), ...(dS97.__wrAmb98Keys || [])].some((mk98) => mk98 !== idx && !(dS97.__sdAmb98 || []).includes(mk98) && this.elemRelDet(idx, mk98, line) === 'indet'); /* バッチ99 A1（CP0-2／F23-PYC-05 是正）：削除記録（__delKeys98）との衝突も値引きの曖昧性に数える。setdefault の条件付きキーとして登録されたキー（__sdAmb98）は書込み曖昧の対象外だが、そのキーへの del は衝突世界で既存エントリを一緒に消すため、削除記録側は __sdAmb98 で除外しない（len 側の dictLenAmbByDel98 と同じ値不変条件）。従来は除外され copy→setdefault→del→getitem の KeyError 世界が落ちていた */ const delAmb99 = !!hitA97 && (dS97.__delKeys98 || []).some((rec99) => rec99.k !== idx && !(rec99.__collat105 !== undefined && this.elemRelDet(rec99.__collat105, idx, line) === 'diff') && !(rec99.__reAdd103 && rec99.__reAddKey103 && (rec99.__reAddKey103 === idx || this.elemRelDet(rec99.__reAddKey103, idx, line) === 'same') && !this.reAddBlocked109(dS97, idx, line, rec99)) && rec99.ents.has(hitA97) && rec99.ents.get(hitA97) === hitA97.v && this.elemRelDet(rec99.k, idx, line) === 'indet' && ![...dS97.__dict.values()].some((e101) => (e101.k === rec99.k || this.elemRelDet(rec99.k, e101.k, line) === 'same') && !rec99.ents.has(e101))); /* バッチ101 A1（F25-FUZZ-E4 是正）：削除キーが削除後に再格納された形（記録のエントリ写しに無い同一キーエントリが現存）は、衝突世界でも再格納でキーが戻りヒットエントリは消えないため、削除曖昧に数えない（del→setitem 系列の KeyError 捏造の是正） */ /* バッチ98 A1 自己検査是正（F22 G-setitem-q3-get5 の確定値喪失）：'same' の記録は針自身への書込みであり、その効果はヒットエントリ自体に反映済みのため値の確定を止めない。従来は書込み時のキーオブジェクトとの同一性比較（!==）が値の等しい別オブジェクトで素通りし、d[u]→d[5] の順序でも d[5] が未確定化していた。遮蔽しうるのは衝突未確定（'indet'）の記録だけである */ /* バッチ98 A1：書込み曖昧（__wrAmb98Keys）も値の確定を止めるが、針自身への書込み記録と setdefault 条件付きキー（__sdAmb98、効果は走査側で処理済み）は対象外。KeyError 分岐は削除記録（__mutAmb96Keys）だけが根拠になる */ /* バッチ98 A1（F22-FUZZ-05 是正）：削除記録（__mutAmb96Keys）のキーが針と衝突しうる形では、ヒットしたエントリ自体が削除世界で消えているため値を確定せず、成否をパス分岐で列挙する（従来は del d[u] 後の d[x] が u==x 世界の KeyError を落として 'a' に誤確定していた） */ if (hitA97 && this.pathCtx && !this.symIterHit106(obj, idx) && (delAmb99 || (ambA97 && (dS97.__mutAmb96Keys || []).some((mk98) => { /* バッチ107 A1（G5-B 是正）：現在の反復要素本人の引きは、削除記録との衝突世界では反復自体がその要素を供給しないため、getdel98 の成否分岐（KeyError パス）を立てない。del d[u] 後の refeed で k=5 を引く形（u==5 世界では 5 エントリは一緒に消えており反復されない）で実在しない KeyError パスが捏造されていた。分岐を立てずに後段の候補値未確定へ委ねる */ if (mk98 === idx) return false; const rr98 = this.elemRelDet(idx, mk98, line); if (rr98 !== 'indet' && rr98 !== 'same') return false; if (this.collatRevivedEntry105(dS97, mk98, line) === hitA97) return false; if ((dS97.__delKeys98 || []).some((rec109) => rec109.k === mk98 && rec109.__reAdd103 && rec109.__reAddKey103 && (rec109.__reAddKey103 === idx || this.elemRelDet(rec109.__reAddKey103, idx, line) === 'same') && !this.reAddBlocked109(dS97, idx, line, rec109))) return false; /* バッチ109 CAT（G5-B setdefu 是正）：削除記録が針自身のキーで再格納（setdefault／setitem）され失効印（__reAdd103＋__reAddKey103）が付いた形は、その世界では針の存在が再格納で保証されるため KeyError 分岐の根拠にしない。従来は印を参照せず、del d[x]→setdefault(u) 後の d[u] に実在しない KeyError パスを捏造していた */ /* バッチ105 CP4修復3（S群是正）：副次削除された記録キーは、その世界では主針と同一キーであり、主針の再格納（＝ヒットエントリ）で一緒に復活しているため、ヒットエントリが削除世界で消える根拠にしない */ /* バッチ98 A1 自己検査是正：記録キーのエントリが現存する形は削除ではなく書込み曖昧（setdefault 等の方法経由の記録を含む）であり、KeyError 世界の根拠にしない */ for (const e98 of dS97.__dict.values()) { if (e98.k === mk98 || this.elemRelDet(mk98, e98.k, line) === 'same') return false; } return true; })))) { const taken98 = this.branchChoice('getdel98:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(idx) + ' があります', textF: 'キー ' + reprVal(idx) + ' がありません（KeyError になります）' }, true); if (!taken98) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (hitA97 && !indetAfterA97 && !ambA97 && !condBefore98 && !delAmb99) return hitA97.v; if (hitA97 && (indetAfterA97 || ambA97 || condBefore98 || delAmb99)) { const candA97 = [hitA97.v]; for (const e of dS97.__dict.values()) { if (this.elemRelDet(idx, e.k, line) === 'indet') candA97.push(e.v); } if (candA97.every((v) => this.eqByVal(v, candA97[0], line) === true)) return candA97[0]; const buA97 = UNK(); buA97.__branchVals = candA97.filter((v, i) => !candA97.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return buA97; } if (!hitA97 && !indetAnyA97 && !indetSdAmb101 && rsS97) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (rsS97 && !rsS97.maybe) { let indetPost101 = false; for (const ePost101 of dS97.__dict.values()) { if (this.elemRelDet(idx, ePost101.k, line) === 'indet') { indetPost101 = true; break; } } if (indetPost101) return this.dictGetFork98(dS97, idx, line); this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } if (rsS97 && rsS97.maybe) { /* バッチ97（F21-FUZZ-01 是正）：スナップショット dict の添字引き自体が未実装で素の未確定に落ち、KeyError 世界が提示されなかった。単一同一性走査でヒット確定なら値、不在確定なら KeyError、世界依存なら成否をパス分岐で列挙する */ if (!this.pathCtx) return UNK(); /* バッチ105 CP4修復3（S群是正）：副次削除された針が主針の再格納で復活した世界では存在が確定するため、被覆で候補が全滅した形の確定 KeyError や成否分岐へ委ねない（collatRevivedEntry105） */ { const revS105 = this.collatRevivedEntry105(dS97, idx, line); if (revS105) { const buS105 = UNK(); buS105.__branchVals = [revS105.v]; return buS105; } } const mvS97 = []; for (const e of dS97.__dict.values()) { if (this.elemRelDet(idx, e.k, line) === 'indet' && !this.delCoveredCand103(dS97, idx, e, line)) mvS97.push(e.v); } /* バッチ103 A1（M2）：削除記録で覆われるエントリは成功側の供給源にしない。全て覆われる場合は成功世界が無いため確定 KeyError */ if (!mvS97.length) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); const takenS97 = this.branchChoice('getsnap97:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(idx) + ' があります', textF: 'キー ' + reprVal(idx) + ' がありません（KeyError になります）' }, true); if (!takenS97) this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); if (mvS97.length && mvS97.every((v) => this.eqByVal(v, mvS97[0], line) === true)) return mvS97[0]; const buS97 = UNK(); if (mvS97.length) buS97.__branchVals = mvS97.filter((v, i) => !mvS97.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return buS97; } /* バッチ98 A1（F22-FUZZ-02 是正）：dictKeyRelScan93 が分類できない形（pv キーと素 UNK キーの混在スナップショット等）は、エントリ単位の三値走査で画定する共通経路（dictGetFork98）へ委譲する。従来は素の未確定へ落ち、dict()／setitem 構築スナップショットの KeyError 世界が無言だった。全エントリと相異なる形は確定不在として KeyError とする */ if (!rsS97) { let hitF98 = null, indetF98 = false; for (const eF98 of dS97.__dict.values()) { const rrF98 = this.elemRelDet(idx, eF98.k, line); if (rrF98 === 'same') { if (!hitF98) hitF98 = eF98; } else if (rrF98 === 'indet') indetF98 = true; } if (indetF98 || hitF98) return this.dictGetFork98(dS97, idx, line); this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); } return UNK(); }
     if (obj.__relayDict && (!isUnk(idx) || pickCandsOf(idx))) { const rd = obj.__relayDict; if (dictKeyId(idx) === null) this.err(line, 'TypeError', typeName(idx) + ' は辞書のキーにできません（ハッシュできない型です）', 'キーには文字列・数値・タプルなどを使ってください'); const dv = dictGet(rd, idx); if (dv !== undefined) return dv; const hitE = this.dictFindEntry(rd, idx, line); if (hitE) return hitE.e.v; this.keyErr106(line, 'キー ' + reprVal(idx) + ' は辞書にありません', '', idx); }
     /* バッチ80（F5-XFUNC-CFN-03 是正）：中継 dict への pop 戻り値キー
      * の引きも候補列挙で判定する（全候補がヒットし値が一致すれば確定。
@@ -20806,7 +22490,7 @@ Interp.prototype.subGet = function (obj, idx, line) {
     // B6-Py3：__dict__ は属性の現在値を優先して読む（取得後に属性が変わった場合）
     if (obj.__instDictOf && typeof idx === 'string' && obj.__instDictOf.attrs.has(idx)) return obj.__instDictOf.attrs.get(idx);
     if (dictKeyId(idx) === null) this.err(line, 'TypeError', typeName(idx) + ' は辞書のキーにできません（ハッシュできない型です）', 'キーには文字列・数値・タプルなどを使ってください');
-    const idE99 = dictKeyId(idx); const entE99 = idE99 !== null ? obj.__dict.get(idE99) : undefined; if (entE99) { const shE99 = this.shadowedHit99(obj, entE99, idx, line); if (shE99 !== undefined) return shE99; return entE99.v; } /* 回帰修正：ID ヒットは dictGet と同じく無課金で返し、遮蔽走査は shadowedHit99 の候補に限る（dictFindEntry の先行実行は __hash__ 課金を生み R26-04 の計数を壊していた） */
+    const idE99 = dictKeyId(idx); const entE99 = idE99 !== null ? obj.__dict.get(idE99) : undefined; if (entE99) { /* fix171-C（RG-1642）：同一性ヒットでも実 CPython は __hash__ を1回呼ぶ。ただし mappingPairsOf の供給源解決中は消費側プロファイル課金が代表するため抑止（_mpGetDepth、R26-04 二重計数回避） */ if (!(this._mpGetDepth > 0)) { if (isTuple(idx)) this.hashTupleElems(idx, line); this.hashOfValChecked(idx, line); } const shE99 = this.shadowedHit99(obj, entE99, idx, line); if (shE99 !== undefined) return shE99; return entE99.v; } /* 回帰修正：ID ヒットは dictGet と同じく無課金で返し、遮蔽走査は shadowedHit99 の候補に限る（dictFindEntry の先行実行は __hash__ 課金を生み R26-04 の計数を壊していた） */
     const v = dictGet(obj, idx);
     if (v === undefined) {
       const hitE = this.dictFindEntry(obj, idx, line); if (hitE) return hitE.e.v; // B6監査D4：ID再引きによるホスト例外漏れを排除。PYENGINE-R18-09 是正：__hash__ 上書き値のキー引きはハッシュ不一致を先に落とす。PYENGINE-R21-09 是正：ハッシュは探すキー1回＋格納側キャッシュで照合する
@@ -20958,7 +22642,7 @@ Interp.prototype.subGet = function (obj, idx, line) {
     }
     return makeNative('types.GenericAlias', { origin: obj, params: isTuple(idx) ? idx.__tuple.slice() : [idx] });
   }
-  this.err(line, 'TypeError', typeName(obj) + ' には [ ] で要素を取り出す使い方はできません', '');
+  this.err109(line, 'TypeError', typeName(obj) + ' には [ ] で要素を取り出す使い方はできません', '', "'" + typeName(obj) + "' object is not subscriptable");
   return UNK();
 };
 /* バッチ86 FIN-PY 是正（VG-02／03／04）：__cwDicts 担体の割当て軸を、
@@ -21068,7 +22752,9 @@ Interp.prototype.dictOrPerWorld = function (l, r, line) {
  * どおり原子のまま複写する */
 Interp.prototype.cwWorldDictCopy = function (obj, ja, line) {
   const cp = DICT();
-  for (const [id, e] of obj.__dict) {
+  /* バッチ133（N50D-008 是正）：世界別複写は最終書込み順に適用する。代表順（初出位置）のまま複写すると、重複キーで後勝ちになったエントリより後ろに残る衝突エントリが世界 dict で勝ってしまい、統合値が初出順に逆転する */
+  const ents133 = [...obj.__dict.entries()].sort((x133, y133) => (typeof x133[1].__lw133 === 'number' && typeof y133[1].__lw133 === 'number') ? x133[1].__lw133 - y133[1].__lw133 : 0);
+  for (const [id, e] of ents133) {
     /* バッチ88（CP0-1）：解決できる相関キーは原子に限らず pop 原子・
      * 派生スカラ・タプルキーも割当てで解決して複写する（解決済みキーと
      * 世界別適用側の挿入が dictSetEq の通常経路で統合されるように。
@@ -21161,8 +22847,11 @@ Interp.prototype.dictStorePerWorld = function (obj, pvs, apply, line) {
   const dicts = [], rets = [];
   for (let i = 0; i < asgs.length; i++) {
     const cp = this.cwWorldDictCopy(obj, asgs[i], line);
+    const before133 = new Map([...cp.__dict.values()].map((e) => [e, [e.v, e.__setVer103 || 0]]));
     let r;
     try { r = apply(cp, asgs[i]); } catch (e) { if (e instanceof SimDiag) return null; throw e; }
+    /* バッチ133 C2 是正：世界別適用で触れたエントリ（新規・値変更）は、その操作が最終書込みであることを世界 dict 内の順序へ反映するため末尾へ移す。代表 dict のスタンプは世界別格納へ届かないため、複写時点の順序のままだと後段の位置走査型の消費者が「最後に書いたエントリ」を誤認する（updU→setx 後の d[u] で setx の 'z' が前方に残り 'w' に誤確定した） */
+    if (r && r.ok) { const touched133 = [...cp.__dict.entries()].filter(([, e]) => !before133.has(e) || before133.get(e)[0] !== e.v || before133.get(e)[1] !== (e.__setVer103 || 0)); for (const [tid133, te133] of touched133) { cp.__dict.delete(tid133); cp.__dict.set(tid133, te133); } }
     if (!r || !r.ok) return null;
     dicts.push(cp); rets.push(r.ret);
   }
@@ -21204,6 +22893,11 @@ Interp.prototype.setCwOf = function (v, line) {
   return null;
 };
 Interp.prototype.setBinopPerWorld = function (op, l, r, line) {
+  /* バッチ168（H-4866 是正）：複数引数の折り畳みで途中結果が未確定値に
+   * なった形（update({(x, 1)}, {(u, 1)}) 等）は実体集合ではないため
+   * 世界別合成を不成立とする。従来は相関要素を持つ残り引数と組むと
+   * l.__set の参照で内部エラーになっていた */
+  if (!isSet(l) || !isSet(r)) return null;
   /* バッチ90（CP0-1／KC-04・F15 §2-16）：コンテナ要素内部の相関（素 UNK
    * 内包タプル等）を持つ実体集合は候補世界を持たないため世界別評価が
    * できない。要素対の3値関係（setPairRel）で 'maybe' があれば結果は
@@ -21392,6 +23086,11 @@ Interp.prototype.dictOpPvs = function (vals, line) {
   return pvs;
 };
 Interp.prototype.subSet = function (obj, idx, v, line) {
+  /* バッチ109 traps 是正：所有者フック付き dict（decimal の Context の
+   * traps／flags スナップショット）への代入は、フック側でキー検証と
+   * 所有者データへの反映を行い、正当な代入だけをスナップショットへも
+   * 格納する（不正なシグナル名はフックが KeyError を送出する） */
+  if (obj && obj.__decSigHook) { if (obj.__decSigHook(this.stdlibCtx(null, line), idx, v)) { dictSet(obj, idx, v); return; } }
   if (obj && obj.__native) { const d = nativeClassDef(obj.__native); if (d && d.setitem) { d.setitem(this.stdlibCtx(null, line), obj, idx, v); return; } this.err(line, 'TypeError', typeName(obj) + ' は [ ] で要素を書き換えられません', ''); }
   if (isUnk(obj)) {
     /* XFUNC-CFN-F1-10 是正（バッチ76）：__relayDict 保持 dict への
@@ -21501,6 +23200,10 @@ Interp.prototype.subSet = function (obj, idx, v, line) {
     /* XFUNC-CFN-R31-01 是正（バッチ74）：slice オブジェクト経由の
      * スライス代入（xs[slice(1, 2)] = …）も同じ経路で反映する */
     if (isSlice(idx) && (elems || relaySubsetOf(obj))) { const sl = idx.__slice; this.relaySliceAssign(obj, isNone(sl.start) ? null : sl.start, isNone(sl.stop) ? null : sl.stop, isNone(sl.step) ? null : sl.step, v, line); return; }
+    /* バッチ171 レーンB（RG-1636 是正）：中継 tuple（tuple(s) 等）への
+     * 要素代入は実 CPython では TypeError。従来は要素列注記へ無言で
+     * 反映し沈黙成功していた（relaySliceAssign の tuple 検査と対） */
+    if (obj.__relayKind === 'tuple') this.err(line, 'TypeError', "'tuple' object does not support item assignment", 'タプルは中身を書き換えられません。変えたいときはリストを使ってください');
     if (elems && !isUnk(idx) && !isSlice(idx)) {
       let iv = null;
       if (isNum(idx) && !idx.f) iv = Math.trunc(idx.v);
@@ -21603,6 +23306,22 @@ Interp.prototype.subSet = function (obj, idx, v, line) {
   // B6-Py3：インスタンスの __dict__ への代入は属性へも書き戻す
   if (obj && obj.__instDictOf && typeof idx === 'string') { if (dictSet(obj, idx, v)) obj.__instDictOf.attrs.set(idx, v); return; }
   if (isList(obj)) {
+    /* バッチ171 レーンB（RG-1637／RG-1646 是正）：slice オブジェクト
+     * 添字の格納（xs[slice(0, 1)] = [9]／+= [9]）。従来は intIndex が
+     * 「slice は使えません」の虚偽 TypeError を出していた。通常代入の
+     * スライス分岐（assignTo）と同じ意味論で、その場で組み替えて
+     * 別名にも反映する。間隔つきは要素数一致が必須（ValueError） */
+    if (isSlice(idx)) {
+      const sl171 = idx.__slice; const lo171 = isNone(sl171.start) ? null : sl171.start, hi171 = isNone(sl171.stop) ? null : sl171.stop, st171 = isNone(sl171.step) ? null : sl171.step;
+      const ix171 = this.sliceIdx(obj.__list.length, lo171, hi171, st171, line);
+      if (ix171 === null) { poison(obj, '書き換えられたかもしれないリスト'); return; }
+      let seq171 = this.iterable(v, line, true);
+      if (seq171 === null) seq171 = detElemsOf(v);
+      if (seq171 === null) { if (!isUnk(v) && !isSet(v)) this.err(line, 'TypeError', 'スライスへの代入には、リストなどの並びを渡してください', ''); poison(obj, '書き換えられたかもしれないリスト'); return; }
+      if (ix171.step === 1) { const nl171 = obj.__list.slice(0, ix171.a); for (const x of seq171) nl171.push(x); for (let k = Math.max(ix171.a, ix171.b); k < obj.__list.length; k++) nl171.push(obj.__list[k]); obj.__list.length = 0; for (const x of nl171) obj.__list.push(x); }
+      else { if (seq171.length !== ix171.idx.length) this.err(line, 'ValueError', '間隔つきスライスへの代入では、要素の数を揃えてください（' + seq171.length + ' 個を ' + ix171.idx.length + ' 個の場所に入れようとしています）', ''); ix171.idx.forEach((k, q) => { obj.__list[k] = seq171[q]; }); }
+      return;
+    }
     idx = NUM(this.intIndex(idx, line), false);
     let i = Math.trunc(idx.v); if (i < 0) i += obj.__list.length;
     if (i < 0 || i >= obj.__list.length) this.err(line, 'IndexError', '番号 ' + fmtNum(idx) + ' の要素はありません（リストは ' + obj.__list.length + ' 個）', '末尾に足すときは append() を使ってください');
@@ -21967,7 +23686,7 @@ Interp.prototype.evalCall = function (n, env) {
   if (fn && fn.__native === 'types.GenericAlias') { const r = this.callAliasOrigin(fn, args, n.kwargs, env, n.line); if (r !== null) return r; }
   if (fn && fn.__native) { const cd = nativeClassDef(fn.__native); if (cd && cd.call) return cd.call(this.stdlibCtx(env, n.line), fn, args, this.stdlibKwargs(n.kwargs, env)); this.err(n.line, 'TypeError', typeName(fn) + ' は呼び出し（ ）ができません', ''); }
   if (isUnk(fn)) { for (const a of args) if (isMutableVal(a)) poison(a, '呼び出しで書き換えられたかもしれない値'); return UNK(); }
-  this.err(n.line, 'TypeError', typeName(fn) + ' は呼び出し（ ）ができません', '関数名のあとに ( ) を付けて呼び出します。変数と関数を取り違えていないか確認してください');
+  this.err109(n.line, 'TypeError', typeName(fn) + ' は呼び出し（ ）ができません', '関数名のあとに ( ) を付けて呼び出します。変数と関数を取り違えていないか確認してください', "'" + typeName(fn) + "' object is not callable");
   return UNK();
 };
 // R29-N15：ユーザー定義クラスの特殊メソッド（__bool__／__len__／__index__）の
@@ -22456,7 +24175,7 @@ Interp.prototype.buildNamedTupleClass = function (name, s, classEnv, ntBase) {
       if (stop < 0) stop = Math.max(0, stop + len);
       stop = Math.min(stop, len);
       for (let i = start; i < stop; i++) if (c2.eq(vals[i], a2[0]) === true) return NUM(i, false);
-      c2.err('ValueError', 'tuple.index(x): x not in tuple', '');
+      c2.errAttrs('ValueError', 'tuple.index(x): x not in tuple', { args: TUPLE(['tuple.index(x): x not in tuple']) }, '');
     },
   };
   const bodyMethods = {}; const bodyClassMethods = {}; const extraClassAttrs = {};
@@ -22943,6 +24662,7 @@ Interp.prototype.excInstanceDiag = function (inst, line, env) {
 };
 Interp.prototype.reprValueOf = function (v, line, env) {
   this.lambdaDispStop(v, line); /* バッチ95 ゲート是正（項目1）：lambda 値の表示は未対応停止 */
+  assertIntStrLimit125(v, line); /* バッチ125 RG-1589：4300桁超 int の repr は CPython どおり ValueError */
   /* バッチ81（F6 R1 是正）：全カバーで値が確定した台帳つき集合の
    * repr は確定集合の表示そのもの */
   if (isUnk(v) && v.__popTaint) { const detR = this.popTaintDeterminedSet(v.__popTaint, line); if (detR) return reprVal(detR, 0, this.containerHook(line, env)); }
@@ -22980,6 +24700,7 @@ Interp.prototype.reprValueOf = function (v, line, env) {
 };
 Interp.prototype.strValueOf = function (v, line, env) {
   this.lambdaDispStop(v, line); /* バッチ95 ゲート是正（項目1）：lambda 値の表示は未対応停止 */
+  assertIntStrLimit125(v, line); /* バッチ125 RG-1589：4300桁超 int の str は CPython どおり ValueError */
   /* バッチ81（F6 R1 是正）：全カバーで値が確定した台帳つき集合の
    * str は確定集合の repr そのもの（集合の str は repr と同一） */
   if (isUnk(v) && v.__popTaint) { const detSt = this.popTaintDeterminedSet(v.__popTaint, line); if (detSt) return reprVal(detSt, 0, this.containerHook(line, env)); }
@@ -23043,12 +24764,14 @@ Interp.prototype.containerHookT = function (line, env) {
   return (x, d) => { this.lambdaDispStop(x, line); if (x && (x.__instance || x.__exc || x.__ucls)) return this.reprOfT(x, line, env); return null; };
 };
 Interp.prototype.reprValueOfT = function (v, line, env) {
+  assertIntStrLimit125(v, line); /* バッチ125 RG-1589 */
   if (isUnk(v) && v.__popTaint) { const detR = this.popTaintDeterminedSet(v.__popTaint, line); if (detR) return reprValT(detR, 0, this.containerHookT(line, env)); }
   if (isList(v) || isTuple(v) || isDict(v) || isSet(v) || isFrozenSet(v) || isFrozenDict(v) || isView(v)) return reprValT(v, 0, this.containerHookT(line, env));
   const r = this.reprValueOf(v, line, env);
   return typeof r === 'string' ? { s: r, ph: [] } : r;
 };
 Interp.prototype.strValueOfT = function (v, line, env) {
+  assertIntStrLimit125(v, line); /* バッチ125 RG-1589 */
   if (typeof v === 'string') return { s: v, ph: [] };
   if (isUnk(v) && v.__popTaint) { const detSt = this.popTaintDeterminedSet(v.__popTaint, line); if (detSt) return reprValT(detSt, 0, this.containerHookT(line, env)); }
   if (isList(v) || isTuple(v) || isDict(v) || isSet(v)) return reprFullT(v, new Set(), this.containerHookT(line, env));
@@ -23271,7 +24994,7 @@ Interp.prototype.truthyOf = function (v, line, env) {
      * だけで格納済みエントリは消えないため、基数が未確定でも空性は
      * 確定する） */
     if (v.__cwDicts) { const szs99 = v.__cwDicts.dicts.map((d) => d.__dict.size); if (szs99.length && szs99.every((z) => z >= 1)) return true; if (szs99.length && szs99.every((z) => z === 0)) return false; }
-    if (v.__unkDictSnapshot) return v.__unkDictSnapshot.__dict.size > 0;
+    if (v.__unkDictSnapshot) { const dS109 = v.__unkDictSnapshot; const sz109 = dS109.__dict.size; if (sz109 === 0) return false; /* バッチ109 CAT（OVER 是正）：削除・条件付き記録を持つスナップショットでは、実サイズではなく「全世界で存在が保証されるエントリ」の有無で空性を判定する。従来は実サイズ>0 で True に確定し、唯一のエントリが除去されうる世界（pop(1, 'D') 後の {u: 10}、setdefault 条件付きエントリだけが残る形等）の False 世界が落ちていた。len 側（dictLen94）は記録を数えるため、bool だけが記録を見ない不整合だった */ const recs109 = [...(dS109.__delKeys98 || []).map((r109) => r109.k), ...(dS109.__mutAmb96Keys || [])]; const sd109 = dS109.__sdAmb98 || []; if (recs109.length || sd109.length) { let guaranteed109 = false; for (const e109 of dS109.__dict.values()) { if (sd109.includes(e109.k)) continue; let threatened109 = false; for (const rk109 of recs109) { const rr109 = rk109 === e109.k ? 'same' : this.elemRelDet(rk109, e109.k, line); if (rr109 === 'indet' || rr109 === 'same') { threatened109 = true; break; } } if (!threatened109) { guaranteed109 = true; break; } } if (!guaranteed109) return null; } return sz109 > 0; }
     /* バッチ85 fin（CFN-03 残余）：相関スカラ（__cwVals）の真値は、
      * 割当てごとに解決した値の真値が全て一致すればその値 */
     if (v.__cwVals) {
@@ -24865,6 +26588,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
   if (name === 'enumerate') fillKw(['iterable', 'start']);
   const ar = ARITY[name];
   if (ar && (args.length < ar[0] || args.length > ar[1])) {
+    if (name === 'len') this.err109(line, 'TypeError', 'len() の引数の数が合いません（1 個必要ですが、' + args.length + ' 個渡しています）', 'リファレンスで len の使い方を確認してください', 'len() takes exactly one argument (' + args.length + ' given)');
     this.err(line, 'TypeError', name + '() の引数の数が合いません（' + (ar[0] === ar[1] ? ar[0] + ' 個' : ar[0] + '〜' + ar[1] + ' 個') + '必要ですが、' + args.length + ' 個渡しています）', 'リファレンスで ' + name + ' の使い方を確認してください');
   }
   switch (name) {
@@ -24877,9 +26601,9 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
       this.step(line, '画面に「' + text + '」と表示します' + (end !== '\n' ? '（改行の代わりに ' + reprVal(end) + ' を付けます）' : ''));
       return NONE;
     }
-    case 'repr': { const v0 = args[0]; this.lambdaDispStop(v0, line); /* バッチ95 ゲート是正（項目1）：末尾の reprVal 直通経路でも lambda 表示を停止 */ /* バッチ82（GEN-PY-03 是正）：str と同じく確定台帳集合は確定集合へ置き換える */ if (isUnk(v0) && v0.__popTaint) { const detRep = this.popTaintDeterminedSet(v0.__popTaint, line); if (detRep) return this.reprValueOf(detRep, line, env); } if ((isList(v0) || isTuple(v0) || isDict(v0) || isSet(v0) || isFrozenSet(v0)) && hasBigDeep97(v0)) return UNK(BIGDESC97); /* バッチ97（F21-DISP-BIG）：BIG を含むコンテナの repr は BIG 理由文言を保持する */ /* バッチ86（F11 TR-04 是正）：相関集合の repr は世界ごとの表示文字列の相関スカラにする */ if ((isSet(v0) || isFrozenSet(v0)) && !v0.__ucls && !v0.__instance) { const csR = this.cwSetDisplayString(v0, line); if (csR !== null) return csR; } /* FIN-PY（VG-06）：相関要素を持つ list／tuple／dict の repr も相関化する */ if (isList(v0) || isTuple(v0) || isDict(v0)) { const cdR = this.cwContainerDisplayString(v0, line); if (cdR !== null) return cdR; } if (v0 && (v0.__instance || v0.__exc || v0.__ucls || isList(v0) || isTuple(v0) || isDict(v0) || isSet(v0) || isFrozenSet(v0) || isFrozenDict(v0) || isView(v0))) return this.cwDisplayStrGuard94(v0, this.reprValueOf(v0, line, env)); /* バッチ84（F9-CFN-05）：相関スカラの repr は割当てごとに変換する（repr(x) の被覆所属・自己等値） */ if (isUnk(v0)) { const apR = this.cwScalarApply(v0, (c) => this.callBuiltin('repr', [c], {}, env, line, null), line); if (apR !== null) return apR; } return isUnk(v0) || isIter(v0) ? (v0 && v0.__bigDecl ? UNK(v0.desc) : UNK()) : this.cwDisplayStrGuard94(v0, reprVal(v0)); } // B6-Py3：__repr__ を発火（CONV-R6-PYENGINE：例外値も同じ経路へ。CONV-R7-PYENGINE：コンテナ要素にも確定表示を届かせる。PYENGINE-R16-10 是正：スカラーな __ucls 値（int／float／complex／bytes 等のサブクラス）も reprValueOf 経路へ。従来は条件に無く __repr__ 上書きが無視されていた）
+    case 'repr': { const v0 = args[0]; this.lambdaDispStop(v0, line); /* バッチ95 ゲート是正（項目1）：末尾の reprVal 直通経路でも lambda 表示を停止 */ /* バッチ82（GEN-PY-03 是正）：str と同じく確定台帳集合は確定集合へ置き換える */ if (isUnk(v0) && v0.__popTaint) { const detRep = this.popTaintDeterminedSet(v0.__popTaint, line); if (detRep) return this.reprValueOf(detRep, line, env); } if ((isList(v0) || isTuple(v0) || isDict(v0) || isSet(v0) || isFrozenSet(v0)) && hasBigDeep97(v0)) return UNK(BIGDESC97); /* バッチ97（F21-DISP-BIG）：BIG を含むコンテナの repr は BIG 理由文言を保持する */ /* バッチ86（F11 TR-04 是正）：相関集合の repr は世界ごとの表示文字列の相関スカラにする */ if ((isSet(v0) || isFrozenSet(v0)) && !v0.__ucls && !v0.__instance) { const csR = this.cwSetDisplayString(v0, line); if (csR !== null) return csR; } /* FIN-PY（VG-06）：相関要素を持つ list／tuple／dict の repr も相関化する */ if (isList(v0) || isTuple(v0) || isDict(v0)) { const cdR = this.cwContainerDisplayString(v0, line); if (cdR !== null) return cdR; } if (v0 && (v0.__instance || v0.__exc || v0.__ucls || isList(v0) || isTuple(v0) || isDict(v0) || isSet(v0) || isFrozenSet(v0) || isFrozenDict(v0) || isView(v0))) return this.cwDisplayStrGuard94(v0, this.reprValueOf(v0, line, env)); /* バッチ84（F9-CFN-05）：相関スカラの repr は割当てごとに変換する（repr(x) の被覆所属・自己等値） */ if (isUnk(v0)) { const apR = this.cwScalarApply(v0, (c) => this.callBuiltin('repr', [c], {}, env, line, null), line); if (apR !== null) return apR; } assertIntStrLimit125(v0, line); return isUnk(v0) || isIter(v0) ? (v0 && v0.__bigDecl ? UNK(v0.desc) : UNK()) : this.cwDisplayStrGuard94(v0, reprVal(v0)); } // B6-Py3：__repr__ を発火（CONV-R6-PYENGINE：例外値も同じ経路へ。CONV-R7-PYENGINE：コンテナ要素にも確定表示を届かせる。PYENGINE-R16-10 是正：スカラーな __ucls 値（int／float／complex／bytes 等のサブクラス）も reprValueOf 経路へ。従来は条件に無く __repr__ 上書きが無視されていた）
     case 'iter': { const v = args[0]; if (isUnk(v)) { /* XFUNC-CFN-R26-01 是正（バッチ69）：iter() を挟んでも中継要素の注記は引き継ぐ。ただしイテレータ自体に長さは無い（実 CPython では len(iterator) は TypeError）ため、種別は 'iterator' として len() の対象から外す */ if (relayElemsOf(v)) { const iu = relayUnknown(relayElemsOf(v).slice(), 'iterator'); /* バッチ80（F5-XFUNC-CFN-04 是正）：位置で確定した要素の注記も list() 変換と同じく引き継ぐ（従来は iter() 経由だけ注記が落ち、next() の同一性が届かなかった） */ const knI2 = relayKnownOf(v); if (knI2) iu.__relayKnown = new Map(knI2); return iu; } return UNK(); } if (isIter(v)) return v; if (v && (v.__instance || v.__ucls)) { const lz = this.lazyUserIter(v, line); if (lz) return lz; } if (v && v.__instance) { const pull = this.srcPull(v, line); if (pull === null) return UNK(); const it2 = ITER([], 'iterator'); it2.pull = pull; return it2; } const kind = isList(v) ? 'list_iterator' : isTuple(v) ? 'tuple_iterator' : typeof v === 'string' ? (/^[\x00-\x7f]*$/.test(v) ? 'str_ascii_iterator' : 'str_iterator') : isDict(v) ? 'dict_keyiterator' : isSet(v) ? 'set_iterator' : v && v.__range ? 'range_iterator' : isBytes(v) ? 'bytes_iterator' : isBytearray(v) ? 'bytearray_iterator' : isMemview(v) ? 'memory_iterator' : isView(v) ? (v.which === 'keys' ? 'dict_keyiterator' : v.which === 'values' ? 'dict_valueiterator' : 'dict_itemiterator') : (v && v.__native === 'collections.ChainMap') ? 'dict_keyiterator' : (v && v.__ncls && v.__enumInfo && Array.isArray(v.__enumInfo.members)) ? 'iterator' : (v && v.__native && nativeClassDef(v.__native) && nativeClassDef(v.__native).iter) ? 'iterator' : null; /* バッチ102 A2（VA2 是正）：Enum クラス値も iter() の対象（実 CPython 3.12.3 では enum_iterator を返す。バッチ79／80 の ChainMap・ネイティブマッピングと同作法で kind を接続し、引きは srcPull の iterable() 委譲へ落とす） */ /* PYENGINE-R27-08 是正（バッチ70）：dict ビューも iter() の対象（実 CPython では dict_keyiterator 等を返す）。従来は kind が null で虚偽 TypeError になっていた */ /* バッチ79（F4-HASH-04 是正）：ChainMap 本体も iter() の対象（実 CPython 3.12.3 ではキー列のイテレータを返す。for／sorted／直接反復は iterable() 経由で動作していたが、iter() 組み込みだけ kind が null で虚偽 TypeError になっていた）。引きは srcPull の末尾の iterable() 委譲（cmIterKeysSim の課金を含む）へ落とす */ /* バッチ80（PYENGINE-HASH (6) 是正）：ネイティブマッピング（OrderedDict／UserDict／Counter／defaultdict／mappingproxy 等、def.iter を持つ型）も iter() の対象。従来は kind が null で虚偽 TypeError になっていた（P2） */ if (!kind) this.err(line, 'TypeError', typeName(v) + ' は繰り返しに使えません', ''); /* バッチ80（PYENGINE-HASH (3) 是正）：ChainMap の items／values ビューの iter() は、実 CPython の ItemsView／ValuesView ジェネレータどおり要素ごとに __getitem__ 解決を課金する遅延引きにする（従来は初回 pull で全額実体化し中間計数が最終値に張り付いていた）。__iter__ 構築（cmIterKeysSim）は初回 pull 時＝ジェネレータ本体の開始時に発火する */ if (isView(v) && v.__cmLazy && v.__viewSrc && ((v.__viewKind || v.which) === 'items' || (v.__viewKind || v.which) === 'values')) { const cmKind2 = v.__viewKind || v.which; const src2 = v.__viewSrc; const desc2 = { kind: cmKind2, abc: true, owner: 'collections.ChainMap', elems: [], depths: null, keys: null, mapCount: (src2.data && src2.data.maps || []).length, src: src2 }; let ks2 = null, idx2 = 0, fb2 = null; const pull2 = () => { if (fb2) return idx2 < fb2.length ? fb2[idx2++] : EXH; if (ks2 === null) { ks2 = this.cmIterKeysSim(src2, line); if (ks2 === null) { this.materializeCmView(v, line); fb2 = viewItems(v); return idx2 < fb2.length ? fb2[idx2++] : EXH; } } if (idx2 >= ks2.length) return EXH; const k2 = ks2[idx2++]; const g2 = this.mappingGetEntryCharge(v, desc2, k2, line, true); const val2 = g2 && g2.hit ? g2.value : NONE; return cmKind2 === 'items' ? TUPLE([k2, val2]) : val2; }; const it2 = ITER([], kind); it2.pull = pull2; return it2; } let pull = this.srcPull(v, line); if (pull === null) { /* XFUNC-CFN-R26-01 是正（バッチ69）：順序未確定の集合への iter() は要素列を注記した未確定値を返す（list(iter(s)) 等の中継で要素が落ちないようにする） */ if (isSet(v)) return relayUnknown(this.cwIterElems(v, line) || v.__set.slice(), 'iterator'); return UNK(); } /* バッチ84（F9-G05-02 是正）：iter() の中継も相関つき要素列を使う（素の要素列では next() 抽出の出自が落ちていた） */ /* PYENGINE-R27-08 是正（バッチ70）：__iterCosts 注記つきのビュー実体化リスト（OrderedDict／UserDict／ChainMap の items 等）を iter() で遅延化した場合も、引くたびに注記どおり __hash__ を課金する（実 CPython では list(iter(od.items())) でも反復課金が起きる。従来は srcPull が注記を素通りし 0 回になっていた） */ if (Array.isArray(v.__iterCosts)) { const costs = v.__iterCosts, ckeys = Array.isArray(v.__iterCostKeys) ? v.__iterCostKeys : null; let ci = 0; const basePull = pull; pull = () => { const x = basePull(); if (x !== EXH) { const c = costs[ci] || 0; const kk = ckeys ? ckeys[ci] : x; ci++; for (let j = 0; j < c; j++) this.needHash(kk, line); } return x; }; } const it = ITER([], kind); it.pull = pull; return it; }
-    case 'next': { const v = args[0]; if (isUnk(v)) { /* XFUNC-CFN-R29-01 是正（バッチ72）：中継イテレータ（iter(list(s)) 等）からの next() も抽出要素として返す。取り出し位置はイテレータ側に数え、尽きたら実物どおり StopIteration／既定値 */ const elems = relayElemsOf(v); if (elems && v.__relayKind === 'iterator') { const pos = v.__relayIterPos || 0; if (pos >= elems.length) { if (args.length > 1) return args[1]; this.err(line, 'StopIteration', 'これ以上取り出せる値がありません', 'next(it, 既定値) のように2つ目を渡すと、終わったときにその値が返ります'); } v.__relayIterPos = pos + 1; const kn = relayKnownOf(v); if (kn && kn.has(pos)) return kn.get(pos); /* バッチ80（F5-XFUNC-CFN-04 是正）：subGet と同じ規約で、格納要素の同一性（実要素への参照と同一性キー）を取り出した pick へ引き継ぐ。従来は容器の要素列指紋＋位置のキーだけになり、格納要素自身の同一性キーと一致せず等値・所属が届かなかった */ const u = relayPickUnknown(elems, { src: relaySrcIdOf(v), idx: pos, key: relaySrcKey(elems) + '@' + pos }); const pe = elems[pos]; if (pe && typeof pe === 'object') { if (!isUnk(pe)) u.__pickElem = pe; else { const rpe = pickElemOf(pe); if (rpe !== undefined) u.__pickElem = rpe; if (pe.__pickKey) u.__pickKey = pe.__pickKey; } } return u; } return UNK(); } /* PYENGINE-R19-03 是正（バッチ62）：__next__ を持つユーザー定義イテレータにも next() が効く（実 CPython 3.12.3 実測。従来は虚偽の TypeError） */ if (!isIter(v) && v && (v.__instance || v.__ucls) && this.specialLookup(v, '__next__') !== undefined) { let r2; try { r2 = this.callSpecialArgs(v, '__next__', [], line, null); } catch (e) { if (e instanceof SimDiag && e.kind === 'StopIteration') { if (args.length > 1) return args[1]; this.err(line, 'StopIteration', 'これ以上取り出せる値がありません', 'next(it, 既定値) のように2つ目を渡すと、終わったときにその値が返ります'); } throw e; } if (r2 === undefined || isUnk(r2)) return UNK(); this.step(line, typeName(v) + ' から次の値 ' + reprVal(r2) + ' を取り出します'); return r2; } if (!isIter(v)) this.err(line, 'TypeError', typeName(v) + ' は next() に使えません（イテレータではありません）', 'iter() でイテレータにしてから使ってください'); const r = this.iterPull(v); if (this.iterFailed(v)) return UNK(); if (r !== EXH) { this.step(line, v.kind + ' から次の値 ' + reprVal(r) + ' を取り出します'); return r; } if (args.length > 1) return args[1]; this.err(line, 'StopIteration', 'これ以上取り出せる値がありません', 'next(it, 既定値) のように2つ目を渡すと、終わったときにその値が返ります'); return UNK(); }
+    case 'next': { const v = args[0]; if (isUnk(v)) { /* XFUNC-CFN-R29-01 是正（バッチ72）：中継イテレータ（iter(list(s)) 等）からの next() も抽出要素として返す。取り出し位置はイテレータ側に数え、尽きたら実物どおり StopIteration／既定値 */ const elems = relayElemsOf(v); if (elems && v.__relayKind === 'iterator') { const pos = v.__relayIterPos || 0; if (pos >= elems.length) { if (args.length > 1) return args[1]; this.err(line, 'StopIteration', 'これ以上取り出せる値がありません', 'next(it, 既定値) のように2つ目を渡すと、終わったときにその値が返ります', '', '', { args: TUPLE([]) }); /* バッチ109：StopIteration の args は空タプル */ } v.__relayIterPos = pos + 1; const kn = relayKnownOf(v); if (kn && kn.has(pos)) return kn.get(pos); /* バッチ80（F5-XFUNC-CFN-04 是正）：subGet と同じ規約で、格納要素の同一性（実要素への参照と同一性キー）を取り出した pick へ引き継ぐ。従来は容器の要素列指紋＋位置のキーだけになり、格納要素自身の同一性キーと一致せず等値・所属が届かなかった */ const u = relayPickUnknown(elems, { src: relaySrcIdOf(v), idx: pos, key: relaySrcKey(elems) + '@' + pos }); const pe = elems[pos]; if (pe && typeof pe === 'object') { if (!isUnk(pe)) u.__pickElem = pe; else { const rpe = pickElemOf(pe); if (rpe !== undefined) u.__pickElem = rpe; if (pe.__pickKey) u.__pickKey = pe.__pickKey; } } return u; } return UNK(); } /* PYENGINE-R19-03 是正（バッチ62）：__next__ を持つユーザー定義イテレータにも next() が効く（実 CPython 3.12.3 実測。従来は虚偽の TypeError） */ if (!isIter(v) && v && (v.__instance || v.__ucls) && this.specialLookup(v, '__next__') !== undefined) { let r2; try { r2 = this.callSpecialArgs(v, '__next__', [], line, null); } catch (e) { if (e instanceof SimDiag && e.kind === 'StopIteration') { if (args.length > 1) return args[1]; this.err(line, 'StopIteration', 'これ以上取り出せる値がありません', 'next(it, 既定値) のように2つ目を渡すと、終わったときにその値が返ります', '', '', { args: TUPLE([]) }); /* バッチ109：StopIteration の args は空タプル */ } throw e; } if (r2 === undefined || isUnk(r2)) return UNK(); this.step(line, typeName(v) + ' から次の値 ' + reprVal(r2) + ' を取り出します'); return r2; } if (!isIter(v)) this.err(line, 'TypeError', typeName(v) + ' は next() に使えません（イテレータではありません）', 'iter() でイテレータにしてから使ってください'); const r = this.iterPull(v); if (this.iterFailed(v)) return UNK(); if (r !== EXH) { this.step(line, v.kind + ' から次の値 ' + reprVal(r) + ' を取り出します'); return r; } if (args.length > 1) return args[1]; this.err(line, 'StopIteration', 'これ以上取り出せる値がありません', 'next(it, 既定値) のように2つ目を渡すと、終わったときにその値が返ります', '', '', { args: TUPLE([]) }); /* バッチ109：StopIteration の args は空タプル */ return UNK(); }
     case 'format': {
       // R30F01B-N3（バッチ9 N28）：不正な書式指定は未確定値に化けさせず、
       // 実 CPython どおり ValueError／TypeError で停止する。書式指定が
@@ -24896,7 +26620,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
         if (this.specialLookup(args[0], '__format__') !== undefined) { const fr = this.callSpecialArgs(args[0], '__format__', [spec], line, env); if (typeof fr === 'string') return fr; if (isUnk(fr)) return fr; this.err(line, 'TypeError', '__format__ は文字列を返す必要があります', '__format__ は文字列を返してください'); }
         if (spec === '') return this.strValueOf(args[0], line, env);
         // PYENGINE-R12-01 是正（書式指定側）：str サブクラスは基底文字列として扱う
-        if (args[0].__baseVal !== undefined) { const r = fmtSpec(args[0].__baseVal, spec); if (r && r.__fmtErr) this.err(line, r.kind, r.msg, ''); return r === null ? UNK('format の結果') : r; }
+        if (args[0].__baseVal !== undefined) { const r = fmtSpec(args[0].__baseVal, spec); if (r && r.__fmtErr) throwFmtErr125(this, line, r); return r === null ? UNK('format の結果') : r; }
         this.err(line, 'TypeError', 'このオブジェクトには書式指定は使えません（unsupported format string passed to ' + typeName(args[0]) + '.__format__）', '__format__ を定義するか、書式指定なしで使ってください');
       }
       // CONV-R7-PYENGINE 是正：例外値（__exc）も __format__／str の確定表示を
@@ -24923,7 +26647,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
         return this.strValueOf(args[0], line, env);
       }
       const r = fmtSpec(args[0], spec);
-      if (r && r.__fmtErr) this.err(line, r.kind, r.msg, '');
+      if (r && r.__fmtErr) throwFmtErr125(this, line, r);
       return r === null ? UNK('format の結果') : r;
     }
     case 'hex': case 'bin': case 'oct': { let v = args[0]; if (isUnk(v)) { /* バッチ85（F10 TR-16 残り是正）：相関スカラの hex／bin／oct は cwScalarApply で割当てごとに変換する（hex(x) の被覆所属・自己等値） */ const apH = this.cwScalarApply(v, (c) => this.callBuiltin(name, [c], {}, env, line, null), line); if (apH !== null) return apH; return v.__bigDecl ? UNK(v.desc) : UNK(); } if (isBool(v)) v = NUM(v.v ? 1 : 0, false); if (!isNum(v) || v.f) this.err(line, 'TypeError', name + '() には整数を渡してください', ''); const base = { hex: 16, bin: 2, oct: 8 }[name]; const pre = { hex: '0x', bin: '0b', oct: '0o' }[name]; /* バッチ107 A2（横展開）：正確整数は BigInt で基数変換する（double 経由では 2^53 超で末尾桁が落ちた） */ if (v.__exact) { const B = BigInt(v.__exact); const A = B < 0n ? -B : B; return (B < 0n ? '-' : '') + pre + A.toString(base); } return (v.v < 0 ? '-' : '') + pre + Math.abs(v.v).toString(base); }
@@ -24973,7 +26697,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
        * どおり要素数を返す（値そのものの未確定とは別） */
       if (isUnk(v)) { /* バッチ105 A2（G01-N2 是正）：内容は未確定でも長さだけが
        * 証明できる文字列（secrets.token_hex 等の __strLen105 注記）は
-       * len() を確定させる */ if (typeof v.__strLen105 === 'number') return NUM(v.__strLen105, false); if (v.__symCard95) { const uC95 = UNK(); uC95.__symLen95 = v.__symCard95; return uC95; } if (v.__symCardOr97) { const uO97 = UNK(); uO97.__symLenOr97 = v.__symCardOr97; return uO97; } /* バッチ88 フィニッシャー（MU 回帰是正）：相関世界注記（__cwRelay）つき中継リスト／タプルの len は、代表要素列の長さではなく割当てごとの世界サイズから返す。従来は代表列（最大サイズ側）で固定され、pvCons が担体側 len を正しく解決した世界で len(list(d)) == len(d) が虚偽 False になっていた（起因＝バッチ88 pvCons ef578ca が len(d) を解決可能にしたこと。中継側は同一性チェックで注記が現要素列と一致する場合だけ使う） */ { const cwR = v.__cwRelay; const re0 = relayElemsOf(v); if (cwR && cwR.pvs && cwR.pvs.length && Array.isArray(cwR.worlds) && re0 && cwR.elems && re0.length === cwR.elems.length && re0.every((x, i) => x === cwR.elems[i])) { const rawR = cwR.worlds.map((poss) => poss.map((w) => Array.isArray(w) ? w.length : isSet(w) ? w.__set.length : isList(w) ? w.__list.length : isTuple(w) ? w.__tuple.length : isDict(w) ? w.__dict.size : null)); if (rawR.length && rawR.every((poss) => poss.length && poss.every((n2) => n2 !== null))) { const valsR = rawR.map((poss) => poss.map((n2) => NUM(n2, false))); const asgsR = this.cwAssignments(cwR.pvs, line); const uniR = asgsR ? this.pvConsUniform(asgsR, valsR, line) : undefined; if (uniR !== undefined) return uniR; const encR = this.makeCwScalar(cwR.pvs, valsR, line); if (encR) return encR; return UNK(); } } } const re = relayElemsOf(v); if (re && v.__relayKind !== 'iterator') { if (v.__relayCardIndet100) return UNK(); /* バッチ98 A1 自己検査是正：中継集合（__relayKind 'set'）は要素対の相異が未確定な形（{x, u} 等）を含み得るため、未確定ペアがあれば要素列の長さを基数として返さない（従来の pick 中継集合は相異確定が前提だった） */ if (v.__relayKind === 'set') { let indetPair98 = false; for (let i98 = 0; i98 < re.length && !indetPair98; i98++) for (let j98 = i98 + 1; j98 < re.length; j98++) { if (re[i98] !== re[j98] && this.cardPairRel98(re[i98], re[j98], line) === 'indet') { indetPair98 = true; break; } } if (indetPair98) return UNK(); } return NUM(re.length, false); } /* バッチ98 A1（F22-G04-02 是正）：スナップショット保持 dict の len は注記（__relayLen）でなく実スナップショットの三値計数で返す。pop／setdefault が付けた __relayLen は後続の subSet（具体キーの衝突しうる書込み）を追随せず、u==9 世界の潰れを落として確定誤値になっていた */ if (v.__unkDictSnapshot) { const L98 = this.dictLen94(v.__unkDictSnapshot, line); if (L98 !== null) { if (isUnk(L98)) { const rgS99 = this.dictLenRange99(v.__unkDictSnapshot, line); if (rgS99) L98.__lenRange99 = rgS99; } return L98; } return NUM(v.__unkDictSnapshot.__dict.size, false); } /* バッチ99 A1（F23-G05-06）：基数未確定でも範囲は注記し、範囲で決着する比較を確定できるようにする */ if (typeof v.__relayLen === 'number' && !(v.__cwDicts && this.cwWorldLenIndet100(v.__cwDicts, line))) return NUM(v.__relayLen, false); /* バッチ86（F11-CFN-01 是正）：フィルタ捕捉の合計／件数注記（__cwGenTotal）つき内包結果の len は、割当てごとの件数を相関スカラとして返す（全割当てで一致すれば具体値） */ if (v.__cwGenTotal && Array.isArray(v.__cwGenTotal.counts) && v.__cwGenTotal.counts.length) { const encL = this.makeCwScalar(v.__cwGenTotal.pvs, v.__cwGenTotal.counts.map((c) => [NUM(c, false)]), line); if (encL) return encL; } /* バッチ81（F6 R1 是正）：全カバーで値が確定した台帳つき集合の len は確定集合の要素数 */ if (v.__popTaint) { const detLen = this.popTaintDeterminedSet(v.__popTaint, line); if (detLen) return NUM(detLen.__set.length, false); } /* バッチ84（F9-CFN-05）：pv 写像・候補列の長さが全分岐で一致すれば len は確定する（len(str(x))／文字列 pick の len(y) 等） */ { const lv = v.__pvMap ? v.__pvMap.vals : (pickCandsOf(v) || (v.__isPopVal ? this.popValCandsOf(v) : null) || (v.__cwVals ? v.__cwVals.vals.flat() : null)); if (lv && lv.length) { const lens = lv.map((x) => typeof x === 'string' ? Array.from(x).length : isList(x) ? x.__list.length : isTuple(x) ? x.__tuple.length : isSet(x) ? x.__set.length : isDict(x) ? x.__dict.size : null); if (lens.every((n) => n !== null && n === lens[0])) return NUM(lens[0], false); } } /* バッチ87（G05-2 是正）：未確定化した担体（__cw 保持）の len も、集合実体への len と同じく割当てごとの長さを相関スカラとして返す（従来は素の未確定に落ち、条件式と合成する消費者が全て切れていた） */ { const cwLenU = this.getCw(v, line); if (cwLenU && cwLenU.pvs.length) { const lenW = (w) => isSet(w) ? w.__set.length : isList(w) ? w.__list.length : isTuple(w) ? w.__tuple.length : isDict(w) ? w.__dict.size : typeof w === 'string' ? Array.from(w).length : null; let badLU = false; const allLU = []; for (const poss of cwLenU.worlds) for (const w of poss) { const n2 = Array.isArray(w) ? w.length : lenW(w); if (n2 === null) { badLU = true; break; } allLU.push(n2); } if (!badLU && allLU.length) { if (allLU.every((n2) => n2 === allLU[0])) return NUM(allLU[0], false); const valsLU = cwLenU.worlds.map((poss) => poss.map((w) => NUM(Array.isArray(w) ? w.length : lenW(w), false))); const asgsLU = this.cwAssignments(cwLenU.pvs, line); const uniLU = asgsLU ? this.pvConsUniform(asgsLU, valsLU, line) : undefined; if (uniLU !== undefined) return uniLU; const encLU = this.makeCwScalar(cwLenU.pvs, valsLU, line); if (encLU) return encLU; } } } /* バッチ93（CP0-2 自己検査是正）：世界別要素列担体（list(d.items()) 等の実体化結果）の len も割当てごとの要素数から返す。従来は相関が無く合成形で到達不能値を捏造した（perm7 で自己検出） */ if (v.__cwWorldLists) { const wlL = v.__cwWorldLists; const asgsWL = this.cwAssignments(wlL.pvs, line); if (asgsWL && asgsWL.length === wlL.lists.length) { const szsWL = wlL.lists.map((L) => L.length); if (szsWL.every((z) => z === szsWL[0])) return NUM(szsWL[0], false); const uniWL = this.pvConsUniform(asgsWL, szsWL.map((z) => [NUM(z, false)]), line); if (uniWL !== undefined) return uniWL; const encWL = this.makeCwScalar(wlL.pvs, szsWL.map((z) => [NUM(z, false)]), line); if (encWL) return encWL; } } /* バッチ90（F15-G04-01 是正補完）：__cwDicts 担体の len も、__cw 担体（バッチ87）と同作法で割当てごとの世界サイズから返す（従来は __relayLen が立つ一様形以外は素の未確定に落ち、混合 del／pop の成功パスで len が実値に確定しなかった）。パス制約と両立する割当てだけで一様なら pvConsUniform で具体値を返す */ if (v.__cwDicts) { if (v.__lenIndet95 || this.cwWorldLenIndet100(v.__cwDicts, line)) { /* バッチ99 A1（F23-G05-06）：基数未確定でも範囲は確定する。世界 dict ごとの範囲の和集合を __lenRange99 として付け、範囲で決着する比較（len >= 1 等）を確定できるようにする */ const cdR99 = v.__cwDicts; let mn99 = Infinity, mx99 = -Infinity, okR99 = cdR99.dicts.length > 0; for (const dd99 of cdR99.dicts) { const rg99 = this.dictLenRange99(dd99, line); if (!rg99) { okR99 = false; break; } mn99 = Math.min(mn99, rg99[0]); mx99 = Math.max(mx99, rg99[1]); } if (okR99) { const uR99 = UNK(); uR99.__lenRange99 = [mn99, mx99]; return uR99; } return UNK(); } /* バッチ95（R33-02 是正）：同一性キーの衝突世界では世界 dict の見かけの要素数が実要素数と一致しないため、len は未確定に倒す */ const cdL = v.__cwDicts; const asgsL = this.cwAssignments(cdL.pvs, line); if (asgsL && asgsL.length === cdL.dicts.length) { const szsL = cdL.dicts.map((d) => d.__dict.size); if (szsL.every((z) => z === szsL[0])) return NUM(szsL[0], false); const uniL = this.pvConsUniform(asgsL, szsL.map((z) => [NUM(z, false)]), line); if (uniL !== undefined) return uniL; const encL2 = this.makeCwScalar(cdL.pvs, szsL.map((z) => [NUM(z, false)]), line); if (encL2) return encL2; } } /* バッチ94（CP0-2／F19-PYE-02 是正）：相関スカラ（__cwVals、割当てごとに可能性が1つ）の len も割当てごとの長さから返す（join 結果の文字列等。従来は長さが世界で異なる形が素の未確定に落ち、等値消費者が捏造していた） */ { const cvL94 = v.__cwVals; if (cvL94 && cvL94.vals.length && cvL94.vals.every((perAi) => perAi.length === 1)) { const lensL94 = cvL94.vals.map((perAi) => { const w = perAi[0]; return typeof w === 'string' ? Array.from(w).length : isList(w) ? w.__list.length : isTuple(w) ? w.__tuple.length : isSet(w) ? w.__set.length : isDict(w) ? w.__dict.size : null; }); if (lensL94.every((n) => n !== null)) { const asgsL94 = this.cwAssignments(cvL94.pvs, line); if (asgsL94 && asgsL94.length === lensL94.length) { const uniL94 = this.pvConsUniform(asgsL94, lensL94.map((n) => [NUM(n, false)]), line); if (uniL94 !== undefined) return uniL94; const encL94 = this.makeCwScalar(cvL94.pvs, lensL94.map((n) => [NUM(n, false)]), line); if (encL94) return encL94; } } } } return UNK(); }
+       * len() を確定させる */ if (typeof v.__strLen105 === 'number') return NUM(v.__strLen105, false); if (v.__symCard95) { const uC95 = UNK(); uC95.__symLen95 = v.__symCard95; return uC95; } if (v.__symCardOr97) { const uO97 = UNK(); uO97.__symLenOr97 = v.__symCardOr97; return uO97; } /* バッチ117：discard／remove の要素列ハンドラが担体を落とした（__relayCardIndet100 化・担体削除）後も __relayEff117 は変更後の実要素列として厳密なため、len の入口でも格子注記を引く（格子が作れない形は従来経路へ落とす） */ if (isUnk(v) && v.__relayEff117 && !v.__relayEff117.unknown) { const effT117 = v.__relayEff117; const ebT121 = this.effEntries121(effT117); const gvT117 = this.lenGenValue117(ebT121.entries, effT117.shift, line, ebT121.opt); if (gvT117 !== undefined) return gvT117; } /* バッチ88 フィニッシャー（MU 回帰是正）：相関世界注記（__cwRelay）つき中継リスト／タプルの len は、代表要素列の長さではなく割当てごとの世界サイズから返す。従来は代表列（最大サイズ側）で固定され、pvCons が担体側 len を正しく解決した世界で len(list(d)) == len(d) が虚偽 False になっていた（起因＝バッチ88 pvCons ef578ca が len(d) を解決可能にしたこと。中継側は同一性チェックで注記が現要素列と一致する場合だけ使う） */ { const cwR = v.__cwRelay; const re0 = relayElemsOf(v); if (cwR && cwR.pvs && cwR.pvs.length && Array.isArray(cwR.worlds) && re0 && cwR.elems && re0.length === cwR.elems.length && re0.every((x, i) => x === cwR.elems[i])) { const rawR = cwR.worlds.map((poss) => poss.map((w) => Array.isArray(w) ? w.length : isSet(w) ? w.__set.length : isList(w) ? w.__list.length : isTuple(w) ? w.__tuple.length : isDict(w) ? w.__dict.size : null)); if (rawR.length && rawR.every((poss) => poss.length && poss.every((n2) => n2 !== null))) { const valsR = rawR.map((poss) => poss.map((n2) => NUM(n2, false))); const asgsR = this.cwAssignments(cwR.pvs, line); const uniR = asgsR ? this.pvConsUniform(asgsR, valsR, line) : undefined; if (uniR !== undefined) return uniR; const encR = this.makeCwScalar(cwR.pvs, valsR, line); if (encR) return encR; return UNK(); } } } const re = relayElemsOf(v); if (re && v.__relayKind !== 'iterator') { if (v.__relayCardIndet100) return UNK(); /* バッチ98 A1 自己検査是正：中継集合（__relayKind 'set'）は要素対の相異が未確定な形（{x, u} 等）を含み得るため、未確定ペアがあれば要素列の長さを基数として返さない（従来の pick 中継集合は相異確定が前提だった） */ if (v.__relayKind === 'set') { /* バッチ117：変更追跡（__relayEff117）がある中継集合の len は、変更後の実要素列から格子注記で返す（従来は変更前の要素列から作る古い注記が残り、M25変種では到達不能な確定値0を提示していた）。格子が作れない形は従来挙動へ落とす */ const eff117 = v.__relayEff117; if (eff117 && !eff117.unknown) { const eb121 = this.effEntries121(eff117); const gv117 = this.lenGenValue117(eb121.entries, eff117.shift, line, eb121.opt); if (gv117 !== undefined) return gv117; } let indetPair98 = false; for (let i98 = 0; i98 < re.length && !indetPair98; i98++) for (let j98 = i98 + 1; j98 < re.length; j98++) { if (re[i98] !== re[j98] && this.cardPairRel98(re[i98], re[j98], line) === 'indet') { indetPair98 = true; break; } } if (indetPair98) { /* バッチ111（SURV-LEN 是正）：中継集合の基数未確定が単一要素対の等値へ帰着する形は関係注記つきで返す */ const rel111r = this.cardRel111(re, line); if (rel111r) { rel111r.prov113 = 'relay'; rel111r.fresh115 = !v.__relayMut115; const uR111r = UNK(); uR111r.__symLenRel111 = rel111r; return uR111r; } /* バッチ121（RG-1575 是正）：単一要素対へ帰着しない形（三角形 {x, u, w} 等、未確定対が2組以上）は、dict 側の dictGen117 と対になる受け皿として分割格子注記で返す（従来は注記なしの素 UNK に落ち、全世界で真な述語でも両分岐を提示していた）。変更済み（__relayMut115）の集合では変更前の要素列が現在の基数を表さないため、変更追跡（__relayEff117）が届かない形は従来どおり素 UNK へ倒す */ const gvTri121 = !v.__relayMut115 ? this.lenGenValue117(re.map((v121) => ({ v: v121, drop: null })), 0, line) : undefined; if (gvTri121 !== undefined) return gvTri121; return UNK(); } } return NUM(re.length, false); } /* バッチ98 A1（F22-G04-02 是正）：スナップショット保持 dict の len は注記（__relayLen）でなく実スナップショットの三値計数で返す。pop／setdefault が付けた __relayLen は後続の subSet（具体キーの衝突しうる書込み）を追随せず、u==9 世界の潰れを落として確定誤値になっていた */ if (v.__unkDictSnapshot) { const L98 = this.dictLen94(v.__unkDictSnapshot, line); if (L98 !== null) { if (isUnk(L98)) { const rgS99 = this.dictLenRange99(v.__unkDictSnapshot, line); if (rgS99) L98.__lenRange99 = rgS99; /* バッチ111（SURV-LEN 是正）：スナップショット dict の基数未確定が単一キー対の等値へ帰着する形は関係注記を付ける */ if (!L98.__symLenRel111) { const rel111s = this.dictCardRel111(v.__unkDictSnapshot, line); if (rel111s) { rel111s.prov113 = 'dict'; L98.__symLenRel111 = rel111s; } } if (!L98.__symLenRel111) { const rel113s = this.dictCardRelAmb113(v.__unkDictSnapshot, line); if (rel113s) { rel113s.prov113 = 'dict'; L98.__symLenRel111 = rel113s; } } if (!L98.__symLenRel111) { const relM115s = this.dictCardMulti115(v.__unkDictSnapshot, line); if (relM115s) L98.__symLenMulti115 = relM115s; } if (!L98.__symLenRel111 && !L98.__symLenMulti115 && !L98.__symLenGen117) { /* バッチ117：削除記録つき dict は DelRel／DelMulti より先に格子を試す（格子は副次・再追加記録で対象外に倒れるため、その形は従来どおり Del 系が担う）。格子が基数を具体値に確定できる形では boolop 肢まで具体化し、and／or 表面の相関も保たれる */ const gv117s = this.dictGen117(v.__unkDictSnapshot, line); if (gv117s !== undefined) { if (!isUnk(gv117s)) return gv117s; L98.__symLenGen117 = gv117s.__symLenGen117; } } if (!L98.__symLenRel111 && !L98.__symLenMulti115) { const relD115s = this.dictDelRel115(v.__unkDictSnapshot, line); if (relD115s) L98.__symLenRel111 = relD115s; } if (!L98.__symLenRel111 && !L98.__symLenMulti115) { const relDM115s = this.dictDelMulti115(v.__unkDictSnapshot, line); if (relDM115s) L98.__symLenMulti115 = relDM115s; } } return L98; } return NUM(v.__unkDictSnapshot.__dict.size, false); } /* バッチ99 A1（F23-G05-06）：基数未確定でも範囲は注記し、範囲で決着する比較を確定できるようにする */ if (typeof v.__relayLen === 'number' && !(v.__cwDicts && this.cwWorldLenIndet100(v.__cwDicts, line))) return NUM(v.__relayLen, false); /* バッチ86（F11-CFN-01 是正）：フィルタ捕捉の合計／件数注記（__cwGenTotal）つき内包結果の len は、割当てごとの件数を相関スカラとして返す（全割当てで一致すれば具体値） */ if (v.__cwGenTotal && Array.isArray(v.__cwGenTotal.counts) && v.__cwGenTotal.counts.length) { const encL = this.makeCwScalar(v.__cwGenTotal.pvs, v.__cwGenTotal.counts.map((c) => [NUM(c, false)]), line); if (encL) return encL; } /* バッチ81（F6 R1 是正）：全カバーで値が確定した台帳つき集合の len は確定集合の要素数 */ if (v.__popTaint) { const detLen = this.popTaintDeterminedSet(v.__popTaint, line); if (detLen) return NUM(detLen.__set.length, false); } /* バッチ84（F9-CFN-05）：pv 写像・候補列の長さが全分岐で一致すれば len は確定する（len(str(x))／文字列 pick の len(y) 等） */ { const lv = v.__pvMap ? v.__pvMap.vals : (pickCandsOf(v) || (v.__isPopVal ? this.popValCandsOf(v) : null) || (v.__cwVals ? v.__cwVals.vals.flat() : null)); if (lv && lv.length) { const lens = lv.map((x) => typeof x === 'string' ? Array.from(x).length : isList(x) ? x.__list.length : isTuple(x) ? x.__tuple.length : isSet(x) ? x.__set.length : isDict(x) ? x.__dict.size : null); if (lens.every((n) => n !== null && n === lens[0])) return NUM(lens[0], false); } } /* バッチ87（G05-2 是正）：未確定化した担体（__cw 保持）の len も、集合実体への len と同じく割当てごとの長さを相関スカラとして返す（従来は素の未確定に落ち、条件式と合成する消費者が全て切れていた） */ { const cwLenU = this.getCw(v, line); if (cwLenU && cwLenU.pvs.length) { const lenW = (w) => isSet(w) ? w.__set.length : isList(w) ? w.__list.length : isTuple(w) ? w.__tuple.length : isDict(w) ? w.__dict.size : typeof w === 'string' ? Array.from(w).length : null; let badLU = false; const allLU = []; for (const poss of cwLenU.worlds) for (const w of poss) { const n2 = Array.isArray(w) ? w.length : lenW(w); if (n2 === null) { badLU = true; break; } allLU.push(n2); } if (!badLU && allLU.length) { if (allLU.every((n2) => n2 === allLU[0])) return NUM(allLU[0], false); const valsLU = cwLenU.worlds.map((poss) => poss.map((w) => NUM(Array.isArray(w) ? w.length : lenW(w), false))); const asgsLU = this.cwAssignments(cwLenU.pvs, line); const uniLU = asgsLU ? this.pvConsUniform(asgsLU, valsLU, line) : undefined; if (uniLU !== undefined) return uniLU; const encLU = this.makeCwScalar(cwLenU.pvs, valsLU, line); if (encLU) return encLU; } } } /* バッチ93（CP0-2 自己検査是正）：世界別要素列担体（list(d.items()) 等の実体化結果）の len も割当てごとの要素数から返す。従来は相関が無く合成形で到達不能値を捏造した（perm7 で自己検出） */ if (v.__cwWorldLists) { const wlL = v.__cwWorldLists; const asgsWL = this.cwAssignments(wlL.pvs, line); if (asgsWL && asgsWL.length === wlL.lists.length) { const szsWL = wlL.lists.map((L) => L.length); if (szsWL.every((z) => z === szsWL[0])) return NUM(szsWL[0], false); const uniWL = this.pvConsUniform(asgsWL, szsWL.map((z) => [NUM(z, false)]), line); if (uniWL !== undefined) return uniWL; const encWL = this.makeCwScalar(wlL.pvs, szsWL.map((z) => [NUM(z, false)]), line); if (encWL) return encWL; } } /* バッチ90（F15-G04-01 是正補完）：__cwDicts 担体の len も、__cw 担体（バッチ87）と同作法で割当てごとの世界サイズから返す（従来は __relayLen が立つ一様形以外は素の未確定に落ち、混合 del／pop の成功パスで len が実値に確定しなかった）。パス制約と両立する割当てだけで一様なら pvConsUniform で具体値を返す */ if (v.__cwDicts) { if (v.__lenIndet95 || this.cwWorldLenIndet100(v.__cwDicts, line)) { /* バッチ99 A1（F23-G05-06）：基数未確定でも範囲は確定する。世界 dict ごとの範囲の和集合を __lenRange99 として付け、範囲で決着する比較（len >= 1 等）を確定できるようにする */ const cdR99 = v.__cwDicts; let mn99 = Infinity, mx99 = -Infinity, okR99 = cdR99.dicts.length > 0; for (const dd99 of cdR99.dicts) { const rg99 = this.dictLenRange99(dd99, line); if (!rg99) { okR99 = false; break; } mn99 = Math.min(mn99, rg99[0]); mx99 = Math.max(mx99, rg99[1]); } if (okR99) { const uR99 = UNK(); uR99.__lenRange99 = [mn99, mx99]; return uR99; } return UNK(); } /* バッチ95（R33-02 是正）：同一性キーの衝突世界では世界 dict の見かけの要素数が実要素数と一致しないため、len は未確定に倒す */ const cdL = v.__cwDicts; const asgsL = this.cwAssignments(cdL.pvs, line); if (asgsL && asgsL.length === cdL.dicts.length) { const szsL = cdL.dicts.map((d) => d.__dict.size); if (szsL.every((z) => z === szsL[0])) return NUM(szsL[0], false); const uniL = this.pvConsUniform(asgsL, szsL.map((z) => [NUM(z, false)]), line); if (uniL !== undefined) return uniL; const encL2 = this.makeCwScalar(cdL.pvs, szsL.map((z) => [NUM(z, false)]), line); if (encL2) return encL2; } } /* バッチ94（CP0-2／F19-PYE-02 是正）：相関スカラ（__cwVals、割当てごとに可能性が1つ）の len も割当てごとの長さから返す（join 結果の文字列等。従来は長さが世界で異なる形が素の未確定に落ち、等値消費者が捏造していた） */ { const cvL94 = v.__cwVals; if (cvL94 && cvL94.vals.length && cvL94.vals.every((perAi) => perAi.length === 1)) { const lensL94 = cvL94.vals.map((perAi) => { const w = perAi[0]; return typeof w === 'string' ? Array.from(w).length : isList(w) ? w.__list.length : isTuple(w) ? w.__tuple.length : isSet(w) ? w.__set.length : isDict(w) ? w.__dict.size : null; }); if (lensL94.every((n) => n !== null)) { const asgsL94 = this.cwAssignments(cvL94.pvs, line); if (asgsL94 && asgsL94.length === lensL94.length) { const uniL94 = this.pvConsUniform(asgsL94, lensL94.map((n) => [NUM(n, false)]), line); if (uniL94 !== undefined) return uniL94; const encL94 = this.makeCwScalar(cvL94.pvs, lensL94.map((n) => [NUM(n, false)]), line); if (encL94) return encL94; } } } } return UNK(); }
       // PYENGINE-UC-R15-01 是正：__ucls 値が __len__ を上書きしていれば
       // 基底の長さより先にそれを使う（実 CPython 3.12.3 実測）
       if (v && v.__ucls) { const lr = this.lenOfInstance(v, line, env); if (lr !== null) { if (!lr.known) return UNK(); return NUM(lr.len, false); } }
@@ -24981,8 +26705,8 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
       if (isIter(v)) this.err(line, 'TypeError', v.kind + ' オブジェクトには長さ（len）がありません', 'list() で並びに変えてから len() を使ってください');
       if (isList(v)) return NUM(v.__list.length, false);
       if (isTuple(v)) return NUM(v.__tuple.length, false);
-      if (isDict(v)) { const l99 = this.dictLen94(v, line); if (l99 !== null) { if (isUnk(l99)) { const rg99 = this.dictLenRange99(v, line); if (rg99) l99.__lenRange99 = rg99; } return l99; } return NUM(v.__dict.size, false); } /* バッチ99 A1（CP0-1）：平 dict の len も三値計数（dictLen94）を正本とし、未確定キーの衝突世界を落とさない */
-      if (isSet(v)) { if (this.setCardIndet94(v, line)) { /* バッチ95（R33-09 是正）：基数未確定が単一原子へ帰着する形は帰着注記つきで返す */ const sl95 = this.setCardSym95(v, line); if (sl95) { const uL95 = UNK(); uL95.__symLen95 = sl95; return uL95; } return UNK(); } const cwLen = this.getCw(v, line); if (cwLen && cwLen.worlds.every((poss) => poss.length)) { const lens = []; for (const poss of cwLen.worlds) for (const w of poss) lens.push(w.length); if (lens.every((n) => n === lens[0])) return NUM(lens[0], false); /* バッチ87（G05-2／CP0-1 是正）：パス制約と両立する割当てだけで長さが一様なら具体値を返す */ { const asgsLen = this.cwAssignments(cwLen.pvs, line); const uniLen = asgsLen ? this.pvConsUniform(asgsLen, cwLen.worlds.map((poss) => poss.map((w) => NUM(w.length, false))), line) : undefined; if (uniLen !== undefined) return uniLen; } /* バッチ86（F11 G05-2 是正）：長さが割当てで変わる相関集合の len も相関スカラとして返す（従来は素の未確定に落ち、二世代目担体の len＋条件式のような合同消費者が全て切れていた） */ const encLen = this.makeCwScalar(cwLen.pvs, cwLen.worlds.map((poss) => poss.map((w) => NUM(w.length, false))), line); if (encLen !== null && encLen !== undefined) return encLen; return UNK(); } return NUM(v.__set.length, false); }
+      if (isDict(v)) { const l99 = this.dictLen94(v, line); if (l99 !== null) { if (isUnk(l99)) { const rg99 = this.dictLenRange99(v, line); if (rg99) l99.__lenRange99 = rg99; /* バッチ111（SURV-LEN 是正）：基数未確定が単一キー対の等値へ帰着する形は関係注記を付ける */ if (!l99.__symLenRel111) { const rel111 = this.dictCardRel111(v, line); if (rel111) { rel111.prov113 = 'dict'; l99.__symLenRel111 = rel111; } } if (!l99.__symLenRel111) { const rel113 = this.dictCardRelAmb113(v, line); if (rel113) { rel113.prov113 = 'dict'; l99.__symLenRel111 = rel113; } } if (!l99.__symLenRel111) { const relM115 = this.dictCardMulti115(v, line); if (relM115) l99.__symLenMulti115 = relM115; } if (!l99.__symLenRel111 && !l99.__symLenMulti115 && !l99.__symLenGen117) { /* バッチ117：同上（平 dict 側） */ const gv117 = this.dictGen117(v, line); if (gv117 !== undefined) { if (!isUnk(gv117)) return gv117; l99.__symLenGen117 = gv117.__symLenGen117; } } if (!l99.__symLenRel111 && !l99.__symLenMulti115) { const relD115 = this.dictDelRel115(v, line); if (relD115) { relD115.prov113 = 'dict'; l99.__symLenRel111 = relD115; } } if (!l99.__symLenRel111 && !l99.__symLenMulti115) { const relDM115 = this.dictDelMulti115(v, line); if (relDM115) l99.__symLenMulti115 = relDM115; } } return l99; } return NUM(v.__dict.size, false); } /* バッチ99 A1（CP0-1）：平 dict の len も三値計数（dictLen94）を正本とし、未確定キーの衝突世界を落とさない */
+      if (isSet(v)) { if (this.setCardIndet94(v, line)) { /* バッチ95（R33-09 是正）：基数未確定が単一原子へ帰着する形は帰着注記つきで返す */ const sl95 = this.setCardSym95(v, line); if (sl95) { const uL95 = UNK(); uL95.__symLen95 = sl95; return uL95; } /* バッチ111（SURV-LEN 是正）：基数未確定が単一要素対の等値へ帰着する形は関係注記つきで返す */ const rel111 = this.setCardRel111(v, line); if (rel111) { rel111.prov113 = 'set'; const uR111 = UNK(); uR111.__symLenRel111 = rel111; return uR111; } /* バッチ121（RG-1575 是正）：具体集合でも単一対へ帰着しない形は分割格子注記で返す（中継集合側と対の受け皿） */ const gvTri121s = this.lenGenValue117(v.__set.map((v121) => ({ v: v121, drop: null })), 0, line); if (gvTri121s !== undefined) return gvTri121s; return UNK(); } const cwLen = this.getCw(v, line); if (cwLen && cwLen.worlds.every((poss) => poss.length)) { const lens = []; for (const poss of cwLen.worlds) for (const w of poss) lens.push(w.length); if (lens.every((n) => n === lens[0])) return NUM(lens[0], false); /* バッチ87（G05-2／CP0-1 是正）：パス制約と両立する割当てだけで長さが一様なら具体値を返す */ { const asgsLen = this.cwAssignments(cwLen.pvs, line); const uniLen = asgsLen ? this.pvConsUniform(asgsLen, cwLen.worlds.map((poss) => poss.map((w) => NUM(w.length, false))), line) : undefined; if (uniLen !== undefined) return uniLen; } /* バッチ86（F11 G05-2 是正）：長さが割当てで変わる相関集合の len も相関スカラとして返す（従来は素の未確定に落ち、二世代目担体の len＋条件式のような合同消費者が全て切れていた） */ const encLen = this.makeCwScalar(cwLen.pvs, cwLen.worlds.map((poss) => poss.map((w) => NUM(w.length, false))), line); if (encLen !== null && encLen !== undefined) return encLen; return UNK(); } return NUM(v.__set.length, false); }
       /* バッチ77（pyhash-residual R-3）：ChainMap ビューの len は
        * ChainMap.__len__（set().union(*maps)）の模擬で数える */
       /* バッチ79（PYHASH-COUNT F4-HASH-01 是正）：values ビューも
@@ -25026,6 +26750,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
        * 解釈され虚偽 TypeError になるため、ここで先に裁く */
       if (v && v.__native === 'array.array' && v.data && Array.isArray(v.data.items) && v.data.items.some((e) => this.hasIndetDeep(e))) return UNK();
       if (v && v.__native) { const d = nativeClassDef(v.__native); if (d && d.len) { const nn = d.len(this.stdlibCtx(env, line), v); if (nn !== null && nn !== undefined) return NUM(nn, false); } }
+      if (!(v && (v.__native || v.__class || v.__instance || v.__ncls || v.__ucls || v.mod))) this.err109(line, 'TypeError', typeName(v) + ' には長さ（len）がありません', 'len() は文字列・リスト・辞書など「集まり」に使います', "object of type '" + typeName(v) + "' has no len()");
       this.err(line, 'TypeError', typeName(v) + ' には長さ（len）がありません', 'len() は文字列・リスト・辞書など「集まり」に使います');
       return UNK();
     }
@@ -25050,6 +26775,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
        * str は確定集合の表示（print 経路の reprVal と同じ置き換え） */
       if (isUnk(args[0]) && args[0].__popTaint) { const detStr = this.popTaintDeterminedSet(args[0].__popTaint, line); if (detStr) args[0] = detStr; }
       const v0 = args[0];
+      assertIntStrLimit125(v0, line); /* バッチ125 RG-1589 */
       // D-R10-21：str(bytes, encoding) はデコードする（従来は TypeError）。
       if (args.length > 1 || kw.encoding !== undefined || kw.errors !== undefined) {
         if (!(isBytesLike(v0) || isMemview(v0))) this.err(line, 'TypeError', 'str() でエンコーディングを指定できるのはバイト列だけです（decoding to str: need a bytes-like object）', '');
@@ -25089,12 +26815,12 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
       if (isUnk(v) && args.length >= 1 && args.length <= 1) { const apI = this.cwScalarApply(v, (c) => this.callBuiltin('int', [c], {}, env, line, null), line); if (apI !== null) return apI; }
       /* バッチ85 fin-verify（V5-PY-11 是正）：基数つき int(文字列, 基数) も相関文字列を割当てごとに変換する（int(hex(x), 16) 往復等） */
       if (isUnk(v) && args.length === 2 && !isUnk(args[1])) { const apI2 = this.cwScalarApply(v, (c) => this.callBuiltin('int', [c, args[1]], {}, env, line, null), line); if (apI2 !== null) return apI2; }
-      if (isUnk(v)) return v.__bigDecl ? UNK(v.desc) : UNK();
+      if (isUnk(v)) { const u171 = v.__bigDecl ? UNK(v.desc) : UNK(); intValUnks171.add(u171); return u171; } /* バッチ171 レーンB：int() の結果は全世界で整数であることだけを台帳へ注記する（素 UNK の型喪失で dict の未確定キー複合代入が成功世界を捏造しないため） */
       if (args.length === 0) return NUM(0, false);
       if (args.length > 1) { const b = args[1]; if (isUnk(b)) return UNK(); const bn = this.intIndex(b, line, 'int() の基数'); if (!(bn === 0 || (bn >= 2 && bn <= 36))) this.err(line, 'ValueError', 'int() の基数は 2〜36 か 0 にしてください', ''); if (typeof v !== 'string' && !isBytesLike(v) && !isMemview(v)) this.err(line, 'TypeError', '基数を指定するときは、int() に文字列を渡してください', ''); }
       // D-R10-21：bytes／bytearray／memoryview は ASCII 文字列として解釈する。
       if (isBytesLike(v) || isMemview(v)) v = (isMemview(v) ? mvBytes(v) : bytesOf(v)).map(b => String.fromCharCode(b)).join('');
-      if (isNum(v)) { if (!Number.isFinite(v.v)) { /* バッチ105 A2（PYCORE-01） */ const ni105 = Number.isNaN(v.v) ? 'cannot convert float NaN to integer' : 'cannot convert float infinity to integer'; this.err(line, Number.isNaN(v.v) ? 'ValueError' : 'OverflowError', '無限大や NaN は整数に変換できません', '', ni105, pyStrRepr(ni105), { args: TUPLE([ni105]) }); } if (v.__exact) return v; /* バッチ105 A2（G01-N3 是正）：正確整数の int() は恒等変換であり、double へ潰して BIG 化しない */ const n = Math.trunc(v.v); return SAFE(n) ? NUM(n === 0 ? 0 : n, false) : BIG(); }
+      if (isNum(v)) { if (v.__exact) return v; /* バッチ105 A2（G01-N3 是正）：正確整数の int() は恒等変換であり、double へ潰して BIG 化しない。バッチ121（RG-1577 是正）：__exact 判定を無限大判定より先に置く。EXACT 整数の v は ±Infinity であり、従来は float の無限大と誤認して int(10**400) 自体が虚偽の OverflowError になっていた（実 CPython では恒等変換で正常）。あわせて無限大／NaN の送出は float 値（f=true）に限る */ if (!Number.isFinite(v.v)) { if (!v.f) return BIG(); /* バッチ105 A2（PYCORE-01） */ const ni105 = Number.isNaN(v.v) ? 'cannot convert float NaN to integer' : 'cannot convert float infinity to integer'; this.err(line, Number.isNaN(v.v) ? 'ValueError' : 'OverflowError', '無限大や NaN は整数に変換できません', '', ni105, pyStrRepr(ni105), { args: TUPLE([ni105]) }); } const n = Math.trunc(v.v); return SAFE(n) ? NUM(n === 0 ? 0 : n, false) : BIG(); }
       if (isBool(v)) return NUM(v.v ? 1 : 0, false);
       if (v && v.__native && args.length <= 1) { const d = nativeClassDef(v.__native); if (d && d.toInt) { const r = d.toInt(this.stdlibCtx(env, line), v); if (r !== STDLIB_NOT_HANDLED && r !== undefined) return r; } }
       // B6-Py3：__int__／__index__／__trunc__ を発火する
@@ -25136,12 +26862,12 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
             const r = this.callSpecial(v, mn, line, env);
             if (isUnk(r)) return r;
             if (isBool(r)) return NUM(r.v ? 1 : 0, true);
-            if (isNum(r)) return NUM(r.v, true);
+            if (isNum(r)) { /* バッチ121（RG-1577 是正）：__float__／__index__ の戻り整数が変換可能範囲を超える場合も実 CPython どおり OverflowError */ if (intFloatOvfs121(r)) { const om121 = 'int too large to convert to float'; this.err(line, 'OverflowError', '整数が大きすぎて小数（float）に変換できません', '', om121, pyStrRepr(om121), { args: TUPLE([om121]) }); } return NUM(r.v, true); }
             this.err(line, 'TypeError', mn + '() の戻り値（' + typeName(r) + '）は小数として解釈できません', mn + ' は数値を返してください');
           }
         }
       }
-      if (isNum(v)) return NUM(v.v, true);
+      if (isNum(v)) { /* バッチ121（RG-1577 是正）：巨大 int の float() 変換は実 CPython 3.12.3 では OverflowError。従来は EXACT 整数の v（±Infinity）をそのまま float 化し inf／-inf の確定値を提示していた（例外の喪失＋誤値）。境界は intFloatOvfs121 の丸め閾値で判定し、DBL_MAX 以下・float 値の Inf は不変 */ if (intFloatOvfs121(v)) { const om121 = 'int too large to convert to float'; this.err(line, 'OverflowError', '整数が大きすぎて小数（float）に変換できません', '', om121, pyStrRepr(om121), { args: TUPLE([om121]) }); } return NUM(v.v, true); }
       if (isBool(v)) return NUM(v.v ? 1 : 0, true);
       if (args.length === 0) return NUM(0, true);
       if (typeof v === 'string') { const t = normDigits(v.trim()); /* バッチ105 A2（PYCORE-01） */ const fv105 = 'could not convert string to float: ' + pyStrRepr(v); if (!usOkFloat(t)) this.err(line, 'ValueError', '文字列「' + v + '」は小数に変換できません', '', fv105, pyStrRepr(fv105), { args: TUPLE([fv105]) }); const tu = t.replace(/_/g, ''); const sp = /^([+-]?)(inf|infinity|nan)$/i.exec(tu); if (sp) return NUM(/nan/i.test(sp[2]) ? NaN : (sp[1] === '-' ? -Infinity : Infinity), true); if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(tu)) return NUM(parseFloat(tu), true); this.err(line, 'ValueError', '文字列「' + v + '」は小数に変換できません', '', fv105, pyStrRepr(fv105), { args: TUPLE([fv105]) }); }
@@ -25217,15 +26943,23 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
          * CPython では要素への参照を保持した新集合になるため、未確定
          * 化した pop 残余への set() でも台帳を引き継ぐ（従来は素の
          * 未確定に落ち、後続の所属判定・remove が台帳なしで誤判定した） */
-        if (name === 'set' && isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; return u; }
+        if (name === 'set' && isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; if (t0.maybeGone98 && t0.maybeGone98.length) u.__popTaint.maybeGone98 = t0.maybeGone98.slice(); /* バッチ181: maybeGone98（確定集合化の遮断記録）も台帳複写で引き継ぐ（従来は複写で落ち len(list(s)) が確定集合へ戻っていた） */ return u; }
         /* バッチ77（GF2-G04-03）：list／tuple(taint) も pop 台帳を保持する
          * （従来は素の未確定に落ち、後段の set() 再構築で台帳が喪失して
          * remove が虚偽の成功になっていた） */
-        if ((name === 'list' || name === 'tuple') && isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; /* バッチ82（GEN-PY-05／G05-F7-02 是正）：全カバーで確定した台帳は要素列も確定しているため中継要素列を注記する（count／sum 等の順序非依存消費者が届く） */ const detC = this.popTaintDeterminedSet(t0, line); if (detC) { u.__relayElems = detC.__set.slice(); u.__relayKind = name; } return u; }
+        if ((name === 'list' || name === 'tuple') && isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; if (t0.maybeGone98 && t0.maybeGone98.length) u.__popTaint.maybeGone98 = t0.maybeGone98.slice(); /* バッチ181: maybeGone98（確定集合化の遮断記録）も台帳複写で引き継ぐ（従来は複写で落ち len(list(s)) が確定集合へ戻っていた） */ /* バッチ82（GEN-PY-05／G05-F7-02 是正）：全カバーで確定した台帳は要素列も確定しているため中継要素列を注記する（count／sum 等の順序非依存消費者が届く） */ const detC = this.popTaintDeterminedSet(t0, line); if (detC) { u.__relayElems = detC.__set.slice(); u.__relayKind = name; } return u; }
         /* バッチ83 フィニッシャー（例外規定a・RG-1108 rb_set_sorted）：
          * sorted（集合）の結果が保持する割当てごとのリスト注記
          * （__cwVals）からは、要素集合として相関世界を再構築する */
         if (name === 'set' && isUnk(args[0]) && args[0].__cwVals) { const cv = args[0].__cwVals; let okR = cv.vals.length > 0; const worldsR = []; for (const poss of cv.vals) { const ws = []; for (const lv of poss) { if (!isList(lv) && !isTuple(lv)) { okR = false; break; } const elems = isList(lv) ? lv.__list : lv.__tuple; const dd = []; for (const e of elems) { if (isUnk(e)) { okR = false; break; } if (!dd.some((y) => this.eqByVal(y, e, line) === true)) dd.push(e); } if (!okR) break; ws.push(dd); } if (!okR) break; worldsR.push(ws); } if (okR) { const madeR = this.makeCwSet(cv.pvs.slice(), worldsR, false, line); if (madeR) return madeR; } }
+        /* バッチ168 レーンI（ゲート是正）: __cw 担体集合（世界長割れ）の
+         * set() 再構築は反復実体化ではなく集合から集合への複写であり、
+         * 担体・pop 台帳をそのまま引き継げば後段消費者は従来どおり
+         * 世界別に判定できる（iterable() の担体ガードで seq=null になり
+         * 素の未確定へ落ちて台帳を失い、確定不在要素への remove が
+         * 虚偽成功していた）。基数未確定の素集合（従来から seq=null の
+         * 形）は対象外のまま */
+        if (name === 'set' && isSet(args[0]) && args[0].__cw && !this.setCardIndet94(args[0], line)) { const cpI168 = SET(args[0].__set.slice()); this.setLedgerCopy(cpI168, args[0]); return cpI168; }
         if (isUnk(args[0]) || isSet(args[0])) return UNK();
         /* バッチ89（F14-CFN-01 是正）：ジェネレータは反復可能であり、捕捉できない pv 条件で要素列が確定しない場合は虚偽の TypeError ではなく未確定へ倒す（他表面と同じ扱いにする。frozenset() が UNK であった不整合も解消） */
         if (args[0] && args[0].__iter && iterWrapsGen(args[0], 0)) return UNK();
@@ -25578,7 +27312,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
       /* バッチ77（GF2-G04-03）：sorted 経由でも pop 台帳を保持する（結果は
        * 未確定値だが台帳つきで返し、後段の set() が台帳ごと再構築できる） */
       if (seq && seq.some(isUnk) && isSet(args[0]) && args[0].__popCands) { const u = UNK(); u.__popTaint = { cands: args[0].__popCands.slice(), added: args[0].__set.filter(x => !isUnk(x) || x.__isPopVal), gone: (args[0].__popGone || []).slice(), pops: args[0].__popPops || 0, out: (args[0].__popOut || []).slice(), cover: clonePopCover(args[0].__popCover) }; return u; }
-      if (seq === null && isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; return u; }
+      if (seq === null && isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; if (t0.maybeGone98 && t0.maybeGone98.length) u.__popTaint.maybeGone98 = t0.maybeGone98.slice(); /* バッチ181: maybeGone98（確定集合化の遮断記録）も台帳複写で引き継ぐ（従来は複写で落ち len(list(s)) が確定集合へ戻っていた） */ return u; }
       /* XFUNC-CFN-R29-05 是正（バッチ72）：要素列を失った中継でも、
        * 候補の全ペアが比較不能で要素が2個以上あれば実物どおり TypeError */
       if (seq === null) { const sub = relaySubsetOf(args[0]); if (sub && !(kw.key && !isNone(kw.key)) && sub.len >= 2 && this.allPairsIncomparable(sub.cands, line)) this.raiseOrderTypeError(sub.cands[0], sub.cands[1], line); return UNK(); }
@@ -25950,6 +27684,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
     case 'ascii': { // repr の結果のうち非 ASCII 文字を \xXX／\uXXXX／\UXXXXXXXX に置換する（CPython の規則）
       const v = args[0];
       this.lambdaDispStop(v, line);
+      assertIntStrLimit125(v, line); /* バッチ125 RG-1589：reprValT 直通経路の制限 */
       if ((isList(v) || isTuple(v) || isDict(v) || isSet(v) || isFrozenSet(v)) && hasBigDeep97(v)) return UNK(BIGDESC97); /* バッチ97（F21-DISP-BIG 再列挙）：BIG を含むコンテナの ascii も BIG 理由文言（ascii 化した BIG 文言文字列を値として確定させない） */ /* バッチ95 ゲート是正（項目1）：lambda 表示を停止 */
       const escA89 = (s) => { let o = ''; for (const ch of s) { const cp = ch.codePointAt(0); if (cp < 128) { o += ch; continue; } if (cp <= 0xff) o += '\\x' + cp.toString(16).padStart(2, '0'); else if (cp <= 0xffff) o += '\\u' + cp.toString(16).padStart(4, '0'); else o += '\\U' + cp.toString(16).padStart(8, '0'); } return o; };
       /* バッチ90（F15 LEDGER・表示是正）：表示スカラ化の結果にもプレース
@@ -26124,7 +27859,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
       if (typeof src0 === 'string') E('TypeError', '文字列から ' + name + '() を作るときは、エンコーディングの指定が必要です（string argument without an encoding）', name + "('abc', 'utf-8') のように書いてください");
       if (isBool(src0) || (isNum(src0) && !src0.f)) {
         const n = isBool(src0) ? (src0.v ? 1 : 0) : Math.trunc(src0.v);
-        if (n < 0) E('ValueError', '負の大きさは指定できません', '');
+        if (n < 0) this.err109(line, 'ValueError', '負の大きさは指定できません', '', 'negative count');
         if (n > 10000000) return UNK('とても長いバイト列');
         return wrapB(Array(n).fill(0));
       }
@@ -26140,7 +27875,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
        * 仕様の一次記録は無く、array impl 自身の作法（表現不能は
        * 未確定へ倒す）とも整合する */
       if (seq.some((x) => isUnk(x))) return UNK();
-      const out = seq.map(x => { const bv = isBool(x) ? (x.v ? 1 : 0) : isNum(x) && !x.f ? x.v : null; if (bv === null) E('TypeError', name + '() の要素は整数にしてください（' + typeName(x) + ' は使えません）', ''); if (bv < 0 || bv > 255) E('ValueError', name + '() の要素は 0〜255 の整数にしてください', ''); return bv; });
+      const out = seq.map(x => { const bv = isBool(x) ? (x.v ? 1 : 0) : isNum(x) && !x.f ? x.v : null; if (bv === null) { if (x && (x.__instance || x.__ucls || x.__native)) E('TypeError', name + '() の要素は整数にしてください（' + typeName(x) + ' は使えません）', ''); this.err109(line, 'TypeError', name + '() の要素は整数にしてください（' + typeName(x) + ' は使えません）', '', "'" + typeName(x) + "' object cannot be interpreted as an integer"); } if (bv < 0 || bv > 255) this.err109(line, 'ValueError', name + '() の要素は 0〜255 の整数にしてください', '', isBA ? 'byte must be in range(0, 256)' : 'bytes must be in range(0, 256)'); return bv; });
       return wrapB(out);
     }
     case 'complex': {
@@ -26160,6 +27895,8 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
       // object.__complex__ を名指しする（変換できないことが原因ではない）
       if (a && a.__instance && this.specialLookup(a, '__complex__') !== undefined)
         E('未対応', 'object.__complex__（複素数への変換のカスタマイズ）はこの説明では対応していません', '');
+      /* バッチ121（RG-1577 是正）：complex() の数値引数も int→float 変換を行うため、変換可能範囲を超える整数は実 CPython どおり OverflowError（従来は cxParts が v=±Infinity をそのまま取り込み (inf+0j) 等を提示） */
+      if (intFloatOvfs121(a) || (b !== undefined && intFloatOvfs121(b))) E('OverflowError', '整数が大きすぎて小数（float）に変換できません', '');
       const pa = cxParts(a); if (!pa) E('TypeError', typeName(a) + ' は complex() で変換できません', '');
       if (b === undefined) return CXV(pa.re, pa.im);
       const pb = cxParts(b); if (!pb) E('TypeError', typeName(b) + ' は complex() で変換できません', '');
@@ -26168,7 +27905,7 @@ Interp.prototype.callBuiltin0 = function (name, args, kwargs, env, line, node) {
     case 'frozenset': {
       if (args.length === 0) return FROZENSET();
       /* バッチ76 fin-py-1 是正（RG-1108(b) 残差）：set() と同じく、未確定化した pop 残余への frozenset() でも台帳を引き継ぐ */
-      if (isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; return u; }
+      if (isUnk(args[0]) && args[0].__popTaint) { const u = UNK(); const t0 = args[0].__popTaint; u.__popTaint = { cands: (t0.cands || []).slice(), added: (t0.added || []).slice(), gone: (t0.gone || []).slice(), pops: t0.pops || 0, out: (t0.out || []).slice(), cover: clonePopCover(t0.cover) }; if (t0.maybeGone98 && t0.maybeGone98.length) u.__popTaint.maybeGone98 = t0.maybeGone98.slice(); /* バッチ181: maybeGone98（確定集合化の遮断記録）も台帳複写で引き継ぐ（従来は複写で落ち len(list(s)) が確定集合へ戻っていた） */ return u; }
       /* バッチ85 fin-verify（V5-PY-05 是正）：frozenset() も set() と同じく
        * __cwVals 担体／相関集合（__cw）から凍結した相関集合を再構築する
        * （従来は未確定値の早期 return で担体が落ちていた） */
@@ -26308,6 +28045,18 @@ Interp.prototype.mathCall = function (name, args, line) {
     const mm = { floor: '__floor__', ceil: '__ceil__', trunc: '__trunc__' }[name];
     if (mm && this.specialLookup(x, mm) !== undefined) return this.callSpecial(x, mm, line, null);
   }
+  /* バッチ109 RG-1519 是正：ネイティブ値（Fraction／Decimal 等）の
+   * __floor__／__ceil__／__trunc__ へも接続する（従来は未接続で、数値で
+   * ないという虚偽の TypeError になっていた）。メソッドを持つ型だけが
+   * 対象で、持たない型は従来どおり下の TypeError に落ちる */
+  if (x && x.__native && args.length === 1) {
+    const mm = { floor: '__floor__', ceil: '__ceil__', trunc: '__trunc__' }[name];
+    if (mm) { const d = nativeClassDef(x.__native); if (d && d.methods && d.methods[mm]) return this.callMethod(x, mm, [], {}, null, line); }
+  }
+  /* バッチ109 R-1 残余是正：正確整数（2^53 以上）の floor／ceil は恒等
+   * （実 CPython でも math.floor(2**70 + 1) は引数そのもの）。従来は
+   * double 経由の SAFE 判定で未確定へ後退していた */
+  if ((name === 'floor' || name === 'ceil') && args.length === 1 && isNum(x) && !x.f && x.__exact) return x;
   const num = isNum(x) ? x.v : isBool(x) ? (x.v ? 1 : 0) : null;
   if (['sqrt', 'log', 'log2', 'log10', 'floor', 'ceil', 'fabs'].includes(name) && args.length === 1 && num === null) this.err(line, 'TypeError', 'math.' + name + '() には数値を渡してください', '');
   if (num === null || args.length !== 1) return UNK('math.' + name + ' の結果');
@@ -26432,7 +28181,7 @@ Interp.prototype.bytesPercentFormat = function (fmtV, argV, line) {
     if (conv === 'd' || conv === 'i' || conv === 'u') {
       let neg = false, digits;
       if (isBool(v)) { digits = v.v ? '1' : '0'; }
-      else if (isNum(v) && !v.f) { neg = v.v < 0; digits = v.__exact ? bigOf105(v).toString().replace('-', '') : String(Math.abs(Math.trunc(v.v))); }
+      else if (isNum(v) && !v.f) { assertIntStrLimit125(v, line); /* バッチ125 RG-1589：bytes %d も10進変換として制限対象（実 CPython 3.12.3 実測） */ neg = v.v < 0; digits = v.__exact ? bigOf105(v).toString().replace('-', '') : String(Math.abs(Math.trunc(v.v))); }
       else if (isNum(v) && v.f) {
         if (Number.isNaN(v.v)) E('ValueError', 'NaN は整数に変換できません', '');
         if (!Number.isFinite(v.v)) E('OverflowError', '無限大は整数に変換できません', '');
@@ -26489,6 +28238,7 @@ Interp.prototype.bytesPercentFormat = function (fmtV, argV, line) {
     } else { // r / a
       let rep;
       if (v && v.__instance && this.specialLookup(v, '__repr__') !== undefined) return UNK('__repr__ の結果');
+      assertIntStrLimit125(v, line); /* バッチ125 RG-1589：bytes %r／%a も repr として制限対象 */
       rep = reprVal(v);
       if (typeof rep !== 'string') return UNK();
       let bs = [];
@@ -27038,10 +28788,40 @@ Interp.prototype.callBuiltinDunder = function (obj, name, args, kwargs, env, lin
       const c = this.compare(op, obj, args[0], line);
       return isBool(c) ? c : UNK();
     }
-    case '__neg__': need(0); if (isComplex(obj)) return CXV(-obj.__complex.re, -obj.__complex.im); if (isBool(obj)) return NUM(obj.v ? -1 : 0, false); return NUM(-obj.v, obj.f);
-    case '__pos__': need(0); if (isComplex(obj)) return obj; if (isBool(obj)) return NUM(obj.v ? 1 : 0, false); return NUM(+obj.v, obj.f);
+    case '__neg__': need(0); if (isComplex(obj)) return CXV(-obj.__complex.re, -obj.__complex.im); if (isBool(obj)) return NUM(obj.v ? -1 : 0, false); if (!obj.f && obj.__exact) return EXACT(-bigOf105(obj)); return NUM(-obj.v, obj.f); // バッチ109 是正：正確整数の __neg__ は正確値を保つ（従来は double へ潰れていた）
+    case '__pos__': need(0); if (isComplex(obj)) return obj; if (isBool(obj)) return NUM(obj.v ? 1 : 0, false); if (!obj.f && obj.__exact) return obj; return NUM(+obj.v, obj.f); // バッチ109 是正：同上（恒等）
     case '__abs__': need(0); return this.callBuiltin('abs', [obj], {}, env, line, null);
-    case '__invert__': need(0); if (isBool(obj)) return NUM(obj.v ? -2 : -1, false); { const tv = Math.trunc(obj.v); return NUM(Math.abs(tv) < 2147483648 ? ~tv : Number(~BigInt(tv)), false); }
+    case '__invert__': need(0); if (isBool(obj)) return NUM(obj.v ? -2 : -1, false); if (!obj.f && obj.__exact) return EXACT(~bigOf105(obj)); { const tv = Math.trunc(obj.v); return NUM(Math.abs(tv) < 2147483648 ? ~tv : Number(~BigInt(tv)), false); } // バッチ109 是正：正確整数の __invert__ も正確値を保つ
+    /* バッチ109 RG-1519 是正：int／float／bool の __trunc__／__floor__／
+     * __ceil__／__round__ の実体。int は恒等（正確値も保持）、bool は
+     * 0／1、float は double の正確な10進展開から BigInt で厳密に求める
+     * （2^53 以上の double でも誤差なく整数化できる）。inf／nan の例外は
+     * 実 CPython 3.12.3 の文言どおり（int() 変換と同じ） */
+    case '__trunc__': case '__floor__': case '__ceil__': {
+      need(0);
+      if (isBool(obj)) return NUM(obj.v ? 1 : 0, false);
+      if (!obj.f) return obj;
+      const x = obj.v;
+      if (Number.isNaN(x)) this.err(line, 'ValueError', 'cannot convert float NaN to integer', '');
+      if (!Number.isFinite(x)) this.err(line, 'OverflowError', 'cannot convert float infinity to integer', '');
+      const ed = exactDecimal(Math.abs(x));
+      let mag;
+      if (ed.scale >= 0) mag = BigInt(ed.digits) * (10n ** BigInt(ed.scale));
+      else {
+        const cut = ed.digits.length + ed.scale;
+        const fracPart = cut <= 0 ? ed.digits : ed.digits.slice(cut);
+        mag = cut <= 0 ? 0n : BigInt(ed.digits.slice(0, cut));
+        if (/[1-9]/.test(fracPart)) {
+          if (name === '__floor__' && x < 0) mag += 1n;
+          else if (name === '__ceil__' && x > 0) mag += 1n;
+        }
+      }
+      return EXACT(x < 0 ? -mag : mag);
+    }
+    case '__round__': {
+      if (args.length > 1) this.err(line, 'TypeError', 'メソッド「__round__」の引数の数が合いません（最大で1個ですが ' + args.length + ' 個渡しています）', '');
+      return this.callBuiltin('round', args.length ? [obj, args[0]] : [obj], {}, env, line, null);
+    }
     case '__int__': need(0); return this.callBuiltin('int', [obj], {}, env, line, null);
     case '__float__': need(0); return this.callBuiltin('float', [obj], {}, env, line, null);
     case '__iter__': { need(0); const seq = this.iterable(obj, line, true); if (seq === null) return UNK(); return ITER(seq, typeName(obj) + '_iterator'); }
@@ -27282,6 +29062,109 @@ Interp.prototype.cwHashIndexScan = function (elems, needle, line, stW, enW) {
   return { absent: true };
 };
 Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinned) {
+  /* バッチ181（RG-1663 是正）：pop 残余台帳つき集合（__popCands 担体）への
+   * 集合演算メソッド（union／intersection／difference／
+   * symmetric_difference と各 _update 版。複合代入 ^=／&=／-=／|= は
+   * callMethod へ帰着するため同時に覆う）で、相手側に「台帳で解決
+   * できない素 UNK 要素」（pop 戻り値でなく相関注記も持たない入力値
+   * 等）があり、担体要素との等値関係が 'indet' になる場合は、結果の
+   * 要素数が世界依存であり既存の台帳経路では表せない。従来は
+   * setMethodIndet93／setArgIndet94 が担体を理由に棄権し、各メソッドの
+   * 台帳分岐が素 UNK 引数要素を読み飛ばす（symmetric_difference_update
+   * の __popCands 分岐は isUnk を continue）か、eqByVal の未確定を
+   * 「相異なる」と誤読して具体合成し（union／intersection／
+   * symmetric_difference の等値フィルタ）、popLedgerTransfer が
+   * 未確定要素を数えずに台帳を引き継いだため、到達不能な具体値
+   * （^= {u} 後の len 2、union 後の bool False 等）を確定表示していた。
+   * 対象形は安全側に倒す：破壊形は受信者を毒化し、非破壊形は
+   * 集合標識つき未確定値を返す。具体引数・pop 戻り値引数・相関注記
+   * つき要素・相異確定対は従来経路（台帳／世界別合成）が正本のため
+   * 対象外。
+   * バッチ181 フィニッシャー是正（fix83-pyhash HASH-01／HASH-07 の
+   * 精度後退への対応）：相手側も相関担体（__cw／__popCands／
+   * __popTaint／__popDiff のいずれかを持つ集合）の場合は、両側の
+   * 相関を割当てごとの具体世界で判定する既存機構（fix83 の単一規約）
+   * が正本であり、本ゲートは発火しない。台帳差担体 d={1,2,3}-{x} と
+   * pop 残余 s のメソッド形（d.difference(s) 等）では、残余プレース
+   * ホルダと担体要素の elemRelDet が 'indet' になるため素の条件では
+   * 発火し、相関で確定していた具体値（「0 0」「True True」）を未確定
+   * 化していた。RG-1663 の欠陥形は相手側が相関担体でない素のリテラル
+   * （{u} 等）に限られるため、本除外で欠陥形の被覆は変わらない
+   * （setCrossIndet181 の担体対スキップと同原則） */
+  if ((name === 'union' || name === 'intersection' || name === 'difference' || name === 'symmetric_difference' || name === 'update' || name === 'intersection_update' || name === 'difference_update' || name === 'symmetric_difference_update')) {
+    const carrier181 = (s) => isSet(s) && !!(s.__popCands && s.__popCands.length);
+    const corrCarrier181 = (s) => isSet(s) && !!(s.__cw || s.__popCands || s.__popTaint || s.__popDiff);
+    const plainIndet181 = (y, others) => {
+      if (!y || (y.__isPopVal)) return false;
+      if (!this.hasPlainUnkDeep(y)) return false;
+      const pvsY181 = []; this.cwCollectPvsDeep(y, pvsY181, new Set(), 0);
+      if (pvsY181.length) return false;
+      return others.some((x) => this.elemRelDet(y, x, line) === 'indet');
+    };
+    let fire181 = false;
+    if (carrier181(obj)) {
+      for (const a of args) { if (!isSet(a) || corrCarrier181(a)) continue; for (const y of a.__set) if (plainIndet181(y, obj.__set)) { fire181 = true; break; } if (fire181) break; }
+    }
+    if (!fire181 && isSet(obj) && !corrCarrier181(obj) && args.some((a) => carrier181(a))) {
+      for (const a of args) { if (!carrier181(a)) continue; for (const y of obj.__set) if (plainIndet181(y, a.__set)) { fire181 = true; break; } if (fire181) break; }
+    }
+    if (fire181) {
+      if (name === 'update' || name === 'intersection_update' || name === 'difference_update' || name === 'symmetric_difference_update') { poison(obj, 'pop 後の残余集合への演算で結果が確定しない集合'); return NONE; }
+      return unkSet168(UNK('pop 後の残余集合の演算で結果が確定しない集合'));
+    }
+  }
+  /* バッチ168（RG-1625 隣接是正）：中継集合（{x, u} 等の未確定値）引数の
+   * difference_update／symmetric_difference_update は、汎用経路が未確定
+   * 要素を無言で読み飛ばし、除去されるはずの要素を残して到達不能な
+   * 要素数を確定表示していた（{u}.difference_update({x, u}) で 1、
+   * 真値は 0）。受信者と一致しうる未確定要素を含む中継引数だけを
+   * 毒化する（実体集合引数の分岐列挙精度・相異確定形は触らない） */
+  if (isSet(obj) && !obj.__cw && !obj.__popCands && !obj.__popTaint && (name === 'difference_update' || name === 'symmetric_difference_update')
+      && args.some((a) => isUnk(a) && relayElemsOf(a) && relayElemsOf(a).some((e) => (isUnk(e) || this.hasPlainUnkDeep(e)) && obj.__set.some((x) => this.elemRelDet(e, x, line) !== 'diff')))) {
+    poison(obj, '書き換えられたかもしれない集合'); return NONE;
+  }
+  /* バッチ168 レーンI（ゲート是正）: 深部ガードで毒化した update 後の
+   * 集合でも、要素は「更新前の要素 ∪ 引数の要素」の中にあることだけは
+   * 全世界で真である。その上限列を台帳として残し、isdisjoint が全対
+   * 相異確定（第2成分不一致等）の場合に限って True を証明する
+   * （それ以外は従来どおり未確定）。変更系メソッド・複合代入では
+   * 台帳を破棄する */
+  const mut168 = (name === 'add' || name === 'update' || name === 'discard' || name === 'remove' || name === 'clear' || name === 'pop' || name === 'intersection_update' || name === 'difference_update' || name === 'symmetric_difference_update');
+  if (name === 'isdisjoint' && args.length === 1) {
+    const possI168 = isUnk(obj) && obj.__possElems168 && isSet(args[0]) ? [obj.__possElems168, args[0].__set]
+      : isSet(obj) && isUnk(args[0]) && args[0].__possElems168 ? [obj.__set, args[0].__possElems168] : null;
+    if (possI168 && possI168[0].every((x) => possI168[1].every((y) => this.elemRelDet(x, y, line) === 'diff'))) return BOOL(true);
+  }
+  if (mut168 && obj && obj.__possElems168) delete obj.__possElems168;
+  const possUpd168 = name === 'update' && args.length === 1 && isSet(obj) && !obj.__cw && !obj.__popCands && !obj.__popTaint
+    && isSet(args[0]) && !args[0].__cw && !args[0].__popCands && !args[0].__popTaint
+    && [...obj.__set, ...args[0].__set].every((e) => this.plainSetElem168(e))
+    ? [...obj.__set, ...args[0].__set] : null;
+  const wasSet168 = knownSet168(obj);
+  const r168 = this.callMethod0(obj, name, args, kwargs, env, line, pinned);
+  if (possUpd168 && isUnk(obj)) obj.__possElems168 = possUpd168;
+  if (wasSet168) {
+    /* バッチ168（RG-1625 是正）：集合を返すメソッドの未確定結果と、
+     * 破壊的操作で未確定化した受信者自身へ集合標識を付ける */
+    if (name === 'union' || name === 'intersection' || name === 'difference' || name === 'symmetric_difference' || name === 'copy') unkSet168(r168);
+    if (isUnk(obj)) unkSet168(obj);
+  }
+  return r168;
+};
+Interp.prototype.callMethod0 = function (obj, name, args, kwargs, env, line, pinned) {
+  /* バッチ117 自己是正6（登録方式の改訂）：dict への pop は削除の試行として
+   * delHist117 へ登録する。削除記録（snapDelRecord98）を残さないヒット／
+   * フォールバック経路があるため、記録側ではなく全ての dict pop が通る
+   * callMethod 入口で数える（失敗した試行も数えるが、その場合は後続の
+   * 具体化を止める安全側に倒れる） */
+  if (name === 'pop' && args.length >= 1 && (isDict(obj) || (isUnk(obj) && (obj.__unkDictSnapshot || obj.__cwDicts)))) (this.delHist117 = this.delHist117 || []).push(args[0]);
+  /* バッチ115（RG-1555 是正）：中継集合への変更系メソッド呼び出しを記録する。
+   * 変更が要素列へ反映されない経路（実体化に失敗して汎用未確定経路へ落ちる
+   * add 等）では要素列が古くなりうるため、その中継集合から作る基数関係
+   * 注記は合同検査の対象から外す（__relayMut115）。反映される経路（clear の
+   * 要素列直接更新・remove／discard の要素列ハンドラ等）でも一律に立てる
+   * 保守側の扱いとし、対象外だった従来挙動へ倒す */
+  if (isUnk(obj) && obj.__relayKind === 'set' && relayElemsOf(obj) && (name === 'add' || name === 'update' || name === 'discard' || name === 'remove' || name === 'clear' || name === 'pop' || name === 'intersection_update' || name === 'difference_update' || name === 'symmetric_difference_update')) { obj.__relayMut115 = true; /* バッチ117：変更後の実要素列を __relayEff117 として追跡し、len の格子注記の根拠にする */ this.relayEffMut117(obj, name, args); }
   /* バッチ97（F21-HC-CORE-02 是正）：基数帰着注記つき未確定集合の copy() は基数が全世界で同一のため注記を引き継ぐ（union().copy() 経由の len が相関を失っていた） */
   if (isUnk(obj) && obj.__symCard95 && name === 'copy' && args.length === 0) { const uCp97 = UNK(); uCp97.__symCard95 = obj.__symCard95; return uCp97; }
   // 実行時に確定したレシーバ型で修飾した名前も記録する（R7-151：トレースの
@@ -27446,7 +29329,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
    * 落ちて実 dict を一切変更せず、構築済みビューと本体所属が陳腐化して
    * 誤値を確定していた。実 dict へ三値で適用し、衝突しうる変更は対象
    * キーを無効化記録（__mutAmb96Keys）して後続の回復表面を未確定へ倒す */
-  if (isUnk(obj) && obj.__unkDictSnapshot && name === 'copy' && args.length === 0) { /* バッチ99 A1（CP0-2／F23-G05-02）：スナップショット保持 dict の copy() も担体を保持する（従来は汎用未確定へ落ち KeyError フォークが落ちていた） */ const d0 = obj.__unkDictSnapshot; const nd = DICT(); for (const [id, e] of d0.__dict) nd.__dict.set(id, { k: e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); if (d0.__atomAmb) nd.__atomAmb = true; if (d0.__mutAmb96Keys) nd.__mutAmb96Keys = d0.__mutAmb96Keys.slice(); if (d0.__wrAmb98Keys) nd.__wrAmb98Keys = d0.__wrAmb98Keys.slice(); if (d0.__sdAmb98) nd.__sdAmb98 = d0.__sdAmb98.slice(); /* バッチ105 A2：copy() でも条件付き／書込み曖昧記録を落とさない */ if (d0.__delKeys98) { /* バッチ103 A1（M8(a)）：コピー先でも削除記録フォークが効くよう、記録のエントリ写しをコピー先の新エントリへ貼り替える（従来は旧エントリ参照のまま覆い判定が全て外れていた） */ const newByOld103 = new Map(); for (const [idO103, eO103] of d0.__dict) { const neO103 = nd.__dict.get(idO103); if (neO103) newByOld103.set(eO103, neO103); } nd.__delKeys98 = d0.__delKeys98.map((rec103) => { const m103 = new Map(); for (const [oe103, ov103] of rec103.ents) { const ne103 = newByOld103.get(oe103); if (ne103) m103.set(ne103, ov103); } return { k: rec103.k, ents: m103 }; }); } const u = UNK(); u.__unkDictSnapshot = nd; this.step(line, '辞書をコピーします'); return u; }
+  if (isUnk(obj) && obj.__unkDictSnapshot && name === 'copy' && args.length === 0) { /* バッチ99 A1（CP0-2／F23-G05-02）：スナップショット保持 dict の copy() も担体を保持する（従来は汎用未確定へ落ち KeyError フォークが落ちていた） */ const d0 = obj.__unkDictSnapshot; const nd = DICT(); for (const [id, e] of d0.__dict) nd.__dict.set(id, { ...e }); if (d0.__setCtr103) nd.__setCtr103 = d0.__setCtr103; if (d0.__lwCtr133) nd.__lwCtr133 = d0.__lwCtr133; /* バッチ133：複写エントリはスタンプを保持するためカウンタも引き継ぐ（新規書込みが複写済みエントリより古くならないように） */ if (d0.__lastDelAt103) nd.__lastDelAt103 = new Map(d0.__lastDelAt103); if (d0.__atomAmb) nd.__atomAmb = true; if (d0.__mutAmb96Keys) nd.__mutAmb96Keys = d0.__mutAmb96Keys.slice(); if (d0.__wrAmb98Keys) nd.__wrAmb98Keys = d0.__wrAmb98Keys.slice(); if (d0.__sdAmb98) nd.__sdAmb98 = d0.__sdAmb98.slice(); /* バッチ105 A2：copy() でも条件付き／書込み曖昧記録を落とさない */ if (d0.__delKeys98) { /* バッチ103 A1（M8(a)）：コピー先でも削除記録フォークが効くよう、記録のエントリ写しをコピー先の新エントリへ貼り替える（従来は旧エントリ参照のまま覆い判定が全て外れていた） */ const newByOld103 = new Map(); for (const [idO103, eO103] of d0.__dict) { const neO103 = nd.__dict.get(idO103); if (neO103) newByOld103.set(eO103, neO103); } nd.__delKeys98 = d0.__delKeys98.map((rec103) => { const m103 = new Map(); for (const [oe103, ov103] of rec103.ents) { const ne103 = newByOld103.get(oe103); if (ne103) m103.set(ne103, ov103); } return { ...rec103, ents: m103 }; }); } /* バッチ111 CAT（G5-B copy 経路是正）：記録の印・カウンタ（__reAdd103／__reAddKey103／__ctr103／__forkDel103／__forkFatal104／__collat105）を copy() でも落とさない。従来は {k, ents} だけの再構築で再格納の失効印が消え、copy 先の getitem が実在しない KeyError パスを捏造していた（lit-delx_setdefu-copy-getiu 等。dict()／{**d} の copySnapRecords105 はバッチ106 で印を引き継いでおり、copy() だけが旧形だった） */ const u = UNK(); u.__unkDictSnapshot = nd; this.step(line, '辞書をコピーします'); return u; }
   if (isUnk(obj) && obj.__unkDictSnapshot && name === 'get' && args.length >= 1 && args.length <= 2) {
     /* バッチ97（F21-HC-CORE-03 是正）：スナップショット dict の get も、確定ヒット／ミスは実 dict と同じく返し、派生キーの衝突は帰着分岐で返す */
     const d = obj.__unkDictSnapshot;
@@ -27455,7 +29338,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
     /* バッチ97 自己検査是正（fix94-a1 COEX-01 契約）：素 UNK 原子キーそのものを含むスナップショットでは、具体針の引きはスナップショット消費者の作法どおり安全側未確定のままにする（混在形の具体キー引きの固定確認）。針自身が格納された原子キーの場合は従来経路へ通す */
     if ([...d.__dict.values()].some((e) => isUnk(e.k) && !e.k.__isPopVal && !(e.k.symbolic && e.k.symbolic.op)) && ![...d.__dict.values()].some((e) => e.k === args[0])) return UNK();
     let hitE97 = null, indetE97 = false, indetAfter97 = false;
-    for (const e of d.__dict.values()) { const rrE97 = this.elemRelDet(args[0], e.k, line); if (rrE97 === 'same') { if (!hitE97) hitE97 = e; } else if (rrE97 === 'indet') { indetE97 = true; if (hitE97) indetAfter97 = true; } }
+    const entsE97 = [...d.__dict.values()]; for (const e of entsE97) { const rrE97 = this.elemRelDet(args[0], e.k, line); if (rrE97 === 'same') { if (!hitE97) hitE97 = e; } else if (rrE97 === 'indet') { indetE97 = true; if (hitE97) indetAfter97 = true; } } if (hitE97 && !indetAfter97) indetAfter97 = entsE97.some((e) => e !== hitE97 && this.elemRelDet(args[0], e.k, line) === 'indet' && lwAfter133(e, hitE97, entsE97)); /* バッチ133（N50D-008 是正）：スナップショット get でも「後方の衝突エントリ」は最終書込み順で数える */
     /* バッチ97 自己検査是正：'same' ヒットより後ろに衝突しうるキーのエントリがある形（後からの上書きで値が変わる世界）と、衝突しうる変更（削除等）の曖昧記録が残る形では確定値を返さない。ヒットが最後尾で変更曖昧も無い形は、衝突世界でも同一スロットへの書込みになるため値が確定する */
     const ambRec97 = [...(d.__mutAmb96Keys || []), ...(d.__wrAmb98Keys || [])].some((mk98) => mk98 !== args[0] && this.elemRelDet(args[0], mk98, line) === 'indet'); /* バッチ98 A1：書込み曖昧も get の値確定を止める（針自身への書込みは除く）。バッチ98 A1 自己検査是正：'same' の記録は針自身への書込みでヒットエントリに反映済みのため、添字引き側（ambA97）と揃えて 'indet' の記録だけを遮蔽根拠にする */
     /* バッチ99 A1フィニッシャー第4弾（PYC-04 接続是正）：削除記録（__delKeys98）との衝突も get の値確定を止める（添字引き側の delAmb99 と同じ条件。dictcomp 再構築スナップショットの条件付きエントリが get で確定値に化けていた） */
@@ -27470,7 +29353,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
      * なる。従来は条件付きエントリの値を単一確定し、衝突世界の
      * 既存値を落としていた（SD-get-u-def）。候補値の注記つき
      * 未確定として両世界を保持する */
-    if (hitE97 && indetE97 && (d.__sdAmb98 || []).includes(hitE97.k)) { const candSd105 = [hitE97.v]; for (const e of d.__dict.values()) { if (e !== hitE97 && this.elemRelDet(args[0], e.k, line) === 'indet' && !(d.__sdAmb98 || []).includes(e.k)) candSd105.push(e.v); } const dedSd105 = candSd105.filter((v, i) => !candSd105.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); if (dedSd105.length === 1) return dedSd105[0]; const buSd105 = UNK(); buSd105.__branchVals = dedSd105; return buSd105; }
+    if (hitE97 && indetE97 && (d.__sdAmb98 || []).includes(hitE97.k) && !delAmbGet99i) { const candSd105 = [hitE97.v]; /* バッチ145（RG-1620 是正）：ヒットが先行削除記録で被覆される形（条件付きエントリが pop の副次削除で消えた世界）は候補値の単一化で確定させず、削除曖昧側（delAmbGet99i）の画定へ委ねる */ for (const e of d.__dict.values()) { if (e !== hitE97 && this.elemRelDet(args[0], e.k, line) === 'indet' && !(d.__sdAmb98 || []).includes(e.k)) candSd105.push(e.v); } const dedSd105 = candSd105.filter((v, i) => !candSd105.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); if (dedSd105.length === 1) return dedSd105[0]; const buSd105 = UNK(); buSd105.__branchVals = dedSd105; return buSd105; }
     if (hitE97 && !indetAfter97 && !ambRec97 && !delAmbGet99i) return hitE97.v;
     if (hitE97 && delAmbGet99i) return UNK();
     if (hitE97 && (indetAfter97 || ambRec97)) { const fv2 = this.getDerivedFork97(d, args[0], args.length > 1 ? args[1] : NONE, line); if (fv2 !== null) return fv2; return UNK(); }
@@ -27482,27 +29365,27 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
     const d = obj.__unkDictSnapshot;
     if (name === 'pop' && args.length && isUnk(args[0])) { (d.__lastDelAt103 = d.__lastDelAt103 || new Map()).set(args[0], d.__setCtr103 || 0); } /* バッチ103 A1（M2）：pop も針の削除実行として記録する */
     const amb96 = (k) => { (d.__mutAmb96Keys = d.__mutAmb96Keys || []).push(k); d.__atomAmb = true; };
-    if (name === 'clear' && args.length === 0) { d.__dict.clear(); dictHistMap.delete(d); delete d.__mutAmb96Keys; delete d.__delKeys98; this.step(line, '辞書を空にします'); return NONE; }
+    if (name === 'clear' && args.length === 0) { d.__dict.clear(); dictHistMap.delete(d); delete d.__mutAmb96Keys; delete d.__delKeys98; delete d.__atomAmb; delete d.__sdAmb98; delete d.__lastDel97; delete d.__popGen117; this.step(line, '辞書を空にします'); return NONE; } /* バッチ177（RG-1656 是正）：clear 後はスナップショットが空になるため、旧エントリ由来の部分衝突・条件付き・削除済み・pop 生成格子の記録も一緒に落とす（__cwDicts 側 clear のバッチ102 是正と同規則）。従来は __popGen117 と __atomAmb が残り、clear 後の再代入エントリが pop 成功側の drop 辺として dictGen117 に復元され、到達不能な len 0 を捏造していた */
     if (name === 'pop' && args.length >= 1 && args.length <= 2) {
       const k = args[0];
       if (d.__dict.size === 0) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ97（F21-MUT-1 是正）：clear 後の空スナップショットへの pop はキーの確定性によらず KeyError（従来は未確定キーで無言に UNK を返し後続の所属まで誤確定していた） */
       const rs = this.dictKeyRelScan93(d, k, line);
-      if (rs && rs.hit) { const indets105 = [...d.__dict.values()].filter((e) => e !== rs.hit && this.elemRelDet(e.k, k, line) === 'indet'); if (indets105.length && (rs.hit.k === k && indets105.length === 1 && this.pathCtx || this.popAmbIndet105(d, k, line))) { /* バッチ105 A1（AFUZZ-R1／R2 是正）：ヒットエントリと衝突しうる別エントリがある形は、衝突世界で統合エントリの値・残存状態が変わるため同一性ヒットだけで確定しない。衝突エントリが1つでヒットが同一性エントリなら popfork99i と同作法で分岐し、戻り値だけが世界依存の形は削除と記録を行った上で戻り値のみ未確定へ倒す（削除記録に依存する後段の KeyError 提示を落とさない） */ if (rs.hit.k === k && indets105.length === 1 && this.pathCtx) { const taken105 = this.branchChoice('popfork99i:' + line, { line, kind: 'if', textT: '削除キー ' + reprVal(k) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(k) + ' とは別のキーだった世界' }, true); const entsOrder105 = [...d.__dict.values()]; const ret105 = taken105 ? (entsOrder105.indexOf(indets105[0]) > entsOrder105.indexOf(rs.hit) ? indets105[0].v : rs.hit.v) : rs.hit.v; for (const [eid105, ee105] of [...d.__dict]) if (ee105 === rs.hit) { d.__dict.delete(eid105); break; } if (taken105) { for (const [eid105, ee105] of [...d.__dict]) if (ee105 === indets105[0]) { d.__dict.delete(eid105); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (taken105 && isUnk(indets105[0].k)) this.snapDelRecordCollat105(d, indets105[0].k, k); this.forkMarkDelRecord103(d, args.length <= 1 && !(d.__delKeys98 && d.__delKeys98.length && d.__delKeys98[d.__delKeys98.length - 1].__collat105)); amb96(k); /* バッチ106 修復：既定値なし pop の致命印は、最後尾記録が副次（__collat105）でない場合に限る。副次記録への致命印は pop(x) ヒット形で setdefault 再追加世界を被覆し CHECK 化した（F1 の主記録形と分離） */ this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ret105; } const sf105b = this.secondDelFork103(d, k, rs.hit, line); if (sf105b === 'err') { if (args.length > 1) { for (const [eid105c, ee105c] of [...d.__dict]) if (ee105c === rs.hit) { d.__dict.delete(eid105c); break; } return args[1]; } this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ105 CP4修復：'err' 世界は1段目の削除でキーが既に消えた世界であり、その世界ではヒットエントリも状態から落とす（落とさないと既定値を返した後に残存エントリが実在しない成功パスを捏造する） */ for (const [eid105b, ee105b] of d.__dict) { if (ee105b === rs.hit) { d.__dict.delete(eid105b); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (sf105b) this.forkMarkDelRecord103(d, args.length <= 1); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return UNK(); } }
-      if (rs && rs.hit) { /* バッチ103 A1（M1）：2段目の pop が1段目の削除記録と衝突する形は成否分岐で KeyError 世界を列挙する（既定値ありは既定値へ倒す） */ const sf103 = this.secondDelFork103(d, k, rs.hit, line); if (sf103 === 'err') { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } let ev; for (const [eid, ee] of d.__dict) { if (ee === rs.hit) { ev = ee.v; d.__dict.delete(eid); if (!isUnk(ee.k)) d.__lastDel97 = { id: eid, ver: d.__mutVer97 || 0 }; break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (sf103) this.forkMarkDelRecord103(d, args.length <= 1); if (isUnk(k) || [...d.__dict.values()].some((e) => isUnk(e.k))) amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ev; }
+      if (rs && rs.hit) { const indets105 = [...d.__dict.values()].filter((e) => e !== rs.hit && this.elemRelDet(e.k, k, line) === 'indet'); const sdHit105 = (d.__sdAmb98 || []).includes(rs.hit.k); /* バッチ145（RG-1620 是正）：ヒットが setdefault 条件付きエントリの形は、針と値等価でも統合世界の値が世界依存になるため、同一性ヒットでなくてもフォーク対象にする（条件付きエントリは衝突世界で存在しない） */ if (indets105.length && ((rs.hit.k === k || sdHit105) && indets105.length === 1 && this.pathCtx || this.popAmbIndet105(d, k, line) || (sdHit105 && !rs.hit.k.__isPopVal && !rs.hit.k.__pvMap && !rs.hit.k.__cwVals && !rs.hit.k.__branchVals && typeof rs.hit.k.__hashKey !== 'string' && !(d.__delKeys98 || []).some((rec145) => rec145.k === k || this.elemRelDet(rec145.k, k, line) === 'same')))) { /* バッチ105 A1（AFUZZ-R1／R2 是正）：ヒットエントリと衝突しうる別エントリがある形は、衝突世界で統合エントリの値・残存状態が変わるため同一性ヒットだけで確定しない。衝突エントリが1つでヒットが同一性エントリなら popfork99i と同作法で分岐し、戻り値だけが世界依存の形は削除と記録を行った上で戻り値のみ未確定へ倒す（削除記録に依存する後段の KeyError 提示を落とさない） */ if ((rs.hit.k === k || sdHit105) && indets105.length === 1 && this.pathCtx) { const sf133 = this.secondDelFork103(d, k, rs.hit, line); if (sf133 === 'err') { for (const [eid133, ee133] of [...d.__dict]) if (ee133 === rs.hit) { d.__dict.delete(eid133); break; } if (isUnk(k)) { this.snapDelRecord98(d, k); const recs133 = d.__delKeys98; if (recs133 && recs133.length) { recs133[recs133.length - 1].__sf133 = true; if (args.length <= 1) recs133[recs133.length - 1].__sf133Fatal = true; } } if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ133（N50D-008 是正）：衝突エントリ共存時も先行削除記録（del／pop の2段目画定）を popfork より先に引く。従来は popfork99i 分岐が先行し、削除済み世界（既定値／KeyError）が提示から落ちていた */ const taken105 = this.branchChoice('popfork99i:' + line, { line, kind: 'if', textT: '削除キー ' + reprVal(k) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(k) + ' とは別のキーだった世界' }, true); const entsOrder105 = [...d.__dict.values()]; const ret105 = taken105 ? sdForkVal145(this, d, indets105[0], rs.hit, entsOrder105, line) : rs.hit.v; /* バッチ133：統合世界の勝者は代表順でなく最終書込み順で決める。バッチ145（RG-1620 是正）：setdefault 条件付きエントリが絡む形は sdForkVal145 が吸収規則で画定する */ for (const [eid105, ee105] of [...d.__dict]) if (ee105 === rs.hit) { d.__dict.delete(eid105); break; } if (taken105) { for (const [eid105, ee105] of [...d.__dict]) if (ee105 === indets105[0]) { d.__dict.delete(eid105); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (taken105 && isUnk(indets105[0].k)) this.snapDelRecordCollat105(d, indets105[0].k, k); this.forkMarkDelRecord103(d, args.length <= 1 && !(d.__delKeys98 && d.__delKeys98.length && d.__delKeys98[d.__delKeys98.length - 1].__collat105)); this.matMark111(d); amb96(k); /* バッチ106 修復：既定値なし pop の致命印は、最後尾記録が副次（__collat105）でない場合に限る。副次記録への致命印は pop(x) ヒット形で setdefault 再追加世界を被覆し CHECK 化した（F1 の主記録形と分離） */ this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ret105; } const sf105b = this.secondDelFork103(d, k, rs.hit, line); if (sf105b === 'err') { if (args.length > 1) { for (const [eid105c, ee105c] of [...d.__dict]) if (ee105c === rs.hit) { d.__dict.delete(eid105c); break; } return args[1]; } this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ105 CP4修復：'err' 世界は1段目の削除でキーが既に消えた世界であり、その世界ではヒットエントリも状態から落とす（落とさないと既定値を返した後に残存エントリが実在しない成功パスを捏造する） */ for (const [eid105b, ee105b] of d.__dict) { if (ee105b === rs.hit) { d.__dict.delete(eid105b); break; } } if (isUnk(k) || indets105.length) this.snapDelRecord98(d, k); /* バッチ140 レーンB（RG-1616 是正候補）：具体キー pop の非フォーク経路でも、衝突しうる残存エントリがある形は削除記録を残す。従来は未確定キーのときだけ記録され、pop(2) で統合スロットごと消えたはずの u エントリが後段 getitem の成功側候補に残り、実在しない値 'a' を提示していた（del 側 5209 は同条件で記録済み） */ if (sf105b) this.forkMarkDelRecord103(d, args.length <= 1); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return UNK(); } }
+      if (rs && rs.hit) { /* バッチ103 A1（M1）：2段目の pop が1段目の削除記録と衝突する形は成否分岐で KeyError 世界を列挙する（既定値ありは既定値へ倒す） */ const sf103 = this.secondDelFork103(d, k, rs.hit, line); if (sf103 === 'err') { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } let ev; for (const [eid, ee] of d.__dict) { if (ee === rs.hit) { ev = ee.v; d.__dict.delete(eid); if (!isUnk(ee.k)) d.__lastDel97 = { id: eid, ver: d.__mutVer97 || 0 }; break; } } if (isUnk(k) || [...d.__dict.values()].some((e) => isUnk(e.k))) this.snapDelRecord98(d, k); /* バッチ140 レーンB（RG-1616 是正候補）：具体キー pop の通常ヒット経路でも、未確定キーエントリが残る形は削除記録を残す（del 側 5209 と同条件）。従来は記録が無く、popAmbIndet105 が戻り値観点で false（衝突エントリがヒットより前書き）の形で、統合スロットごと消えたはずの u エントリが後段 getitem の成功側候補に残り 'a' を捏造していた */ if (sf103) this.forkMarkDelRecord103(d, args.length <= 1); if (isUnk(k) || [...d.__dict.values()].some((e) => isUnk(e.k))) amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ev; }
       if (!isUnk(k) && d.__lastDel97 && dictKeyId(k) !== null && d.__lastDel97.id === dictKeyId(k) && d.__lastDel97.ver === (d.__mutVer97 || 0)) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ97（F21-MUT-2 是正）：具体キーが削除済みで、その後新規キー挿入が無い場合、残存する未確定キーと針が一致する世界ではそのキーは削除済みエントリと同一（リテラル構築で統合済み）であり、全世界で不在が確定する */
       /* バッチ98 A1（F22-MUT-1 是正）：同じキーが除去済みで、衝突しうる残存エントリが除去時点のままなら全世界で不在が確定する（二重除去の幽霊成功の是正）。走査が全エントリと相異を確定した形（clear 後の再書込みを挟む pop 等）も確定不在 */
       if (isUnk(k) && this.snapKeyGone98(d, k, line)) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); }
-      if (rs && rs.maybe) { /* バッチ103 A1（M1）：同一性エントリがあり衝突しうる別エントリがちょうど1つの形は、「同じキーだった世界／別のキーだった世界」で分岐して実際に削除する。従来は削除せず未確定を返すため、削除済みキーが残存して後段の所属が True に捏造されていた（popx→delu→memx 等） */ const idE103 = [...d.__dict.values()].find((e) => e.k === k); if (idE103 && this.pathCtx) { const indets103 = [...d.__dict.values()].filter((e) => e !== idE103 && this.elemRelDet(e.k, k, line) === 'indet'); if (indets103.length === 1) { const taken103 = this.branchChoice('popfork99i:' + line, { line, kind: 'if', textT: '削除キー ' + reprVal(k) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(k) + ' とは別のキーだった世界' }, true); const entsOrder103 = [...d.__dict.values()]; const ret103 = taken103 ? (entsOrder103.indexOf(indets103[0]) > entsOrder103.indexOf(idE103) ? indets103[0].v : idE103.v) : idE103.v; for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { d.__dict.delete(eid103); break; } if (taken103) { for (const [eid103, ee103] of [...d.__dict]) if (ee103 === indets103[0]) { d.__dict.delete(eid103); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (taken103 && isUnk(indets103[0].k)) this.snapDelRecordCollat105(d, indets103[0].k, k); this.forkMarkDelRecord103(d, args.length <= 1); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ret103; } } /* バッチ105 CP4修復3（S群是正）：副次削除された針が主針の再格納で復活した世界では、針は主針エントリとして現存するため、成否分岐（popfork99）へ委ねずそのエントリをヒットとして実際に取り出す（collatRevivedEntry105。pop(x)→d[x]='z'→d.pop(u) 型） */ const revP105 = this.collatRevivedEntry105(d, k, line); if (revP105) { const sfP105 = this.secondDelFork103(d, k, revP105, line); if (sfP105 === 'err') { if (args.length > 1) { for (const [eidP105, eeP105] of [...d.__dict]) if (eeP105 === revP105) { d.__dict.delete(eidP105); break; } return args[1]; } this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } let evP105; for (const [eidP105, eeP105] of d.__dict) { if (eeP105 === revP105) { evP105 = eeP105.v; d.__dict.delete(eidP105); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (sfP105) this.forkMarkDelRecord103(d, args.length <= 1); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return evP105; } amb96(k); /* バッチ99 A1（CP0-2／F23-G05-04）：既定値なし pop の成否が世界依存の形は、成功／KeyError の両世界をパス分岐で提示する（従来は未確定のみで KeyError 世界が無言だった） */ if (args.length === 1 && this.pathCtx) { const taken99 = this.branchChoice('popfork99:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(k) + ' があります', textF: 'キー ' + reprVal(k) + ' がありません（KeyError になります）' }, true); if (!taken99) this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); if (isUnk(k)) { this.snapDelRecord98(d, k); this.forkMarkDelRecord103(d, true); } /* バッチ104 A1（MECH-3 是正）：成否分岐で成功した pop でも削除記録を残す */ } return UNK(); }
+      if (rs && rs.maybe) { /* バッチ103 A1（M1）：同一性エントリがあり衝突しうる別エントリがちょうど1つの形は、「同じキーだった世界／別のキーだった世界」で分岐して実際に削除する。従来は削除せず未確定を返すため、削除済みキーが残存して後段の所属が True に捏造されていた（popx→delu→memx 等） */ const idE103 = [...d.__dict.values()].find((e) => e.k === k); if (idE103 && this.pathCtx) { const indets103 = [...d.__dict.values()].filter((e) => e !== idE103 && this.elemRelDet(e.k, k, line) === 'indet'); if (indets103.length === 1) { const taken103 = this.branchChoice('popfork99i:' + line, { line, kind: 'if', textT: '削除キー ' + reprVal(k) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(k) + ' とは別のキーだった世界' }, true); const entsOrder103 = [...d.__dict.values()]; const ret103 = taken103 ? sdForkVal145(this, d, indets103[0], idE103, entsOrder103, line) : idE103.v; /* バッチ133：同上 */ for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { d.__dict.delete(eid103); break; } if (taken103) { for (const [eid103, ee103] of [...d.__dict]) if (ee103 === indets103[0]) { d.__dict.delete(eid103); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (taken103 && isUnk(indets103[0].k)) this.snapDelRecordCollat105(d, indets103[0].k, k); this.forkMarkDelRecord103(d, args.length <= 1); this.matMark111(d); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ret103; } } /* バッチ105 CP4修復3（S群是正）：副次削除された針が主針の再格納で復活した世界では、針は主針エントリとして現存するため、成否分岐（popfork99）へ委ねずそのエントリをヒットとして実際に取り出す（collatRevivedEntry105。pop(x)→d[x]='z'→d.pop(u) 型） */ const revP105 = this.collatRevivedEntry105(d, k, line); if (revP105) { const sfP105 = this.secondDelFork103(d, k, revP105, line); if (sfP105 === 'err') { if (args.length > 1) { for (const [eidP105, eeP105] of [...d.__dict]) if (eeP105 === revP105) { d.__dict.delete(eidP105); break; } return args[1]; } this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } let evP105; for (const [eidP105, eeP105] of d.__dict) { if (eeP105 === revP105) { evP105 = eeP105.v; d.__dict.delete(eidP105); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (sfP105) this.forkMarkDelRecord103(d, args.length <= 1); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return evP105; } amb96(k); if (args.length > 1 && [...d.__dict.values()].some((e140) => this.elemRelDet(e140.k, k, line) === 'indet')) this.snapDelRecord98(d, k); /* バッチ140 レーンB（RG-1616 是正候補）：既定値つき pop（キー本人エントリ無し・衝突エントリのみ）でも削除記録を残す。従来は記録が無く、u==k 世界で消えたはずの u エントリが後段 getitem の成功側候補に残っていた（x=5 の pop(5,'D') 形。漏れは既定値の有無に依存しない） */ /* バッチ99 A1（CP0-2／F23-G05-04）：既定値なし pop の成否が世界依存の形は、成功／KeyError の両世界をパス分岐で提示する（従来は未確定のみで KeyError 世界が無言だった） */ if (args.length === 1 && this.pathCtx) { const taken99 = this.branchChoice('popfork99:' + line, { line, kind: 'if', textT: 'キー ' + reprVal(k) + ' があります', textF: 'キー ' + reprVal(k) + ' がありません（KeyError になります）' }, true); if (!taken99) { if ([...d.__dict.values()].some((e140) => this.elemRelDet(e140.k, k, line) === 'indet')) this.snapDelRecord98(d, k); /* バッチ140 レーンB（RG-1616 是正候補）：KeyError 側（キー不在が確定した世界）でも、衝突エントリに対する不在記録を残してから送出する。従来は記録が無く、後段 getitem の成否分岐が pop 失敗世界と独立に組み合わさり、u==k 世界の値を成功側に提示していた（L6-C3） */ this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } if (isUnk(k)) { this.snapDelRecord98(d, k, true); this.forkMarkDelRecord103(d, true); } else if ([...d.__dict.values()].some((e140) => this.elemRelDet(e140.k, k, line) === 'indet')) this.snapDelRecord98(d, k, [...d.__dict.values()].filter((e140) => isUnk(e140.k)).length >= 2); /* バッチ140 レーンE精緻化：未確定キーエントリが2つ以上ある形では記録を立脚記録（stand117）として作る。無印記録では dictGen117 が削除キーを要素辺として復元し「削除成功なのに len が減らない世界」を捏造する（バッチ117 len 回帰 popConc-D-22 の是正）。1つだけの形（RG-1616 L6 形）は従来の無印記録のまま（安全側挙動を保持）。バッチ140 レーンB（RG-1616 是正候補）：具体キーの成否分岐 pop（キー本人エントリ無し・衝突エントリのみ）でも成功側の削除記録を残す。従来は未確定キーのときだけ記録され、u==k 世界で一緒に消えたはずの u エントリが後段 getitem の成功側候補に残っていた（L6 家族） */ /* バッチ104 A1（MECH-3 是正）：成否分岐で成功した pop でも削除記録を残す */ /* バッチ117：成功側では「キーが存在した」ことが成立しているため、具体キー（削除記録が残らない）でも立脚制約を登録する */ this.regStand117([...d.__dict.values()].map((e117) => e117.k), k); if (this.delHistCount117(k) < 2) d.__popGen117 = { keys: [...d.__dict.values()].map((e117) => e117.k), k }; } return UNK(); }
       if (rs && !rs.hit && !rs.maybe && isUnk(k)) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); }
       /* バッチ98 A1（F22-MUT-1 是正）：関係走査が対象外（null）を返す形でも、全エントリが要素関係で相異確定なら不在は確定する（clear 後の再書込みを挟む pop(x) 等。走査は pv キーを対象にしないため、要素関係で直接画定する） */
-      if (!rs && isUnk(k)) { let indet98 = false, same98 = false; for (const e of d.__dict.values()) { const rr98 = this.elemRelDet(k, e.k, line); if (rr98 === 'same') { same98 = true; break; } if (rr98 === 'indet') indet98 = true; } if (!indet98 && !same98) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ103 A1（M1）：走査対象外の pv 針でも同一性エントリがあれば実削除する。従来は未確定を返すだけで削除されず、削除済みキーが残存して後段の所属が捏造されていた。衝突エントリが1つなら分岐削除、無ければ同一性削除し、いずれも削除記録を残す */ const idE103 = [...d.__dict.values()].find((e) => e.k === k); if (idE103) { const indets103 = [...d.__dict.values()].filter((e) => e !== idE103 && this.elemRelDet(e.k, k, line) === 'indet'); if (!indets103.length) { const sf105 = this.secondDelFork103(d, k, idE103, line); if (sf105 === 'err') { if (args.length > 1) { for (const [eid105d, ee105d] of [...d.__dict]) if (ee105d === idE103) { d.__dict.delete(eid105d); break; } return args[1]; } this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ105 CP4修復：同上（'err' 世界ではヒットエントリも一緒に消えている） */ /* バッチ105 A1（TARGET69-FAB 是正）：走査対象外の同一性削除でも、1段目の削除記録と衝突する形はヒット経路と同じく2段目フォークへ接続する。従来は記録を見ずに削除していたため、del d[u] 後の pop(x) で x==u 世界の KeyError が落ち、後段の setdefault／update の再追加値が d[x] として捏造されていた */ let ev103; for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { ev103 = ee103.v; d.__dict.delete(eid103); break; } if (isUnk(k)) { this.snapDelRecord98(d, k); this.forkMarkDelRecord103(d, args.length <= 1); } /* バッチ104 A1（MECH-2 是正・自己是正4）：走査対象外の同一性削除では、自記録へ fatal 印を付けて被覆規則 (d) へ届ける。パス分岐（secondDelFork103）まで接続すると拡張直積 pop(u)→pop(x) 系6セルで FAIL が増加する（実在する KeyError 世界の提示がハーネスの "" 出力で FAIL 判定される既存12セルと同型の裁定待ち型）ため、分岐は作らない */ if ([...d.__dict.values()].some((e) => isUnk(e.k))) amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ev103; } if (indets103.length === 1 && this.pathCtx) { const taken103 = this.branchChoice('popfork99i:' + line, { line, kind: 'if', textT: '削除キー ' + reprVal(k) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(k) + ' とは別のキーだった世界' }, true); const entsOrder103 = [...d.__dict.values()]; const ret103 = taken103 ? (entsOrder103.indexOf(indets103[0]) > entsOrder103.indexOf(idE103) ? indets103[0].v : idE103.v) : idE103.v; for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { d.__dict.delete(eid103); break; } if (taken103) { for (const [eid103, ee103] of [...d.__dict]) if (ee103 === indets103[0]) { d.__dict.delete(eid103); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (taken103 && isUnk(indets103[0].k)) this.snapDelRecordCollat105(d, indets103[0].k, k); this.forkMarkDelRecord103(d, args.length <= 1); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ret103; } } }
+      if (!rs && isUnk(k)) { let indet98 = false, same98 = false; for (const e of d.__dict.values()) { const rr98 = this.elemRelDet(k, e.k, line); if (rr98 === 'same') { same98 = true; break; } if (rr98 === 'indet') indet98 = true; } if (!indet98 && !same98) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ103 A1（M1）：走査対象外の pv 針でも同一性エントリがあれば実削除する。従来は未確定を返すだけで削除されず、削除済みキーが残存して後段の所属が捏造されていた。衝突エントリが1つなら分岐削除、無ければ同一性削除し、いずれも削除記録を残す */ const idE103 = [...d.__dict.values()].find((e) => e.k === k); if (idE103) { const indets103 = [...d.__dict.values()].filter((e) => e !== idE103 && this.elemRelDet(e.k, k, line) === 'indet'); if (!indets103.length) { const sf105 = this.secondDelFork103(d, k, idE103, line); if (sf105 === 'err') { if (args.length > 1) { for (const [eid105d, ee105d] of [...d.__dict]) if (ee105d === idE103) { d.__dict.delete(eid105d); break; } return args[1]; } this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); } /* バッチ105 CP4修復：同上（'err' 世界ではヒットエントリも一緒に消えている） */ /* バッチ105 A1（TARGET69-FAB 是正）：走査対象外の同一性削除でも、1段目の削除記録と衝突する形はヒット経路と同じく2段目フォークへ接続する。従来は記録を見ずに削除していたため、del d[u] 後の pop(x) で x==u 世界の KeyError が落ち、後段の setdefault／update の再追加値が d[x] として捏造されていた */ let ev103; for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { ev103 = ee103.v; d.__dict.delete(eid103); break; } if (isUnk(k)) { this.snapDelRecord98(d, k); this.forkMarkDelRecord103(d, args.length <= 1); } /* バッチ104 A1（MECH-2 是正・自己是正4）：走査対象外の同一性削除では、自記録へ fatal 印を付けて被覆規則 (d) へ届ける。パス分岐（secondDelFork103）まで接続すると拡張直積 pop(u)→pop(x) 系6セルで FAIL が増加する（実在する KeyError 世界の提示がハーネスの "" 出力で FAIL 判定される既存12セルと同型の裁定待ち型）ため、分岐は作らない */ if ([...d.__dict.values()].some((e) => isUnk(e.k))) amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ev103; } if (indets103.length === 1 && this.pathCtx) { const taken103 = this.branchChoice('popfork99i:' + line, { line, kind: 'if', textT: '削除キー ' + reprVal(k) + ' と同じキーだった世界', textF: '削除キー ' + reprVal(k) + ' とは別のキーだった世界' }, true); const entsOrder103 = [...d.__dict.values()]; const ret103 = taken103 ? sdForkVal145(this, d, indets103[0], idE103, entsOrder103, line) : idE103.v; /* バッチ133：同上 */ for (const [eid103, ee103] of [...d.__dict]) if (ee103 === idE103) { d.__dict.delete(eid103); break; } if (taken103) { for (const [eid103, ee103] of [...d.__dict]) if (ee103 === indets103[0]) { d.__dict.delete(eid103); break; } } if (isUnk(k)) this.snapDelRecord98(d, k); if (taken103 && isUnk(indets103[0].k)) this.snapDelRecordCollat105(d, indets103[0].k, k); this.forkMarkDelRecord103(d, args.length <= 1); this.matMark111(d); amb96(k); this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return ret103; } } }
       if (!isUnk(k) && this.popAmbIndet105(d, k, line)) { amb96(k); return UNK(); } /* バッチ105 A1（AFUZZ-R2 RND-052 是正）：ヒットが無くても衝突しうるエントリ（格納キー x 等）があれば既定値／KeyError を確定しない */
       if (!isUnk(k)) { const hitP = this.dictFindEntry(d, k, line); if (hitP) { const v = hitP.e.v; d.__dict.delete(hitP.id); d.__lastDel97 = { id: hitP.id, ver: d.__mutVer97 || 0 }; this.step(line, '辞書からキー ' + reprVal(k) + ' を消します'); return v; } if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(k) + ' は辞書にありません', '', k); }
       amb96(k); return UNK();
     }
     if (name === 'setdefault' && args.length >= 1 && args.length <= 2) {
       const k = args[0], dv = args.length > 1 ? args[1] : NONE;
-      if (d.__delKeys98 && d.__delKeys98.length) this.markVoidDelRecs103(d, k, line, false); /* バッチ103 A1（M4）：条件付き再追加は記録を落とさず印付けのみ（被覆も維持）。バッチ106 A1（F1 是正）：分岐削除記録は indet 衝突では失効させない。popuND 等の条件付き削除で作られた記録は「削除が起きなかった世界」を含み、別キーへの条件付き再追加で一律に失効させると削除済みキーの不在が誤って戻り、再追加値が確定値に捏造されていた（F1群／TARGET69-FAB getix） */
+      if (d.__delKeys98 && d.__delKeys98.length) this.markVoidDelRecs103(d, k, line, false, false, true); /* バッチ103 A1（M4）：条件付き再追加は記録を落とさず印付けのみ（被覆も維持）。バッチ106 A1（F1 是正）：分岐削除記録は indet 衝突では失効させない。popuND 等の条件付き削除で作られた記録は「削除が起きなかった世界」を含み、別キーへの条件付き再追加で一律に失効させると削除済みキーの不在が誤って戻り、再追加値が確定値に捏造されていた（F1群／TARGET69-FAB getix） */
       const rs = this.dictKeyRelScan93(d, k, line);
       if (rs && rs.hit) return rs.hit.v;
       if (rs && rs.maybe) { /* バッチ98 A1（F22-FUZZ-02 是正）：maybe でも挿入自体は同一性格納で表現し、条件付きエントリとして標識する。従来は挿入せず曖昧記録だけを残したため、後続の引きが「エントリの無いキーへの削除」と誤読して KeyError 世界を捏造していた。標識つきエントリは衝突世界では既存エントリへ吸収される（setdefault は上書きしない）ため、他キーの引きでは未確定エントリとして数えない */ amb96(k); const r94m = this.dictSetIndet94(d, k, dv, line); if (r94m === false) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); (d.__sdAmb98 = d.__sdAmb98 || []).push(k); return UNK(); }
@@ -27520,6 +29403,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
       else if (isUnk(args[0]) && args[0].__relayDict) pairs = [...args[0].__relayDict.__dict.values()].map((e) => [e.k, e.v]);
       else if (isList(args[0]) || isTuple(args[0])) { const els = isList(args[0]) ? args[0].__list : args[0].__tuple; pairs = []; for (const p of els) { const kv = isTuple(p) ? p.__tuple : isList(p) ? p.__list : null; if (!kv || kv.length !== 2) { pairs = null; break; } pairs.push([kv[0], kv[1]]); } }
       if (!pairs) { poison(obj, '更新されたかもしれない辞書'); return NONE; }
+      if (d.__delKeys98 && d.__delKeys98.length) for (const [k] of pairs) this.markVoidDelRecs103(d, k, line, false, false, true); /* バッチ111 CAT（G5-B updU 是正）：update の再格納も setdefault 接続点と同じく格納キーつきで削除記録へ失効印を付ける。従来は共有格納点（dictSetIndet94）の印付け（格納キーなし）しか届かず、del d[x]→update({u:'z'}) 後の d[u] に実在しない KeyError パスを捏造していた */
       for (const [k, v] of pairs) { const r94 = isUnk(k) ? this.dictSetIndet94(d, k, v, line) : (this.dictSetEq(d, k, v, line) ? 'ok' : false); if (r94 === false) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(k) + '）', 'キーには文字列や数値を使ってください'); if (r94 === 'clash') amb96(k); else if (isUnk(k) || true) { /* バッチ99 A1 フィニッシャー（F23-G04-01 是正）：同一性ヒットで上書きできた書込みでも、対象内に衝突しうる別エントリがある形では、衝突世界でそのエントリも同じスロットへ統合され値が変わる。従来は 'clash' でないため曖昧記録が残らず、後続の get が統合世界の値を落として確定誤値を出した（{x:'a',u:'b'} への update({x:'q'}) 後の get(u) 等）。書込みキーと 'indet' 関係の別エントリがあれば曖昧として記録する */ for (const e99 of d.__dict.values()) { if (e99.k !== k && this.elemRelDet(k, e99.k, line) === 'indet') { amb96(k); break; } } } }
       for (const kk of Object.keys(kwargs || {})) this.dictSetEq(d, kk, this.eval(kwargs[kk], env), line);
       this.step(line, '辞書をまとめて更新します'); return NONE;
@@ -27570,10 +29454,10 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
     if ((obj.__goneVals99 || []).some((g) => g === args[0] || this.elemRelDet(args[0], g, line) === 'same')) this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]);
     const elemsR98 = relayElemsOf(obj); let hitR98 = -1, indetR98 = false;
     for (let iR98 = 0; iR98 < elemsR98.length; iR98++) { const rrR98 = this.elemRelDet(args[0], elemsR98[iR98], line); if (rrR98 === 'same' || elemsR98[iR98] === args[0]) { hitR98 = iR98; break; } if (rrR98 === 'indet') indetR98 = true; }
-    if (hitR98 >= 0) { const removedR98 = elemsR98[hitR98]; elemsR98.splice(hitR98, 1); obj.__relayElems = elemsR98; obj.__goneVals99 = [...(obj.__goneVals99 || []), removedR98]; /* バッチ98 A1 自己検査是正：同一性ヒットを除去した後も、残余要素が除去キーと衝突しうる形（{x, u} から x を除く形は u==x 世界で空になる）は基数が世界依存のため担体を落とす */ /* バッチ100 A1（F24-KEY-R1 L-set／FUZZ-R3 是正）：__relayLen を消すだけでは足りなかった。len／in 消費者は残余要素同士のペアしか見ないため、除去キー×残余要素の衝突（u==x 世界では残余要素も一緒に消える）が基数・所属へ届かず誤確定していた。衝突がある場合は要素列担体自体を落として素の未確定へ倒す（除去記録 __goneVals99 は保持する） */ if (elemsR98.some((e) => this.elemRelDet(removedR98, e, line) === 'indet')) { delete obj.__relayLen; obj.__relayCardIndet100 = true; } return NONE; } /* バッチ99 A1h：担体は除去記録と残余要素のために保持する（基数の世界依存は len 側の cardPairRel98 未確定ペア検査が未確定へ倒す） */
+    if (hitR98 >= 0) { const removedR98 = elemsR98[hitR98]; elemsR98.splice(hitR98, 1); obj.__relayElems = elemsR98; obj.__goneVals99 = [...(obj.__goneVals99 || []), removedR98]; /* バッチ98 A1 自己検査是正：同一性ヒットを除去した後も、残余要素が除去キーと衝突しうる形（{x, u} から x を除く形は u==x 世界で空になる）は基数が世界依存のため担体を落とす */ /* バッチ100 A1（F24-KEY-R1 L-set／FUZZ-R3 是正）：__relayLen を消すだけでは足りなかった。len／in 消費者は残余要素同士のペアしか見ないため、除去キー×残余要素の衝突（u==x 世界では残余要素も一緒に消える）が基数・所属へ届かず誤確定していた。衝突がある場合は要素列担体自体を落として素の未確定へ倒す（除去記録 __goneVals99 は保持する） */ if (elemsR98.some((e) => this.elemRelDet(removedR98, e, line) === 'indet')) { delete obj.__relayLen; obj.__relayCardIndet100 = true; } this.relayEffDrop117(obj); return NONE; } /* バッチ99 A1h：担体は除去記録と残余要素のために保持する（基数の世界依存は len 側の cardPairRel98 未確定ペア検査が未確定へ倒す） */
     if (!indetR98) this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]);
     if (this.pathCtx) { const takenR98 = this.branchChoice('setrem98:' + line, { line, kind: 'if', textT: '集合に ' + reprVal(args[0]) + ' が含まれていた（remove が成功する）', textF: '集合に ' + reprVal(args[0]) + ' が含まれていなかった（KeyError になる）' }, true); if (!takenR98) this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); }
-    delete obj.__relayElems; delete obj.__relayKind; return NONE;
+    this.relayEffDrop117(obj); delete obj.__relayElems; delete obj.__relayKind; return NONE;
   }
   /* バッチ85（CT-01 是正）：__cwDicts の copy() は世界列ごと複製して
    * 担体を引き継ぐ（m.copy() == m が .keys() 経由と揃う） */
@@ -27655,7 +29539,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
   if (isUnk(obj) && obj.__cwDicts && (name === 'pop' || name === 'setdefault' || name === 'update')) {
     poisonViews96(obj);
     /* バッチ103 A1（M4）：担体の update／setdefault による再追加キーと衝突する削除記録（__goneKeys100）を失効させる */
-    if (obj.__goneKeys100 && obj.__goneKeys100.length) { if (name === 'setdefault' && args.length >= 1) this.markVoidDelRecs103(obj, args[0], line, false); else if (name === 'update' && args.length >= 1) { const srcU103 = isDict(args[0]) ? args[0] : (args[0] && args[0].__unkDictSnapshot) ? args[0].__unkDictSnapshot : (args[0] && args[0].__relayDict) ? args[0].__relayDict : null; if (srcU103) for (const eU103 of srcU103.__dict.values()) this.markVoidDelRecs103(obj, eU103.k, line); } } /* バッチ106 A1（F1 是正）：担体側でも分岐削除記録は indet 衝突で失効させない（スナップショット側と同規則） */
+    if (obj.__goneKeys100 && obj.__goneKeys100.length) { if (name === 'setdefault' && args.length >= 1) this.markVoidDelRecs103(obj, args[0], line, false, false, true); else if (name === 'update' && args.length >= 1) { const srcU103 = isDict(args[0]) ? args[0] : (args[0] && args[0].__unkDictSnapshot) ? args[0].__unkDictSnapshot : (args[0] && args[0].__relayDict) ? args[0].__relayDict : null; if (srcU103) for (const eU103 of srcU103.__dict.values()) this.markVoidDelRecs103(obj, eU103.k, line); } } /* バッチ106 A1（F1 是正）：担体側でも分岐削除記録は indet 衝突で失効させない（スナップショット側と同規則） */
     this.cwDictsExpand(obj, args, line);
     const cd = obj.__cwDicts;
     const resolveKey = (key) => { const asgs = this.cwAssignments(cd.pvs, line); if (!asgs || asgs.length !== cd.dicts.length) return null; const out = []; for (let i = 0; i < asgs.length; i++) { let rk = null; if (isUnk(key)) { const rs = this.cwResolveScalar(key, asgs[i], cd.pvs, line); if (rs && rs.length === 1 && !isUnk(rs[0])) rk = rs; } if (!rk) rk = isUnk(key) ? this.cwResolveDeep(key, asgs[i], line, 0) : [key]; if (!rk || rk.length !== 1 || (isUnk(rk[0]) && typeof rk[0].__hashKey !== 'string' && !this.containsHashAtom(rk[0], 0))) return null; out.push(rk[0]); } return out; }; /* バッチ89（F14-HASH-07 是正）：解決キーがハッシュ原子のままの形も受理する（str 起源の挿入エントリへの setdefault ヒットが未接続だった） */
@@ -28424,7 +30308,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
       if (name === 'from_number' && (tname === 'float' || tname === 'complex')) {
         if (args.length !== 1) arityErr('1 個必要');
         const v = args[0]; if (isUnk(v)) return UNK();
-        if (tname === 'float') { if (isNum(v)) return NUM(v.v, true); if (isBool(v)) return NUM(v.v ? 1 : 0, true); if (v && v.__instance) { for (const mn of ['__float__', '__index__']) { if (this.specialLookup(v, mn) !== undefined) { const r = this.callSpecial(v, mn, line, env); if (isUnk(r)) return r; if (isBool(r)) return NUM(r.v ? 1 : 0, true); if (isNum(r)) return NUM(r.v, true); E('TypeError', mn + '() の戻り値（' + typeName(r) + '）は小数として解釈できません', ''); } } } E('TypeError', 'float.from_number() には数値を渡してください', ''); } // B6監査D14：docs 3.14 の委譲
+        if (tname === 'float') { if (isNum(v)) { /* バッチ121（RG-1577 是正）：float.from_number も float() と同じ変換のため同じ OverflowError */ if (intFloatOvfs121(v)) E('OverflowError', '整数が大きすぎて小数（float）に変換できません', ''); return NUM(v.v, true); } if (isBool(v)) return NUM(v.v ? 1 : 0, true); if (v && v.__instance) { for (const mn of ['__float__', '__index__']) { if (this.specialLookup(v, mn) !== undefined) { const r = this.callSpecial(v, mn, line, env); if (isUnk(r)) return r; if (isBool(r)) return NUM(r.v ? 1 : 0, true); if (isNum(r)) { if (intFloatOvfs121(r)) E('OverflowError', '整数が大きすぎて小数（float）に変換できません', ''); return NUM(r.v, true); } E('TypeError', mn + '() の戻り値（' + typeName(r) + '）は小数として解釈できません', ''); } } } E('TypeError', 'float.from_number() には数値を渡してください', ''); } // B6監査D14：docs 3.14 の委譲
         const pp = cxParts(v); if (!pp) E('TypeError', 'complex.from_number() には数値を渡してください', '');
         return CXV(pp.re, pp.im);
       }
@@ -28459,6 +30343,20 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
        * 落ちていた） */
       let n = bigOf105(obj);
       if (n < 0n && !signed) E('OverflowError', '負の数は signed=False ではバイト列にできません', '');
+      /* バッチ111 pynum 是正：signed=True のときは符号付き範囲
+       * −2^(8L−1) ≦ n ≦ 2^(8L−1)−1 の検査が無く、負側は 2^(8L) 加算の
+       * 1回折り返しで範囲外（例：長さ1で −129）が別値のバイト列へ化け、
+       * 正側（例：長さ1で 128）はエラーが喪失していた。実 CPython 3.12.3
+       * 実測に基づき、符号付き範囲で検査する。長さ0 は例外で、実測では
+       * 0 と −1 だけが b'' になる（−1 は 2^0 加算で 0 へ折り返る）。 */
+      if (signed) {
+        if (lenA === 0) {
+          if (n !== 0n && n !== -1n) E('OverflowError', '整数が長さ ' + lenA + ' バイトに収まりません', '');
+        } else {
+          const halfB = 1n << BigInt(lenA * 8 - 1);
+          if (n < -halfB || n >= halfB) E('OverflowError', '整数が長さ ' + lenA + ' バイトに収まりません', '');
+        }
+      }
       if (n < 0n) n += 1n << BigInt(lenA * 8);
       if (n < 0n || n >= (1n << BigInt(lenA * 8))) E('OverflowError', '整数が長さ ' + lenA + ' バイトに収まりません', '');
       const out = []; let tmp = n;
@@ -28624,11 +30522,11 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
           return BOOL(false);
         }
         for (const x of needles) if (typeof x !== 'string') this.err(line, 'TypeError', name + '() に渡す文字列の引数が ' + typeName(x) + ' になっています（文字列にしてください）', '');
-        if (st > L || st > en) { if (name === 'count') return NUM(nd === '' && st <= L && st <= en ? 1 : 0, false); if (name === 'index' || name === 'rindex') this.err(line, 'ValueError', '文字列「' + nd + '」は見つかりません', 'find() を使うと、無いときに -1 が返ります'); return NUM(-1, false); }
+        if (st > L || st > en) { if (name === 'count') return NUM(nd === '' && st <= L && st <= en ? 1 : 0, false); if (name === 'index' || name === 'rindex') this.err109(line, 'ValueError', '文字列「' + nd + '」は見つかりません', 'find() を使うと、無いときに -1 が返ります', 'substring not found'); return NUM(-1, false); }
         const sub = a.slice(st, en).join('');
         if (name === 'count') return NUM(nd === '' ? Array.from(sub).length + 1 : sub.split(nd).length - 1, false);
         const at = name[0] === 'r' ? sub.lastIndexOf(nd) : sub.indexOf(nd);
-        if (at < 0) { if (name === 'index' || name === 'rindex') this.err(line, 'ValueError', '文字列「' + nd + '」は見つかりません', 'find() を使うと、無いときに -1 が返ります'); return NUM(-1, false); }
+        if (at < 0) { if (name === 'index' || name === 'rindex') this.err109(line, 'ValueError', '文字列「' + nd + '」は見つかりません', 'find() を使うと、無いときに -1 が返ります', 'substring not found'); return NUM(-1, false); }
         return NUM(st + Array.from(sub.slice(0, at)).length, false);
       }, 1, 3);
       case 'isdigit': return S(() => BOOL(obj.length > 0 && Array.from(obj).every(isPyDigit)), 0, 0);
@@ -28723,9 +30621,9 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
       case 'append': if (args.length !== 1) arityErr('1 個必要'); obj.__list.push(args[0]); /* バッチ76 fin-cfn-1 是正（F1-01 残差）：リテラル [] 開始の具体リストでは中継リスト経路を通らないため、部分集合 pick の重なり解消が一度も走らず、2回目の for-append で同一要素が相異と誤認されていた。中継経路と同じ resolveSubsetPoolOverlap を、部分集合 pick を含む場合に限り具体リストにも適用する */ if (obj.__list.some((el) => subsetPickSigOf(el))) resolveSubsetPoolOverlap(obj.__list); this.step(line, 'リストの末尾に ' + reprVal(args[0]) + ' を追加します（要素は ' + obj.__list.length + ' 個になりました）'); return NONE;
       case 'extend': { if (args.length !== 1) arityErr('1 個必要'); /* バッチ80（PYENGINE-HASH (4) 是正）：長さヒントは反復開始前に取る（list() と同じ順序）。従来は実体化後に課金していたため、反復中の defaultdict __missing__ 挿入で増えたキーが union 再計算に含まれ +1 過大になった */ this.chargeLenHint(args[0], line); const seq = this.iterableChecked(args[0], line, false); if (seq === null) { /* XFUNC-CFN-R27-04 是正（バッチ70）：供給源が集合／中継値のときは要素の集合は完全に決まるため、リスト自体を中継未確定値へ変換して注記を引き継ぐ（従来は毒化で注記が落ち、変数経由の消費側まで未確定化が届かなかった） */ const det = detElemsOf(args[0]); if (det !== null) { const elems = obj.__list.concat(det); /* XFUNC-CFN-F2-01 是正（バッチ77）：中継供給源への変換経路でも、具体リスト開始＋for-append で割り当て済みの部分集合 pick（__subsetFrom 保持）と後続 extend 分の重なりを解消する。従来はこの経路だけ resolveSubsetPoolOverlap が走らず、append→extend の順序複合で到着済み pick が全て相異と誤認されていた（中継レシーバの extend は同関数を適用済み） */ resolveSubsetPoolOverlap(elems); for (const k of Object.keys(obj)) delete obj[k]; obj.__unk = true; obj.desc = 'リストの中身'; obj.__relayElems = elems; obj.__relayKind = 'list'; this.step(line, 'リストに ' + det.length + ' 個の要素を追加します（並び順は実行時に決まります）'); return NONE; } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } if (obj.__list.length + seq.length > 200000) { poison(obj, 'とても長いリスト'); return NONE; } for (const x of seq) obj.__list.push(x); /* バッチ76 fin-cfn-1 是正（F1-01 残差）：append と同じく、具体リストへの extend でも部分集合 pick の重なりを解消する */ if (obj.__list.some((el) => subsetPickSigOf(el))) resolveSubsetPoolOverlap(obj.__list); this.step(line, 'リストに ' + seq.length + ' 個の要素を追加します（要素は ' + obj.__list.length + ' 個になりました）'); return NONE; }
       case 'insert': { if (args.length !== 2) arityErr('番号と値の2個必要'); if (isUnk(args[0])) { poison(obj, '書き換えられたかもしれないリスト'); return NONE; } const ii = this.indexInt(args[0], line, 'insert() の番号'); if (ii === null) { poison(obj, '書き換えられたかもしれないリスト'); return NONE; } let i = ii; if (i < 0) i = Math.max(0, obj.__list.length + i); if (i > obj.__list.length) i = obj.__list.length; obj.__list.splice(i, 0, args[1]); /* バッチ76 fin-cfn-1 是正（F1-01 残差）：append と同じく、具体リストへの insert でも部分集合 pick の重なりを解消する */ if (obj.__list.some((el) => subsetPickSigOf(el))) resolveSubsetPoolOverlap(obj.__list); this.step(line, 'リストの ' + i + ' 番目に ' + reprVal(args[1]) + ' を入れます'); return NONE; }
-      case 'pop': { if (args.length > 1) arityErr('0〜1 個'); if (args.length && isUnk(args[0])) { if (!obj.__list.length) this.err(line, 'IndexError', '空のリストから pop() はできません', ''); obj.__list.pop(); for (let k = 0; k < obj.__list.length; k++) obj.__list[k] = UNK('取り出し後の要素'); return UNK('取り出した要素'); } const pi = args.length ? this.intIndex(args[0], line, 'pop() の番号') : null; if (!obj.__list.length) this.err(line, 'IndexError', '空のリストから pop() はできません', ''); let i = pi !== null ? pi : obj.__list.length - 1; if (i < 0) i += obj.__list.length; if (i < 0 || i >= obj.__list.length) this.err(line, 'IndexError', 'pop() の番号が範囲外です', ''); const v = obj.__list.splice(i, 1)[0]; this.step(line, 'リストから ' + reprVal(v) + ' を取り出して消します'); return v; }
-      case 'remove': { if (args.length !== 1) arityErr('1 個必要'); if (isUnk(args[0])) { /* バッチ99 A1フィニッシャー第4弾（F23-FUZZ-04 是正）：未確定の針（pop 戻り値・入力値）での remove も、具体針×未確定要素（バッチ98）と対称に三値走査で扱う。針と同一オブジェクトの要素があれば成功は全世界で確定し、その要素を除く（除去は要素数として世界忠実：衝突しうる先行要素があっても、針と等しい要素の総数は世界ごとにちょうど1つ減る）。同一要素が無く衝突候補だけの場合は成否をパス分岐で列挙する（成功側は最初の衝突候補を除く）。全要素と相異なる場合だけ ValueError */ { let sameI99i = -1, indI99i = -1, allDiff99i = true; for (let i99i = 0; i99i < obj.__list.length; i99i++) { const el99i = obj.__list[i99i]; if (el99i === args[0]) { sameI99i = i99i; break; } const rr99i = this.elemRelDet(el99i, args[0], line); if (rr99i === 'same') { sameI99i = i99i; break; } if (rr99i === 'indet' && indI99i < 0) indI99i = i99i; if (rr99i !== 'diff' && rr99i !== 'indet') allDiff99i = false; } if (sameI99i >= 0) { obj.__list.splice(sameI99i, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; } if (indI99i >= 0) { if (this.pathCtx) { const taken99i = this.branchChoice('listremu99i:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（remove が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!taken99i) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); obj.__list.splice(indI99i, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } if (allDiff99i) { this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } } /* バッチ98 A1（F22-G05-04 是正）：未確定要素と一致しうる針は ValueError で確定しない。成功世界を成否分岐で提示する（従来は eqByVal の未確定を非一致と誤読し成功世界を落としていた） */ { let at98 = -1, ind98 = -1; for (let i98 = 0; i98 < obj.__list.length; i98++) { const rr98 = this.elemRelDet(obj.__list[i98], args[0], line); if (rr98 === 'same') { at98 = i98; break; } if (rr98 === 'indet' && ind98 < 0) ind98 = i98; } if (at98 >= 0) { obj.__list.splice(at98, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; } if (ind98 >= 0) { if (this.pathCtx) { const taken98 = this.branchChoice('listrem98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（remove が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!taken98) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); obj.__list.splice(ind98, 1); return NONE; } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } } const at = obj.__list.findIndex(x => this.eqByVal(x, args[0], line)); if (at < 0) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); obj.__list.splice(at, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; }
-      case 'index': { if (!args.length || args.length > 3) arityErr('1〜3 個'); if (args.some(isUnk) || obj.__list.some(isUnk)) { /* XFUNC-CFN-R31-08 是正（バッチ74）：pick を針とする具体リストの index は、針を実要素へ解決できれば位置が確定する（[lst[1], lst[0]].index(lst[0]) 形。開始・終了位置つきは従来どおり未確定） */ if (args.length === 1 && pickCandsOf(args[0])) { const sc = this.relayIndexScan(obj.__list, args[0], line); if (sc && typeof sc.at === 'number') return NUM(sc.at, false); if (sc && sc.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); } /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値の針も候補列挙で位置を判定する（[x].index(x) 形） */ if (args.length === 1 && args[0] && args[0].__isPopVal) { const scJ = this.relayIndexScan(obj.__list, args[0], line); if (scJ && typeof scJ.at === 'number') return NUM(scJ.at, false); if (scJ && scJ.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); const pi = this.popValIndexIn(obj.__list, args[0], line); if (pi !== null) { if (pi < 0) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); return NUM(pi, false); } /* バッチ82（F7 cfn 残差是正）：位置そのものは分岐依存でも、針の候補全員がリスト内に在り、候補ごとの初出位置の集合が確定する場合は、その位置集合を分岐値として注記する（被覆タプル／リストへの所属など、候補列挙で全分岐不変に決まる消費者が確定できるように）。候補の一部が不在なら分岐で ValueError になり得るため従来どおり素の未確定のまま */ const bv = this.popIndexBranchVals(obj.__list, args[0], line); if (bv) { if (bv.length === 1) return NUM(bv[0].v, false); /* バッチ84（F9-HASH-07）：位置集合が1点なら値そのものが確定する（list({x}).index(x) は 0） */ const bu = UNK(); bu.__branchVals = bv; bu.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu; } } /* バッチ82（フィニッシャー補完）：開始・終了位置つきでも、窓内に候補全員が在れば位置集合は確定する */ if (args.length > 1 && args[0] && args[0].__isPopVal && !isUnk(args[1]) && (args[2] === undefined || !isUnk(args[2]))) { const L2 = obj.__list.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const bv2 = this.popIndexBranchVals(obj.__list, args[0], line, st2, en2); if (bv2) { if (bv2.length === 1) return NUM(bv2[0].v, false); const bu2 = UNK(); bu2.__branchVals = bv2; bu2.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu2; } } } /* バッチ84 一般形是正（G-3）：添字抽出値等の相関針は合同走査（cwIndexScan）で判定する */ /* バッチ87（F12-HASH-05 是正）：開始・終了位置つきの相関針・ハッシュ原子針も同じ走査へ接続する */ if (args.length >= 1 && !args.slice(1).some(isUnk)) { const L2 = obj.__list.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const scC = this.cwIndexScan(obj.__list, args[0], line, st2, en2); if (scC) { if (scC.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); if (typeof scC.at === 'number') return NUM(scC.at, false); if (scC.branch) return scC.branch; } const scH = this.cwHashIndexScan(obj.__list, args[0], line, st2, en2); if (scH) { if (scH.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); return NUM(scH.at, false); } } } /* バッチ98 A1（F22-FUZZ-06 是正）：具体針×未確定要素の index は三値走査で判定し、未確定なら ValueError 世界を分岐として提示する（従来は無言で未確定化し、エラー世界が落ちていた） */ if (this.pathCtx && args.length === 1 && this.indexForkOk98(args[0], obj.__list)) { /* まず位置走査：未確定要素より前に確定ヒットがあれば位置が確定する。失敗世界が存在するのは「全世界で一致する要素が無く、未確定要素がある」場合だけ（確定ヒットがあれば位置は世界依存でも成功は全世界共通） */ const siP98 = this.seqIndexIndet93(obj.__list, args[0], line, 0, obj.__list.length); if (typeof siP98 === 'number') return NUM(siP98, false); if (siP98 === 'absent') this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); let hasSameF98 = false, hasIndetF98 = false; for (const eF98 of obj.__list) { const rrF98 = this.elemRelDet(eF98, args[0], line); if (rrF98 === 'same') { hasSameF98 = true; break; } if (rrF98 === 'indet') hasIndetF98 = true; } if (!hasSameF98 && hasIndetF98) { const takenF98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenF98) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); return UNK(); } if (!hasSameF98 && !hasIndetF98) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); } return UNK(); } const L = obj.__list.length; const bd = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k < 0) { k += L; if (k < 0) k = 0; } return Math.min(k, L); }; const st = bd(args[1], 0), en = bd(args[2], L); /* バッチ93（F18-HASH-03 是正）：未確定深部針・要素は三値走査で判定する（従来は eqByVal の False へ潰れ無条件 ValueError／secondhit の値誤確定だった） */ const siL = this.seqIndexIndet93(obj.__list, args[0], line, st, en); if (siL !== undefined) { if (siL === null) { /* バッチ98 A1（F22-FUZZ-06 是正）：深部未確定でも、具体針で窓内に全世界一致の要素が無い場合に限り ValueError 世界を分岐提示する（未確定針は従来どおり未確定のまま） */ if (this.pathCtx && this.indexForkOk98(args[0], obj.__list.slice(st, en)) && !obj.__list.slice(st, en).some((eL98) => this.elemRelDet(eL98, args[0], line) === 'same')) { const takenL98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenL98) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); } return UNK(); } if (siL === 'absent') this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); return NUM(siL, false); } let at = -1, ind97b = false; for (let k = st; k < en; k++) { const v97b = this.eqByVal(obj.__list[k], args[0], line); if (v97b === null) { ind97b = true; break; } if (v97b) { at = k; break; } } if (at < 0 && ind97b) return UNK(); if (at < 0) this.err(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', ''); return NUM(at, false); }
+      case 'pop': { if (args.length > 1) arityErr('0〜1 個'); if (args.length && isUnk(args[0])) { if (!obj.__list.length) this.err109(line, 'IndexError', '空のリストから pop() はできません', '', 'pop from empty list'); obj.__list.pop(); for (let k = 0; k < obj.__list.length; k++) obj.__list[k] = UNK('取り出し後の要素'); return UNK('取り出した要素'); } const pi = args.length ? this.intIndex(args[0], line, 'pop() の番号') : null; if (!obj.__list.length) this.err109(line, 'IndexError', '空のリストから pop() はできません', '', 'pop from empty list'); let i = pi !== null ? pi : obj.__list.length - 1; if (i < 0) i += obj.__list.length; if (i < 0 || i >= obj.__list.length) this.err109(line, 'IndexError', 'pop() の番号が範囲外です', '', 'pop index out of range'); const v = obj.__list.splice(i, 1)[0]; this.step(line, 'リストから ' + reprVal(v) + ' を取り出して消します'); return v; }
+      case 'remove': { if (args.length !== 1) arityErr('1 個必要'); if (isUnk(args[0])) { /* バッチ99 A1フィニッシャー第4弾（F23-FUZZ-04 是正）：未確定の針（pop 戻り値・入力値）での remove も、具体針×未確定要素（バッチ98）と対称に三値走査で扱う。針と同一オブジェクトの要素があれば成功は全世界で確定し、その要素を除く（除去は要素数として世界忠実：衝突しうる先行要素があっても、針と等しい要素の総数は世界ごとにちょうど1つ減る）。同一要素が無く衝突候補だけの場合は成否をパス分岐で列挙する（成功側は最初の衝突候補を除く）。全要素と相異なる場合だけ ValueError */ { let sameI99i = -1, indI99i = -1, allDiff99i = true; for (let i99i = 0; i99i < obj.__list.length; i99i++) { const el99i = obj.__list[i99i]; if (el99i === args[0]) { sameI99i = i99i; break; } const rr99i = this.elemRelDet(el99i, args[0], line); if (rr99i === 'same') { sameI99i = i99i; break; } if (rr99i === 'indet' && indI99i < 0) indI99i = i99i; if (rr99i !== 'diff' && rr99i !== 'indet') allDiff99i = false; } if (sameI99i >= 0) { obj.__list.splice(sameI99i, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; } if (indI99i >= 0) { if (this.pathCtx) { const taken99i = this.branchChoice('listremu99i:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（remove が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!taken99i) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', 'list.remove(x): x not in list'); obj.__list.splice(indI99i, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } if (allDiff99i) { this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', 'list.remove(x): x not in list'); } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } } /* バッチ98 A1（F22-G05-04 是正）：未確定要素と一致しうる針は ValueError で確定しない。成功世界を成否分岐で提示する（従来は eqByVal の未確定を非一致と誤読し成功世界を落としていた） */ { let at98 = -1, ind98 = -1; for (let i98 = 0; i98 < obj.__list.length; i98++) { const rr98 = this.elemRelDet(obj.__list[i98], args[0], line); if (rr98 === 'same') { at98 = i98; break; } if (rr98 === 'indet' && ind98 < 0) ind98 = i98; } if (at98 >= 0) { obj.__list.splice(at98, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; } if (ind98 >= 0) { if (this.pathCtx) { const taken98 = this.branchChoice('listrem98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（remove が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!taken98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', 'list.remove(x): x not in list'); obj.__list.splice(ind98, 1); return NONE; } poison(obj, '書き換えられたかもしれないリスト'); return NONE; } } const at = obj.__list.findIndex(x => this.eqByVal(x, args[0], line)); if (at < 0) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', 'list.remove(x): x not in list'); obj.__list.splice(at, 1); this.step(line, 'リストから ' + reprVal(args[0]) + ' を消します'); return NONE; }
+      case 'index': { if (!args.length || args.length > 3) arityErr('1〜3 個'); if (args.some(isUnk) || obj.__list.some(isUnk)) { /* XFUNC-CFN-R31-08 是正（バッチ74）：pick を針とする具体リストの index は、針を実要素へ解決できれば位置が確定する（[lst[1], lst[0]].index(lst[0]) 形。開始・終了位置つきは従来どおり未確定） */ if (args.length === 1 && pickCandsOf(args[0])) { const sc = this.relayIndexScan(obj.__list, args[0], line); if (sc && typeof sc.at === 'number') return NUM(sc.at, false); if (sc && sc.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); } /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値の針も候補列挙で位置を判定する（[x].index(x) 形） */ if (args.length === 1 && args[0] && args[0].__isPopVal) { const scJ = this.relayIndexScan(obj.__list, args[0], line); if (scJ && typeof scJ.at === 'number') return NUM(scJ.at, false); if (scJ && scJ.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); const pi = this.popValIndexIn(obj.__list, args[0], line); if (pi !== null) { if (pi < 0) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); return NUM(pi, false); } /* バッチ82（F7 cfn 残差是正）：位置そのものは分岐依存でも、針の候補全員がリスト内に在り、候補ごとの初出位置の集合が確定する場合は、その位置集合を分岐値として注記する（被覆タプル／リストへの所属など、候補列挙で全分岐不変に決まる消費者が確定できるように）。候補の一部が不在なら分岐で ValueError になり得るため従来どおり素の未確定のまま */ const bv = this.popIndexBranchVals(obj.__list, args[0], line); if (bv) { if (bv.length === 1) return NUM(bv[0].v, false); /* バッチ84（F9-HASH-07）：位置集合が1点なら値そのものが確定する（list({x}).index(x) は 0） */ const bu = UNK(); bu.__branchVals = bv; bu.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu; } } /* バッチ82（フィニッシャー補完）：開始・終了位置つきでも、窓内に候補全員が在れば位置集合は確定する */ if (args.length > 1 && args[0] && args[0].__isPopVal && !isUnk(args[1]) && (args[2] === undefined || !isUnk(args[2]))) { const L2 = obj.__list.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const bv2 = this.popIndexBranchVals(obj.__list, args[0], line, st2, en2); if (bv2) { if (bv2.length === 1) return NUM(bv2[0].v, false); const bu2 = UNK(); bu2.__branchVals = bv2; bu2.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu2; } } } /* バッチ84 一般形是正（G-3）：添字抽出値等の相関針は合同走査（cwIndexScan）で判定する */ /* バッチ87（F12-HASH-05 是正）：開始・終了位置つきの相関針・ハッシュ原子針も同じ走査へ接続する */ if (args.length >= 1 && !args.slice(1).some(isUnk)) { const L2 = obj.__list.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const scC = this.cwIndexScan(obj.__list, args[0], line, st2, en2); if (scC) { if (scC.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); if (typeof scC.at === 'number') return NUM(scC.at, false); if (scC.branch) return scC.branch; } const scH = this.cwHashIndexScan(obj.__list, args[0], line, st2, en2); if (scH) { if (scH.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); return NUM(scH.at, false); } } } /* バッチ98 A1（F22-FUZZ-06 是正）：具体針×未確定要素の index は三値走査で判定し、未確定なら ValueError 世界を分岐として提示する（従来は無言で未確定化し、エラー世界が落ちていた） */ if (this.pathCtx && args.length === 1 && this.indexForkOk98(args[0], obj.__list)) { /* まず位置走査：未確定要素より前に確定ヒットがあれば位置が確定する。失敗世界が存在するのは「全世界で一致する要素が無く、未確定要素がある」場合だけ（確定ヒットがあれば位置は世界依存でも成功は全世界共通） */ const siP98 = this.seqIndexIndet93(obj.__list, args[0], line, 0, obj.__list.length); if (typeof siP98 === 'number') return NUM(siP98, false); if (siP98 === 'absent') this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); let hasSameF98 = false, hasIndetF98 = false; for (const eF98 of obj.__list) { const rrF98 = this.elemRelDet(eF98, args[0], line); if (rrF98 === 'same') { hasSameF98 = true; break; } if (rrF98 === 'indet') hasIndetF98 = true; } if (!hasSameF98 && hasIndetF98) { const takenF98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenF98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); return UNK(); } if (!hasSameF98 && !hasIndetF98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); } return UNK(); } const L = obj.__list.length; const bd = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k < 0) { k += L; if (k < 0) k = 0; } return Math.min(k, L); }; const st = bd(args[1], 0), en = bd(args[2], L); /* バッチ93（F18-HASH-03 是正）：未確定深部針・要素は三値走査で判定する（従来は eqByVal の False へ潰れ無条件 ValueError／secondhit の値誤確定だった） */ const siL = this.seqIndexIndet93(obj.__list, args[0], line, st, en); if (siL !== undefined) { if (siL === null) { /* バッチ98 A1（F22-FUZZ-06 是正）：深部未確定でも、具体針で窓内に全世界一致の要素が無い場合に限り ValueError 世界を分岐提示する（未確定針は従来どおり未確定のまま） */ if (this.pathCtx && this.indexForkOk98(args[0], obj.__list.slice(st, en)) && !obj.__list.slice(st, en).some((eL98) => this.elemRelDet(eL98, args[0], line) === 'same')) { const takenL98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenL98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); } return UNK(); } if (siL === 'absent') this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); return NUM(siL, false); } let at = -1, ind97b = false; for (let k = st; k < en; k++) { const v97b = this.eqByVal(obj.__list[k], args[0], line); if (v97b === null) { ind97b = true; break; } if (v97b) { at = k; break; } } if (at < 0 && ind97b) return UNK(); if (at < 0) this.err109(line, 'ValueError', reprVal(args[0]) + ' はリストにありません', '', reprVal(args[0]) + ' is not in list'); return NUM(at, false); }
       case 'count': if (args.length !== 1) arityErr('1 個必要'); /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値の針は候補列挙で数える（[x].count(x) 形） */ /* バッチ81（F6-XFUNC-CFN R3／CFN-N1 是正）：針が pop 戻り値／pick／分岐値のいずれでも、要素ごとの確定等価と針候補の列挙（候補ごとの個数が全て一致する場合）で数える。リテラル構築リスト（要素が pick）への pick 針も同じ判定で届く */ if (isUnk(args[0]) || obj.__list.some(isUnk)) { const sc = this.seqCountDet(obj.__list, args[0], line); if (sc !== null) return NUM(sc, false); /* バッチ82（GEN-PY-05 是正）：台帳つき変換列は残存可能性列挙で数える */ const lc = this.popLedgerCount(obj, obj.__list, args[0], line); if (lc !== null) return NUM(lc, false); if (isUnk(args[0])) return UNK(); /* バッチ82 補完：台帳つき列の具体針で一様でない場合は未確定（プレースホルダ走査の 0 誤確定を防ぐ） */ if (obj.__popCands && obj.__list.some(isUnk)) return UNK(); /* バッチ83（CFN-01）：要素側に分岐依存の等値（pop 戻り値要素と具体針など）が残る場合は個数が分岐依存のため未確定（具体走査の 0 誤確定を防ぐ） */ if (obj.__list.some((e) => isUnk(e) && this.elemEqDet(e, args[0], line) === null)) return UNK(); } const ciL = this.seqCountIndet92(obj.__list, args[0], line); if (ciL !== undefined) return ciL === null ? UNK() : NUM(ciL, false); /* バッチ97 A1b（F21-CW-01 残存形是正）：要素等値の未確定（null）を非一致と誤読して 0 へ潰さず未確定を返す（[d.keys(), d.keys()].count(d.keys()) が虚偽 0 になっていた） */ { let n97b = 0, ind97b = false; for (const x of obj.__list) { const v97b = this.eqByVal(x, args[0], line); if (v97b === null) { ind97b = true; break; } if (v97b) n97b++; } if (ind97b) return UNK(); return NUM(n97b, false); }
       case 'sort': {
         if (args.length) this.err(line, 'TypeError', 'リストの sort() は位置引数を受け取りません（sort() takes no positional arguments）', 'key や reverse はキーワード引数で指定してください');
@@ -28756,7 +30654,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
     if (isFrozenDict(obj) && ['update', 'pop', 'popitem', 'setdefault', 'clear'].includes(name)) this.err(line, 'AttributeError', 'frozendict には「' + name + '」という属性（メソッド）はありません（frozendict は変更できません）', '新しい frozendict を作るか、dict に変換してから書き換えてください');
     if (isFrozenDict(obj) && name === 'copy') { if (args.length) arityErr('0 個'); const d = FROZENDICT(); for (const [id, e] of obj.__dict) d.__dict.set(id, { k: e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); return d; } /* PYENGINE-R21-01 是正：値セルを複製する（dict.copy と同根） */
     switch (name) {
-      case 'get': { if (args.length < 1 || args.length > 2) arityErr('1〜2 個'); /* バッチ84 一般形是正（G-3）：添字抽出値（__pvMap）等の相関キーは、割当てごとにキーを解決して引き、結果を相関スカラとして再符号化する（{1:10,2:20,3:30}.get(v) == x * 10 等）。カスタム __hash__ を持ちうるキーは割当てごとの再引きで計数がずれるため対象外（従来どおり未確定） */ if (isUnk(args[0]) && (args[0].__pvMap || args[0].__branchSrc || args[0].__cwVals) && !pickCandsOf(args[0]) && !args[0].__isPopVal) { const pvsG = []; this.cwCollectPvsDeep(args[0], pvsG, new Set(), 0); const asgsG = (pvsG.length && pvsG.length <= 4) ? this.cwAssignments(pvsG, line) : null; if (asgsG) { const valsG = []; let okG = true; for (const ja of asgsG) { const rk = this.cwResolveScalar(args[0], ja, pvsG, line); if (!rk || rk.length !== 1 || isUnk(rk[0]) || dictKeyId(rk[0]) === null || (rk[0] && (rk[0].__instance || rk[0].__ucls || rk[0].__native))) { okG = false; break; } let gv = dictGet(obj, rk[0]); if (gv === undefined) { const hitG2 = this.dictFindEntryW(obj, rk[0], ja, line); if (!hitG2 && !this.worldMissDefinite(obj, args[0], line)) { okG = false; break; } gv = hitG2 ? hitG2.e.v : (args.length > 1 ? args[1] : NONE); } /* バッチ88（CP0-1）：格納キーが原子・pop 等の相関キーの場合は割当てで解決して引く（dictFindEntryW）。従来は解決済みキーと格納キーの ID 不一致で全世界ミスになり、変換経由の get が None／既定値へ誤値化していた（F13 回帰・HC-01） */ if (isUnk(gv)) { okG = false; break; } valsG.push([gv]); } if (okG) { const encG = this.makeCwScalar(pvsG, valsG, line); if (encG && isUnk(encG) && encG.__cwVals && pvsG.length === 1) { encG.__branchVals = valsG.map((a) => a[0]).filter((v, i, arr) => !arr.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); encG.__pvMap = { pv: pvsG[0], keys: asgsG.map((ja) => ja.get(pvsG[0])), vals: valsG.map((a) => a[0]) }; } if (encG) return encG; } } } if (isUnk(args[0]) && !pickCandsOf(args[0]) && !args[0].__isPopVal && typeof args[0].__hashKey !== 'string' && !this.keyResolvable(args[0], 0)) return UNK(); /* XFUNC-CFN-R31-09 是正（バッチ74）：pick キーは同一性キーで引けるため未確定に落とさない */ /* バッチ88：解決可能な相関キー（派生スカラ等）は下の単一同一性走査へ通す */ /* バッチ86（F11 HASH-02 是正）：ハッシュ原子キーも dictKeyId の 'hk:' 同一性で引けるため未確定に落とさない */ /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値キーは候補列挙で引く（全候補ヒットで値一致、または不在分岐の既定値まで含めて一致すれば確定） */ if (isUnk(args[0]) && args[0].__isPopVal) { const lk = this.popDictLookup(obj, args[0], line); if (!lk) return UNK(); const outs = lk.vals.concat(lk.indetVals101 || []); if (lk.miss) outs.push(args.length > 1 ? args[1] : NONE); if (outs.length && outs.every((v) => this.eqByVal(v, outs[0], line))) return outs[0]; /* バッチ82（GEN-PY-06 是正）：候補ごとに値が異なる場合は、分岐値の注記つきで返す（count／in 等の候補列挙消費者が全候補で一様な結果を確定できる。従来は素の未確定に落ちていた） */ const ded = outs.filter((v, i) => !outs.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); if (ded.length && ded.every((v) => !isUnk(v))) { const gu = UNK(); gu.__branchVals = ded; /* FIN-PY（VG-02）：get でも候補整列時は pv 写像を併記する（dd.get(a)+dd.get(b)+dd.get(c) の合同消費） */ if (!lk.miss) { const candsPV = this.popValCandsOf(args[0]); if (candsPV.length === lk.vals.length && ![...obj.__dict.values()].some((e) => e.k === args[0])) gu.__pvMap = { pv: args[0], keys: candsPV.slice(), vals: lk.vals.slice() }; } return gu; } return UNK(); } if (dictKeyId(args[0]) === null) this.err(line, 'TypeError', typeName(args[0]) + ' は辞書のキーにできません（ハッシュできない型です）', ''); const idG99 = dictKeyId(args[0]); const entG99 = idG99 !== null ? obj.__dict.get(idG99) : undefined; if (entG99) { const shG99 = this.shadowedHit99(obj, entG99, args[0], line); if (shG99 !== undefined) return shG99; return entG99.v; } const hitG = this.dictFindEntry(obj, args[0], line); if (hitG) { const shG = this.shadowedHit99(obj, hitG.e, args[0], line); if (shG !== undefined) return shG; return hitG.e.v; } const v = dictGet(obj, args[0]); if (v !== undefined) return v; /* バッチ88（CP0-1）：cross 起源キーは単一同一性走査で引く（'same' があればその値、'maybe' があれば未確定。従来は ID 不一致のまま不在が確定し None／既定値の誤値になっていた） */ if (this.keyHasCorr(args[0], 0) || [...obj.__dict.values()].some((e) => this.keyHasCorr(e.k, 0))) { const relG = this.dictKeyRelLookup(obj, args[0], line); if (relG && relG.hit) return relG.hit.v; if (relG && relG.maybe) { /* バッチ95（R33-10 是正）：ヒット可否が世界依存の get は、割当てごとに辞書を解決して引き直し、結果を相関スカラとして再符号化する（従来は素の未確定に落ち、合成形で相関が切れていた） */ const pvsQ = []; this.cwCollectPvsDeep(obj, pvsQ, new Set(), 0); this.cwCollectPvsDeep(args[0], pvsQ, new Set(), 0); if (pvsQ.length && pvsQ.length <= 4) { const asgsQ = this.cwAssignments(pvsQ, line); if (asgsQ) { const valsQ = []; let okQ = true; for (const ja of asgsQ) { const rd = this.cwResolveDeep(obj, ja, line, 0); if (!rd || rd.length !== 1 || !isDict(rd[0])) { okQ = false; break; } const rn = this.cwResolveDeep(args[0], ja, line, 0); const needleQ = rn && rn.length === 1 ? rn[0] : args[0]; /* バッチ95 自己検査是正：解決後の辞書に素 UNK キーが残る形（u == x の衝突世界を割当て軸で表せない）は再符号化しない */ if ([...rd[0].__dict.values()].some((e) => this.hasPlainUnkDeep(e.k))) { okQ = false; break; } /* バッチ99 A1（F23-FUZZ-02 是正）：針側に軸で解決できない素 UNK 成分が残る形（タプルキー (u, 1) 等）も再符号化しない。従来は針が未解決のまま全割当てでミスとなり、u == x 世界のヒットを落として既定値 None を捏造していた */ if (this.hasPlainUnkDeep(needleQ)) { okQ = false; break; } let gv = dictGet(rd[0], needleQ); if (gv === undefined) { const hQ = this.dictFindEntry(rd[0], needleQ, line); gv = hQ ? hQ.e.v : (args.length > 1 ? args[1] : NONE); } if (isUnk(gv)) { okQ = false; break; } valsQ.push([gv]); } if (okQ) { const encQ = this.makeCwScalar(pvsQ, valsQ, line); if (encQ) return encQ; } } }
+      case 'get': { if (args.length < 1 || args.length > 2) arityErr('1〜2 個'); /* バッチ84 一般形是正（G-3）：添字抽出値（__pvMap）等の相関キーは、割当てごとにキーを解決して引き、結果を相関スカラとして再符号化する（{1:10,2:20,3:30}.get(v) == x * 10 等）。カスタム __hash__ を持ちうるキーは割当てごとの再引きで計数がずれるため対象外（従来どおり未確定） */ if (isUnk(args[0]) && (args[0].__pvMap || args[0].__branchSrc || args[0].__cwVals) && !pickCandsOf(args[0]) && !args[0].__isPopVal) { const pvsG = []; this.cwCollectPvsDeep(args[0], pvsG, new Set(), 0); const asgsG = (pvsG.length && pvsG.length <= 4) ? this.cwAssignments(pvsG, line) : null; if (asgsG) { const valsG = []; let okG = true; for (const ja of asgsG) { const rk = this.cwResolveScalar(args[0], ja, pvsG, line); if (!rk || rk.length !== 1 || isUnk(rk[0]) || dictKeyId(rk[0]) === null || (rk[0] && (rk[0].__instance || rk[0].__ucls || rk[0].__native))) { okG = false; break; } let gv = dictGet(obj, rk[0]); if (gv === undefined) { const hitG2 = this.dictFindEntryW(obj, rk[0], ja, line); if (!hitG2 && !this.worldMissDefinite(obj, args[0], line)) { okG = false; break; } gv = hitG2 ? hitG2.e.v : (args.length > 1 ? args[1] : NONE); } /* バッチ88（CP0-1）：格納キーが原子・pop 等の相関キーの場合は割当てで解決して引く（dictFindEntryW）。従来は解決済みキーと格納キーの ID 不一致で全世界ミスになり、変換経由の get が None／既定値へ誤値化していた（F13 回帰・HC-01） */ if (isUnk(gv)) { okG = false; break; } valsG.push([gv]); } if (okG) { const encG = this.makeCwScalar(pvsG, valsG, line); if (encG && isUnk(encG) && encG.__cwVals && pvsG.length === 1) { encG.__branchVals = valsG.map((a) => a[0]).filter((v, i, arr) => !arr.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); encG.__pvMap = { pv: pvsG[0], keys: asgsG.map((ja) => ja.get(pvsG[0])), vals: valsG.map((a) => a[0]) }; } if (encG) return encG; } } } if (isUnk(args[0]) && !pickCandsOf(args[0]) && !args[0].__isPopVal && typeof args[0].__hashKey !== 'string' && !this.keyResolvable(args[0], 0)) return UNK(); /* XFUNC-CFN-R31-09 是正（バッチ74）：pick キーは同一性キーで引けるため未確定に落とさない */ /* バッチ88：解決可能な相関キー（派生スカラ等）は下の単一同一性走査へ通す */ /* バッチ86（F11 HASH-02 是正）：ハッシュ原子キーも dictKeyId の 'hk:' 同一性で引けるため未確定に落とさない */ /* バッチ80（F5-XFUNC-CFN-03 是正）：pop 戻り値キーは候補列挙で引く（全候補ヒットで値一致、または不在分岐の既定値まで含めて一致すれば確定） */ if (isUnk(args[0]) && args[0].__isPopVal) { const lk = this.popDictLookup(obj, args[0], line); if (!lk) return UNK(); const outs = lk.vals.concat(lk.indetVals101 || []); if (lk.miss) outs.push(args.length > 1 ? args[1] : NONE); if (outs.length && outs.every((v) => this.eqByVal(v, outs[0], line))) return outs[0]; /* バッチ82（GEN-PY-06 是正）：候補ごとに値が異なる場合は、分岐値の注記つきで返す（count／in 等の候補列挙消費者が全候補で一様な結果を確定できる。従来は素の未確定に落ちていた） */ const ded = outs.filter((v, i) => !outs.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); if (ded.length && ded.every((v) => !isUnk(v))) { const gu = UNK(); gu.__branchVals = ded; /* FIN-PY（VG-02）：get でも候補整列時は pv 写像を併記する（dd.get(a)+dd.get(b)+dd.get(c) の合同消費） */ if (!lk.miss) { const candsPV = this.popValCandsOf(args[0]); if (candsPV.length === lk.vals.length && ![...obj.__dict.values()].some((e) => e.k === args[0])) gu.__pvMap = { pv: args[0], keys: candsPV.slice(), vals: lk.vals.slice() }; } return gu; } return UNK(); } if (dictKeyId(args[0]) === null) this.err(line, 'TypeError', typeName(args[0]) + ' は辞書のキーにできません（ハッシュできない型です）', ''); const idG99 = dictKeyId(args[0]); const entG99 = idG99 !== null ? obj.__dict.get(idG99) : undefined; if (entG99) { /* fix171-F（裁定待ち）: .get の同一性ヒット課金は RG-1107 H 家族保持セル（INTEGRATION-77、fix109 ピン）と本質的に衝突するため保持側へ戻す。subGet 側の課金（1642-read／aug）は衝突しないため維持 */ const shG99 = this.shadowedHit99(obj, entG99, args[0], line); if (shG99 !== undefined) return shG99; return entG99.v; } const hitG = this.dictFindEntry(obj, args[0], line); if (hitG) { const shG = this.shadowedHit99(obj, hitG.e, args[0], line); if (shG !== undefined) return shG; return hitG.e.v; } const v = dictGet(obj, args[0]); if (v !== undefined) return v; /* バッチ88（CP0-1）：cross 起源キーは単一同一性走査で引く（'same' があればその値、'maybe' があれば未確定。従来は ID 不一致のまま不在が確定し None／既定値の誤値になっていた） */ if (this.keyHasCorr(args[0], 0) || [...obj.__dict.values()].some((e) => this.keyHasCorr(e.k, 0))) { const relG = this.dictKeyRelLookup(obj, args[0], line); if (relG && relG.hit) return relG.hit.v; if (relG && relG.maybe) { /* バッチ95（R33-10 是正）：ヒット可否が世界依存の get は、割当てごとに辞書を解決して引き直し、結果を相関スカラとして再符号化する（従来は素の未確定に落ち、合成形で相関が切れていた） */ const pvsQ = []; this.cwCollectPvsDeep(obj, pvsQ, new Set(), 0); this.cwCollectPvsDeep(args[0], pvsQ, new Set(), 0); if (pvsQ.length && pvsQ.length <= 4) { const asgsQ = this.cwAssignments(pvsQ, line); if (asgsQ) { const valsQ = []; let okQ = true; for (const ja of asgsQ) { const rd = this.cwResolveDeep(obj, ja, line, 0); if (!rd || rd.length !== 1 || !isDict(rd[0])) { okQ = false; break; } const rn = this.cwResolveDeep(args[0], ja, line, 0); const needleQ = rn && rn.length === 1 ? rn[0] : args[0]; /* バッチ95 自己検査是正：解決後の辞書に素 UNK キーが残る形（u == x の衝突世界を割当て軸で表せない）は再符号化しない */ if ([...rd[0].__dict.values()].some((e) => this.hasPlainUnkDeep(e.k))) { okQ = false; break; } /* バッチ99 A1（F23-FUZZ-02 是正）：針側に軸で解決できない素 UNK 成分が残る形（タプルキー (u, 1) 等）も再符号化しない。従来は針が未解決のまま全割当てでミスとなり、u == x 世界のヒットを落として既定値 None を捏造していた */ if (this.hasPlainUnkDeep(needleQ)) { okQ = false; break; } let gv = dictGet(rd[0], needleQ); if (gv === undefined) { const hQ = this.dictFindEntry(rd[0], needleQ, line); gv = hQ ? hQ.e.v : (args.length > 1 ? args[1] : NONE); } if (isUnk(gv)) { okQ = false; break; } valsQ.push([gv]); } if (okQ) { const encQ = this.makeCwScalar(pvsQ, valsQ, line); if (encQ) return encQ; } } }
  /* バッチ97（F21-HC-CORE-03 是正）：格納キーが素 UNK 原子の線形派生（u * 2 等）で、針との衝突がその原子の等値へ帰着する形は、帰着条件で分岐して値／既定値を返す（{(u * 2): 'a'}.get(10, 'z') の複合形が相関を失っていた）。割り切れない形は従来どおり未確定（float 原子では解がありうるため不在を確定しない） */
  { /* バッチ98 A1（F22-HK-01／02 是正）：帰着可能な形を線形派生キーから
      * 一般の単一原子帰着（float(u)／str(u) キー、frozenset／タプル内包
@@ -28844,7 +30742,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
       case 'pop': { if (args.length < 1 || args.length > 2) arityErr('1〜2 個'); /* バッチ86（G04-F11-PY4 是正）：相関キーでの pop は候補世界ごとに適用する。全世界でヒットする場合（または既定値で全世界が返せる場合）は対象を __cwDicts 担体へ変換し、戻り値を相関スカラとして再符号化する（従来は不変量までプレースホルダに落ちていた）。世界により成否が割れる形は従来経路へ落とす */ if (!obj.__instance && !obj.__ucls && isUnk(args[0]) && (args[0].__isPopVal || args[0].__cwVals || args[0].__pvMap || args[0].__branchVals || typeof args[0].__hashKey === 'string')) { const pvsP = this.dictOpPvs([args[0], ...[...obj.__dict.values()].map((e) => e.k)], line); /* バッチ90（HC-02／CP0-4）：2世代目 pop キー（相関要素を持つ集合からの pop）はキー自身の pv だけでは格納キー側の pv と割当て軸が揃わず、格納キーが解決できずに全世界ミスになっていた。格納キーの pv と、pop 候補そのものが持つ pv を軸へ加え、キーの解決は候補を割当てで解決して行う */ if (args[0].__isPopVal) { for (const c of this.popValCandsOf(args[0])) this.cwCollectPvsDeep(c, pvsP, new Set(), 0); } const resolveKeyP = (ja) => { const rk0 = this.cwResolveDeep(args[0], ja, line, 0); if (rk0 && rk0.length === 1) return rk0; if (args[0].__isPopVal) { const outs = []; for (const c of this.popValCandsOf(args[0])) { const rc = isUnk(c) ? this.cwResolveDeep(c, ja, line, 0) : [c]; if (!rc) return null; for (const w of rc) if (!outs.some((z) => this.eqByVal(z, w, line) === true)) outs.push(w); } if (outs.length === 1) return outs; } return rk0; }; if (pvsP.length) { const asgsP = this.cwAssignments(pvsP, line); let preOk = !!asgsP; if (preOk) for (const ja of asgsP) { const rk = resolveKeyP(ja); if (!rk || rk.length !== 1 || (isUnk(rk[0]) && typeof rk[0].__hashKey !== 'string' && !this.containsHashAtom(rk[0], 0))) { preOk = false; break; } if (!this.dictFindEntryW(obj, rk[0], ja, line) && args.length < 2) { preOk = false; break; } } /* バッチ105 A1（AFUZZ-R1・自己是正）：当初は世界別 pop の前に popAmbIndet105 で毒化するガードを置いたが、実測で回帰を確認したため撤回した。世界別 pop は削除を世界ごとに適用し __goneKeys100 記録を残すため、衝突世界は後段の同一性ヒット画定／成否分岐で正しく扱える。毒化すると記録が残らず、pop(x) 後の d[u] の KeyError 世界が落ち（fix104-a3 fork 系）、refeed 後の getitem に捏造 KeyError が出た（同 RG1）。R1 の画定はスナップショット／平 dict 側の popAmbIndet105 適用点で担う */ if (preOk) {  const retsP = this.dictStorePerWorld(obj, pvsP, (cp, ja) => { const rk = resolveKeyP(ja); if (!rk || rk.length !== 1 || (isUnk(rk[0]) && typeof rk[0].__hashKey !== 'string' && !this.containsHashAtom(rk[0], 0))) return { ok: false }; const hit = this.dictFindEntryW(cp, rk[0], ja, line); if (!hit) return { ok: true, ret: args[1] }; cp.__dict.delete(hit.id); return { ok: true, ret: hit.e.v }; }, line); /* バッチ88：解決キーが原子のままの形も受理する（subSet と同じ） */ if (retsP) { /* バッチ100 A1（F24-FUZZ-R2 popx 形是正）：世界別削除の後も、軸を持たない素 UNK エントリが削除キーと衝突しうる形は、その世界では当該エントリも一緒に消えているため基数を未確定へ倒す（del 側の削除記録と同趣旨） */ if (obj.__cwDicts && obj.__cwDicts.dicts.some((dd100) => [...dd100.__dict.values()].some((e100) => isUnk(e100.k) && this.elemRelDet(args[0], e100.k, line) === 'indet'))) { obj.__lenIndet95 = true; delete obj.__relayLen; for (const dd101 of obj.__cwDicts.dicts) for (const e101 of dd101.__dict.values()) if (isUnk(e101.k) && this.elemRelDet(args[0], e101.k, line) === 'indet') e101.__delRisk101 = true; } /* バッチ101 A1（回帰家族1 是正）：衝突しうる残存エントリは、削除キーと一致する世界では一緒に消えているため、後続の同一性引きで確定させない印を付ける（pop(x) 後の d[u] の KeyError 世界喪失の是正） */ /* バッチ103 A2（M9 是正・pop 呼び出し側接続）：世界別 pop の削除記録（__goneKeys100）を対象 dict 自身へ残す。従来は記録が無く、削除キーと同一になりうる素 UNK キー（u 等）が世界 dict 内に同一性エントリとして残る形で、後続の dict 直接所属（u in d）が cwContains の同一性走査で全世界ヒットと誤読され True に誤確定していた（RET-E1）。記録のエントリ写しは削除後の世界 dict の残存エントリ（＝削除時点の残存集合）で、del 側の __goneKeys100 と同形式にする */ if (obj.__cwDicts) { const recEntsP103 = obj.__cwDicts.dicts.map((dd103) => { const m103 = new Map(); for (const e103 of dd103.__dict.values()) m103.set(e103, e103.v); return m103; }); (obj.__goneKeys100 = obj.__goneKeys100 || []).push({ k: args[0], entsPerWorld: recEntsP103 }); /* 同一記録を delAmbContains102（A1 所有・編集禁止）の読む __delKeys98 形式でも併記する：代表 dict の所属経路（dictR94 ブロック）は __goneKeys100 を見ず、削除キーと同一になりうる残存エントリを 'amb' と画定できるのはこの形式だけのため。ents は削除時点の代表 dict エントリ写し（del 側の snapDelRecord98 と同形式）。併記自体は安全だが、スナップショット所属側で 'gone' 確定に使うと del→pop→del 系列で FAB 化する実測があり、そちらの画定は未確定化だけに留めてある（19233 側の注記参照） */ const dkEnts103 = new Map(); for (const e103 of obj.__dict.values()) dkEnts103.set(e103, e103.v); (obj.__delKeys98 = obj.__delKeys98 || []).push({ k: args[0], ents: dkEnts103 }); } const enc = this.makeCwScalar(pvsP, retsP.map((r) => [r]), line); return enc === null || enc === undefined ? UNK() : enc; } } } } /* バッチ89（F14-G04-01 是正）：具体キーでの pop が既存の相関キーと 'maybe' 衝突する形も世界別に適用する（従来は具体キーの不在が確定扱いされ、衝突世界の削除と戻り値が誤確定していた。逆向き＝相関キーでの pop はバッチ86で是正済み）。既定値が無い形で世界により成否が割れる場合は従来経路へ落とす */ if (!obj.__instance && !obj.__ucls && !isUnk(args[0]) && isDict(obj)) { const corrKP = [...obj.__dict.values()].map((e) => e.k).filter((k) => this.keyHasCorr(k, 0)); const indetW90 = corrKP.some((k) => this.cwKeyCollision(args[0], k, line) === null && this.cwKeyCollisionIndet(args[0], k, line) === 'maybe'); if (corrKP.length && corrKP.some((k) => { const r89 = this.cwKeyCollisionIndet(args[0], k, line); return r89 === 'maybe' || r89 === 'same'; })) { const pvsP89 = this.dictOpPvs([...obj.__dict.values()].map((e) => e.k), line); /* バッチ90（HC-03）：全世界で等しい 'same' 衝突（hash(-1) = -2 のような数値塔の帰結で具体キーと原子キーが一致する形）も世界別に適用する。従来は 'maybe' だけが対象で、'same' 形は平経路の ID 不一致で不在が誤確定していた */ if (pvsP89.length) { const asgsP89 = this.cwAssignments(pvsP89, line); let preOk89 = !!asgsP89; /* バッチ90（DET M4）：針が相関を含むコンテナ（(int(x), 1) 等）の場合は針も割当てごとに解決してから引く。従来は針を素通ししたため ID が一致せず、pop 由来タプルキーの pop が虚偽 KeyError になっていた */ const rk89 = (ja) => { const r89x = this.cwResolveDeep(args[0], ja, line, 0); return (r89x && r89x.length === 1) ? r89x[0] : args[0]; }; if (preOk89 && args.length < 2) for (const ja of asgsP89) { const cpChk = this.cwWorldDictCopy(obj, ja, line); if (!cpChk || !this.dictFindEntryW(cpChk, rk89(ja), ja, line)) { preOk89 = false; break; } } if (preOk89) { const retsP89 = this.dictStorePerWorld(obj, pvsP89, (cp, ja) => { const hit = this.dictFindEntryW(cp, rk89(ja), ja, line); if (!hit) return { ok: true, ret: args[1] }; cp.__dict.delete(hit.id); return { ok: true, ret: hit.e.v }; }, line); if (retsP89) { const encP89 = this.makeCwScalar(pvsP89, retsP89.map((r) => [r]), line); return encP89 === null || encP89 === undefined ? UNK() : encP89; } } } if (indetW90) { /* バッチ90（CP0-1／KC-03 サイトW）：素 UNK 内包キーとの衝突可能性は割当て軸で表せないため、削除の成否・戻り値・後続状態を未確定へ倒す */ poison(obj, '書き換えられたかもしれない辞書'); return UNK('取り出した値'); } } } /* バッチ90（F15-G04-01 是正）：デフォルトなし pop でキーの存在が世界依存の形は、成功世界を潰して KeyError 単独提示に倒れていた（バッチ86／89 の世界別経路は全世界ヒットを前提に落としていた）。存在列挙で全ミスなら KeyError、割れる形は成否を分岐として列挙し（dictKeyFork90）、成功パスでは世界別に削除して戻り値を成功世界で一様ならその値で返す。既定値つきはバッチ86／89 の経路が世界別に返せるため対象外 */
       if (!obj.__instance && !obj.__ucls && isDict(obj) && args.length < 2) { const pres90 = this.dictKeyPresence90(obj, args[0], line); if (pres90) { const mode90 = this.dictKeyFork90(pres90, line, reprVal(args[0]), 'pop'); if (mode90 === 'none' || mode90 === 'err') this.keyErr106(line, 'キー ' + reprVal(args[0]) + ' は辞書にありません', '', args[0]); const rets90 = this.dictStorePerWorld(obj, pres90.pvs, (cp, ja) => { let rk = args[0]; if (isUnk(rk) || this.keyHasCorr(rk, 0)) { const rd = this.cwResolveDeep(rk, ja, line, 0); if (!rd || rd.length !== 1) return { ok: false }; rk = rd[0]; } const hit = this.dictFindEntryW(cp, rk, ja, line); if (!hit) return { ok: true, ret: NONE }; cp.__dict.delete(hit.id); return { ok: true, ret: hit.e.v }; }, line); if (rets90) { if (mode90 === 'taken') { const uni90 = this.pvConsUniform(pres90.asgs, rets90.map((r) => [r]), line); if (uni90 !== undefined && !isUnk(uni90)) return uni90; } const enc90 = this.makeCwScalar(pres90.pvs, rets90.map((r) => [r]), line); this.step(line, '辞書からキー ' + reprVal(args[0]) + ' を消します'); return enc90 === null || enc90 === undefined ? UNK() : enc90; } } } if (obj.__dict && [...obj.__dict.values()].some((e) => isUnk(e.k)) && this.popAmbIndet105(obj, args[0], line) && ![...obj.__dict.values()].some((e) => e.k === args[0])) { poison(obj, '書き換えられたかもしれない辞書'); return UNK('取り出した値'); } /* バッチ105 A1（AFUZZ-R2）：三値走査・汎用引きより前に衝突画定する。バッチ105 CP4修復（監視残差是正）：針本人と同一のエントリがある形は毒化で一律に倒さず、後段の同一性ヒット削除＋削除記録の画定へ委ねる。従来は pop(u)（同一性ヒットあり）まで毒化され、削除も記録も行われないため後段の d[u] が KeyError 世界を失って未確定へ後退していた（A-update-ux-popu-geti の ERR-BOTH→MISSING-ERR 回帰） */ if (!isUnk(args[0]) && [...obj.__dict.values()].some((e) => this.hasPlainUnkDeep(e.k))) { const rs96 = this.dictKeyRelScan93(obj, args[0], line); if (rs96 && rs96.hit) { const v96 = rs96.hit.v; for (const [eid96, ee96] of obj.__dict) { if (ee96 === rs96.hit) { obj.__dict.delete(eid96); break; } } this.step(line, '辞書からキー ' + reprVal(args[0]) + ' を消します'); return v96; } if (rs96 && rs96.maybe) { poison(obj, '書き換えられたかもしれない辞書'); return UNK('取り出した値'); } } /* バッチ96（F20-P1-1 是正）：素 UNK キーを含む実 dict への具体キー pop は三値ゲートを通す（従来は ID 引きミスで単一 KeyError／無変更に誤確定していた） */
       if (isUnk(args[0]) && !pickCandsOf(args[0]) && typeof args[0].__hashKey !== 'string') { /* バッチ100 A1（F24-FUZZ-E1 popu 形是正）：針が格納キー本人（同一性ヒット）の pop は全世界で成否・戻り値が確定するため、毒化せず同一性削除して削除記録を残す。従来は dict 全体が毒化し、削除済みキーの引きが無言の未確定に落ちていた */ const idHit100 = (!obj.__cwDicts && !obj.__unkDictSnapshot && obj.__dict) ? [...obj.__dict.values()].find((e) => e.k === args[0]) : undefined; if (idHit100) { for (const [eid100, ee100] of [...obj.__dict]) if (ee100 === idHit100) obj.__dict.delete(eid100); this.snapDelRecord98(obj, args[0]); this.step(line, '辞書からキー ' + reprVal(args[0]) + ' を消します'); return idHit100.v; } poison(obj, '書き換えられたかもしれない辞書'); return UNK('取り出した値'); } /* バッチ87（F12-HASH-02 是正）：ハッシュ原子キーも上の世界別 pop／下の同一性引きへ接続する（従来は毒化経路に落ちていた） */ /* XFUNC-CFN-R32-11 是正（バッチ75）：pick キーは同一性キーで引けるため get と同じく実 dict の照合へ通す（d.pop(lst[-3])／既定値つき d.pop(lst[1], 9) 形） */ /* PYENGINE-R21-10 是正（バッチ64）：実 CPython 3.12.3 実測では、空の辞書の pop はキーを一切ハッシュしない（カスタム __hash__ の検証もしない）ため、ハッシュできないキーでも KeyError／デフォルト返しになる。非空の場合は dictFindEntry の照合が検証を兼ねる（__hash__ は1回）。 */ if (obj.__dict.size === 0) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(args[0]) + ' は辞書にありません', '', args[0]); } if (dictKeyId(args[0]) === null) this.err(line, 'TypeError', typeName(args[0]) + ' は辞書のキーにできません（ハッシュできない型です）', ''); const hitP = this.dictFindEntry(obj, args[0], line); if (!hitP) { if (args.length > 1) return args[1]; this.keyErr106(line, 'キー ' + reprVal(args[0]) + ' は辞書にありません', '', args[0]); } const v = hitP.e.v; obj.__dict.delete(hitP.id); histNoteDel(obj, hitP.e.k, typeof hitP.e.h === 'number' ? hitP.e.h : undefined); this.step(line, '辞書からキー ' + reprVal(args[0]) + ' を消します'); return v; } /* バッチ77 R-2 */
-      case 'setdefault': { if (args.length < 1 || args.length > 2) arityErr('1〜2 個'); if (args.length >= 1 && ((obj.__delKeys98 && obj.__delKeys98.length) || (obj.__goneKeys100 && obj.__goneKeys100.length))) this.markVoidDelRecs103(obj, args[0], line, false); /* バッチ103 A1（M4）：条件付き再追加の印付け（del 側フォークの抑制用）。バッチ106 A1（F1 是正）：分岐削除記録は indet 衝突で失効させない */ /* バッチ86（G04-F11-PY1 是正）：相関キーへの setdefault は候補世界ごとに適用して __cwDicts 担体へ変換する（同一性登録の幽霊エントリを作らない）。戻り値は世界ごとに再符号化する */ /* バッチ88（CP0-1）：ハッシュ原子キーも世界別経路へ接続する（従来は対象外で、setdefault で挿入したエントリへの再ヒットが未確定化していた＝F13 HC-05） */ if (!obj.__instance && !obj.__ucls && isUnk(args[0]) && (args[0].__isPopVal || args[0].__cwVals || args[0].__pvMap || args[0].__branchVals || typeof args[0].__hashKey === 'string')) { const dv0 = args.length > 1 ? args[1] : NONE; const pvsD = this.dictOpPvs([args[0], dv0], line); if (pvsD.length) { const retsD = this.dictStorePerWorld(obj, pvsD, (cp, ja) => { const rk = this.cwResolveDeep(args[0], ja, line, 0); const rv = isUnk(dv0) ? this.cwResolveDeep(dv0, ja, line, 0) : [dv0]; if (!rk || rk.length !== 1 || (isUnk(rk[0]) && typeof rk[0].__hashKey !== 'string' && !this.containsHashAtom(rk[0], 0)) || !rv || rv.length !== 1) return { ok: false }; const hit = this.dictFindEntryW(cp, rk[0], ja, line); if (hit) return { ok: true, ret: hit.e.v }; if (!this.dictSetEq(cp, rk[0], rv[0], line)) return { ok: false }; return { ok: true, ret: rv[0] }; }, line); /* バッチ88：解決キーが原子のままの形も受理する（subSet と同じ） */ if (retsD) { const enc = this.makeCwScalar(pvsD, retsD.map((r) => [r]), line); return enc === null || enc === undefined ? UNK() : enc; } } } if (isUnk(args[0]) && !pickCandsOf(args[0]) && !args[0].__isPopVal && typeof args[0].__hashKey !== 'string' && !this.keyResolvable(args[0], 0)) { /* バッチ98 A1（F22-FUZZ-02／10 是正）：素 UNK キーの setdefault は毒化せず、subSet（バッチ97）と同作法でスナップショット表現へその場変換して同一性格納する。従来は dict 全体が毒化し、後続の get／getitem／len の世界（KeyError 世界・len の世界依存）が全て落ちていた。衝突しうる既存エントリがある形は戻り値を候補値の注記つき未確定へ倒す */ if (!obj.__instance && !obj.__ucls) { const dvS98 = args.length > 1 ? args[1] : NONE; for (const e of obj.__dict.values()) if (e.k === args[0]) return e.v; const indetVals98 = []; for (const e of obj.__dict.values()) if (this.elemRelDet(args[0], e.k, line) === 'indet') indetVals98.push(e.v); const dS98 = DICT(); for (const e of obj.__dict.values()) { if (!dictSet(dS98, e.k, e.v) && isUnk(e.k)) this.dictSetIndet94(dS98, e.k, e.v, line); } if (this.dictSetIndet94(dS98, args[0], dvS98, line) === false) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(args[0]) + '）', 'キーには文字列や数値を使ってください'); const lv98 = obj.__liveViews96; for (const k of Object.keys(obj)) delete obj[k]; obj.__unk = true; obj.__unkDictSnapshot = dS98; if (lv98) for (const w98 of lv98) poisonOne96(w98); if (indetVals98.length) { (dS98.__sdAmb98 = dS98.__sdAmb98 || []).push(args[0]); const bu98 = UNK('辞書の値'); bu98.__branchVals = indetVals98.concat([dvS98]).filter((v, i, arr) => !arr.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return bu98; } return dvS98; } poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } /* バッチ88：原子・解決可能キーは毒化せず下の照合へ通す */ /* バッチ88（CP0-1）：既存エントリへのヒットは単一同一性走査でも判定する（bytes 起源の cross ヒット等） */ if (isUnk(args[0])) { const relD = this.dictKeyRelLookup(obj, args[0], line); if (relD && relD.hit) return relD.hit.v; if (relD && relD.maybe) { poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } } /* バッチ89（F14-HASH-04 是正）：探すキーが具体値でも、格納キーが相関キー（hash(x) 等）で衝突しうる場合は世界を潰して確定しない。'same' なら既存値を返し、'maybe' なら未確定へ倒す（setdefault の bool キーが 'z' へ誤値確定していた） */ if (!isUnk(args[0]) && [...obj.__dict.values()].some((e) => this.keyHasCorr(e.k, 0))) { const relD2 = this.dictKeyRelLookup(obj, args[0], line); if (relD2 && relD2.hit) return relD2.hit.v; if (relD2 && relD2.maybe) { /* バッチ90（KC-01）：挿入の成否自体が世界依存のため、戻り値だけでなく辞書の後続状態（len 等）も未確定へ倒す */ poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } } /* バッチ93（F18-HASH-04 是正）：針・格納キーが素 UNK を深部に含む対は三値走査で判定する（従来は相関キーの有無だけがゲートで、深部コンテナキー (u, 1) が素通りし、ヒットしうる世界でも挿入＋既定値で単一確定していた）。'same' なら既存値、'indet' が残れば挿入の成否自体が世界依存のため毒化して未確定へ倒す */ if (this.hasPlainUnkDeep(args[0]) || [...obj.__dict.values()].some((e) => this.hasPlainUnkDeep(e.k))) { let indetSD = false; for (const e of obj.__dict.values()) { if (!this.hasPlainUnkDeep(e.k) && !this.hasPlainUnkDeep(args[0])) continue; const rSD = this.elemRelDet(args[0], e.k, line); if (rSD === 'same') return e.v; if (rSD === 'indet') indetSD = true; } if (indetSD) { poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } } /* XFUNC-CFN-R32-11 是正（バッチ75）：pick キーも同一性キーで照合・挿入する（d.setdefault(lst[0], 3)／既存キーへの setdefault(lst[-3], 3) 形） */ /* PYENGINE-R21-09 是正：照合は1回だけ。ミス時はそのハッシュを引き継いで挿入する */ const sdR = this.dictFindEntryH(obj, args[0], line); if (sdR.hit) return sdR.hit.e.v; if (dictKeyId(args[0]) === null) this.err(line, 'TypeError', typeName(args[0]) + ' は辞書のキーにできません（ハッシュできない型です）', ''); const dv = args.length > 1 ? args[1] : NONE; /* バッチ85（F10-G05-2 是正）：pop 戻り値キーは通常代入（subSet／dictSetEq）と同一の同一性キーで登録する。従来はキー未確定として毒化され、同一キーでの引きが届かなかった */ if (isUnk(args[0])) { if (!this.dictSetEq(obj, args[0], dv, line)) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(args[0]) + '）', ''); return dv; } if (!dictSet(obj, args[0], dv)) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(args[0]) + '）', ''); { const idS = dictKeyId(args[0]); const eS = idS !== null ? obj.__dict.get(idS) : undefined; if (eS && eS.h === undefined && sdR.hk !== null && sdR.hk !== undefined) eS.h = sdR.hk; } return dv; }
+      case 'setdefault': { if (args.length < 1 || args.length > 2) arityErr('1〜2 個'); if (args.length >= 1 && ((obj.__delKeys98 && obj.__delKeys98.length) || (obj.__goneKeys100 && obj.__goneKeys100.length))) this.markVoidDelRecs103(obj, args[0], line, false, false, true); /* バッチ103 A1（M4）：条件付き再追加の印付け（del 側フォークの抑制用）。バッチ106 A1（F1 是正）：分岐削除記録は indet 衝突で失効させない */ /* バッチ86（G04-F11-PY1 是正）：相関キーへの setdefault は候補世界ごとに適用して __cwDicts 担体へ変換する（同一性登録の幽霊エントリを作らない）。戻り値は世界ごとに再符号化する */ /* バッチ88（CP0-1）：ハッシュ原子キーも世界別経路へ接続する（従来は対象外で、setdefault で挿入したエントリへの再ヒットが未確定化していた＝F13 HC-05） */ if (!obj.__instance && !obj.__ucls && isUnk(args[0]) && (args[0].__isPopVal || args[0].__cwVals || args[0].__pvMap || args[0].__branchVals || typeof args[0].__hashKey === 'string')) { const dv0 = args.length > 1 ? args[1] : NONE; const pvsD = this.dictOpPvs([args[0], dv0], line); if (pvsD.length) { const retsD = this.dictStorePerWorld(obj, pvsD, (cp, ja) => { const rk = this.cwResolveDeep(args[0], ja, line, 0); const rv = isUnk(dv0) ? this.cwResolveDeep(dv0, ja, line, 0) : [dv0]; if (!rk || rk.length !== 1 || (isUnk(rk[0]) && typeof rk[0].__hashKey !== 'string' && !this.containsHashAtom(rk[0], 0)) || !rv || rv.length !== 1) return { ok: false }; const hit = this.dictFindEntryW(cp, rk[0], ja, line); if (hit) return { ok: true, ret: hit.e.v }; if (!this.dictSetEq(cp, rk[0], rv[0], line)) return { ok: false }; return { ok: true, ret: rv[0] }; }, line); /* バッチ88：解決キーが原子のままの形も受理する（subSet と同じ） */ if (retsD) { const enc = this.makeCwScalar(pvsD, retsD.map((r) => [r]), line); return enc === null || enc === undefined ? UNK() : enc; } } } if (isUnk(args[0]) && !pickCandsOf(args[0]) && !args[0].__isPopVal && typeof args[0].__hashKey !== 'string' && !this.keyResolvable(args[0], 0)) { /* バッチ98 A1（F22-FUZZ-02／10 是正）：素 UNK キーの setdefault は毒化せず、subSet（バッチ97）と同作法でスナップショット表現へその場変換して同一性格納する。従来は dict 全体が毒化し、後続の get／getitem／len の世界（KeyError 世界・len の世界依存）が全て落ちていた。衝突しうる既存エントリがある形は戻り値を候補値の注記つき未確定へ倒す */ if (!obj.__instance && !obj.__ucls) { const dvS98 = args.length > 1 ? args[1] : NONE; for (const e of obj.__dict.values()) if (e.k === args[0]) return e.v; const indetVals98 = []; for (const e of obj.__dict.values()) if (this.elemRelDet(args[0], e.k, line) === 'indet') indetVals98.push(e.v); const dS98 = DICT(); for (const e of obj.__dict.values()) { if (!dictSet(dS98, e.k, e.v) && isUnk(e.k)) this.dictSetIndet94(dS98, e.k, e.v, line); } if (this.dictSetIndet94(dS98, args[0], dvS98, line) === false) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(args[0]) + '）', 'キーには文字列や数値を使ってください'); const lv98 = obj.__liveViews96; for (const k of Object.keys(obj)) delete obj[k]; obj.__unk = true; obj.__unkDictSnapshot = dS98; if (lv98) for (const w98 of lv98) poisonOne96(w98); if (indetVals98.length) { (dS98.__sdAmb98 = dS98.__sdAmb98 || []).push(args[0]); const bu98 = UNK('辞書の値'); bu98.__branchVals = indetVals98.concat([dvS98]).filter((v, i, arr) => !arr.slice(0, i).some((w) => this.eqByVal(w, v, line) === true)); return bu98; } return dvS98; } poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } /* バッチ88：原子・解決可能キーは毒化せず下の照合へ通す */ /* バッチ88（CP0-1）：既存エントリへのヒットは単一同一性走査でも判定する（bytes 起源の cross ヒット等） */ if (isUnk(args[0])) { const relD = this.dictKeyRelLookup(obj, args[0], line); if (relD && relD.hit) return relD.hit.v; if (relD && relD.maybe) { poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } } /* バッチ89（F14-HASH-04 是正）：探すキーが具体値でも、格納キーが相関キー（hash(x) 等）で衝突しうる場合は世界を潰して確定しない。'same' なら既存値を返し、'maybe' なら未確定へ倒す（setdefault の bool キーが 'z' へ誤値確定していた） */ if (!isUnk(args[0]) && [...obj.__dict.values()].some((e) => this.keyHasCorr(e.k, 0))) { const relD2 = this.dictKeyRelLookup(obj, args[0], line); if (relD2 && relD2.hit) return relD2.hit.v; if (relD2 && relD2.maybe) { /* バッチ90（KC-01）：挿入の成否自体が世界依存のため、戻り値だけでなく辞書の後続状態（len 等）も未確定へ倒す */ poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } } /* バッチ93（F18-HASH-04 是正）：針・格納キーが素 UNK を深部に含む対は三値走査で判定する（従来は相関キーの有無だけがゲートで、深部コンテナキー (u, 1) が素通りし、ヒットしうる世界でも挿入＋既定値で単一確定していた）。'same' なら既存値、'indet' が残れば挿入の成否自体が世界依存のため毒化して未確定へ倒す */ if (this.hasPlainUnkDeep(args[0]) || [...obj.__dict.values()].some((e) => this.hasPlainUnkDeep(e.k))) { let indetSD = false; for (const e of obj.__dict.values()) { if (!this.hasPlainUnkDeep(e.k) && !this.hasPlainUnkDeep(args[0])) continue; const rSD = this.elemRelDet(args[0], e.k, line); if (rSD === 'same') return e.v; if (rSD === 'indet') indetSD = true; } if (indetSD) { poison(obj, '書き換えられたかもしれない辞書'); return UNK('辞書の値'); } } /* XFUNC-CFN-R32-11 是正（バッチ75）：pick キーも同一性キーで照合・挿入する（d.setdefault(lst[0], 3)／既存キーへの setdefault(lst[-3], 3) 形） */ /* PYENGINE-R21-09 是正：照合は1回だけ。ミス時はそのハッシュを引き継いで挿入する */ const sdR = this.dictFindEntryH(obj, args[0], line); if (sdR.hit) return sdR.hit.e.v; if (dictKeyId(args[0]) === null) this.err(line, 'TypeError', typeName(args[0]) + ' は辞書のキーにできません（ハッシュできない型です）', ''); const dv = args.length > 1 ? args[1] : NONE; /* バッチ85（F10-G05-2 是正）：pop 戻り値キーは通常代入（subSet／dictSetEq）と同一の同一性キーで登録する。従来はキー未確定として毒化され、同一キーでの引きが届かなかった */ if (isUnk(args[0])) { if (!this.dictSetEq(obj, args[0], dv, line)) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(args[0]) + '）', ''); return dv; } if (!dictSet(obj, args[0], dv)) this.err(line, 'TypeError', '辞書のキーにできない型です（' + typeName(args[0]) + '）', ''); { const idS = dictKeyId(args[0]); const eS = idS !== null ? obj.__dict.get(idS) : undefined; if (eS && eS.h === undefined && sdR.hk !== null && sdR.hk !== undefined) eS.h = sdR.hk; } return dv; }
       case 'popitem': { if (args.length) arityErr('0 個'); if (!obj.__dict.size) this.err(line, 'KeyError', 'popitem(): 辞書が空です', ''); const entries = [...obj.__dict.entries()]; const last = entries[entries.length - 1]; obj.__dict.delete(last[0]); histNoteDel(obj, last[1].k, typeof last[1].h === 'number' ? last[1].h : undefined); this.step(line, '辞書から最後の組を取り出します'); return TUPLE([last[1].k, last[1].v]); } /* バッチ77 R-2 */
       case 'copy': { if (args.length) arityErr('0 個'); const d = DICT(); for (const [id, e] of obj.__dict) d.__dict.set(id, { k: e.k, v: e.v, ...(e.h !== undefined ? { h: e.h } : {}) }); return d; } /* PYENGINE-R21-01 是正：値セルを複製する（dict.copy と同根） */
       case 'clear': if (args.length) arityErr('0 個'); obj.__dict.clear(); dictHistMap.delete(obj); this.step(line, '辞書を空にします'); return NONE; /* バッチ77 R-2：clear は表を付け替えるため履歴も破棄 */
@@ -28954,7 +30852,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
       case 'isdisjoint': { if (args.length !== 1) arityErr('1 個必要'); if (isSet(args[0])) { /* バッチ79（F4-HASH-06／G05-F4-02 是正）：pop 残存集合の isdisjoint は残存全列挙で判定する（分岐依存形は分岐列挙／未確定へ） */ const rrD = this.popResidualRel(obj, args[0], 'isdisjoint', line); if (rrD !== undefined) return rrD === null ? UNK() : BOOL(rrD); /* バッチ92（F17-HASH-03 是正）：未確定を深部に含む要素対は elemRelDet 三値判定で見る（従来はフックが無く True へ虚偽確定していた） */ const djD = this.disjointIndet(obj.__set, args[0].__set, line); if (djD !== undefined) return djD === null ? UNK() : BOOL(djD); /* PYENGINE-HASH-R32-05 是正（バッチ75）：実 CPython の set_isdisjoint は小さい側を反復し大きい側を探査引き（初回ヒットで打ち切り）。従来の全ペア等値走査は衝突時に __eq__ 回数が乖離した（実測：{C1,C2,C3}.isdisjoint({C9}) で実4／従来3） */ const ltD = this.setProbeOf(obj), rtD = this.setProbeOf(args[0]); if (ltD && rtD) { const small = ltD.used < rtD.used ? ltD : rtD, big = small === ltD ? rtD : ltD; /* バッチ77（HASH-COUNT 行列 A-ret-isdisjoint 是正）：同数タイでは実 CPython は相手側を反復する（実測：{C1,C2}.isdisjoint({C2,C9}) で実 e2／従来は self 反復で e3） */ for (const x of small.slotOrder()) { if (big.lookup(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line))) return BOOL(false); } return BOOL(true); } const seqS = this._iterableRawOrderFree(args[0], line); if (seqS === null) return UNK(); return BOOL(!obj.__set.some(x => seqS.some(y => this.eqByVal(x, y, line)))); } /* PYENGINE-R27-01 是正（バッチ70）：実 CPython の isdisjoint は最初の共通要素で打ち切るため、反復課金も要素ごとに打ち切り位置までだけ数える（OrderedDict 供給源の一括実体化課金だと実物より多くなっていた）。反復課金は _chargeIterElem で要素単位に分ける */ let seq = this._iterableRawOrderFree(args[0], line); if (seq === null) return UNK(); /* バッチ92（F17-HASH-03 是正）：非 set 引数形も三値判定を先行させる */ const djN = this.disjointIndet(obj.__set, seq, line); if (djN !== undefined) return djN === null ? UNK() : BOOL(djN); /* バッチ77（HASH-COUNT F2-01 是正）：非 set オペランド形も実 CPython どおり self の探査テーブル引きで数える（従来の格納順線形走査は再訪分が届かず過少だった。実測：{C1,C2,C3}.isdisjoint([C9]) で実 e4／従来 e3） */ const tblJ = this.setProbeOf(obj); for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(args[0], seq, i, line); this.needHash(y, line); let hitJ; if (tblJ && !isUnk(y)) { const hJ = this.probeHashOf(y); hitJ = hJ === null ? obj.__set.some(x => this.eqByVal(x, y, line)) : tblJ.lookup(y, hJ, (sv) => this.eqByVal(sv, y, line)); } else hitJ = obj.__set.some(x => this.eqByVal(x, y, line)); if (hitJ) return BOOL(false); } return BOOL(true); }
       case 'issubset': { if (args.length !== 1) arityErr('1 個必要'); { const tr94 = this.setSubsetArgIndet94(obj, args[0], 'issubset', line); if (tr94 !== undefined) return tr94; } if (isSet(args[0])) { /* バッチ79（F4-HASH-06／G05-F4-01 是正）：pop 残存集合の issubset は残存全列挙で判定する */ const rrS = this.popResidualRel(obj, args[0], 'issubset', line); if (rrS !== undefined) return rrS === null ? UNK() : BOOL(rrS); /* バッチ91（CP0-1／RES-3 是正）：未確定を深部に含む要素の issubset は三値部分集合判定で決める */ const srS91 = this.setRelIndet(obj, args[0], '<=', line); if (srS91 !== undefined) return srS91 === null ? UNK() : BOOL(srS91); /* バッチ77（HASH-COUNT 行列 A-ret-issubset 是正）：実 CPython の set_issubset は要素数の事前判定（大きい側が superset でなければ即 False・__eq__ 0回）の後、self をスロット順に反復し相手を探査引きする。従来の全ペア走査は事前判定が無く過大／歩行が線形で過少の両方向に乖離した */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { if (obj.__set.length > args[0].__set.length) return BOOL(false); const wS = this.setSubsetWalk(obj, args[0], line); if (wS !== null) return BOOL(wS); } const seqS = this._iterableRawOrderFree(args[0], line); if (seqS === null) return UNK(); return BOOL(obj.__set.every(x => seqS.some(y => this.eqByVal(x, y, line)))); } /* PYENGINE-R27-01 是正（バッチ70）：実 CPython の issubset（非 set 引数）は set_intersection の合成（setobject.c 実物確認）。相手の要素ごとに反復課金＋ハッシュ1回、self に含まれる要素を結果へ入れ、結果が self の要素数に達したら打ち切る。空の self では結果が増えないため打ち切らず全要素を反復する（3.12.3 実測：OrderedDict 供給源で self 2要素が先頭2キーで尽きれば 4 回、空 self では全キー分） */ let seq = this._iterableRawOrderFree(args[0], line); if (seq === null) return UNK(); const found = []; /* バッチ77：set_intersection 合成の所属判定と結果への add も探査歩行で数える（従来の線形走査は再訪分が届かず乖離した） */ const tblSub = this.setProbeOf(obj); const resSub = new SetProbe(); for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(args[0], seq, i, line); this.needHash(y, line); let inSelf; const hSub = (tblSub && !isUnk(y)) ? this.probeHashOf(y) : null; if (tblSub && hSub !== null) inSelf = tblSub.lookup(y, hSub, (sv) => this.eqByVal(sv, y, line)); else inSelf = obj.__set.some(x => this.eqByVal(x, y, line)); if (inSelf) { let added; if (hSub !== null) added = resSub.add(y, hSub, (sv) => this.eqByVal(sv, y, line)); else { added = !found.some(z => this.eqByVal(z, y, line)); } if (added) { found.push(y); if (found.length >= obj.__set.length) break; } } } return BOOL(found.length === obj.__set.length); }
       case 'issuperset': { if (args.length !== 1) arityErr('1 個必要'); { const tr94 = this.setSubsetArgIndet94(obj, args[0], 'issuperset', line); if (tr94 !== undefined) return tr94; } if (isSet(args[0])) { /* バッチ79（F4-HASH-06／G05-F4-01 是正）：pop 残存集合の issuperset は残存全列挙で判定する */ const rrP = this.popResidualRel(obj, args[0], 'issuperset', line); if (rrP !== undefined) return rrP === null ? UNK() : BOOL(rrP); /* バッチ91（CP0-1／RES-3 是正）：未確定を深部に含む要素の issuperset は三値部分集合判定で決める */ const srP91 = this.setRelIndet(obj, args[0], '>=', line); if (srP91 !== undefined) return srP91 === null ? UNK() : BOOL(srP91); /* バッチ77（HASH-COUNT 行列 A-ret-issuperset 是正）：実 CPython の set_issuperset は set_issubset の引数入替であり、要素数の事前判定の後、相手をスロット順に反復し self を探査引きする（従来の全ペア走査は衝突形で乖離。実測：{C1..C5}.issuperset({C2}) で実 e4／従来 e2） */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { if (args[0].__set.length > obj.__set.length) return BOOL(false); const wP = this.setSubsetWalk(args[0], obj, line); if (wP !== null) return BOOL(wP); } const seqS = this._iterableRawOrderFree(args[0], line); if (seqS === null) return UNK(); return BOOL(seqS.every(x => obj.__set.some(y => this.eqByVal(x, y, line)))); } /* PYENGINE-R27-01 是正（バッチ70）：issuperset も最初の不足要素で打ち切るため isdisjoint と同じ要素単位の反復課金にする */ let seq = this._iterableRawOrderFree(args[0], line); if (seq === null) return UNK(); /* バッチ77：非 set オペランド形も self の探査テーブル引きで数える（isdisjoint と同機構） */ const tblP = this.setProbeOf(obj); for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(args[0], seq, i, line); this.needHash(y, line); let inSelfP; if (tblP && !isUnk(y)) { const hP = this.probeHashOf(y); inSelfP = hP === null ? obj.__set.some(x => this.eqByVal(x, y, line)) : tblP.lookup(y, hP, (sv) => this.eqByVal(sv, y, line)); } else inSelfP = obj.__set.some(x => this.eqByVal(x, y, line)); if (!inSelfP) return BOOL(false); } return BOOL(true); }
-      case 'add': { if (args.length !== 1) arityErr('1 個必要'); /* バッチ86（G04-F11-PY2 是正）：相関要素を持つ集合への add は候補世界ごとに所属を判定する（同一性だけでは復元後の再 pop／add 連鎖で要素が増殖した）。発火条件は setElemCorr に絞る（素の残余プレースホルダ集合は台帳経路が正本） */ if (this.setElemCorr(obj) && this.setAddPerWorld(obj, args[0], line)) return NONE; /* バッチ77（F2-01）：pop 戻り値の再追加は同一性で決定的（台帳から外して具体的に追加する） */ if (isUnk(args[0]) && args[0].__isPopVal) { const pvA = args[0]; if (!obj.__set.some(y => y === pvA)) { obj.__set.push(pvA); this.step(line, '集合に要素を追加します'); } if (obj.__popOut) { const oiA = obj.__popOut.indexOf(pvA); if (oiA >= 0) obj.__popOut.splice(oiA, 1); } /* バッチ89 フィニッシャー（F14-G04-03 是正補完）：再追加で pop 済み要素が全て戻り（__popOut が空）、候補プールが全て具体値で、要素数（プレースホルダ＋再追加分）がプールから確定不在を除いた数と一致する場合は、集合は全世界で元の具体集合に復元されているため台帳を外して実体化する。従来は台帳が残り続け、後続の discard が候補扱いで毒化して復元後の不変量（len／sorted 等）が落ちていた */ if (!(obj.__popOut && obj.__popOut.length) && obj.__popCands && obj.__popCands.length && obj.__popCands.every((c) => !isUnk(c)) && (obj.__popGone || []).every((g) => !isUnk(g))) { const goneA89 = obj.__popGone || []; const matA89 = obj.__popCands.filter((c) => !goneA89.some((g) => this.eqByVal(g, c, line) === true)); if (obj.__set.length === matA89.length) { obj.__set = matA89.slice(); delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; delete obj.__ptbl; } } return NONE; } this.needHash(args[0], line); /* G04-R28-02：候補要素への add は「残っていれば無変化／取り出されていれば追加」で要素数が確定しない。具体的に push すると len が過大化するため、集合全体を未確定化する（候補でない要素・確定要素への add は従来どおり具体的） */ if (!isUnk(args[0])) { /* バッチ76（GF1-G04-01 是正）：pop 汚染が無い場合は保持テーブルへ set_add_entry の探査歩行で追加して __eq__ を数える（従来の setConcreteHas 線形走査は、相異なるハッシュの新規追加で実 e0／従来 e3、衝突形の新規追加で実 e4／従来 e3 と乖離した）。テーブルは集合値に保持され後続操作へ引き継がれる */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const ltA = this.liveSetTable(obj); if (ltA) { const bhA = this.probeHashOf(args[0]); if (bhA !== null) { if (ltA.add(args[0], bhA, (sv) => this.eqByVal(sv, args[0], line))) { obj.__set.push(args[0]); this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); } return NONE; } } } if (setConcreteHas(args[0])) return NONE; /* G04-R30-01：確定不在の要素への add は決定的（不在→存在）なので、台帳から外して具体的に追加する */ const gi = (obj.__popGone || []).findIndex(c => this.eqByVal(c, args[0], line)); if (gi >= 0) { obj.__popGone.splice(gi, 1); obj.__set.push(args[0]); this.popCoverAdd(obj, args[0], line); this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); return NONE; } if (setPossiblyHas(args[0])) { /* バッチ85 fin（G04-PY1 変種）：毒化の前に候補値を __set へ積み、poisonSet の added 台帳へ「確定追加」として届ける（従来は add した候補値が台帳へ届かず、difference_update 後の add 連鎖で復元が失われた）。毒化＋カバーの作法自体は従来どおり（G04FIX-3／4・GF2-G04-03 の確定モデル） */ obj.__set.push(args[0]); poisonSet( 'pop 後の残余集合への追加で要素数が確定しない集合'); this.popCoverAdd(obj, args[0], line); return NONE; } obj.__set.push(args[0]); this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); return NONE; } if ((obj.__popTaint || obj.__popCands || obj.__cw) && isUnk(args[0]) && typeof args[0].__hashKey !== 'string' && !args[0].__isPopVal) { const pvA97 = []; this.cwCollectPvsDeep(args[0], pvA97, new Set(), 0); if (!pvA97.length) { const preAdd97 = obj.__set.filter((x) => !isUnk(x) || x.__isPopVal); poisonSet( '書き換えられたかもしれない集合'); if (obj.__popTaint) { if (!obj.__popTaint.added.some((y) => y === args[0])) obj.__popTaint.added.push(args[0]); } else if (!obj.__popCands) { obj.__popTaint = { cands: [], added: [...preAdd97, args[0]], gone: [], pops: 0, out: [], cover: clonePopCover(obj.__popCover) }; } return NONE; } } /* バッチ97（F21-G04-03 是正）：台帳の無い集合への素 UNK add では、毒化後も「確定存在する既存要素＋追加した未確定要素」を最小台帳として保持する（台帳が無いと後続の clear が空集合へ復元できず T049 が退行した） */ /* バッチ97（F21-G04-03 是正）：素 UNK 要素の add は既存要素と一致する世界があり要素数が確定しないため、具体 push で len を誤確定せず台帳つき毒化へ倒し、要素自体は added へ未確定のまま登録して確定集合化を止める */ obj.__set.push(args[0]); if (!obj.__set.slice(0, -1).some(x => this.eqByVal(x, args[0], line) || this.cwSameValue(x, args[0], line) || this.cwKeyCollision(x, args[0], line) === 'same')) this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); else obj.__set.pop(); return NONE; } /* バッチ89（F14-HASH-05/06 是正）：未確定要素（ハッシュ原子等）の add でも同一性判定で重複を除く（従来は eqByVal のみで、具体 bytes hash 等の同一原子が重複していた） */
+      case 'add': { if (args.length !== 1) arityErr('1 個必要'); { /* バッチ168（RG-1627）: 既存要素（__cw世界内を含む）か追加要素に素UNKが絡み同一性未確定の対がある add は、世界別addが担体化して衝突世界を潰す（{x,(u,1)}.add((x,1)) 等）ため未確定へ倒す。相異確定形（(x,99)等）は素通し */ const cwA168 = this.getCw(obj, line); const worldsA168 = cwA168 ? cwA168.worlds.flat() : [obj.__set]; let indetA168 = false; for (const wA168 of worldsA168) { for (const eA168 of wA168) { if (eA168 === args[0]) continue; if (!this.deepPlain168(eA168) && !this.deepPlain168(args[0]) && !(obj.__set && obj.__set.length === 1 && isUnk(obj.__set[0]) && this.plainSetElem168(obj.__set[0]) && !(obj.__popCands || obj.__popOut))) continue; /* fix171-F: pop 残余（台帳つき単元プレースホルダ）は V3 の {u} 単元受信者と別物。残余要素と pop 戻り値の相関は台帳で確定しているため、毒化ゲートの対象から外し台帳経路へ委ねる */ if ((isTuple(eA168) && isSet(args[0])) || (isSet(eA168) && isTuple(args[0]))) continue; if (this.setPairRel(eA168, args[0], line) === 'maybe') { indetA168 = true; break; } } if (indetA168) break; } if (indetA168) { this.setTaint168 = true; poisonSet('書き換えられたかもしれない集合'); return NONE; } } /* バッチ86（G04-F11-PY2 是正）：相関要素を持つ集合への add は候補世界ごとに所属を判定する（同一性だけでは復元後の再 pop／add 連鎖で要素が増殖した）。発火条件は setElemCorr に絞る（素の残余プレースホルダ集合は台帳経路が正本） */ if (this.setElemCorr(obj) && this.setAddPerWorld(obj, args[0], line)) return NONE; /* バッチ77（F2-01）：pop 戻り値の再追加は同一性で決定的（台帳から外して具体的に追加する） */ if (isUnk(args[0]) && args[0].__isPopVal) { const pvA = args[0]; if (!obj.__set.some(y => y === pvA)) { obj.__set.push(pvA); this.step(line, '集合に要素を追加します'); } if (obj.__popOut) { const oiA = obj.__popOut.indexOf(pvA); if (oiA >= 0) obj.__popOut.splice(oiA, 1); } /* バッチ89 フィニッシャー（F14-G04-03 是正補完）：再追加で pop 済み要素が全て戻り（__popOut が空）、候補プールが全て具体値で、要素数（プレースホルダ＋再追加分）がプールから確定不在を除いた数と一致する場合は、集合は全世界で元の具体集合に復元されているため台帳を外して実体化する。従来は台帳が残り続け、後続の discard が候補扱いで毒化して復元後の不変量（len／sorted 等）が落ちていた */ if (!(obj.__popOut && obj.__popOut.length) && obj.__popCands && obj.__popCands.length && obj.__popCands.every((c) => !isUnk(c)) && (obj.__popGone || []).every((g) => !isUnk(g))) { const goneA89 = obj.__popGone || []; const matA89 = obj.__popCands.filter((c) => !goneA89.some((g) => this.eqByVal(g, c, line) === true)); if (obj.__set.length === matA89.length) { obj.__set = matA89.slice(); delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; delete obj.__ptbl; } } return NONE; } this.needHash(args[0], line); /* G04-R28-02：候補要素への add は「残っていれば無変化／取り出されていれば追加」で要素数が確定しない。具体的に push すると len が過大化するため、集合全体を未確定化する（候補でない要素・確定要素への add は従来どおり具体的） */ if (!isUnk(args[0])) { /* バッチ76（GF1-G04-01 是正）：pop 汚染が無い場合は保持テーブルへ set_add_entry の探査歩行で追加して __eq__ を数える（従来の setConcreteHas 線形走査は、相異なるハッシュの新規追加で実 e0／従来 e3、衝突形の新規追加で実 e4／従来 e3 と乖離した）。テーブルは集合値に保持され後続操作へ引き継がれる */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const ltA = this.liveSetTable(obj); if (ltA) { const bhA = this.probeHashOf(args[0]); if (bhA !== null) { if (ltA.add(args[0], bhA, (sv) => this.eqByVal(sv, args[0], line))) { obj.__set.push(args[0]); this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); } return NONE; } } } if (setConcreteHas(args[0])) return NONE; /* G04-R30-01：確定不在の要素への add は決定的（不在→存在）なので、台帳から外して具体的に追加する */ const gi = (obj.__popGone || []).findIndex(c => this.eqByVal(c, args[0], line)); if (gi >= 0) { obj.__popGone.splice(gi, 1); obj.__set.push(args[0]); this.popCoverAdd(obj, args[0], line); this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); return NONE; } if (setPossiblyHas(args[0])) { /* バッチ85 fin（G04-PY1 変種）：毒化の前に候補値を __set へ積み、poisonSet の added 台帳へ「確定追加」として届ける（従来は add した候補値が台帳へ届かず、difference_update 後の add 連鎖で復元が失われた）。毒化＋カバーの作法自体は従来どおり（G04FIX-3／4・GF2-G04-03 の確定モデル） */ obj.__set.push(args[0]); poisonSet( 'pop 後の残余集合への追加で要素数が確定しない集合'); this.popCoverAdd(obj, args[0], line); return NONE; } obj.__set.push(args[0]); this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); return NONE; } if ((obj.__popTaint || obj.__popCands || obj.__cw) && isUnk(args[0]) && typeof args[0].__hashKey !== 'string' && !args[0].__isPopVal) { const pvA97 = []; this.cwCollectPvsDeep(args[0], pvA97, new Set(), 0); if (!pvA97.length) { const preAdd97 = obj.__set.filter((x) => !isUnk(x) || x.__isPopVal); poisonSet( '書き換えられたかもしれない集合'); if (obj.__popTaint) { if (!obj.__popTaint.added.some((y) => y === args[0])) obj.__popTaint.added.push(args[0]); } else if (!obj.__popCands) { obj.__popTaint = { cands: [], added: [...preAdd97, args[0]], gone: [], pops: 0, out: [], cover: clonePopCover(obj.__popCover) }; } return NONE; } } /* バッチ97（F21-G04-03 是正）：台帳の無い集合への素 UNK add では、毒化後も「確定存在する既存要素＋追加した未確定要素」を最小台帳として保持する（台帳が無いと後続の clear が空集合へ復元できず T049 が退行した） */ /* バッチ97（F21-G04-03 是正）：素 UNK 要素の add は既存要素と一致する世界があり要素数が確定しないため、具体 push で len を誤確定せず台帳つき毒化へ倒し、要素自体は added へ未確定のまま登録して確定集合化を止める */ obj.__set.push(args[0]); if (!obj.__set.slice(0, -1).some(x => this.eqByVal(x, args[0], line) || this.cwSameValue(x, args[0], line) || this.cwKeyCollision(x, args[0], line) === 'same')) this.step(line, '集合に ' + reprVal(args[0]) + ' を追加します'); else obj.__set.pop(); return NONE; } /* バッチ89（F14-HASH-05/06 是正）：未確定要素（ハッシュ原子等）の add でも同一性判定で重複を除く（従来は eqByVal のみで、具体 bytes hash 等の同一原子が重複していた） */
       case 'remove': { if (args.length !== 1) arityErr('1 個必要'); if (isUnk(args[0])) { /* バッチ77（F2-01）：pop 戻り値への remove は同一性台帳で決定的（確定不在は KeyError、同一性で存在すれば成功して確定不在へ） */ const pvR = args[0]; if (pvR.__isPopVal && (obj.__popOut || []).includes(pvR)) this.err(line, 'KeyError', '取り出した要素 は集合にありません', ''); const ixR = pvR.__isPopVal ? obj.__set.findIndex(y => y === pvR) : -1; if (ixR >= 0) { const ltRI = this.validSetTable(obj); if (ltRI) ltRI.dropIdent(obj.__set[ixR]); obj.__set.splice(ixR, 1); obj.__popOut = [...(obj.__popOut || []), pvR]; return NONE; } /* バッチ90（DET M2）：pop 戻り値でない未確定引数（確定原子・変換値）も、汚染のない実集合に対しては要素対の単一同一性判定で決着させる。全対 'diff' なら確定不在として実 CPython どおり KeyError（従来は一律に未確定化し、remove(hash(b'cd')) 等でエラーが欠落していた）。'same' があればその要素を削除する。'maybe'／判定不能が混ざる場合だけ従来の未確定化へ落とす */ if (!pvR.__isPopVal && isSet(obj) && !obj.__cw && !obj.__popCands && !obj.__popTaint && !(obj.__popGone && obj.__popGone.length)) { let stR90 = 'none', ixR90 = -1, undR90 = false; for (let iR90 = 0; iR90 < obj.__set.length; iR90++) { const rrR90 = this.cwKeyCollisionIndet(pvR, obj.__set[iR90], line); if (rrR90 === 'same') { stR90 = 'hit'; ixR90 = iR90; break; } if (rrR90 === 'maybe') stR90 = 'maybe'; else if (rrR90 === null) undR90 = true; } if (stR90 === 'hit') { const ltR90 = this.validSetTable(obj); if (ltR90) ltR90.dropIdent(obj.__set[ixR90]); obj.__set.splice(ixR90, 1); /* バッチ100 A1（F24-KEY-R1 L-set／G04G05-04 是正）：残余要素が除去キーと衝突しうる形は基数が世界依存のため未確定へ倒す */ if (obj.__set.some((e) => this.elemRelDet(pvR, e, line) === 'indet')) poisonSet( '書き換えられたかもしれない集合'); return NONE; } if (stR90 === 'none' && !undR90) { this.popCoverDropVals(obj, [pvR], line); this.keyErr106(line, reprVal(pvR) + ' は集合にありません', '', pvR); } } const rsR = this.cwPopValRemoveResolve(obj, pvR, line); if (rsR === 'absent') this.err(line, 'KeyError', '取り出した要素 は集合にありません', ''); if (rsR === 'done') return NONE; /* バッチ99 A1フィニッシャー第4弾（F23-FUZZ-04 是正）：台帳の無い実集合への未確定針 remove も三値走査で扱う。同一要素があれば成功確定で除去し、衝突候補だけなら成否をパス分岐で列挙する（成功側は最初の衝突候補を除き、除去候補を __ambRemove99i に記録する）。全要素と相異なる場合だけ KeyError */ if (isSet(obj) && !obj.__popCands && !obj.__popTaint && !(obj.__popGone && obj.__popGone.length)) { let sameRS99i = -1, indRS99i = -1, allDiffRS99i = true; for (let iRS99i = 0; iRS99i < obj.__set.length; iRS99i++) { const elRS99i = obj.__set[iRS99i]; if (elRS99i === pvR) { sameRS99i = iRS99i; break; } const rrRS99i = this.elemRelDet(pvR, elRS99i, line); if (rrRS99i === 'same') { sameRS99i = iRS99i; break; } if (rrRS99i === 'indet' && indRS99i < 0) indRS99i = iRS99i; if (rrRS99i !== 'diff' && rrRS99i !== 'indet') allDiffRS99i = false; } if (sameRS99i >= 0) { const ltRS99i = this.validSetTable(obj); if (ltRS99i) ltRS99i.dropIdent(obj.__set[sameRS99i]); obj.__set.splice(sameRS99i, 1); /* バッチ100 A1（F24-KEY-R1 L-set／G04G05-04 是正）：残余要素が除去キーと衝突しうる形は基数が世界依存のため未確定へ倒す */ if (obj.__set.some((e) => this.elemRelDet(pvR, e, line) === 'indet')) poisonSet( '書き換えられたかもしれない集合'); if (this.plainUnkElem96(pvR)) (obj.__goneUnk103 = obj.__goneUnk103 || []).push(pvR); /* バッチ103 A2（M7） */ return NONE; } if (indRS99i >= 0) { if (this.pathCtx) { const takenRS99i = this.branchChoice('setremu99i:' + line, { line, kind: 'if', textT: reprVal(pvR) + ' が含まれていた（remove が成功する）', textF: reprVal(pvR) + ' が含まれていなかった（KeyError になる）' }, true); if (!takenRS99i) this.keyErr106(line, reprVal(pvR) + ' は集合にありません', '', pvR); const rmRS99i = obj.__set[indRS99i]; const ltRS99i2 = this.validSetTable(obj); if (ltRS99i2) ltRS99i2.dropIdent(rmRS99i); obj.__set.splice(indRS99i, 1); (obj.__ambRemove99i = obj.__ambRemove99i || []).push(rmRS99i); return NONE; } } else if (allDiffRS99i) { this.popCoverDropVals(obj, [pvR], line); this.keyErr106(line, reprVal(pvR) + ' は集合にありません', '', pvR); } } { const hadLedger98 = !!(obj.__popCands || obj.__popTaint || (obj.__popOut && obj.__popOut.length)); poisonSet( '書き換えられたかもしれない集合'); if (hadLedger98 && obj.__popTaint && this.plainUnkElem96(pvR)) (obj.__popTaint.maybeGone98 = obj.__popTaint.maybeGone98 || []).push(pvR); /* バッチ98 A1（F22-G04-03 是正）：remove も discard と同じく記録する */ if (this.plainUnkElem96(pvR)) (obj.__goneUnk103 = obj.__goneUnk103 || []).push(pvR); /* バッチ103 A2（M7）：成功した remove の引数も全世界不在が確定するため記録する（列挙外の単一実行で成功扱いになった場合の二重 remove 対策） */ } return NONE; } this.needHash(args[0], line); /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合は探査歩行で __eq__ を数える（従来の格納順走査は discard と同じく衝突時に乖離する。実測は discard の項） */ let at = -2; if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const tbl = this.setProbeOf(obj); if (tbl) { const f = this.setProbeFind(tbl, args[0], line); if (f !== undefined) at = f === false ? -1 : obj.__set.indexOf(f); } } if (at === -2) at = obj.__set.findIndex(x => !isUnk(x) && this.eqByVal(x, args[0], line)); /* バッチ90（DET M1）：具体引数（原子・変換を含むタプル等）も要素対の3値関係で走査する。eqByVal は要素内部の相関を相異に潰すため、タプル要素形の discard／remove が届いていなかった。'same' を発見として扱い、'maybe' が残れば未確定化する（汚染集合は従来の台帳経路が正本のため対象外） */ if (at < 0 && !obj.__popCands && !obj.__popTaint && !(obj.__popGone && obj.__popGone.length) && (this.keyHasCorr(args[0], 0) || obj.__set.some((y90) => this.keyHasCorr(y90, 0)))) { let mbR90 = false; for (let iR90 = 0; iR90 < obj.__set.length; iR90++) { const rR90 = this.setPairRel(args[0], obj.__set[iR90], line); if (rR90 === 'same') { at = iR90; mbR90 = false; break; } if (rR90 === 'maybe') mbR90 = true; } if (at < 0 && mbR90) { pushGone(args[0]); poisonSet( '書き換えられたかもしれない集合'); this.popCoverDropVals(obj, [args[0]], line); return NONE; } } /* G04-R30-01：確定不在の要素への remove は実 CPython どおり KeyError（従来は候補扱いで虚偽の成功になっていた） */ if (at < 0 && inGoneC(args[0])) { /* バッチ78 fin-rgfix 是正（RG-1108 ^ 系・具体状態側）：KeyError 送出前にカバーを剪定する（taint 側と同理） */ this.popCoverDropVals(obj, [args[0]], line); this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); } /* G04-R28-02：候補要素への remove は「残っていれば成功／取り出されていれば KeyError」で確定しない。虚偽 KeyError を出さず、集合全体を未確定化してエラーなしで返す（未確定引数の remove と同じ作法）。G04-R30-01：ただし remove 後はどちらの分岐でも不在が確定するため、確定不在として台帳へ記録する */ if (at < 0 && !obj.__popCands && !obj.__popTaint && !(obj.__popGone && obj.__popGone.length) && !this.keyHasCorr(args[0], 0)) { /* バッチ90（DET M2）：{x} のように pop 戻り値だけを要素に持つ集合への具体値の remove は、全候補との相異が確定すれば実 CPython どおり KeyError（従来は setPossiblyHas の保守判定が候補情報なしで true に倒れ、エラーが欠落していた） */ const unkElsR90 = obj.__set.filter(isUnk); if (unkElsR90.length && unkElsR90.every((e) => e.__isPopVal && this.popValCandsOf(e).length && this.popValCandsOf(e).every((c) => this.eqByVal(c, args[0], line) === false))) { this.popCoverDropVals(obj, [args[0]], line); this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); } } if (at < 0 && setPossiblyHas(args[0]) && !(obj.__popOut && obj.__popOut.length)) { /* バッチ78 fin-rgfix 是正（RG-1108 | 系）：pop 戻り値が全て同一性で集合へ戻っている（__popOut が空）なら候補値は全分岐で存在するため、分岐列挙せず決定的に成功させる（taint 側と同型） */ pushGone(args[0]); poisonSet( 'pop 後の残余集合からの削除で結果が確定しない集合'); this.popCoverDropVals(obj, [args[0]], line); return NONE; }
       if (at < 0 && setPossiblyHas(args[0])) { /* バッチ85 fin（G04-PY2）：所属の仮定（__popInAssume）が記録されていればそれに従う（ガード分岐と独立に成否を分岐させない） */ const iaR = (obj.__popInAssume || []).find((e) => this.eqByVal(e.v, args[0], line) === true); if (iaR) { if (!iaR.present) { this.popCoverDropVals(obj, [args[0]], line); this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); } pushGone(args[0]); poisonSet( 'pop 後の残余集合からの削除で結果が確定しない集合'); this.popCoverDropVals(obj, [args[0]], line); return NONE; } /* バッチ98 A1（F22-FUZZ-06 是正）：素 UNK 要素との衝突だけが未確定な remove は、成功／KeyError の両世界を分岐として提示する（従来は pop 残余集合でしか分岐せず、{x, u}.remove(5) の KeyError 世界が無言で落ちていた） */ if (this.pathCtx && !(obj.__popPops >= 1) && obj.__set.some((e98) => isUnk(e98) && !e98.__isPopVal && this.elemRelDet(args[0], e98, line) === 'indet')) { const takenR98 = this.branchChoice('setrem98:' + line, { line, kind: 'if', textT: '集合に ' + reprVal(args[0]) + ' が含まれていた（remove が成功する）', textF: '集合に ' + reprVal(args[0]) + ' が含まれていなかった（KeyError になる）' }, true); pushGone(args[0]); poisonSet( '書き換えられたかもしれない集合'); this.popCoverDropVals(obj, [args[0]], line); if (!takenR98) this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); return NONE; } pushGone(args[0]); /* PYENGINE-HASH-R32-07 是正（バッチ75）：二重 pop 後は候補が2回取り出しを生き残った場合にだけ remove が成功し、結果が分岐依存であることが候補の残存数からも明らかなため、単一パスで成功を確定表示しない。パス列挙モードでは if 条件と同じ作法で成否を分岐として列挙する（値は捏造せず、成否の仮定だけをパスに載せる）。列挙外（単一実行）では従来どおりエラーなしで進む。バッチ78（G05-F3-04 是正）：単一 pop でも候補の残存は分岐依存（実分岐集合 {成功, KeyError}）であり成功の単一パス確定は過大確定になるため、列挙条件を pop 1回以上へ広げる */ if ((obj.__popPops || 0) >= 1 && this.pathCtx) { const taken = this.branchChoice('setpopremove:' + line, { line, kind: 'if', textT: '集合に ' + reprVal(args[0]) + ' が残っていた（remove が成功する）', textF: '集合に ' + reprVal(args[0]) + ' が残っていなかった（KeyError になる）' }, true); poisonSet( 'pop 後の残余集合からの削除で結果が確定しない集合'); this.popCoverDropVals(obj, [args[0]], line); if (!taken) this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); return NONE; } poisonSet( 'pop 後の残余集合からの削除で結果が確定しない集合'); this.popCoverDropVals(obj, [args[0]], line); return NONE; } if (at < 0) { /* バッチ78 fin-rgfix 是正：確定不在で送出する経路でもカバーを剪定する */ this.popCoverDropVals(obj, [args[0]], line); this.keyErr106(line, reprVal(args[0]) + ' は集合にありません', '', args[0]); } /* バッチ76（GF1-G04-01）：保持テーブルにもダミーを残す */ const ltR = this.validSetTable(obj); if (ltR) ltR.dropIdent(obj.__set[at]); obj.__set.splice(at, 1); pushGone(args[0]); this.popCoverDropVals(obj, [args[0]], line); return NONE; }
       case 'discard': { if (args.length !== 1) arityErr('1 個必要'); if (isUnk(args[0])) { /* バッチ77（F2-01）：pop 戻り値への discard は同一性台帳で決定的（確定不在なら無操作で集合を汚染しない） */ const pvD = args[0]; if (pvD.__isPopVal && (obj.__popOut || []).includes(pvD)) return NONE; const ixD = pvD.__isPopVal ? obj.__set.findIndex(y => y === pvD) : -1; if (ixD >= 0) { const ltDI = this.validSetTable(obj); if (ltDI) ltDI.dropIdent(obj.__set[ixD]); obj.__set.splice(ixD, 1); obj.__popOut = [...(obj.__popOut || []), pvD]; return NONE; } /* バッチ90（DET M1／M2）：remove と同じく、確定原子・変換値の引数は要素対の単一同一性判定で決着させる（'same' は削除、全対 'diff' は無操作で集合を汚染しない） */ if (!pvD.__isPopVal && isSet(obj) && !obj.__cw && !obj.__popCands && !obj.__popTaint && !(obj.__popGone && obj.__popGone.length)) { let stD90 = 'none', ixD90 = -1, undD90 = false; for (let iD90 = 0; iD90 < obj.__set.length; iD90++) { const rrD90 = this.cwKeyCollisionIndet(pvD, obj.__set[iD90], line); if (rrD90 === 'same') { stD90 = 'hit'; ixD90 = iD90; break; } if (rrD90 === 'maybe') stD90 = 'maybe'; else if (rrD90 === null) undD90 = true; } if (stD90 === 'hit') { const ltD90 = this.validSetTable(obj); if (ltD90) ltD90.dropIdent(obj.__set[ixD90]); obj.__set.splice(ixD90, 1); pushGone(pvD); this.popCoverDropVals(obj, [pvD], line); /* バッチ100 A1（F24-G04G05-04 是正）：同一性ヒットで除去した後も、残余要素が除去キーと衝突しうる形（{u, 9} の discard(u) は u==9 世界で空になる）は基数が世界依存のため未確定へ倒す */ if (obj.__set.some((e) => this.elemRelDet(pvD, e, line) === 'indet')) poisonSet( '書き換えられたかもしれない集合'); (obj.__goneUnk103 = obj.__goneUnk103 || []).push(pvD); /* バッチ103 A2（M7）：discard で全世界不在が確定した未確定値を記録し、後続の同一オブジェクト remove を全世界 KeyError にする */ return NONE; } if (stD90 === 'none' && !undD90) return NONE; } const rsD = this.cwPopValRemoveResolve(obj, pvD, line); if (rsD === 'absent' || rsD === 'done') return NONE; /* バッチ97（F21-HC-CORE-05 是正）：素 UNK 原子の discard で、具体スカラ要素との衝突だけが未確定な形は、毒化後の基数（一致する要素があれば n-1、無ければ n）を注記として保持する（len(st) == 1 と (u == 5 or u == 9) の複合形が到達不能値 1 を提示していた。add／update は接続済みで discard だけが欠けていた） */
@@ -28971,16 +30869,16 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
        * difference／symmetric_difference／update と各 _update 版、
        * isdisjoint 等の述語も全て set 引数で 0 回）。list 等の反復可能
        * オブジェクトは要素ごとに1回呼ぶ */
-      case 'update': { /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：update（和集合の破壊形）も基数帰着へ接続する */ if (args.length === 1 && (args.length === 1 ? !isSet(args[0]) : true) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) { const scUU99 = this.setOpSymCardArg99(obj, args[0], '|', line); poisonSet( '書き換えられたかもしれない集合'); if (scUU99) obj.__symCard95 = scUU99; return NONE; } /* バッチ90（F15-G04-02 是正）：pop 由来要素を含む派生集合への update は、探査テーブルが作れない場合に pop 残余用の毒化経路へ落ちて要素相関を全損していた（dict 版 update は F14 で是正済み、集合版の未是正残余）。difference_update 等と同作法で、相関要素を含む形は候補世界ごとの和集合として書き戻す */ if (args.some((a) => this.setElemCorr(a)) || (this.setElemCorr(obj) && args.every((a) => isSet(a)))) { const pwU90 = this.setMethodPerWorld('|', obj, args, line); if (pwU90) { this.setCopyBackWorld(obj, pwU90); return NONE; } } const preAddU97 = obj.__set ? obj.__set.filter((x) => !isUnk(x) || x.__isPopVal) : []; const preCoverU97 = clonePopCover(obj.__popCover); const hadCwU97 = !!obj.__cw; let poisonedU = false; const unkAdds97 = []; for (const a of args) { /* バッチ78（HASH-FUNC F3-03 是正）：候補への update で未確定化した後は、残りの要素・引数についても値ベース再追加のカバー記録だけは最後まで行う（従来は未確定化した時点で打ち切り、残りの値のカバーが欠落して所属判定が過少確定していた） */ if (poisonedU) { const seqP = this.iterableChecked(a, line, true); if (seqP) for (const x of seqP) if (!isUnk(x)) this.popCoverAdd(obj, x, line); continue; } /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合、set オペランドは set_merge 合成（setMergeTables）、その他のオペランドは探査テーブルへの逐次 add で __eq__ を数える。従来の等値走査は衝突時に乖離した（実測：set.update（list オペランド、G05-R32-04）で実4／従来8、set オペランドでも実5／従来8） */ const taintedU = !!obj.__popCands || !!(obj.__popGone && obj.__popGone.length); if (!taintedU && isSet(a)) { const ltU = this.setProbeOf(obj), rtU = this.setProbeOf(a); if (ltU && rtU) { const merged = this.setMergeTables(ltU, rtU, line, true); obj.__set.length = 0; for (const x of merged.slotOrder()) obj.__set.push(x); obj.__ptbl = merged; /* バッチ76：マージ後の実テーブルを保持 */ continue; } } if (!taintedU && !isSet(a)) { /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは変換＋set_merge で合成する（union と同機構。実測ペアログで逐次 add との歩行差を確認） */ if (isDict(a) && !a.__instance && !a.__ucls) { const ltUp = this.setProbeOf(obj); const mergedUp = ltUp ? this.mergeDictEntries(ltUp, a, line) : null; if (mergedUp) { obj.__set.length = 0; for (const x of mergedUp.slotOrder()) obj.__set.push(x); obj.__ptbl = mergedUp; continue; } } let seqU = this.iterableChecked(a, line, true); if (seqU === null) seqU = relayElemsOf(a); if (seqU === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuseU = isDict(a) && !a.__instance && !a.__ucls; if (reuseU) this.harvestDictHashes(a); /* バッチ77（HASH-COUNT F2-02 是正）：dict キーの格納済みハッシュを種付けしないと探査が成立せず線形走査へ落ちて乖離した */ let simU = this.setProbeOf(obj); for (const x of seqU) { if (!reuseU) this.needHash(x, line); if (!isUnk(x) && simU) { const h = this.probeHashOf(x); if (h !== null) { if (simU.add(x, h, (sv) => this.eqByVal(sv, x, line))) obj.__set.push(x); continue; } simU = null; } if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } /* バッチ76：逐次 add で育った実テーブルを保持（途中で探査が崩れた場合は保持を破棄し、次回に再生へ落とす） */ if (simU) obj.__ptbl = simU; else delete obj.__ptbl; continue; } let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null && isSet(a)) seq = a.__set.slice(); /* バッチ97（F21-G04-03 是正）：未確定要素を含む set 引数は iterableChecked が要素列を返さないため、実要素列へフォールバックする（従来は seq=null で具体要素の追加まで巻き込んで毒化し、9 の確定存在が落ちていた） */ if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; const seq97 = seq.filter((x) => !isUnk(x) || x.__isPopVal).concat(seq.filter((x) => isUnk(x) && !x.__isPopVal)); for (const x of seq97) { if (isUnk(x) && !x.__isPopVal && typeof x.__hashKey !== 'string') { const pvU97 = []; this.cwCollectPvsDeep(x, pvU97, new Set(), 0); if (!pvU97.length) { unkAdds97.push(x); continue; } } if (poisonedU) { if (!isUnk(x)) this.popCoverAdd(obj, x, line); continue; } /* バッチ77（F2-01）：pop 戻り値の update は同一性で決定的に追加する */ if (isUnk(x) && x.__isPopVal) { if (!obj.__set.some(y => y === x)) obj.__set.push(x); if (obj.__popOut) { const oiU = obj.__popOut.indexOf(x); if (oiU >= 0) obj.__popOut.splice(oiU, 1); } continue; } if (!reuse) this.needHash(x, line); /* バッチ78（HASH-FUNC F3-03 是正）：具体状態の update でも値ベース再追加をカバーへ記録する（従来は add 経路と taint 経路にしか接続がなく、update 経由の再追加で pop 戻り値の所属が False に過少確定していた） */ if (!isUnk(x)) this.popCoverAdd(obj, x, line); /* G04-R30-01：確定不在の要素は add と同じく決定的に追加できる（台帳から外す） */ if (!isUnk(x) && inGoneC(x)) { obj.__popGone.splice(obj.__popGone.findIndex(c => this.eqByVal(c, x, line)), 1); if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); continue; } /* G04-R28-02：update でも候補要素の追加は add と同じく要素数が確定しないため未確定化する */ if (!isUnk(x) && !setConcreteHas(x) && setPossiblyHas(x)) { poisonSet( 'pop 後の残余集合への追加で要素数が確定しない集合'); poisonedU = true; continue; } if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } } if (unkAdds97.length) { if (!poisonedU) { poisonSet( '書き換えられたかもしれない集合'); poisonedU = true; } if (obj.__popTaint) { for (const xu97 of unkAdds97) if (!obj.__popTaint.added.some((y) => y === xu97)) obj.__popTaint.added.push(xu97); } } /* バッチ97 自己検査是正：台帳の無い集合への update では台帳を捏造しない（既存台帳がある場合に限り未確定要素を added へ登録する）。捏造台帳は等値消費者が確定集合と誤読し T040 の等値を誤確定させたため撤回し、素の毒化（安全側）に留める */ /* バッチ97 自己検査是正：__cw 担体では __set の代表要素が元の要素オブジェクトと同一でないため台帳化すると同一性所属が壊れる（T052）。その形は従来どおり素の毒化に留める */ /* バッチ97（F21-G04-03 是正）：事前要素とカバーは毒化で消えるためループ前に捕捉する（T052 の x／9 所属喪失の自己検出是正） */ /* バッチ97（F21-G04-03 是正）：update 側も同作法で最小台帳を保持する */ /* バッチ97（F21-G04-03 是正）：素 UNK 要素の update は台帳の added へ未確定要素として登録する（popTaintDeterminedSet が未確定 added を見て確定集合化を止めるため、len・所属が世界依存のまま保たれる） */ this.step(line, '集合に要素を追加します → ' + reprVal(obj)); return NONE; }
+      case 'update': { /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：update（和集合の破壊形）も基数帰着へ接続する */ if ((args.length === 1 && (!isSet(args[0]) || this.setDeepIndet168(obj, args, line)) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) || (args.length === 1 && isSet(args[0]) && this.setCrossIndet181(obj, args, line))) { if (isSet(args[0])) this.setTaint168 = true; const scUU99 = this.setOpSymCardArg99(obj, args[0], '|', line); poisonSet( '書き換えられたかもしれない集合'); if (scUU99) obj.__symCard95 = scUU99; if (this.setCrossIndet181(obj, args, line) && obj.__popTaint) obj.__popTaint.maybeGone98 = (obj.__popTaint.maybeGone98 || []).concat(obj.__popTaint.cands); return NONE; } /* バッチ90（F15-G04-02 是正）：pop 由来要素を含む派生集合への update は、探査テーブルが作れない場合に pop 残余用の毒化経路へ落ちて要素相関を全損していた（dict 版 update は F14 で是正済み、集合版の未是正残余）。difference_update 等と同作法で、相関要素を含む形は候補世界ごとの和集合として書き戻す */ if (args.some((a) => this.setElemCorr(a)) || (this.setElemCorr(obj) && args.every((a) => isSet(a)))) { const pwU90 = this.setMethodPerWorld('|', obj, args, line); if (pwU90) { this.setCopyBackWorld(obj, pwU90); return NONE; } } const preAddU97 = obj.__set ? obj.__set.filter((x) => !isUnk(x) || x.__isPopVal) : []; const preCoverU97 = clonePopCover(obj.__popCover); const hadCwU97 = !!obj.__cw; let poisonedU = false; const unkAdds97 = []; for (const a of args) { /* バッチ78（HASH-FUNC F3-03 是正）：候補への update で未確定化した後は、残りの要素・引数についても値ベース再追加のカバー記録だけは最後まで行う（従来は未確定化した時点で打ち切り、残りの値のカバーが欠落して所属判定が過少確定していた） */ if (poisonedU) { const seqP = this.iterableChecked(a, line, true); if (seqP) for (const x of seqP) if (!isUnk(x)) this.popCoverAdd(obj, x, line); continue; } /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合、set オペランドは set_merge 合成（setMergeTables）、その他のオペランドは探査テーブルへの逐次 add で __eq__ を数える。従来の等値走査は衝突時に乖離した（実測：set.update（list オペランド、G05-R32-04）で実4／従来8、set オペランドでも実5／従来8） */ const taintedU = !!obj.__popCands || !!(obj.__popGone && obj.__popGone.length); if (!taintedU && isSet(a)) { const ltU = this.setProbeOf(obj), rtU = this.setProbeOf(a); if (ltU && rtU) { const merged = this.setMergeTables(ltU, rtU, line, true); obj.__set.length = 0; for (const x of merged.slotOrder()) obj.__set.push(x); obj.__ptbl = merged; /* バッチ76：マージ後の実テーブルを保持 */ continue; } } if (!taintedU && !isSet(a)) { /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは変換＋set_merge で合成する（union と同機構。実測ペアログで逐次 add との歩行差を確認） */ if (isDict(a) && !a.__instance && !a.__ucls) { const ltUp = this.setProbeOf(obj); const mergedUp = ltUp ? this.mergeDictEntries(ltUp, a, line) : null; if (mergedUp) { obj.__set.length = 0; for (const x of mergedUp.slotOrder()) obj.__set.push(x); obj.__ptbl = mergedUp; continue; } } let seqU = this.iterableChecked(a, line, true); if (seqU === null) seqU = relayElemsOf(a); if (seqU === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuseU = isDict(a) && !a.__instance && !a.__ucls; if (reuseU) this.harvestDictHashes(a); /* バッチ77（HASH-COUNT F2-02 是正）：dict キーの格納済みハッシュを種付けしないと探査が成立せず線形走査へ落ちて乖離した */ let simU = this.setProbeOf(obj); for (const x of seqU) { if (!reuseU) this.needHash(x, line); if (!isUnk(x) && simU) { const h = this.probeHashOf(x); if (h !== null) { if (simU.add(x, h, (sv) => this.eqByVal(sv, x, line))) obj.__set.push(x); continue; } simU = null; } if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } /* バッチ76：逐次 add で育った実テーブルを保持（途中で探査が崩れた場合は保持を破棄し、次回に再生へ落とす） */ if (simU) obj.__ptbl = simU; else delete obj.__ptbl; continue; } let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null && isSet(a)) seq = a.__set.slice(); /* バッチ97（F21-G04-03 是正）：未確定要素を含む set 引数は iterableChecked が要素列を返さないため、実要素列へフォールバックする（従来は seq=null で具体要素の追加まで巻き込んで毒化し、9 の確定存在が落ちていた） */ if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; const seq97 = seq.filter((x) => !isUnk(x) || x.__isPopVal).concat(seq.filter((x) => isUnk(x) && !x.__isPopVal)); for (const x of seq97) { if (isUnk(x) && !x.__isPopVal && typeof x.__hashKey !== 'string') { const pvU97 = []; this.cwCollectPvsDeep(x, pvU97, new Set(), 0); if (!pvU97.length) { unkAdds97.push(x); continue; } } if (poisonedU) { if (!isUnk(x)) this.popCoverAdd(obj, x, line); continue; } /* バッチ77（F2-01）：pop 戻り値の update は同一性で決定的に追加する */ if (isUnk(x) && x.__isPopVal) { if (!obj.__set.some(y => y === x)) obj.__set.push(x); if (obj.__popOut) { const oiU = obj.__popOut.indexOf(x); if (oiU >= 0) obj.__popOut.splice(oiU, 1); } continue; } if (!reuse) this.needHash(x, line); /* バッチ78（HASH-FUNC F3-03 是正）：具体状態の update でも値ベース再追加をカバーへ記録する（従来は add 経路と taint 経路にしか接続がなく、update 経由の再追加で pop 戻り値の所属が False に過少確定していた） */ if (!isUnk(x)) this.popCoverAdd(obj, x, line); /* G04-R30-01：確定不在の要素は add と同じく決定的に追加できる（台帳から外す） */ if (!isUnk(x) && inGoneC(x)) { obj.__popGone.splice(obj.__popGone.findIndex(c => this.eqByVal(c, x, line)), 1); if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); continue; } /* G04-R28-02：update でも候補要素の追加は add と同じく要素数が確定しないため未確定化する */ if (!isUnk(x) && !setConcreteHas(x) && setPossiblyHas(x)) { poisonSet( 'pop 後の残余集合への追加で要素数が確定しない集合'); poisonedU = true; continue; } if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } } if (unkAdds97.length) { if (!poisonedU) { poisonSet( '書き換えられたかもしれない集合'); poisonedU = true; } if (obj.__popTaint) { for (const xu97 of unkAdds97) if (!obj.__popTaint.added.some((y) => y === xu97)) obj.__popTaint.added.push(xu97); } } /* バッチ97 自己検査是正：台帳の無い集合への update では台帳を捏造しない（既存台帳がある場合に限り未確定要素を added へ登録する）。捏造台帳は等値消費者が確定集合と誤読し T040 の等値を誤確定させたため撤回し、素の毒化（安全側）に留める */ /* バッチ97 自己検査是正：__cw 担体では __set の代表要素が元の要素オブジェクトと同一でないため台帳化すると同一性所属が壊れる（T052）。その形は従来どおり素の毒化に留める */ /* バッチ97（F21-G04-03 是正）：事前要素とカバーは毒化で消えるためループ前に捕捉する（T052 の x／9 所属喪失の自己検出是正） */ /* バッチ97（F21-G04-03 是正）：update 側も同作法で最小台帳を保持する */ /* バッチ97（F21-G04-03 是正）：素 UNK 要素の update は台帳の added へ未確定要素として登録する（popTaintDeterminedSet が未確定 added を見て確定集合化を止めるため、len・所属が世界依存のまま保たれる） */ this.step(line, '集合に要素を追加します → ' + reprVal(obj)); return NONE; }
       case 'clear': if (args.length) arityErr('0 個'); obj.__set.length = 0; delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合を空にします'); return NONE;
-      case 'pop': { if (args.length) arityErr('0 個'); /* バッチ89 フィニッシャー（F14-G04-04 是正補完）：相関集合の pop で世界により空／非空が割れる形は KeyError 世界が存在するため、代表要素列の長さで分岐する具体値経路へ進めない。対象を未確定化して戻り値も未確定にする（cwSetMethod 側の混合形是正と同作法。従来はエラー世界が欠落したまま後続の所属・len が具体値に確定していた） */ { const cwP89 = this.getCw(obj, line); if (cwP89 && cwP89.pvs.length) { let e89 = false, n89 = false; for (const poss of cwP89.worlds) for (const w of poss) { if (w.length) n89 = true; else e89 = true; } if (e89 && n89) { for (const k of ['__cw', '__popDiff', '__popCands', '__popGone', '__ptbl', '__popCover', '__popEqAssume', '__popTaint', '__popOut', '__popPops', '__popInAssume', '__popDiffSrc']) delete obj[k]; obj.__unk = true; obj.desc = '実行時に決まる集合'; return UNK('取り出した要素'); } if (e89 && !n89) this.err(line, 'KeyError', '空の集合から pop() はできません', ''); } } if (!obj.__set.length) this.err(line, 'KeyError', '空の集合から pop() はできません', ''); /* UC-PYENGINE-R22-01 裁定・是正（バッチ65）：要素が1つだけの場合は取り出す要素が一意に決まり、残りも空集合で確定する。宣言モデル（A-14）の「実行時に決まる」は順序依存の結果のためのもので、順序に依存しない決定的な場合まで未知化するのは過剰として欠陥化し是正した。2要素以上は従来どおり未知表示（どの要素が取り出されるかは実行順序に依存する）。 */ if (obj.__set.length === 1) { /* バッチ86（F11 PY-10 是正）：pop 台帳を持つ集合の最後の1要素（プレースホルダ）は、先行 pop 戻り値との合同相関（割当て軸の同一供給源・相異制約）で値が決まるため、素のプレースホルダではなく pop 戻り値として発行する。従来は注記なしで返り、3連続 pop の合同消費者（a+b+c 等）が全て未確定に落ちていた */ if (isUnk(obj.__set[0]) && obj.__popCands && obj.__popCands.length) { const pool = obj.__popCands.filter((y) => !isUnk(y)); if (pool.length) { const pvL = UNK('取り出した要素'); pvL.__isPopVal = true; pvL.__popValCands = pool.slice(); pvL.__popSrc = obj; pvL.__popSrcCands = pool.slice(); obj.__set.length = 0; obj.__popOut = [...(obj.__popOut || []), pvL]; delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合から最後の要素を取り出して消します（残りは空集合です）'); return pvL; } } const v = obj.__set.pop(); /* バッチ86（G04-F11-PY4 是正）：残余プレースホルダを取り出す場合（3連続 pop の最後等）は、先行 pop 戻り値の割当てごとに「残りの候補」として相関を付けて返す（従来は無相関のプレースホルダで、後段の ^= {x} 等の不変量が解決されなかった）。ただし A1 の PY-10 発行分岐が発火しなかった場合に限る */ if (isUnk(v) && !v.__isPopVal && obj.__popOut && obj.__popOut.length && obj.__popCands && obj.__popCands.length) { const prevPvs = obj.__popOut.slice(); const asgsR = this.cwAssignments(prevPvs, line); if (asgsR) { const valsR = []; let okR = true; for (const ja of asgsR) { const taken = prevPvs.map((pv) => ja.get(pv)); const rem = obj.__popCands.filter((c) => !isUnk(c) && !taken.some((t) => this.eqByVal(t, c, line) === true)); if (rem.length !== 1) { okR = false; break; } valsR.push([rem[0]]); } if (okR) { delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合から要素を取り出して消します'); const encR = this.makeCwScalar(prevPvs, valsR, line); return encR === null || encR === undefined ? v : encR; } } } delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合から ' + reprVal(v) + ' を取り出して消します'); return v; } /* バッチ75（PYENGINE-HASH-R32-07）：汚染中の pop の回数を数える（二重 pop 後の remove の確定表示是正で使う。pop の選択モデル自体は UC-PYENGINE-R23-01 の保持どおり変更しない） */ obj.__popPops = (obj.__popPops || 0) + 1; /* 2要素以上では取り出される要素自体は決まらないが、残りの要素数 （len）は決定的である。集合全体を未確定化（poison）すると len まで 未知化する過剰があったため、残りを未知要素で置き換えて要素数を 保持する（中身の同一性は主張しない）。 */ /* G04-R28-02 是正（修正バッチ71）：残余の候補（pop 前に存在し得た 要素＝具体要素＋前回の候補）を __popCands に保持し、後続の add／ remove／discard／update／所属判定が候補を「不在と確定」しない ようにする（候補の保持自体は未知値モデルの拡張ではなく、pop 残余の候補集合の記録に限る）。 */ const restN = obj.__set.length - 1; let candsNow = obj.__set.filter(x => !isUnk(x)); /* バッチ88（G04 A-3 是正）：残余集合（プレースホルダ＋台帳）への add 直後の pop では、候補が具体要素だけに絞られ pop 戻り値が過確定していた（add(4) 後の pop が常に 4 になる）。今回の pop の候補は「具体要素 ∪ 台帳に残る候補（確定不在を除く）」であり、先行 pop との相異は同一供給源の割当て制約が担う */ if (obj.__popCands) { const goneP = obj.__popGone || []; const extraP = obj.__popCands.filter(c => !isUnk(c) && !goneP.some(g => this.eqByVal(g, c, line) === true) && !candsNow.some(y => this.eqByVal(y, c, line) === true)); if (extraP.length) candsNow = [...candsNow, ...extraP]; } obj.__popCands = obj.__popCands ? [...obj.__popCands, ...candsNow.filter(c => !obj.__popCands.some(y => this.eqByVal(y, c, line) === true))] : candsNow; if (!obj.__popGone) obj.__popGone = []; obj.__set.length = 0; for (let i = 0; i < restN; i++) obj.__set.push(UNK('残りの要素')); /* バッチ77（F2-01）：戻り値に同一性マーカーを付け、集合側の確定不在台帳（__popOut）へ登録する */ const poppedV = UNK('取り出した要素'); poppedV.__isPopVal = true; poppedV.__popValCands = candsNow.slice(); /* バッチ80（F5-XFUNC-CFN-03 是正）：二重 pop の同一性判定のため出自（供給源オブジェクトと候補プール全体。2回目の pop では candsNow が空になるため累積候補を使う）も併記する */ poppedV.__popSrc = obj; poppedV.__popSrcCands = (obj.__popCands && obj.__popCands.length ? obj.__popCands : candsNow).slice(); obj.__popOut = [...(obj.__popOut || []), poppedV]; return poppedV; }
-      case 'intersection_update': { /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：破壊的更新も非破壊形と同じ基数帰着へ接続する。未確定要素対を含む形は等値フィルタで確定させず、毒化した上で帰着注記（__symCard95）を保持する（帰着できない形は注記なしの毒化＝安全な未確定） */ if (args.length === 1 && (args.length === 1 ? !isSet(args[0]) : true) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) { const scIU99 = this.setOpSymCardArg99(obj, args[0], '&', line); poisonSet( '書き換えられたかもしれない集合'); if (scIU99) obj.__symCard95 = scIU99; return NONE; } /* バッチ86（G04-F11-PY3 兄弟面）：引数側に相関要素を含む場合は候補世界ごとに評価して書き戻す */ if (args.some((a) => this.setElemCorr(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a) && relayElemsOf(a).some((e) => this.keyHasCorr(e, 0)))) || (this.setElemCorr(obj) && args.every((a) => isSet(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a))))) { const pwIU = this.setMethodPerWorld('&', obj, args, line); if (pwIU) { this.setCopyBackWorld(obj, pwIU); return NONE; } } for (const a of args) { /* UC-PYENGINE-HASH-R31-02 是正（バッチ74）：pop 残余（プレースホルダ＋候補）への intersection_update は、候補の残存が引数で一様に決まる場合だけ確定できる。全候補が引数に残る場合はプレースホルダを保持して要素数を確定させ（従来はプレースホルダが一律に落ち、到達不能な len 0 等を確定表示していた）、一部だけ残る場合は残存数が確定しないため未確定化し、落ちた候補は確定不在として台帳へ記録する。全候補が落ちる場合は従来経路（プレースホルダも落ちて確定）へ進む */ if (obj.__popCands && obj.__set.some(isUnk)) { const candsC = obj.__popCands.filter(x => !isUnk(x)); if (candsC.length) { const seqP = this._iterableRawOrderFree(a, line); if (seqP === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const inSeqP = (x) => seqP.some(y => !isUnk(y) && this.eqByVal(x, y, line)); const candIn = candsC.filter(inSeqP), candOut = candsC.filter(x => !inSeqP(x)); const chargeP = () => { if (!isSet(a)) for (let i = 0; i < seqP.length; i++) { if (!isUnk(seqP[i])) { this._chargeIterElem(a, seqP, i, line); this.needHash(seqP[i], line); } } }; if (candIn.length && candOut.length) { chargeP(); for (const x of candOut) pushGone(x); /* G04-R32-04 是正（バッチ75）：pop 汚染後に update 等で具体的に追加された要素も、引数に残らないものは確定不在になる。従来は未確定化の際に added として残り、後続の remove が虚偽の成功を返していた。残る具体要素だけを added として引き継ぎ、落ちる具体要素は確定不在の台帳へ移す */ const concreteNow = obj.__set.filter(x => !isUnk(x)); for (const x of concreteNow) { if (!inSeqP(x)) pushGone(x); } obj.__popTaint = { added: concreteNow.filter(x => inSeqP(x)) }; poisonSet( 'pop 後の残余集合への intersection_update で要素数が確定しない集合'); /* バッチ78（HASH-FUNC F3-03 是正）：カバーも引数に残る値だけへ絞る */ this.popCoverFilterVals(obj, v => inSeqP(v)); this.popCoverPrune(obj); return NONE; } if (!candOut.length) { chargeP(); const keptP = obj.__set.filter(x => isUnk(x) || inSeqP(x)); obj.__set.length = 0; for (const x of keptP) obj.__set.push(x); continue; } for (const x of candOut) pushGone(x); } } if (isSet(a)) { /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合は set_intersection の探査合成（小さい側を反復し大きい側を探査、ヒットを結果へ add）で数える。従来の等値走査は衝突時に乖離した（実測：実6／従来5） */ const prI = (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) ? this.setBinopProbe('&', obj, a, line) : null; if (prI) { obj.__set.length = 0; for (const x of prI) obj.__set.push(x); delete obj.__ptbl; /* バッチ76：結果テーブルは別合成のため保持を破棄（次回に再生） */ continue; } const seqS = this._iterableRawOrderFree(a, line); if (seqS === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const kept = obj.__set.filter(x => seqS.some(y => this.eqByVal(x, y, line))); obj.__set.length = 0; for (const x of kept) obj.__set.push(x); continue; } /* PYENGINE-R27-01 是正（バッチ70）：実 CPython の set_intersection の汎用経路（issubset もこの合成）で数える。相手の要素ごとに反復課金＋ハッシュ1回、self に含まれる要素だけを結果へ入れ、結果が self の要素数に達したら打ち切る（平 dict 供給源でも要素ごとに1回。空の self でも打ち切らず全要素を反復する） */ const seq = this._iterableRawOrderFree(a, line); if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const kept = []; /* バッチ76 G05-F1-09 是正：汎用経路の self 所属判定も実 CPython どおり探査引きにする（従来の等値走査は衝突時に乖離。実測：{C1,C2}.intersection_update([C2,C9]) で実6／従来5）。探査テーブルが作れない場合は従来の走査へ */ const tblIU = this.setProbeOf(obj); /* バッチ77（GF2-G04-01 是正）：重複排除を結果テーブルへの探査 add で行う。従来の kept 線形走査は要素ごとに余分な __eq__ を発火させ、self の全要素がヒットする形で過大になった（実測：{K1..K4}.intersection_update([K1..K5,K9]) で実 e4／従来 e10） */ const resIU = new SetProbe(); for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(a, seq, i, line); this.needHash(y, line); const inSelfIU = tblIU ? (this.setProbeContains(tblIU, y, line) ?? obj.__set.some(x => this.eqByVal(x, y, line))) : obj.__set.some(x => this.eqByVal(x, y, line)); if (inSelfIU) { const hIU = this.probeHashOf(y); let addedIU; if (hIU !== null && !isUnk(y)) addedIU = resIU.add(y, hIU, (sv) => this.eqByVal(sv, y, line)); else addedIU = !kept.some(z => this.eqByVal(z, y, line)); if (addedIU) { kept.push(y); if (kept.length >= obj.__set.length) break; } } } obj.__set.length = 0; for (const x of kept) obj.__set.push(x); } return NONE; }
-      case 'difference_update': { /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：intersection_update と同作法で基数帰着へ接続する */ if (args.length === 1 && (args.length === 1 ? !isSet(args[0]) : true) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) { const scDU99 = this.setOpSymCardArg99(obj, args[0], '-', line); poisonSet( '書き換えられたかもしれない集合'); if (scDU99) obj.__symCard95 = scDU99; return NONE; } /* バッチ86（G04-F11-PY3 是正）：引数側に相関要素を含む場合は候補世界ごとに評価して書き戻す（discard 経路と後段の相関保持を揃える） */ if (args.some((a) => this.setElemCorr(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a) && relayElemsOf(a).some((e) => this.keyHasCorr(e, 0)))) || (this.setElemCorr(obj) && args.every((a) => isSet(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a))))) { const pwD = this.setMethodPerWorld('-', obj, args, line); if (pwD) { this.setCopyBackWorld(obj, pwD); return NONE; } } /* G04-R32-01 補完（バッチ75）：候補に触れる場合は、最初に候補へ触れた時点で未確定化して打ち切る従来処理では、引数の残りの要素（候補・具体追加要素）の台帳処理が届かず、後続の remove が虚偽の成功になることがあった。汚染中の集合では先に全引数を走査して台帳を完成させてから未確定化する（走査は課金しない生の要素列で行い、未確定化しない場合は従来経路が課金する） */ if (obj.__popCands) { const seqsPre = []; let preOk = true; for (const a of args) { const sp = this._iterableRawOrderFree(a, line); if (sp === null) { preOk = false; break; } seqsPre.push([a, sp]); } if (preOk) { let touchedPre = false; const touchedVals = []; for (const [a, sp] of seqsPre) { for (const x of sp) { if (isUnk(x)) continue; const ai = obj.__set.findIndex(y => !isUnk(y) && this.eqByVal(y, x, line)); if (ai >= 0) { obj.__set.splice(ai, 1); pushGone(x); touchedVals.push(x); continue; } if (setPossiblyHas(x)) { pushGone(x); touchedPre = true; touchedVals.push(x); } } } if (touchedPre) { for (const [a, sp] of seqsPre) { if (!isSet(a)) for (let i = 0; i < sp.length; i++) { if (!isUnk(sp[i])) { this._chargeIterElem(a, sp, i, line); this.needHash(sp[i], line); } } } poisonSet( 'pop 後の残余集合への difference_update で結果が確定しない集合'); /* バッチ78（HASH-FUNC F3-04(a) 是正）：difference で除去された値のカバーは剪定する */ for (const x of touchedVals) this.popCoverDropVals(obj, [x], line); return NONE; } } } for (const a of args) { /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合、set オペランドは左テーブルの複写へ相手をスロット順に探査 discard、その他のオペランドは探査テーブルへの逐次 discard で __eq__ を数える。従来の等値走査フィルタは衝突時に乖離した（実測：set オペランドで実5／従来15） */ const taintedD = !!obj.__popCands || !!(obj.__popGone && obj.__popGone.length); if (!taintedD && isSet(a)) { const ltDf = this.setProbeOf(obj), rtDf = this.setProbeOf(a); if (ltDf && rtDf) { const simDf = ltDf.clone(); const removedDf = []; for (const y of rtDf.slotOrder()) { const f = this.setProbeDiscardFind(simDf, y, line); if (f !== false && f !== undefined) removedDf.push(f); } const keptDf = obj.__set.filter(x => !removedDf.includes(x)); obj.__set.length = 0; for (const x of keptDf) obj.__set.push(x); obj.__ptbl = simDf; /* バッチ76：discard 歩行後の実テーブル（ダミー込み）を保持 */ continue; } } if (!taintedD && !isSet(a)) { let seqD = this.iterableChecked(a, line, true); if (seqD === null) seqD = relayElemsOf(a); if (seqD === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuseD = isDict(a) && !a.__instance && !a.__ucls; let simD = this.setProbeOf(obj); const removedD = []; for (const x of seqD) { /* バッチ77（HASH-COUNT F2-02 是正）：set_difference_update は dict オペランドでもキーごとに __hash__ を再計算する（difference の高速路とは異なる。実測：{C1,C2}.difference_update({C1:1}) で実 n2／従来 n1） */ this.needHash(x, line); if (!isUnk(x) && simD) { const f = this.setProbeDiscardFind(simD, x, line); if (f !== undefined) { if (f !== false) removedD.push(f); continue; } simD = null; } if (!isUnk(x)) { const fx = obj.__set.find(y => this.eqByVal(x, y, line)); if (fx !== undefined) removedD.push(fx); } } const keptD = obj.__set.filter(x => !removedD.includes(x)); obj.__set.length = 0; for (const x of keptD) obj.__set.push(x); /* バッチ76：discard 歩行後の実テーブルを保持（崩れた場合は破棄） */ if (simD) obj.__ptbl = simD; else delete obj.__ptbl; continue; } let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; if (!reuse) for (const x of seq) this.needHash(x, line); /* G04-R30-01：候補に触れる difference_update は、触れた候補を確定不在として台帳へ記録する（discard と同じ作法で未確定化し、後続の remove を実物どおり KeyError にする） */ for (const x of seq) { if (!isUnk(x) && !setConcreteHas(x) && setPossiblyHas(x)) { pushGone(x); poisonSet( 'pop 後の残余集合への difference_update で結果が確定しない集合'); return NONE; } } const kept = obj.__set.filter(x => !seq.some(y => this.eqByVal(x, y, line))); const removed = obj.__set.filter(x => !isUnk(x) && seq.some(y => this.eqByVal(x, y, line))); obj.__set.length = 0; for (const x of kept) obj.__set.push(x); for (const x of removed) pushGone(x); } return NONE; }
-      case 'symmetric_difference_update': { if (args.length !== 1) arityErr('1 個必要'); /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：同上（'^' 帰着） */ if ((args.length === 1 ? !isSet(args[0]) : true) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) { const scXU99 = this.setOpSymCardArg99(obj, args[0], '^', line); poisonSet( '書き換えられたかもしれない集合'); if (scXU99) obj.__symCard95 = scXU99; return NONE; } /* バッチ86（G04-F11-PY4 是正）：引数側に相関要素を含む場合は候補世界ごとにトグルして書き戻す */ if (this.setElemCorr(args[0]) || this.setElemCorr(obj) || (isUnk(args[0]) && args[0].__relayKind === 'set' && relayElemsOf(args[0]) && relayElemsOf(args[0]).some((e) => this.keyHasCorr(e, 0)))) { const pwX = this.setMethodPerWorld('^', obj, args, line); if (pwX) { this.setCopyBackWorld(obj, pwX); return NONE; } } /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無く set オペランドの場合は ^= と同じ探査合成（setIxorProbe：左テーブルへ相手をスロット順に toggle）で数える。従来の等値走査合成は衝突時に乖離した（実測：実8／従来22） */ if (isSet(args[0]) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const prX = this.setIxorProbe(obj, args[0], line); if (prX) { obj.__set.length = 0; for (const x of prX) obj.__set.push(x); delete obj.__ptbl; /* バッチ76：同上 */ return NONE; } } let seq = this.iterableChecked(args[0], line, true); if (seq === null) seq = relayElemsOf(args[0]); if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } /* PYENGINE-HASH-R32-06 是正（バッチ75）：汚染中の集合では、候補に触れた時点で未確定化して打ち切ると、引数の残りの要素（元要素と混在する新規要素など）の台帳処理が届かず、トグルで追加される要素の確定存在が落ちて後続の remove が虚偽の確定 KeyError になっていた。全要素のトグルを台帳へ反映し終えてから未確定化する。候補→確定不在、確定不在→追加、具体追加済み→確定不在、それ以外→追加（メソッド形の裁定はバッチ74のまま） */ if (obj.__popCands) { let touchedC = false; const pendingAdd = []; const candToggled = []; const concToggled = []; const reuseC = isSet(args[0]) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls); for (const x of seq) { if (isUnk(x)) continue; if (inGoneC(x)) { obj.__popGone.splice(obj.__popGone.findIndex(c => this.eqByVal(c, x, line)), 1); pendingAdd.push(x); continue; } const aiC = obj.__set.findIndex(y => !isUnk(y) && this.eqByVal(y, x, line)); if (aiC >= 0) { obj.__set.splice(aiC, 1); pushGone(x); concToggled.push(x); continue; } if (setPossiblyHas(x)) { pushGone(x); touchedC = true; candToggled.push(x); continue; } pendingAdd.push(x); } if (touchedC) { for (const x of pendingAdd) { if (!reuseC) this.needHash(x, line); } const addedNow = obj.__set.filter(y => !isUnk(y)); obj.__popTaint = { added: [...addedNow, ...pendingAdd.filter(x => !addedNow.some(y => this.eqByVal(x, y, line)))] }; poisonSet( 'pop 後の残余集合への symmetric_difference_update で結果が確定しない集合'); /* バッチ78（HASH-FUNC F3-03 是正）：候補だけの値のトグルは pop 分岐でのみ出現するためカバーへ加え、具体的に存在した値のトグルはカバーから落とす */ for (const x of candToggled) this.popCoverAdd(obj, x, line); for (const x of concToggled) this.popCoverDropVals(obj, [x], line); return NONE; } for (const x of pendingAdd) { if (!reuseC) this.needHash(x, line); if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } return NONE; } /* G04-R31-02 是正（バッチ74）：pop 残余の候補が引数に含まれるとき、その要素はトグルで消える側であり、残っていた／pop で取り出されていたのどちらの分岐でも更新後は不在が確定する。difference_update と同じく確定不在として台帳へ記録し、集合全体は未確定化する（従来はプレースホルダと一致せず「追加」側へ入り具体要素として残るため、後続の remove が虚偽の成功を返していた）。確定不在（台帳）の要素は逆にトグルで存在側へ戻るため、台帳から外して通常の追加として処理する */ /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range／平 dict）の形は、実 CPython では自テーブルへの逐次 toggle（discard 歩行＋失敗時 add）で合成される（dict はキー順に直接、それ以外は集合へ変換してからスロット順。__hash__ は要素ごとに1回で、dict はキー再利用）。従来は等値走査合成で __eq__／__hash__ ともに乖離した（検証ラウンド検出：計数 n もずれる）。成立しない形は従来経路へ落とす */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length) && (isList(args[0]) || isTuple(args[0]) || (args[0] && args[0].__range) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) || (args[0] && args[0].__iter && args[0].kind === 'generator'))) { let okX = true; for (const x of seq) if (isUnk(x)) { okX = false; break; } const reuseX = isDict(args[0]); if (reuseX) this.harvestDictHashes(args[0]); if (okX && !reuseX) for (const x of seq) { this.needHash(x, line); if (this.probeHashOf(x) === null) { okX = false; break; } } if (okX && reuseX) for (const x of seq) if (this.probeHashOf(x) === null) { okX = false; break; } const simX = okX ? this.setProbeOf(obj) : null; if (simX) { /* 実 CPython の symmetric_difference_update は、非 set オペランドのうち dict はキー順に直接 toggle するが、それ以外は一旦集合へ変換（変換の add 歩行も数える）してから変換先のスロット順に toggle する（実 CPython 3.12.3 の __eq__ ログで分解確認） */ if (reuseX) { for (const x of seq) { const h = this.probeHashOf(x); if (!simX.discard(x, h, (sv) => this.eqByVal(sv, x, line))) simX.add(x, h, (sv) => this.eqByVal(sv, x, line)); } } else { const tmpT = new SetProbe(); for (const x of seq) tmpT.add(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line)); for (const x of tmpT.slotOrder()) { const h = this.probeHashOf(x); if (!simX.discard(x, h, (sv) => this.eqByVal(sv, x, line))) simX.add(x, h, (sv) => this.eqByVal(sv, x, line)); } } obj.__set.length = 0; for (const v of simX.slotOrder()) obj.__set.push(v); obj.__ptbl = simX; return NONE; } } for (const x of seq) { if (!isUnk(x) && !setConcreteHas(x) && setPossiblyHas(x) && !inGoneC(x)) { pushGone(x); poisonSet( 'pop 後の残余集合への symmetric_difference_update で結果が確定しない集合'); return NONE; } } for (const x of seq) { if (!isUnk(x) && inGoneC(x)) obj.__popGone.splice(obj.__popGone.findIndex(c => this.eqByVal(c, x, line)), 1); } const kept = obj.__set.filter(x => !seq.some(y => this.eqByVal(x, y, line))); const add = seq.filter(x => !obj.__set.some(y => this.eqByVal(x, y, line))); const removedC = obj.__set.filter(x => !isUnk(x) && seq.some(y => this.eqByVal(x, y, line))); obj.__set.length = 0; for (const x of kept) obj.__set.push(x); const reuse = isSet(args[0]) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) /* PYENGINE-R26-01 是正（バッチ69） */; for (const x of add) { if (!reuse) this.needHash(x, line); if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } for (const x of removedC) pushGone(x); return NONE; }
-      case 'union': { if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line)) { /* バッチ95（R33-09 是正）：未確定化の原因が単一原子への基数帰着だけなら、合成後の要素列で帰着を導出し結果へ注記する（len 消費者が原子比較として相関を保持できるように） */ if (args.length && args.every((a) => isSet(a) || isList(a) || isTuple(a))) { /* バッチ99 A1（CP0-5／F23-HASH-01 是正）：list／tuple 引数の要素も合成要素列へ含める（従来は set 引数だけが対象だった） */ const merged95 = obj.__set.slice(); for (const a of args) { const elems95 = isSet(a) ? a.__set : (this.iterableChecked(a, line, true) || relayElemsOf(a) || []); for (const x of elems95) if (!merged95.some((y) => this.eqByVal(x, y, line) === true)) merged95.push(x); } const symC95 = this.setCardSym95(SET(merged95), line); if (symC95) { const uU95 = UNK(); uU95.__symCard95 = symC95; return uU95; } } return UNK(); } /* バッチ91（CP0-5／C07g-unioncopy 是正）：pop 台帳つき集合の union() は二項演算子形と同じ世界別合成（setBinopCw91）へ先に接続し、後段の pop が台帳の相関を辿れる結果にする。対象外・未確定化する場合は従来経路へ委ねる */ if (args.length && (obj.__popCands || args.some((a) => isSet(a) && a.__popCands)) && args.every((a) => isSet(a))) { let accU91 = obj; let okU91 = true; for (const a of args) { const m = this.setBinopCw91(accU91, a, line); if (m === undefined || isUnk(m)) { okU91 = false; break; } accU91 = m; } if (okU91) return accU91; } { const pwU = this.setMethodPerWorld('|', obj, args, line); if (pwU) return pwU; } /* バッチ76 fin-py-5 裁定：引数なしの union() は実 CPython では set_copy そのものであり、複写モデル（setCopyOfTable）のテーブルを引き継ぐ（従来は汎用経路へ落ち __ptbl が付かず、後続の探査歩行が再生テーブルで乖離した。実測：ダミー有り used3 形の hit で実 e1／従来 e3） */ if (!args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const cpU0 = isFrozenSet(obj) ? FROZENSET(obj.__set.slice()) : SET(obj.__set.slice()); const ctU0 = this.setCopyTable(obj); if (ctU0) { cpU0.__ptbl = ctU0; return cpU0; } } /* PYENGINE-HASH-R32-05 是正（バッチ75）：全引数が set で pop 汚染が無い場合は set_merge 合成（'|' と同一）で数える。テーブルは課金前に全て作り、成立しない形は従来経路へ落とす */ if (args.length && args.every(a => isSet(a)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { let accT = this.setCopyTable(obj); const tabs = []; let okT = !!accT; if (okT) for (const a of args) { const t = this.setProbeOf(a); if (!t) { okT = false; break; } tabs.push(t); } if (okT) { for (const t of tabs) accT = this.setMergeTables(accT, t, line); const resU = isFrozenSet(obj) ? FROZENSET(accT.slotOrder()) : SET(accT.slotOrder()); resU.__ptbl = accT; /* バッチ76：マージ後の実テーブルを引き継ぐ */ return resU; } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range）を含む形は、実 CPython では clean copy への逐次 add（set オペランドは逐次 merge）で合成される。従来は等値走査で数えていたため、ダミーを含む集合や衝突形で __eq__ 回数が乖離した（検証ラウンド検出：C／H 形状群）。対象は反復課金が要素列の再取得で変わらない list／tuple／range に限り、成立しない形は従来経路へ落とす */ if (args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.every(a => isSet(a) || isList(a) || isTuple(a) || (a && a.__range) || (isDict(a) && !a.__instance && !a.__ucls) || (a && a.__iter && a.kind === 'generator'))) { const seqsP = []; let okP = true; for (const a of args) { if (isSet(a)) { seqsP.push(null); continue; } const s = this.iterableChecked(a, line, true); if (s === null) { okP = false; break; } seqsP.push(s); } let sim = okP ? this.setCopyTable(obj) : null; /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは実 CPython の set_update 高速路どおり格納済みハッシュを再利用する（キーごとに harvest してから探査する）。gen オペランドは要素ごとに __hash__ を数える */ if (sim) for (const a of args) if (isDict(a) && !a.__instance && !a.__ucls) this.harvestDictHashes(a); const tabsP = []; if (sim) for (const a of args) { if (!isSet(a)) continue; const t = this.setProbeOf(a); if (!t) { sim = null; break; } tabsP.push(t); } /* ハッシュは実物どおり要素ごとに1回だけ先に数える（needHash でメモ化されて初めて probeHashOf が引ける。新規インスタンス要素は未メモ化だと探査不可に見えるため、検証は課金の後に行う） */ if (sim) for (const s of seqsP) { if (!s) continue; for (const x of s) if (isUnk(x)) { sim = null; break; } if (!sim) break; } if (sim) for (let si = 0; si < seqsP.length; si++) { const s = seqsP[si]; if (!s) continue; const reuseSi = isDict(args[si]) && !args[si].__instance && !args[si].__ucls; for (const x of s) { if (!reuseSi) this.needHash(x, line); if (this.probeHashOf(x) === null) { sim = null; break; } } if (!sim) break; } if (sim) { let ti = 0; for (let i = 0; i < args.length; i++) { if (isSet(args[i])) { sim = this.setMergeTables(sim, tabsP[ti++], line); continue; } /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは変換（dictToSetTable）＋set_merge で合成する。逐次 add ではマージ前の事前リサイズが届かず乖離した（実測ペアログ：union({C2:1,C9:1}) で変換1回＋マージ歩行2回・3回） */ if (isDict(args[i]) && !args[i].__instance && !args[i].__ucls) { const mgU = this.mergeDictEntries(sim, args[i], line); if (!mgU) { sim = null; break; } sim = mgU; continue; } for (const x of seqsP[i]) sim.add(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line)); } if (sim) { const resP = isFrozenSet(obj) ? FROZENSET(sim.slotOrder()) : SET(sim.slotOrder()); resP.__ptbl = sim; return resP; } } } const out = obj.__set.slice(); const seqsU = []; for (const a of args) { let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null) return UNK(); seqsU.push(seq); const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; for (const x of seq) { if (!reuse) this.needHash(x, line); if (!out.some(y => this.eqByVal(x, y, line))) out.push(x); } } /* バッチ75：pop 台帳を結果へ引き継ぐ */ const trU = popLedgerTransfer(out, seqsU, 'union'); if (trU) return trU; return isFrozenSet(obj) ? FROZENSET(out) : SET(out); }
-      case 'intersection': { if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line)) { /* バッチ97（F21-HC-CORE-02 是正）：単一原子への基数帰着だけが原因なら帰着注記つきで返す */ if (args.length === 1 && isSet(args[0])) { const scI97 = this.setOpSymCard97(obj, args[0], '&', line); if (scI97) { const uI97 = UNK(); uI97.__symCard95 = scI97; return uI97; } } /* バッチ98 A1（F22-HK-03 是正）：list／tuple 引数形も、要素列を一時集合化して同じ基数帰着へ接続する（従来は set 引数だけが対象で、{(u, 1)}.intersection([(5, 1)]) の len が標識と独立に分岐していた） */ if (args.length === 1 && (isList(args[0]) || isTuple(args[0]))) { const seqI98 = this.iterableChecked(args[0], line, true) || relayElemsOf(args[0]); if (seqI98) { const tmpI98 = []; for (const x98 of seqI98) if (!tmpI98.some((y98) => this.eqByVal(y98, x98, line) === true)) tmpI98.push(x98); const scI98 = this.setOpSymCard97(obj, SET(tmpI98), '&', line); if (scI98) { const uI98 = UNK(); uI98.__symCard95 = scI98; return uI98; } } } return UNK(); } { const pwI = this.setMethodPerWorld('&', obj, args, line); if (pwI) return pwI; } /* バッチ77（HASH-COUNT 行列 A-ret-intersection 是正）：set オペランド形は二項 & と同じ set_intersection 探査合成（setBinopProbe）で数える。従来はメソッド形だけ格納順の等値フィルタに落ち、衝突形で __eq__ が乖離した（実測：{C1,C2,C3}.intersection({C9}) で実 e4／従来 e3）。複数引数は結果を次の self として繰り返す */ if (args.length && args.every(a => isSet(a)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { let curSetI = obj, elemsI = null, tblI = null, okI = true; for (const a of args) { const pr = this.setBinopProbe('&', curSetI, a, line); if (!pr) { okI = false; break; } tblI = this._lastSetTable; elemsI = pr; curSetI = SET(pr.slice()); if (tblI) curSetI.__ptbl = tblI; } if (okI) { const resI = isFrozenSet(obj) ? FROZENSET(elemsI) : SET(elemsI); if (tblI) resI.__ptbl = tblI; return resI; } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range）の形は、実 CPython では相手を反復し self 自身のテーブルを探査引きし、ヒットを新規結果テーブルへ add する合成（結果が self の要素数に達したら打ち切り。複数引数は結果を次の self として繰り返す）。従来は等値走査で数えていたため衝突形で乖離した（検証ラウンド検出）。成立しない形は従来経路へ落とす */ if (args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.every(a => isList(a) || isTuple(a) || (a && a.__range) || (isDict(a) && !a.__instance && !a.__ucls) || (a && a.__iter && a.kind === 'generator'))) { const seqsP = []; let okP = true; for (const a of args) { const s = this._iterableRawOrderFree(a, line); if (s === null) { okP = false; break; } seqsP.push(s); } let curT = okP ? this.setProbeOf(obj) : null; if (curT) { let failed = false; for (let i = 0; i < seqsP.length && !failed; i++) { const seq = seqsP[i]; const selfN = curT.used; const selfList = curT.slotOrder(); const resT = new SetProbe(); const keptA = []; let deg = false; for (let j = 0; j < seq.length; j++) { const y = seq[j]; this._chargeIterElem(args[i], seq, j, line); this.needHash(y, line); if (!deg) { const h = isUnk(y) ? null : this.probeHashOf(y); if (h === null) { deg = true; for (const v of resT.slotOrder()) keptA.push(v); } else { if (curT.lookup(y, h, (sv) => this.eqByVal(sv, y, line))) { resT.add(y, h, (sv) => this.eqByVal(sv, y, line)); if (resT.used >= selfN) break; } continue; } } /* 探査できない要素（__hash__ が未確定等）だけ線形照合へ劣化させる */ if (selfList.some(x => this.eqByVal(x, y, line)) && !keptA.some(z => this.eqByVal(z, y, line))) { keptA.push(y); if (keptA.length >= selfN) break; } } if (deg) { const nt = new SetProbe(); let okB = true; for (const v of keptA) { const h = this.probeHashOf(v); if (h === null) { okB = false; break; } nt.add(v, h, () => false); } if (!okB) { failed = true; break; } curT = nt; } else curT = resT; } if (!failed && curT) { const resP = isFrozenSet(obj) ? FROZENSET(curT.slotOrder()) : SET(curT.slotOrder()); resP.__ptbl = curT; return resP; } } } let cur = obj.__set.slice(); const seqsI = []; for (const a of args) { if (isSet(a)) { const seqS = this._iterableRawOrderFree(a, line); if (seqS === null) return UNK(); seqsI.push(seqS); cur = cur.filter(x => seqS.some(y => this.eqByVal(x, y, line))); continue; } /* PYENGINE-R27-01 是正（バッチ70）：intersection_update と同じ set_intersection の汎用経路（要素ごとに反復課金＋ハッシュ1回、結果が self の要素数に達したら打ち切り）。複数引数では結果を次の self として同じ手順を繰り返す */ const seq = this._iterableRawOrderFree(a, line); if (seq === null) return UNK(); seqsI.push(seq); const kept = []; for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(a, seq, i, line); this.needHash(y, line); if (cur.some(x => this.eqByVal(x, y, line)) && !kept.some(z => this.eqByVal(z, y, line))) { kept.push(y); if (kept.length >= cur.length) break; } } cur = kept; } /* バッチ75：pop 台帳を結果へ引き継ぐ */ const trI = popLedgerTransfer(cur, seqsI, 'intersection'); if (trI) return trI; return isFrozenSet(obj) ? FROZENSET(cur) : SET(cur); }
-      case 'difference': { if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line)) { /* バッチ97（F21-HC-CORE-02 是正）：同上 */ if (args.length === 1 && isSet(args[0])) { const scD97 = this.setOpSymCard97(obj, args[0], '-', line); if (scD97) { const uD97 = UNK(); uD97.__symCard95 = scD97; return uD97; } } /* バッチ99 A1（CP0-5／F23-HASH-01 是正）：list／tuple 引数形も一時集合化して基数帰着へ接続する（intersection の HK-03 接続と同作法。従来は set 引数だけが対象で difference／union 等の len が標識と独立に分岐していた） */ if (args.length === 1 && (isList(args[0]) || isTuple(args[0]))) { const scD99 = this.setOpSymCardArg99(obj, args[0], '-', line); if (scD99) { const uD99 = UNK(); uD99.__symCard95 = scD99; return uD99; } } return UNK(); } { const pwDf = this.setMethodPerWorld('-', obj, args, line); if (pwDf) return pwDf; } /* バッチ77（HASH-COUNT 行列 A-ret-difference 是正）：set オペランド形は二項 - と同じ set_difference 探査合成（setBinopProbe）で数える。従来はメソッド形だけ等値フィルタに落ち、衝突形で過少だった（実測：{C1,C2,C3}.difference({C9}) で実 e6／従来 e3） */ if (args.length && args.every(a => isSet(a)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { /* バッチ77：複数引数形は実 CPython では「最初の引数だけ set_difference、残りは結果への discard 歩行」で合成される（実測ペアログ：difference({C9},{C2}) の後段は (1,2),(2,2) の discard 歩行のみ） */ if (args.length === 1) { const pr = this.setBinopProbe('-', obj, args[0], line); if (pr) { const resD = isFrozenSet(obj) ? FROZENSET(pr) : SET(pr); if (this._lastSetTable) resD.__ptbl = this._lastSetTable; return resD; } } else { const tabsD = []; let okPre = true; for (const a of args) { const t = this.setProbeOf(a); if (!t) { okPre = false; break; } tabsD.push(t); } if (okPre) { const pr = this.setBinopProbe('-', obj, args[0], line); if (pr && this._lastSetTable) { const tblD = this._lastSetTable; let failD = false; for (let ai = 1; ai < args.length && !failD; ai++) { for (const y of tabsD[ai].slotOrder()) { if (this.setProbeDiscardFind(tblD, y, line) === undefined) { failD = true; break; } } } if (!failD) { const resD = isFrozenSet(obj) ? FROZENSET(tblD.slotOrder()) : SET(tblD.slotOrder()); resD.__ptbl = tblD; return resD; } } } } } /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランド形は「dict の集合変換（格納済みハッシュ再利用）＋set_difference」で合成される（実測ペアログ：difference({C2:1,C9:1}) で変換 (2,9) の後に self の探査引きと結果 add が続く）。第2引数以降は difference_update と同じ discard 歩行（dict はキーごとに再ハッシュ） */ if (args.length && (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) && args.slice(1).every(a => isSet(a) || (isDict(a) && !a.__instance && !a.__ucls)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const pr = this.setDifferenceDictProbe(obj, args[0], line); if (pr && this._lastSetTable) { const tblD = this._lastSetTable; let failD = false; for (let ai = 1; ai < args.length && !failD; ai++) { const a = args[ai]; if (isSet(a)) { const rt = this.setProbeOf(a); if (!rt) { failD = true; break; } for (const y of rt.slotOrder()) { if (this.setProbeDiscardFind(tblD, y, line) === undefined) { failD = true; break; } } } else { const seqKd = this.iterableChecked(a, line, true); if (seqKd === null) { failD = true; break; } for (const y of seqKd) { if (isUnk(y)) { failD = true; break; } this.needHash(y, line); if (this.setProbeDiscardFind(tblD, y, line) === undefined) { failD = true; break; } } } } if (!failD) { const resD = isFrozenSet(obj) ? FROZENSET(tblD.slotOrder()) : SET(tblD.slotOrder()); resD.__ptbl = tblD; return resD; } } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range）の形は、実 CPython では clean copy への逐次 discard（複数引数も同じテーブルへ続けて discard する。実 CPython 3.12.3 の __eq__ ログで、複数引数形と単一引数形の歩行が完全一致することを確認）で合成される。従来は等値走査フィルタで数えていたため、ダミーを含む集合や衝突形で __eq__ 回数が乖離した（検証ラウンド検出）。成立しない形は従来経路へ落とす */ if (args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.every(a => isList(a) || isTuple(a) || (a && a.__range) || (isDict(a) && !a.__instance && !a.__ucls) || (a && a.__iter && a.kind === 'generator'))) { const seqsP = []; let okP = true; for (const a of args) { const s = this.iterableChecked(a, line, true); if (s === null) { okP = false; break; } seqsP.push(s); } let sim = okP ? this.setCopyTable(obj) : null; /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは set_difference の dict 高速路どおり格納済みハッシュ再利用（実測：difference(dict) はキー再ハッシュなし）。gen は要素ごとに数える */ if (sim) for (const a of args) if (isDict(a) && !a.__instance && !a.__ucls) this.harvestDictHashes(a); if (sim) for (const s of seqsP) { for (const x of s) if (isUnk(x)) { sim = null; break; } if (!sim) break; } if (sim) for (let si = 0; si < seqsP.length; si++) { const s = seqsP[si]; const reuseSi = isDict(args[si]) && !args[si].__instance && !args[si].__ucls; for (const x of s) { if (!reuseSi) this.needHash(x, line); if (this.probeHashOf(x) === null) { sim = null; break; } } if (!sim) break; } if (sim) { for (let i = 0; i < seqsP.length; i++) for (const x of seqsP[i]) sim.discard(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line)); if (sim) { const resP = isFrozenSet(obj) ? FROZENSET(sim.slotOrder()) : SET(sim.slotOrder()); resP.__ptbl = sim; return resP; } } } let cur = obj.__set.slice(); const seqsD = []; for (const a of args) { let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null) return UNK(); seqsD.push(seq); const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; if (!reuse) for (const x of seq) this.needHash(x, line); cur = cur.filter(x => !seq.some(y => this.eqByVal(x, y, line))); } /* バッチ75：pop 台帳を結果へ引き継ぐ */ const trD = popLedgerTransfer(cur, seqsD, 'difference'); if (trD) return trD; const resDf = isFrozenSet(obj) ? FROZENSET(cur) : SET(cur); /* バッチ81（F6-HASH-01 是正）：メソッド形の差でも、引数に pop 戻り値が含まれる場合は二項形と同じ相関注記を結果へ付ける */ const pvsM = []; for (const sq of seqsD) for (const y of sq) if (y && y.__isPopVal && !pvsM.includes(y)) pvsM.push(y); if (pvsM.length && !cur.some(isUnk)) { /* バッチ82：二項形と同じく台帳形式で表現できる差は台帳形式で返す */ const lgM = this.popDiffLedgerResult(cur, pvsM, isFrozenSet(obj), line); if (lgM) return lgM; resDf.__popDiff = { base: cur.slice(), pvs: pvsM }; } return resDf; }
-      case 'symmetric_difference': { if (args.length !== 1) arityErr('1 個必要'); if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line)) { /* バッチ97（F21-HC-CORE-02 是正）：同上 */ if (isSet(args[0])) { const scS97 = this.setOpSymCard97(obj, args[0], '^', line); if (scS97) { const uS97 = UNK(); uS97.__symCard95 = scS97; return uS97; } } /* バッチ99 A1（CP0-5／F23-HASH-01 是正）：list／tuple 引数形も同じ帰着へ接続する */ if (isList(args[0]) || isTuple(args[0])) { const scS99 = this.setOpSymCardArg99(obj, args[0], '^', line); if (scS99) { const uS99 = UNK(); uS99.__symCard95 = scS99; return uS99; } } return UNK(); } { const pwS = this.setMethodPerWorld('^', obj, args, line); if (pwS) return pwS; } /* バッチ77（HASH-COUNT 行列 A-ret-symmetric_difference 是正）：set オペランド形は二項 ^ と同じ探査合成（setBinopProbe）で数える。従来は等値走査に落ち衝突形で乖離した */ if (isSet(args[0]) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const prS = this.setBinopProbe('^', obj, args[0], line); if (prS) { const resS = isFrozenSet(obj) ? FROZENSET(prS) : SET(prS); if (this._lastSetTable) resS.__ptbl = this._lastSetTable; return resS; } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range／平 dict）の形は、実 CPython では相手を集合へ変換（変換時の add 歩行も数える）してから set-set の対称差（相手の clean copy へ自分の要素をスロット順に toggle）で合成される。従来は等値走査で数えていたため衝突形で乖離した（検証ラウンド検出）。成立しない形は従来経路へ落とす */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length) && (isList(args[0]) || isTuple(args[0]) || (args[0] && args[0].__range) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) || (args[0] && args[0].__iter && args[0].kind === 'generator'))) { const seqP = this.iterableChecked(args[0], line, true); if (seqP !== null) { let okP = true; for (const x of seqP) if (isUnk(x)) { okP = false; break; } const reuseP = isDict(args[0]); if (reuseP) this.harvestDictHashes(args[0]); if (okP && !reuseP) for (const x of seqP) { this.needHash(x, line); if (this.probeHashOf(x) === null) { okP = false; break; } } if (okP && reuseP) for (const x of seqP) if (this.probeHashOf(x) === null) { okP = false; break; } if (okP && this.setProbeOf(obj)) { const tmpT = new SetProbe(); const tmpElems = []; for (const x of seqP) { const h = this.probeHashOf(x); if (tmpT.add(x, h, (sv) => this.eqByVal(sv, x, line))) tmpElems.push(x); } if (reuseP) this.harvestDictHashes(args[0]); const resT = this.setCopyOfTable(tmpT); if (resT) { const ltS = this.setProbeOf(obj); for (const x of ltS.slotOrder()) { const h = this.probeHashOf(x); if (!resT.discard(x, h, (sv) => this.eqByVal(sv, x, line))) resT.add(x, h, (sv) => this.eqByVal(sv, x, line)); } const resP = isFrozenSet(obj) ? FROZENSET(resT.slotOrder()) : SET(resT.slotOrder()); resP.__ptbl = resT; return resP; } } } } let seq = this.iterableChecked(args[0], line, true); if (seq === null) seq = relayElemsOf(args[0]); if (seq === null) return UNK(); const reuse = isSet(args[0]) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) /* PYENGINE-R26-01 是正（バッチ69） */; if (!reuse) for (const x of seq) this.needHash(x, line); const kept = obj.__set.filter(x => !seq.some(y => this.eqByVal(x, y, line))); for (const x of seq) if (!obj.__set.some(y => this.eqByVal(x, y, line)) && !kept.some(y => this.eqByVal(x, y, line))) kept.push(x); /* G04-R32-03 是正（バッチ75）：再代入形でも pop 台帳を結果へ引き継ぐ（従来は新規集合として台帳が初期化され、確定不在の要素への remove が虚偽の成功になっていた） */ const trS = popLedgerTransfer(kept, [seq], 'symmetric_difference'); if (trS) return trS; return isFrozenSet(obj) ? FROZENSET(kept) : SET(kept); }
+      case 'pop': { if (args.length) arityErr('0 個'); /* バッチ89 フィニッシャー（F14-G04-04 是正補完）：相関集合の pop で世界により空／非空が割れる形は KeyError 世界が存在するため、代表要素列の長さで分岐する具体値経路へ進めない。対象を未確定化して戻り値も未確定にする（cwSetMethod 側の混合形是正と同作法。従来はエラー世界が欠落したまま後続の所属・len が具体値に確定していた） */ { const cwP89 = this.getCw(obj, line); if (cwP89 && cwP89.pvs.length) { let e89 = false, n89 = false; for (const poss of cwP89.worlds) for (const w of poss) { if (w.length) n89 = true; else e89 = true; } if (e89 && n89) { for (const k of ['__cw', '__popDiff', '__popCands', '__popGone', '__ptbl', '__popCover', '__popEqAssume', '__popTaint', '__popOut', '__popPops', '__popInAssume', '__popDiffSrc']) delete obj[k]; obj.__unk = true; obj.desc = '実行時に決まる集合'; return UNK('取り出した要素'); } if (e89 && !n89) this.err(line, 'KeyError', '空の集合から pop() はできません', '', pyStrRepr('pop from an empty set'), pyStrRepr('pop from an empty set'), { args: TUPLE(['pop from an empty set']) }); } } if (!obj.__set.length) this.err(line, 'KeyError', '空の集合から pop() はできません', '', pyStrRepr('pop from an empty set'), pyStrRepr('pop from an empty set'), { args: TUPLE(['pop from an empty set']) }); /* UC-PYENGINE-R22-01 裁定・是正（バッチ65）：要素が1つだけの場合は取り出す要素が一意に決まり、残りも空集合で確定する。宣言モデル（A-14）の「実行時に決まる」は順序依存の結果のためのもので、順序に依存しない決定的な場合まで未知化するのは過剰として欠陥化し是正した。2要素以上は従来どおり未知表示（どの要素が取り出されるかは実行順序に依存する）。 */ if (obj.__set.length === 1) { /* バッチ86（F11 PY-10 是正）：pop 台帳を持つ集合の最後の1要素（プレースホルダ）は、先行 pop 戻り値との合同相関（割当て軸の同一供給源・相異制約）で値が決まるため、素のプレースホルダではなく pop 戻り値として発行する。従来は注記なしで返り、3連続 pop の合同消費者（a+b+c 等）が全て未確定に落ちていた */ if (isUnk(obj.__set[0]) && obj.__popCands && obj.__popCands.length) { const pool = obj.__popCands.filter((y) => !isUnk(y)); if (pool.length) { const pvL = UNK('取り出した要素'); pvL.__isPopVal = true; pvL.__popValCands = pool.slice(); pvL.__popSrc = obj; pvL.__popSrcCands = pool.slice(); obj.__set.length = 0; obj.__popOut = [...(obj.__popOut || []), pvL]; delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合から最後の要素を取り出して消します（残りは空集合です）'); return pvL; } } const v = obj.__set.pop(); /* バッチ86（G04-F11-PY4 是正）：残余プレースホルダを取り出す場合（3連続 pop の最後等）は、先行 pop 戻り値の割当てごとに「残りの候補」として相関を付けて返す（従来は無相関のプレースホルダで、後段の ^= {x} 等の不変量が解決されなかった）。ただし A1 の PY-10 発行分岐が発火しなかった場合に限る */ if (isUnk(v) && !v.__isPopVal && obj.__popOut && obj.__popOut.length && obj.__popCands && obj.__popCands.length) { const prevPvs = obj.__popOut.slice(); const asgsR = this.cwAssignments(prevPvs, line); if (asgsR) { const valsR = []; let okR = true; for (const ja of asgsR) { const taken = prevPvs.map((pv) => ja.get(pv)); const rem = obj.__popCands.filter((c) => !isUnk(c) && !taken.some((t) => this.eqByVal(t, c, line) === true)); if (rem.length !== 1) { okR = false; break; } valsR.push([rem[0]]); } if (okR) { delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合から要素を取り出して消します'); const encR = this.makeCwScalar(prevPvs, valsR, line); return encR === null || encR === undefined ? v : encR; } } } delete obj.__popCands; delete obj.__popGone; delete obj.__popPops; this.step(line, '集合から ' + reprVal(v) + ' を取り出して消します'); return v; } /* バッチ75（PYENGINE-HASH-R32-07）：汚染中の pop の回数を数える（二重 pop 後の remove の確定表示是正で使う。pop の選択モデル自体は UC-PYENGINE-R23-01 の保持どおり変更しない） */ obj.__popPops = (obj.__popPops || 0) + 1; /* 2要素以上では取り出される要素自体は決まらないが、残りの要素数 （len）は決定的である。集合全体を未確定化（poison）すると len まで 未知化する過剰があったため、残りを未知要素で置き換えて要素数を 保持する（中身の同一性は主張しない）。 */ /* G04-R28-02 是正（修正バッチ71）：残余の候補（pop 前に存在し得た 要素＝具体要素＋前回の候補）を __popCands に保持し、後続の add／ remove／discard／update／所属判定が候補を「不在と確定」しない ようにする（候補の保持自体は未知値モデルの拡張ではなく、pop 残余の候補集合の記録に限る）。 */ const restN = obj.__set.length - 1; let candsNow = obj.__set.filter(x => !isUnk(x)); /* バッチ88（G04 A-3 是正）：残余集合（プレースホルダ＋台帳）への add 直後の pop では、候補が具体要素だけに絞られ pop 戻り値が過確定していた（add(4) 後の pop が常に 4 になる）。今回の pop の候補は「具体要素 ∪ 台帳に残る候補（確定不在を除く）」であり、先行 pop との相異は同一供給源の割当て制約が担う */ if (obj.__popCands) { const goneP = obj.__popGone || []; const extraP = obj.__popCands.filter(c => !isUnk(c) && !goneP.some(g => this.eqByVal(g, c, line) === true) && !candsNow.some(y => this.eqByVal(y, c, line) === true)); if (extraP.length) candsNow = [...candsNow, ...extraP]; } obj.__popCands = obj.__popCands ? [...obj.__popCands, ...candsNow.filter(c => !obj.__popCands.some(y => this.eqByVal(y, c, line) === true))] : candsNow; if (!obj.__popGone) obj.__popGone = []; obj.__set.length = 0; for (let i = 0; i < restN; i++) obj.__set.push(UNK('残りの要素')); /* バッチ77（F2-01）：戻り値に同一性マーカーを付け、集合側の確定不在台帳（__popOut）へ登録する */ const poppedV = UNK('取り出した要素'); poppedV.__isPopVal = true; poppedV.__popValCands = candsNow.slice(); /* バッチ80（F5-XFUNC-CFN-03 是正）：二重 pop の同一性判定のため出自（供給源オブジェクトと候補プール全体。2回目の pop では candsNow が空になるため累積候補を使う）も併記する */ poppedV.__popSrc = obj; poppedV.__popSrcCands = (obj.__popCands && obj.__popCands.length ? obj.__popCands : candsNow).slice(); obj.__popOut = [...(obj.__popOut || []), poppedV]; return poppedV; }
+      case 'intersection_update': { const crossIU181 = this.setCrossIndet181(obj, args, line); /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：破壊的更新も非破壊形と同じ基数帰着へ接続する。未確定要素対を含む形は等値フィルタで確定させず、毒化した上で帰着注記（__symCard95）を保持する（帰着できない形は注記なしの毒化＝安全な未確定） */ if ((((args.length === 1 && (!isSet(args[0]) || this.setDeepIndet168(obj, args, line))) || (args.length > 1 && args.every((a171) => isSet(a171)) && !this.setMultiDet171(obj, args, line, '&'))) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) || (args.length >= 1 && args.every((a171) => isSet(a171)) && this.carrierArgIndet171(obj, args, line)) || (args.length === 1 && crossIU181)) { /* バッチ171（RG-1631）: 多引数でも衝突対がある場合のみ毒化へ広げる（帰着注記は単一引数形だけが正本）。バッチ181（RG-1662）: 単一 set 引数×交差未確定対（トップレベル素原子・担体受信者を含む）は第1ガードの深部条件を満たさず素通りしていたため接続する */ if (args.some((a171) => isSet(a171))) this.setTaint168 = true; const scIU99 = args.length === 1 ? this.setOpSymCardArg99(obj, args[0], '&', line) : null; poisonSet( '書き換えられたかもしれない集合'); if (scIU99) obj.__symCard95 = scIU99; if (crossIU181 && obj.__popTaint) obj.__popTaint.maybeGone98 = (obj.__popTaint.maybeGone98 || []).concat(obj.__popTaint.cands); /* バッチ181: 交差未確定で落ちたかもしれない候補を確定集合化させない */ return NONE; } /* バッチ86（G04-F11-PY3 兄弟面）：引数側に相関要素を含む場合は候補世界ごとに評価して書き戻す */ if (args.some((a) => this.setElemCorr(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a) && relayElemsOf(a).some((e) => this.keyHasCorr(e, 0)))) || (this.setElemCorr(obj) && args.every((a) => isSet(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a))))) { const pwIU = this.setMethodPerWorld('&', obj, args, line); if (pwIU) { this.setCopyBackWorld(obj, pwIU); return NONE; } } for (const a of args) { /* UC-PYENGINE-HASH-R31-02 是正（バッチ74）：pop 残余（プレースホルダ＋候補）への intersection_update は、候補の残存が引数で一様に決まる場合だけ確定できる。全候補が引数に残る場合はプレースホルダを保持して要素数を確定させ（従来はプレースホルダが一律に落ち、到達不能な len 0 等を確定表示していた）、一部だけ残る場合は残存数が確定しないため未確定化し、落ちた候補は確定不在として台帳へ記録する。全候補が落ちる場合は従来経路（プレースホルダも落ちて確定）へ進む */ if (obj.__popCands && obj.__set.some(isUnk)) { const candsC = obj.__popCands.filter(x => !isUnk(x)); if (candsC.length) { const seqP = this._iterableRawOrderFree(a, line); if (seqP === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const inSeqP = (x) => seqP.some(y => !isUnk(y) && this.eqByVal(x, y, line)); const candIn = candsC.filter(inSeqP), candOut = candsC.filter(x => !inSeqP(x)); const chargeP = () => { if (!isSet(a)) for (let i = 0; i < seqP.length; i++) { if (!isUnk(seqP[i])) { this._chargeIterElem(a, seqP, i, line); this.needHash(seqP[i], line); } } }; if (candIn.length && candOut.length) { chargeP(); for (const x of candOut) pushGone(x); /* G04-R32-04 是正（バッチ75）：pop 汚染後に update 等で具体的に追加された要素も、引数に残らないものは確定不在になる。従来は未確定化の際に added として残り、後続の remove が虚偽の成功を返していた。残る具体要素だけを added として引き継ぎ、落ちる具体要素は確定不在の台帳へ移す */ const concreteNow = obj.__set.filter(x => !isUnk(x)); for (const x of concreteNow) { if (!inSeqP(x)) pushGone(x); } obj.__popTaint = { added: concreteNow.filter(x => inSeqP(x)) }; poisonSet( 'pop 後の残余集合への intersection_update で要素数が確定しない集合'); /* バッチ78（HASH-FUNC F3-03 是正）：カバーも引数に残る値だけへ絞る */ this.popCoverFilterVals(obj, v => inSeqP(v)); this.popCoverPrune(obj); return NONE; } if (!candOut.length) { chargeP(); const keptP = obj.__set.filter(x => isUnk(x) || inSeqP(x)); obj.__set.length = 0; for (const x of keptP) obj.__set.push(x); continue; } for (const x of candOut) pushGone(x); } } if (isSet(a)) { /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合は set_intersection の探査合成（小さい側を反復し大きい側を探査、ヒットを結果へ add）で数える。従来の等値走査は衝突時に乖離した（実測：実6／従来5） */ const prI = (!obj.__popCands && !(obj.__popGone && obj.__popGone.length)) ? this.setBinopProbe('&', obj, a, line) : null; if (prI) { obj.__set.length = 0; for (const x of prI) obj.__set.push(x); delete obj.__ptbl; /* バッチ76：結果テーブルは別合成のため保持を破棄（次回に再生） */ continue; } const seqS = this._iterableRawOrderFree(a, line); if (seqS === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const kept = obj.__set.filter(x => seqS.some(y => this.eqByVal(x, y, line))); obj.__set.length = 0; for (const x of kept) obj.__set.push(x); continue; } /* PYENGINE-R27-01 是正（バッチ70）：実 CPython の set_intersection の汎用経路（issubset もこの合成）で数える。相手の要素ごとに反復課金＋ハッシュ1回、self に含まれる要素だけを結果へ入れ、結果が self の要素数に達したら打ち切る（平 dict 供給源でも要素ごとに1回。空の self でも打ち切らず全要素を反復する） */ const seq = this._iterableRawOrderFree(a, line); if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const kept = []; /* バッチ76 G05-F1-09 是正：汎用経路の self 所属判定も実 CPython どおり探査引きにする（従来の等値走査は衝突時に乖離。実測：{C1,C2}.intersection_update([C2,C9]) で実6／従来5）。探査テーブルが作れない場合は従来の走査へ */ const tblIU = this.setProbeOf(obj); /* バッチ77（GF2-G04-01 是正）：重複排除を結果テーブルへの探査 add で行う。従来の kept 線形走査は要素ごとに余分な __eq__ を発火させ、self の全要素がヒットする形で過大になった（実測：{K1..K4}.intersection_update([K1..K5,K9]) で実 e4／従来 e10） */ const resIU = new SetProbe(); for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(a, seq, i, line); this.needHash(y, line); const inSelfIU = tblIU ? (this.setProbeContains(tblIU, y, line) ?? obj.__set.some(x => this.eqByVal(x, y, line))) : obj.__set.some(x => this.eqByVal(x, y, line)); if (inSelfIU) { const hIU = this.probeHashOf(y); let addedIU; if (hIU !== null && !isUnk(y)) addedIU = resIU.add(y, hIU, (sv) => this.eqByVal(sv, y, line)); else addedIU = !kept.some(z => this.eqByVal(z, y, line)); if (addedIU) { kept.push(y); if (kept.length >= obj.__set.length) break; } } } obj.__set.length = 0; for (const x of kept) obj.__set.push(x); } return NONE; }
+      case 'difference_update': { const crossDU181 = this.setCrossIndet181(obj, args, line); /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：intersection_update と同作法で基数帰着へ接続する */ if ((((args.length === 1 && (!isSet(args[0]) || this.setDeepIndet168(obj, args, line))) || (args.length > 1 && args.every((a171) => isSet(a171)) && !this.setMultiDet171(obj, args, line, '-'))) && !this.diffUpdPlain109168(obj, args, line) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) || (args.length >= 1 && args.every((a171) => isSet(a171)) && !this.diffUpdPlain109168(obj, args, line) && this.carrierArgIndet171(obj, args, line)) || (args.length === 1 && isSet(args[0]) && !this.diffUpdPlain109168(obj, args, line) && this.popPlainCrossIndet177(obj, args[0], line)) || (args.length === 1 && isSet(args[0]) && !this.diffUpdPlain109168(obj, args, line) && crossDU181)) { /* バッチ168: plain109が担える集合引数形は分岐列挙の精度を保持。バッチ177（RG-1652）: pop 戻り値の針×素 UNK 原子の交差未確定も毒化へ接続する */ /* バッチ171（RG-1631）: 多引数拡張（同上） */ if (args.some((a171) => isSet(a171))) this.setTaint168 = true; const scDU99 = args.length === 1 ? this.setOpSymCardArg99(obj, args[0], '-', line) : null; poisonSet( '書き換えられたかもしれない集合'); if (scDU99) obj.__symCard95 = scDU99; if (crossDU181 && obj.__popTaint) obj.__popTaint.maybeGone98 = (obj.__popTaint.maybeGone98 || []).concat(obj.__popTaint.cands); return NONE; } /* バッチ86（G04-F11-PY3 是正）：引数側に相関要素を含む場合は候補世界ごとに評価して書き戻す（discard 経路と後段の相関保持を揃える） */ if (args.some((a) => this.setElemCorr(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a) && relayElemsOf(a).some((e) => this.keyHasCorr(e, 0)))) || (this.setElemCorr(obj) && args.every((a) => isSet(a) || (isUnk(a) && a.__relayKind === 'set' && relayElemsOf(a))))) { const pwD = this.setMethodPerWorld('-', obj, args, line); if (pwD) { this.setCopyBackWorld(obj, pwD); return NONE; } } /* バッチ109 CAT（OVER 是正）：素 UNK を含む要素（(u, 1) 等）と具体要素の衝突がちょうど1対だけ未確定な形は、除去される世界／されない世界をパス分岐で列挙する。従来は set 引数の探査経路が未確定要素を「不在」と読み、除去世界が落ちて要素数が誤確定していた（N38S-057／085／088）。相関注記つき要素・台帳つき集合・非 set 引数・複数衝突形は従来経路（世界別処理／毒化）が正本のため対象外 */ if (this.pathCtx && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.length >= 1 && args.every((a) => isSet(a) && Array.isArray(a.__set) && !a.__cw && !a.__popCands && !a.__popTaint)) { const plain109 = (v) => { if (isUnk(v)) return !this.keyResolvable(v, 0) && !v.__cw && !v.__relayKind && !v.__unkDictSnapshot && !v.__symEq95 && !v.__symLen95; if (isNum(v) || isBool(v) || typeof v === 'string' || isNone(v)) return true; if (isTuple(v)) return v.__tuple.every((e) => plain109(e)); return false; }; const recv109 = obj.__set; let bail109 = !recv109.every((e) => plain109(e)); const remSame109 = new Set(); const indet109 = []; if (!bail109) { for (const a of args) { for (const x of a.__set) { if (!plain109(x)) { bail109 = true; break; } for (let i109 = 0; i109 < recv109.length; i109++) { let rr109 = this.elemRelDet(x, recv109[i109], line); if (rr109 === 'indet' && this.plainShapeDisjoint171(x, recv109[i109])) rr109 = 'diff'; /* バッチ171（RG-1640） */ if (rr109 === 'same') remSame109.add(i109); else if (rr109 === 'indet') indet109.push({ x, i: i109 }); else if (rr109 !== 'diff') { bail109 = true; break; } } if (bail109) break; } } const eff109 = indet109.filter((p) => !remSame109.has(p.i)); if (!bail109 && eff109.length === 1 && !remSame109.has(eff109[0].i)) { const pr109 = eff109[0]; const taken109 = this.branchChoice('diffupd109:' + line, { line, kind: 'if', textT: reprVal(pr109.x) + ' が集合に含まれていた（除去される）', textF: reprVal(pr109.x) + ' は集合に含まれていなかった（除去されない）' }, true); const drop109 = new Set(remSame109); if (taken109) drop109.add(pr109.i); const kept109 = recv109.filter((_, i109) => !drop109.has(i109)); obj.__set.length = 0; for (const e109 of kept109) obj.__set.push(e109); delete obj.__ptbl; this.step(line, '集合から差集合の要素を除去します'); return NONE; } } } /* G04-R32-01 補完（バッチ75）：候補に触れる場合は、最初に候補へ触れた時点で未確定化して打ち切る従来処理では、引数の残りの要素（候補・具体追加要素）の台帳処理が届かず、後続の remove が虚偽の成功になることがあった。汚染中の集合では先に全引数を走査して台帳を完成させてから未確定化する（走査は課金しない生の要素列で行い、未確定化しない場合は従来経路が課金する） */ if (obj.__popCands) { const seqsPre = []; let preOk = true; for (const a of args) { const sp = this._iterableRawOrderFree(a, line); if (sp === null) { preOk = false; break; } seqsPre.push([a, sp]); } if (preOk) { let touchedPre = false; const touchedVals = []; for (const [a, sp] of seqsPre) { for (const x of sp) { if (isUnk(x)) continue; const ai = obj.__set.findIndex(y => !isUnk(y) && this.eqByVal(y, x, line)); if (ai >= 0) { obj.__set.splice(ai, 1); pushGone(x); touchedVals.push(x); continue; } if (setPossiblyHas(x)) { pushGone(x); touchedPre = true; touchedVals.push(x); } } } if (touchedPre) { for (const [a, sp] of seqsPre) { if (!isSet(a)) for (let i = 0; i < sp.length; i++) { if (!isUnk(sp[i])) { this._chargeIterElem(a, sp, i, line); this.needHash(sp[i], line); } } } poisonSet( 'pop 後の残余集合への difference_update で結果が確定しない集合'); /* バッチ78（HASH-FUNC F3-04(a) 是正）：difference で除去された値のカバーは剪定する */ for (const x of touchedVals) this.popCoverDropVals(obj, [x], line); return NONE; } } } for (const a of args) { /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無い場合、set オペランドは左テーブルの複写へ相手をスロット順に探査 discard、その他のオペランドは探査テーブルへの逐次 discard で __eq__ を数える。従来の等値走査フィルタは衝突時に乖離した（実測：set オペランドで実5／従来15） */ const taintedD = !!obj.__popCands || !!(obj.__popGone && obj.__popGone.length); if (!taintedD && isSet(a)) { const ltDf = this.setProbeOf(obj), rtDf = this.setProbeOf(a); if (ltDf && rtDf) { const simDf = ltDf.clone(); const removedDf = []; for (const y of rtDf.slotOrder()) { const f = this.setProbeDiscardFind(simDf, y, line); if (f !== false && f !== undefined) removedDf.push(f); } const keptDf = obj.__set.filter(x => !removedDf.includes(x)); obj.__set.length = 0; for (const x of keptDf) obj.__set.push(x); obj.__ptbl = simDf; /* バッチ76：discard 歩行後の実テーブル（ダミー込み）を保持 */ continue; } } if (!taintedD && !isSet(a)) { let seqD = this.iterableChecked(a, line, true); if (seqD === null) seqD = relayElemsOf(a); if (seqD === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuseD = isDict(a) && !a.__instance && !a.__ucls; let simD = this.setProbeOf(obj); const removedD = []; for (const x of seqD) { /* バッチ77（HASH-COUNT F2-02 是正）：set_difference_update は dict オペランドでもキーごとに __hash__ を再計算する（difference の高速路とは異なる。実測：{C1,C2}.difference_update({C1:1}) で実 n2／従来 n1） */ this.needHash(x, line); if (!isUnk(x) && simD) { const f = this.setProbeDiscardFind(simD, x, line); if (f !== undefined) { if (f !== false) removedD.push(f); continue; } simD = null; } if (!isUnk(x)) { const fx = obj.__set.find(y => this.eqByVal(x, y, line)); if (fx !== undefined) removedD.push(fx); } } const keptD = obj.__set.filter(x => !removedD.includes(x)); obj.__set.length = 0; for (const x of keptD) obj.__set.push(x); /* バッチ76：discard 歩行後の実テーブルを保持（崩れた場合は破棄） */ if (simD) obj.__ptbl = simD; else delete obj.__ptbl; continue; } let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; if (!reuse) for (const x of seq) this.needHash(x, line); /* G04-R30-01：候補に触れる difference_update は、触れた候補を確定不在として台帳へ記録する（discard と同じ作法で未確定化し、後続の remove を実物どおり KeyError にする） */ for (const x of seq) { if (!isUnk(x) && !setConcreteHas(x) && setPossiblyHas(x)) { pushGone(x); poisonSet( 'pop 後の残余集合への difference_update で結果が確定しない集合'); return NONE; } } const kept = obj.__set.filter(x => !seq.some(y => this.eqByVal(x, y, line))); const removed = obj.__set.filter(x => !isUnk(x) && seq.some(y => this.eqByVal(x, y, line))); obj.__set.length = 0; for (const x of kept) obj.__set.push(x); for (const x of removed) pushGone(x); } return NONE; }
+      case 'symmetric_difference_update': { if (args.length !== 1) arityErr('1 個必要'); const crossXU181 = this.setCrossIndet181(obj, args, line); /* バッチ99 A1（CP0-5／F23-HASH-02 是正）：同上（'^' 帰着） */ if (((!isSet(args[0]) || this.setDeepIndet168(obj, args, line)) && (this.setArgIndet94(obj, args, line) || this.setMethodIndet93(obj, args, line))) || (isSet(args[0]) && crossXU181)) { if (isSet(args[0])) this.setTaint168 = true; const scXU99 = this.setOpSymCardArg99(obj, args[0], '^', line); poisonSet( '書き換えられたかもしれない集合'); if (scXU99) obj.__symCard95 = scXU99; if (crossXU181 && obj.__popTaint) obj.__popTaint.maybeGone98 = (obj.__popTaint.maybeGone98 || []).concat(obj.__popTaint.cands, isSet(args[0]) ? args[0].__set.filter((e181) => isUnk(e181)) : []); /* バッチ181: トグルで入りうる引数原子も所属未確定の記録に含める（9 in s2 等の針が原子と衝突しうるため） */ return NONE; } /* バッチ86（G04-F11-PY4 是正）：引数側に相関要素を含む場合は候補世界ごとにトグルして書き戻す */ if (this.setElemCorr(args[0]) || this.setElemCorr(obj) || (isUnk(args[0]) && args[0].__relayKind === 'set' && relayElemsOf(args[0]) && relayElemsOf(args[0]).some((e) => this.keyHasCorr(e, 0)))) { const pwX = this.setMethodPerWorld('^', obj, args, line); if (pwX) { this.setCopyBackWorld(obj, pwX); return NONE; } } /* PYENGINE-HASH-R32-05 是正（バッチ75）：pop 汚染が無く set オペランドの場合は ^= と同じ探査合成（setIxorProbe：左テーブルへ相手をスロット順に toggle）で数える。従来の等値走査合成は衝突時に乖離した（実測：実8／従来22） */ if (isSet(args[0]) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const prX = this.setIxorProbe(obj, args[0], line); if (prX) { obj.__set.length = 0; for (const x of prX) obj.__set.push(x); delete obj.__ptbl; /* バッチ76：同上 */ return NONE; } } let seq = this.iterableChecked(args[0], line, true); if (seq === null) seq = relayElemsOf(args[0]); if (seq === null) { poisonSet( '書き換えられたかもしれない集合'); return NONE; } /* PYENGINE-HASH-R32-06 是正（バッチ75）：汚染中の集合では、候補に触れた時点で未確定化して打ち切ると、引数の残りの要素（元要素と混在する新規要素など）の台帳処理が届かず、トグルで追加される要素の確定存在が落ちて後続の remove が虚偽の確定 KeyError になっていた。全要素のトグルを台帳へ反映し終えてから未確定化する。候補→確定不在、確定不在→追加、具体追加済み→確定不在、それ以外→追加（メソッド形の裁定はバッチ74のまま） */ if (obj.__popCands) { let touchedC = false; const pendingAdd = []; const candToggled = []; const concToggled = []; const reuseC = isSet(args[0]) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls); for (const x of seq) { if (isUnk(x)) continue; if (inGoneC(x)) { obj.__popGone.splice(obj.__popGone.findIndex(c => this.eqByVal(c, x, line)), 1); pendingAdd.push(x); continue; } const aiC = obj.__set.findIndex(y => !isUnk(y) && this.eqByVal(y, x, line)); if (aiC >= 0) { obj.__set.splice(aiC, 1); pushGone(x); concToggled.push(x); continue; } if (setPossiblyHas(x)) { pushGone(x); touchedC = true; candToggled.push(x); continue; } pendingAdd.push(x); } if (touchedC) { for (const x of pendingAdd) { if (!reuseC) this.needHash(x, line); } const addedNow = obj.__set.filter(y => !isUnk(y)); obj.__popTaint = { added: [...addedNow, ...pendingAdd.filter(x => !addedNow.some(y => this.eqByVal(x, y, line)))] }; poisonSet( 'pop 後の残余集合への symmetric_difference_update で結果が確定しない集合'); /* バッチ78（HASH-FUNC F3-03 是正）：候補だけの値のトグルは pop 分岐でのみ出現するためカバーへ加え、具体的に存在した値のトグルはカバーから落とす */ for (const x of candToggled) this.popCoverAdd(obj, x, line); for (const x of concToggled) this.popCoverDropVals(obj, [x], line); return NONE; } for (const x of pendingAdd) { if (!reuseC) this.needHash(x, line); if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } return NONE; } /* G04-R31-02 是正（バッチ74）：pop 残余の候補が引数に含まれるとき、その要素はトグルで消える側であり、残っていた／pop で取り出されていたのどちらの分岐でも更新後は不在が確定する。difference_update と同じく確定不在として台帳へ記録し、集合全体は未確定化する（従来はプレースホルダと一致せず「追加」側へ入り具体要素として残るため、後続の remove が虚偽の成功を返していた）。確定不在（台帳）の要素は逆にトグルで存在側へ戻るため、台帳から外して通常の追加として処理する */ /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range／平 dict）の形は、実 CPython では自テーブルへの逐次 toggle（discard 歩行＋失敗時 add）で合成される（dict はキー順に直接、それ以外は集合へ変換してからスロット順。__hash__ は要素ごとに1回で、dict はキー再利用）。従来は等値走査合成で __eq__／__hash__ ともに乖離した（検証ラウンド検出：計数 n もずれる）。成立しない形は従来経路へ落とす */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length) && (isList(args[0]) || isTuple(args[0]) || (args[0] && args[0].__range) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) || (args[0] && args[0].__iter && args[0].kind === 'generator'))) { let okX = true; for (const x of seq) if (isUnk(x)) { okX = false; break; } const reuseX = isDict(args[0]); if (reuseX) this.harvestDictHashes(args[0]); if (okX && !reuseX) for (const x of seq) { this.needHash(x, line); if (this.probeHashOf(x) === null) { okX = false; break; } } if (okX && reuseX) for (const x of seq) if (this.probeHashOf(x) === null) { okX = false; break; } const simX = okX ? this.setProbeOf(obj) : null; if (simX) { /* 実 CPython の symmetric_difference_update は、非 set オペランドのうち dict はキー順に直接 toggle するが、それ以外は一旦集合へ変換（変換の add 歩行も数える）してから変換先のスロット順に toggle する（実 CPython 3.12.3 の __eq__ ログで分解確認） */ if (reuseX) { for (const x of seq) { const h = this.probeHashOf(x); if (!simX.discard(x, h, (sv) => this.eqByVal(sv, x, line))) simX.add(x, h, (sv) => this.eqByVal(sv, x, line)); } } else { const tmpT = new SetProbe(); for (const x of seq) tmpT.add(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line)); for (const x of tmpT.slotOrder()) { const h = this.probeHashOf(x); if (!simX.discard(x, h, (sv) => this.eqByVal(sv, x, line))) simX.add(x, h, (sv) => this.eqByVal(sv, x, line)); } } obj.__set.length = 0; for (const v of simX.slotOrder()) obj.__set.push(v); obj.__ptbl = simX; return NONE; } } for (const x of seq) { if (!isUnk(x) && !setConcreteHas(x) && setPossiblyHas(x) && !inGoneC(x)) { pushGone(x); poisonSet( 'pop 後の残余集合への symmetric_difference_update で結果が確定しない集合'); return NONE; } } for (const x of seq) { if (!isUnk(x) && inGoneC(x)) obj.__popGone.splice(obj.__popGone.findIndex(c => this.eqByVal(c, x, line)), 1); } const kept = obj.__set.filter(x => !seq.some(y => this.eqByVal(x, y, line))); const add = seq.filter(x => !obj.__set.some(y => this.eqByVal(x, y, line))); const removedC = obj.__set.filter(x => !isUnk(x) && seq.some(y => this.eqByVal(x, y, line))); obj.__set.length = 0; for (const x of kept) obj.__set.push(x); const reuse = isSet(args[0]) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) /* PYENGINE-R26-01 是正（バッチ69） */; for (const x of add) { if (!reuse) this.needHash(x, line); if (!obj.__set.some(y => this.eqByVal(x, y, line))) obj.__set.push(x); } for (const x of removedC) pushGone(x); return NONE; }
+      case 'union': { if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line) || this.setCrossIndet181(obj, args, line)) { /* バッチ95（R33-09 是正）：未確定化の原因が単一原子への基数帰着だけなら、合成後の要素列で帰着を導出し結果へ注記する（len 消費者が原子比較として相関を保持できるように） */ if (args.length && args.every((a) => isSet(a) || isList(a) || isTuple(a))) { /* バッチ99 A1（CP0-5／F23-HASH-01 是正）：list／tuple 引数の要素も合成要素列へ含める（従来は set 引数だけが対象だった） */ const merged95 = obj.__set.slice(); for (const a of args) { const elems95 = isSet(a) ? a.__set : (this.iterableChecked(a, line, true) || relayElemsOf(a) || []); for (const x of elems95) if (!merged95.some((y) => this.eqByVal(x, y, line) === true)) merged95.push(x); } const symC95 = this.setCardSym95(SET(merged95), line); if (symC95) { const uU95 = UNK(); uU95.__symCard95 = symC95; return uU95; } } return UNK(); } /* バッチ91（CP0-5／C07g-unioncopy 是正）：pop 台帳つき集合の union() は二項演算子形と同じ世界別合成（setBinopCw91）へ先に接続し、後段の pop が台帳の相関を辿れる結果にする。対象外・未確定化する場合は従来経路へ委ねる */ if (args.length && (obj.__popCands || args.some((a) => isSet(a) && a.__popCands)) && args.every((a) => isSet(a))) { let accU91 = obj; let okU91 = true; for (const a of args) { const m = this.setBinopCw91(accU91, a, line); if (m === undefined || isUnk(m)) { okU91 = false; break; } accU91 = m; } if (okU91) return accU91; } { const pwU = this.setMethodPerWorld('|', obj, args, line); if (pwU) return pwU; } /* バッチ76 fin-py-5 裁定：引数なしの union() は実 CPython では set_copy そのものであり、複写モデル（setCopyOfTable）のテーブルを引き継ぐ（従来は汎用経路へ落ち __ptbl が付かず、後続の探査歩行が再生テーブルで乖離した。実測：ダミー有り used3 形の hit で実 e1／従来 e3） */ if (!args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const cpU0 = isFrozenSet(obj) ? FROZENSET(obj.__set.slice()) : SET(obj.__set.slice()); const ctU0 = this.setCopyTable(obj); if (ctU0) { cpU0.__ptbl = ctU0; return cpU0; } } /* PYENGINE-HASH-R32-05 是正（バッチ75）：全引数が set で pop 汚染が無い場合は set_merge 合成（'|' と同一）で数える。テーブルは課金前に全て作り、成立しない形は従来経路へ落とす */ if (args.length && args.every(a => isSet(a)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { let accT = this.setCopyTable(obj); const tabs = []; let okT = !!accT; if (okT) for (const a of args) { const t = this.setProbeOf(a); if (!t) { okT = false; break; } tabs.push(t); } if (okT) { for (const t of tabs) accT = this.setMergeTables(accT, t, line); const resU = isFrozenSet(obj) ? FROZENSET(accT.slotOrder()) : SET(accT.slotOrder()); resU.__ptbl = accT; /* バッチ76：マージ後の実テーブルを引き継ぐ */ return resU; } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range）を含む形は、実 CPython では clean copy への逐次 add（set オペランドは逐次 merge）で合成される。従来は等値走査で数えていたため、ダミーを含む集合や衝突形で __eq__ 回数が乖離した（検証ラウンド検出：C／H 形状群）。対象は反復課金が要素列の再取得で変わらない list／tuple／range に限り、成立しない形は従来経路へ落とす */ if (args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.every(a => isSet(a) || isList(a) || isTuple(a) || (a && a.__range) || (isDict(a) && !a.__instance && !a.__ucls) || (a && a.__iter && a.kind === 'generator'))) { const seqsP = []; let okP = true; for (const a of args) { if (isSet(a)) { seqsP.push(null); continue; } const s = this.iterableChecked(a, line, true); if (s === null) { okP = false; break; } seqsP.push(s); } let sim = okP ? this.setCopyTable(obj) : null; /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは実 CPython の set_update 高速路どおり格納済みハッシュを再利用する（キーごとに harvest してから探査する）。gen オペランドは要素ごとに __hash__ を数える */ if (sim) for (const a of args) if (isDict(a) && !a.__instance && !a.__ucls) this.harvestDictHashes(a); const tabsP = []; if (sim) for (const a of args) { if (!isSet(a)) continue; const t = this.setProbeOf(a); if (!t) { sim = null; break; } tabsP.push(t); } /* ハッシュは実物どおり要素ごとに1回だけ先に数える（needHash でメモ化されて初めて probeHashOf が引ける。新規インスタンス要素は未メモ化だと探査不可に見えるため、検証は課金の後に行う） */ if (sim) for (const s of seqsP) { if (!s) continue; for (const x of s) if (isUnk(x)) { sim = null; break; } if (!sim) break; } if (sim) for (let si = 0; si < seqsP.length; si++) { const s = seqsP[si]; if (!s) continue; const reuseSi = isDict(args[si]) && !args[si].__instance && !args[si].__ucls; for (const x of s) { if (!reuseSi) this.needHash(x, line); if (this.probeHashOf(x) === null) { sim = null; break; } } if (!sim) break; } if (sim) { let ti = 0; for (let i = 0; i < args.length; i++) { if (isSet(args[i])) { sim = this.setMergeTables(sim, tabsP[ti++], line); continue; } /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは変換（dictToSetTable）＋set_merge で合成する。逐次 add ではマージ前の事前リサイズが届かず乖離した（実測ペアログ：union({C2:1,C9:1}) で変換1回＋マージ歩行2回・3回） */ if (isDict(args[i]) && !args[i].__instance && !args[i].__ucls) { const mgU = this.mergeDictEntries(sim, args[i], line); if (!mgU) { sim = null; break; } sim = mgU; continue; } for (const x of seqsP[i]) sim.add(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line)); } if (sim) { const resP = isFrozenSet(obj) ? FROZENSET(sim.slotOrder()) : SET(sim.slotOrder()); resP.__ptbl = sim; return resP; } } } const out = obj.__set.slice(); const seqsU = []; for (const a of args) { let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null) return UNK(); seqsU.push(seq); const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; for (const x of seq) { if (!reuse) this.needHash(x, line); if (!out.some(y => this.eqByVal(x, y, line))) out.push(x); } } /* バッチ75：pop 台帳を結果へ引き継ぐ */ const trU = popLedgerTransfer(out, seqsU, 'union'); if (trU) return trU; return isFrozenSet(obj) ? FROZENSET(out) : SET(out); }
+      case 'intersection': { if (this.setCrossIndet181(obj, args, line)) return UNK(); /* バッチ181（RG-1662）: 担体受信者×素原子引数の交差未確定は setMethodIndet93 の担体除外で素通りしていた */ if (isSet(obj) && obj.__cw && this.setCardUnsafe168(obj, line) && args.length === 1 && isSet(args[0]) && args[0].__set.some((y171) => obj.__set.some((x171) => this.elemRelDet(x171, y171, line) === 'indet'))) return UNK(); /* バッチ171（RG-1633）: __cw 担体受信者×解決不能引数の交差は世界長割れを見ない探査合成へ落とさない */ if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line)) { /* バッチ97（F21-HC-CORE-02 是正）：単一原子への基数帰着だけが原因なら帰着注記つきで返す */ if (args.length === 1 && isSet(args[0])) { const scI97 = this.setOpSymCard97(obj, args[0], '&', line); if (scI97) { const uI97 = UNK(); uI97.__symCard95 = scI97; return uI97; } } /* バッチ98 A1（F22-HK-03 是正）：list／tuple 引数形も、要素列を一時集合化して同じ基数帰着へ接続する（従来は set 引数だけが対象で、{(u, 1)}.intersection([(5, 1)]) の len が標識と独立に分岐していた） */ if (args.length === 1 && (isList(args[0]) || isTuple(args[0]))) { const seqI98 = this.iterableChecked(args[0], line, true) || relayElemsOf(args[0]); if (seqI98) { const tmpI98 = []; for (const x98 of seqI98) if (!tmpI98.some((y98) => this.eqByVal(y98, x98, line) === true)) tmpI98.push(x98); const scI98 = this.setOpSymCard97(obj, SET(tmpI98), '&', line); if (scI98) { const uI98 = UNK(); uI98.__symCard95 = scI98; return uI98; } } } return UNK(); } { const pwI = this.setMethodPerWorld('&', obj, args, line); if (pwI) return pwI; } /* バッチ77（HASH-COUNT 行列 A-ret-intersection 是正）：set オペランド形は二項 & と同じ set_intersection 探査合成（setBinopProbe）で数える。従来はメソッド形だけ格納順の等値フィルタに落ち、衝突形で __eq__ が乖離した（実測：{C1,C2,C3}.intersection({C9}) で実 e4／従来 e3）。複数引数は結果を次の self として繰り返す */ if (args.length && args.every(a => isSet(a)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { let curSetI = obj, elemsI = null, tblI = null, okI = true; for (const a of args) { const pr = this.setBinopProbe('&', curSetI, a, line); if (!pr) { okI = false; break; } tblI = this._lastSetTable; elemsI = pr; curSetI = SET(pr.slice()); if (tblI) curSetI.__ptbl = tblI; } if (okI) { const resI = isFrozenSet(obj) ? FROZENSET(elemsI) : SET(elemsI); if (tblI) resI.__ptbl = tblI; return resI; } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range）の形は、実 CPython では相手を反復し self 自身のテーブルを探査引きし、ヒットを新規結果テーブルへ add する合成（結果が self の要素数に達したら打ち切り。複数引数は結果を次の self として繰り返す）。従来は等値走査で数えていたため衝突形で乖離した（検証ラウンド検出）。成立しない形は従来経路へ落とす */ if (args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.every(a => isList(a) || isTuple(a) || (a && a.__range) || (isDict(a) && !a.__instance && !a.__ucls) || (a && a.__iter && a.kind === 'generator'))) { const seqsP = []; let okP = true; for (const a of args) { const s = this._iterableRawOrderFree(a, line); if (s === null) { okP = false; break; } seqsP.push(s); } let curT = okP ? this.setProbeOf(obj) : null; if (curT) { let failed = false; for (let i = 0; i < seqsP.length && !failed; i++) { const seq = seqsP[i]; const selfN = curT.used; const selfList = curT.slotOrder(); const resT = new SetProbe(); const keptA = []; let deg = false; for (let j = 0; j < seq.length; j++) { const y = seq[j]; this._chargeIterElem(args[i], seq, j, line); this.needHash(y, line); if (!deg) { const h = isUnk(y) ? null : this.probeHashOf(y); if (h === null) { deg = true; for (const v of resT.slotOrder()) keptA.push(v); } else { if (curT.lookup(y, h, (sv) => this.eqByVal(sv, y, line))) { resT.add(y, h, (sv) => this.eqByVal(sv, y, line)); if (resT.used >= selfN) break; } continue; } } /* 探査できない要素（__hash__ が未確定等）だけ線形照合へ劣化させる */ if (selfList.some(x => this.eqByVal(x, y, line)) && !keptA.some(z => this.eqByVal(z, y, line))) { keptA.push(y); if (keptA.length >= selfN) break; } } if (deg) { const nt = new SetProbe(); let okB = true; for (const v of keptA) { const h = this.probeHashOf(v); if (h === null) { okB = false; break; } nt.add(v, h, () => false); } if (!okB) { failed = true; break; } curT = nt; } else curT = resT; } if (!failed && curT) { const resP = isFrozenSet(obj) ? FROZENSET(curT.slotOrder()) : SET(curT.slotOrder()); resP.__ptbl = curT; return resP; } } } let cur = obj.__set.slice(); const seqsI = []; for (const a of args) { if (isSet(a)) { const seqS = this._iterableRawOrderFree(a, line); if (seqS === null) return UNK(); seqsI.push(seqS); cur = cur.filter(x => seqS.some(y => this.eqByVal(x, y, line))); continue; } /* PYENGINE-R27-01 是正（バッチ70）：intersection_update と同じ set_intersection の汎用経路（要素ごとに反復課金＋ハッシュ1回、結果が self の要素数に達したら打ち切り）。複数引数では結果を次の self として同じ手順を繰り返す */ const seq = this._iterableRawOrderFree(a, line); if (seq === null) return UNK(); seqsI.push(seq); const kept = []; for (let i = 0; i < seq.length; i++) { const y = seq[i]; this._chargeIterElem(a, seq, i, line); this.needHash(y, line); if (cur.some(x => this.eqByVal(x, y, line)) && !kept.some(z => this.eqByVal(z, y, line))) { kept.push(y); if (kept.length >= cur.length) break; } } cur = kept; } /* バッチ75：pop 台帳を結果へ引き継ぐ */ const trI = popLedgerTransfer(cur, seqsI, 'intersection'); if (trI) return trI; return isFrozenSet(obj) ? FROZENSET(cur) : SET(cur); }
+      case 'difference': { if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line) || this.setCrossIndet181(obj, args, line)) { /* バッチ97（F21-HC-CORE-02 是正）：同上 */ if (args.length === 1 && isSet(args[0])) { const scD97 = this.setOpSymCard97(obj, args[0], '-', line); if (scD97) { const uD97 = UNK(); uD97.__symCard95 = scD97; return uD97; } } /* バッチ99 A1（CP0-5／F23-HASH-01 是正）：list／tuple 引数形も一時集合化して基数帰着へ接続する（intersection の HK-03 接続と同作法。従来は set 引数だけが対象で difference／union 等の len が標識と独立に分岐していた） */ if (args.length === 1 && (isList(args[0]) || isTuple(args[0]))) { const scD99 = this.setOpSymCardArg99(obj, args[0], '-', line); if (scD99) { const uD99 = UNK(); uD99.__symCard95 = scD99; return uD99; } } return UNK(); } { const pwDf = this.setMethodPerWorld('-', obj, args, line); if (pwDf) return pwDf; } /* バッチ77（HASH-COUNT 行列 A-ret-difference 是正）：set オペランド形は二項 - と同じ set_difference 探査合成（setBinopProbe）で数える。従来はメソッド形だけ等値フィルタに落ち、衝突形で過少だった（実測：{C1,C2,C3}.difference({C9}) で実 e6／従来 e3） */ if (args.length && args.every(a => isSet(a)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { /* バッチ77：複数引数形は実 CPython では「最初の引数だけ set_difference、残りは結果への discard 歩行」で合成される（実測ペアログ：difference({C9},{C2}) の後段は (1,2),(2,2) の discard 歩行のみ） */ if (args.length === 1) { const pr = this.setBinopProbe('-', obj, args[0], line); if (pr) { const resD = isFrozenSet(obj) ? FROZENSET(pr) : SET(pr); if (this._lastSetTable) resD.__ptbl = this._lastSetTable; return resD; } } else { const tabsD = []; let okPre = true; for (const a of args) { const t = this.setProbeOf(a); if (!t) { okPre = false; break; } tabsD.push(t); } if (okPre) { const pr = this.setBinopProbe('-', obj, args[0], line); if (pr && this._lastSetTable) { const tblD = this._lastSetTable; let failD = false; for (let ai = 1; ai < args.length && !failD; ai++) { for (const y of tabsD[ai].slotOrder()) { if (this.setProbeDiscardFind(tblD, y, line) === undefined) { failD = true; break; } } } if (!failD) { const resD = isFrozenSet(obj) ? FROZENSET(tblD.slotOrder()) : SET(tblD.slotOrder()); resD.__ptbl = tblD; return resD; } } } } } /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランド形は「dict の集合変換（格納済みハッシュ再利用）＋set_difference」で合成される（実測ペアログ：difference({C2:1,C9:1}) で変換 (2,9) の後に self の探査引きと結果 add が続く）。第2引数以降は difference_update と同じ discard 歩行（dict はキーごとに再ハッシュ） */ if (args.length && (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) && args.slice(1).every(a => isSet(a) || (isDict(a) && !a.__instance && !a.__ucls)) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const pr = this.setDifferenceDictProbe(obj, args[0], line); if (pr && this._lastSetTable) { const tblD = this._lastSetTable; let failD = false; for (let ai = 1; ai < args.length && !failD; ai++) { const a = args[ai]; if (isSet(a)) { const rt = this.setProbeOf(a); if (!rt) { failD = true; break; } for (const y of rt.slotOrder()) { if (this.setProbeDiscardFind(tblD, y, line) === undefined) { failD = true; break; } } } else { const seqKd = this.iterableChecked(a, line, true); if (seqKd === null) { failD = true; break; } for (const y of seqKd) { if (isUnk(y)) { failD = true; break; } this.needHash(y, line); if (this.setProbeDiscardFind(tblD, y, line) === undefined) { failD = true; break; } } } } if (!failD) { const resD = isFrozenSet(obj) ? FROZENSET(tblD.slotOrder()) : SET(tblD.slotOrder()); resD.__ptbl = tblD; return resD; } } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range）の形は、実 CPython では clean copy への逐次 discard（複数引数も同じテーブルへ続けて discard する。実 CPython 3.12.3 の __eq__ ログで、複数引数形と単一引数形の歩行が完全一致することを確認）で合成される。従来は等値走査フィルタで数えていたため、ダミーを含む集合や衝突形で __eq__ 回数が乖離した（検証ラウンド検出）。成立しない形は従来経路へ落とす */ if (args.length && !obj.__popCands && !(obj.__popGone && obj.__popGone.length) && args.every(a => isList(a) || isTuple(a) || (a && a.__range) || (isDict(a) && !a.__instance && !a.__ucls) || (a && a.__iter && a.kind === 'generator'))) { const seqsP = []; let okP = true; for (const a of args) { const s = this.iterableChecked(a, line, true); if (s === null) { okP = false; break; } seqsP.push(s); } let sim = okP ? this.setCopyTable(obj) : null; /* バッチ77（HASH-COUNT F2-02 是正）：dict オペランドは set_difference の dict 高速路どおり格納済みハッシュ再利用（実測：difference(dict) はキー再ハッシュなし）。gen は要素ごとに数える */ if (sim) for (const a of args) if (isDict(a) && !a.__instance && !a.__ucls) this.harvestDictHashes(a); if (sim) for (const s of seqsP) { for (const x of s) if (isUnk(x)) { sim = null; break; } if (!sim) break; } if (sim) for (let si = 0; si < seqsP.length; si++) { const s = seqsP[si]; const reuseSi = isDict(args[si]) && !args[si].__instance && !args[si].__ucls; for (const x of s) { if (!reuseSi) this.needHash(x, line); if (this.probeHashOf(x) === null) { sim = null; break; } } if (!sim) break; } if (sim) { for (let i = 0; i < seqsP.length; i++) for (const x of seqsP[i]) sim.discard(x, this.probeHashOf(x), (sv) => this.eqByVal(sv, x, line)); if (sim) { const resP = isFrozenSet(obj) ? FROZENSET(sim.slotOrder()) : SET(sim.slotOrder()); resP.__ptbl = sim; return resP; } } } let cur = obj.__set.slice(); const seqsD = []; for (const a of args) { let seq = this.iterableChecked(a, line, true); if (seq === null) seq = relayElemsOf(a); if (seq === null) return UNK(); seqsD.push(seq); const reuse = isSet(a) || (isDict(a) && !a.__instance && !a.__ucls) /* PYENGINE-R26-01 是正（バッチ69）：再利用は set／平 dict だけ（dict サブクラスのインスタンスは挿入で1回） */; if (!reuse) for (const x of seq) this.needHash(x, line); cur = cur.filter(x => !seq.some(y => this.eqByVal(x, y, line))); } /* バッチ75：pop 台帳を結果へ引き継ぐ */ const trD = popLedgerTransfer(cur, seqsD, 'difference'); if (trD) return trD; const resDf = isFrozenSet(obj) ? FROZENSET(cur) : SET(cur); /* バッチ81（F6-HASH-01 是正）：メソッド形の差でも、引数に pop 戻り値が含まれる場合は二項形と同じ相関注記を結果へ付ける */ const pvsM = []; for (const sq of seqsD) for (const y of sq) if (y && y.__isPopVal && !pvsM.includes(y)) pvsM.push(y); if (pvsM.length && !cur.some(isUnk)) { /* バッチ82：二項形と同じく台帳形式で表現できる差は台帳形式で返す */ const lgM = this.popDiffLedgerResult(cur, pvsM, isFrozenSet(obj), line); if (lgM) return lgM; resDf.__popDiff = { base: cur.slice(), pvs: pvsM }; } return resDf; }
+      case 'symmetric_difference': { if (args.length !== 1) arityErr('1 個必要'); if (this.setMethodIndet93(obj, args, line) || this.setArgIndet94(obj, args, line) || this.setCrossIndet181(obj, args, line)) { /* バッチ97（F21-HC-CORE-02 是正）：同上 */ if (isSet(args[0])) { const scS97 = this.setOpSymCard97(obj, args[0], '^', line); if (scS97) { const uS97 = UNK(); uS97.__symCard95 = scS97; return uS97; } } /* バッチ99 A1（CP0-5／F23-HASH-01 是正）：list／tuple 引数形も同じ帰着へ接続する */ if (isList(args[0]) || isTuple(args[0])) { const scS99 = this.setOpSymCardArg99(obj, args[0], '^', line); if (scS99) { const uS99 = UNK(); uS99.__symCard95 = scS99; return uS99; } } return UNK(); } { const pwS = this.setMethodPerWorld('^', obj, args, line); if (pwS) return pwS; } /* バッチ77（HASH-COUNT 行列 A-ret-symmetric_difference 是正）：set オペランド形は二項 ^ と同じ探査合成（setBinopProbe）で数える。従来は等値走査に落ち衝突形で乖離した */ if (isSet(args[0]) && !obj.__popCands && !(obj.__popGone && obj.__popGone.length)) { const prS = this.setBinopProbe('^', obj, args[0], line); if (prS) { const resS = isFrozenSet(obj) ? FROZENSET(prS) : SET(prS); if (this._lastSetTable) resS.__ptbl = this._lastSetTable; return resS; } } /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：非 set オペランド（list／tuple／range／平 dict）の形は、実 CPython では相手を集合へ変換（変換時の add 歩行も数える）してから set-set の対称差（相手の clean copy へ自分の要素をスロット順に toggle）で合成される。従来は等値走査で数えていたため衝突形で乖離した（検証ラウンド検出）。成立しない形は従来経路へ落とす */ if (!obj.__popCands && !(obj.__popGone && obj.__popGone.length) && (isList(args[0]) || isTuple(args[0]) || (args[0] && args[0].__range) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) || (args[0] && args[0].__iter && args[0].kind === 'generator'))) { const seqP = this.iterableChecked(args[0], line, true); if (seqP !== null) { let okP = true; for (const x of seqP) if (isUnk(x)) { okP = false; break; } const reuseP = isDict(args[0]); if (reuseP) this.harvestDictHashes(args[0]); if (okP && !reuseP) for (const x of seqP) { this.needHash(x, line); if (this.probeHashOf(x) === null) { okP = false; break; } } if (okP && reuseP) for (const x of seqP) if (this.probeHashOf(x) === null) { okP = false; break; } if (okP && this.setProbeOf(obj)) { const tmpT = new SetProbe(); const tmpElems = []; for (const x of seqP) { const h = this.probeHashOf(x); if (tmpT.add(x, h, (sv) => this.eqByVal(sv, x, line))) tmpElems.push(x); } if (reuseP) this.harvestDictHashes(args[0]); const resT = this.setCopyOfTable(tmpT); if (resT) { const ltS = this.setProbeOf(obj); for (const x of ltS.slotOrder()) { const h = this.probeHashOf(x); if (!resT.discard(x, h, (sv) => this.eqByVal(sv, x, line))) resT.add(x, h, (sv) => this.eqByVal(sv, x, line)); } const resP = isFrozenSet(obj) ? FROZENSET(resT.slotOrder()) : SET(resT.slotOrder()); resP.__ptbl = resT; return resP; } } } } let seq = this.iterableChecked(args[0], line, true); if (seq === null) seq = relayElemsOf(args[0]); if (seq === null) return UNK(); const reuse = isSet(args[0]) || (isDict(args[0]) && !args[0].__instance && !args[0].__ucls) /* PYENGINE-R26-01 是正（バッチ69） */; if (!reuse) for (const x of seq) this.needHash(x, line); const kept = obj.__set.filter(x => !seq.some(y => this.eqByVal(x, y, line))); for (const x of seq) if (!obj.__set.some(y => this.eqByVal(x, y, line)) && !kept.some(y => this.eqByVal(x, y, line))) kept.push(x); /* G04-R32-03 是正（バッチ75）：再代入形でも pop 台帳を結果へ引き継ぐ（従来は新規集合として台帳が初期化され、確定不在の要素への remove が虚偽の成功になっていた） */ const trS = popLedgerTransfer(kept, [seq], 'symmetric_difference'); if (trS) return trS; return isFrozenSet(obj) ? FROZENSET(kept) : SET(kept); }
 
       case 'copy': { if (args.length) arityErr('0 個'); const cp = isFrozenSet(obj) ? FROZENSET(obj.__set.slice()) : SET(obj.__set.slice()); /* G04-R28-02：コピーにも pop 残余の候補を引き継ぐ */ if (obj.__popCands) cp.__popCands = obj.__popCands.slice(); /* G04-R30-01：確定不在の台帳も引き継ぐ */ if (obj.__popGone) cp.__popGone = obj.__popGone.slice(); /* バッチ75：pop 回数も引き継ぐ */ if (obj.__popPops) cp.__popPops = obj.__popPops; /* バッチ77（F2-01）：pop 戻り値の同一性台帳も引き継ぐ */ if (obj.__popOut) cp.__popOut = obj.__popOut.slice(); /* バッチ76 fin-py-1 是正（GF1-G04-01 残差）：copy() の実テーブルは移植ではなく clean copy（setCopyOfTable 参照）。従来の複写保持では、ダミーを含む集合のコピー経由の in／union で歩行が実物より短かった（検証ラウンド検出：実 e5／従来 e4） */ const ctCp = this.setCopyTable(obj); if (ctCp) cp.__ptbl = ctCp; return cp; }    }
   }
@@ -28990,7 +30888,7 @@ Interp.prototype.callMethod = function (obj, name, args, kwargs, env, line, pinn
   // R30F01B-N1（バッチ9 N26）：tuple.index も list.index と同じく start／stop を
   // honor する（実 CPython 3.12.3 で機械突合：負数は長さを加えて正規化し、
   // 範囲内に無ければ ValueError）。list.index の既存の正しい実装に揃える。
-  if (isTuple(obj) && name === 'index') { if (!args.length || args.length > 3) arityErr('1〜3 個'); if (args.some(isUnk) || obj.__tuple.some(isUnk)) { /* バッチ82（F7 cfn 残差是正の一般形）：tuple の index も list と同じく、pick／pop 戻り値の針は候補列挙で位置を判定し、位置集合が確定する場合は分岐値として注記する（(1, 2, 3).index(x) in (0, 1, 2) 形。従来は素の未確定で被覆複合が届かなかった） */ if (args.length === 1 && pickCandsOf(args[0])) { const sc = this.relayIndexScan(obj.__tuple, args[0], line); if (sc && typeof sc.at === 'number') return NUM(sc.at, false); if (sc && sc.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); } if (args.length === 1 && args[0] && args[0].__isPopVal) { const scJ = this.relayIndexScan(obj.__tuple, args[0], line); if (scJ && typeof scJ.at === 'number') return NUM(scJ.at, false); if (scJ && scJ.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); const pi = this.popValIndexIn(obj.__tuple, args[0], line); if (pi !== null) { if (pi < 0) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); return NUM(pi, false); } const bv = this.popIndexBranchVals(obj.__tuple, args[0], line); if (bv) { if (bv.length === 1) return NUM(bv[0].v, false); /* バッチ84（F9-HASH-07）：同上 */ const bu = UNK(); bu.__branchVals = bv; bu.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu; } } if (args.length > 1 && args[0] && args[0].__isPopVal && !isUnk(args[1]) && (args[2] === undefined || !isUnk(args[2]))) { const L2 = obj.__tuple.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const bv2 = this.popIndexBranchVals(obj.__tuple, args[0], line, st2, en2); if (bv2) { if (bv2.length === 1) return NUM(bv2[0].v, false); const bu2 = UNK(); bu2.__branchVals = bv2; bu2.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu2; } } } /* バッチ84 一般形是正（G-3）：list と同じく相関針は合同走査で判定する */ /* バッチ87（F12-HASH-05 是正）：開始・終了位置つきの相関針・ハッシュ原子針も同じ走査へ接続する */ if (args.length >= 1 && !args.slice(1).some(isUnk)) { const L2 = obj.__tuple.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const scC = this.cwIndexScan(obj.__tuple, args[0], line, st2, en2); if (scC) { if (scC.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); if (typeof scC.at === 'number') return NUM(scC.at, false); if (scC.branch) return scC.branch; } const scH = this.cwHashIndexScan(obj.__tuple, args[0], line, st2, en2); if (scH) { if (scH.absent) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); return NUM(scH.at, false); } } } /* バッチ98 A1（F22-FUZZ-06 是正）：tuple も list と同じく ValueError 世界を分岐提示する */ if (this.pathCtx && args.length === 1 && this.indexForkOk98(args[0], obj.__tuple)) { const siP98 = this.seqIndexIndet93(obj.__tuple, args[0], line, 0, obj.__tuple.length); if (typeof siP98 === 'number') return NUM(siP98, false); if (siP98 === 'absent') this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); let hasSameF98 = false, hasIndetF98 = false; for (const eF98 of obj.__tuple) { const rrF98 = this.elemRelDet(eF98, args[0], line); if (rrF98 === 'same') { hasSameF98 = true; break; } if (rrF98 === 'indet') hasIndetF98 = true; } if (!hasSameF98 && hasIndetF98) { const takenF98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenF98) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); return UNK(); } if (!hasSameF98 && !hasIndetF98) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); } return UNK(); } const L = obj.__tuple.length; const bd = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k < 0) { k += L; if (k < 0) k = 0; } return Math.min(k, L); }; const st = bd(args[1], 0), en = bd(args[2], L); /* バッチ93（F18-HASH-03 是正）：リストと同じく三値走査で判定する */ const siT = this.seqIndexIndet93(obj.__tuple, args[0], line, st, en); if (siT !== undefined) { if (siT === null) { /* バッチ98 A1（F22-FUZZ-06 是正）：深部未確定でも、具体針で窓内に全世界一致の要素が無い場合に限り ValueError 世界を分岐提示する（未確定針は従来どおり未確定のまま） */ if (this.pathCtx && this.indexForkOk98(args[0], obj.__tuple.slice(st, en)) && !obj.__tuple.slice(st, en).some((eT98) => this.elemRelDet(eT98, args[0], line) === 'same')) { const takenT98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenT98) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); } return UNK(); } if (siT === 'absent') this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); return NUM(siT, false); } let at = -1, ind97b = false; for (let k = st; k < en; k++) { const v97b = this.eqByVal(obj.__tuple[k], args[0], line); if (v97b === null) { ind97b = true; break; } if (v97b) { at = k; break; } } if (at < 0 && ind97b) return UNK(); if (at < 0) this.err(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', ''); return NUM(at, false); }
+  if (isTuple(obj) && name === 'index') { if (!args.length || args.length > 3) arityErr('1〜3 個'); if (args.some(isUnk) || obj.__tuple.some(isUnk)) { /* バッチ82（F7 cfn 残差是正の一般形）：tuple の index も list と同じく、pick／pop 戻り値の針は候補列挙で位置を判定し、位置集合が確定する場合は分岐値として注記する（(1, 2, 3).index(x) in (0, 1, 2) 形。従来は素の未確定で被覆複合が届かなかった） */ if (args.length === 1 && pickCandsOf(args[0])) { const sc = this.relayIndexScan(obj.__tuple, args[0], line); if (sc && typeof sc.at === 'number') return NUM(sc.at, false); if (sc && sc.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); } if (args.length === 1 && args[0] && args[0].__isPopVal) { const scJ = this.relayIndexScan(obj.__tuple, args[0], line); if (scJ && typeof scJ.at === 'number') return NUM(scJ.at, false); if (scJ && scJ.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); const pi = this.popValIndexIn(obj.__tuple, args[0], line); if (pi !== null) { if (pi < 0) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); return NUM(pi, false); } const bv = this.popIndexBranchVals(obj.__tuple, args[0], line); if (bv) { if (bv.length === 1) return NUM(bv[0].v, false); /* バッチ84（F9-HASH-07）：同上 */ const bu = UNK(); bu.__branchVals = bv; bu.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu; } } if (args.length > 1 && args[0] && args[0].__isPopVal && !isUnk(args[1]) && (args[2] === undefined || !isUnk(args[2]))) { const L2 = obj.__tuple.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const bv2 = this.popIndexBranchVals(obj.__tuple, args[0], line, st2, en2); if (bv2) { if (bv2.length === 1) return NUM(bv2[0].v, false); const bu2 = UNK(); bu2.__branchVals = bv2; bu2.__branchSrc = { pv: args[0], seq: (obj.__list || obj.__tuple || []).slice() }; return bu2; } } } /* バッチ84 一般形是正（G-3）：list と同じく相関針は合同走査で判定する */ /* バッチ87（F12-HASH-05 是正）：開始・終了位置つきの相関針・ハッシュ原子針も同じ走査へ接続する */ if (args.length >= 1 && !args.slice(1).some(isUnk)) { const L2 = obj.__tuple.length; const bd2 = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k === null) return null; if (k < 0) { k += L2; if (k < 0) k = 0; } return Math.min(k, L2); }; const st2 = bd2(args[1], 0), en2 = bd2(args[2], L2); if (st2 !== null && en2 !== null && en2 >= st2) { const scC = this.cwIndexScan(obj.__tuple, args[0], line, st2, en2); if (scC) { if (scC.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); if (typeof scC.at === 'number') return NUM(scC.at, false); if (scC.branch) return scC.branch; } const scH = this.cwHashIndexScan(obj.__tuple, args[0], line, st2, en2); if (scH) { if (scH.absent) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); return NUM(scH.at, false); } } } /* バッチ98 A1（F22-FUZZ-06 是正）：tuple も list と同じく ValueError 世界を分岐提示する */ if (this.pathCtx && args.length === 1 && this.indexForkOk98(args[0], obj.__tuple)) { const siP98 = this.seqIndexIndet93(obj.__tuple, args[0], line, 0, obj.__tuple.length); if (typeof siP98 === 'number') return NUM(siP98, false); if (siP98 === 'absent') this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); let hasSameF98 = false, hasIndetF98 = false; for (const eF98 of obj.__tuple) { const rrF98 = this.elemRelDet(eF98, args[0], line); if (rrF98 === 'same') { hasSameF98 = true; break; } if (rrF98 === 'indet') hasIndetF98 = true; } if (!hasSameF98 && hasIndetF98) { const takenF98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenF98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); return UNK(); } if (!hasSameF98 && !hasIndetF98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); } return UNK(); } const L = obj.__tuple.length; const bd = (v, d) => { if (v === undefined) return d; let k = this.intIndex(v, line, '開始・終了位置'); if (k < 0) { k += L; if (k < 0) k = 0; } return Math.min(k, L); }; const st = bd(args[1], 0), en = bd(args[2], L); /* バッチ93（F18-HASH-03 是正）：リストと同じく三値走査で判定する */ const siT = this.seqIndexIndet93(obj.__tuple, args[0], line, st, en); if (siT !== undefined) { if (siT === null) { /* バッチ98 A1（F22-FUZZ-06 是正）：深部未確定でも、具体針で窓内に全世界一致の要素が無い場合に限り ValueError 世界を分岐提示する（未確定針は従来どおり未確定のまま） */ if (this.pathCtx && this.indexForkOk98(args[0], obj.__tuple.slice(st, en)) && !obj.__tuple.slice(st, en).some((eT98) => this.elemRelDet(eT98, args[0], line) === 'same')) { const takenT98 = this.branchChoice('idxfork98:' + line, { line, kind: 'if', textT: reprVal(args[0]) + ' が含まれていた（index が成功する）', textF: reprVal(args[0]) + ' が含まれていなかった（ValueError になる）' }, true); if (!takenT98) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); } return UNK(); } if (siT === 'absent') this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); return NUM(siT, false); } let at = -1, ind97b = false; for (let k = st; k < en; k++) { const v97b = this.eqByVal(obj.__tuple[k], args[0], line); if (v97b === null) { ind97b = true; break; } if (v97b) { at = k; break; } } if (at < 0 && ind97b) return UNK(); if (at < 0) this.err109(line, 'ValueError', reprVal(args[0]) + ' はタプルにありません', '', 'tuple.index(x): x not in tuple'); return NUM(at, false); }
   // モジュール属性など
   if (isUnk(obj) && obj.mod === 'math') return this.mathCall(name, args, line);
   if (obj && obj.__class) { const cv = classLookup(obj, name); if (cv !== undefined) return cv; return UNK('クラス属性「' + name + '」の値'); }
@@ -29554,7 +31452,7 @@ Interp.prototype.strFormatImpl = function (obj, args, kwargs, env, line, mapping
           out += fr; continue;
         }
         const r = fmtSpec(target, spec);
-        if (r && r.__fmtErr) E(r.kind, r.msg, '');
+        if (r && r.__fmtErr) throwFmtErr125(this, line, r);
         if (r === null) return null;
         out += r;
         continue;
@@ -30325,7 +32223,7 @@ Interp.prototype.genPull = function (n, env, owner, preSrc95) {
     /* UC-XFUNC-CFN-R25-01 裁定・是正（バッチ68）：ジェネレータ式の
      * 反復対象が集合／中継未確定値のときも格納順で実体化する
      * （set(x for x in s) 等の受理済み表面と揃える） */
-    if (seq === null && isSet(it)) seq = it.__set.slice();
+    if (seq === null && isSet(it) && !self.setCardUnsafeNew168(it, n.line) && !self.setCardIndetShape177(it, n.line)) seq = it.__set.slice(); /* バッチ168: 基数未確定集合を格納順固定長へ落とさない。バッチ177（RG-1652）: 素 UNK 原子対の基数未確定（setCardIndet94）も固定長化しない（setCardUnsafeNew168 は毒化範囲の限定であり、反復回数を数える消費者は代表列の長さで誤確定していた） */
     if (seq === null) seq = relayElemsOf(it);
     /* XFUNC-CFN-R27-04 是正（バッチ70）：enumerate／zip を挟む形も、供給源の要素列が確定する範囲で実体化する */
     if (seq === null) { const det = self.compDetIterSeq(g, idx === 0 ? env : child, n, idx, it && it.__detArgs); if (det) seq = det.seq; }
@@ -30386,7 +32284,7 @@ Interp.prototype.compResults = function (n, env, preSrc95) {
      * （Counter／set／fromkeys 等）は実 CPython どおり数えられる。
      * 要素式や条件が未確定に倒れた場合は捕捉を諦め、素の未確定にする */
     if (seq === null && idx === 0 && n.k === 'listcomp' && n.gens.length === 1 && (isSet(it) || relayElemsOf(it))) {
-      seq = isSet(it) ? (self.cwIterElems(it, n.line) || it.__set.slice()) : relayElemsOf(it).slice(); /* バッチ83：相関集合は相関つき要素列で捕捉する */
+      seq = isSet(it) ? (self.cwIterElems(it, n.line) || ((self.setCardUnsafeNew168(it, n.line) || self.setCardIndetShape177(it, n.line)) ? null : it.__set.slice())) : relayElemsOf(it).slice(); /* バッチ83：相関集合は相関つき要素列で捕捉する。バッチ177（RG-1652）: 素 UNK 原子対で基数未確定な集合は中継捕捉でも代表列へ固定しない（件数を数える消費者が最大世界で誤確定していた） */
       captureMode = true;
     }
     /* XFUNC-CFN-R27-04 是正（バッチ70）：enumerate／zip を挟む形も、供給源の要素列が確定する範囲で実体化し、リスト内包では中継として捕捉する */
@@ -30508,11 +32406,11 @@ Interp.prototype.assignToQuiet = function (t, v, env) {
     const si = raw.findIndex(x => x.k === 'starred');
     // D-R10-05：個数不一致は実 CPython どおり ValueError。
     if (si < 0) {
-      if (items.length > raw.length) this.err(t.line || 0, 'ValueError', '分ける値が多すぎます（too many values to unpack：値 ' + items.length + ' 個 → 代入先 ' + raw.length + ' 個）', '');
-      if (items.length < raw.length) this.err(t.line || 0, 'ValueError', '分ける値が足りません（not enough values to unpack：値 ' + items.length + ' 個 → 代入先 ' + raw.length + ' 個）', '');
+      if (items.length > raw.length) this.err109(t.line || 0, 'ValueError', '分ける値が多すぎます（too many values to unpack：値 ' + items.length + ' 個 → 代入先 ' + raw.length + ' 個）', '', 'too many values to unpack (expected ' + raw.length + ')');
+      if (items.length < raw.length) this.err109(t.line || 0, 'ValueError', '分ける値が足りません（not enough values to unpack：値 ' + items.length + ' 個 → 代入先 ' + raw.length + ' 個）', '', 'not enough values to unpack (expected ' + raw.length + ', got ' + items.length + ')');
       raw.forEach((it, i) => this.assignToQuiet(it, items[i], env)); return;
     }
-    if (items.length < raw.length - 1) this.err(t.line || 0, 'ValueError', '分ける値が足りません（not enough values to unpack：少なくとも ' + (raw.length - 1) + ' 個必要ですが ' + items.length + ' 個です）', '');
+    if (items.length < raw.length - 1) this.err109(t.line || 0, 'ValueError', '分ける値が足りません（not enough values to unpack：少なくとも ' + (raw.length - 1) + ' 個必要ですが ' + items.length + ' 個です）', '', 'not enough values to unpack (expected at least ' + (raw.length - 1) + ', got ' + items.length + ')');
     const after = raw.length - si - 1;
     raw.forEach((it, i) => {
       if (i < si) this.assignToQuiet(it, i < items.length ? items[i] : UNK(), env);
@@ -30544,6 +32442,13 @@ function groupDigits(intPart, g) { return intPart.replace(/\B(?=(\d{3})+(?!\d))/
 //   format(5,'.2d') は ValueError（整数書式に精度は書けない）、
 //   format('a','+s')／'#s'／'=5'／',s'／'zs' はいずれも ValueError。
 const FMT_ERR = (kind, msg) => ({ __fmtErr: true, kind, msg });
+/* バッチ125 RG-1589：excMsg125 を持つ FMT_ERR（4300桁制限）は、呼び出し側で
+ * 原語メッセージを excStr／args に載せて送出する（入力方向の既存提示形式と
+ * 揃えるため）。それ以外の FMT_ERR は従来どおり msg のみで送出する */
+function throwFmtErr125(self, line, r) {
+  if (r.excMsg125) self.err(line, r.kind, r.msg, '', r.excMsg125, pyStrRepr(r.excMsg125), { args: TUPLE([r.excMsg125]) });
+  self.err(line, r.kind, r.msg, '');
+}
 // PYENGINE-R11-10：f文字列の書式指定の中の入れ子置換フィールド
 // （f'{42:{w}}' の {w}）を、その場の値で展開する。実 CPython では書式
 // 指定の中でも置換フィールドが使え、入れ子の書式指定も再帰的に展開
@@ -30584,6 +32489,7 @@ Interp.prototype.expandNestedFmt = function (fmt, env, line) {
       val = this.eval(e, env);
     } catch (er) { if (er instanceof SimDiag) throw er; return UNK(); }
     if (isUnk(val) || isIter(val)) return UNK();
+    assertIntStrLimit125(val, line); /* バッチ125 RG-1589 */
     let rep;
     if (sub !== null) {
       const subX = this.expandNestedFmt(sub, env, line);
@@ -30592,7 +32498,7 @@ Interp.prototype.expandNestedFmt = function (fmt, env, line) {
       if (conv === 'r' || conv === 'a') base = reprVal(val);
       else if (conv === 's') base = strVal(val);
       const fs = fmtSpec(base, subX);
-      if (fs && fs.__fmtErr) this.err(line, fs.kind, fs.msg, '');
+      if (fs && fs.__fmtErr) throwFmtErr125(this, line, fs);
       if (fs === null) return UNK();
       rep = fs;
     } else if (conv === 'r') rep = reprVal(val);
@@ -30688,6 +32594,8 @@ function fmtSpec(v, fmt) {
   if (type === 's') return FMT_ERR('ValueError', '書式コード「s」は文字列専用です（Unknown format code \'s\' for object of type \'' + tn + '\'）');
   if (!nv.f) {
     // ---- 整数（bool を含む） ----
+    /* バッチ121（RG-1577 是正）：整数への float 系書式（e／f／g／% 等）は int→float 変換を伴うため、変換可能範囲を超える整数は実 CPython 3.12.3 どおり OverflowError（従来は v=±Infinity から 'inf' 等を整形していた）。整数系書式（d／b／x／無指定等）は不変 */
+    if (type && floatFmtType(type) && intFloatOvfs121(nv)) return FMT_ERR('OverflowError', '整数が大きすぎて小数（float）に変換できません');
     if (zflag && !floatFmtType(type)) return FMT_ERR('ValueError', '整数の書式指定に z は書けません（Negative zero coercion (z) not allowed in integer format specifier）');
     if (prec !== null && (!type || 'bcdoxXn'.includes(type))) return FMT_ERR('ValueError', '整数の書式指定に精度（.桁数）は書けません（Precision not allowed in integer format specifier）');
     // バッチ72（UC-G01-R28-04 是正）：'g'／'G'／'c' は本体側で実装した
@@ -30706,6 +32614,10 @@ function fmtSpec(v, fmt) {
   /* バッチ107 A2（横展開）：正確整数（__exact）の桁文字列は BigInt から作る
    * （double 経由の String(ax)／ax.toString(base) は 2^53 超で桁が落ちた） */
   const exactAbs = (!nv.f && nv.__exact) ? (BigInt(nv.__exact) < 0n ? -BigInt(nv.__exact) : BigInt(nv.__exact)) : null;
+  /* バッチ125 RG-1589 是正：10進の整数書式（無指定／d／n）は 4300 桁制限の
+   * 対象（桁区切り文字は桁数に数えないため、区切り適用前の桁数で判定する。
+   * 実 CPython 3.12.3 実測）。2の冪の基数（b／o／x／X）は対象外 */
+  if (!nv.f && exactAbs !== null && (!type || type === 'd' || type === 'n') && exactAbs.toString().length > 4300) { const le125 = FMT_ERR('ValueError', INT_STR_LIMIT_JP125 + '（' + INT_STR_LIMIT_MSG125 + '）'); le125.excMsg125 = INT_STR_LIMIT_MSG125; return le125; }
   let body;
   let prefix = ''; // D-R10-13：基数接頭辞（0x 等）は符号の後・パディングの内側
   // バッチ72：'n' に桁区切りは書けない（実 CPython は ValueError）。
@@ -30802,7 +32714,7 @@ function simulatePython(code) {
   const interp = new Interp();
   const r = interp.run(stmts);
   const used = collectUsed(stmts);
-  return { diags: allDiags.concat(r.diags), steps: r.steps, output: r.output, outputLines: r.outputLines || [], vars: r.vars, dynCalls: r.dynCalls || [], lineEnds: computeLineEnds(stmts), usedCalls: used.usedCalls, defLines: used.defLines };
+  return { diags: allDiags.concat(r.diags), steps: r.steps, output: r.output, outputLines: r.outputLines || [], vars: r.vars, dynCalls: r.dynCalls || [], charts: r.charts || [], lineEnds: computeLineEnds(stmts), usedCalls: used.usedCalls, defLines: used.defLines };
 }
 
 /* ============ 分岐パスの列挙 ============
@@ -30863,7 +32775,7 @@ function simulatePythonPaths(code, options={}) {
     let r;
     try { r = new Interp(Object.assign(ctx,{initial:options.initial,capture:options.capture})).run(stmts); }
     catch (e) { if (!paths.length) throw e; truncated = true; break; }
-    const result = { captures:r.captures, diags: allDiags.concat(r.diags), steps: r.steps, output: r.output, outputLines: r.outputLines || [], vars: r.vars, dynCalls: r.dynCalls || [], lineEnds, usedCalls: used.usedCalls, defLines: used.defLines };
+    const result = { captures:r.captures, diags: allDiags.concat(r.diags), steps: r.steps, output: r.output, outputLines: r.outputLines || [], vars: r.vars, dynCalls: r.dynCalls || [], charts: r.charts || [], lineEnds, usedCalls: used.usedCalls, defLines: used.defLines };
     if (ctx.log.length) hasBranches = true;
     if (ctx.capped) truncated = true;
     // RG-65（R18-N8）：解釈側で打ち切られた（予算超過など）ことも列挙結果の打ち切りに反映する。
